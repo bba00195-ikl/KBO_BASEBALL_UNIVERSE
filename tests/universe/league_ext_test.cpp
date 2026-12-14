@@ -431,4 +431,33 @@ TEST(LeagueExt_Leagues, UserLeagueCloneAndMoveTeams)
     EXPECT_TRUE(v.CheckIntegrity(true).empty());
 }
 
+// ---------- 월간 성적 반영 (15 §24) ----------
+
+TEST(LeagueExt_Form, MonthlyFormIsZeroSumAndMovesPlayers)
+{
+    auto a = Universe::Create(kPack, 88, 2026);
+    ASSERT_TRUE(a.Ok());
+    Universe& u = *a.Value();
+    ASSERT_TRUE(u.AdvanceTo(Date::FromYmd(2026, 7, 31)).Ok());
+    const std::vector<Person> before = u.State().people;
+    ASSERT_TRUE(u.AdvanceTo(Date::FromYmd(2026, 8, 2)).Ok()); // 8월 1일 처리 뒤: 7월 성적 반영 (같은 날 월간 성장은 평균 0 노이즈 + 젊은 선수 상승 → 30세 이상만 본다)
+    double sum = 0.0;
+    int moved = 0;
+    int n = 0;
+    for (std::size_t i = 0; i < before.size(); ++i) {
+        const auto k = static_cast<std::size_t>(domain::BatAttr::Eye);
+        const int d = u.State().people[i].baseBat[k] - before[i].baseBat[k];
+        if (u.Pack().players[i].role == domain::RegisteredRole::Pitcher || before[i].status != PlayerStatus::Active ||
+            u.Age(PlayerId(static_cast<std::uint32_t>(i)), 2026) < 30) {
+            continue;
+        }
+        ++n;
+        sum += d;
+        moved += d != 0 ? 1 : 0;
+    }
+    ASSERT_GT(n, 40);
+    EXPECT_GT(moved, 5);                        // 성적에 따라 실제로 움직인다
+    EXPECT_LT(std::abs(sum / moved), 0.6);      // 오르고 내림이 대체로 균형 (리그 전체가 부풀지 않음)
+    EXPECT_TRUE(u.CheckIntegrity(true).empty());
+}
 } // namespace

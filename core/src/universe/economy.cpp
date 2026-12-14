@@ -797,6 +797,24 @@ void Universe::EconomyDaily(Date today)
     if (mmdd == 101) {
         NewYearFinance(today.Year());
     }
+    // 최저 연봉 보장: 물가 지수로 최저 연봉이 오르면 다년 계약의 그해 연봉도 최저로 올린다 (KBO 규약 최저 연봉, M5 50시즌 검증에서 발견)
+    {
+        const int year = today.Year();
+        const Money minSal = MinSalary(year);
+        for (std::size_t i = 0; i < state.people.size(); ++i) {
+            Person& p = state.people[i];
+            Contract& c = p.econ.contract;
+            if (pack.players[i].origin != domain::Origin::Domestic || !c.Active(year) || c.salary.empty() ||
+                c.SalaryFor(year) >= minSal) {
+                continue;
+            }
+            const auto k = static_cast<std::size_t>(year - c.startYear);
+            if (k >= c.salary.size()) {
+                c.salary.resize(k + 1, c.salary.back());
+            }
+            c.salary[k] = minSal;
+        }
+    }
     if (today.ToYmd().day == 1) {
         PayMonthly(today);
     }

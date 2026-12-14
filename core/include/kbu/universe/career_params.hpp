@@ -100,6 +100,10 @@ struct CareerParams
     double staffPoolMin = 0, staffRetireAge = 0, staffContractYears = 0, staffFromPlayerChance = 0;
     // 날짜
     double agingMmdd = 0;            // 연간 성장·노화 적용일
+    // 월간 성적 반영 (15 §24): 능력치로 기대되는 성적 대비 잔차 × gain × 표본 신뢰도, 한 달 ±maxStep
+    double formGain = 0, formMaxStep = 0, formMinPa = 0, formRelK = 0, formBabipWeight = 0;
+    // 유망주 (입단 youngMaxYears 년차 이하 + OVR youngMaxOvr 이하): 성장·성적 반영 배율
+    double youngMaxYears = 0, youngMaxOvr = 0, youngGrowthMult = 0, youngFormMult = 0;
 };
 
 Result<CareerParams> LoadCareerParams(const data::LoadedPack& pack);

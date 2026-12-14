@@ -127,6 +127,58 @@ SANGMU_2026_DEC = [("HT", "정해영", None), ("HT", "한재승", None), ("HT", 
 BASE_TEMP = [-2, 1, 7, 13, 18, 23, 26, 26, 21, 15, 8, 1]
 BASE_RAIN = [0.05, 0.06, 0.10, 0.12, 0.13, 0.20, 0.33, 0.28, 0.16, 0.09, 0.08, 0.06]
 
+# 실제 우천 취소율 (2016~2025 KBO 정규시즌, tools/datapack/kbo_rain.py 집계, 돔 고척 제외) → 구장·월별 강수 확률.
+# 경기 엔진: 경기 전 우천 취소 확률 = 강수 확률 × rainoutShare(calibration.json, 0.4) → 강수 확률 = 취소율 / 0.4
+RAINOUT_SHARE = 0.4
+# 시뮬 일정 보정: 8시즌 평균 53.6 → 실제 10시즌 평균 59.7 (올스타 휴식·더블헤더 2차전 제외 등 일정 차이)
+RAIN_SCALE = 1.11
+PARK_RAIN_NAME = {  # 팩 구장 → KBO 일정 구장명 (퓨처스 구장은 가까운 1군 구장 기후)
+    "jamsil": ["잠실"], "incheon": ["문학"], "daejeon": ["한밭", "대전"], "daegu": ["대구"], "gwangju": ["광주"],
+    "sajik": ["사직"], "changwon": ["창원", "마산"], "suwon": ["수원"], "ulsan": ["울산"],
+    "icheon_lg": ["잠실", "수원"], "icheon_doosan": ["잠실", "수원"], "ganghwa": ["문학"], "goyang": ["잠실"],
+    "seosan": ["한밭", "대전"], "gyeongsan": ["대구"], "hampyeong": ["광주"], "sangdong": ["사직"],
+    "masan": ["창원", "마산"], "iksan": ["광주"], "mungyeong": ["대구"],
+}
+
+
+def rain_table():
+    """구장 → 12개월 강수 확률. 집계 파일이 없으면 기본값."""
+    path = ROOT / "data" / "raw" / "kbo_rain" / "summary.json"
+    if not path.exists():
+        return {}
+    s = json.loads(path.read_text(encoding="utf-8"))
+    dome = set(s["dome"])
+    # 월별 실외 취소율
+    month = {}
+    for m in range(1, 13):
+        g = r = 0
+        for park, mm in s["byParkMonth"].items():
+            if park in dome:
+                continue
+            d = mm.get(f"{m:02d}")
+            if d:
+                g += d["games"]
+                r += d["rain"]
+        month[m] = (r / g) if g >= 100 else None
+    month[11] = month[10]  # 포스트시즌(11월): 10월 값
+    out_g = sum(v["games"] for p, v in s["byPark"].items() if p not in dome)
+    out_r = sum(v["rain"] for p, v in s["byPark"].items() if p not in dome)
+    base = out_r / out_g
+    table = {}
+    for key, names in PARK_RAIN_NAME.items():
+        g = sum(s["byPark"].get(n, {}).get("games", 0) for n in names)
+        r = sum(s["byPark"].get(n, {}).get("rain", 0) for n in names)
+        k = 300.0  # 구장 차이 표본 회귀 (경기 수)
+        factor = ((r + k * base) / (g + k)) / base
+        probs = []
+        for m in range(1, 13):
+            if month.get(m) is None:
+                probs.append(0.0 if m in (1, 2, 12) else BASE_RAIN[m - 1])
+            else:
+                probs.append(round(min(0.95, month[m] * factor * RAIN_SCALE / RAINOUT_SHARE), 3))
+        table[key] = probs
+    return table
+
 BAT_KEYS = ["CON_L", "CON_R", "POW_L", "POW_R", "EYE", "DIS", "SPD", "BRS", "STL", "FLD_RANGE",
             "FLD_HANDS", "FLD_REACT", "ARM_STR", "ARM_ACC", "BNT", "LAU", "PUL", "BLK", "POP", "LED"]
 PIT_KEYS = ["CTL", "CMD", "STF", "STA", "REC", "BRK", "CLU", "HLD", "PFD", "DEC", "VS_L", "VS_R"]
@@ -598,7 +650,13 @@ def last_team(p):
 # ---------------------------------------------------------------- 구단·로스터
 
 
+RAIN = {}
+
+
 def stadium(key):
+    global RAIN
+    if not RAIN:
+        RAIN = rain_table() or {"_": []}
     name, dist, height, cap, roof, tadj, foul = STADIUMS[key]
     angles = (-45, -22.5, 0, 22.5, 45)
     fence = [{"angleDeg": a, "distanceCm": int(d * 100), "heightCm": int(h * 100)} for a, d, h in zip(angles, dist, height)]
@@ -606,7 +664,7 @@ def stadium(key):
     return {"id": f"kbo:stadium_{key}", "nameKo": name, "foulTerritory": foul,
             "surface": "turf" if key in ("gocheok",) else "grass", "roof": roof, "capacity": cap, "fence": fence,
             "monthlyTempC": [22.0 if dome else round(t + tadj, 1) for t in BASE_TEMP],
-            "monthlyRainProb": [0.0 if dome else r for r in BASE_RAIN]}
+            "monthlyRainProb": [0.0 for _ in BASE_RAIN] if dome else RAIN.get(key, BASE_RAIN)}
 
 
 def assign(players):

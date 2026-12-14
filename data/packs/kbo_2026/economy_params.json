@@ -39,7 +39,7 @@
     "scoutObservePa": 300,
     "scoutInvestCoef": 0.2,
     "foreignPoolSize": 60,
-    "foreignQualityMean": 5,
+    "foreignQualityMean": -3,
     "foreignQualitySd": 5,
     "foreignResignValue": 70,
     "foreignUsdPerValue": 4,

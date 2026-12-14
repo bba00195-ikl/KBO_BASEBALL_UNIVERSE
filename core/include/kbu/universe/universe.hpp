@@ -168,6 +168,8 @@ private:
     // ---- 선수 생애 (career.cpp) ----
     void DailyCareer(calendar::Date today);
     void MonthlyGrowth(calendar::Date today);
+    void MonthlyForm(calendar::Date today);
+    bool IsYoungProspect(PlayerId id, int year) const; // 입단 3년차 이하 + OVR 60 이하 (성장 폭 확대)
     void AnnualGrowthAndAging(calendar::Date today);
     void GrowPlayer(PlayerId id, int year, double share, bool aging, random::Rng& rng);
     void NonGameInjuries(calendar::Date today);

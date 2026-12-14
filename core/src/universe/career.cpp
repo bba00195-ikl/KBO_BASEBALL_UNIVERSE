@@ -283,6 +283,9 @@ void Universe::GrowPlayer(PlayerId id, int year, double share, bool aging, rando
         }
         const double teaching = p.org.IsValid() ? CoachTeaching(p.org, coach) : 45.0;
         rate *= std::max(0.2, 1.0 + career.coachCoef * (teaching - 50.0) / 50.0);
+        if (IsYoungProspect(id, year)) {
+            rate *= career.youngGrowthMult; // 저 OVR 신인급은 성장 폭 확대 (2026-12-15 사용자 지시)
+        }
     }
     // 노화 하락 (그룹별 시작 나이)
     const double starts[5] = {career.declineStartSpeed, career.declineStartPower, career.declineStartSkill,
@@ -409,6 +412,130 @@ void Universe::MonthlyGrowth(Date today)
         }
         random::Rng rng = RngFor("growth-month", today, i);
         GrowPlayer(PlayerId(static_cast<std::uint32_t>(i)), today.Year(), share, false, rng);
+    }
+}
+
+bool Universe::IsYoungProspect(PlayerId id, int year) const
+{
+    const domain::Player& pl = pack.players[id.value];
+    const int entry = pl.entryYear > 0 ? pl.entryYear : year;
+    return year - entry + 1 <= static_cast<int>(career.youngMaxYears) && Overall(id) <= static_cast<int>(career.youngMaxOvr);
+}
+
+// 월간 성적 반영 (15 §24): 지난달 성적이 '능력치로 기대되는 성적'보다 좋으면 능력치가 오르고 나쁘면 내린다.
+// 리그·월별로 지표와 능력치를 각각 표준화하고, 지표를 능력치로 회귀한 잔차만 쓴다
+// (잔차 평균 0 → 리그 전체가 부풀거나 스타가 평균으로 끌려 내려가지 않음). 영구 반영, 상한(잠재)도 따라 오른다.
+void Universe::MonthlyForm(Date today)
+{
+    const int month = today.Month() - 1;
+    if (month < 3 || month > 11) {
+        return;
+    }
+    const std::size_t sp = static_cast<std::size_t>(stats::Split::MonthFirst) + static_cast<std::size_t>(month - 3);
+    const int year = today.Year();
+
+    struct Sample
+    {
+        std::uint32_t id;
+        double n;    // 타석 (상대 타자)
+        double perf; // 지표 (클수록 좋게)
+        double rate; // 능력치
+    };
+    // 지표 하나: 표준화 → 회귀 잔차 → 능력치 변화
+    auto adjust = [&](std::vector<Sample>& s, bool batting, const std::vector<std::size_t>& attrs, double weight) {
+        if (s.size() < 8) {
+            return;
+        }
+        double mp = 0, mr = 0;
+        for (const Sample& x : s) {
+            mp += x.perf;
+            mr += x.rate;
+        }
+        mp /= static_cast<double>(s.size());
+        mr /= static_cast<double>(s.size());
+        double vp = 0, vr = 0, cv = 0;
+        for (const Sample& x : s) {
+            vp += (x.perf - mp) * (x.perf - mp);
+            vr += (x.rate - mr) * (x.rate - mr);
+            cv += (x.perf - mp) * (x.rate - mr);
+        }
+        if (vp <= 1e-12 || vr <= 1e-12) {
+            return;
+        }
+        const double sp2 = std::sqrt(vp / static_cast<double>(s.size()));
+        const double sr = std::sqrt(vr / static_cast<double>(s.size()));
+        const double slope = cv / std::sqrt(vp * vr); // 표준화 지표 ~ 표준화 능력치 (상관계수)
+        for (const Sample& x : s) {
+            const PlayerId id(x.id);
+            Person& p = state.people[id.value];
+            const double res = (x.perf - mp) / sp2 - slope * (x.rate - mr) / sr;
+            const double rel = x.n / (x.n + career.formRelK);
+            const double mult = IsYoungProspect(id, year) ? career.youngFormMult : 1.0;
+            const double step = std::clamp(career.formGain * weight * mult * rel * res, -career.formMaxStep * mult,
+                                           career.formMaxStep * mult);
+            random::Rng rng = RngFor(batting ? "form-bat" : "form-pit", today, id.value * 16u + attrs.front());
+            const int d = StochasticRound(step, rng);
+            if (d == 0) {
+                continue;
+            }
+            for (std::size_t k : attrs) {
+                std::uint8_t& base = batting ? p.baseBat[k] : p.basePit[k];
+                std::uint8_t& pot = batting ? p.potBat[k] : p.potPit[k];
+                // 상한(잠재)도 같은 만큼 움직인다: 오르면 상한 돌파, 내리면 성장으로 바로 되돌아가지 않음 (대칭 → 리그 평균 유지)
+                base = ClampAttr(base + d);
+                pot = ClampAttr(std::max<int>(base, pot + d));
+            }
+        }
+    };
+
+    using BA = BatAttr;
+    using PA = PitAttr;
+    auto bi = [](BA a) { return static_cast<std::size_t>(a); };
+    auto pi = [](PA a) { return static_cast<std::size_t>(a); };
+    for (const LeagueSeason& ls : state.seasons) {
+        std::map<std::uint32_t, stats::SplitLine> bat, pit;
+        for (const auto& [key, line] : ls.regularBook.Lines()) {
+            bat[line.player.value].Add(line.batSplits[sp]);
+            pit[line.player.value].Add(line.pitSplits[sp]);
+        }
+        std::vector<Sample> con, pow, eye, stf, ctl, cmd, brk;
+        for (const auto& [pid, l] : bat) {
+            const Person& p = state.people[pid];
+            if (l.pa < career.formMinPa || p.status != PlayerStatus::Active ||
+                pack.players[pid].role == domain::RegisteredRole::Pitcher) {
+                continue;
+            }
+            const double n = l.pa;
+            const double bip = std::max(1, l.ab - l.so - l.hr + l.sf);
+            const double kRate = l.so / n;
+            const double babip = (l.h - l.hr) / bip;
+            const double iso = l.ab > 0 ? (l.h + l.d2 + 2.0 * l.d3 + 3.0 * l.hr) / l.ab - static_cast<double>(l.h) / l.ab : 0.0;
+            auto b = [&](BA a) { return static_cast<double>(p.baseBat[bi(a)]); };
+            con.push_back({pid, n, -kRate + babip, 0.5 * (b(BA::ConL) + b(BA::ConR))});
+            pow.push_back({pid, n, iso, 0.5 * (b(BA::PowL) + b(BA::PowR))});
+            eye.push_back({pid, n, (l.bb + l.hbp) / n, b(BA::Eye)});
+        }
+        for (const auto& [pid, l] : pit) {
+            const Person& p = state.people[pid];
+            if (l.pa < career.formMinPa || p.status != PlayerStatus::Active ||
+                pack.players[pid].role == domain::RegisteredRole::Fielder) {
+                continue;
+            }
+            const double n = l.pa;
+            const double bip = std::max(1, l.ab - l.so - l.hr + l.sf);
+            auto q = [&](PA a) { return static_cast<double>(p.basePit[pi(a)]); };
+            stf.push_back({pid, n, l.so / n, q(PA::Stf)});
+            ctl.push_back({pid, n, -(l.bb + l.hbp) / n, q(PA::Ctl)});
+            cmd.push_back({pid, n, -l.hr / n, q(PA::Cmd)});
+            brk.push_back({pid, n, -(l.h - l.hr) / bip, q(PA::Brk)});
+        }
+        adjust(con, true, {bi(BA::ConL), bi(BA::ConR)}, 1.0);
+        adjust(pow, true, {bi(BA::PowL), bi(BA::PowR)}, 1.0);
+        adjust(eye, true, {bi(BA::Eye)}, 1.0);
+        adjust(stf, false, {pi(PA::Stf)}, 1.0);
+        adjust(ctl, false, {pi(PA::Ctl)}, 1.0);
+        adjust(cmd, false, {pi(PA::Cmd)}, 1.0);
+        adjust(brk, false, {pi(PA::Brk)}, career.formBabipWeight);
     }
 }
 

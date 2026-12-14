@@ -957,6 +957,9 @@ Status Universe::AdvanceDay(const AdvanceOptions& opt)
     if (today.ToYmd().day == 1 && today.Month() >= 4 && today.Month() <= 9) {
         MonthlyGrowth(today);
     }
+    if (today.ToYmd().day == 1 && today.Month() >= 5 && today.Month() <= 10) {
+        MonthlyForm(today); // 지난달 성적 → 능력치 (15 §24)
+    }
     if (const LeagueSeason* top = Season(0); top != nullptr) {
         const rules::RuleSet& rs = TopRules();
         if (mmdd == rs.draft.draftMmdd) {
@@ -979,12 +982,12 @@ Status Universe::AdvanceDay(const AdvanceOptions& opt)
     }
     if (mmdd == static_cast<int>(career.agingMmdd)) {
         AnnualGrowthAndAging(today);
-        // 오버롤 기준선은 리그 상대 등급: 매년 노화 뒤 사용자 지정 분포로 다시 맞춘다 (15 §21)
-        BuildOverallCurve();
     }
 
     // 2. 회복·상태치 (부상 경과, 피로, 컨디션·사기, 비경기 부상)
     DailyCareer(today);
+    // 오버롤 변환표는 유니버스 생성 시점(기초 베이스)에만 사용자 지정 분포로 만든다. 이후에는 다시 맞추지 않고
+    // 능력치 변화(성장·노화·월간 성적)가 그대로 OVR 에 드러난다 (2026-12-15 사용자 지시, 15 §24)
 
     // 리그별 개막
     for (LeagueSeason& ls : state.seasons) {
@@ -1262,7 +1265,9 @@ std::vector<std::string> Universe::CheckIntegrity(bool full) const
                     out.push_back("이번 시즌 계약 없는 소속 선수: " + pl.nameKo);
                 }
                 if (c.Active(year) && pl.origin == domain::Origin::Domestic && c.SalaryFor(year) < MinSalary(year)) {
-                    out.push_back("최저 연봉 미만: " + pl.nameKo);
+                    out.push_back("최저 연봉 미만: " + pl.nameKo + " (" + std::to_string(year) + " " + MoneyKo(c.SalaryFor(year)) +
+                                  ", 계약 " + std::to_string(c.startYear) + "~" + std::to_string(c.endYear) + " 유형 " +
+                                  std::to_string(static_cast<int>(c.type)) + ")");
                 }
             }
             if (p.econ.faFiled && p.status != PlayerStatus::FreeAgent) {

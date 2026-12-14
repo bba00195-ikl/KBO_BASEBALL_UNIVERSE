@@ -128,6 +128,15 @@ const std::vector<Field>& Fields()
         {"staff.contractYears", &CareerParams::staffContractYears},
         {"staff.fromPlayerChance", &CareerParams::staffFromPlayerChance},
         {"growth.agingMmdd", &CareerParams::agingMmdd},
+        {"form.gain", &CareerParams::formGain},
+        {"form.maxStep", &CareerParams::formMaxStep},
+        {"form.minPa", &CareerParams::formMinPa},
+        {"form.relK", &CareerParams::formRelK},
+        {"form.babipWeight", &CareerParams::formBabipWeight},
+        {"young.maxYears", &CareerParams::youngMaxYears},
+        {"young.maxOvr", &CareerParams::youngMaxOvr},
+        {"young.growthMult", &CareerParams::youngGrowthMult},
+        {"young.formMult", &CareerParams::youngFormMult},
     };
     return f;
 }

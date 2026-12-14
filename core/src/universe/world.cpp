@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <climits>
 #include <cmath>
+#include <functional>
 #include <map>
 #include <set>
 
@@ -46,9 +47,14 @@ int Universe::Age(PlayerId id, int year) const
 double Universe::PlayerValue(PlayerId id) const
 {
     const Person& p = state.people[id.value];
-    const domain::Player& pl = pack.players[id.value];
-    auto b = [&](BatAttr a) { return static_cast<double>(p.baseBat[static_cast<std::size_t>(a)]); };
-    auto q = [&](PitAttr a) { return static_cast<double>(p.basePit[static_cast<std::size_t>(a)]); };
+    return CompositeValue(pack.players[id.value], p.baseBat, p.basePit);
+}
+
+double Universe::CompositeValue(const domain::Player& pl, const std::array<std::uint8_t, domain::kBatAttrCount>& bat,
+                                const std::array<std::uint8_t, domain::kPitAttrCount>& pit)
+{
+    auto b = [&](BatAttr a) { return static_cast<double>(bat[static_cast<std::size_t>(a)]); };
+    auto q = [&](PitAttr a) { return static_cast<double>(pit[static_cast<std::size_t>(a)]); };
     if (pl.role == domain::RegisteredRole::Pitcher) {
         return 0.3 * q(PitAttr::Stf) + 0.25 * q(PitAttr::Ctl) + 0.2 * q(PitAttr::Brk) + 0.15 * q(PitAttr::Cmd) +
                0.1 * q(PitAttr::Sta);
@@ -66,6 +72,108 @@ double Universe::PlayerValue(PlayerId id) const
         return std::max(v, pv) + 0.3 * std::min(v, pv);
     }
     return v;
+}
+
+// 오버롤(OVR, 40~99): 종합 가치를 팩 초기 모집단 기준의 고정 변환표로 바꾼다 (사용자 지정 분포, 15 §21).
+// 모집단 = 프로 구단(1군 구단 소속) 소속선수, 육성·군 복무·독립 구단 제외 (OverallPopulation).
+// 순위별 목표: 최상위 17명 92·91·90·89×2·88×3·87×3·86×3·85×3,
+// 이후 누적 비율 7.5%까지 84→75, 17.7%까지 74→65, 54.7%까지 64→55, 나머지 54→40.
+// 유니버스 생성 때 한 번 만들어 저장하고(고정 기준), 이후 능력치가 바뀌면 같은 기준으로 OVR 이 오르내린다.
+bool Universe::InOverallPopulation(PlayerId id) const
+{
+    const Person& p = state.people[id.value];
+    if (p.status != PlayerStatus::Active || p.developmental || !p.org.IsValid()) {
+        return false;
+    }
+    return pack.teams[p.org.value].level == domain::TeamLevel::First;
+}
+
+void Universe::BuildOverallCurve()
+{
+    std::vector<double> v;
+    for (std::size_t i = 0; i < state.people.size(); ++i) {
+        const PlayerId id(static_cast<std::uint32_t>(i));
+        if (InOverallPopulation(id)) {
+            v.push_back(OverallKey(id));
+        }
+    }
+    auto& ovrKnots = state.ovrKnots;
+    ovrKnots.clear();
+    if (v.size() < 40) {
+        return;
+    }
+    std::sort(v.begin(), v.end(), std::greater<double>());
+    static constexpr int kTop[] = {92, 91, 90, 89, 89, 88, 88, 88, 87, 87, 87, 86, 86, 86, 85, 85, 85};
+    constexpr std::size_t kTopN = sizeof(kTop) / sizeof(kTop[0]);
+    struct Band
+    {
+        double upto;
+        double hi;
+        double lo;
+    };
+    static constexpr Band kBands[] = {{0.075, 84.0, 75.0}, {0.177, 74.0, 65.0}, {0.547, 64.0, 55.0}, {1.0, 54.0, 40.0}};
+    const double n = static_cast<double>(v.size());
+    double from = static_cast<double>(kTopN) / n;
+    std::vector<std::pair<double, double>> knots; // (가치, OVR), 가치 내림차순
+    for (std::size_t r = 0; r < v.size(); ++r) {
+        double ovr = 40.0;
+        if (r < kTopN) {
+            ovr = kTop[r];
+        } else {
+            const double f = (static_cast<double>(r) + 0.5) / n;
+            double lo = from;
+            for (const Band& b : kBands) {
+                if (f <= b.upto || &b == &kBands[3]) {
+                    const double t = std::clamp((f - lo) / std::max(1e-9, b.upto - lo), 0.0, 1.0);
+                    ovr = b.hi - t * (b.hi - b.lo);
+                    break;
+                }
+                lo = b.upto;
+            }
+        }
+        if (!knots.empty() && std::abs(knots.back().first - v[r]) < 1e-12) {
+            continue; // 같은 가치는 높은 순위의 OVR
+        }
+        knots.emplace_back(v[r], ovr);
+    }
+    std::reverse(knots.begin(), knots.end()); // 가치 오름차순
+    ovrKnots = std::move(knots);
+}
+
+int Universe::OverallOf(double value) const
+{
+    const auto& ovrKnots = state.ovrKnots;
+    if (ovrKnots.empty()) {
+        return static_cast<int>(std::lround(std::clamp(value, 40.0, 99.0)));
+    }
+    const auto& k = ovrKnots;
+    double ovr = 0.0;
+    if (value <= k.front().first) {
+        ovr = k.front().second - (k.front().first - value) * 0.8;
+    } else if (value >= k.back().first) {
+        // 최고점 위: 상위 17명 구간의 기울기로 연장
+        const std::size_t ref = k.size() > 17 ? k.size() - 17 : 0;
+        const double slope = (k.back().second - k[ref].second) / std::max(1e-6, k.back().first - k[ref].first);
+        ovr = k.back().second + (value - k.back().first) * slope;
+    } else {
+        const auto it = std::lower_bound(k.begin(), k.end(), value, [](const auto& e, double x) { return e.first < x; });
+        const auto& hi = *it;
+        const auto& lo = *(it - 1);
+        const double t = (value - lo.first) / std::max(1e-9, hi.first - lo.first);
+        ovr = lo.second + t * (hi.second - lo.second);
+    }
+    return static_cast<int>(std::lround(std::clamp(ovr, 40.0, 99.0)));
+}
+
+// 가치가 같은 선수의 순서를 선수 번호로 정한다 (가치 단위 0.05 보다 훨씬 작은 차이)
+double Universe::OverallKey(PlayerId id) const
+{
+    return PlayerValue(id) - static_cast<double>(id.value % 20000u) * 1e-6;
+}
+
+int Universe::Overall(PlayerId id) const
+{
+    return OverallOf(OverallKey(id));
 }
 
 std::vector<PlayerId> Universe::OrgPlayers(TeamId org) const

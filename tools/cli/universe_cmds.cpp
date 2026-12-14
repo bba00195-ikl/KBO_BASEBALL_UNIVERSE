@@ -127,8 +127,8 @@ int CmdNew(const Opts& o)
     }
     std::error_code ec;
     std::filesystem::remove(out, ec);
-    auto u = Universe::Create(Get(o, "pack", "data/packs/test_league"), static_cast<std::uint64_t>(Int(o, "seed", 2026)),
-                              static_cast<int>(Int(o, "year", 2026)));
+    auto u = Universe::Create(Get(o, "pack", "data/packs/kbo_2026"), static_cast<std::uint64_t>(Int(o, "seed", 2026)),
+                              static_cast<int>(Int(o, "year", 0)));
     if (!u) {
         return Fail("유니버스 생성 실패: " + u.GetError().message, 2);
     }
@@ -408,7 +408,7 @@ int CmdPlayer(const Opts& o)
                 pl.birthYear, u->Age(*pid, u->State().year), std::string(PlayerStatusKo(person.status)).c_str(),
                 TeamName(*u, person.org).c_str(), person.registered ? " (1군)" : "",
                 person.developmental ? " (육성)" : "", person.uniform);
-    std::printf("가치 %.1f | 컨디션 %+d 사기 %d 피로 %d | 1군 등록일수 %d (이번 시즌 %d)%s\n", u->PlayerValue(*pid),
+    std::printf("OVR %d (가치 %.1f) | 컨디션 %+d 사기 %d 피로 %d | 1군 등록일수 %d (이번 시즌 %d)%s\n", u->Overall(*pid), u->PlayerValue(*pid),
                 person.condition, person.morale, person.fatigue, person.serviceDays, person.serviceThisSeason,
                 person.draftYear > 0 ? (" | " + std::to_string(person.draftYear) + " 드래프트 " +
                                         std::to_string(person.draftRound) + "라운드 " + std::to_string(person.draftPick) +
@@ -660,9 +660,9 @@ int CmdRoster(const Opts& o)
             note = std::string(p.military == data::MilitaryStatus::ServingSangmu ? " 상무" : " 일반 복무") + " ~" +
                    p.discharge.ToString();
         }
-        std::printf("  #%-3d %-10s %-2s %2d세 가치 %5.1f%s%s\n", p.uniform, pl.nameKo.c_str(),
+        std::printf("  #%-3d %-10s %-2s %2d세 OVR %2d%s%s\n", p.uniform, pl.nameKo.c_str(),
                     std::string(domain::kPositionKeys[domain::PositionIndex(pl.primaryPosition)]).c_str(),
-                    u->Age(r.id, u->State().year), r.value, pl.origin != domain::Origin::Domestic ? " (외)" : "",
+                    u->Age(r.id, u->State().year), u->OverallOf(r.value), pl.origin != domain::Origin::Domestic ? " (외)" : "",
                     note.c_str());
     }
     std::printf("\n소속선수(정원 대상) %d명 / 정원 %d\n", contracted, u->TopRules().roster.contractedMax);
@@ -735,6 +735,51 @@ int CmdStaff(const Opts& o)
 }
 
 // 장기 능력치 분포 (15 §10): 현역 선수 핵심 능력치의 나이대별·전체 분포
+// 오버롤 분포: 1군·퓨처스 구단 소속선수(육성 제외) 기준 구간 비율과 상위 선수
+int CmdOvr(const Opts& o)
+{
+    int rc = 0;
+    auto u = Open(o, rc);
+    if (!u) {
+        return rc;
+    }
+    struct Row
+    {
+        int ovr;
+        double value;
+        PlayerId id;
+    };
+    std::vector<Row> rows;
+    for (std::size_t i = 0; i < u->State().people.size(); ++i) {
+        const PlayerId id(static_cast<std::uint32_t>(i));
+        if (!u->InOverallPopulation(id)) {
+            continue;
+        }
+        rows.push_back({u->Overall(id), u->OverallKey(id), id});
+    }
+    std::sort(rows.begin(), rows.end(), [](const Row& a, const Row& b) { return a.value > b.value; });
+    const double n = static_cast<double>(std::max<std::size_t>(1, rows.size()));
+    int band[5] = {};
+    for (const Row& r : rows) {
+        ++band[r.ovr >= 85 ? 0 : r.ovr >= 75 ? 1 : r.ovr >= 65 ? 2 : r.ovr >= 55 ? 3 : 4];
+    }
+    std::printf("오버롤 분포 (%s, 소속선수 %zu명)\n", u->State().date.ToString().c_str(), rows.size());
+    const char* names[5] = {"85 이상", "75~84", "65~74", "55~64", "54 이하"};
+    for (int b = 0; b < 5; ++b) {
+        std::printf("  %-8s %4d명 %5.1f%%\n", names[b], band[b], 100.0 * band[b] / n);
+    }
+    const int top = static_cast<int>(Int(o, "top", 30));
+    std::printf("상위 %d명\n", top);
+    for (int k = 0; k < top && k < static_cast<int>(rows.size()); ++k) {
+        const auto& pl = u->Pack().players[rows[static_cast<std::size_t>(k)].id.value];
+        const Person& p = u->GetPerson(rows[static_cast<std::size_t>(k)].id);
+        std::printf("  %3d. OVR %2d %-10s %-2s %s\n", k + 1, rows[static_cast<std::size_t>(k)].ovr, pl.nameKo.c_str(),
+                    std::string(domain::kPositionKeys[domain::PositionIndex(pl.primaryPosition)]).c_str(),
+                    TeamName(*u, p.org).c_str());
+    }
+    return 0;
+}
+
 int CmdDist(const Opts& o)
 {
     int rc = 0;
@@ -846,6 +891,8 @@ bool RunUniverseCommand(const std::string& cmd, const Opts& o, int& rc)
         rc = CmdTxn(o);
     } else if (cmd == "staff") {
         rc = CmdStaff(o);
+    } else if (cmd == "ovr") {
+        rc = CmdOvr(o);
     } else if (cmd == "dist") {
         rc = CmdDist(o);
     } else {

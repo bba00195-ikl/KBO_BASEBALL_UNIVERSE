@@ -116,6 +116,8 @@ const std::vector<Field>& Fields()
         {"draft.contractedMinTarget", &CareerParams::contractedMinTarget},
         {"military.sangmuCoreRank", &CareerParams::sangmuCoreRank},
         {"military.sangmuPitcherShare", &CareerParams::sangmuPitcherShare},
+        {"military.sangmuRosterMin", &CareerParams::sangmuRosterMin},
+        {"military.sangmuOutsideQuality", &CareerParams::sangmuOutsideQuality},
         {"military.activeDutyAge", &CareerParams::activeDutyAge},
         {"staff.mmdd", &CareerParams::staffMmdd},
         {"staff.managerFireRank", &CareerParams::managerFireRank},

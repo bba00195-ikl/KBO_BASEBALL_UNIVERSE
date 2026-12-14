@@ -1,0 +1,9 @@
+{
+ "packId": "kbo",
+ "name": "KBO 리그 2026 (실제 구단·선수, 개인 용도)",
+ "version": "1.0.0",
+ "schemaVersion": 1,
+ "license": "personal-use",
+ "startYear": 2027,
+ "source": "KBO 공식 사이트 기록 (2026-12-15 수집)"
+}

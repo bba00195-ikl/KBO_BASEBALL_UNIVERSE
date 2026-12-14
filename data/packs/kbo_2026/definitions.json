@@ -1,0 +1,18 @@
+{
+ "pitchTypes": [
+  {"key": "FF", "nameKo": "포심 패스트볼", "veloRatio": 1.00, "breakXCm": -18, "breakZCm": 40, "staminaCost": 1.0, "isFastball": true},
+  {"key": "FT", "nameKo": "투심 패스트볼", "veloRatio": 0.985, "breakXCm": -35, "breakZCm": 25, "staminaCost": 1.0, "isFastball": true},
+  {"key": "SI", "nameKo": "싱커", "veloRatio": 0.98, "breakXCm": -38, "breakZCm": 15, "staminaCost": 1.0, "isFastball": true},
+  {"key": "FC", "nameKo": "커터", "veloRatio": 0.94, "breakXCm": 8, "breakZCm": 25, "staminaCost": 1.05, "isFastball": false},
+  {"key": "SL", "nameKo": "슬라이더", "veloRatio": 0.88, "breakXCm": 20, "breakZCm": 5, "staminaCost": 1.1, "isFastball": false},
+  {"key": "SW", "nameKo": "스위퍼", "veloRatio": 0.84, "breakXCm": 38, "breakZCm": 3, "staminaCost": 1.15, "isFastball": false},
+  {"key": "SV", "nameKo": "슬러브", "veloRatio": 0.83, "breakXCm": 25, "breakZCm": -8, "staminaCost": 1.15, "isFastball": false},
+  {"key": "CU", "nameKo": "커브", "veloRatio": 0.82, "breakXCm": 18, "breakZCm": -30, "staminaCost": 1.1, "isFastball": false},
+  {"key": "KC", "nameKo": "너클 커브", "veloRatio": 0.84, "breakXCm": 15, "breakZCm": -28, "staminaCost": 1.1, "isFastball": false},
+  {"key": "CH", "nameKo": "체인지업", "veloRatio": 0.88, "breakXCm": -32, "breakZCm": 15, "staminaCost": 1.0, "isFastball": false},
+  {"key": "FS", "nameKo": "스플리터", "veloRatio": 0.90, "breakXCm": -22, "breakZCm": 8, "staminaCost": 1.15, "isFastball": false},
+  {"key": "FO", "nameKo": "포크볼", "veloRatio": 0.88, "breakXCm": -18, "breakZCm": 2, "staminaCost": 1.2, "isFastball": false},
+  {"key": "SC", "nameKo": "스크류볼", "veloRatio": 0.85, "breakXCm": -30, "breakZCm": -5, "staminaCost": 1.2, "isFastball": false},
+  {"key": "KN", "nameKo": "너클볼", "veloRatio": 0.78, "breakXCm": 0, "breakZCm": 0, "staminaCost": 0.8, "isFastball": false}
+ ]
+}

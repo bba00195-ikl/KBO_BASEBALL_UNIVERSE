@@ -1,0 +1,1327 @@
+{
+ "stadiums": [
+  {
+   "id": "kbo:stadium_jamsil",
+   "nameKo": "잠실야구장",
+   "foulTerritory": 1.15,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 23750,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 10000,
+     "heightCm": 260
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11300,
+     "heightCm": 260
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12500,
+     "heightCm": 260
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11300,
+     "heightCm": 260
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 10000,
+     "heightCm": 260
+    }
+   ],
+   "monthlyTempC": [
+    -2.0,
+    1.0,
+    7.0,
+    13.0,
+    18.0,
+    23.0,
+    26.0,
+    26.0,
+    21.0,
+    15.0,
+    8.0,
+    1.0
+   ],
+   "monthlyRainProb": [
+    0.05,
+    0.06,
+    0.1,
+    0.12,
+    0.13,
+    0.2,
+    0.33,
+    0.28,
+    0.16,
+    0.09,
+    0.08,
+    0.06
+   ]
+  },
+  {
+   "id": "kbo:stadium_incheon",
+   "nameKo": "인천SSG랜더스필드",
+   "foulTerritory": 0.95,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 23000,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9500,
+     "heightCm": 280
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 10800,
+     "heightCm": 280
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12000,
+     "heightCm": 280
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 10800,
+     "heightCm": 280
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9500,
+     "heightCm": 280
+    }
+   ],
+   "monthlyTempC": [
+    -2.5,
+    0.5,
+    6.5,
+    12.5,
+    17.5,
+    22.5,
+    25.5,
+    25.5,
+    20.5,
+    14.5,
+    7.5,
+    0.5
+   ],
+   "monthlyRainProb": [
+    0.05,
+    0.06,
+    0.1,
+    0.12,
+    0.13,
+    0.2,
+    0.33,
+    0.28,
+    0.16,
+    0.09,
+    0.08,
+    0.06
+   ]
+  },
+  {
+   "id": "kbo:stadium_gocheok",
+   "nameKo": "고척스카이돔",
+   "foulTerritory": 1.0,
+   "surface": "turf",
+   "roof": "dome",
+   "capacity": 16000,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9900,
+     "heightCm": 400
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11300,
+     "heightCm": 400
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12200,
+     "heightCm": 400
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11300,
+     "heightCm": 400
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9900,
+     "heightCm": 400
+    }
+   ],
+   "monthlyTempC": [
+    22.0,
+    22.0,
+    22.0,
+    22.0,
+    22.0,
+    22.0,
+    22.0,
+    22.0,
+    22.0,
+    22.0,
+    22.0,
+    22.0
+   ],
+   "monthlyRainProb": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "kbo:stadium_daejeon",
+   "nameKo": "대전한화생명볼파크",
+   "foulTerritory": 0.95,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 20000,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9900,
+     "heightCm": 350
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11200,
+     "heightCm": 350
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12200,
+     "heightCm": 450
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 10500,
+     "heightCm": 800
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9500,
+     "heightCm": 800
+    }
+   ],
+   "monthlyTempC": [
+    -1.7,
+    1.3,
+    7.3,
+    13.3,
+    18.3,
+    23.3,
+    26.3,
+    26.3,
+    21.3,
+    15.3,
+    8.3,
+    1.3
+   ],
+   "monthlyRainProb": [
+    0.05,
+    0.06,
+    0.1,
+    0.12,
+    0.13,
+    0.2,
+    0.33,
+    0.28,
+    0.16,
+    0.09,
+    0.08,
+    0.06
+   ]
+  },
+  {
+   "id": "kbo:stadium_daegu",
+   "nameKo": "대구삼성라이온즈파크",
+   "foulTerritory": 0.95,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 24000,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9950,
+     "heightCm": 360
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 10700,
+     "heightCm": 360
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12250,
+     "heightCm": 360
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 10700,
+     "heightCm": 360
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9950,
+     "heightCm": 360
+    }
+   ],
+   "monthlyTempC": [
+    -0.8,
+    2.2,
+    8.2,
+    14.2,
+    19.2,
+    24.2,
+    27.2,
+    27.2,
+    22.2,
+    16.2,
+    9.2,
+    2.2
+   ],
+   "monthlyRainProb": [
+    0.05,
+    0.06,
+    0.1,
+    0.12,
+    0.13,
+    0.2,
+    0.33,
+    0.28,
+    0.16,
+    0.09,
+    0.08,
+    0.06
+   ]
+  },
+  {
+   "id": "kbo:stadium_gwangju",
+   "nameKo": "광주-기아챔피언스필드",
+   "foulTerritory": 1.0,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 20500,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9900,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11500,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12100,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11500,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9900,
+     "heightCm": 300
+    }
+   ],
+   "monthlyTempC": [
+    -1.0,
+    2.0,
+    8.0,
+    14.0,
+    19.0,
+    24.0,
+    27.0,
+    27.0,
+    22.0,
+    16.0,
+    9.0,
+    2.0
+   ],
+   "monthlyRainProb": [
+    0.05,
+    0.06,
+    0.1,
+    0.12,
+    0.13,
+    0.2,
+    0.33,
+    0.28,
+    0.16,
+    0.09,
+    0.08,
+    0.06
+   ]
+  },
+  {
+   "id": "kbo:stadium_sajik",
+   "nameKo": "사직야구장",
+   "foulTerritory": 0.9,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 22990,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9580,
+     "heightCm": 600
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11000,
+     "heightCm": 600
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 11800,
+     "heightCm": 600
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11000,
+     "heightCm": 600
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9580,
+     "heightCm": 600
+    }
+   ],
+   "monthlyTempC": [
+    -0.7,
+    2.3,
+    8.3,
+    14.3,
+    19.3,
+    24.3,
+    27.3,
+    27.3,
+    22.3,
+    16.3,
+    9.3,
+    2.3
+   ],
+   "monthlyRainProb": [
+    0.05,
+    0.06,
+    0.1,
+    0.12,
+    0.13,
+    0.2,
+    0.33,
+    0.28,
+    0.16,
+    0.09,
+    0.08,
+    0.06
+   ]
+  },
+  {
+   "id": "kbo:stadium_changwon",
+   "nameKo": "창원NC파크",
+   "foulTerritory": 1.0,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 17983,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 10100,
+     "heightCm": 330
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11600,
+     "heightCm": 330
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12300,
+     "heightCm": 330
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11600,
+     "heightCm": 330
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 10100,
+     "heightCm": 330
+    }
+   ],
+   "monthlyTempC": [
+    -0.7,
+    2.3,
+    8.3,
+    14.3,
+    19.3,
+    24.3,
+    27.3,
+    27.3,
+    22.3,
+    16.3,
+    9.3,
+    2.3
+   ],
+   "monthlyRainProb": [
+    0.05,
+    0.06,
+    0.1,
+    0.12,
+    0.13,
+    0.2,
+    0.33,
+    0.28,
+    0.16,
+    0.09,
+    0.08,
+    0.06
+   ]
+  },
+  {
+   "id": "kbo:stadium_suwon",
+   "nameKo": "수원KT위즈파크",
+   "foulTerritory": 1.0,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 18700,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9800,
+     "heightCm": 400
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11300,
+     "heightCm": 400
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12000,
+     "heightCm": 400
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11300,
+     "heightCm": 400
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9800,
+     "heightCm": 400
+    }
+   ],
+   "monthlyTempC": [
+    -2.0,
+    1.0,
+    7.0,
+    13.0,
+    18.0,
+    23.0,
+    26.0,
+    26.0,
+    21.0,
+    15.0,
+    8.0,
+    1.0
+   ],
+   "monthlyRainProb": [
+    0.05,
+    0.06,
+    0.1,
+    0.12,
+    0.13,
+    0.2,
+    0.33,
+    0.28,
+    0.16,
+    0.09,
+    0.08,
+    0.06
+   ]
+  },
+  {
+   "id": "kbo:stadium_icheon_lg",
+   "nameKo": "LG챔피언스파크(이천)",
+   "foulTerritory": 1.0,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 2000,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 10000,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11200,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12200,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11200,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 10000,
+     "heightCm": 300
+    }
+   ],
+   "monthlyTempC": [
+    -2.5,
+    0.5,
+    6.5,
+    12.5,
+    17.5,
+    22.5,
+    25.5,
+    25.5,
+    20.5,
+    14.5,
+    7.5,
+    0.5
+   ],
+   "monthlyRainProb": [
+    0.05,
+    0.06,
+    0.1,
+    0.12,
+    0.13,
+    0.2,
+    0.33,
+    0.28,
+    0.16,
+    0.09,
+    0.08,
+    0.06
+   ]
+  },
+  {
+   "id": "kbo:stadium_icheon_doosan",
+   "nameKo": "이천베어스파크",
+   "foulTerritory": 1.0,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 2000,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9800,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11200,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12200,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11200,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9800,
+     "heightCm": 300
+    }
+   ],
+   "monthlyTempC": [
+    -2.5,
+    0.5,
+    6.5,
+    12.5,
+    17.5,
+    22.5,
+    25.5,
+    25.5,
+    20.5,
+    14.5,
+    7.5,
+    0.5
+   ],
+   "monthlyRainProb": [
+    0.05,
+    0.06,
+    0.1,
+    0.12,
+    0.13,
+    0.2,
+    0.33,
+    0.28,
+    0.16,
+    0.09,
+    0.08,
+    0.06
+   ]
+  },
+  {
+   "id": "kbo:stadium_ganghwa",
+   "nameKo": "강화SSG퓨처스필드",
+   "foulTerritory": 1.0,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 2000,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9800,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11000,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12000,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11000,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9800,
+     "heightCm": 300
+    }
+   ],
+   "monthlyTempC": [
+    -2.8,
+    0.2,
+    6.2,
+    12.2,
+    17.2,
+    22.2,
+    25.2,
+    25.2,
+    20.2,
+    14.2,
+    7.2,
+    0.2
+   ],
+   "monthlyRainProb": [
+    0.05,
+    0.06,
+    0.1,
+    0.12,
+    0.13,
+    0.2,
+    0.33,
+    0.28,
+    0.16,
+    0.09,
+    0.08,
+    0.06
+   ]
+  },
+  {
+   "id": "kbo:stadium_goyang",
+   "nameKo": "고양국가대표야구훈련장",
+   "foulTerritory": 1.0,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 2000,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9800,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11000,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12000,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11000,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9800,
+     "heightCm": 300
+    }
+   ],
+   "monthlyTempC": [
+    -2.5,
+    0.5,
+    6.5,
+    12.5,
+    17.5,
+    22.5,
+    25.5,
+    25.5,
+    20.5,
+    14.5,
+    7.5,
+    0.5
+   ],
+   "monthlyRainProb": [
+    0.05,
+    0.06,
+    0.1,
+    0.12,
+    0.13,
+    0.2,
+    0.33,
+    0.28,
+    0.16,
+    0.09,
+    0.08,
+    0.06
+   ]
+  },
+  {
+   "id": "kbo:stadium_seosan",
+   "nameKo": "서산한화이글스2군전용훈련장",
+   "foulTerritory": 1.0,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 2000,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9800,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11200,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12100,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11200,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9800,
+     "heightCm": 300
+    }
+   ],
+   "monthlyTempC": [
+    -2.0,
+    1.0,
+    7.0,
+    13.0,
+    18.0,
+    23.0,
+    26.0,
+    26.0,
+    21.0,
+    15.0,
+    8.0,
+    1.0
+   ],
+   "monthlyRainProb": [
+    0.05,
+    0.06,
+    0.1,
+    0.12,
+    0.13,
+    0.2,
+    0.33,
+    0.28,
+    0.16,
+    0.09,
+    0.08,
+    0.06
+   ]
+  },
+  {
+   "id": "kbo:stadium_gyeongsan",
+   "nameKo": "경산볼파크",
+   "foulTerritory": 1.0,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 2000,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9900,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11200,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12200,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11200,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9900,
+     "heightCm": 300
+    }
+   ],
+   "monthlyTempC": [
+    -0.8,
+    2.2,
+    8.2,
+    14.2,
+    19.2,
+    24.2,
+    27.2,
+    27.2,
+    22.2,
+    16.2,
+    9.2,
+    2.2
+   ],
+   "monthlyRainProb": [
+    0.05,
+    0.06,
+    0.1,
+    0.12,
+    0.13,
+    0.2,
+    0.33,
+    0.28,
+    0.16,
+    0.09,
+    0.08,
+    0.06
+   ]
+  },
+  {
+   "id": "kbo:stadium_hampyeong",
+   "nameKo": "함평-기아챔피언스필드",
+   "foulTerritory": 1.0,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 2000,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9800,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11200,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12100,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11200,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9800,
+     "heightCm": 300
+    }
+   ],
+   "monthlyTempC": [
+    -1.0,
+    2.0,
+    8.0,
+    14.0,
+    19.0,
+    24.0,
+    27.0,
+    27.0,
+    22.0,
+    16.0,
+    9.0,
+    2.0
+   ],
+   "monthlyRainProb": [
+    0.05,
+    0.06,
+    0.1,
+    0.12,
+    0.13,
+    0.2,
+    0.33,
+    0.28,
+    0.16,
+    0.09,
+    0.08,
+    0.06
+   ]
+  },
+  {
+   "id": "kbo:stadium_sangdong",
+   "nameKo": "김해상동야구장",
+   "foulTerritory": 1.0,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 2000,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9800,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11200,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12200,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11200,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9800,
+     "heightCm": 300
+    }
+   ],
+   "monthlyTempC": [
+    -0.7,
+    2.3,
+    8.3,
+    14.3,
+    19.3,
+    24.3,
+    27.3,
+    27.3,
+    22.3,
+    16.3,
+    9.3,
+    2.3
+   ],
+   "monthlyRainProb": [
+    0.05,
+    0.06,
+    0.1,
+    0.12,
+    0.13,
+    0.2,
+    0.33,
+    0.28,
+    0.16,
+    0.09,
+    0.08,
+    0.06
+   ]
+  },
+  {
+   "id": "kbo:stadium_masan",
+   "nameKo": "마산야구장",
+   "foulTerritory": 1.0,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 2000,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9700,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11000,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 11600,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11000,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9700,
+     "heightCm": 300
+    }
+   ],
+   "monthlyTempC": [
+    -0.7,
+    2.3,
+    8.3,
+    14.3,
+    19.3,
+    24.3,
+    27.3,
+    27.3,
+    22.3,
+    16.3,
+    9.3,
+    2.3
+   ],
+   "monthlyRainProb": [
+    0.05,
+    0.06,
+    0.1,
+    0.12,
+    0.13,
+    0.2,
+    0.33,
+    0.28,
+    0.16,
+    0.09,
+    0.08,
+    0.06
+   ]
+  },
+  {
+   "id": "kbo:stadium_iksan",
+   "nameKo": "익산야구장",
+   "foulTerritory": 1.0,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 2000,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9800,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11200,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12100,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11200,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9800,
+     "heightCm": 300
+    }
+   ],
+   "monthlyTempC": [
+    -1.2,
+    1.8,
+    7.8,
+    13.8,
+    18.8,
+    23.8,
+    26.8,
+    26.8,
+    21.8,
+    15.8,
+    8.8,
+    1.8
+   ],
+   "monthlyRainProb": [
+    0.05,
+    0.06,
+    0.1,
+    0.12,
+    0.13,
+    0.2,
+    0.33,
+    0.28,
+    0.16,
+    0.09,
+    0.08,
+    0.06
+   ]
+  },
+  {
+   "id": "kbo:stadium_mungyeong",
+   "nameKo": "문경상무야구장",
+   "foulTerritory": 1.0,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 2000,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9800,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11200,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12200,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11200,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9800,
+     "heightCm": 300
+    }
+   ],
+   "monthlyTempC": [
+    -2.5,
+    0.5,
+    6.5,
+    12.5,
+    17.5,
+    22.5,
+    25.5,
+    25.5,
+    20.5,
+    14.5,
+    7.5,
+    0.5
+   ],
+   "monthlyRainProb": [
+    0.05,
+    0.06,
+    0.1,
+    0.12,
+    0.13,
+    0.2,
+    0.33,
+    0.28,
+    0.16,
+    0.09,
+    0.08,
+    0.06
+   ]
+  },
+  {
+   "id": "kbo:stadium_ulsan",
+   "nameKo": "울산문수야구장",
+   "foulTerritory": 1.0,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 12000,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 10100,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11400,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12200,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11400,
+     "heightCm": 300
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 10100,
+     "heightCm": 300
+    }
+   ],
+   "monthlyTempC": [
+    -0.5,
+    2.5,
+    8.5,
+    14.5,
+    19.5,
+    24.5,
+    27.5,
+    27.5,
+    22.5,
+    16.5,
+    9.5,
+    2.5
+   ],
+   "monthlyRainProb": [
+    0.05,
+    0.06,
+    0.1,
+    0.12,
+    0.13,
+    0.2,
+    0.33,
+    0.28,
+    0.16,
+    0.09,
+    0.08,
+    0.06
+   ]
+  }
+ ]
+}

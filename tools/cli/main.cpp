@@ -73,7 +73,7 @@ struct Args
 void Usage()
 {
     std::printf("사용법: kbu <명령> [옵션]\n"
-                "  공통: --pack DIR (기본 data/packs/test_league)  --ruleset ID (기본 KBO_2026)\n"
+                "  공통: --pack DIR (기본 data/packs/kbo_2026 실제 KBO, 테스트용 data/packs/test_league)  --ruleset ID (기본 KBO_2026)\n"
                 "  game:   --seed N --away 팀ID --home 팀ID --jsonl 파일 --log 파일 --quiet\n"
                 "  season: --seed N --games-per-team N --threads N\n"
                 "  batch:  --seed N --games N --threads N\n"
@@ -82,7 +82,7 @@ void Usage()
                 "  calib:  --seed N --seasons N --targets 파일 (기본 data/calibration/kbo_targets_2026.json)\n"
                 "  respond: --seed N --games N(수준별 경기 수, 기본 600) --out 파일\n"
                 "유니버스 (5단계):\n"
-                "  new       --out 저장파일 [--pack DIR] [--seed N] [--year Y] [--force]\n"
+                "  new       --out 저장파일 [--pack DIR] [--seed N] [--year Y(기본: 팩 시작 연도)] [--force]\n"
                 "  advance   --save 저장파일 (--days N | --to YYYY-MM-DD | --to-phase 단계 | --seasons N) [--threads N]\n"
                 "            단계: preseason regular tiebreak postseason offseason\n"
                 "  standings --save 저장파일 [--year Y] [--league N(0=1군, 1=퓨처스)]\n"
@@ -93,6 +93,7 @@ void Usage()
                 "  txn       --save 저장파일 [--team 팀] [--player 선수] [--type 유형] [--limit N]\n"
                 "  staff     --save 저장파일 [--team 팀]\n"
                 "  dist      --save 저장파일 (능력치 분포)\n"
+                "  ovr       --save 저장파일 [--top N] (오버롤 40~99 분포와 상위 선수)\n"
                 "  box       --save 저장파일 --game 경기ID [--log]\n"
                 "  export    --save 저장파일 --game 경기ID --jsonl 파일\n"
                 "  check     --save 저장파일 [--full]\n"
@@ -108,7 +109,7 @@ struct World
 
 int Load(const Args& a, World& w)
 {
-    auto pack = data::LoadPack(a.Get("pack", "data/packs/test_league"));
+    auto pack = data::LoadPack(a.Get("pack", "data/packs/kbo_2026"));
     if (!pack) {
         std::fprintf(stderr, "데이터 팩 오류: %s\n", pack.GetError().message.c_str());
         return kData;

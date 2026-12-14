@@ -1,0 +1,28 @@
+{
+ "comment": "부상 정의 (15 §10.3). 가상 데이터 — 부위·회복 기간은 일반적인 스포츠 의학 범위를 참고한 자체 가정값.",
+ "injuries": [
+  {"id": "pitch_forearm", "nameKo": "전완근 염좌", "bodyPart": "팔꿈치", "cause": "pitching", "role": "pitcher", "weight": 5, "minDays": 7, "maxDays": 25, "reinjuryRisk": 1.0, "permanentChance": 0.0, "permanentLoss": 0},
+  {"id": "pitch_elbow_inflam", "nameKo": "팔꿈치 염증", "bodyPart": "팔꿈치", "cause": "pitching", "role": "pitcher", "weight": 4, "minDays": 10, "maxDays": 40, "reinjuryRisk": 1.5, "permanentChance": 0.02, "permanentAttrs": ["STF"], "permanentLoss": 2},
+  {"id": "pitch_ucl", "nameKo": "팔꿈치 인대 손상 (수술)", "bodyPart": "팔꿈치", "cause": "pitching", "role": "pitcher", "weight": 0.6, "minDays": 300, "maxDays": 450, "reinjuryRisk": 0.5, "permanentChance": 0.3, "permanentAttrs": ["STF", "CTL"], "permanentLoss": 3},
+  {"id": "pitch_shoulder", "nameKo": "어깨 충돌 증후군", "bodyPart": "어깨", "cause": "pitching", "role": "pitcher", "weight": 3, "minDays": 14, "maxDays": 60, "reinjuryRisk": 1.5, "permanentChance": 0.05, "permanentAttrs": ["STF"], "permanentLoss": 2},
+  {"id": "pitch_labrum", "nameKo": "어깨 관절와순 손상 (수술)", "bodyPart": "어깨", "cause": "pitching", "role": "pitcher", "weight": 0.3, "minDays": 240, "maxDays": 400, "reinjuryRisk": 0.5, "permanentChance": 0.45, "permanentAttrs": ["STF", "CTL", "STA"], "permanentLoss": 4},
+  {"id": "pitch_blister", "nameKo": "손가락 물집", "bodyPart": "손가락", "cause": "pitching", "role": "pitcher", "weight": 3, "minDays": 3, "maxDays": 14, "reinjuryRisk": 2.0, "permanentChance": 0.0, "permanentLoss": 0},
+  {"id": "pitch_back", "nameKo": "허리 통증", "bodyPart": "허리", "cause": "pitching", "role": "any", "weight": 2, "minDays": 5, "maxDays": 25, "reinjuryRisk": 1.0, "permanentChance": 0.0, "permanentLoss": 0},
+  {"id": "hbp_bruise", "nameKo": "타박상", "bodyPart": "몸통", "cause": "hbp", "role": "any", "weight": 8, "minDays": 1, "maxDays": 6, "reinjuryRisk": 0.0, "permanentChance": 0.0, "permanentLoss": 0},
+  {"id": "hbp_hand_fracture", "nameKo": "손등 골절", "bodyPart": "손", "cause": "hbp", "role": "any", "weight": 1.5, "minDays": 28, "maxDays": 56, "reinjuryRisk": 0.0, "permanentChance": 0.0, "permanentLoss": 0},
+  {"id": "hbp_head", "nameKo": "헤드샷 뇌진탕 증세", "bodyPart": "머리", "cause": "hbp", "role": "any", "weight": 0.5, "minDays": 7, "maxDays": 21, "reinjuryRisk": 0.5, "permanentChance": 0.0, "permanentLoss": 0},
+  {"id": "run_hamstring", "nameKo": "햄스트링 부분 손상", "bodyPart": "허벅지", "cause": "running", "role": "any", "weight": 6, "minDays": 10, "maxDays": 35, "reinjuryRisk": 2.0, "permanentChance": 0.02, "permanentAttrs": ["SPD"], "permanentLoss": 2},
+  {"id": "run_ankle", "nameKo": "발목 염좌", "bodyPart": "발목", "cause": "running", "role": "any", "weight": 4, "minDays": 5, "maxDays": 25, "reinjuryRisk": 1.0, "permanentChance": 0.0, "permanentLoss": 0},
+  {"id": "run_finger", "nameKo": "슬라이딩 손가락 인대 손상", "bodyPart": "손가락", "cause": "running", "role": "any", "weight": 2, "minDays": 14, "maxDays": 45, "reinjuryRisk": 0.5, "permanentChance": 0.0, "permanentLoss": 0},
+  {"id": "run_knee_acl", "nameKo": "무릎 전방십자인대 파열 (수술)", "bodyPart": "무릎", "cause": "running", "role": "any", "weight": 0.25, "minDays": 240, "maxDays": 330, "reinjuryRisk": 0.5, "permanentChance": 0.4, "permanentAttrs": ["SPD", "FLD_RANGE"], "permanentLoss": 5},
+  {"id": "fld_collision", "nameKo": "수비 충돌 타박", "bodyPart": "몸통", "cause": "fielding", "role": "fielder", "weight": 4, "minDays": 2, "maxDays": 10, "reinjuryRisk": 0.0, "permanentChance": 0.0, "permanentLoss": 0},
+  {"id": "fld_shoulder_dive", "nameKo": "다이빙 어깨 탈구", "bodyPart": "어깨", "cause": "fielding", "role": "fielder", "weight": 1, "minDays": 21, "maxDays": 60, "reinjuryRisk": 1.5, "permanentChance": 0.08, "permanentAttrs": ["ARM_STR"], "permanentLoss": 3},
+  {"id": "fld_finger_fracture", "nameKo": "손가락 골절", "bodyPart": "손가락", "cause": "fielding", "role": "any", "weight": 1.5, "minDays": 21, "maxDays": 42, "reinjuryRisk": 0.0, "permanentChance": 0.0, "permanentLoss": 0},
+  {"id": "fld_knee", "nameKo": "무릎 염좌", "bodyPart": "무릎", "cause": "fielding", "role": "any", "weight": 2, "minDays": 7, "maxDays": 28, "reinjuryRisk": 1.0, "permanentChance": 0.0, "permanentLoss": 0},
+  {"id": "non_oblique", "nameKo": "옆구리 근육 손상", "bodyPart": "옆구리", "cause": "nongame", "role": "any", "weight": 4, "minDays": 14, "maxDays": 40, "reinjuryRisk": 1.5, "permanentChance": 0.0, "permanentLoss": 0},
+  {"id": "non_back", "nameKo": "허리 디스크 증세", "bodyPart": "허리", "cause": "nongame", "role": "any", "weight": 2, "minDays": 10, "maxDays": 60, "reinjuryRisk": 1.5, "permanentChance": 0.03, "permanentAttrs": ["POW_L", "POW_R", "STA"], "permanentLoss": 2},
+  {"id": "non_illness", "nameKo": "몸살 (질병)", "bodyPart": "전신", "cause": "nongame", "role": "any", "weight": 5, "minDays": 2, "maxDays": 8, "reinjuryRisk": 0.0, "permanentChance": 0.0, "permanentLoss": 0},
+  {"id": "non_wrist", "nameKo": "손목 건초염", "bodyPart": "손목", "cause": "nongame", "role": "fielder", "weight": 2, "minDays": 10, "maxDays": 35, "reinjuryRisk": 1.0, "permanentChance": 0.02, "permanentAttrs": ["POW_L", "POW_R"], "permanentLoss": 2},
+  {"id": "non_calf", "nameKo": "종아리 근육 경련", "bodyPart": "종아리", "cause": "nongame", "role": "any", "weight": 3, "minDays": 3, "maxDays": 15, "reinjuryRisk": 1.0, "permanentChance": 0.0, "permanentLoss": 0}
+ ]
+}

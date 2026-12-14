@@ -60,6 +60,7 @@ void Universe::MilitaryEvents(Date today)
             TrimContracted(team, today, TopRules().roster.contractedMax, "전역 복귀 정원 정리");
         }
     }
+    SangmuTopUp(today);
 
     // 상무 지원: 구단별 핵심 선수(가치 상위 N명)는 지원하지 않는다
     if (mmdd == M.applyMmdd) {
@@ -178,6 +179,65 @@ void Universe::MilitaryEvents(Date today)
         if (sangmu + active > 0) {
             notices.push_back("입대: 상무 " + std::to_string(sangmu) + "명, 일반 " + std::to_string(active) + "명");
         }
+    }
+}
+
+// 상무 팀 최소 인원 유지: 실제 상무는 KBO 구단 소속이 아닌 대학·실업 출신 입대자도 있다 (가정, 15 §21).
+// 인원이 모자라면 그런 입대자를 생성해 채운다 (무소속, 전역하면 자유계약 선수). 투수·야수 절반씩 목표.
+void Universe::SangmuTopUp(Date today)
+{
+    const int target = static_cast<int>(career.sangmuRosterMin);
+    bool hasMilitaryTeam = false;
+    for (const domain::Team& t : pack.teams) {
+        hasMilitaryTeam = hasMilitaryTeam || t.level == domain::TeamLevel::Military;
+    }
+    if (target <= 0 || !hasMilitaryTeam) {
+        return;
+    }
+    int pitchers = 0;
+    int fielders = 0;
+    for (std::size_t i = 0; i < state.people.size(); ++i) {
+        const Person& p = state.people[i];
+        if (p.status == PlayerStatus::Military && p.military == data::MilitaryStatus::ServingSangmu) {
+            (pack.players[i].role == domain::RegisteredRole::Pitcher ? pitchers : fielders) += 1;
+        }
+    }
+    const int year = today.Year();
+    int added = 0;
+    for (int guard = 0; guard < 60 && (pitchers + fielders < target || fielders < target / 2 || pitchers < target / 2 - 2);
+         ++guard) {
+        const bool pitcher = fielders >= target / 2 && (pitchers < fielders || fielders >= target / 2 + 2);
+        random::Rng rng = RngFor("sangmu-outside", today, static_cast<std::uint64_t>(guard));
+        Person person;
+        const domain::EntryPath path = rng.Bernoulli(0.7) ? domain::EntryPath::College : domain::EntryPath::Independent;
+        domain::Player pl = GenerateProspect(rng, year, path, rng.Normal(career.sangmuOutsideQuality, 4.0), pitcher, person);
+        // 입대 나이 (만 22~26세)
+        pl.birthYear = year - 22 - static_cast<int>(rng.NextBelow(5));
+        FillFielderPitching(pl);
+        for (std::size_t a = 0; a < domain::kPitAttrCount; ++a) {
+            person.basePit[a] = std::max(person.basePit[a], pl.pit[a]);
+        }
+        InitPotentials(person, pl, year, 2000000ULL + state.generatedPlayers);
+        ++state.generatedPlayers;
+        person.status = PlayerStatus::FreeAgent;
+        person.org = TeamId{};
+        person.military = data::MilitaryStatus::Pending;
+        person.sangmuAccepted = true;
+        const PlayerId id = AddPlayer(std::move(pl), std::move(person));
+        Transaction t;
+        t.date = today;
+        t.type = TxnType::Enlist;
+        t.player = id;
+        t.value = 1;
+        t.note = "상무 입대 (KBO 외 출신)";
+        if (!ApplyTransaction(std::move(t)).Ok()) {
+            break;
+        }
+        (pitcher ? pitchers : fielders) += 1;
+        ++added;
+    }
+    if (added > 0) {
+        notices.push_back("상무: KBO 외 출신 입대자 " + std::to_string(added) + "명으로 인원 보충");
     }
 }
 

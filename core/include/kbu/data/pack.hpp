@@ -24,6 +24,7 @@ struct PackManifest
     std::string version;
     int schemaVersion = 0;
     std::string license;
+    int startYear = 0; // 0 = 지정 없음
 };
 
 // RuleSet 항목 하나 (05 §1.1). 4단계에서는 모든 값을 숫자로 표현한다 (불리언은 0/1).

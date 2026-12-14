@@ -112,10 +112,14 @@ yyjson_val* GetArray(Ctx& ctx, yyjson_val* obj, const char* key, const std::stri
 
 bool ParseManifest(Ctx& ctx, yyjson_val* root, PackManifest& m)
 {
-    return GetString(ctx, root, "packId", "", m.packId) && GetString(ctx, root, "name", "", m.name) &&
-           GetString(ctx, root, "version", "", m.version) &&
-           GetInt(ctx, root, "schemaVersion", "", m.schemaVersion, 1, 1000) &&
-           GetString(ctx, root, "license", "", m.license);
+    if (!(GetString(ctx, root, "packId", "", m.packId) && GetString(ctx, root, "name", "", m.name) &&
+          GetString(ctx, root, "version", "", m.version) &&
+          GetInt(ctx, root, "schemaVersion", "", m.schemaVersion, 1, 1000) &&
+          GetString(ctx, root, "license", "", m.license))) {
+        return false;
+    }
+    // 선택: 이 팩으로 새 유니버스를 만들 때의 기본 시작 연도
+    return yyjson_obj_get(root, "startYear") == nullptr || GetInt(ctx, root, "startYear", "", m.startYear, 1982, 2200);
 }
 
 bool ParsePitchTypes(Ctx& ctx, yyjson_val* root, std::vector<domain::PitchTypeDef>& out)
@@ -460,7 +464,7 @@ bool ParsePlayers(Ctx& ctx, yyjson_val* root, LoadedPack& pack)
                 return false;
             }
             if (yyjson_obj_get(c, "uniformNumber") != nullptr &&
-                !GetInt(ctx, c, "uniformNumber", cpath, career.uniformNumber, 0, 99)) {
+                !GetInt(ctx, c, "uniformNumber", cpath, career.uniformNumber, 0, 199)) { // KBO 육성선수는 100번대
                 return false;
             }
             if (yyjson_val* m = yyjson_obj_get(c, "military"); m != nullptr) {

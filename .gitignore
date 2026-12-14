@@ -19,3 +19,7 @@ __pycache__/
 
 # 로컬 Claude 설정
 .claude/settings.local.json
+# KBO 사이트 원본 HTML 캐시 (재생성 가능, 대용량)
+data/raw/kbo_2026/html/
+*.kbu
+*.kbu.bak*

@@ -16,7 +16,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CALIB = ROOT / "data" / "packs" / "test_league" / "calibration.json"
+PACK = ROOT / "data" / "packs" / "kbo_2026"  # --pack 으로 바꿈
+CALIB = PACK / "calibration.json"
 KBU = ROOT / "out" / "build" / "release" / "kbu.exe"
 
 # (지표, 계수, 방식, 이득, 하한, 상한)
@@ -58,7 +59,7 @@ def write_value(text, key, value):
 
 def run_calib(seasons, seed):
     out = ROOT / "out" / "calib_last.csv"
-    cmd = [str(KBU), "calib", "--seasons", str(seasons), "--seed", str(seed), "--csv", str(out)]
+    cmd = [str(KBU), "calib", "--pack", str(PACK), "--seasons", str(seasons), "--seed", str(seed), "--csv", str(out)]
     r = subprocess.run(cmd, cwd=ROOT, capture_output=True)
     if r.returncode not in (0,):
         sys.stderr.write(r.stderr.decode("utf-8", "replace"))
@@ -79,7 +80,11 @@ def main():
     ap.add_argument("--seasons", type=int, default=5)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--damping", type=float, default=0.8)
+    ap.add_argument("--pack", default="data/packs/kbo_2026")
     args = ap.parse_args()
+    global PACK, CALIB
+    PACK = (ROOT / args.pack).resolve()
+    CALIB = PACK / "calibration.json"
 
     for it in range(args.iterations + 1):
         rows = run_calib(args.seasons, args.seed)

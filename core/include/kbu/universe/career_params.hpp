@@ -92,6 +92,8 @@ struct CareerParams
     // 군 복무 (15 §10.4)
     double sangmuCoreRank = 0;       // 구단 가치 상위 N명은 상무 지원하지 않음
     double sangmuPitcherShare = 0;   // 상무 선발 중 투수 비율
+    double sangmuRosterMin = 0;      // 상무 팀 최소 인원: 모자라면 KBO 밖(대학·실업) 출신 입대자로 채운다
+    double sangmuOutsideQuality = 0; // 그 입대자의 수준 (1군 평균 50 대비)
     double activeDutyAge = 0;        // 상무 미선발 시 이 나이 이상이면 일반 입대
     // 스태프 (15 §10.5)
     double staffMmdd = 0, managerFireRank = 0, managerFireChance = 0, coachFireChance = 0;

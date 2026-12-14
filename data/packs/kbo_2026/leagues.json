@@ -1,0 +1,186 @@
+{
+ "leagues": [
+  {
+   "id": "kbo:league_kbo",
+   "nameKo": "KBO 리그",
+   "level": "first",
+   "rulesetPrefix": "KBO_",
+   "postseasonRulesetSuffix": "_POSTSEASON",
+   "teams": [
+    "kbo:team_lg",
+    "kbo:team_doosan",
+    "kbo:team_ssg",
+    "kbo:team_kiwoom",
+    "kbo:team_hanwha",
+    "kbo:team_samsung",
+    "kbo:team_kia",
+    "kbo:team_lotte",
+    "kbo:team_nc",
+    "kbo:team_kt"
+   ],
+   "standings": {
+    "tiebreakGameRanks": [
+     1,
+     5
+    ],
+    "tiebreakers": [
+     "HEAD_TO_HEAD_WINPCT",
+     "HEAD_TO_HEAD_RUNS",
+     "PREV_SEASON_RANK"
+    ]
+   },
+   "postseason": {
+    "rounds": [
+     {
+      "id": "WC",
+      "nameKo": "와일드카드 결정전",
+      "slots": [
+       "seed:4",
+       "seed:5"
+      ],
+      "winsNeeded": 2,
+      "higherStartWins": 1,
+      "maxGames": 2,
+      "tieAdvancesHigher": true,
+      "homePattern": "HH"
+     },
+     {
+      "id": "SEMI",
+      "nameKo": "준플레이오프",
+      "slots": [
+       "seed:3",
+       "winner:WC"
+      ],
+      "winsNeeded": 3,
+      "higherStartWins": 0,
+      "maxGames": 5,
+      "tieAdvancesHigher": false,
+      "homePattern": "HHAAH"
+     },
+     {
+      "id": "PO",
+      "nameKo": "플레이오프",
+      "slots": [
+       "seed:2",
+       "winner:SEMI"
+      ],
+      "winsNeeded": 3,
+      "higherStartWins": 0,
+      "maxGames": 5,
+      "tieAdvancesHigher": false,
+      "homePattern": "HHAAH"
+     },
+     {
+      "id": "KS",
+      "nameKo": "한국시리즈",
+      "slots": [
+       "seed:1",
+       "winner:PO"
+      ],
+      "winsNeeded": 4,
+      "higherStartWins": 0,
+      "maxGames": 7,
+      "tieAdvancesHigher": false,
+      "homePattern": "HHAAAHH"
+     }
+    ]
+   }
+  },
+  {
+   "id": "kbo:league_futures",
+   "nameKo": "KBO 퓨처스리그",
+   "level": "futures",
+   "rulesetPrefix": "KBO_FUTURES_",
+   "postseasonRulesetSuffix": "_POSTSEASON",
+   "teams": [
+    "kbo:team_sangmu",
+    "kbo:team_lg_futures",
+    "kbo:team_doosan_futures",
+    "kbo:team_ssg_futures",
+    "kbo:team_kiwoom_futures",
+    "kbo:team_hanwha_futures",
+    "kbo:team_ulsan",
+    "kbo:team_samsung_futures",
+    "kbo:team_kia_futures",
+    "kbo:team_lotte_futures",
+    "kbo:team_nc_futures",
+    "kbo:team_kt_futures"
+   ],
+   "divisions": [
+    {
+     "nameKo": "북부리그",
+     "teams": [
+      "kbo:team_sangmu",
+      "kbo:team_lg_futures",
+      "kbo:team_doosan_futures",
+      "kbo:team_ssg_futures",
+      "kbo:team_kiwoom_futures",
+      "kbo:team_hanwha_futures"
+     ]
+    },
+    {
+     "nameKo": "남부리그",
+     "teams": [
+      "kbo:team_ulsan",
+      "kbo:team_samsung_futures",
+      "kbo:team_kia_futures",
+      "kbo:team_lotte_futures",
+      "kbo:team_nc_futures",
+      "kbo:team_kt_futures"
+     ]
+    }
+   ],
+   "standings": {
+    "tiebreakGameRanks": [],
+    "tiebreakers": [
+     "HEAD_TO_HEAD_WINPCT",
+     "HEAD_TO_HEAD_RUNS",
+     "PREV_SEASON_RANK"
+    ]
+   },
+   "postseason": {
+    "rounds": [
+     {
+      "id": "FN",
+      "nameKo": "북부리그 준플레이오프",
+      "slots": [
+       "div:0:1",
+       "div:0:2"
+      ],
+      "winsNeeded": 1,
+      "higherStartWins": 0,
+      "maxGames": 1,
+      "tieAdvancesHigher": true,
+      "homePattern": "H"
+     },
+     {
+      "id": "FS",
+      "nameKo": "남부리그 준플레이오프",
+      "slots": [
+       "div:1:1",
+       "div:1:2"
+      ],
+      "winsNeeded": 1,
+      "higherStartWins": 0,
+      "maxGames": 1,
+      "tieAdvancesHigher": true,
+      "homePattern": "H"
+     },
+     {
+      "id": "FF",
+      "nameKo": "퓨처스 챔피언결정전",
+      "slots": [
+       "winner:FN",
+       "winner:FS"
+      ],
+      "winsNeeded": 1,
+      "higherStartWins": 0,
+      "maxGames": 1,
+      "tieAdvancesHigher": true,
+      "homePattern": "H"
+     }
+    ]
+   }
+  }
+ ]
+}

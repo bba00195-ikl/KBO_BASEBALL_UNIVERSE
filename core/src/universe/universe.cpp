@@ -162,6 +162,9 @@ Result<std::unique_ptr<Universe>> Universe::Create(const std::filesystem::path& 
         return st.GetError();
     }
     u->state.seed = seed;
+    if (startYear <= 0) { // 0 = 팩이 정한 시작 연도 (없으면 2026)
+        startYear = u->pack.manifest.startYear > 0 ? u->pack.manifest.startYear : 2026;
+    }
     u->state.date = Date::FromYmd(startYear, 1, 1);
     u->state.year = startYear;
     u->FillFielderPitching();
@@ -173,6 +176,7 @@ Result<std::unique_ptr<Universe>> Universe::Create(const std::filesystem::path& 
     u->ApplyManagers();
     u->ApplyEffectiveAll();
     u->RebuildRosters(u->state.date);
+    u->BuildOverallCurve(); // 시작 명단 확정 뒤 (15 §21)
     return u;
 }
 
@@ -199,6 +203,9 @@ Result<std::unique_ptr<Universe>> Universe::FromState(const std::filesystem::pat
             u->pack.playerIndex[pl.sourceId] = pl.id.value;
         }
         u->pack.careers.resize(u->pack.players.size());
+    }
+    if (u->state.ovrKnots.empty()) {
+        u->BuildOverallCurve(); // 형식 4 이전 저장 파일: 불러온 시점 기준으로 만든다
     }
     // 스키마 1 저장 파일: 그때 없던 리그(퓨처스)는 이번 시즌을 쉬고 다음 시즌부터 진행 (15 §5.3)
     for (std::size_t li = 0; li < u->pack.leagues.size(); ++li) {

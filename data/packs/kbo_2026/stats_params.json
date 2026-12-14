@@ -1,0 +1,30 @@
+{
+ "comment": "기록·WAR 계수 (15 §8). 자체 산식 — 계수는 공개 세이버메트릭스 관례값을 출발점으로 둔 가정값이다.",
+ "values": {
+  "replacementWinPct": 0.294,
+  "positionPlayerWarShare": 0.57,
+  "runsPerWinMult": 1.5,
+  "runsPerWinAdd": 3.0,
+  "fieldingRunsPerOut": 0.8,
+  "extraBaseRuns": 0.2,
+  "baserunningOutRuns": 0.5,
+  "sbRuns": 0.2,
+  "csRunsBase": 0.075,
+  "fipHr": 13.0,
+  "fipBb": 3.0,
+  "fipK": 2.0,
+  "parkRegression": 0.5,
+  "qualifyPaPerTeamGame": 3.1,
+  "qualifyIpPerTeamGame": 1.0,
+  "posRuns_P": 0.0,
+  "posRuns_C": 12.5,
+  "posRuns_1B": -12.5,
+  "posRuns_2B": 2.5,
+  "posRuns_3B": 2.5,
+  "posRuns_SS": 7.5,
+  "posRuns_LF": -7.5,
+  "posRuns_CF": 2.5,
+  "posRuns_RF": -7.5,
+  "posRuns_DH": -17.5
+ }
+}

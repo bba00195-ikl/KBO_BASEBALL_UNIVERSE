@@ -64,6 +64,14 @@ public:
     int Age(PlayerId id, int year) const; // 그 해 나이 (연 나이)
     // 선수 가치 (로스터 AI·은퇴 판단용, 실제 능력치 기준)
     double PlayerValue(PlayerId id) const;
+    // 종합 가치 (기본 능력치 기준). 오버롤 변환표의 입력.
+    static double CompositeValue(const domain::Player& pl, const std::array<std::uint8_t, domain::kBatAttrCount>& bat,
+                                 const std::array<std::uint8_t, domain::kPitAttrCount>& pit);
+    // 오버롤 40~99 (15 §21)
+    int Overall(PlayerId id) const;
+    double OverallKey(PlayerId id) const;
+    int OverallOf(double value) const;
+    bool InOverallPopulation(PlayerId id) const; // 오버롤 분포 기준 모집단 (프로 구단 소속선수)
     std::vector<PlayerId> OrgPlayers(TeamId org) const; // 보유 선수 (복무·지명 대기 포함)
 
     // 이번 시즌 경기들의 이벤트로 기록을 다시 만든다 (불러오기·무결성 검사)
@@ -107,6 +115,7 @@ private:
     void InitPeople(int year);
     void FillFielderPitching();
     void FillFielderPitching(domain::Player& pl) const;
+    void BuildOverallCurve();
     Person MakePerson(std::size_t index, const data::InitialCareer& c, int year) const;
     void InitPotentials(Person& p, const domain::Player& pl, int year, std::uint64_t key) const;
     void ApplyEffective(PlayerId id);
@@ -168,6 +177,7 @@ private:
 
     // ---- 군 복무 (military.cpp) ----
     void MilitaryEvents(calendar::Date today);
+    void SangmuTopUp(calendar::Date today);
 
     std::filesystem::path packDir;
     data::LoadedPack pack;

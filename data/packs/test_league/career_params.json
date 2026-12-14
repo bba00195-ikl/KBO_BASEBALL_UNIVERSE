@@ -57,6 +57,8 @@
   "military.rustRecoveryDays": 10,
   "military.sangmuCoreRank": 12,
   "military.sangmuPitcherShare": 0.5,
+  "military.sangmuRosterMin": 26,
+  "military.sangmuOutsideQuality": -14,
   "military.activeDutyAge": 25,
   "injury.hbpChance": 0.03,
   "injury.runningPerPa": 0.0006,

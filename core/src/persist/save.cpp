@@ -24,8 +24,8 @@ namespace {
 
 // 상태 BLOB 형식 버전 (meta.blob_version). 1 = M1 (IoCore 에 투수 등판 기록, LeagueSeason 에 단계 없음).
 // 불러오기 중에만 바뀐다 (단일 스레드).
-// 2 = M2 (선수 상태·스태프·서스펜디드), 3 = 일정 경기에 서스펜디드 재개 표시.
-constexpr int kBlobVersion = 3;
+// 2 = M2 (선수 상태·스태프·서스펜디드), 3 = 일정 경기에 서스펜디드 재개 표시, 4 = 오버롤 변환표.
+constexpr int kBlobVersion = 4;
 int g_blobVersion = kBlobVersion;
 
 template <class A> void IoDate(A& a, Date& d)
@@ -316,6 +316,9 @@ template <class A> void IoCore(A& a, UniverseState& s)
         for (auto& [k, v] : prev) {
             s.prevSeasonOrder[k] = v;
         }
+    }
+    if (g_blobVersion >= 4) {
+        IoVector(a, s.ovrKnots, [](A& ar, std::pair<double, double>& k) { ar.Bits(k.first), ar.Bits(k.second); }); // 비트 그대로
     }
 }
 

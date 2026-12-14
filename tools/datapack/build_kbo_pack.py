@@ -1,0 +1,710 @@
+"""실제 KBO 데이터 팩(kbo_2026) 생성기 — 개인 용도 (00 결정 기록 Q06 보완).
+
+입력 (tools/datapack/kbo_fetch.py, kbo_defense.py 결과):
+    data/raw/kbo_2026/players.json   선수 프로필 + 연도별 1군·퓨처스 기록
+    data/raw/kbo_2026/defense.json   2025·2026 포지션별 수비 기록
+출력: data/packs/kbo_2026/ (players, teams, stadiums, leagues, manifest + 규정·보정 파일은 test_league 에서 복사)
+
+능력치 변환 원칙 (03 문서 스케일: 1~100, 50 = 1군 평균, 표준편차 ≈ 10~12):
+  - 2024~2026 1군 기록을 최근 연도 가중(3:4:5)으로 합하고, 퓨처스 기록은 1군 수준으로 환산(가정 계수)해 절반 가중.
+  - 비율 지표는 표본(타석·상대 타자)에 따라 리그 평균으로 회귀시킨 뒤, 1군 주전급 분포 기준 z 점수로 능력치를 만든다.
+  - 기록이 없는 선수(신인·새 외국인)는 계약금·연봉·나이로 추정한다 (가정).
+  - 구속·구종·좌우 상대 능력은 공식 기록이 없어 다른 지표로 추정한다 (가정, 에디터로 수정 가능).
+결정론: 같은 입력이면 같은 출력 (난수 대신 선수 ID 기반 해시).
+
+사용: python -I tools/datapack/build_kbo_pack.py
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import shutil
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+RAW = ROOT / "data" / "raw" / "kbo_2026"
+OUT = ROOT / "data" / "packs" / "kbo_2026"
+SRC = ROOT / "data" / "packs" / "test_league"
+START_YEAR = 2027  # 2026 시즌 종료 뒤 오프시즌 명단으로 2027 시즌을 시작한다
+
+YEAR_W = {2026: 5.0, 2025: 4.0, 2024: 3.0}
+FUT_W = 0.5
+
+# 구단: (코드, id, 이름, 약칭, 1군 구장 key, 퓨처스 이름, 퓨처스 구장 key, 퓨처스 지구 0=북부 1=남부)
+TEAMS = [
+    ("LG", "lg", "LG 트윈스", "LG", "jamsil", "LG 퓨처스", "icheon_lg", 0),
+    ("OB", "doosan", "두산 베어스", "두산", "jamsil", "두산 퓨처스", "icheon_doosan", 0),
+    ("SK", "ssg", "SSG 랜더스", "SSG", "incheon", "SSG 퓨처스", "ganghwa", 0),
+    ("WO", "kiwoom", "키움 히어로즈", "키움", "gocheok", "고양 히어로즈", "goyang", 0),
+    ("HH", "hanwha", "한화 이글스", "한화", "daejeon", "한화 퓨처스", "seosan", 0),
+    ("SS", "samsung", "삼성 라이온즈", "삼성", "daegu", "삼성 퓨처스", "gyeongsan", 1),
+    ("HT", "kia", "KIA 타이거즈", "KIA", "gwangju", "KIA 퓨처스", "hampyeong", 1),
+    ("LT", "lotte", "롯데 자이언츠", "롯데", "sajik", "롯데 퓨처스", "sangdong", 1),
+    ("NC", "nc", "NC 다이노스", "NC", "changwon", "NC 퓨처스", "masan", 1),
+    ("KT", "kt", "KT 위즈", "KT", "suwon", "KT 퓨처스", "iksan", 1),
+]
+TEAM_BY_CODE = {t[0]: t for t in TEAMS}
+TEAM_BY_NAME = {"LG": "LG", "두산": "OB", "SSG": "SK", "SK": "SK", "키움": "WO", "넥센": "WO", "히어로즈": "WO",
+                "한화": "HH", "삼성": "SS", "KIA": "HT", "롯데": "LT", "NC": "NC", "KT": "KT"}
+
+# 구장 (공개 자료 기준 근사값, 가정): 좌·좌중·중·우중·우 거리(m), 펜스 높이(m), 관중, 지붕, 기온 보정
+STADIUMS = {
+    "jamsil": ("잠실야구장", (100, 113, 125, 113, 100), (2.6, 2.6, 2.6, 2.6, 2.6), 23750, "open", 0.0, 1.15),
+    "incheon": ("인천SSG랜더스필드", (95, 108, 120, 108, 95), (2.8, 2.8, 2.8, 2.8, 2.8), 23000, "open", -0.5, 0.95),
+    "gocheok": ("고척스카이돔", (99, 113, 122, 113, 99), (4.0, 4.0, 4.0, 4.0, 4.0), 16000, "dome", 0.0, 1.0),
+    "daejeon": ("대전한화생명볼파크", (99, 112, 122, 105, 95), (3.5, 3.5, 4.5, 8.0, 8.0), 20000, "open", 0.3, 0.95),
+    "daegu": ("대구삼성라이온즈파크", (99.5, 107, 122.5, 107, 99.5), (3.6, 3.6, 3.6, 3.6, 3.6), 24000, "open", 1.2, 0.95),
+    "gwangju": ("광주-기아챔피언스필드", (99, 115, 121, 115, 99), (3.0, 3.0, 3.0, 3.0, 3.0), 20500, "open", 1.0, 1.0),
+    "sajik": ("사직야구장", (95.8, 110, 118, 110, 95.8), (6.0, 6.0, 6.0, 6.0, 6.0), 22990, "open", 1.3, 0.9),
+    "changwon": ("창원NC파크", (101, 116, 123, 116, 101), (3.3, 3.3, 3.3, 3.3, 3.3), 17983, "open", 1.3, 1.0),
+    "suwon": ("수원KT위즈파크", (98, 113, 120, 113, 98), (4.0, 4.0, 4.0, 4.0, 4.0), 18700, "open", 0.0, 1.0),
+    # 퓨처스 구장
+    "icheon_lg": ("LG챔피언스파크(이천)", (100, 112, 122, 112, 100), (3.0,) * 5, 2000, "open", -0.5, 1.0),
+    "icheon_doosan": ("이천베어스파크", (98, 112, 122, 112, 98), (3.0,) * 5, 2000, "open", -0.5, 1.0),
+    "ganghwa": ("강화SSG퓨처스필드", (98, 110, 120, 110, 98), (3.0,) * 5, 2000, "open", -0.8, 1.0),
+    "goyang": ("고양국가대표야구훈련장", (98, 110, 120, 110, 98), (3.0,) * 5, 2000, "open", -0.5, 1.0),
+    "seosan": ("서산한화이글스2군전용훈련장", (98, 112, 121, 112, 98), (3.0,) * 5, 2000, "open", 0.0, 1.0),
+    "gyeongsan": ("경산볼파크", (99, 112, 122, 112, 99), (3.0,) * 5, 2000, "open", 1.2, 1.0),
+    "hampyeong": ("함평-기아챔피언스필드", (98, 112, 121, 112, 98), (3.0,) * 5, 2000, "open", 1.0, 1.0),
+    "sangdong": ("김해상동야구장", (98, 112, 122, 112, 98), (3.0,) * 5, 2000, "open", 1.3, 1.0),
+    "masan": ("마산야구장", (97, 110, 116, 110, 97), (3.0,) * 5, 2000, "open", 1.3, 1.0),
+    "iksan": ("익산야구장", (98, 112, 121, 112, 98), (3.0,) * 5, 2000, "open", 0.8, 1.0),
+    "mungyeong": ("문경상무야구장", (98, 112, 122, 112, 98), (3.0,) * 5, 2000, "open", -0.5, 1.0),
+    "ulsan": ("울산문수야구장", (101, 114, 122, 114, 101), (3.0,) * 5, 12000, "open", 1.5, 1.0),
+}
+# 2026-12-07 상무 입대 (국군체육부대 2026-08-06 최종 합격 발표, 스타뉴스 2026-08-07 보도). (구단, 이름, 투타 조건)
+# 최준용은 아시안게임 금메달 시 입대 취소 조건이었으나 결과 미확인 → 입대로 가정
+SANGMU_2026_DEC = [("HT", "정해영", None), ("HT", "한재승", None), ("HT", "윤도현", None),
+                   ("LT", "최준용", None), ("LT", "이민석", None), ("LT", "이호준", None),
+                   ("SS", "이승현", "좌"), ("SS", "함수호", None), ("SS", "심재훈", None),
+                   ("OB", "최지강", None), ("WO", "원성준", None)]
+
+BASE_TEMP = [-2, 1, 7, 13, 18, 23, 26, 26, 21, 15, 8, 1]
+BASE_RAIN = [0.05, 0.06, 0.10, 0.12, 0.13, 0.20, 0.33, 0.28, 0.16, 0.09, 0.08, 0.06]
+
+BAT_KEYS = ["CON_L", "CON_R", "POW_L", "POW_R", "EYE", "DIS", "SPD", "BRS", "STL", "FLD_RANGE",
+            "FLD_HANDS", "FLD_REACT", "ARM_STR", "ARM_ACC", "BNT", "LAU", "PUL", "BLK", "POP", "LED"]
+PIT_KEYS = ["CTL", "CMD", "STF", "STA", "REC", "BRK", "CLU", "HLD", "PFD", "DEC", "VS_L", "VS_R"]
+POS_KO = {"투수": "P", "포수": "C", "1루수": "1B", "2루수": "2B", "3루수": "3B", "유격수": "SS",
+          "좌익수": "LF", "중견수": "CF", "우익수": "RF"}
+
+
+def clamp(v: float, lo: int = 10, hi: int = 99) -> int:
+    return int(max(lo, min(hi, round(v))))
+
+
+def h01(*parts) -> float:
+    """선수 ID 기반 결정론 난수 [0, 1)."""
+    d = hashlib.sha256("|".join(str(p) for p in parts).encode()).digest()
+    return int.from_bytes(d[:8], "big") / 2 ** 64
+
+
+def hgauss(*parts) -> float:
+    u1 = max(1e-12, h01(*parts, "a"))
+    u2 = h01(*parts, "b")
+    return math.sqrt(-2 * math.log(u1)) * math.cos(2 * math.pi * u2)
+
+
+def age_of(birth: str, year: int = START_YEAR) -> int:
+    return year - int(birth[:4]) if birth else 25
+
+
+# ---------------------------------------------------------------- 기록 합산
+
+HIT_FIELDS = ["PA", "AB", "H", "2B", "3B", "HR", "BB", "HBP", "SO", "SB", "CS", "GDP", "G"]
+PIT_FIELDS = ["TBF", "IP", "H", "HR", "BB", "HBP", "SO", "G", "ER", "R"]
+# 퓨처스 → 1군 환산 (가정): 퓨처스 성적은 1군에서 삼진이 늘고, 볼넷·장타·인플레이 안타가 줄어든다
+FUT_HIT = {"SO": 1.18, "BB": 0.88, "HR": 0.62, "2B": 0.85, "3B": 0.85, "H": 0.90}
+FUT_PIT = {"SO": 0.85, "BB": 1.12, "HR": 1.45, "H": 1.08}
+
+
+def combine(rows_top, rows_fut, fields, fut_scale):
+    tot = {f: 0.0 for f in fields}
+    top_n = 0.0
+    for rows, w_base, scale in ((rows_top, 1.0, None), (rows_fut, FUT_W, fut_scale)):
+        for r in rows:
+            w = YEAR_W.get(r.get("year"), 0.0)
+            if w <= 0:
+                continue
+            w *= w_base
+            for f in fields:
+                v = r.get(f, 0) or 0
+                if not isinstance(v, (int, float)):
+                    v = 0
+                if scale and f in scale:
+                    v *= scale[f]
+                tot[f] += w * v
+            if scale is None:
+                top_n += w * (r.get("PA", 0) or r.get("TBF", 0) or 0)
+    tot["_topShare"] = top_n
+    return tot
+
+
+def reg(num, den, lg, k):
+    return (num + lg * k) / (den + k) if den + k > 0 else lg
+
+
+# ---------------------------------------------------------------- 메인 변환
+
+
+class Builder:
+    def __init__(self, raw, defense):
+        self.raw = [p for p in raw if "error" not in p and p.get("profile", {}).get("name")]
+        self.defense = defense
+        self.lg_hit = {}
+        self.lg_pit = {}
+        self.sd = {}
+
+    # 리그 평균·분포 (2026 1군, 타석·상대 타자 가중)
+    def league(self):
+        H = {f: 0.0 for f in HIT_FIELDS}
+        P = {f: 0.0 for f in PIT_FIELDS}
+        for p in self.raw:
+            for r in p.get("top", []):
+                if r.get("year") != 2026:
+                    continue
+                src = HIT_FIELDS if p["kind"] == "H" else PIT_FIELDS
+                tgt = H if p["kind"] == "H" else P
+                for f in src:
+                    v = r.get(f, 0)
+                    tgt[f] += v if isinstance(v, (int, float)) else 0
+        pa = H["PA"]
+        ab = H["AB"]
+        bip = ab - H["SO"] - H["HR"]
+        self.lg_hit = {
+            "k": H["SO"] / pa, "bb": (H["BB"] + H["HBP"]) / pa, "hr": H["HR"] / pa,
+            "iso": (H["2B"] + 2 * H["3B"] + 3 * H["HR"]) / ab, "babip": (H["H"] - H["HR"]) / bip,
+            "x3b": H["3B"] / pa, "sb": (H["SB"] + H["CS"]) / pa, "sbpct": H["SB"] / max(1, H["SB"] + H["CS"]),
+            "gdp": H["GDP"] / pa, "sac": 0.006,
+        }
+        tbf = P["TBF"]
+        self.lg_pit = {"k": P["SO"] / tbf, "bb": (P["BB"] + P["HBP"]) / tbf, "hr": P["HR"] / tbf,
+                       "h": (P["H"] - P["HR"]) / (tbf - P["SO"] - P["BB"] - P["HBP"] - P["HR"])}
+        # 주전급 표준편차 (가정값: KBO 규정 타석·이닝 선수 분포 수준)
+        self.sd = {"k": 0.045, "bb": 0.028, "hr": 0.014, "iso": 0.055, "babip": 0.030, "x3b": 0.004,
+                   "sb": 0.022, "gdp": 0.010, "pk": 0.050, "pbb": 0.025, "phr": 0.010, "ph": 0.025}
+
+    def defense_of(self, pid):
+        rows = [r for r in self.defense if r["id"] == pid and r["pos"] != "투수"]
+        agg = {}
+        for r in rows:
+            w = 1.0 if r["year"] == 2026 else 0.7
+            a = agg.setdefault(POS_KO[r["pos"]], {"IP": 0.0, "PO": 0.0, "A": 0.0, "E": 0.0, "SB": 0.0, "CS": 0.0, "PB": 0.0})
+            for k in a:
+                a[k] += w * r.get(k, 0)
+        return agg
+
+    def pos_baselines(self):
+        # 포지션별 리그 평균 (이닝당 처리, 실책률, 도루 저지)
+        base = {}
+        for r in self.defense:
+            pos = POS_KO.get(r["pos"])
+            if not pos or pos == "P":
+                continue
+            b = base.setdefault(pos, {"IP": 0.0, "PO": 0.0, "A": 0.0, "E": 0.0, "SB": 0.0, "CS": 0.0})
+            for k in b:
+                b[k] += r.get(k, 0)
+        self.pos_base = base
+
+    # ---------------------------------------------- 타자
+    def hitter(self, p, quality_hint):
+        prof = p["profile"]
+        t = combine(p.get("top", []), p.get("futures", []), HIT_FIELDS, FUT_HIT)
+        L, S = self.lg_hit, self.sd
+        pa = t["PA"]
+        ab = max(1.0, t["AB"])
+        k = reg(t["SO"], pa, L["k"], 70)
+        bb = reg(t["BB"] + t["HBP"], pa, L["bb"], 120)
+        hr = reg(t["HR"], pa, L["hr"], 220)
+        iso = reg(t["2B"] + 2 * t["3B"] + 3 * t["HR"], ab, L["iso"], 200)
+        bip = max(1.0, t["AB"] - t["SO"] - t["HR"])
+        babip = reg(t["H"] - t["HR"], bip, L["babip"], 600)
+        x3b = reg(t["3B"], pa, L["x3b"], 400)
+        sb = reg(t["SB"] + t["CS"], pa, L["sb"], 150)
+        sbpct = reg(t["SB"], t["SB"] + t["CS"], L["sbpct"], 15)
+        gdp = reg(t["GDP"], pa, L["gdp"], 300)
+        sac = reg(max(0.0, t["PA"] - t["AB"] - t["BB"] - t["HBP"]), pa, L["sac"] + 0.008, 200)
+        z = lambda v, key, inv=False: ((L[key] - v) if inv else (v - L[key])) / S[key]
+        shrink = min(1.0, pa / 120.0)  # 표본이 거의 없으면 추정치(quality_hint) 쪽으로
+        base = 50 + quality_hint
+        def mix(v):
+            return base + (v - 50) * shrink if pa < 120 else v
+        con = mix(50 + 10 * (0.6 * z(k, "k", True) + 0.4 * z(babip, "babip")))
+        pw = mix(50 + 10 * (0.65 * z(iso, "iso") + 0.35 * z(hr, "hr")))
+        eye = mix(50 + 10 * z(bb, "bb"))
+        dis = mix(50 + 10 * (0.5 * z(bb, "bb") + 0.5 * z(k, "k", True)))
+        age = age_of(prof.get("birth", ""))
+        spd = 50 + 10 * (0.55 * z(sb, "sb") + 0.35 * z(x3b, "x3b")) - max(0, age - 30) * 1.2
+        stl = 50 + 10 * (0.6 * z(sb, "sb")) + (sbpct - L["sbpct"]) * 60
+        hand = prof.get("handed", "우투우타")
+        bats = "S" if "양타" in hand else ("L" if "좌타" in hand else "R")
+        throws = "L" if hand.startswith("좌") else "R"
+        n = lambda tag, sd=3.0: hgauss(p["id"], tag) * sd
+        b = {}
+        # 좌우 상대: 같은 손 투수에게 약하다 (공식 분할 기록 미수집, 가정)
+        plat = 4.0
+        b["CON_L"] = clamp(con - (plat if bats == "L" else -1 if bats == "R" else 0) + n("cl", 1.5))
+        b["CON_R"] = clamp(con + (1 if bats == "L" else -plat * 0.5 if bats == "R" else 0) + n("cr", 1.5))
+        b["POW_L"] = clamp(pw - (plat if bats == "L" else -1 if bats == "R" else 0) + n("pl", 1.5))
+        b["POW_R"] = clamp(pw + (1 if bats == "L" else -plat * 0.5 if bats == "R" else 0) + n("pr", 1.5))
+        b["EYE"] = clamp(eye)
+        b["DIS"] = clamp(dis)
+        b["SPD"] = clamp(spd + n("spd", 3))
+        b["STL"] = clamp(stl + n("stl", 3))
+        b["BRS"] = clamp(0.5 * b["SPD"] + 25 + 0.25 * (con - 50) + n("brs", 4))
+        b["BNT"] = clamp(50 + 10 * (sac - L["sac"] - 0.008) / 0.008 * 0.5 + n("bnt", 5), 20, 90)
+        b["LAU"] = clamp(50 + 6 * z(iso, "iso") - 6 * z(gdp, "gdp") + n("lau", 4))
+        b["PUL"] = clamp(50 + 5 * z(hr, "hr") + n("pul", 5))
+        # 수비
+        dfn = self.defense_of(p["id"])
+        prof_pos = prof.get("position", "")
+        primary = None
+        if dfn:
+            primary = max(dfn, key=lambda q: dfn[q]["IP"])
+        if not primary or dfn[primary]["IP"] < 20:
+            primary = {"포수": "C", "외야수": "LF" if h01(p["id"], "of") < 0.5 else "RF"}.get(
+                prof_pos, "2B" if h01(p["id"], "if") < 0.4 else ("SS" if h01(p["id"], "if") < 0.65 else "3B"))
+            if primary == "2B" and (prof.get("weight", 85) or 85) > 95:
+                primary = "1B"
+        rng_z, hands_z, arm_z = 0.0, 0.0, 0.0
+        if primary in dfn and dfn[primary]["IP"] >= 50:
+            d = dfn[primary]
+            bp = self.pos_base.get(primary)
+            ipw = d["IP"]
+            if bp and bp["IP"] > 0:
+                rf = (d["PO"] + d["A"]) / ipw * 9
+                lrf = (bp["PO"] + bp["A"]) / bp["IP"] * 9
+                rng_z = max(-2.5, min(2.5, (rf - lrf) / (0.12 * lrf) * min(1.0, ipw / 400)))
+                ch = d["PO"] + d["A"] + d["E"]
+                lerr = bp["E"] / max(1, bp["PO"] + bp["A"] + bp["E"])
+                err = reg(d["E"], ch, lerr, 150)
+                hands_z = max(-2.5, min(2.5, (lerr - err) / max(0.004, lerr * 0.35)))
+                if primary == "C":
+                    att = d["SB"] + d["CS"]
+                    lcs = bp["CS"] / max(1, bp["SB"] + bp["CS"])
+                    cs = reg(d["CS"], att, lcs, 40)
+                    arm_z = max(-2.5, min(2.5, (cs - lcs) / 0.07))
+                elif primary in ("LF", "CF", "RF"):
+                    arm_z = max(-2, min(2, (d["A"] / ipw * 9 - bp["A"] / bp["IP"] * 9) / 0.03))
+        arm_pos = {"SS": 8, "3B": 6, "RF": 6, "C": 4, "CF": 3, "2B": -2, "LF": -4, "1B": -8, "DH": -10}.get(primary, 0)
+        b["FLD_RANGE"] = clamp(50 + 8 * rng_z + 0.25 * (b["SPD"] - 50) + n("rng", 3))
+        b["FLD_HANDS"] = clamp(50 + 8 * hands_z + n("hnd", 3))
+        b["FLD_REACT"] = clamp(50 + 4 * rng_z + 4 * hands_z + n("rct", 4))
+        b["ARM_STR"] = clamp(50 + arm_pos + 6 * arm_z + n("arm", 5))
+        b["ARM_ACC"] = clamp(50 + 4 * hands_z + n("acc", 5))
+        if primary == "C":
+            pb = dfn.get("C", {}).get("PB", 0)
+            ipc = dfn.get("C", {}).get("IP", 0)
+            b["BLK"] = clamp(58 - (pb / max(1, ipc) * 9 - 0.04) * 150 + n("blk", 4))
+            b["POP"] = clamp(55 + 8 * arm_z + n("pop", 4))
+            b["LED"] = clamp(55 + min(10, ipc / 150) + n("led", 5))
+            b["SPD"] = clamp(b["SPD"] - 8)
+        else:
+            b["BLK"], b["POP"], b["LED"] = clamp(28 + n("b1", 5)), clamp(28 + n("b2", 5)), clamp(28 + n("b3", 5))
+        # 포지션 숙련도
+        positions = {}
+        core = 62 + 0.35 * (b["FLD_RANGE"] - 50) + 0.25 * (b["FLD_HANDS"] - 50)
+        positions[primary] = clamp(core, 35, 95)
+        for pos, d in sorted(dfn.items()):
+            if pos != primary and d["IP"] >= 30:
+                positions[pos] = clamp(core - 8 + min(6, d["IP"] / 100), 30, 92)
+        alt = {"SS": ["2B", "3B"], "2B": ["SS", "1B"], "3B": ["1B"], "1B": ["LF"], "LF": ["RF"], "CF": ["LF", "RF"],
+               "RF": ["LF"], "C": ["1B"]}.get(primary, [])
+        for a in alt:
+            positions.setdefault(a, clamp(core - 14, 25, 85))
+        positions["DH"] = 60
+        quality = (con + pw + eye) / 3 - 50
+        return b, positions, primary, throws, bats, quality, pa
+
+    # ---------------------------------------------- 투수
+    def pitcher(self, p, quality_hint):
+        prof = p["profile"]
+        t = combine(p.get("top", []), p.get("futures", []), PIT_FIELDS, FUT_PIT)
+        L, S = self.lg_pit, self.sd
+        tbf = t["TBF"]
+        k = reg(t["SO"], tbf, L["k"], 80)
+        bb = reg(t["BB"] + t["HBP"], tbf, L["bb"], 180)
+        hr = reg(t["HR"], tbf, L["hr"], 900)
+        bip = max(1.0, tbf - t["SO"] - t["BB"] - t["HBP"] - t["HR"])
+        hh = reg(t["H"] - t["HR"], bip, L["h"], 900)
+        zk = (k - L["k"]) / S["pk"]
+        zbb = (L["bb"] - bb) / S["pbb"]
+        zhr = (L["hr"] - hr) / S["phr"]
+        zh = (L["h"] - hh) / S["ph"]
+        shrink = min(1.0, tbf / 150.0)
+        base = 50 + quality_hint
+        def mix(v):
+            return base + (v - 50) * shrink if tbf < 150 else v
+        n = lambda tag, sd=3.0: hgauss(p["id"], tag) * sd
+        pit = {}
+        pit["STF"] = clamp(mix(50 + 10 * (0.8 * zk + 0.2 * zh)))
+        pit["CTL"] = clamp(mix(50 + 10 * zbb))
+        pit["CMD"] = clamp(mix(50 + 10 * (0.5 * zhr + 0.3 * zbb + 0.2 * zh)))
+        pit["BRK"] = clamp(mix(50 + 10 * (0.6 * zk + 0.4 * zh)))
+        # 선발/구원: 최근 시즌 경기당 이닝
+        recent = [r for r in p.get("top", []) + p.get("futures", []) if r.get("year") in (2025, 2026) and r.get("G")]
+        ip = sum(r.get("IP", 0) for r in recent)
+        g = sum(r.get("G", 0) for r in recent)
+        ipg = ip / g if g else (5.0 if h01(p["id"], "sp") < 0.35 else 1.2)
+        starter = ipg >= 3.3
+        pit["STA"] = clamp((62 + (ipg - 5.3) * 7) if starter else (28 + ipg * 9) + n("sta", 3), 15, 95)
+        pit["REC"] = clamp(50 + (0 if starter else min(15, g / 8)) + n("rec", 6))
+        for key in ("CLU", "HLD", "PFD", "DEC"):
+            pit[key] = clamp(50 + n(key.lower(), 7))
+        hand = prof.get("handed", "우투우타")
+        throws = "L" if hand.startswith("좌") else "R"
+        bats = "S" if "양타" in hand else ("L" if "좌타" in hand else "R")
+        sub = "언" in hand  # 언더·사이드암 (우언우타 등)
+        pit["VS_L"] = clamp((56 if throws == "L" else 46 - (3 if sub else 0)) + n("vl", 3))
+        pit["VS_R"] = clamp((46 if throws == "L" else 54 + (3 if sub else 0)) + n("vr", 3))
+        velo = 142.5 + 2.2 * zk + (1.5 if not starter else 0) - (2.5 if throws == "L" else 0) - (8 if sub else 0) \
+            - max(0, age_of(prof.get("birth", "")) - 33) * 0.6 + n("velo", 1.5)
+        velo = round(max(125.0, min(158.0, velo)), 1)
+        # 구종: 공식 기록 없음 → 유형별 가정 조합
+        brk = pit["BRK"]
+        pool = ["SL", "CH", "CU", "FS", "FC", "SI"] if throws == "R" else ["SL", "CH", "CU", "FC", "FS"]
+        if sub:
+            pool = ["SI", "SL", "CH", "CU"]
+        count = 3 if starter else 2
+        picks = sorted(pool, key=lambda tp: h01(p["id"], "pt", tp))[:count]
+        arsenal = [{"type": "FF", "proficiency": clamp(48 + 0.4 * (pit["STF"] - 50) + n("ff", 4))}]
+        for i, tp in enumerate(picks):
+            arsenal.append({"type": tp, "proficiency": clamp(brk - i * 4 + n("p" + tp, 5))})
+        quality = (pit["STF"] + pit["CTL"] + pit["BRK"]) / 3 - 50
+        return pit, throws, bats, velo, arsenal, starter, quality, tbf
+
+    # ---------------------------------------------- 공통
+    def career(self, p, origin):
+        prof = p["profile"]
+        rows = p.get("top", [])
+        days = 0
+        for r in rows:
+            g = r.get("G", 0) or 0
+            days += 145 if g >= 90 else int(g * 1.6)
+        career_txt = prof.get("career", "")
+        age = age_of(prof.get("birth", ""))
+        if origin != "domestic":
+            mil = "exempt"
+        elif p["org"] == "SM":
+            mil = "sangmu"
+        elif "상무" in career_txt or "경찰" in career_txt:
+            mil = "completed"
+        elif age >= 29:
+            mil = "completed"
+        elif age >= 26:
+            mil = "completed" if h01(p["id"], "mil") < 0.55 else "pending"
+        else:
+            mil = "pending"
+        entry = prof.get("entry", "")
+        try:
+            entry_year = 2000 + int(entry[:2]) if entry[:2].isdigit() else START_YEAR - 1
+            if entry_year > START_YEAR:
+                entry_year -= 100
+        except ValueError:
+            entry_year = START_YEAR - 1
+        if origin != "domestic":
+            path = "foreign"
+        elif p["org"] == "UL":
+            path = "independent"
+        elif any(s.endswith("대") or "대학" in s for s in career_txt.split("-")):
+            path = "college"
+        else:
+            path = "highschool"
+        return days, mil, entry_year, path
+
+    def quality_hint(self, p, origin, age):
+        """기록이 적은 선수의 사전 추정 (가정): 계약금·연봉·나이·소속."""
+        prof = p["profile"]
+        if origin != "domestic":
+            sal = prof.get("salary", 0) if prof.get("salaryUnit") == "달러" else 0
+            return 4.0 + min(6.0, sal / 250000.0) if sal else 4.0
+        bonus = prof.get("bonus", 0) or 0
+        q = -14.0 + min(8.0, bonus / 3000.0)
+        if p["org"] == "UL":
+            q -= 4.0
+        if p["org"] == "SM":
+            q += 3.0
+        return q - max(0, 21 - age) * 0.5
+
+    def build(self):
+        self.league()
+        self.pos_baselines()
+        players = []
+        for p in sorted(self.raw, key=lambda x: x["id"]):
+            prof = p["profile"]
+            age = age_of(prof.get("birth", ""))
+            foreign = prof.get("salaryUnit") == "달러"
+            sal = prof.get("salary", 0) or 0
+            origin = "domestic"
+            if foreign:
+                origin = "asia" if sal <= 200000 else "foreign"
+            qh = self.quality_hint(p, origin, age)
+            rec = {
+                "id": f"kbo:p{p['id']}", "nameKo": prof["name"], "birthDate": prof.get("birth", f"{START_YEAR - 25}-01-01"),
+                "heightCm": prof.get("height", 182), "weightKg": prof.get("weight", 85),
+                "tendencies": {"tempo": round(0.3 + 0.4 * h01(p["id"], "tempo"), 2)},
+            }
+            if p["kind"] == "P":
+                pit, throws, bats, velo, ars, starter, quality, sample = self.pitcher(p, qh)
+                rec.update({"throws": throws, "bats": bats, "role": "pitcher", "primaryPosition": "P",
+                            "positions": {"P": clamp(55 + hgauss(p["id"], "pfld") * 8)},
+                            "batting": {k: clamp(22 + hgauss(p["id"], "pb", k) * 5) for k in BAT_KEYS},
+                            "pitching": pit, "fastballKmh": velo, "arsenal": ars})
+            else:
+                bat, positions, primary, throws, bats, quality, sample = self.hitter(p, qh)
+                starter = False
+                rec.update({"throws": throws, "bats": bats, "role": "fielder", "primaryPosition": primary,
+                            "positions": positions, "batting": bat, "pitching": None})
+            days, mil, entry_year, path = self.career(p, origin)
+            upside = max(0.0, (27 - age) * 2.4)
+            pot = clamp(50 + quality + upside + hgauss(p["id"], "pot") * 5, 20, 95)
+            rec["hidden"] = {"POT": pot, "DUR": clamp(55 + hgauss(p["id"], "dur") * 10, 20, 90),
+                             "WRK": clamp(55 + hgauss(p["id"], "wrk") * 11, 20, 92),
+                             "MEN": clamp(52 + hgauss(p["id"], "men") * 10, 20, 92)}
+            rec["origin"] = origin
+            rec["entryPath"] = path
+            rec["entryYear"] = min(entry_year, START_YEAR - 1)
+            num = prof.get("number", "")
+            rec["career"] = {"serviceDays": days, "military": mil}
+            if num.isdigit():
+                rec["career"]["uniformNumber"] = int(num)
+            rec["_org"] = p["org"]
+            rec["_value"] = quality + (4 if p["kind"] == "P" and starter else 0)
+            rec["_sample"] = sample
+            rec["_starter"] = starter
+            rec["_kid"] = p["id"]
+            rec["_throws"] = rec["throws"]
+            rec["_lastTeam"] = last_team(p)
+            players.append(rec)
+        return players
+
+
+def last_team(p):
+    rows = sorted(p.get("top", []) + p.get("futures", []), key=lambda r: r.get("year", 0))
+    for r in reversed(rows):
+        code = TEAM_BY_NAME.get(r.get("team", ""))
+        if code:
+            return code
+    entry = p["profile"].get("entry", "")
+    for name, code in TEAM_BY_NAME.items():
+        if name in entry:
+            return code
+    return None
+
+
+# ---------------------------------------------------------------- 구단·로스터
+
+
+def stadium(key):
+    name, dist, height, cap, roof, tadj, foul = STADIUMS[key]
+    angles = (-45, -22.5, 0, 22.5, 45)
+    fence = [{"angleDeg": a, "distanceCm": int(d * 100), "heightCm": int(h * 100)} for a, d, h in zip(angles, dist, height)]
+    dome = roof == "dome"
+    return {"id": f"kbo:stadium_{key}", "nameKo": name, "foulTerritory": foul,
+            "surface": "turf" if key in ("gocheok",) else "grass", "roof": roof, "capacity": cap, "fence": fence,
+            "monthlyTempC": [22.0 if dome else round(t + tadj, 1) for t in BASE_TEMP],
+            "monthlyRainProb": [0.0 if dome else r for r in BASE_RAIN]}
+
+
+def assign(players):
+    teams, stadiums = [], {}
+    by_org = {}
+    for p in players:
+        by_org.setdefault(p["_org"], []).append(p)
+    used_stadiums = set()
+    first_ids = {}
+    league_first, fut_div = [], ([], [])
+    notes = []
+    for code, key, name, short, st, fname, fst, div in TEAMS:
+        pool = by_org.get(code, [])
+        # 외국인 정원: 일반 3명 + 아시아쿼터 1명. 초과분은 명단에서 제외 (2026 시즌 교체 선수 등, 가정)
+        foreign = sorted([p for p in pool if p["origin"] == "foreign"], key=lambda p: -p["_value"])  # 가치 순 (가정)
+        asia = sorted([p for p in pool if p["origin"] == "asia"], key=lambda p: -p["_value"])
+        # 같은 포지션(투수/야수) 3명 금지: 셋 다 투수면 셋째를 가장 나은 외국인 야수로 바꾸고, 없으면 2명만
+        keep_f = foreign[:3]
+        if len(keep_f) == 3 and len({p["role"] for p in keep_f}) == 1:
+            other = [p for p in foreign[3:] if p["role"] != keep_f[0]["role"]]
+            keep_f = keep_f[:2] + other[:1]
+        cut = [p for p in foreign if p not in keep_f] + asia[1:]
+        drop = set(id(p) for p in cut)
+        for p in cut:
+            notes.append(f"{name}: 외국인 정원 초과로 제외 — {p['nameKo']}")
+        pool = [p for p in pool if id(p) not in drop]
+        # 육성선수: 등번호 100 이상 또는 등번호 없음(국내) (가정)
+        for p in pool:
+            num = p["career"].get("uniformNumber")
+            p["career"]["developmental"] = p["origin"] == "domestic" and (num is None or num >= 100)
+        regular = [p for p in pool if not p["career"]["developmental"]]
+        # 소속선수 정원 68: 초과하면 가치가 낮은 순으로 육성 전환 (가정)
+        regular.sort(key=lambda p: -p["_value"])
+        for p in regular[68:]:
+            p["career"]["developmental"] = True
+        regular = regular[:68]
+        # 1군 28명: 선발 5 + 구원 8 + 포수 2 + 야수 13
+        pitchers = sorted([p for p in regular if p["role"] == "pitcher"], key=lambda p: -p["_value"])
+        sp = [p for p in pitchers if p["_starter"]][:5]
+        rp = [p for p in pitchers if p not in sp][:8]
+        hit = sorted([p for p in regular if p["role"] == "fielder"], key=lambda p: -p["_value"])
+        cs = [p for p in hit if p["primaryPosition"] == "C"][:2]
+        rest = [p for p in hit if p not in cs][:13]
+        first = sp + rp + cs + rest
+        if code not in stadiums:
+            pass
+        sid = f"kbo:stadium_{st}"
+        used_stadiums.add(st)
+        used_stadiums.add(fst)
+        tid = f"kbo:team_{key}"
+        first_ids[code] = tid
+        teams.append({"id": tid, "nameKo": name, "shortName": short, "homeStadium": sid, "level": "first",
+                      "manager": manager(key), "roster": [p["id"] for p in first]})
+        futures = [p for p in pool if p not in first]
+        fid = f"kbo:team_{key}_futures"
+        teams.append({"id": fid, "nameKo": fname, "shortName": short + "F", "homeStadium": f"kbo:stadium_{fst}",
+                      "level": "futures", "parent": tid, "manager": manager(key + "_f", futures=True),
+                      "roster": [p["id"] for p in futures]})
+        league_first.append(tid)
+        fut_div[div].append(fid)
+        for p in pool:
+            p["_keep"] = True
+    # 상무: 원소속 구단은 최근 기록의 구단 (없으면 제외). 2026 시즌을 상무에서 뛴 선수 = 2025-12 입대 기수
+    military = []
+    for p in by_org.get("SM", []):
+        org = p["_lastTeam"]
+        if not org:
+            notes.append(f"상무: 원소속 구단 미상으로 제외 — {p['nameKo']}")
+            continue
+        p["career"].update({"military": "sangmu", "enlistDate": f"{START_YEAR - 2}-12-01",
+                            "dischargeDate": f"{START_YEAR}-06-08", "org": first_ids[org]})
+        p["_keep"] = True
+        military.append(p["id"])
+    # 2026-12-07 입대 기수: 구단 명단에서 상무로 옮긴다
+    team_of = {t["id"]: t for t in teams}
+    for code, name, hand in SANGMU_2026_DEC:
+        cands = [p for p in by_org.get(code, []) if p["nameKo"] == name and p.get("_keep")
+                 and (hand is None or p["_throws"] == ("L" if hand == "좌" else "R"))]
+        if len(cands) != 1:
+            notes.append(f"상무 2026-12 입대자 확인 실패 ({len(cands)}명): {code} {name}")
+            continue
+        p = cands[0]
+        for t in teams:
+            if p["id"] in t["roster"]:
+                t["roster"].remove(p["id"])
+        p["career"].update({"military": "sangmu", "enlistDate": f"{START_YEAR - 1}-12-07",
+                            "dischargeDate": f"{START_YEAR + 1}-06-07", "org": first_ids[code],
+                            "developmental": False})
+        military.append(p["id"])
+    teams.append({"id": "kbo:team_sangmu", "nameKo": "상무 피닉스", "shortName": "상무", "homeStadium": "kbo:stadium_mungyeong",
+                  "level": "military", "manager": manager("sangmu", futures=True), "roster": military})
+    used_stadiums.add("mungyeong")
+    fut_div[0].insert(0, "kbo:team_sangmu")
+    # 울산 웨일즈 (독립 구단, 퓨처스 남부)
+    ul = by_org.get("UL", [])
+    ul_f = sorted([p for p in ul if p["origin"] != "domestic"], key=lambda p: -p["_value"])
+    for p in ul_f[3:]:
+        notes.append(f"울산: 외국인 정원 초과로 제외 — {p['nameKo']}")
+        ul.remove(p)
+    for k, p in enumerate(ul):
+        p["_keep"] = True
+        if p["origin"] == "asia":
+            p["origin"] = "foreign"
+        p["career"].setdefault("uniformNumber", 90 + k % 9)
+    teams.append({"id": "kbo:team_ulsan", "nameKo": "울산 웨일즈", "shortName": "울산", "homeStadium": "kbo:stadium_ulsan",
+                  "level": "independent", "manager": manager("ulsan", futures=True), "roster": [p["id"] for p in ul]})
+    used_stadiums.add("ulsan")
+    fut_div[1].insert(0, "kbo:team_ulsan")
+    # 등번호 없는 선수에게 빈 번호 (구단 안에서 겹치지 않게)
+    for t in teams:
+        if t["level"] in ("futures", "military"):
+            continue
+    stads = [stadium(k) for k in STADIUMS if k in used_stadiums]
+    return teams, stads, league_first, fut_div, notes
+
+
+def manager(key, futures=False):
+    return {"aggression": round(0.35 + 0.3 * h01(key, "agg"), 2), "buntTendency": round(0.35 + 0.3 * h01(key, "bunt"), 2),
+            "quickHook": round(0.35 + 0.3 * h01(key, "hook"), 2),
+            "starterPitchLimit": (88 + int(12 * h01(key, "lim"))) if futures else (95 + int(15 * h01(key, "lim")))}
+
+
+def fix_numbers(players, teams):
+    by_id = {p["id"]: p for p in players}
+    groups = {}
+    for t in teams:
+        org = t.get("parent", t["id"])
+        if t["level"] == "military":
+            continue
+        groups.setdefault(org, []).extend(t["roster"])
+    for org, ids in groups.items():
+        used = set()
+        for i in ids:
+            n = by_id[i]["career"].get("uniformNumber")
+            if n is not None and n not in used:
+                used.add(n)
+            else:
+                by_id[i]["career"].pop("uniformNumber", None)
+        free = [n for n in range(1, 130) if n not in used]
+        for i in ids:
+            if "uniformNumber" not in by_id[i]["career"]:
+                by_id[i]["career"]["uniformNumber"] = free.pop(0)
+
+
+def leagues_json(first, div):
+    src = json.loads((SRC / "leagues.json").read_text(encoding="utf-8"))
+    lf, lu = src["leagues"]
+    lf["id"], lf["nameKo"], lf["teams"] = "kbo:league_kbo", "KBO 리그", first
+    lu["id"], lu["nameKo"] = "kbo:league_futures", "KBO 퓨처스리그"
+    lu["teams"] = div[0] + div[1]
+    lu["divisions"] = [{"nameKo": "북부리그", "teams": div[0]}, {"nameKo": "남부리그", "teams": div[1]}]
+    return src
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    raw = json.loads((RAW / "players.json").read_text(encoding="utf-8"))
+    defense = json.loads((RAW / "defense.json").read_text(encoding="utf-8"))
+    b = Builder(raw, defense)
+    players = b.build()
+    teams, stads, first, div, notes = assign(players)
+    players = [p for p in players if p.get("_keep")]
+    fix_numbers(players, teams)
+    # 리그 평균 맞추기: 1군 등록 선수 핵심 능력치 평균을 50 으로 (가정: 50 = 1군 평균)
+    first_ids = set(i for t in teams if t["level"] == "first" for i in t["roster"])
+    for role, keys, group in (("fielder", ["CON_L", "CON_R", "POW_L", "POW_R", "EYE", "DIS"], "batting"),
+                              ("pitcher", ["STF", "CTL", "CMD", "BRK"], "pitching")):
+        for k in keys:
+            vals = [p[group][k] for p in players if p["role"] == role and p["id"] in first_ids]
+            shift = 50 - sum(vals) / len(vals)
+            for p in players:
+                if p["role"] == role:
+                    p[group][k] = clamp(p[group][k] + shift)
+    for p in players:
+        for k in [k for k in p if k.startswith("_")]:
+            del p[k]
+    OUT.mkdir(parents=True, exist_ok=True)
+    for name in ("rulesets.json", "definitions.json", "calibration.json", "career_params.json", "injuries.json",
+                 "stats_params.json", "generators.json"):
+        if name == "calibration.json" and (OUT / name).exists():
+            continue  # 이 팩에 맞춰 보정한 값 유지 (tools/calibration/tune.py --pack data/packs/kbo_2026)
+        shutil.copyfile(SRC / name, OUT / name)
+    def dump(name, obj):
+        with (OUT / name).open("w", encoding="utf-8", newline="\n") as f:
+            json.dump(obj, f, ensure_ascii=False, indent=1)
+            f.write("\n")
+    dump("players.json", {"players": players})
+    dump("teams.json", {"teams": teams})
+    dump("stadiums.json", {"stadiums": stads})
+    dump("leagues.json", leagues_json(first, div))
+    dump("manifest.json", {"packId": "kbo", "name": "KBO 리그 2026 (실제 구단·선수, 개인 용도)", "version": "1.0.0",
+                           "schemaVersion": 1, "license": "personal-use", "startYear": START_YEAR,
+                           "source": "KBO 공식 사이트 기록 (2026-12-15 수집)"})
+    (OUT / "BUILD_NOTES.txt").write_text("\n".join(notes) + "\n", encoding="utf-8")
+    print(f"생성: 선수 {len(players)}명, 구단 {len(teams)}개, 구장 {len(stads)}개")
+    for n in notes:
+        print(" ", n)
+
+
+if __name__ == "__main__":
+    main()

@@ -112,6 +112,8 @@ struct UniverseState
     std::vector<GameRecord> games;     // 이번 시즌 경기 (지난 시즌은 저장소에만)
     std::map<std::uint32_t, int> teamGamesThisSeason;   // 로테이션 순번
     std::map<int, std::vector<TeamId>> prevSeasonOrder; // 리그별 전년도 최종 순위
+    // 오버롤 변환표 (종합 가치 → OVR, 가치 오름차순). 유니버스 생성 시 한 번 만들어 고정한다 (15 §21)
+    std::vector<std::pair<double, double>> ovrKnots;
     std::vector<SeasonArchive> archives;                // 메모리에 두는 지난 시즌 (불러오기 시 저장소에서)
 
     // ---- 선수 생애·로스터 (M2) ----

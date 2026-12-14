@@ -909,6 +909,8 @@ Status Universe::AdvanceDay(const AdvanceOptions& opt)
     }
     if (mmdd == static_cast<int>(career.agingMmdd)) {
         AnnualGrowthAndAging(today);
+        // 오버롤 기준선은 리그 상대 등급: 매년 노화 뒤 사용자 지정 분포로 다시 맞춘다 (15 §21)
+        BuildOverallCurve();
     }
 
     // 2. 회복·상태치 (부상 경과, 피로, 컨디션·사기, 비경기 부상)

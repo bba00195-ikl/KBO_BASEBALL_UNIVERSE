@@ -784,8 +784,8 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for name in ("rulesets.json", "definitions.json", "calibration.json", "career_params.json", "injuries.json",
                  "stats_params.json", "generators.json"):
-        if name == "calibration.json" and (OUT / name).exists():
-            continue  # 이 팩에 맞춰 보정한 값 유지 (tools/calibration/tune.py --pack data/packs/kbo_2026)
+        if name in ("calibration.json", "career_params.json") and (OUT / name).exists():
+            continue  # 이 팩에 맞춰 보정한 값 유지 (경기 보정: tune.py, 생애 분포 보정: 15 §21)
         shutil.copyfile(SRC / name, OUT / name)
     def dump(name, obj):
         with (OUT / name).open("w", encoding="utf-8", newline="\n") as f:

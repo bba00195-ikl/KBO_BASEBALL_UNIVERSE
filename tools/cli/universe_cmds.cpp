@@ -152,6 +152,7 @@ int CmdAdvance(const Opts& o)
     const auto t0 = std::chrono::steady_clock::now();
     const std::string save = Get(o, "save");
     Status st = Status::Success();
+    double saveSec = 0.0;
     if (o.count("seasons")) {
         // 장기 진행: 시즌(연도)마다 저장 (15 §5.3)
         const long long n = Int(o, "seasons", 1);
@@ -163,7 +164,9 @@ int CmdAdvance(const Opts& o)
                 }
             }
             if (st.Ok()) {
+                const auto ts = std::chrono::steady_clock::now();
                 st = persist::SaveUniverse(*u, save);
+                saveSec += std::chrono::duration<double>(std::chrono::steady_clock::now() - ts).count();
             }
         }
     } else {
@@ -191,7 +194,9 @@ int CmdAdvance(const Opts& o)
             }
         }
         if (st.Ok()) {
+            const auto ts = std::chrono::steady_clock::now();
             st = persist::SaveUniverse(*u, save);
+            saveSec += std::chrono::duration<double>(std::chrono::steady_clock::now() - ts).count();
         }
     }
     if (!st) {
@@ -199,7 +204,7 @@ int CmdAdvance(const Opts& o)
     }
     const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
     PrintStatus(*u);
-    std::printf("소요 %.1f초, 저장: %s\n", sec, save.c_str());
+    std::printf("소요 %.1f초 (저장 %.1f초), 저장: %s\n", sec, saveSec, save.c_str());
     return 0;
 }
 

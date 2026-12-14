@@ -8,9 +8,21 @@
 
 #include <sqlite3.h>
 
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
 #include <algorithm>
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
 #include <fstream>
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
 #include <set>
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
 #include <sstream>
 
 namespace kbu::persist {
@@ -721,6 +733,10 @@ static void RotateBackups(const std::filesystem::path& file, int n)
 
 Status SaveUniverse(Universe& u, const std::filesystem::path& file, const SaveOptions& opt)
 {
+#pragma warning(suppress : 4996)
+    const bool prof = std::getenv("KBU_PROF") != nullptr;
+    auto tp = std::chrono::steady_clock::now();
+    auto lap = [&](const char* what) { if (prof) { const auto n = std::chrono::steady_clock::now(); std::fprintf(stderr, "[save] %s %.2fs\n", what, std::chrono::duration<double>(n - tp).count()); tp = n; } };
     const bool exists = std::filesystem::exists(file);
     if (exists) {
         RotateBackups(file, opt.backups);
@@ -747,6 +763,7 @@ Status SaveUniverse(Universe& u, const std::filesystem::path& file, const SaveOp
             return MakeError(ErrorCode::ValidationError, "저장 파일 스키마 버전 불일치 (불러온 뒤 저장하세요)");
         }
     }
+    lap("open");
     UniverseState& s = u.MutableState();
     const data::LoadedPack& pack = u.Pack();
     if (auto st = db.Exec("BEGIN IMMEDIATE;"); !st) {
@@ -782,7 +799,8 @@ Status SaveUniverse(Universe& u, const std::filesystem::path& file, const SaveOp
     }
     // 구단·선수 (식별 정보 + 선수 상태 전체: 능력치·생애·이력)
     {
-        Stmt q(h, "INSERT OR REPLACE INTO team(id, source_id, name) VALUES (?, ?, ?)");
+        Stmt q(h, "INSERT INTO team(id, source_id, name) VALUES (?, ?, ?) "
+                  "ON CONFLICT(id) DO UPDATE SET source_id = excluded.source_id, name = excluded.name");
         for (const auto& t : pack.teams) {
             q.Int(1, t.id.value);
             q.Text(2, t.sourceId);
@@ -792,8 +810,11 @@ Status SaveUniverse(Universe& u, const std::filesystem::path& file, const SaveOp
             }
             q.Reset();
         }
-        Stmt p(h, "INSERT OR REPLACE INTO player(id, source_id, name, team_id) VALUES (?, ?, ?, ?)");
-        Stmt ps(h, "INSERT OR REPLACE INTO player_state(id, data) VALUES (?, ?)");
+        // 삭제 후 삽입(REPLACE)은 외래 키 검사로 거래·부상 표 전체를 훑는다 → UPSERT
+        Stmt p(h, "INSERT INTO player(id, source_id, name, team_id) VALUES (?, ?, ?, ?) "
+                  "ON CONFLICT(id) DO UPDATE SET source_id = excluded.source_id, name = excluded.name, "
+                  "team_id = excluded.team_id");
+        Stmt ps(h, "INSERT INTO player_state(id, data) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data");
         for (std::size_t i = 0; i < pack.players.size(); ++i) {
             const auto& pl = pack.players[i];
             const Person& person = s.people[i];
@@ -818,6 +839,7 @@ Status SaveUniverse(Universe& u, const std::filesystem::path& file, const SaveOp
             ps.Reset();
         }
     }
+    lap("players");
     // 스태프 (교체)
     {
         if (auto st = db.Exec("DELETE FROM staff;"); !st) {
@@ -839,6 +861,7 @@ Status SaveUniverse(Universe& u, const std::filesystem::path& file, const SaveOp
             q.Reset();
         }
     }
+    lap("staff");
     // 거래·부상 (추가만)
     {
         Stmt q(h, "INSERT INTO txn(id, date, type, content, player_id, team_id, team2_id, value) "
@@ -888,6 +911,7 @@ Status SaveUniverse(Universe& u, const std::filesystem::path& file, const SaveOp
             inj.Reset();
         }
     }
+    lap("txn");
     // 핵심 상태 (저장 위치 표시를 먼저 갱신: 불러온 뒤 같은 거래를 다시 쓰지 않게)
     const std::uint32_t prevSavedTxn = s.savedTxnId;
     s.savedTxnId = s.nextTxnId;
@@ -901,6 +925,7 @@ Status SaveUniverse(Universe& u, const std::filesystem::path& file, const SaveOp
             return fail("universe");
         }
     }
+    lap("core");
     // 이번 시즌 상태
     {
         Stmt q(h, "INSERT OR REPLACE INTO season(year, league, state) VALUES (?, ?, ?)");
@@ -914,6 +939,7 @@ Status SaveUniverse(Universe& u, const std::filesystem::path& file, const SaveOp
             q.Reset();
         }
     }
+    lap("season");
     // 경기 (추가만)
     {
         // 경기 ID 는 편성 순서라 우천 재편성 경기는 작은 ID 로 나중에 치러진다 → 저장된 ID 집합과 대조
@@ -961,6 +987,7 @@ Status SaveUniverse(Universe& u, const std::filesystem::path& file, const SaveOp
             q.Reset();
         }
     }
+    lap("games");
     // 끝난 시즌 보관
     {
         std::set<std::pair<int, int>> have;
@@ -989,6 +1016,7 @@ Status SaveUniverse(Universe& u, const std::filesystem::path& file, const SaveOp
             q.Reset();
         }
     }
+    lap("archive");
     if (auto st = db.Exec("COMMIT;"); !st) {
         (void)db.Exec("ROLLBACK;");
         s.savedTxnId = prevSavedTxn;

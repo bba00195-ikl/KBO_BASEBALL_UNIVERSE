@@ -352,7 +352,7 @@ static double KeepValue(const Universe& u, PlayerId id, int year)
         const bool pitcher = u.Pack().players[id.value].role == domain::RegisteredRole::Pitcher;
         v += 0.5 * head / (pitcher ? 5.0 : 12.0);
     }
-    v -= std::max(0, age - 32) * 1.5;
+    v -= std::max(0, age - 34) * 1.0; // 베테랑 선호 하락 (M5 분포 보정: 35세 이상 비율 유지)
     return v;
 }
 

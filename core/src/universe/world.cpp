@@ -56,8 +56,9 @@ double Universe::CompositeValue(const domain::Player& pl, const std::array<std::
     auto b = [&](BatAttr a) { return static_cast<double>(bat[static_cast<std::size_t>(a)]); };
     auto q = [&](PitAttr a) { return static_cast<double>(pit[static_cast<std::size_t>(a)]); };
     if (pl.role == domain::RegisteredRole::Pitcher) {
+        // 체력은 선발 가치에만: 구원투수가 체력 때문에 같은 구위의 선발보다 크게 낮아지지 않게 하한 55 (2026-12-15 사용자 지적)
         return 0.3 * q(PitAttr::Stf) + 0.25 * q(PitAttr::Ctl) + 0.2 * q(PitAttr::Brk) + 0.15 * q(PitAttr::Cmd) +
-               0.1 * q(PitAttr::Sta);
+               0.1 * std::max(q(PitAttr::Sta), 55.0);
     }
     int fld = 0;
     for (std::size_t k = 1; k < domain::kPositionCount - 1; ++k) {
@@ -65,7 +66,21 @@ double Universe::CompositeValue(const domain::Player& pl, const std::array<std::
     }
     const double off = 0.25 * b(BatAttr::ConR) + 0.1 * b(BatAttr::ConL) + 0.25 * b(BatAttr::PowR) +
                        0.05 * b(BatAttr::PowL) + 0.15 * b(BatAttr::Eye) + 0.1 * b(BatAttr::Spd);
-    const double v = off + 0.1 * fld;
+    // 포지션 가치 (WAR 포지션 보정과 같은 방향, 가정): 같은 타격이면 포수·유격수가 1루·지명타자보다 귀하다
+    double posAdj = 0.0;
+    switch (pl.primaryPosition) {
+    case domain::Position::Catcher: posAdj = 3.0; break;
+    case domain::Position::Shortstop: posAdj = 3.0; break;
+    case domain::Position::CenterField: posAdj = 2.0; break;
+    case domain::Position::SecondBase: posAdj = 1.5; break;
+    case domain::Position::ThirdBase: posAdj = 1.0; break;
+    case domain::Position::LeftField:
+    case domain::Position::RightField: posAdj = -1.0; break;
+    case domain::Position::FirstBase: posAdj = -2.5; break;
+    case domain::Position::DesignatedHitter: posAdj = -3.5; break;
+    default: break;
+    }
+    const double v = off + 0.1 * fld + posAdj;
     if (pl.role == domain::RegisteredRole::TwoWay) {
         const double pv = 0.3 * q(PitAttr::Stf) + 0.25 * q(PitAttr::Ctl) + 0.2 * q(PitAttr::Brk) +
                           0.15 * q(PitAttr::Cmd) + 0.1 * q(PitAttr::Sta);

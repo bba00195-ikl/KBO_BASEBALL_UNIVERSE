@@ -51,6 +51,9 @@ std::string_view TxnTypeName(TxnType t)
     case TxnType::ContractExtend: return "CONTRACT_EXTEND";
     case TxnType::Posting: return "POSTING";
     case TxnType::OverseasReturn: return "OVERSEAS_RETURN";
+    case TxnType::LeagueChange: return "LEAGUE_CHANGE";
+    case TxnType::EditorChange: return "EDITOR_CHANGE";
+    case TxnType::UserCommand: return "USER_COMMAND";
     case TxnType::Count: break;
     }
     return "?";
@@ -92,6 +95,9 @@ std::string_view TxnTypeKo(TxnType t)
     case TxnType::ContractExtend: return "다년 계약";
     case TxnType::Posting: return "해외 진출";
     case TxnType::OverseasReturn: return "해외 복귀";
+    case TxnType::LeagueChange: return "리그 이동";
+    case TxnType::EditorChange: return "에디터 변경";
+    case TxnType::UserCommand: return "사용자 명령";
     case TxnType::Count: break;
     }
     return "?";

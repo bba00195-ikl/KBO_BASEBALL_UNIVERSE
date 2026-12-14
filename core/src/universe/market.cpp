@@ -268,6 +268,16 @@ void Universe::FaMarketDay(Date today)
             if (ContractedCount(state, t, true) + 1 > maxContracted) {
                 continue;
             }
+            if (!AiHandles(t, 1)) { // 사용자 구단: 제시한 FA 계약만 (예산 엄격 적용)
+                for (const UserFaOffer& fo : User(t)->faOffers) {
+                    if (fo.player == id && Payroll(t, season) + fo.annual <= f.budget) {
+                        Offer o{t, fo.annual, fo.years, 0.0};
+                        o.utility = static_cast<double>(fo.annual) * fo.years * (home ? 1.0 + econ.faHomeDiscount : 1.0);
+                        offers.push_back(o);
+                    }
+                }
+                continue;
+            }
             random::Rng r = RngFor("fa-offer", today, (static_cast<std::uint64_t>(t.value) << 32) | i);
             if (!home && !r.Bernoulli(econ.faOfferChance * (f.style == GmStyle::WinNow ? 1.5 : (f.style == GmStyle::Rebuild ? 0.5 : 1.0)))) {
                 continue;
@@ -442,6 +452,9 @@ void Universe::TradeDay(Date today, bool offseason)
         return;
     }
     const TeamId buyer = top[rng.NextBelow(static_cast<std::uint32_t>(top.size()))];
+    if (!AiHandles(buyer, 1)) {
+        return; // 사용자 구단은 직접 제안 (kbu cmd trade)
+    }
     TryTrade(buyer, today, rng);
 }
 
@@ -602,6 +615,26 @@ bool Universe::TryTrade(TeamId buyer, Date today, random::Rng& rng)
     if (ContractedCount(state, buyer, true) + 1 - nOut > maxContracted ||
         ContractedCount(state, c.seller, true) - 1 + nOut > maxContracted) {
         return false;
+    }
+    // 사용자 구단이 파는 쪽: 실행하지 않고 결정 요청 (선수 대 선수 제안만, 기한 3일, 응답 없으면 AI 판단 = 수락)
+    if (!AiHandles(c.seller, 1)) {
+        if (!picks.empty() || cash > 0 || pkg.empty()) {
+            return false;
+        }
+        PendingDecision d;
+        d.team = c.seller;
+        d.other = buyer;
+        d.kind = "trade_offer";
+        d.give = {c.id};
+        d.get = pkg;
+        d.value = 1;
+        d.deadline = today.AddDays(3);
+        d.text = pack.teams[buyer.value].shortName + " 트레이드 제안: " + pack.players[c.id.value].nameKo + " ↔";
+        for (PlayerId id : pkg) {
+            d.text += " " + pack.players[id.value].nameKo;
+        }
+        AddDecision(std::move(d));
+        return true;
     }
     // 5. 실행
     const std::uint32_t tradeId = state.nextTradeId++;

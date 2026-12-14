@@ -29,7 +29,7 @@ namespace {
 // 불러오기 중에만 바뀐다 (단일 스레드).
 // 2 = M2 (선수 상태·스태프·서스펜디드), 3 = 일정 경기에 서스펜디드 재개 표시, 4 = 오버롤 변환표,
 // 5 = M3 (계약·FA·재정·지명권 양도).
-constexpr int kBlobVersion = 5;
+constexpr int kBlobVersion = 6;
 int g_blobVersion = kBlobVersion;
 
 template <class A> void IoDate(A& a, Date& d)
@@ -145,6 +145,10 @@ template <class A> void Io(A& a, LeagueSeason& s)
         a(s.seasonHash);
         a(s.calledGames), a(s.noGames);
         IoVector(a, s.suspended, [](A& ar, SuspendedGame& g) { Io(ar, g); });
+    }
+    if (g_blobVersion >= 6) {
+        IoVector(a, s.teams, [](A& ar, TeamId& t) { ar(t); });
+        IoVector(a, s.divisions, [](A& ar, std::vector<TeamId>& d) { IoVector(ar, d, [](A& r2, TeamId& t) { r2(t); }); });
     }
 }
 
@@ -363,6 +367,62 @@ template <class A> void IoCore(A& a, UniverseState& s)
         IoVector(a, s.finance, [](A& ar, TeamFinance& f) { Io(ar, f); });
         IoVector(a, s.pickTrades, [](A& ar, PickTrade& p) { ar(p.year), ar(p.round), ar(p.original), ar(p.owner); });
         a(s.nextTradeId);
+    }
+    if (g_blobVersion >= 6) {
+        IoVector(a, s.awards, [](A& ar, AwardRecord& w) {
+            ar(w.year), ar(w.league), ar(w.type);
+            ar.Str(w.key);
+            ar(w.player), ar(w.team);
+            ar.Bits(w.value);
+            ar(w.votes);
+        });
+        IoVector(a, s.tournaments, [](A& ar, TournamentResult& t) {
+            ar(t.year);
+            ar.Str(t.id);
+            ar(t.wins), ar(t.losses), ar(t.medal);
+            IoVector(ar, t.roster, [](A& r2, PlayerId& p) { r2(p); });
+        });
+        IoVector(a, s.allStars, [](A& ar, AllStarResult& x) {
+            ar(x.year), ar(x.runs[0]), ar(x.runs[1]);
+            IoVector(ar, x.rosters[0], [](A& r2, PlayerId& p) { r2(p); });
+            IoVector(ar, x.rosters[1], [](A& r2, PlayerId& p) { r2(p); });
+        });
+        auto ioTeams = [](A& ar, std::vector<TeamId>& v) { IoVector(ar, v, [](A& r2, TeamId& t) { r2(t); }); };
+        IoVector(a, s.membership, [&](A& ar, LeagueMembership& m) {
+            ioTeams(ar, m.teams);
+            IoVector(ar, m.divisions, [&](A& r2, std::vector<TeamId>& d) { ioTeams(r2, d); });
+        });
+        IoVector(a, s.edits, [](A& ar, EditRecord& e) {
+            IoDate(ar, e.date);
+            ar.Str(e.target);
+            ar(e.id);
+            ar.Str(e.field);
+            ar.Str(e.before);
+            ar.Str(e.after);
+        });
+        IoVector(a, s.ruleOverrides, [](A& ar, rules::RuleOverride& o) {
+            ar.Str(o.key);
+            ar.Bits(o.value);
+        });
+        IoVector(a, s.users, [&](A& ar, UserControl& c) {
+            ar(c.team), ar(c.aiRoster), ar(c.aiContract), ar(c.aiDraft), ar(c.aiGame);
+            IoVector(ar, c.draftList, [](A& r2, PlayerId& p) { r2(p); });
+            IoVector(ar, c.offers, [](A& r2, std::pair<PlayerId, Money>& o) { r2(o.first), r2(o.second); });
+            IoVector(ar, c.faOffers, [](A& r2, UserFaOffer& o) { r2(o.player), r2(o.years), r2(o.annual); });
+        });
+        IoVector(a, s.decisions, [&](A& ar, PendingDecision& d) {
+            ar(d.id);
+            IoDate(ar, d.created);
+            IoDate(ar, d.deadline);
+            ar(d.team), ar(d.player);
+            ar.Str(d.kind);
+            ar.Str(d.text);
+            ar(d.value);
+            IoVector(ar, d.give, [](A& r2, PlayerId& p) { r2(p); });
+            IoVector(ar, d.get, [](A& r2, PlayerId& p) { r2(p); });
+            ar(d.other), ar(d.answer);
+        });
+        a(s.nextDecisionId);
     }
 }
 

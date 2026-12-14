@@ -3,6 +3,7 @@
 #include "kbu/base/result.hpp"
 #include "kbu/data/pack.hpp"
 
+#include <array>
 #include <filesystem>
 #include <string>
 #include <vector>
@@ -33,6 +34,8 @@ struct LeagueParams
     double allStarFanShare = 0;     // 베스트 12: 팬 투표 몫 (나머지 선수단)
     double hrDerbySwings = 0;       // 홈런 더비 아웃 수 (라운드당)
     double hrDerbyEntrants = 0;
+    double hrDerbyLaunchDeg = 0;     // 더비 스윙 평균 발사각
+    double hrDerbyExitBonusKmh = 0; // 배팅볼(한가운데·느린 공) 풀스윙 타구 속도 가산
     // 국제대회
     double intlRosterSize = 0;
     double intlTeamCap = 0;          // 구단당 최대 선발
@@ -58,10 +61,22 @@ struct TournamentDef
     std::vector<std::pair<std::string, double>> opponents; // 상대국, 전력(OVR 평균 환산)
 };
 
+// 승강제 (15 §7.5): 상위 리그 하위 count 팀 ↔ 하위 리그 상위 count 팀 (지구 없는 리그만)
+struct PromotionRule
+{
+    std::string upper; // 리그 sourceId
+    std::string lower;
+    int count = 1;
+    double lowerBroadcastShare = 0.5; // 하위 리그 구단 중계권 배분 비중 (상위 = 1)
+};
+
 struct LeagueParamsAll
 {
+    std::vector<PromotionRule> promotion;
     LeagueParams p;
     std::vector<TournamentDef> tournaments;
+    std::array<std::vector<std::string>, 2> allStarGroups; // 구단 sourceId (비면 1군 구단 반분)
+    std::array<std::string, 2> allStarNames;
 };
 
 Result<LeagueParamsAll> LoadLeagueParams(const std::filesystem::path& packDir, const data::LoadedPack& pack);

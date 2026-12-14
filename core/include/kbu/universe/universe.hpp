@@ -11,6 +11,7 @@
 #include "kbu/stats/stats.hpp"
 #include "kbu/universe/career_params.hpp"
 #include "kbu/universe/economy.hpp"
+#include "kbu/universe/league_params.hpp"
 #include "kbu/universe/roster.hpp"
 #include "kbu/universe/state.hpp"
 
@@ -56,6 +57,7 @@ public:
     const stats::StatsParams& StatsParams() const { return statsParams; }
     const CareerParams& Career() const { return career; }
     const EconomyParams& Economy() const { return econ; }
+    const LeagueParamsAll& LeagueSettings() const { return leagueParams; }
 
     // ---- 경제 조회 (M3) ----
     const rules::RuleSet& TopRulesFor(int year) const; // 그 연도 1군 RuleSet (미래는 직전 규정 상속)
@@ -229,6 +231,48 @@ private:
     void OverseasReturns(calendar::Date today);
     void UpdateGmStyles(int year);
 
+    // ---- 에디터·사용자 구단 (user.cpp, 15 §12.4) ----
+public:
+    Status ApplyEdit(const std::string& target, const std::string& idKey, const std::string& field, const std::string& value);
+    Result<int> ApplyEditFile(const std::filesystem::path& file);
+    Result<std::string> UserCommandRun(TeamId team, const std::string& cmd, const std::vector<std::string>& args);
+    Result<std::uint32_t> ResolvePlayer(const std::string& key) const;
+    Result<std::uint32_t> ResolveTeam(const std::string& key) const;
+    const UserControl* User(TeamId t) const;
+    void RunTournamentForTest(const TournamentDef& d, calendar::Date today) { RunTournament(d, today); }
+    bool AiHandles(TeamId t, int area) const; // area 0 로스터, 1 계약, 2 드래프트, 3 경기
+    int LeagueOf(TeamId t) const;             // 현재 소속 리그 (없으면 -1)
+    int LeagueIndex(std::string_view sourceId) const;
+
+private:
+    UserControl* User(TeamId t);
+    void RecordUserCommand(TeamId t, PlayerId p, const std::string& note);
+    Result<std::string> ProposeTrade(TeamId team, TeamId other, const std::vector<PlayerId>& give, const std::vector<PlayerId>& get);
+    Status ExecuteTrade(TeamId a, TeamId b, const std::vector<PlayerId>& giveA, const std::vector<PlayerId>& giveB, calendar::Date today);
+    Result<std::string> ResolveDecision(PendingDecision& d);
+    void DecisionsDaily(calendar::Date today);
+    void AddDecision(PendingDecision d);
+    Status ApplyPackEdit(EditRecord& e);
+    Status ReplayPackEdits();
+    Status RebuildRuleSets();
+    void InitMembership();
+    void MoveTeamLeague(TeamId team, int to, calendar::Date when, const std::string& reason);
+    const SeasonArchive* Archive(int year, int league) const;
+    void ApplyPromotion(int year);
+    double BroadcastWeight(TeamId t) const;
+    const domain::PostseasonFormat& PostseasonFor(const LeagueSeason& ls) const;
+
+    // ---- 시상·올스타·국제대회 (awards.cpp, events_special.cpp) ----
+    void GiveAward(AwardRecord a);
+    void SeasonAwards(const LeagueSeason& ls);
+    std::array<std::vector<TeamId>, 2> AllStarGroups() const;
+    std::vector<PlayerId> SelectAllStars(const std::vector<TeamId>& teams, const stats::SeasonReport& rep,
+                                         random::Rng& rng) const;
+    void RunAllStar(calendar::Date today);
+    void HomeRunDerby(calendar::Date today);
+    void TournamentDay(calendar::Date today);
+    void RunTournament(const TournamentDef& d, calendar::Date today);
+
     // ---- 군 복무 (military.cpp) ----
     void MilitaryEvents(calendar::Date today);
     void SangmuTopUp(calendar::Date today);
@@ -240,9 +284,13 @@ private:
     stats::StatsParams statsParams;
     CareerParams career;
     EconomyParams econ;
+    LeagueParamsAll leagueParams;
     std::map<std::string, rules::RuleSet> ruleSets;
     UniverseState state;
     std::vector<std::string> notices;
 };
+
+std::string_view AwardTypeKo(AwardType t);
+std::string_view TitleKo(std::string_view key);
 
 } // namespace kbu::universe

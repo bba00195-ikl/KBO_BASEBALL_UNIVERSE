@@ -20,12 +20,17 @@
     "allStarFanShare": 0.7,
     "hrDerbySwings": 7,
     "hrDerbyEntrants": 8,
+    "hrDerbyExitBonusKmh": 11,
+    "hrDerbyLaunchDeg": 28,
     "intlRosterSize": 28,
     "intlTeamCap": 4,
     "intlStrengthCoef": 0.12,
     "intlInjuryChance": 0.02,
     "intlServiceDaysAward": 10
   },
+  "allStar": {"names": ["드림 올스타", "나눔 올스타"],
+              "groups": [["kbo:team_ssg", "kbo:team_kt", "kbo:team_samsung", "kbo:team_doosan", "kbo:team_lotte"],
+                         ["kbo:team_lg", "kbo:team_nc", "kbo:team_kia", "kbo:team_hanwha", "kbo:team_kiwoom"]]},
   "tournaments": [
     {"id": "AG", "nameKo": "아시안게임", "firstYear": 2030, "cycleYears": 4, "startMmdd": 920, "days": 10, "maxAge": 25, "overAgeSlots": 3,
      "leagueBreak": false, "exemptionOnGold": true,

@@ -87,6 +87,11 @@ Status Universe::Init(const std::filesystem::path& dir)
         return ep.GetError();
     }
     econ = ep.Value();
+    auto lp = LoadLeagueParams(dir, pack);
+    if (!lp) {
+        return lp.GetError();
+    }
+    leagueParams = std::move(lp).Value();
     // 1군 연도별 RuleSet 미리 해석 (경제 규정은 미래 연도 값을 const 조회한다)
     const std::string& prefix = pack.leagues.front().rulesetPrefix;
     for (const data::RuleSetDef& def : pack.rulesets) {
@@ -105,7 +110,7 @@ const rules::RuleSet& Universe::RuleSetFor(const std::string& id)
 {
     auto it = ruleSets.find(id);
     if (it == ruleSets.end()) {
-        auto r = rules::ResolveRuleSet(pack, id);
+        auto r = rules::ResolveRuleSet(pack, id, state.ruleOverrides);
         KBU_ASSERT_MSG(r.Ok(), "RuleSet 해석 실패");
         it = ruleSets.emplace(id, std::move(r).Value()).first;
     }
@@ -211,6 +216,21 @@ Result<std::unique_ptr<Universe>> Universe::FromState(const std::filesystem::pat
         return st.GetError();
     }
     u->state = std::move(state);
+    // 에디터 기록 (팩 값) 재적용 → 리그 소속 → 규정 오버라이드 (5단계 M4)
+    if (auto st = u->ReplayPackEdits(); !st) {
+        return st.GetError();
+    }
+    for (LeagueSeason& ls : u->state.seasons) {
+        if (ls.teams.empty() && static_cast<std::size_t>(ls.league) < u->state.membership.size()) {
+            ls.teams = u->state.membership[static_cast<std::size_t>(ls.league)].teams; // 형식 6 이전
+            ls.divisions = u->state.membership[static_cast<std::size_t>(ls.league)].divisions;
+        }
+    }
+    if (!u->state.ruleOverrides.empty()) {
+        if (auto st = u->RebuildRuleSets(); !st) {
+            return st.GetError();
+        }
+    }
     if (players.empty()) {
         // 스키마 1 저장 파일: 선수 상태를 팩에서 만든다 (15 §5.3 마이그레이션)
         u->FillFielderPitching();
@@ -291,11 +311,18 @@ Status Universe::StartSeason(int year)
     state.seasons.clear();
     state.teamGamesThisSeason.clear();
     state.seasonHash = 0;
+    InitMembership();
+    ApplyPromotion(year); // 승강제 (5단계 M4): 직전 시즌 순위로 소속 변경
     for (std::size_t li = 0; li < pack.leagues.size(); ++li) {
         const domain::LeagueDef& def = pack.leagues[li];
         LeagueSeason ls;
         ls.league = static_cast<int>(li);
         ls.year = year;
+        ls.teams = state.membership[li].teams;
+        ls.divisions = state.membership[li].divisions;
+        if (ls.teams.size() < 2) {
+            continue; // 팀이 2개 미만인 리그는 이번 시즌 쉼
+        }
         ls.rulesetId = FindYearRuleSet(pack, def.rulesetPrefix, "", year);
         if (ls.rulesetId.empty()) {
             return MakeError(ErrorCode::NotFound, def.sourceId + ": " + std::to_string(year) + "년 이전 RuleSet 없음");
@@ -308,8 +335,8 @@ Status Universe::StartSeason(int year)
         RuleSetFor(ls.postseasonRulesetId);
         const std::uint64_t seed =
             random::DeriveSeed(random::DeriveSeed(state.seed, "schedule"), static_cast<std::uint64_t>(year * 64 + li));
-        auto sch = league::GenerateRegularSchedule(def.teams, rs.season, year, ls.league, seed, state.nextGameId,
-                                                   def.divisions);
+        auto sch = league::GenerateRegularSchedule(ls.teams, rs.season, year, ls.league, seed, state.nextGameId,
+                                                   ls.divisions);
         if (!sch) {
             return MakeError(sch.GetError().code, def.sourceId + ": " + sch.GetError().message);
         }
@@ -348,6 +375,11 @@ std::vector<league::StandingRow> Universe::Standings(int leagueIdx) const
     const domain::LeagueDef& def = pack.leagues[static_cast<std::size_t>(leagueIdx)];
     league::StandingsInput in;
     in.teams = def.teams;
+    for (const LeagueSeason& ls : state.seasons) {
+        if (ls.league == leagueIdx && !ls.teams.empty()) {
+            in.teams = ls.teams;
+        }
+    }
     in.games = Outcomes(leagueIdx, GameType::Regular);
     in.rule = def.standings;
     const auto prev = state.prevSeasonOrder.find(leagueIdx);
@@ -694,7 +726,7 @@ void Universe::StartPostseason(LeagueSeason& ls, Date firstDay)
     for (const auto& r : rows) {
         ls.seeds.push_back(r.team);
     }
-    ls.series = league::InitBracket(def.postseason, ls.seeds, def.divisions);
+    ls.series = league::InitBracket(PostseasonFor(ls), ls.seeds, ls.divisions);
     ls.phase = Phase::Postseason;
     notices.push_back(std::to_string(ls.year) + " " + def.nameKo + " 정규시즌 종료 → 포스트시즌");
     bool any = false;
@@ -758,6 +790,7 @@ void Universe::FinishSeason(LeagueSeason& ls)
         }
     }
     AppendHistory(a);
+    SeasonAwards(ls); // 시상 (5단계 M4)
     state.archives.push_back(std::move(a));
     ls.phase = Phase::Offseason;
     notices.push_back(std::to_string(ls.year) + " " + def.nameKo + " 시즌 종료" +
@@ -846,7 +879,7 @@ void Universe::AfterGames(LeagueSeason& ls, const std::vector<std::size_t>& play
             } else {
                 notices.push_back(round.nameKo + ": " + pack.GetTeam(s.winner).nameKo + " 승리 (" +
                                   std::to_string(s.winsHigher) + "-" + std::to_string(s.winsLower) + ")");
-                league::ResolveParticipants(def.postseason, ls.seeds, ls.series, def.divisions);
+                league::ResolveParticipants(PostseasonFor(ls), ls.seeds, ls.series, ls.divisions);
                 bool scheduled = false;
                 for (std::size_t n = 0; n < ls.series.size(); ++n) {
                     if (ls.series[n].ready && !ls.series[n].done && ls.series[n].gamesPlayed == 0) {
@@ -916,6 +949,11 @@ Status Universe::AdvanceDay(const AdvanceOptions& opt)
     }
     MilitaryEvents(today);
     EconomyDaily(today); // 연봉·FA·트레이드·외국인·재정 (5단계 M3)
+    if (mmdd == static_cast<int>(leagueParams.p.allStarMmdd)) {
+        RunAllStar(today); // 올스타전·홈런 더비 (5단계 M4)
+    }
+    TournamentDay(today); // 국제대회 (5단계 M4)
+    DecisionsDaily(today); // 사용자 결정 기한 (5단계 M4)
     if (today.ToYmd().day == 1 && today.Month() >= 4 && today.Month() <= 9) {
         MonthlyGrowth(today);
     }
@@ -1084,8 +1122,8 @@ std::vector<std::string> Universe::CheckIntegrity(bool full) const
         const std::string tag = "[" + def.nameKo + "] ";
         const auto it = ruleSets.find(ls.rulesetId);
         if (it != ruleSets.end()) {
-            for (const auto& p : league::ValidateRegularSchedule(ls.schedule, def.teams, it->second.season.gamesPerTeam,
-                                                                 def.divisions, it->second.season.gamesVsOtherDivision)) {
+            for (const auto& p : league::ValidateRegularSchedule(ls.schedule, ls.teams, it->second.season.gamesPerTeam,
+                                                                 ls.divisions, it->second.season.gamesVsOtherDivision)) {
                 out.push_back(tag + "일정: " + p);
             }
         }

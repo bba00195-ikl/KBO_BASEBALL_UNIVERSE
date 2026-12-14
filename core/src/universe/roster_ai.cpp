@@ -70,7 +70,24 @@ void Universe::RosterAiDaily(Date today)
         return;
     }
     for (TeamId t : pack.TopTeams()) {
-        RosterAiTeam(t, today);
+        if (AiHandles(t, 0)) {
+            RosterAiTeam(t, today);
+            continue;
+        }
+        // 사용자 구단 (로스터 직접): 출전 가능한 1군 등록 선수가 모자라면 그날만 AI 가 보정 (경기 성립 보장)
+        int pitchers = 0;
+        int fielders = 0;
+        for (PlayerId id : OrgPlayers(t)) {
+            const Person& p = state.people[id.value];
+            if (p.registered && !IsInjured(p, today)) {
+                (pack.players[id.value].role == domain::RegisteredRole::Pitcher ? pitchers : fielders) += 1;
+            }
+        }
+        if (pitchers < 10 || fielders < 12) {
+            RosterAiTeam(t, today);
+            notices.push_back(pack.teams[t.value].shortName + ": 1군 엔트리 부족 — 자동 보정 (투수 " + std::to_string(pitchers) +
+                              ", 야수 " + std::to_string(fielders) + ")");
+        }
     }
 }
 

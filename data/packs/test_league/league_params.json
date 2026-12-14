@@ -20,6 +20,8 @@
     "allStarFanShare": 0.7,
     "hrDerbySwings": 7,
     "hrDerbyEntrants": 8,
+    "hrDerbyExitBonusKmh": 11,
+    "hrDerbyLaunchDeg": 28,
     "intlRosterSize": 28,
     "intlTeamCap": 4,
     "intlStrengthCoef": 0.12,

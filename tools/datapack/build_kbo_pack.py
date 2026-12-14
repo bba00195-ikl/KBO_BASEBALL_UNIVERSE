@@ -69,6 +69,8 @@ TEAM_ADJ = {"LT": 1}
 
 # 2026-27 스토브리그 타 구단 FA 이적 (KBO 등록 명단 미반영분): 구자욱 삼성 → SSG (8년 308억, 노컷뉴스 2026-12-08)
 FA_MOVES = {("SS", "구자욱"): "SK"}
+# 등록 명단에 남아 있지만 실제로는 떠난 선수 (2026-12-15 사용자 지적: 매닝은 스프링캠프 팔꿈치 수술로 방출)
+RELEASED = {56409}
 # 2026 아시안게임 금메달 병역 혜택 16명 (위키트리 2026-09-28): 예술체육요원 → 입대 대상 아님
 AG_EXEMPT = {"배찬승", "최민석", "성영탁", "소형준", "최준용", "오원석", "김진욱", "김영우", "조형우", "김건희",
              "김도영", "이재현", "박준순", "정준재", "박재현", "문현빈"}
@@ -231,6 +233,7 @@ class Builder:
             "gdp": H["GDP"] / pa, "sac": 0.006,
         }
         tbf = P["TBF"]
+        self.lg_era = 9.0 * P["ER"] / max(1.0, P["IP"])
         self.lg_pit = {"k": P["SO"] / tbf, "bb": (P["BB"] + P["HBP"]) / tbf, "hr": P["HR"] / tbf,
                        "h": (P["H"] - P["HR"]) / (tbf - P["SO"] - P["BB"] - P["HBP"] - P["HR"])}
         # 주전급 표준편차 (가정값: KBO 규정 타석·이닝 선수 분포 수준)
@@ -289,6 +292,12 @@ class Builder:
             return base + (v - 50) * shrink if pa < 30 else v
         # 퓨처스 위주 기록은 수준 차이만큼 더 깎는다 (가정: 퓨처스만 뛴 선수 -6)
         fp = 6.0 * t["_futShare"]
+        # 출전 기회: 1군 타석이 적은 선수는 구단 기용 자체가 수준을 말해 준다 (2026-12-15 사용자 지적, 김동혁 44타석)
+        # 2026 타석 또는 2025 타석×0.8 중 큰 값이 300 미만이면 타격 능력치를 최대 5 깎는다 (기록이 아예 없는 신인·새 외국인 제외)
+        pa26 = sum(r.get("PA", 0) for r in p.get("top", []) if r.get("year") == 2026)
+        pa25 = sum(r.get("PA", 0) for r in p.get("top", []) if r.get("year") == 2025)
+        top_pa = max(pa26, pa25 * 0.8)
+        fp += 5.0 * max(0.0, 1.0 - top_pa / 300.0) if pa >= 30 else 0.0
         con = mix(50 + 10 * (0.5 * z(k, "k", True) + 0.5 * z(babip, "babip")) - fp)
         pw = mix(50 + 10 * (0.65 * z(iso, "iso") + 0.35 * z(hr, "hr")) - fp)
         eye = mix(50 + 10 * z(bb, "bb") - fp)
@@ -377,6 +386,13 @@ class Builder:
         return b, positions, primary, throws, bats, quality, pa
 
     # ---------------------------------------------- 투수
+    @staticmethod
+    def _is_starter(p):
+        recent = [r for r in p.get("top", []) + p.get("futures", []) if r.get("year") in (2025, 2026) and r.get("G")]
+        ip = sum(r.get("IP", 0) for r in recent)
+        g = sum(r.get("G", 0) for r in recent)
+        return g > 0 and ip / g >= 3.3
+
     def pitcher(self, p, quality_hint):
         prof = p["profile"]
         t = combine(p.get("top", []), p.get("futures", []), PIT_FIELDS, FUT_PIT)
@@ -384,8 +400,9 @@ class Builder:
         t["HR"] /= park_eff(p)
         tbf = t["TBF"]
         R = {"k": L["k"] * 0.88, "bb": L["bb"] * 1.12, "hr": L["hr"] * 1.2, "h": L["h"] + 0.010}
-        k = reg(t["SO"], tbf, R["k"], 80)
-        bb = reg(t["BB"] + t["HBP"], tbf, R["bb"], 180)
+        # 표본 회귀를 강하게 (2026-12-15: 시즌 중 합류·소표본 투수 과대평가 수정)
+        k = reg(t["SO"], tbf, R["k"], 160)
+        bb = reg(t["BB"] + t["HBP"], tbf, R["bb"], 260)
         hr = reg(t["HR"], tbf, R["hr"], 900)
         bip = max(1.0, tbf - t["SO"] - t["BB"] - t["HBP"] - t["HR"])
         hh = reg(t["H"] - t["HR"], bip, R["h"], 900)
@@ -393,6 +410,18 @@ class Builder:
         zbb = (L["bb"] - bb) / S["pbb"]
         zhr = (L["hr"] - hr) / S["phr"]
         zh = (L["h"] - hh) / S["ph"]
+        # 실점 억제 (평균자책점, 이닝 회귀): 구성 지표만으로는 결과가 평범한 투수가 과대평가된다
+        er_w, ip_w = t.get("ER", 0.0), t.get("IP", 0.0)
+        if not self._is_starter(p):
+            # 구원투수: 한 시즌 60이닝 안팎이라 평균자책점 변동이 크다 → 2025 시즌도 2026의 60% 비중 (2026-12-15 사용자 지적: 김원중)
+            for r in p.get("top", []):
+                if r.get("year") == 2025:
+                    er_w += 0.6 * r.get("ER", 0) - YEAR_W[2025] * r.get("ER", 0)
+                    ip_w += 0.6 * r.get("IP", 0) - YEAR_W[2025] * r.get("IP", 0)
+        era = reg(9.0 * er_w, ip_w, self.lg_era * 1.12, 70)
+        zera = max(-2.5, min(2.5, (self.lg_era - era) / 0.9))
+        # 노화: 35세 이후 구위·변화구 하락 (2027 시즌 나이 기준)
+        old = max(0, age_of(prof.get("birth", "")) - 34) * 1.3
         shrink = min(1.0, tbf / 40.0)
         base = 50 + quality_hint
         def mix(v):
@@ -400,10 +429,18 @@ class Builder:
         n = lambda tag, sd=3.0: hgauss(p["id"], tag) * sd
         pit = {}
         fp = 6.0 * t["_futShare"]
-        pit["STF"] = clamp(mix(50 + 10 * (0.8 * zk + 0.2 * zh) - fp))
-        pit["CTL"] = clamp(mix(50 + 10 * zbb - fp))
-        pit["CMD"] = clamp(mix(50 + 10 * (0.5 * zhr + 0.3 * zbb + 0.2 * zh) - fp))
-        pit["BRK"] = clamp(mix(50 + 10 * (0.6 * zk + 0.4 * zh) - fp))
+        # 구원 신뢰도: 세이브·홀드(2026 + 2025×0.6)는 구단이 승부처를 맡긴 기용 이력 → 최대 +4 (2026-12-15 사용자 지적)
+        lev = 0.0
+        if not self._is_starter(p):
+            for r in p.get("top", []):
+                w = 1.0 if r.get("year") == 2026 else (0.6 if r.get("year") == 2025 else 0.0)
+                lev += w * ((r.get("SV", 0) or 0) + (r.get("HLD", 0) or 0))
+        trust = min(4.0, lev / 10.0)
+        fp -= trust
+        pit["STF"] = clamp(mix(50 + 10 * (0.6 * zk + 0.15 * zh + 0.25 * zera) - fp) - old)
+        pit["CTL"] = clamp(mix(50 + 10 * (0.8 * zbb + 0.2 * zera) - fp))
+        pit["CMD"] = clamp(mix(50 + 10 * (0.4 * zhr + 0.25 * zbb + 0.1 * zh + 0.25 * zera) - fp))
+        pit["BRK"] = clamp(mix(50 + 10 * (0.45 * zk + 0.3 * zh + 0.25 * zera) - fp) - old * 0.7)
         # 선발/구원: 최근 시즌 경기당 이닝
         recent = [r for r in p.get("top", []) + p.get("futures", []) if r.get("year") in (2025, 2026) and r.get("G")]
         ip = sum(r.get("IP", 0) for r in recent)
@@ -414,6 +451,7 @@ class Builder:
         pit["REC"] = clamp(50 + (0 if starter else min(15, g / 8)) + n("rec", 6))
         for key in ("CLU", "HLD", "PFD", "DEC"):
             pit[key] = clamp(50 + n(key.lower(), 7))
+        pit["CLU"] = clamp(pit["CLU"] + 2 * trust)  # 위기관리: 승부처 기용 이력
         hand = prof.get("handed", "우투우타")
         throws = "L" if hand.startswith("좌") else "R"
         bats = "S" if "양타" in hand else ("L" if "좌타" in hand else "R")
@@ -494,6 +532,8 @@ class Builder:
         self.pos_baselines()
         players = []
         for p in sorted(self.raw, key=lambda x: x["id"]):
+            if p["id"] in RELEASED:
+                continue
             prof = p["profile"]
             age = age_of(prof.get("birth", ""))
             foreign = prof.get("salaryUnit") == "달러"

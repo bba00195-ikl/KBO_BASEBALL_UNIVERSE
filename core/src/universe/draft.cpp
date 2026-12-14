@@ -264,6 +264,14 @@ void Universe::RunDraft(Date today)
         for (TeamId original : roundOrder) {
             const TeamId t = PickOwner(year, round, original);
             std::pair<double, PlayerId> best{-1e9, PlayerId{}};
+            if (!AiHandles(t, 2)) { // 사용자 구단: 지명 희망 목록 순서 (뽑혔거나 대상이 아니면 다음, 소진되면 AI)
+                for (PlayerId id : User(t)->draftList) {
+                    if (taken.count(id.value) == 0 && std::find(pool.begin(), pool.end(), id) != pool.end()) {
+                        best = {1e9, id};
+                        break;
+                    }
+                }
+            }
             for (PlayerId id : pool) {
                 if (taken.count(id.value) == 0) {
                     const std::pair<double, PlayerId> c{scouted[t.value][id.value], id};

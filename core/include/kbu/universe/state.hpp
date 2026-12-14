@@ -5,6 +5,7 @@
 #include "kbu/league/schedule.hpp"
 #include "kbu/league/standings.hpp"
 #include "kbu/match/engine.hpp"
+#include "kbu/rules/ruleset.hpp"
 #include "kbu/stats/stats.hpp"
 #include "kbu/universe/people.hpp"
 
@@ -81,6 +82,8 @@ struct LeagueSeason
     int calledGames = 0; // 강우 콜드
     int noGames = 0;     // 노게임 (재편성)
     std::vector<SuspendedGame> suspended; // 재개 대기 서스펜디드 경기
+    std::vector<TeamId> teams;                  // 이 시즌 소속 팀 (5단계 M4)
+    std::vector<std::vector<TeamId>> divisions; // 이 시즌 지구
     std::uint64_t seasonHash = 0; // 이 리그 이번 시즌 경기 해시 결합
     // 기록 캐시 (저장하지 않고 이벤트에서 다시 만든다)
     stats::SeasonStatBook regularBook;
@@ -112,6 +115,61 @@ struct AwardRecord
     TeamId team;
     double value = 0.0; // 기록 값 또는 점수
     int votes = 0;      // 득표 (투표 시상)
+};
+
+// 리그 소속 (5단계 M4): 승강제·사용자 리그로 시즌마다 바뀔 수 있어 팩이 아니라 상태에 둔다.
+struct LeagueMembership
+{
+    std::vector<TeamId> teams;
+    std::vector<std::vector<TeamId>> divisions;
+};
+
+// 에디터 변경 기록 (15 §12.4). 팩에 있는 값(이름·구단·구장·규정)은 불러올 때 순서대로 다시 적용한다.
+struct EditRecord
+{
+    calendar::Date date;
+    std::string target; // player | team | stadium | rule | league
+    std::uint32_t id = 0;
+    std::string field;
+    std::string before;
+    std::string after;
+};
+
+struct UserFaOffer
+{
+    PlayerId player;
+    int years = 1;
+    Money annual = 0;
+};
+
+// 사용자 구단 (15 §12.4): 영역별 위임 (true = AI 가 처리)
+struct UserControl
+{
+    TeamId team;
+    bool aiRoster = true;   // 1군 등록·말소·부상자 명단
+    bool aiContract = true; // 연봉 협상·FA·트레이드·외국인
+    bool aiDraft = true;    // 신인·2차 드래프트
+    bool aiGame = true;     // 경기 운영 (6단계 직접 지휘 전까지 항상 AI)
+    std::vector<PlayerId> draftList;               // 지명 희망 순서 (없거나 소진되면 AI)
+    std::vector<std::pair<PlayerId, Money>> offers; // 연봉 제시 (협상 시작 때 구단 제시액으로)
+    std::vector<UserFaOffer> faOffers;              // FA 계약 제시 (시장에서 다른 구단 제시와 경쟁)
+};
+
+// 사용자 결정 대기 (15 §12.4): 기한 안에 응답이 없으면 위임 규칙(AI 기본값) 적용
+struct PendingDecision
+{
+    std::uint32_t id = 0;
+    calendar::Date created;
+    calendar::Date deadline;
+    TeamId team;
+    PlayerId player;
+    std::string kind; // trade_offer | enlist | ...
+    std::string text;
+    int value = 0;           // 종류별 값 (트레이드 번호 등)
+    std::vector<PlayerId> give; // 트레이드 제안: 사용자 구단이 내줄 선수
+    std::vector<PlayerId> get;  // 받을 선수
+    TeamId other;
+    int answer = -1;         // -1 대기, 0 거절, 1 수락
 };
 
 // 국제대회 결과 (5단계 M4)
@@ -182,6 +240,12 @@ struct UniverseState
     std::vector<AwardRecord> awards;
     std::vector<TournamentResult> tournaments;
     std::vector<AllStarResult> allStars;
+    std::vector<LeagueMembership> membership; // 팩 리그 순서
+    std::vector<EditRecord> edits;
+    std::vector<rules::RuleOverride> ruleOverrides; // 에디터 규정 오버라이드 (모든 RuleSet 에 적용)
+    std::vector<UserControl> users;
+    std::vector<PendingDecision> decisions;
+    std::uint32_t nextDecisionId = 1;
 };
 
 } // namespace kbu::universe

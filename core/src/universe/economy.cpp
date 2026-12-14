@@ -523,8 +523,12 @@ void Universe::SeasonEndEconomy(int year)
     const auto it = state.prevSeasonOrder.find(0);
     const Money total = Scaled(econ.broadcastTotal, year);
     const double n = static_cast<double>(top.size());
+    double wSum = 0.0; // 승강제 하위 리그 구단은 균등 몫 비중이 낮다 (15 §7.5)
+    for (TeamId t : top) {
+        wSum += BroadcastWeight(t);
+    }
     for (std::size_t k = 0; k < top.size(); ++k) {
-        double share = (1.0 - econ.broadcastPerfShare) / n;
+        double share = (1.0 - econ.broadcastPerfShare) * BroadcastWeight(top[k]) / std::max(1e-9, wSum);
         if (it != state.prevSeasonOrder.end()) {
             const auto pos = std::find(it->second.begin(), it->second.end(), top[k]);
             const double rank = pos == it->second.end() ? n : static_cast<double>(pos - it->second.begin());
@@ -641,6 +645,13 @@ void Universe::SalaryNegotiationStart(Date today)
         const double moraleAdj = (p.morale - 50) / 200.0;
         p.econ.demand = std::max(MinSalary(next), RoundMoney(static_cast<double>(fair) * (1.0 + econ.salaryDemandSpread * rng.Uniform(0.2, 1.2) - moraleAdj * 0.1)));
         p.econ.offer = std::max(MinSalary(next), RoundMoney(static_cast<double>(fair) * (1.0 - econ.salaryOfferSpread * rng.Uniform(0.2, 1.2))));
+        if (!AiHandles(p.org, 1)) { // 사용자 구단 연봉 제시 (15 §12.4)
+            for (const auto& [pid, m] : User(p.org)->offers) {
+                if (pid == id) {
+                    p.econ.offer = std::max(MinSalary(next), m);
+                }
+            }
+        }
         if (p.econ.offer > p.econ.demand) {
             p.econ.offer = p.econ.demand;
         }

@@ -403,6 +403,9 @@ ValidationResult Validate(const Transaction& t, const RosterView& v)
     case TxnType::StaffHire:
     case TxnType::StaffFire:
     case TxnType::DutyUnmet:
+    case TxnType::LeagueChange: // 상태 변경은 Universe 가 직접 (기록용 거래)
+    case TxnType::EditorChange:
+    case TxnType::UserCommand:
     case TxnType::Count:
         return Pass();
     }

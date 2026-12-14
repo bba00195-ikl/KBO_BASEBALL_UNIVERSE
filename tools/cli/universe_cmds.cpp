@@ -23,6 +23,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <algorithm>
+#include <set>
+#include <sstream>
 #include <map>
 #include <optional>
 #include <string>
@@ -835,6 +837,151 @@ int CmdContracts(const Opts& o)
     return 0;
 }
 
+// 에디터 (15 §12.4): --file 변경.json 또는 --target --id --field --value 한 건
+int CmdEdit(const Opts& o)
+{
+    int rc = 0;
+    auto u = Open(o, rc);
+    if (!u) {
+        return rc;
+    }
+    if (o.count("file")) {
+        auto r = u->ApplyEditFile(Get(o, "file"));
+        if (!r) {
+            return Fail("편집 실패: " + r.GetError().message, 3);
+        }
+        std::printf("변경 %d건 적용\n", r.Value());
+    } else {
+        if (auto st = u->ApplyEdit(Get(o, "target"), Get(o, "id"), Get(o, "field"), Get(o, "value")); !st) {
+            return Fail("편집 실패: " + st.GetError().message, 3);
+        }
+        const EditRecord& e = u->State().edits.back();
+        std::printf("변경: %s %s: %s → %s\n", e.target.c_str(), e.field.c_str(), e.before.c_str(), e.after.c_str());
+    }
+    if (auto st = persist::SaveUniverse(*u, Get(o, "save")); !st) {
+        return Fail("저장 실패: " + st.GetError().message, 3);
+    }
+    return 0;
+}
+
+// 사용자 구단 명령: --team T --do 명령 [--args "인자1 인자2 ..."]
+int CmdUser(const Opts& o)
+{
+    int rc = 0;
+    auto u = Open(o, rc);
+    if (!u) {
+        return rc;
+    }
+    auto t = u->ResolveTeam(Get(o, "team"));
+    if (!t) {
+        return Fail(t.GetError().message, 1);
+    }
+    std::vector<std::string> args;
+    std::stringstream ss(Get(o, "args"));
+    for (std::string w; ss >> w;) {
+        args.push_back(w);
+    }
+    auto r = u->UserCommandRun(TeamId(t.Value()), Get(o, "do"), args);
+    for (const auto& msg : u->Notices()) {
+        std::printf("  %s\n", msg.c_str());
+    }
+    if (!r) {
+        return Fail("명령 실패: " + r.GetError().message, 3);
+    }
+    std::printf("%s\n", r.Value().c_str());
+    if (auto st = persist::SaveUniverse(*u, Get(o, "save")); !st) {
+        return Fail("저장 실패: " + st.GetError().message, 3);
+    }
+    return 0;
+}
+
+// 사용자 구단 위임 설정과 결정 대기 목록
+int CmdDecisions(const Opts& o)
+{
+    int rc = 0;
+    auto u = Open(o, rc);
+    if (!u) {
+        return rc;
+    }
+    for (const UserControl& c : u->State().users) {
+        std::printf("사용자 구단 %s — 위임: 로스터 %s, 계약 %s, 드래프트 %s, 경기 %s | 지명 목록 %zu명, 연봉 제시 %zu건, FA 제시 %zu건\n",
+                    TeamName(*u, c.team).c_str(), c.aiRoster ? "AI" : "사용자", c.aiContract ? "AI" : "사용자",
+                    c.aiDraft ? "AI" : "사용자", c.aiGame ? "AI" : "사용자", c.draftList.size(), c.offers.size(), c.faOffers.size());
+    }
+    int open = 0;
+    for (const PendingDecision& d : u->State().decisions) {
+        const char* st = d.answer < 0 ? "대기" : d.answer == 1 ? "수락" : "거절";
+        std::printf("  #%u [%s] %s (기한 %s)\n", d.id, st, d.text.c_str(), d.deadline.ToString().c_str());
+        open += d.answer < 0 ? 1 : 0;
+    }
+    std::printf("대기 중 결정 %d건\n", open);
+    return 0;
+}
+
+// 시상·올스타·국제대회 내역 (5단계 M4)
+int CmdAwards(const Opts& o)
+{
+    int rc = 0;
+    auto u = Open(o, rc);
+    if (!u) {
+        return rc;
+    }
+    const auto& st = u->State();
+    const int year = o.count("year") ? static_cast<int>(Int(o, "year", 0)) : 0;
+    auto nm = [&](PlayerId id) { return id.IsValid() ? u->Pack().players[id.value].nameKo : std::string("-"); };
+    auto tm = [&](TeamId t) { return t.IsValid() ? TeamName(*u, t) : std::string("-"); };
+    std::set<int> years;
+    for (const AwardRecord& a : st.awards) {
+        if (year == 0 || a.year == year) {
+            years.insert(a.year);
+        }
+    }
+    for (int y : years) {
+        std::printf("=== %d 시즌 시상 ===\n", y);
+        for (int t = 0; t < static_cast<int>(AwardType::Count); ++t) {
+            bool header = false;
+            for (const AwardRecord& a : st.awards) {
+                if (a.year != y || static_cast<int>(a.type) != t || a.league != 0) {
+                    continue;
+                }
+                if (!header) {
+                    std::printf("[%s]\n", std::string(AwardTypeKo(a.type)).c_str());
+                    header = true;
+                }
+                std::string label = a.type == AwardType::Title ? std::string(TitleKo(a.key)) : a.key;
+                char val[64];
+                if (a.type == AwardType::Title) {
+                    std::snprintf(val, sizeof val, a.value < 1.0 && a.value > 0.0 ? "%.3f" : "%.2f", a.value);
+                    if (a.value >= 1.0 && a.value == static_cast<double>(static_cast<long long>(a.value))) {
+                        std::snprintf(val, sizeof val, "%lld", static_cast<long long>(a.value));
+                    }
+                } else if (a.votes > 0) {
+                    std::snprintf(val, sizeof val, "%d표/점", a.votes);
+                } else {
+                    std::snprintf(val, sizeof val, "%.1f", a.value);
+                }
+                std::printf("  %-10s %-10s %-12s %s\n", label.c_str(), nm(a.player).c_str(), tm(a.team).c_str(), val);
+            }
+        }
+        for (const AllStarResult& x : st.allStars) {
+            if (x.year == y) {
+                std::printf("[올스타전] %d : %d\n", x.runs[0], x.runs[1]);
+            }
+        }
+        for (const TournamentResult& r : st.tournaments) {
+            if (r.year != y) {
+                continue;
+            }
+            static const char* medal[] = {"메달 없음", "금메달", "은메달", "동메달"};
+            std::printf("[국제대회 %s] %d승 %d패 %s, 대표 %zu명\n", r.id.c_str(), r.wins, r.losses, medal[r.medal], r.roster.size());
+        }
+    }
+    if (years.empty()) {
+        std::printf("시상 기록 없음\n");
+    }
+    return 0;
+}
+
 // 장기 능력치 분포 (15 §10): 현역 선수 핵심 능력치의 나이대별·전체 분포
 // 오버롤 분포: 1군·퓨처스 구단 소속선수(육성 제외) 기준 구간 비율과 상위 선수
 int CmdOvr(const Opts& o)
@@ -1000,6 +1147,14 @@ bool RunUniverseCommand(const std::string& cmd, const Opts& o, int& rc)
         rc = CmdFinance(o);
     } else if (cmd == "contracts") {
         rc = CmdContracts(o);
+    } else if (cmd == "awards") {
+        rc = CmdAwards(o);
+    } else if (cmd == "edit") {
+        rc = CmdEdit(o);
+    } else if (cmd == "cmd") {
+        rc = CmdUser(o);
+    } else if (cmd == "decisions") {
+        rc = CmdDecisions(o);
     } else {
         return false;
     }

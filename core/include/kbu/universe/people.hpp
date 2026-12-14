@@ -170,6 +170,10 @@ enum class TxnType : std::uint8_t
     ContractExtend,    // 다년 계약 (비FA 다년, value = 총액)
     Posting,           // 해외 진출 (team2 = 원소속, value = 리그 1 MLB / 2 NPB)
     OverseasReturn,    // 해외 복귀 (team = 계약 구단)
+    // ---- 5단계 M4 ----
+    LeagueChange,      // 리그 소속 변경 (승강제·사용자 리그, team = 구단, value = 새 리그, note = 사유)
+    EditorChange,      // 에디터 변경 (note = 대상·필드·변경 전 → 후)
+    UserCommand,       // 사용자 구단 명령 기록 (위임 설정·지명 목록·연봉 제시 등)
     Count,
 };
 std::string_view TxnTypeName(TxnType t); // 저장·표시용 키 ("REGISTER" ...)

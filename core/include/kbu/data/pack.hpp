@@ -2,6 +2,7 @@
 
 #include "kbu/base/result.hpp"
 #include "kbu/domain/entities.hpp"
+#include "kbu/domain/league.hpp"
 
 #include <filesystem>
 #include <optional>
@@ -50,6 +51,8 @@ struct LoadedPack
     std::vector<domain::Player> players;
     std::vector<RuleSetDef> rulesets;
     std::vector<std::pair<std::string, double>> calibration; // 키 오름차순
+    std::vector<domain::LeagueDef> leagues;                   // leagues.json (없으면 비어 있음 — 4단계 팩 호환)
+    std::vector<std::pair<std::string, double>> statsParams;  // stats_params.json (기록·WAR 계수, 키 오름차순)
 
     const domain::Player& GetPlayer(PlayerId id) const;
     const domain::Team& GetTeam(TeamId id) const;

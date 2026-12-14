@@ -24,9 +24,11 @@ struct StrongId
 struct PlayerTag;
 struct TeamTag;
 struct StadiumTag;
+struct GameTag;
 
 using PlayerId = StrongId<PlayerTag>;
 using TeamId = StrongId<TeamTag>;
 using StadiumId = StrongId<StadiumTag>;
+using GameId = StrongId<GameTag>; // 유니버스 안에서 순차 발급 (15 §3 S5)
 
 } // namespace kbu

@@ -469,6 +469,9 @@ PlayResult StatisticalModel::ResolveFielding(const PlateContext& c, const Batted
         const double range = Dev(Attr(f, BatAttr::FldRange)) + 0.5 * Dev(Attr(f, BatAttr::FldReact));
         const double hitLogit = p.gbHitLogit + p.gbEvCoef * (ball.exitVeloKmh - 130.0) / 10.0 +
                                 p.gbGapCoef * (gap - 7.0) - p.gbRangeCoef * range + p.gbSpeedCoef * batterSpd;
+        r.fieldable = true;
+        r.responsibleFielder = pos;
+        r.expectedOut = 1.0 - dm::Sigmoid(hitLogit + p.gbRangeCoef * range); // 평균 야수 기준
         if (rf.Bernoulli(dm::Sigmoid(hitLogit))) {
             const bool downLine = std::abs(spray) > 38.0 && ball.exitVeloKmh > 150.0 && rf.Bernoulli(0.5);
             hit(downLine ? 2 : 1, spray < -15 ? Position::LeftField : spray > 15 ? Position::RightField : Position::CenterField);
@@ -546,6 +549,7 @@ PlayResult StatisticalModel::ResolveFielding(const PlateContext& c, const Batted
     const double ly = ball.landingY / 100.0;
     Position best = Position::CenterField;
     double bestMargin = -1e9;
+    double avgMargin = -1e9; // 모든 야수가 평균 능력일 때의 최대 여유 (OAA 기대값)
     for (const auto& spot : kSpots) {
         if (spot.pos == Position::Pitcher) {
             continue;
@@ -563,14 +567,20 @@ PlayResult StatisticalModel::ResolveFielding(const PlateContext& c, const Batted
             bestMargin = margin;
             best = spot.pos;
         }
+        avgMargin = std::max(avgMargin, ball.hangTimeSec - p.fielderReactionSec - d / p.fielderSpeedMs);
     }
     const auto* f = fielderAt(best);
     const bool infielder = domain::IsInfield(best);
     double catchLogit = p.airCatchBias + p.airCatchMarginCoef * bestMargin +
                         p.airRangeCoef * Dev(Attr(f, BatAttr::FldRange));
+    double avgCatchLogit = p.airCatchBias + p.airCatchMarginCoef * avgMargin;
     if (ball.type == BattedBallType::PopUp) {
         catchLogit = std::max(catchLogit, 4.0);
+        avgCatchLogit = std::max(avgCatchLogit, 4.0);
     }
+    r.fieldable = true;
+    r.responsibleFielder = best;
+    r.expectedOut = dm::Sigmoid(avgCatchLogit);
     if (!rf.Bernoulli(dm::Sigmoid(catchLogit))) {
         if (distM < 45.0) {
             hit(1, best);

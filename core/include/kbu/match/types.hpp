@@ -138,6 +138,11 @@ struct PlayResult
     BattedBallType battedBall = BattedBallType::None;
     bool infieldCatchable = false; // 내야수가 평범한 노력으로 잡을 수 있는 뜬공 (인필드 플라이 판정)
     std::vector<FieldingCredit> credits;
+    // 수비 기여(OAA 방식, 15 §8): 처리 책임 야수와 '평균 능력 야수'의 아웃 기대 확률.
+    // 홈런·펜스 직격처럼 수비 기회가 아닌 타구는 fieldable = false.
+    bool fieldable = false;
+    domain::Position responsibleFielder = domain::Position::Pitcher;
+    double expectedOut = 0.0;
 };
 
 enum class SubKind : std::uint8_t

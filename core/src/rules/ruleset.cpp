@@ -72,6 +72,18 @@ const std::vector<Binding>& Bindings()
         {"roster.gameEligibleMax", Kind::Int, 1, 99, Set(&RuleSet::roster, &RosterRulesLite::gameEligibleMax)},
         {"roster.foreignMax", Kind::Int, 0, 20, Set(&RuleSet::roster, &RosterRulesLite::foreignMax)},
         {"roster.asiaQuotaMax", Kind::Int, 0, 20, Set(&RuleSet::roster, &RosterRulesLite::asiaQuotaMax)},
+        {"season.gamesPerTeam", Kind::Int, 1, 300, Set(&RuleSet::season, &SeasonRules::gamesPerTeam)},
+        {"season.seriesLength", Kind::Int, 1, 7, Set(&RuleSet::season, &SeasonRules::seriesLength)},
+        {"season.openingDayMmdd", Kind::Int, 101, 1231, Set(&RuleSet::season, &SeasonRules::openingDayMmdd)},
+        {"season.restWeekday", Kind::Int, -1, 6, Set(&RuleSet::season, &SeasonRules::restWeekday)},
+        {"season.allStarBreakMmdd", Kind::Int, 101, 1231, Set(&RuleSet::season, &SeasonRules::allStarBreakMmdd)},
+        {"season.allStarBreakDays", Kind::Int, 0, 14, Set(&RuleSet::season, &SeasonRules::allStarBreakDays)},
+        {"season.doubleheaderStartMmdd", Kind::Int, 101, 1231,
+         Set(&RuleSet::season, &SeasonRules::doubleheaderStartMmdd)},
+        {"season.doubleheaderEndMmdd", Kind::Int, 101, 1231, Set(&RuleSet::season, &SeasonRules::doubleheaderEndMmdd)},
+        {"season.makeupOnRestDay", Kind::Bool, 0, 1, Set(&RuleSet::season, &SeasonRules::makeupOnRestDay)},
+        {"season.postseasonGapDays", Kind::Int, 0, 7, Set(&RuleSet::season, &SeasonRules::postseasonGapDays)},
+        {"season.postseasonTravelDay", Kind::Bool, 0, 1, Set(&RuleSet::season, &SeasonRules::postseasonTravelDay)},
     };
     return kBindings;
 }

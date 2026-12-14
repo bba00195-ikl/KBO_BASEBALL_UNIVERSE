@@ -157,6 +157,9 @@ void WritePayload(Json& j, const EventPayload& data)
                 j.Num("lx", d.landingX);
                 j.Num("ly", d.landingY);
                 j.Num("hang", d.hangTimeSec);
+                j.Bool("fieldable", d.fieldable);
+                j.Int("fielder", E2I(d.responsibleFielder));
+                j.Num("xOut", d.expectedOut);
             } else if constexpr (std::is_same_v<T, RunnerAdvanceData>) {
                 j.Id("runner", d.runner);
                 j.Int("from", d.from);

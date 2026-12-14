@@ -1,0 +1,556 @@
+// kbu — 5단계 유니버스 명령 (15 문서 §14.2)
+//   kbu new       --out SAVE [--pack DIR] [--seed N] [--year Y]
+//   kbu advance   --save SAVE (--days N | --to YYYY-MM-DD | --to-phase P | --seasons N) [--threads N]
+//   kbu standings --save SAVE [--year Y]
+//   kbu schedule  --save SAVE [--team T] [--date YYYY-MM-DD] [--days N]
+//   kbu leaders   --save SAVE [--stat S] [--limit N] [--year Y] [--post]
+//   kbu player    --save SAVE --id 선수 [--year Y] [--splits]
+//   kbu box       --save SAVE --game ID [--log]
+//   kbu export    --save SAVE --game ID --jsonl FILE
+//   kbu check     --save SAVE [--full]
+//   kbu rebuild-stats --save SAVE
+#include "kbu/match/event_io.hpp"
+#include "kbu/persist/save.hpp"
+#include "kbu/stats/stats.hpp"
+#include "kbu/universe/universe.hpp"
+
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <map>
+#include <string>
+
+namespace kbu::cli {
+
+using calendar::Date;
+using namespace kbu::universe;
+
+namespace {
+
+using Opts = std::map<std::string, std::string>;
+
+std::string Get(const Opts& o, const std::string& k, const std::string& def = "")
+{
+    const auto it = o.find(k);
+    return it == o.end() ? def : it->second;
+}
+
+long long Int(const Opts& o, const std::string& k, long long def)
+{
+    const auto it = o.find(k);
+    return it == o.end() ? def : std::strtoll(it->second.c_str(), nullptr, 10);
+}
+
+int Fail(const std::string& msg, int code)
+{
+    std::fprintf(stderr, "%s\n", msg.c_str());
+    return code;
+}
+
+std::unique_ptr<Universe> Open(const Opts& o, int& rc)
+{
+    const std::string save = Get(o, "save");
+    if (save.empty()) {
+        rc = Fail("--save 파일이 필요합니다", 1);
+        return nullptr;
+    }
+    persist::LoadOptions lo;
+    lo.packDir = Get(o, "pack");
+    lo.allowPackChange = o.count("allow-pack-change") != 0;
+    auto u = persist::LoadUniverse(save, lo);
+    if (!u) {
+        rc = Fail("불러오기 실패: " + u.GetError().message, 2);
+        return nullptr;
+    }
+    rc = 0;
+    return std::move(u).Value();
+}
+
+std::string TeamName(const Universe& u, TeamId t)
+{
+    return t.IsValid() ? u.Pack().GetTeam(t).nameKo : "-";
+}
+
+std::string PlayerName(const Universe& u, PlayerId p)
+{
+    return u.Pack().GetPlayer(p).nameKo;
+}
+
+void PrintStatus(const Universe& u)
+{
+    const auto& s = u.State();
+    std::printf("날짜 %s (%s) | 단계 %.*s | 시즌 %d | 누적 해시 %016llx\n", s.date.ToString().c_str(),
+                std::string(calendar::WeekdayKo(s.date.GetWeekday())).c_str(),
+                static_cast<int>(PhaseName(s.phase).size()), PhaseName(s.phase).data(), s.year,
+                static_cast<unsigned long long>(s.hash));
+}
+
+void PrintStandingsRows(const Universe& u, const std::vector<league::StandingRow>& rows)
+{
+    std::printf("%-4s %-14s %4s %4s %4s %4s %6s %6s %6s %6s %5s %6s\n", "순위", "구단", "경기", "승", "패", "무",
+                "승률", "게임차", "득점", "실점", "연속", "최근10");
+    for (const auto& r : rows) {
+        char last10[16];
+        std::snprintf(last10, sizeof(last10), "%d-%d-%d", r.last10W, r.last10T, r.last10L);
+        std::string extra;
+        if (r.magicNumber > 0) {
+            extra = "  매직 " + std::to_string(r.magicNumber);
+        } else if (r.magicNumber == 0) {
+            extra = "  1위 확정";
+        }
+        if (r.tragicNumber > 0) {
+            extra = "  트래직 " + std::to_string(r.tragicNumber);
+        } else if (r.tragicNumber == 0) {
+            extra = "  탈락";
+        }
+        std::printf("%-4d %-14s %4d %4d %4d %4d %6.3f %6.1f %6d %6d %5s %6s%s\n", r.displayRank,
+                    TeamName(u, r.team).c_str(), r.Games(), r.wins, r.losses, r.ties, r.pct, r.gamesBehind, r.runsFor,
+                    r.runsAgainst, r.streak.c_str(), last10, extra.c_str());
+    }
+}
+
+int CmdNew(const Opts& o)
+{
+    const std::string out = Get(o, "out");
+    if (out.empty()) {
+        return Fail("--out 파일이 필요합니다", 1);
+    }
+    if (std::filesystem::exists(out) && o.count("force") == 0) {
+        return Fail("이미 있는 파일입니다 (덮어쓰려면 --force): " + out, 1);
+    }
+    std::error_code ec;
+    std::filesystem::remove(out, ec);
+    auto u = Universe::Create(Get(o, "pack", "data/packs/test_league"), static_cast<std::uint64_t>(Int(o, "seed", 2026)),
+                              static_cast<int>(Int(o, "year", 2026)));
+    if (!u) {
+        return Fail("유니버스 생성 실패: " + u.GetError().message, 2);
+    }
+    if (auto st = persist::SaveUniverse(*u.Value(), out); !st) {
+        return Fail("저장 실패: " + st.GetError().message, 2);
+    }
+    std::printf("유니버스 생성: %s\n", out.c_str());
+    PrintStatus(*u.Value());
+    return 0;
+}
+
+int CmdAdvance(const Opts& o)
+{
+    int rc = 0;
+    auto u = Open(o, rc);
+    if (!u) {
+        return rc;
+    }
+    AdvanceOptions ao;
+    ao.threads = static_cast<int>(Int(o, "threads", 0));
+    const auto t0 = std::chrono::steady_clock::now();
+    const std::string save = Get(o, "save");
+    Status st = Status::Success();
+    if (o.count("seasons")) {
+        // 장기 진행: 시즌(연도)마다 저장 (15 §5.3)
+        const long long n = Int(o, "seasons", 1);
+        for (long long i = 0; i < n && st.Ok(); ++i) {
+            st = u->AdvanceSeasons(1, ao);
+            for (const auto& msg : u->Notices()) {
+                if (msg.find("시즌 종료") != std::string::npos || msg.find("순위결정전") != std::string::npos) {
+                    std::printf("  %s\n", msg.c_str());
+                }
+            }
+            if (st.Ok()) {
+                st = persist::SaveUniverse(*u, save);
+            }
+        }
+    } else {
+        if (o.count("days")) {
+            st = u->AdvanceDays(static_cast<int>(Int(o, "days", 1)), ao);
+        } else if (o.count("to")) {
+            const auto d = Date::Parse(Get(o, "to"));
+            if (!d) {
+                return Fail("--to 날짜 형식은 YYYY-MM-DD", 1);
+            }
+            st = u->AdvanceTo(*d, ao);
+        } else if (o.count("to-phase")) {
+            const auto p = ParsePhase(Get(o, "to-phase"));
+            if (!p) {
+                return Fail("--to-phase: preseason|regular|tiebreak|postseason|offseason", 1);
+            }
+            st = u->AdvanceToPhase(*p, ao);
+        } else {
+            return Fail("--days N | --to 날짜 | --to-phase 단계 | --seasons N 중 하나가 필요합니다", 1);
+        }
+        const bool verbose = o.count("verbose") != 0;
+        for (const auto& msg : u->Notices()) {
+            if (verbose || msg.find("우천") == std::string::npos) {
+                std::printf("  %s\n", msg.c_str());
+            }
+        }
+        if (st.Ok()) {
+            st = persist::SaveUniverse(*u, save);
+        }
+    }
+    if (!st) {
+        return Fail("진행 실패: " + st.GetError().message, 3);
+    }
+    const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    PrintStatus(*u);
+    std::printf("소요 %.1f초, 저장: %s\n", sec, save.c_str());
+    return 0;
+}
+
+const SeasonArchive* FindArchive(const Universe& u, int year)
+{
+    for (const auto& a : u.State().archives) {
+        if (a.year == year) {
+            return &a;
+        }
+    }
+    return nullptr;
+}
+
+int CmdStandings(const Opts& o)
+{
+    int rc = 0;
+    auto u = Open(o, rc);
+    if (!u) {
+        return rc;
+    }
+    const int year = static_cast<int>(Int(o, "year", u->State().year));
+    if (year != u->State().year) {
+        const SeasonArchive* a = FindArchive(*u, year);
+        if (a == nullptr) {
+            return Fail("해당 연도 기록 없음", 2);
+        }
+        std::printf("%d 시즌 최종 순위 (우승: %s)\n", year, TeamName(*u, a->champion).c_str());
+        PrintStandingsRows(*u, a->standings);
+        return 0;
+    }
+    PrintStatus(*u);
+    PrintStandingsRows(*u, u->Standings(0));
+    const auto& ls = u->State().seasons[0];
+    if (!ls.series.empty()) {
+        const auto& def = u->Pack().leagues[0];
+        std::printf("\n포스트시즌\n");
+        for (std::size_t r = 0; r < ls.series.size(); ++r) {
+            const auto& s = ls.series[r];
+            if (!s.ready) {
+                std::printf("  %-14s 대기\n", def.postseason.rounds[r].nameKo.c_str());
+                continue;
+            }
+            std::printf("  %-14s %s(%d) %d - %d %s(%d)%s\n", def.postseason.rounds[r].nameKo.c_str(),
+                        TeamName(*u, s.higher).c_str(), s.higherSeed, s.winsHigher, s.winsLower,
+                        TeamName(*u, s.lower).c_str(), s.lowerSeed,
+                        s.done ? (" → " + TeamName(*u, s.winner)).c_str() : "");
+        }
+    }
+    std::printf("우천 취소 %d, 더블헤더 %d\n", ls.rainouts, ls.doubleheaders);
+    return 0;
+}
+
+int CmdSchedule(const Opts& o)
+{
+    int rc = 0;
+    auto u = Open(o, rc);
+    if (!u) {
+        return rc;
+    }
+    const auto& ls = u->State().seasons[0];
+    Date from = u->State().date;
+    if (o.count("date")) {
+        const auto d = Date::Parse(Get(o, "date"));
+        if (!d) {
+            return Fail("--date 형식은 YYYY-MM-DD", 1);
+        }
+        from = *d;
+    }
+    const int days = static_cast<int>(Int(o, "days", 7));
+    const std::string team = Get(o, "team");
+    std::vector<const league::ScheduledGame*> list;
+    for (const auto& g : ls.schedule) {
+        if (g.date < from || g.date >= from.AddDays(days)) {
+            continue;
+        }
+        if (!team.empty()) {
+            const auto& a = u->Pack().GetTeam(g.away);
+            const auto& h = u->Pack().GetTeam(g.home);
+            if (a.sourceId != team && a.shortName != team && h.sourceId != team && h.shortName != team) {
+                continue;
+            }
+        }
+        list.push_back(&g);
+    }
+    std::sort(list.begin(), list.end(), [](auto* a, auto* b) { return a->date < b->date || (a->date == b->date && a->id < b->id); });
+    for (const auto* g : list) {
+        std::string result = "예정";
+        for (const auto& r : u->State().games) {
+            if (r.id == g->id) {
+                result = std::to_string(r.awayRuns) + ":" + std::to_string(r.homeRuns) + (r.tie ? " 무" : "") +
+                         (r.innings > 9 ? " (" + std::to_string(r.innings) + "회)" : "");
+            }
+        }
+        const char* type = g->type == league::GameType::Postseason ? g->roundId.c_str()
+                           : g->type == league::GameType::Tiebreak ? "순위결정전"
+                                                                   : "";
+        std::printf("%s(%s) #%-5u %-12s @ %-12s %s %s%s\n", g->date.ToString().c_str(),
+                    std::string(calendar::WeekdayKo(g->date.GetWeekday())).c_str(), g->id.value,
+                    TeamName(*u, g->away).c_str(), TeamName(*u, g->home).c_str(), result.c_str(), type,
+                    g->doubleheader > 0 ? (" DH" + std::to_string(g->doubleheader)).c_str() : "");
+    }
+    if (list.empty()) {
+        std::printf("해당 기간 경기 없음\n");
+    }
+    return 0;
+}
+
+const stats::SeasonStatBook* BookFor(const Universe& u, int year, bool post)
+{
+    if (year == u.State().year) {
+        return post ? &u.State().postseasonBook : &u.State().regularBook;
+    }
+    const SeasonArchive* a = FindArchive(u, year);
+    return a == nullptr ? nullptr : (post ? &a->postseason : &a->regular);
+}
+
+int CmdLeaders(const Opts& o)
+{
+    int rc = 0;
+    auto u = Open(o, rc);
+    if (!u) {
+        return rc;
+    }
+    const int year = static_cast<int>(Int(o, "year", u->State().year));
+    const stats::SeasonStatBook* book = BookFor(*u, year, o.count("post") != 0);
+    if (book == nullptr) {
+        return Fail("해당 연도 기록 없음", 2);
+    }
+    const stats::SeasonReport rep = stats::BuildSeasonReport(*book, u->StatsParams());
+    const std::vector<std::string> stats =
+        o.count("stat") ? std::vector<std::string>{Get(o, "stat")}
+                        : std::vector<std::string>{"avg", "hr", "rbi", "ops", "sb", "war", "era", "w", "sv", "hld", "so_p", "war_p"};
+    const std::size_t limit = static_cast<std::size_t>(Int(o, "limit", 5));
+    std::printf("%d 시즌 리더보드 (규정 타석 %.0f, 규정 이닝 %.0f)\n", year,
+                rep.league.teamGames * u->StatsParams().qualifyPaPerTeamGame,
+                rep.league.teamGames * u->StatsParams().qualifyIpPerTeamGame);
+    for (const auto& s : stats) {
+        auto l = stats::Leaders(rep, u->StatsParams(), s, limit);
+        if (!l) {
+            return Fail(l.GetError().message, 1);
+        }
+        std::printf("[%s]\n", s.c_str());
+        int rank = 1;
+        for (const auto& e : l.Value()) {
+            const auto* p = rep.Find(e.player);
+            const bool rate = s == "avg" || s == "obp" || s == "slg" || s == "ops" || s == "woba";
+            char val[32];
+            std::snprintf(val, sizeof(val), rate ? "%.3f" : (s == "era" || s == "whip" || s == "fip" || s == "war" || s == "war_p" || s == "wrc+") ? "%.2f" : "%.0f", e.value);
+            std::printf("  %2d. %-10s %-12s %s\n", rank++, PlayerName(*u, e.player).c_str(),
+                        TeamName(*u, p->teams.back()).c_str(), val);
+        }
+    }
+    return 0;
+}
+
+int CmdPlayer(const Opts& o)
+{
+    int rc = 0;
+    auto u = Open(o, rc);
+    if (!u) {
+        return rc;
+    }
+    const std::string key = Get(o, "id");
+    auto pid = u->Pack().FindPlayer(key);
+    if (!pid) {
+        for (const auto& p : u->Pack().players) {
+            if (p.nameKo == key || std::to_string(p.id.value) == key) {
+                pid = p.id;
+            }
+        }
+    }
+    if (!pid) {
+        return Fail("선수를 찾을 수 없음: " + key, 1);
+    }
+    const auto& pl = u->Pack().GetPlayer(*pid);
+    std::printf("%s (%s) %d년생\n", pl.nameKo.c_str(), pl.sourceId.c_str(), pl.birthYear);
+    // 통산 = 보관 시즌 + 이번 시즌
+    std::vector<std::pair<int, const stats::SeasonStatBook*>> books;
+    for (const auto& a : u->State().archives) {
+        books.emplace_back(a.year, &a.regular);
+    }
+    if (u->State().phase != Phase::Offseason || FindArchive(*u, u->State().year) == nullptr) {
+        books.emplace_back(u->State().year, &u->State().regularBook);
+    }
+    stats::BattingStats careerBat;
+    stats::PitchingStats careerPit;
+    double careerWar = 0.0;
+    std::printf("%-6s %-10s %4s %4s %5s %4s %4s %4s %5s %5s %5s %6s %6s\n", "연도", "구단", "경기", "타석", "타율",
+                "홈런", "타점", "도루", "출루", "장타", "wRC+", "WAR", "평자");
+    for (const auto& [year, book] : books) {
+        const auto rep = stats::BuildSeasonReport(*book, u->StatsParams());
+        const auto* r = rep.Find(*pid);
+        if (r == nullptr) {
+            continue;
+        }
+        careerBat.Add(r->bat);
+        careerPit.Add(r->pit);
+        careerWar += r->war;
+        std::printf("%-6d %-10s %4d %4d %5.3f %4d %4d %4d %5.3f %5.3f %5.0f %6.2f %6s\n", year,
+                    TeamName(*u, r->teams.back()).c_str(), std::max(r->bat.g, r->pit.g), r->bat.pa, r->bat.Avg(),
+                    r->bat.hr, r->bat.rbi, r->bat.sb, r->bat.Obp(), r->bat.Slg(), r->wrcPlus, r->war,
+                    r->pit.outs > 0 ? (std::to_string(r->pit.Era()).substr(0, 4)).c_str() : "-");
+        if (r->pit.g > 0) {
+            std::printf("       투수: %d경기 %d선발 %d승 %d패 %d세 %d홀 %s이닝 삼진 %d 볼넷 %d FIP %.2f\n", r->pit.g,
+                        r->pit.gs, r->pit.w, r->pit.l, r->pit.sv, r->pit.hld, r->pit.IpText().c_str(), r->pit.so,
+                        r->pit.bb + r->pit.ibb, r->fip);
+        }
+        if (r->bat.pa > 0) {
+            std::printf("       WAR 구성: 타격 %.1f 주루 %.1f 수비 %.1f(OAA %.1f) 포지션 %.1f 리그 %.1f 대체 %.1f | 결승타 %d\n",
+                        r->battingRuns, r->baserunningRuns, r->fieldingRuns, r->fld.TotalOaa(), r->positionalRuns,
+                        r->leagueAdjRuns, r->replacementRuns, r->bat.gwrbi);
+        }
+        if (o.count("splits") && year == static_cast<int>(Int(o, "year", u->State().year))) {
+            const auto& sp = r->bat.pa > 0 ? r->batSplits : r->pitSplits;
+            std::printf("       상황별 (%s)\n", r->bat.pa > 0 ? "타격" : "피안타");
+            for (std::size_t i = 0; i < stats::kSplitCount; ++i) {
+                if (sp[i].pa == 0) {
+                    continue;
+                }
+                std::printf("         %-8s 타석 %4d 타율 %.3f 출루 %.3f 장타 %.3f 홈런 %d\n", stats::SplitName(i).c_str(),
+                            sp[i].pa, sp[i].Avg(), sp[i].Obp(), sp[i].Slg(), sp[i].hr);
+            }
+        }
+    }
+    std::printf("통산: 타석 %d 타율 %.3f 홈런 %d 타점 %d | %s이닝 %d승 평자 %.2f | WAR %.2f\n", careerBat.pa,
+                careerBat.Avg(), careerBat.hr, careerBat.rbi, careerPit.IpText().c_str(), careerPit.w, careerPit.Era(),
+                careerWar);
+    return 0;
+}
+
+Result<GameRecord> FindGame(const Universe& u, const std::string& save, GameId id)
+{
+    for (const auto& g : u.State().games) {
+        if (g.id == id) {
+            return g;
+        }
+    }
+    return persist::LoadGame(save, id);
+}
+
+int CmdBox(const Opts& o, bool exportJsonl)
+{
+    int rc = 0;
+    auto u = Open(o, rc);
+    if (!u) {
+        return rc;
+    }
+    if (!o.count("game")) {
+        return Fail("--game ID 가 필요합니다", 1);
+    }
+    auto g = FindGame(*u, Get(o, "save"), GameId(static_cast<std::uint32_t>(Int(o, "game", 0))));
+    if (!g) {
+        return Fail(g.GetError().message, 2);
+    }
+    auto ev = u->GameEvents(g.Value());
+    if (!ev) {
+        return Fail(ev.GetError().message, 2);
+    }
+    if (exportJsonl) {
+        const std::string out = Get(o, "jsonl");
+        if (out.empty()) {
+            return Fail("--jsonl 파일이 필요합니다", 1);
+        }
+        FILE* f = nullptr;
+        if (fopen_s(&f, out.c_str(), "wb") != 0 || f == nullptr) {
+            return Fail("파일 쓰기 실패: " + out, 2);
+        }
+        const std::string text = match::EventsToJsonl(ev.Value());
+        std::fwrite(text.data(), 1, text.size(), f);
+        std::fclose(f);
+        std::printf("경기 %u 이벤트 %zu개 → %s\n", g.Value().id.value, ev.Value().size(), out.c_str());
+        return 0;
+    }
+    std::printf("%s 경기 #%u %s\n", g.Value().date.ToString().c_str(), g.Value().id.value, g.Value().roundId.c_str());
+    if (o.count("log")) {
+        std::printf("%s\n", match::RenderTextLog(u->Pack(), ev.Value()).c_str());
+    }
+    std::printf("%s\n", match::RenderBoxScore(u->Pack(), match::BuildBoxScore(ev.Value())).c_str());
+    return 0;
+}
+
+int CmdCheck(const Opts& o)
+{
+    int rc = 0;
+    auto u = Open(o, rc);
+    if (!u) {
+        return rc;
+    }
+    const bool full = o.count("full") != 0;
+    auto problems = u->CheckIntegrity(full);
+    for (const auto& p : persist::CheckDatabase(Get(o, "save"), full)) {
+        problems.push_back(p);
+    }
+    PrintStatus(*u);
+    if (problems.empty()) {
+        std::printf("무결성 검사 통과 (%s)\n", full ? "정밀" : "빠른");
+        return 0;
+    }
+    for (const auto& p : problems) {
+        std::printf("위반: %s\n", p.c_str());
+    }
+    return 3;
+}
+
+int CmdRebuild(const Opts& o)
+{
+    int rc = 0;
+    auto u = Open(o, rc); // 불러오기 자체가 이벤트로 기록을 다시 만든다
+    if (!u) {
+        return rc;
+    }
+    stats::SeasonStatBook reg;
+    stats::SeasonStatBook post;
+    if (auto st = u->RebuildCurrentStats(reg, post); !st) {
+        return Fail(st.GetError().message, 3);
+    }
+    std::printf("이번 시즌 %d경기(포스트시즌 %d) 이벤트에서 기록 재계산: 선수 행 %zu개, 득점 %d\n", reg.Games(),
+                post.Games(), reg.Lines().size(), reg.League().runs);
+    const auto problems = u->CheckIntegrity(true);
+    if (!problems.empty()) {
+        for (const auto& p : problems) {
+            std::printf("위반: %s\n", p.c_str());
+        }
+        return 3;
+    }
+    std::printf("저장된 캐시와 일치\n");
+    return 0;
+}
+
+} // namespace
+
+// 처리했으면 true
+bool RunUniverseCommand(const std::string& cmd, const Opts& o, int& rc)
+{
+    if (cmd == "new") {
+        rc = CmdNew(o);
+    } else if (cmd == "advance") {
+        rc = CmdAdvance(o);
+    } else if (cmd == "standings") {
+        rc = CmdStandings(o);
+    } else if (cmd == "schedule") {
+        rc = CmdSchedule(o);
+    } else if (cmd == "leaders") {
+        rc = CmdLeaders(o);
+    } else if (cmd == "player") {
+        rc = CmdPlayer(o);
+    } else if (cmd == "box") {
+        rc = CmdBox(o, false);
+    } else if (cmd == "export") {
+        rc = CmdBox(o, true);
+    } else if (cmd == "check") {
+        rc = CmdCheck(o);
+    } else if (cmd == "rebuild-stats") {
+        rc = CmdRebuild(o);
+    } else {
+        return false;
+    }
+    return true;
+}
+
+} // namespace kbu::cli

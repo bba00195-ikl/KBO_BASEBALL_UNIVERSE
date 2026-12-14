@@ -107,6 +107,10 @@ struct BattedBallData
     double landingX = 0.0;
     double landingY = 0.0;
     double hangTimeSec = 0.0;
+    // 수비 판정 결과에서 채움 (PlayResult 의 같은 이름 필드, OAA 계산용)
+    bool fieldable = false;
+    domain::Position responsibleFielder = domain::Position::Pitcher;
+    double expectedOut = 0.0;
 };
 
 struct RunnerAdvanceData
@@ -217,6 +221,10 @@ struct GameEvent
     EventSnapshot snap;
     EventPayload data;
 };
+
+// 이벤트의 모든 실수를 0.001 단위로 맞춘다 (기록 정밀도 = JSONL 소수 3자리 = 바이너리 코덱 ×1000).
+// 경기 엔진이 이벤트를 내보낼 때 적용하므로 저장 → 복원한 이벤트의 해시가 원본과 같다.
+void QuantizeEvent(GameEvent& e);
 
 class IEventSink
 {

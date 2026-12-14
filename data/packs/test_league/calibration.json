@@ -126,6 +126,7 @@
   "airReactCoef": 0.15,
   "betweenBattersSec": 25.0,
   "inningBreakSec": 130.0,
-  "pitchingChangeSec": 150.0
+  "pitchingChangeSec": 150.0,
+  "rainoutShare": 0.4
  }
 }

@@ -75,6 +75,7 @@ void RulesModule::Emit(EventType type, EventPayload data)
     e.type = type;
     e.snap = state.Snapshot();
     e.data = std::move(data);
+    QuantizeEvent(e);
     if (sink != nullptr) {
         sink->OnEvent(e);
     }

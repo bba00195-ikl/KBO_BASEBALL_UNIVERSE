@@ -55,6 +55,22 @@ struct RosterRulesLite
     int asiaQuotaMax = 0;
 };
 
+// 시즌 운영 규정 (05 §1.3~1.4, 15 §6.2). 날짜는 MMDD 정수.
+struct SeasonRules
+{
+    int gamesPerTeam = 0;
+    int seriesLength = 3;
+    int openingDayMmdd = 0;
+    int restWeekday = 0;            // 0 = 월요일
+    int allStarBreakMmdd = 0;
+    int allStarBreakDays = 0;
+    int doubleheaderStartMmdd = 0;  // 토요일 취소 경기의 일요일 더블헤더 편성 기간
+    int doubleheaderEndMmdd = 0;
+    bool makeupOnRestDay = false;   // 잔여 경기 편성 시 휴식 요일 경기 허용
+    int postseasonGapDays = 1;      // 시리즈 사이 최소 휴식일
+    bool postseasonTravelDay = true; // 시리즈 안에서 홈 구장이 바뀌면 이동일
+};
+
 struct ResolvedValue
 {
     std::string key;
@@ -71,6 +87,7 @@ struct RuleSet
     AbsRules abs;
     PitchClockRules pitchClock;
     RosterRulesLite roster;
+    SeasonRules season;
     std::vector<ResolvedValue> values; // 키 오름차순, 출처 추적용
 
     // 가정값(assumed)으로 남아 있는 키 목록 (10 문서 §14 대조용).

@@ -3,6 +3,7 @@
 #include <yyjson.h>
 
 #include <algorithm>
+#include <cstdlib>
 #include <fstream>
 #include <memory>
 #include <set>
@@ -573,7 +574,7 @@ bool ParseRuleSets(Ctx& ctx, yyjson_val* root, LoadedPack& pack)
     return true;
 }
 
-bool ParseCalibration(Ctx& ctx, yyjson_val* root, LoadedPack& pack)
+bool ParseNumberMap(Ctx& ctx, yyjson_val* root, std::vector<std::pair<std::string, double>>& out)
 {
     yyjson_val* values = yyjson_obj_get(root, "values");
     if (!yyjson_is_obj(values)) {
@@ -588,13 +589,182 @@ bool ParseCalibration(Ctx& ctx, yyjson_val* root, LoadedPack& pack)
         if (!yyjson_is_num(v)) {
             return ctx.Fail(std::string("values.") + yyjson_get_str(k), "숫자가 필요함");
         }
-        pack.calibration.emplace_back(yyjson_get_str(k), yyjson_get_num(v));
+        out.emplace_back(yyjson_get_str(k), yyjson_get_num(v));
     }
-    std::sort(pack.calibration.begin(), pack.calibration.end());
-    for (std::size_t i = 1; i < pack.calibration.size(); ++i) {
-        if (pack.calibration[i].first == pack.calibration[i - 1].first) {
-            return ctx.Fail("values." + pack.calibration[i].first, "키 중복");
+    std::sort(out.begin(), out.end());
+    for (std::size_t i = 1; i < out.size(); ++i) {
+        if (out[i].first == out[i - 1].first) {
+            return ctx.Fail("values." + out[i].first, "키 중복");
         }
+    }
+    return true;
+}
+
+bool ParseSlot(Ctx& ctx, yyjson_val* v, const std::string& path, domain::BracketSlot& slot)
+{
+    if (!yyjson_is_str(v)) {
+        return ctx.Fail(path, "\"seed:N\" 또는 \"winner:라운드ID\" 문자열이 필요함");
+    }
+    const std::string s = yyjson_get_str(v);
+    if (s.rfind("seed:", 0) == 0) {
+        slot.kind = domain::BracketSlot::Kind::Seed;
+        slot.seed = std::atoi(s.c_str() + 5);
+        if (slot.seed < 1 || slot.seed > 64) {
+            return ctx.Fail(path, "시드 범위 1~64");
+        }
+        return true;
+    }
+    if (s.rfind("winner:", 0) == 0 && s.size() > 7) {
+        slot.kind = domain::BracketSlot::Kind::Winner;
+        slot.roundId = s.substr(7);
+        return true;
+    }
+    return ctx.Fail(path, "알 수 없는 참가자 지정: " + s);
+}
+
+bool ParseLeagues(Ctx& ctx, yyjson_val* root, LoadedPack& pack)
+{
+    yyjson_val* arr = GetArray(ctx, root, "leagues", "");
+    if (arr == nullptr) {
+        return false;
+    }
+    size_t idx = 0;
+    size_t max = 0;
+    yyjson_val* item = nullptr;
+    std::vector<int> owner(pack.teams.size(), -1);
+    yyjson_arr_foreach(arr, idx, max, item)
+    {
+        const std::string path = "leagues[" + std::to_string(idx) + "]";
+        domain::LeagueDef def;
+        std::string level;
+        if (!GetString(ctx, item, "id", path, def.sourceId) || !GetString(ctx, item, "nameKo", path, def.nameKo) ||
+            !GetString(ctx, item, "level", path, level) ||
+            !GetString(ctx, item, "rulesetPrefix", path, def.rulesetPrefix) ||
+            !GetString(ctx, item, "postseasonRulesetSuffix", path, def.postseasonRulesetSuffix)) {
+            return false;
+        }
+        if (level == "first") {
+            def.level = domain::LeagueLevel::First;
+        } else if (level == "futures") {
+            def.level = domain::LeagueLevel::Futures;
+        } else if (level == "custom") {
+            def.level = domain::LeagueLevel::Custom;
+        } else {
+            return ctx.Fail(path + ".level", "first, futures, custom 중 하나");
+        }
+        yyjson_val* teams = GetArray(ctx, item, "teams", path);
+        if (teams == nullptr) {
+            return false;
+        }
+        size_t ti = 0;
+        size_t tmax = 0;
+        yyjson_val* t = nullptr;
+        yyjson_arr_foreach(teams, ti, tmax, t)
+        {
+            const auto id = yyjson_is_str(t) ? pack.FindTeam(yyjson_get_str(t)) : std::nullopt;
+            if (!id) {
+                return ctx.Fail(path + ".teams[" + std::to_string(ti) + "]", "존재하지 않는 구단");
+            }
+            if (owner[id->value] >= 0) {
+                return ctx.Fail(path + ".teams", "한 구단은 한 리그에만 소속 (07 §3.10)");
+            }
+            owner[id->value] = static_cast<int>(idx);
+            def.teams.push_back(*id);
+        }
+        if (def.teams.size() < 2) {
+            return ctx.Fail(path + ".teams", "2팀 이상 필요");
+        }
+        // 순위 규칙
+        yyjson_val* st = yyjson_obj_get(item, "standings");
+        if (!yyjson_is_obj(st)) {
+            return ctx.Fail(path + ".standings", "객체가 필요함");
+        }
+        yyjson_val* ranks = GetArray(ctx, st, "tiebreakGameRanks", path + ".standings");
+        yyjson_val* tbs = GetArray(ctx, st, "tiebreakers", path + ".standings");
+        if (ranks == nullptr || tbs == nullptr) {
+            return false;
+        }
+        size_t ri = 0;
+        size_t rmax = 0;
+        yyjson_val* r = nullptr;
+        yyjson_arr_foreach(ranks, ri, rmax, r)
+        {
+            if (!yyjson_is_int(r) || yyjson_get_int(r) < 1 || yyjson_get_int(r) > static_cast<int>(def.teams.size())) {
+                return ctx.Fail(path + ".standings.tiebreakGameRanks", "1~팀 수 범위 정수");
+            }
+            def.standings.tiebreakGameRanks.push_back(yyjson_get_int(r));
+        }
+        yyjson_arr_foreach(tbs, ri, rmax, r)
+        {
+            const std::string_view s = yyjson_is_str(r) ? yyjson_get_str(r) : "";
+            if (s == "HEAD_TO_HEAD_WINPCT") {
+                def.standings.tiebreakers.push_back(domain::Tiebreaker::HeadToHeadWinPct);
+            } else if (s == "HEAD_TO_HEAD_RUNS") {
+                def.standings.tiebreakers.push_back(domain::Tiebreaker::HeadToHeadRuns);
+            } else if (s == "PREV_SEASON_RANK") {
+                def.standings.tiebreakers.push_back(domain::Tiebreaker::PrevSeasonRank);
+            } else if (s == "RUN_DIFFERENTIAL") {
+                def.standings.tiebreakers.push_back(domain::Tiebreaker::RunDifferential);
+            } else {
+                return ctx.Fail(path + ".standings.tiebreakers", "알 수 없는 동률 규칙: " + std::string(s));
+            }
+        }
+        // 포스트시즌
+        yyjson_val* ps = yyjson_obj_get(item, "postseason");
+        yyjson_val* rounds = yyjson_is_obj(ps) ? GetArray(ctx, ps, "rounds", path + ".postseason") : nullptr;
+        if (rounds == nullptr) {
+            return ctx.Fail(path + ".postseason.rounds", "배열이 필요함");
+        }
+        size_t pi = 0;
+        size_t pmax = 0;
+        yyjson_val* rd = nullptr;
+        yyjson_arr_foreach(rounds, pi, pmax, rd)
+        {
+            const std::string rpath = path + ".postseason.rounds[" + std::to_string(pi) + "]";
+            domain::PostseasonRound round;
+            yyjson_val* slots = GetArray(ctx, rd, "slots", rpath);
+            if (!GetString(ctx, rd, "id", rpath, round.id) || !GetString(ctx, rd, "nameKo", rpath, round.nameKo) ||
+                !GetInt(ctx, rd, "winsNeeded", rpath, round.winsNeeded, 1, 10) ||
+                !GetInt(ctx, rd, "higherStartWins", rpath, round.higherStartWins, 0, 9) ||
+                !GetInt(ctx, rd, "maxGames", rpath, round.maxGames, 1, 19) ||
+                !GetString(ctx, rd, "homePattern", rpath, round.homePattern) || slots == nullptr) {
+                return false;
+            }
+            round.tieAdvancesHigher = yyjson_get_bool(yyjson_obj_get(rd, "tieAdvancesHigher"));
+            if (yyjson_arr_size(slots) != 2 || !ParseSlot(ctx, yyjson_arr_get(slots, 0), rpath + ".slots[0]", round.slotA) ||
+                !ParseSlot(ctx, yyjson_arr_get(slots, 1), rpath + ".slots[1]", round.slotB)) {
+                return ctx.Fail(rpath + ".slots", "참가자 2개가 필요함");
+            }
+            if (static_cast<int>(round.homePattern.size()) != round.maxGames ||
+                round.homePattern.find_first_not_of("HA") != std::string::npos) {
+                return ctx.Fail(rpath + ".homePattern", "maxGames 길이의 H/A 문자열");
+            }
+            if (round.higherStartWins >= round.winsNeeded) {
+                return ctx.Fail(rpath, "어드밴티지가 필요 승수 이상");
+            }
+            for (const auto* s : {&round.slotA, &round.slotB}) {
+                if (s->kind == domain::BracketSlot::Kind::Seed &&
+                    s->seed > static_cast<int>(def.teams.size())) {
+                    return ctx.Fail(rpath + ".slots", "시드가 팀 수보다 큼");
+                }
+                if (s->kind == domain::BracketSlot::Kind::Winner) {
+                    bool found = false;
+                    for (const auto& prev : def.postseason.rounds) {
+                        found = found || prev.id == s->roundId;
+                    }
+                    if (!found) {
+                        return ctx.Fail(rpath + ".slots", "앞선 라운드가 아님: " + s->roundId);
+                    }
+                }
+            }
+            def.postseason.rounds.push_back(std::move(round));
+        }
+        for (const auto& other : pack.leagues) {
+            if (other.sourceId == def.sourceId) {
+                return ctx.Fail(path + ".id", "리그 ID 중복: " + def.sourceId);
+            }
+        }
+        pack.leagues.push_back(std::move(def));
     }
     return true;
 }
@@ -698,10 +868,26 @@ Result<LoadedPack> LoadPack(const std::filesystem::path& directory)
         {"players.json", ParsePlayers},
         {"teams.json", ParseTeams},
         {"rulesets.json", ParseRuleSets},
-        {"calibration.json", ParseCalibration},
+        {"calibration.json", [](Ctx& c, yyjson_val* r, LoadedPack& p) { return ParseNumberMap(c, r, p.calibration); }},
     };
     for (const auto& [file, fn] : steps) {
         st = LoadFile(directory, file, [&](Ctx& ctx, yyjson_val* root) { return fn(ctx, root, pack); });
+        if (!st) {
+            return st.GetError();
+        }
+    }
+    // 5단계: 리그 정의 (선택 파일 — 4단계 팩과 호환)
+    if (std::filesystem::exists(directory / "leagues.json")) {
+        st = LoadFile(directory, "leagues.json",
+                      [&](Ctx& ctx, yyjson_val* root) { return ParseLeagues(ctx, root, pack); });
+        if (!st) {
+            return st.GetError();
+        }
+    }
+    // 5단계: 기록 계수 (선택 파일)
+    if (std::filesystem::exists(directory / "stats_params.json")) {
+        st = LoadFile(directory, "stats_params.json",
+                      [&](Ctx& ctx, yyjson_val* root) { return ParseNumberMap(ctx, root, pack.statsParams); });
         if (!st) {
             return st.GetError();
         }

@@ -34,6 +34,35 @@ set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
 set(BUILD_GMOCK OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(yyjson googletest)
+
+# 5단계 (15 문서 S2·S3): SQLite 3 amalgamation (퍼블릭 도메인), zstd (BSD). 소스만 받아 직접 정적 라이브러리로 빌드한다.
+FetchContent_Declare(sqlite3src
+    URL https://www.sqlite.org/2025/sqlite-amalgamation-3500400.zip
+    URL_HASH SHA256=1d3049dd0f830a025a53105fc79fd2ab9431aea99e137809d064d8ee8356b032
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+FetchContent_Declare(zstdsrc
+    URL https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz
+    URL_HASH SHA256=eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+FetchContent_GetProperties(sqlite3src)
+if(NOT sqlite3src_POPULATED)
+    FetchContent_Populate(sqlite3src)
+endif()
+FetchContent_GetProperties(zstdsrc)
+if(NOT zstdsrc_POPULATED)
+    FetchContent_Populate(zstdsrc)
+endif()
+add_library(kbu_sqlite3 STATIC ${sqlite3src_SOURCE_DIR}/sqlite3.c)
+target_include_directories(kbu_sqlite3 PUBLIC ${sqlite3src_SOURCE_DIR})
+target_compile_definitions(kbu_sqlite3 PRIVATE SQLITE_THREADSAFE=2 SQLITE_DEFAULT_FOREIGN_KEYS=1
+    SQLITE_OMIT_LOAD_EXTENSION SQLITE_DQS=0)
+target_compile_options(kbu_sqlite3 PRIVATE /W0)
+file(GLOB KBU_ZSTD_SOURCES ${zstdsrc_SOURCE_DIR}/lib/common/*.c ${zstdsrc_SOURCE_DIR}/lib/compress/*.c
+    ${zstdsrc_SOURCE_DIR}/lib/decompress/*.c)
+add_library(kbu_zstd STATIC ${KBU_ZSTD_SOURCES})
+target_include_directories(kbu_zstd PUBLIC ${zstdsrc_SOURCE_DIR}/lib)
+target_compile_definitions(kbu_zstd PRIVATE ZSTD_DISABLE_ASM)
+target_compile_options(kbu_zstd PRIVATE /W0)
 # GoogleTest는 자체적으로 /EHsc, _HAS_EXCEPTIONS=1을 지정한다. 코어와 ABI를 맞추기 위해 이를 지우고
 # 위의 전역 설정(예외·RTTI 끔)을 그대로 쓰게 한다.
 set_target_properties(gtest gtest_main PROPERTIES COMPILE_FLAGS "")
@@ -49,10 +78,10 @@ file(GLOB_RECURSE KBU_CORE_SOURCES CONFIGURE_DEPENDS core/src/*.cpp)
 file(GLOB_RECURSE KBU_CORE_HEADERS CONFIGURE_DEPENDS core/include/*.hpp)
 add_library(kbu_core STATIC ${KBU_CORE_SOURCES} ${KBU_CORE_HEADERS})
 target_include_directories(kbu_core PUBLIC core/include)
-target_link_libraries(kbu_core PUBLIC yyjson)
+target_link_libraries(kbu_core PUBLIC yyjson PRIVATE kbu_sqlite3 kbu_zstd)
 kbu_set_warnings(kbu_core)
 
-add_executable(kbu_cli tools/cli/main.cpp)
+add_executable(kbu_cli tools/cli/main.cpp tools/cli/universe_cmds.cpp)
 set_target_properties(kbu_cli PROPERTIES OUTPUT_NAME kbu)
 target_link_libraries(kbu_cli PRIVATE kbu_core)
 kbu_set_warnings(kbu_cli)

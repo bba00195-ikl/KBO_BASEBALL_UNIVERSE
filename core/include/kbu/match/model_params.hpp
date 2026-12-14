@@ -154,6 +154,9 @@ struct ModelParams
     double betweenBattersSec = 0.0;
     double inningBreakSec = 0.0;
     double pitchingChangeSec = 0.0;
+
+    // 5단계: 경기 전 우천 취소 = 구장 월별 강수 확률 × 이 비율 (돔 구장 제외)
+    double rainoutShare = 0.0;
 };
 
 Result<ModelParams> LoadModelParams(const data::LoadedPack& pack);

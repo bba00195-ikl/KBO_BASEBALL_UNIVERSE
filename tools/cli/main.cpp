@@ -26,7 +26,14 @@
 #include <string>
 #include <vector>
 
-extern "C" __declspec(dllimport) int __stdcall SetConsoleOutputCP(unsigned int codePage);
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#include <shellapi.h>
+
+namespace kbu::cli {
+bool RunUniverseCommand(const std::string& cmd, const std::map<std::string, std::string>& opts, int& rc);
+}
 
 namespace {
 
@@ -65,7 +72,7 @@ struct Args
 
 void Usage()
 {
-    std::printf("사용법: kbu <verify|game|season|batch|hash|bench> [옵션]\n"
+    std::printf("사용법: kbu <명령> [옵션]\n"
                 "  공통: --pack DIR (기본 data/packs/test_league)  --ruleset ID (기본 KBO_2026)\n"
                 "  game:   --seed N --away 팀ID --home 팀ID --jsonl 파일 --log 파일 --quiet\n"
                 "  season: --seed N --games-per-team N --threads N\n"
@@ -73,7 +80,19 @@ void Usage()
                 "  hash:   --seed N --games N\n"
                 "  bench:  --seed N --repeat N\n"
                 "  calib:  --seed N --seasons N --targets 파일 (기본 data/calibration/kbo_targets_2026.json)\n"
-                "  respond: --seed N --games N(수준별 경기 수, 기본 600) --out 파일\n");
+                "  respond: --seed N --games N(수준별 경기 수, 기본 600) --out 파일\n"
+                "유니버스 (5단계):\n"
+                "  new       --out 저장파일 [--pack DIR] [--seed N] [--year Y] [--force]\n"
+                "  advance   --save 저장파일 (--days N | --to YYYY-MM-DD | --to-phase 단계 | --seasons N) [--threads N]\n"
+                "            단계: preseason regular tiebreak postseason offseason\n"
+                "  standings --save 저장파일 [--year Y]\n"
+                "  schedule  --save 저장파일 [--team 팀] [--date YYYY-MM-DD] [--days N]\n"
+                "  leaders   --save 저장파일 [--stat 부문] [--limit N] [--year Y] [--post]\n"
+                "  player    --save 저장파일 --id 선수ID|이름 [--splits]\n"
+                "  box       --save 저장파일 --game 경기ID [--log]\n"
+                "  export    --save 저장파일 --game 경기ID --jsonl 파일\n"
+                "  check     --save 저장파일 [--full]\n"
+                "  rebuild-stats --save 저장파일\n");
 }
 
 struct World
@@ -307,23 +326,50 @@ int CmdCalib(const Args& a, const World& w)
 
 } // namespace
 
+// Windows 명령줄 인자를 UTF-8 로 (한글 선수 이름 등). argv 는 시스템 코드 페이지라 깨진다.
+std::vector<std::string> Utf8Args(int argc, char** argv)
+{
+    std::vector<std::string> out;
+    int n = 0;
+    LPWSTR* w = CommandLineToArgvW(GetCommandLineW(), &n);
+    if (w == nullptr || n != argc) {
+        for (int i = 0; i < argc; ++i) {
+            out.emplace_back(argv[i]);
+        }
+    } else {
+        for (int i = 0; i < n; ++i) {
+            const int len = WideCharToMultiByte(CP_UTF8, 0, w[i], -1, nullptr, 0, nullptr, nullptr);
+            std::string s(static_cast<std::size_t>(len > 0 ? len - 1 : 0), '\0');
+            if (len > 1) {
+                WideCharToMultiByte(CP_UTF8, 0, w[i], -1, s.data(), len, nullptr, nullptr);
+            }
+            out.push_back(std::move(s));
+        }
+    }
+    if (w != nullptr) {
+        LocalFree(w);
+    }
+    return out;
+}
+
 int main(int argc, char** argv)
 {
     SetConsoleOutputCP(65001);
+    const std::vector<std::string> args = Utf8Args(argc, argv);
     Args a;
     if (argc >= 2) {
-        a.command = argv[1];
+        a.command = args[1];
     }
     for (int i = 2; i < argc; ++i) {
-        std::string k = argv[i];
+        std::string k = args[static_cast<std::size_t>(i)];
         if (k.rfind("--", 0) != 0) {
-            std::fprintf(stderr, "알 수 없는 인자: %s\n", argv[i]);
+            std::fprintf(stderr, "알 수 없는 인자: %s\n", k.c_str());
             Usage();
             return kUsage;
         }
         k = k.substr(2);
-        if (i + 1 < argc && std::string(argv[i + 1]).rfind("--", 0) != 0) {
-            a.opts[k] = argv[++i];
+        if (i + 1 < argc && args[static_cast<std::size_t>(i + 1)].rfind("--", 0) != 0) {
+            a.opts[k] = args[static_cast<std::size_t>(++i)];
         } else {
             a.opts[k] = "";
         }
@@ -333,6 +379,9 @@ int main(int argc, char** argv)
         std::printf("KBO BASEBALL UNIVERSE core %.*s\n", static_cast<int>(v.size()), v.data());
         Usage();
         return a.command.empty() ? kUsage : kOk;
+    }
+    if (int rc = 0; kbu::cli::RunUniverseCommand(a.command, a.opts, rc)) {
+        return rc;
     }
     static World w; // 크기가 커서 정적 저장
     if (const int rc = Load(a, w); rc != kOk) {

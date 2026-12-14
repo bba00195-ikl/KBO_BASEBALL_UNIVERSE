@@ -120,7 +120,8 @@ namespace {
     X(airReactCoef)                                                                                                  \
     X(betweenBattersSec)                                                                                             \
     X(inningBreakSec)                                                                                                \
-    X(pitchingChangeSec)
+    X(pitchingChangeSec)                                                                                             \
+    X(rainoutShare)
 
 struct Binding
 {

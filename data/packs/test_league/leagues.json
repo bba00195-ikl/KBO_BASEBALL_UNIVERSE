@@ -1,0 +1,31 @@
+{
+ "leagues": [
+  {
+   "id": "test:league_first",
+   "nameKo": "가상 프로야구 1군",
+   "level": "first",
+   "rulesetPrefix": "KBO_",
+   "postseasonRulesetSuffix": "_POSTSEASON",
+   "teams": [
+    "test:team_blue_hawks", "test:team_seagulls", "test:team_thunders", "test:team_stars", "test:team_phoenix",
+    "test:team_blazes", "test:team_mariners", "test:team_mountaineers", "test:team_orcas", "test:team_falcons"
+   ],
+   "standings": {
+    "tiebreakGameRanks": [1, 5],
+    "tiebreakers": ["HEAD_TO_HEAD_WINPCT", "HEAD_TO_HEAD_RUNS", "PREV_SEASON_RANK"]
+   },
+   "postseason": {
+    "rounds": [
+     {"id": "WC", "nameKo": "와일드카드 결정전", "slots": ["seed:4", "seed:5"], "winsNeeded": 2,
+      "higherStartWins": 1, "maxGames": 2, "tieAdvancesHigher": true, "homePattern": "HH"},
+     {"id": "SEMI", "nameKo": "준플레이오프", "slots": ["seed:3", "winner:WC"], "winsNeeded": 3,
+      "higherStartWins": 0, "maxGames": 5, "tieAdvancesHigher": false, "homePattern": "HHAAH"},
+     {"id": "PO", "nameKo": "플레이오프", "slots": ["seed:2", "winner:SEMI"], "winsNeeded": 3,
+      "higherStartWins": 0, "maxGames": 5, "tieAdvancesHigher": false, "homePattern": "HHAAH"},
+     {"id": "KS", "nameKo": "한국시리즈", "slots": ["seed:1", "winner:PO"], "winsNeeded": 4,
+      "higherStartWins": 0, "maxGames": 7, "tieAdvancesHigher": false, "homePattern": "HHAAAHH"}
+    ]
+   }
+  }
+ ]
+}

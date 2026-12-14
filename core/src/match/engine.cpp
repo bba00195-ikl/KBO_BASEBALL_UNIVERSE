@@ -719,9 +719,13 @@ Status GameRun::ThrowPitch()
             if (!r) {
                 return r.GetError();
             }
-            const BattedBallData ball = model.ResolveBattedBall(ctx, pitch, inZone, R(Stream::BattedBall));
-            rm.Record(EventType::BattedBall, ball);
+            BattedBallData ball = model.ResolveBattedBall(ctx, pitch, inZone, R(Stream::BattedBall));
+            // 수비 판정을 먼저 해서 OAA 필드를 타구 이벤트에 싣는다 (다른 난수 스트림이라 결과 불변)
             const PlayResult play = model.ResolveFielding(ctx, ball, R(Stream::Fielding), R(Stream::Running));
+            ball.fieldable = play.fieldable;
+            ball.responsibleFielder = play.responsibleFielder;
+            ball.expectedOut = play.expectedOut;
+            rm.Record(EventType::BattedBall, ball);
             return Diagnose(rm.ApplyPlay(play), S(), play);
         }
         result.call = contact == ContactResult::Miss      ? PitchCall::SwingingStrike

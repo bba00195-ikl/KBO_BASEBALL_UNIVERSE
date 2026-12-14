@@ -141,10 +141,7 @@ struct GameOutput
 
 Result<SeasonResult> SeasonRunner::Run(const SeasonConfig& cfg) const
 {
-    std::vector<TeamId> teamIds;
-    for (const auto& t : pack.teams) {
-        teamIds.push_back(t.id);
-    }
+    const std::vector<TeamId> teamIds = pack.TopTeams(); // 1군 구단만 (퓨처스·군·독립 팀 제외)
     const auto schedule = MakeSchedule(teamIds, cfg.gamesPerTeam);
     std::map<std::uint32_t, int> teamGames;                      // 팀별 치른 경기 수 (로테이션)
     std::map<std::uint32_t, std::vector<Appearance>> pitcherLog; // 투수별 등판 기록

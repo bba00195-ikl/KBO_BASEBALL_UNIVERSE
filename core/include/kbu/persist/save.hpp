@@ -16,7 +16,8 @@ struct sqlite3;
 // - 불러오기: 스키마 버전 확인 → 순차 마이그레이션 → 상태 복원 → 이벤트로 기록 재계산.
 namespace kbu::persist {
 
-constexpr int kSchemaVersion = 1;
+// 1 = 5단계 M1 (1군만), 2 = M2 (선수 상태·스태프·거래·부상, 리그별 시즌 단계)
+constexpr int kSchemaVersion = 2;
 
 // SQLite 연결 (RAII)
 class Database
@@ -43,7 +44,7 @@ struct Migration
     Status (*apply)(Database& db) = nullptr;
 };
 
-// 등록된 마이그레이션 (버전 순). 스키마 1 이 첫 버전이라 현재는 비어 있다.
+// 등록된 마이그레이션 (버전 순). 1 → 2: 선수 상태·스태프·부상 테이블, 거래 열 확장.
 const std::vector<Migration>& Migrations();
 
 // from → to 까지 순차 적용 (한 트랜잭션). 테스트에서 임의 목록으로도 호출한다.

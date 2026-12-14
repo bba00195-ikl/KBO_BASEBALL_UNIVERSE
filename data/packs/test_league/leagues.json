@@ -26,6 +26,39 @@
       "higherStartWins": 0, "maxGames": 7, "tieAdvancesHigher": false, "homePattern": "HHAAAHH"}
     ]
    }
+  },
+  {
+   "id": "test:league_futures",
+   "nameKo": "가상 퓨처스리그",
+   "level": "futures",
+   "rulesetPrefix": "KBO_FUTURES_",
+   "postseasonRulesetSuffix": "_POSTSEASON",
+   "teams": [
+    "test:team_military", "test:team_blue_hawks_futures", "test:team_seagulls_futures", "test:team_thunders_futures",
+    "test:team_stars_futures", "test:team_falcons_futures",
+    "test:team_independent", "test:team_phoenix_futures", "test:team_blazes_futures", "test:team_mariners_futures",
+    "test:team_mountaineers_futures", "test:team_orcas_futures"
+   ],
+   "divisions": [
+    {"nameKo": "북부리그", "teams": ["test:team_military", "test:team_blue_hawks_futures", "test:team_seagulls_futures",
+                                   "test:team_thunders_futures", "test:team_stars_futures", "test:team_falcons_futures"]},
+    {"nameKo": "남부리그", "teams": ["test:team_independent", "test:team_phoenix_futures", "test:team_blazes_futures",
+                                   "test:team_mariners_futures", "test:team_mountaineers_futures", "test:team_orcas_futures"]}
+   ],
+   "standings": {
+    "tiebreakGameRanks": [],
+    "tiebreakers": ["HEAD_TO_HEAD_WINPCT", "HEAD_TO_HEAD_RUNS", "PREV_SEASON_RANK"]
+   },
+   "postseason": {
+    "rounds": [
+     {"id": "FN", "nameKo": "북부리그 준플레이오프", "slots": ["div:0:1", "div:0:2"], "winsNeeded": 1,
+      "higherStartWins": 0, "maxGames": 1, "tieAdvancesHigher": true, "homePattern": "H"},
+     {"id": "FS", "nameKo": "남부리그 준플레이오프", "slots": ["div:1:1", "div:1:2"], "winsNeeded": 1,
+      "higherStartWins": 0, "maxGames": 1, "tieAdvancesHigher": true, "homePattern": "H"},
+     {"id": "FF", "nameKo": "퓨처스 챔피언결정전", "slots": ["winner:FN", "winner:FS"], "winsNeeded": 1,
+      "higherStartWins": 0, "maxGames": 1, "tieAdvancesHigher": true, "homePattern": "H"}
+    ]
+   }
   }
  ]
 }

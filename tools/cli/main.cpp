@@ -145,7 +145,8 @@ TeamId FindTeam(const data::LoadedPack& pack, const std::string& key, std::size_
             }
         }
     }
-    return pack.teams[fallback % pack.teams.size()].id;
+    const auto top = pack.TopTeams();
+    return top[fallback % top.size()];
 }
 
 int CmdVerify(const World& w)
@@ -399,8 +400,9 @@ int main(int argc, char** argv)
     if (a.command == "batch") {
         // N경기 ≈ 팀 수/2 × 팀당 경기 수
         const long long games = a.Int("games", 1000);
-        const long long perTeam = games * 2 / static_cast<long long>(w.pack.teams.size());
-        const long long perCycle = static_cast<long long>(w.pack.teams.size()) - 1;
+        const long long nTeams = static_cast<long long>(w.pack.TopTeams().size());
+        const long long perTeam = games * 2 / nTeams;
+        const long long perCycle = nTeams - 1;
         const long long rounded = ((perTeam + perCycle - 1) / perCycle) * perCycle;
         return RunSeasonLike(a, w, static_cast<int>(rounded), false);
     }

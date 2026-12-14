@@ -55,23 +55,88 @@ int BlockLength(Date d, const rules::SeasonRules& r, Date asbStart, Date asbEnd,
     return n;
 }
 
+// 원형 방식으로 만든 한 주기의 라운드 (각 라운드 = 서로 겹치지 않는 대진 목록)
+std::vector<std::vector<std::pair<TeamId, TeamId>>> CircleRounds(const std::vector<TeamId>& teams)
+{
+    std::vector<TeamId> r = teams;
+    if (r.size() % 2 == 1) {
+        r.push_back(TeamId{}); // 휴식 자리
+    }
+    const std::size_t m = r.size();
+    std::vector<std::vector<std::pair<TeamId, TeamId>>> out;
+    for (std::size_t round = 0; round + 1 < m; ++round) {
+        std::vector<std::pair<TeamId, TeamId>> rs;
+        for (std::size_t i = 0; i < m / 2; ++i) {
+            const TeamId a = r[i];
+            const TeamId b = r[m - 1 - i];
+            if (a.IsValid() && b.IsValid()) {
+                rs.emplace_back((round + i) % 2 == 1 ? b : a, (round + i) % 2 == 1 ? a : b);
+            }
+        }
+        out.push_back(std::move(rs));
+        std::rotate(r.begin() + 1, r.end() - 1, r.end());
+    }
+    return out;
+}
+
 } // namespace
+
+PairPlan MakePairPlan(const std::vector<TeamId>& teams, const std::vector<std::vector<TeamId>>& divisions,
+                      int gamesPerTeam, int gamesVsOtherDivision)
+{
+    PairPlan plan;
+    const int n = static_cast<int>(teams.size());
+    if (n < 2) {
+        plan.error = "팀이 2개 이상 필요";
+        return plan;
+    }
+    std::map<std::uint32_t, int> divOf;
+    for (std::size_t d = 0; d < divisions.size(); ++d) {
+        for (TeamId t : divisions[d]) {
+            divOf[t.value] = static_cast<int>(d);
+        }
+    }
+    for (TeamId t : teams) {
+        int same = 0;
+        int other = 0;
+        for (TeamId o : teams) {
+            if (o == t) {
+                continue;
+            }
+            (divisions.empty() || divOf[o.value] == divOf[t.value] ? same : other) += 1;
+        }
+        const int rest = gamesPerTeam - other * gamesVsOtherDivision;
+        if (same == 0 || rest < 0 || rest % same != 0) {
+            plan.error = "팀당 경기 수(" + std::to_string(gamesPerTeam) + ")를 상대 팀에 균등 배분할 수 없음";
+            return plan;
+        }
+        for (TeamId o : teams) {
+            if (o != t) {
+                const bool sameDiv = divisions.empty() || divOf[o.value] == divOf[t.value];
+                plan.games[{std::min(t.value, o.value), std::max(t.value, o.value)}] =
+                    sameDiv ? rest / same : gamesVsOtherDivision;
+            }
+        }
+    }
+    return plan;
+}
+
+int PairPlan::Games(TeamId a, TeamId b) const
+{
+    const auto it = games.find({std::min(a.value, b.value), std::max(a.value, b.value)});
+    return it == games.end() ? 0 : it->second;
+}
 
 Result<std::vector<ScheduledGame>> GenerateRegularSchedule(const std::vector<TeamId>& teams,
                                                             const rules::SeasonRules& rules, int year, int league,
-                                                            std::uint64_t seed, std::uint32_t& nextGameId)
+                                                            std::uint64_t seed, std::uint32_t& nextGameId,
+                                                            const std::vector<std::vector<TeamId>>& divisions)
 {
     const int n = static_cast<int>(teams.size());
-    if (n < 2) {
-        return MakeError(ErrorCode::InvalidArgument, "일정 생성: 팀이 2개 이상 필요");
+    const PairPlan plan = MakePairPlan(teams, divisions, rules.gamesPerTeam, rules.gamesVsOtherDivision);
+    if (!plan.error.empty()) {
+        return MakeError(ErrorCode::InvalidArgument, "일정 생성: " + plan.error);
     }
-    const int opponents = n - 1;
-    if (rules.gamesPerTeam % opponents != 0) {
-        return MakeError(ErrorCode::InvalidArgument,
-                         "일정 생성: 팀당 경기 수(" + std::to_string(rules.gamesPerTeam) + ")가 상대 팀 수(" +
-                             std::to_string(opponents) + ")로 나누어떨어지지 않음");
-    }
-    const int perPair = rules.gamesPerTeam / opponents;
     const int L = std::max(1, rules.seriesLength);
 
     // 팀 쌍별 홈 시리즈 목록
@@ -79,6 +144,7 @@ Result<std::vector<ScheduledGame>> GenerateRegularSchedule(const std::vector<Tea
     std::size_t maxSeriesPerPair = 0;
     for (int i = 0; i < n; ++i) {
         for (int j = i + 1; j < n; ++j) {
+            const int perPair = plan.Games(teams[static_cast<std::size_t>(i)], teams[static_cast<std::size_t>(j)]);
             int hi = perPair / 2;
             int hj = perPair / 2;
             if (perPair % 2 == 1) {
@@ -92,15 +158,65 @@ Result<std::vector<ScheduledGame>> GenerateRegularSchedule(const std::vector<Tea
         }
     }
 
+    random::Rng rng(random::DeriveSeed(seed, "schedule"));
+    std::vector<std::vector<Series>> rounds;
+    // 대진 하나에 시리즈 배정 (홈 목록이 비었으면 홈·원정을 바꿔 본다)
+    auto take = [&](TeamId home, TeamId away, std::vector<Series>& rs) {
+        auto* list = &homeSeries[{home.value, away.value}];
+        if (list->empty()) {
+            std::swap(home, away);
+            list = &homeSeries[{home.value, away.value}];
+        }
+        if (!list->empty()) {
+            rs.push_back(Series{home, away, list->front()});
+            list->pop_front();
+        }
+    };
+    const bool twoEqualDivisions = divisions.size() == 2 && divisions[0].size() == divisions[1].size();
+    if (twoEqualDivisions) {
+        // 지구 2개: 같은 지구 라운드(두 지구 동시)와 지구 간 라운드(A[i] - B[(i+r)%k])를 따로 만들어 섞는다
+        const auto& A = divisions[0];
+        const auto& B = divisions[1];
+        const std::size_t k = A.size();
+        const auto ra = CircleRounds(A);
+        const auto rb = CircleRounds(B);
+        std::vector<std::vector<Series>> pool;
+        for (std::size_t c = 0; c < maxSeriesPerPair; ++c) {
+            for (std::size_t r = 0; r < ra.size(); ++r) {
+                std::vector<Series> rs;
+                for (const auto* src : {&ra[r], &rb[r]}) {
+                    for (const auto& [h, a] : *src) {
+                        take(c % 2 == 1 ? a : h, c % 2 == 1 ? h : a, rs);
+                    }
+                }
+                if (!rs.empty()) {
+                    pool.push_back(std::move(rs));
+                }
+            }
+            for (std::size_t r = 0; r < k; ++r) {
+                std::vector<Series> rs;
+                for (std::size_t i = 0; i < k; ++i) {
+                    const TeamId a = A[i];
+                    const TeamId b = B[(i + r) % k];
+                    take((c + i) % 2 == 0 ? a : b, (c + i) % 2 == 0 ? b : a, rs);
+                }
+                if (!rs.empty()) {
+                    pool.push_back(std::move(rs));
+                }
+            }
+        }
+        for (std::size_t q = pool.size(); q > 1; --q) {
+            std::swap(pool[q - 1], pool[rng.NextBelow(static_cast<std::uint32_t>(q))]);
+        }
+        rounds = std::move(pool);
+    }
     // 원형 방식 라운드 (주기마다 홈·원정 교대)
     std::vector<TeamId> ring = teams;
     if (ring.size() % 2 == 1) {
         ring.push_back(TeamId{}); // 휴식 자리
     }
     const std::size_t m = ring.size();
-    random::Rng rng(random::DeriveSeed(seed, "schedule"));
-    std::vector<std::vector<Series>> rounds;
-    for (std::size_t c = 0; c < maxSeriesPerPair; ++c) {
+    for (std::size_t c = 0; c < (twoEqualDivisions ? 0 : maxSeriesPerPair); ++c) {
         std::vector<TeamId> r = ring;
         std::vector<std::vector<Series>> cycleRounds;
         for (std::size_t round = 0; round + 1 < m; ++round) {
@@ -204,7 +320,7 @@ Result<std::vector<ScheduledGame>> GenerateRegularSchedule(const std::vector<Tea
     for (auto& g : games) {
         g.id = GameId(base++);
     }
-    auto problems = ValidateRegularSchedule(games, teams, rules.gamesPerTeam);
+    auto problems = ValidateRegularSchedule(games, teams, rules.gamesPerTeam, divisions, rules.gamesVsOtherDivision);
     if (!problems.empty()) {
         return MakeError(ErrorCode::Internal, "일정 생성 검증 실패: " + problems.front());
     }
@@ -212,11 +328,17 @@ Result<std::vector<ScheduledGame>> GenerateRegularSchedule(const std::vector<Tea
 }
 
 std::vector<std::string> ValidateRegularSchedule(const std::vector<ScheduledGame>& games,
-                                                 const std::vector<TeamId>& teams, int gamesPerTeam)
+                                                 const std::vector<TeamId>& teams, int gamesPerTeam,
+                                                 const std::vector<std::vector<TeamId>>& divisions,
+                                                 int gamesVsOtherDivision)
 {
     std::vector<std::string> out;
     const int n = static_cast<int>(teams.size());
-    const int perPair = n > 1 ? gamesPerTeam / (n - 1) : 0;
+    const PairPlan plan = MakePairPlan(teams, divisions, gamesPerTeam, gamesVsOtherDivision);
+    if (!plan.error.empty()) {
+        out.push_back(plan.error);
+        return out;
+    }
     std::map<std::uint32_t, int> total;
     std::map<std::uint32_t, int> homeCount;
     std::map<std::pair<std::uint32_t, std::uint32_t>, int> pair;
@@ -252,7 +374,7 @@ std::vector<std::string> ValidateRegularSchedule(const std::vector<ScheduledGame
         for (std::size_t j = i + 1; j < teams.size(); ++j) {
             const auto key = std::make_pair(std::min(teams[i].value, teams[j].value),
                                             std::max(teams[i].value, teams[j].value));
-            if (pair[key] != perPair) {
+            if (pair[key] != plan.Games(teams[i], teams[j])) {
                 out.push_back("상대 경기 수 불일치: " + std::to_string(key.first) + "-" + std::to_string(key.second));
             }
         }

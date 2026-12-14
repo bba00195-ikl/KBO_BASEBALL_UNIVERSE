@@ -17,6 +17,21 @@ struct TeamSetup
     TeamId team;
     int rotationSlot = 0;                 // 선발 로테이션 순번
     std::vector<PlayerId> unavailable;    // 휴식·부상 등으로 출전 불가
+    std::vector<PlayerId> roster;         // 비어 있으면 팩의 구단 로스터 (서스펜디드 재개 때는 중단 시점 명단)
+};
+
+// 경기 중 부상 확률 (15 §2.2, §10.3). enabled = false 면 부상 판정 없음 (4단계 보정과 같은 경기).
+// 부상 판정은 전용 난수 스트림(Injury)을 써서 다른 판정의 난수 순서를 바꾸지 않는다.
+struct InjuryRates
+{
+    bool enabled = false;
+    double hitByPitch = 0.0;      // 사구당
+    double runningPerPlay = 0.0;  // 타자 주자 인플레이·도루 시도당
+    double fieldingPerBip = 0.0;  // 인플레이 타구당 (처리 야수)
+    double pitchingPerPitch = 0.0;
+    double pitchingFatigueMult = 0.0; // 경기 중 피로 1당 배율 증가
+    std::vector<std::pair<PlayerId, double>> multiplier; // 선수별 배율 (내구성·나이·피로·재발), ID 오름차순
+    double Multiplier(PlayerId id) const;
 };
 
 struct GameSetup
@@ -25,6 +40,11 @@ struct GameSetup
     TeamSetup home;
     std::uint64_t seed = 0;
     int month = 6;
+    InjuryRates injuries;
+    // 경기 중 강우 중단 (05 §5). 타석마다 Weather 스트림으로 판정 (0 이면 판정 없음 = 4단계 보정과 같은 경기).
+    double rainStopPerPa = 0.0;
+    bool suspendedOnly = false; // 포스트시즌: 강우 콜드·노게임 없이 서스펜디드만
+    int resumeAfterPa = -1;     // 서스펜디드 재개: 이 타석 번호까지는 중단 판정을 무시하고 그대로 재현
 };
 
 struct PitcherUsage
@@ -44,6 +64,10 @@ struct GameSummary
     int totalPitches = 0;
     double durationMin = 0.0;
     std::vector<PitcherUsage> usage;
+    bool called = false;    // 강우 콜드 (정식 경기)
+    bool noGame = false;    // 정식 경기 성립 전 중단 → 재편성
+    bool suspended = false; // 서스펜디드 → 이후 재개 (이벤트는 재개 때 처음부터 재현)
+    int suspendedAtPa = -1; // 중단된 타석 번호 (1부터)
 };
 
 // 감독 AI 의 경기 전 구성 (라인업, 선발, 불펜 순위)
@@ -54,8 +78,12 @@ struct TeamPlan
     std::vector<PlayerId> bullpen;  // 구원 (품질 내림차순: 0 = 마무리)
 };
 
+// opposingHand: 상대 선발 투수의 손 — 좌우 상성(플래툰)으로 선발 야수·타순을 정한다
 TeamPlan BuildTeamPlan(const data::LoadedPack& pack, TeamId team, const std::vector<PlayerId>& unavailable,
-                       int rotationSlot, bool designatedHitter);
+                       int rotationSlot, bool designatedHitter, domain::Hand opposingHand = domain::Hand::Right);
+TeamPlan BuildTeamPlan(const data::LoadedPack& pack, const std::vector<PlayerId>& roster,
+                       const std::vector<PlayerId>& unavailable, int rotationSlot, bool designatedHitter,
+                       domain::Hand opposingHand = domain::Hand::Right);
 
 class MatchEngine
 {

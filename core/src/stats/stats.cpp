@@ -381,6 +381,9 @@ GameStats BuildGameStats(const data::LoadedPack& pack, const std::vector<GameEve
             case SubKind::Defensive:
                 if (d.battingSlot >= 0) {
                     a.order[slot] = d.in;
+                    if (d.kind == SubKind::Defensive) {
+                        a.pos[slot] = d.position; // 더블 스위치: 원래 투수 타순에 새 야수
+                    }
                     if (d.kind == SubKind::PinchHitter && d.position == Position::Pitcher) {
                         a.pos[slot] = Position::Pitcher; // 투수가 지명타자 타순으로 (DH 소멸)
                     }
@@ -390,6 +393,7 @@ GameStats BuildGameStats(const data::LoadedPack& pack, const std::vector<GameEve
                 a.pitcher = d.in;
                 if (d.battingSlot >= 0) {
                     a.order[slot] = d.in;
+                    a.pos[slot] = Position::Pitcher; // 더블 스위치면 나간 야수의 타순
                 }
                 break;
             case SubKind::PositionSwitch: {

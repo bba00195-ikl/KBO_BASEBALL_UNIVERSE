@@ -48,6 +48,7 @@ std::string_view EventTypeName(EventType t)
     case EventType::FieldingCredit: return "FieldingCredit";
     case EventType::InningEnd: return "InningEnd";
     case EventType::GameEnd: return "GameEnd";
+    case EventType::Injury: return "Injury";
     }
     return "?";
 }

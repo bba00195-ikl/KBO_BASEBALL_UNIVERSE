@@ -68,10 +68,52 @@ const std::vector<Binding>& Bindings()
          Set(&RuleSet::pitchClock, &PitchClockRules::batterTimeoutsPerPA)},
         {"pitchClock.disengagementLimit", Kind::Int, 0, 9,
          Set(&RuleSet::pitchClock, &PitchClockRules::disengagementLimit)},
-        {"roster.activeMax", Kind::Int, 1, 99, Set(&RuleSet::roster, &RosterRulesLite::activeMax)},
-        {"roster.gameEligibleMax", Kind::Int, 1, 99, Set(&RuleSet::roster, &RosterRulesLite::gameEligibleMax)},
-        {"roster.foreignMax", Kind::Int, 0, 20, Set(&RuleSet::roster, &RosterRulesLite::foreignMax)},
-        {"roster.asiaQuotaMax", Kind::Int, 0, 20, Set(&RuleSet::roster, &RosterRulesLite::asiaQuotaMax)},
+        {"game.doubleheaderInnings", Kind::Int, 1, 9, Set(&RuleSet::game, &GameRules::doubleheaderInnings)},
+        {"roster.activeMax", Kind::Int, 1, 99, Set(&RuleSet::roster, &RosterRules::activeMax)},
+        {"roster.gameEligibleMax", Kind::Int, 1, 99, Set(&RuleSet::roster, &RosterRules::gameEligibleMax)},
+        {"roster.foreignMax", Kind::Int, 0, 20, Set(&RuleSet::roster, &RosterRules::foreignMax)},
+        {"roster.asiaQuotaMax", Kind::Int, 0, 20, Set(&RuleSet::roster, &RosterRules::asiaQuotaMax)},
+        {"roster.foreignSamePositionMax", Kind::Int, 0, 20, Set(&RuleSet::roster, &RosterRules::foreignSamePositionMax)},
+        {"roster.contractedMax", Kind::Int, 1, 999, Set(&RuleSet::roster, &RosterRules::contractedMax)},
+        {"roster.reregisterDays", Kind::Int, 0, 60, Set(&RuleSet::roster, &RosterRules::reregisterDays)},
+        {"roster.expandedStartMmdd", Kind::Int, 101, 1231, Set(&RuleSet::roster, &RosterRules::expandedStartMmdd)},
+        {"roster.expandedExtra", Kind::Int, 0, 20, Set(&RuleSet::roster, &RosterRules::expandedExtra)},
+        {"roster.doubleheaderExtra", Kind::Int, 0, 10, Set(&RuleSet::roster, &RosterRules::doubleheaderExtra)},
+        {"roster.developmentalConvertMmdd", Kind::Int, 101, 1231,
+         Set(&RuleSet::roster, &RosterRules::developmentalConvertMmdd)},
+        {"roster.serviceDaysPerSeason", Kind::Int, 1, 366, Set(&RuleSet::roster, &RosterRules::serviceDaysPerSeason)},
+        {"roster.ilShortDays", Kind::Int, 1, 120, Set(&RuleSet::roster, &RosterRules::ilShortDays)},
+        {"roster.ilMidDays", Kind::Int, 1, 120, Set(&RuleSet::roster, &RosterRules::ilMidDays)},
+        {"roster.ilLongDays", Kind::Int, 1, 180, Set(&RuleSet::roster, &RosterRules::ilLongDays)},
+        {"roster.ilServiceCreditDays", Kind::Int, 0, 366, Set(&RuleSet::roster, &RosterRules::ilServiceCreditDays)},
+        {"roster.ilExtensions", Kind::Int, 0, 9, Set(&RuleSet::roster, &RosterRules::ilExtensions)},
+        {"roster.reserveListMmdd", Kind::Int, 101, 1231, Set(&RuleSet::roster, &RosterRules::reserveListMmdd)},
+        {"draft.draftMmdd", Kind::Int, 101, 1231, Set(&RuleSet::draft, &DraftRules::draftMmdd)},
+        {"draft.rounds", Kind::Int, 1, 50, Set(&RuleSet::draft, &DraftRules::rounds)},
+        {"draft.developmentalPerTeam", Kind::Int, 0, 30, Set(&RuleSet::draft, &DraftRules::developmentalPerTeam)},
+        {"draft.secondDraftMmdd", Kind::Int, 0, 1231, Set(&RuleSet::draft, &DraftRules::secondDraftMmdd)},
+        {"draft.secondDraftInterval", Kind::Int, 1, 10, Set(&RuleSet::draft, &DraftRules::secondDraftInterval)},
+        {"draft.secondDraftBaseYear", Kind::Int, 1900, 3000, Set(&RuleSet::draft, &DraftRules::secondDraftBaseYear)},
+        {"draft.secondDraftProtected", Kind::Int, 1, 99, Set(&RuleSet::draft, &DraftRules::secondDraftProtected)},
+        {"draft.secondDraftRounds", Kind::Int, 0, 10, Set(&RuleSet::draft, &DraftRules::secondDraftRounds)},
+        {"draft.secondDraftExtraRoundTeams", Kind::Int, 0, 30,
+         Set(&RuleSet::draft, &DraftRules::secondDraftExtraRoundTeams)},
+        {"draft.secondDraftExcludeYears", Kind::Int, 0, 10, Set(&RuleSet::draft, &DraftRules::secondDraftExcludeYears)},
+        {"draft.secondDraftMaxLoss", Kind::Int, 0, 20, Set(&RuleSet::draft, &DraftRules::secondDraftMaxLoss)},
+        {"draft.secondDraftDuty1", Kind::Int, 0, 200, Set(&RuleSet::draft, &DraftRules::secondDraftDuty1)},
+        {"draft.secondDraftDuty2", Kind::Int, 0, 200, Set(&RuleSet::draft, &DraftRules::secondDraftDuty2)},
+        {"draft.secondDraftDutySeasons", Kind::Int, 0, 5, Set(&RuleSet::draft, &DraftRules::secondDraftDutySeasons)},
+        {"military.sangmuMinAge", Kind::Int, 15, 40, Set(&RuleSet::military, &MilitaryRules::sangmuMinAge)},
+        {"military.sangmuMaxAge", Kind::Int, 15, 40, Set(&RuleSet::military, &MilitaryRules::sangmuMaxAge)},
+        {"military.sangmuSlotsPerYear", Kind::Int, 0, 100, Set(&RuleSet::military, &MilitaryRules::sangmuSlotsPerYear)},
+        {"military.applyMmdd", Kind::Int, 101, 1231, Set(&RuleSet::military, &MilitaryRules::applyMmdd)},
+        {"military.announceMmdd", Kind::Int, 101, 1231, Set(&RuleSet::military, &MilitaryRules::announceMmdd)},
+        {"military.enlistMmdd", Kind::Int, 101, 1231, Set(&RuleSet::military, &MilitaryRules::enlistMmdd)},
+        {"military.serviceMonths", Kind::Int, 1, 48, Set(&RuleSet::military, &MilitaryRules::serviceMonths)},
+        {"military.activeServiceMonths", Kind::Int, 1, 48,
+         Set(&RuleSet::military, &MilitaryRules::activeServiceMonths)},
+        {"military.dischargeMmdd", Kind::Int, 101, 1231, Set(&RuleSet::military, &MilitaryRules::dischargeMmdd)},
+        {"military.mandatoryAge", Kind::Int, 18, 45, Set(&RuleSet::military, &MilitaryRules::mandatoryAge)},
         {"season.gamesPerTeam", Kind::Int, 1, 300, Set(&RuleSet::season, &SeasonRules::gamesPerTeam)},
         {"season.seriesLength", Kind::Int, 1, 7, Set(&RuleSet::season, &SeasonRules::seriesLength)},
         {"season.openingDayMmdd", Kind::Int, 101, 1231, Set(&RuleSet::season, &SeasonRules::openingDayMmdd)},
@@ -84,6 +126,7 @@ const std::vector<Binding>& Bindings()
         {"season.makeupOnRestDay", Kind::Bool, 0, 1, Set(&RuleSet::season, &SeasonRules::makeupOnRestDay)},
         {"season.postseasonGapDays", Kind::Int, 0, 7, Set(&RuleSet::season, &SeasonRules::postseasonGapDays)},
         {"season.postseasonTravelDay", Kind::Bool, 0, 1, Set(&RuleSet::season, &SeasonRules::postseasonTravelDay)},
+        {"season.gamesVsOtherDivision", Kind::Int, 0, 100, Set(&RuleSet::season, &SeasonRules::gamesVsOtherDivision)},
     };
     return kBindings;
 }
@@ -109,6 +152,16 @@ std::vector<std::string> RuleSet::AssumedKeys() const
         }
     }
     return out;
+}
+
+bool RuleSet::IsAssumed(std::string_view key) const
+{
+    for (const auto& v : values) {
+        if (v.key == key) {
+            return v.assumed;
+        }
+    }
+    return false;
 }
 
 Result<RuleSet> ResolveRuleSet(const data::LoadedPack& pack, std::string_view id,
@@ -168,6 +221,15 @@ Result<RuleSet> ResolveRuleSet(const data::LoadedPack& pack, std::string_view id
     }
     if (rs.game.maxInnings < rs.game.regulationInnings) {
         return MakeError(ErrorCode::ValidationError, "RuleSet " + rs.id + ": maxInnings < regulationInnings");
+    }
+    if (rs.game.doubleheaderInnings > rs.game.regulationInnings) {
+        return MakeError(ErrorCode::ValidationError, "RuleSet " + rs.id + ": 더블헤더 이닝 > 정규 이닝");
+    }
+    if (rs.roster.gameEligibleMax > rs.roster.activeMax) {
+        return MakeError(ErrorCode::ValidationError, "RuleSet " + rs.id + ": 출전 인원 > 등록 인원");
+    }
+    if (rs.military.sangmuMinAge > rs.military.sangmuMaxAge) {
+        return MakeError(ErrorCode::ValidationError, "RuleSet " + rs.id + ": 상무 지원 나이 범위 오류");
     }
     if (rs.abs.bottomRatio >= rs.abs.topRatio) {
         return MakeError(ErrorCode::ValidationError, "RuleSet " + rs.id + ": ABS 하단이 상단보다 높음");

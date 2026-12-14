@@ -199,6 +199,33 @@ TEST_F(NoDhTest, PitchingChangeReplacesPitcherSlot)
     EXPECT_EQ(S().teams[kHome].order[8], P(kHomeBase + 10));
 }
 
+// 더블 스위치: 새 투수는 나간 유격수 타순(2번), 새 유격수는 투수 타순(9번)
+TEST_F(NoDhTest, DoubleSwitchSwapsBattingSlots)
+{
+    // 첫 타자를 상대하기 전에는 불가
+    EXPECT_FALSE(rm->DoubleSwitch(kHome, P(kHomeBase + 10), P(kHomeBase + 1), P(250)).Ok());
+    Walk();
+    ASSERT_EQ(S().teams[kHome].positions[1], Position::Shortstop);
+    ASSERT_TRUE(rm->DoubleSwitch(kHome, P(kHomeBase + 10), P(kHomeBase + 1), P(250)).Ok());
+    const TeamState& t = S().teams[kHome];
+    EXPECT_EQ(t.pitcher, P(kHomeBase + 10));
+    EXPECT_EQ(t.order[1], P(kHomeBase + 10));
+    EXPECT_EQ(t.positions[1], Position::Pitcher);
+    EXPECT_EQ(t.order[8], P(250));
+    EXPECT_EQ(t.positions[8], Position::Shortstop);
+    EXPECT_TRUE(t.IsRemoved(P(kHomeBase + 1)));
+    EXPECT_TRUE(t.IsRemoved(P(kHomeBase + 9)));
+    EXPECT_TRUE(rm->ApplyPitch(PitchCall::Ball).Ok());
+    // 빠진 선수는 다시 못 들어온다
+    EXPECT_FALSE(rm->Substitute(kHome, SubKind::Defensive, P(250), P(kHomeBase + 1), Position::Shortstop).Ok());
+}
+
+TEST_F(SubTest, DoubleSwitchNeedsNoDh)
+{
+    Walk();
+    EXPECT_FALSE(rm->DoubleSwitch(kHome, P(kHomeBase + 10), P(kHomeBase + 1), P(250)).Ok());
+}
+
 TEST(Rules_Lineup, RejectsInvalidLineups)
 {
     auto rs = rules::ResolveRuleSet(TestPack(), "KBO_2026");

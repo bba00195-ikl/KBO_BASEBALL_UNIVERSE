@@ -16,12 +16,18 @@ TEST(Data_LoadPack, LoadsTestLeague)
     ASSERT_TRUE(result.Ok()) << result.GetError().message;
     const auto& pack = result.Value();
     EXPECT_EQ(pack.manifest.packId, "test");
-    EXPECT_EQ(pack.teams.size(), 10u);
-    EXPECT_EQ(pack.stadiums.size(), 10u);
-    EXPECT_EQ(pack.players.size(), 280u);
+    // 1군 10 + 퓨처스 10 + 군 팀 + 독립 구단
+    EXPECT_EQ(pack.teams.size(), 22u);
+    EXPECT_EQ(pack.stadiums.size(), 22u);
+    EXPECT_EQ(pack.players.size(), 769u);
     EXPECT_EQ(pack.pitchTypes.size(), 14u);
+    EXPECT_EQ(pack.leagues.size(), 2u);
     EXPECT_NE(pack.FindRuleSet("KBO_2026"), nullptr);
-    for (const auto& team : pack.teams) {
+    EXPECT_NE(pack.FindRuleSet("KBO_FUTURES_2026"), nullptr);
+    EXPECT_FALSE(pack.injuries.empty());
+    ASSERT_EQ(pack.TopTeams().size(), 10u);
+    for (const kbu::TeamId tid : pack.TopTeams()) {
+        const auto& team = pack.GetTeam(tid);
         EXPECT_EQ(team.roster.size(), 28u) << team.nameKo;
         int pitchers = 0;
         int catchers = 0;
@@ -42,10 +48,14 @@ TEST(Data_LoadPack, AttributeDistributionCenteredNear50)
     ASSERT_TRUE(result.Ok());
     double sum = 0.0;
     int n = 0;
-    for (const auto& p : result.Value().players) {
-        if (p.role == kbu::domain::RegisteredRole::Fielder) {
-            sum += p.Bat(kbu::domain::BatAttr::ConR);
-            ++n;
+    // 1군 구단 선수 기준 (퓨처스·군·독립 구단 선수는 의도적으로 낮다)
+    for (const kbu::TeamId tid : result.Value().TopTeams()) {
+        for (auto pid : result.Value().GetTeam(tid).roster) {
+            const auto& p = result.Value().GetPlayer(pid);
+            if (p.role == kbu::domain::RegisteredRole::Fielder) {
+                sum += p.Bat(kbu::domain::BatAttr::ConR);
+                ++n;
+            }
         }
     }
     EXPECT_NEAR(sum / n, 50.0, 3.0);

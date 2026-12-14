@@ -102,7 +102,8 @@ Result2 Play(const data::LoadedPack& pack, const rules::RuleSet& rs, const Model
     std::vector<Result2> parts(static_cast<std::size_t>(games));
     auto work = [&](int g) {
         GameSetup s;
-        const TeamId opp = pack.teams[1 + static_cast<std::size_t>(g) % (pack.teams.size() - 1)].id;
+        const std::vector<TeamId> top = pack.TopTeams();
+        const TeamId opp = top[1 + static_cast<std::size_t>(g) % (top.size() - 1)];
         const bool testHome = g % 2 == 1;
         s.away.team = testHome ? opp : test;
         s.home.team = testHome ? test : opp;

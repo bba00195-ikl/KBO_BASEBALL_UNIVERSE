@@ -112,6 +112,7 @@
   "pitchDeadTimeSec": 4.6298,
   "pinchHitMinGap": 4.0,
   "pinchHitRate": 0.7,
+  "doubleSwitchRate": 0.7,
   "pinchRunMinSpdGap": 25.0,
   "pinchRunRate": 0.6,
   "defensiveSubMinGap": 20.0,

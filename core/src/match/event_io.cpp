@@ -230,6 +230,10 @@ void WritePayload(Json& j, const EventPayload& data)
                 j.Id("fielder", d.fielder);
                 j.Int("pos", E2I(d.position));
                 j.Int("kind", E2I(d.kind));
+            } else if constexpr (std::is_same_v<T, InjuryData>) {
+                j.Int("team", d.team);
+                j.Id("player", d.player);
+                j.Int("cause", E2I(d.cause));
             }
         },
         data);
@@ -439,6 +443,15 @@ std::string RenderTextLog(const data::LoadedPack& pack, const std::vector<GameEv
             out += Printf("  · 마운드 방문 (%s)\n", Name(pack, std::get<MoundVisitData>(e.data).pitcher).c_str());
             break;
         case EventType::PitchClockViolation: out += "  · 피치클락 위반\n"; break;
+        case EventType::Injury: {
+            const auto& d = std::get<InjuryData>(e.data);
+            const char* cause = d.cause == InjuryCauseCode::Pitching     ? "투구 중"
+                                : d.cause == InjuryCauseCode::HitByPitch ? "사구"
+                                : d.cause == InjuryCauseCode::Fielding   ? "수비 중"
+                                                                         : "주루 중";
+            out += Printf("  ! 부상: %s (%s)\n", Name(pack, d.player).c_str(), cause);
+            break;
+        }
         case EventType::Substitution: {
             const auto& d = std::get<SubstitutionData>(e.data);
             const char* kind = d.kind == SubKind::Pitcher       ? "투수 교체"

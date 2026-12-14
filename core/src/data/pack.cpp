@@ -281,8 +281,12 @@ bool ParseAttrBlock(Ctx& ctx, yyjson_val* block, const std::string& path,
     return true;
 }
 
+// players.json 의 career.org (구단 ID) — teams.json 을 읽은 뒤 해석
+thread_local std::vector<std::pair<std::uint32_t, std::string>> pendingOrgs;
+
 bool ParsePlayers(Ctx& ctx, yyjson_val* root, LoadedPack& pack)
 {
+    pendingOrgs.clear();
     yyjson_val* arr = GetArray(ctx, root, "players", "");
     if (arr == nullptr) {
         return false;
@@ -413,6 +417,82 @@ bool ParsePlayers(Ctx& ctx, yyjson_val* root, LoadedPack& pack)
                 return ctx.Fail(path + ".arsenal", "투수는 구종이 1개 이상 필요함");
             }
         }
+        InitialCareer career;
+        if (yyjson_val* o = yyjson_obj_get(item, "origin"); o != nullptr) {
+            const std::string_view s = yyjson_is_str(o) ? yyjson_get_str(o) : "";
+            if (s == "domestic") {
+                p.origin = domain::Origin::Domestic;
+            } else if (s == "foreign") {
+                p.origin = domain::Origin::Foreign;
+            } else if (s == "asia") {
+                p.origin = domain::Origin::AsiaQuota;
+            } else {
+                return ctx.Fail(path + ".origin", "domestic, foreign, asia 중 하나");
+            }
+        }
+        if (yyjson_val* e = yyjson_obj_get(item, "entryPath"); e != nullptr) {
+            const std::string_view s = yyjson_is_str(e) ? yyjson_get_str(e) : "";
+            if (s == "highschool") {
+                p.entryPath = domain::EntryPath::HighSchool;
+            } else if (s == "college") {
+                p.entryPath = domain::EntryPath::College;
+            } else if (s == "overseas") {
+                p.entryPath = domain::EntryPath::Overseas;
+            } else if (s == "independent") {
+                p.entryPath = domain::EntryPath::Independent;
+            } else if (s == "foreign") {
+                p.entryPath = domain::EntryPath::Foreign;
+            } else {
+                return ctx.Fail(path + ".entryPath", "highschool, college, overseas, independent, foreign 중 하나");
+            }
+        }
+        if (yyjson_obj_get(item, "entryYear") != nullptr && !GetInt(ctx, item, "entryYear", path, p.entryYear, 1900, 3000)) {
+            return false;
+        }
+        if (yyjson_val* c = yyjson_obj_get(item, "career"); c != nullptr) {
+            const std::string cpath = path + ".career";
+            if (!yyjson_is_obj(c)) {
+                return ctx.Fail(cpath, "객체가 필요함");
+            }
+            career.developmental = yyjson_get_bool(yyjson_obj_get(c, "developmental"));
+            if (yyjson_obj_get(c, "serviceDays") != nullptr &&
+                !GetInt(ctx, c, "serviceDays", cpath, career.serviceDays, 0, 20000)) {
+                return false;
+            }
+            if (yyjson_obj_get(c, "uniformNumber") != nullptr &&
+                !GetInt(ctx, c, "uniformNumber", cpath, career.uniformNumber, 0, 99)) {
+                return false;
+            }
+            if (yyjson_val* m = yyjson_obj_get(c, "military"); m != nullptr) {
+                const std::string_view s = yyjson_is_str(m) ? yyjson_get_str(m) : "";
+                if (s == "pending") {
+                    career.military = MilitaryStatus::Pending;
+                } else if (s == "sangmu") {
+                    career.military = MilitaryStatus::ServingSangmu;
+                } else if (s == "active") {
+                    career.military = MilitaryStatus::ServingActive;
+                } else if (s == "completed") {
+                    career.military = MilitaryStatus::Completed;
+                } else if (s == "exempt") {
+                    career.military = MilitaryStatus::Exempt;
+                } else {
+                    return ctx.Fail(cpath + ".military", "pending, sangmu, active, completed, exempt 중 하나");
+                }
+            }
+            if (career.military == MilitaryStatus::ServingSangmu || career.military == MilitaryStatus::ServingActive) {
+                if (!GetString(ctx, c, "enlistDate", cpath, career.enlistDate) ||
+                    !GetString(ctx, c, "dischargeDate", cpath, career.dischargeDate)) {
+                    return false;
+                }
+            }
+            if (yyjson_val* org = yyjson_obj_get(c, "org"); org != nullptr) {
+                if (!yyjson_is_str(org)) {
+                    return ctx.Fail(cpath + ".org", "구단 ID 문자열");
+                }
+                // 구단은 teams.json 에서 읽으므로 이름만 보관해 두고 ParseTeams 뒤에 해석한다
+                pendingOrgs.emplace_back(p.id.value, yyjson_get_str(org));
+            }
+        }
         yyjson_val* tend = yyjson_obj_get(item, "tendencies");
         if (yyjson_is_obj(tend)) {
             yyjson_val* tempo = yyjson_obj_get(tend, "tempo");
@@ -425,6 +505,7 @@ bool ParsePlayers(Ctx& ctx, yyjson_val* root, LoadedPack& pack)
         }
         pack.playerIndex.emplace(p.sourceId, p.id.value);
         pack.players.push_back(std::move(p));
+        pack.careers.push_back(career);
     }
     return true;
 }
@@ -463,6 +544,30 @@ bool ParseTeams(Ctx& ctx, yyjson_val* root, LoadedPack& pack)
             !GetInt(ctx, mgr, "starterPitchLimit", path + ".manager", t.manager.starterPitchLimit, 50, 150)) {
             return ctx.Fail(path + ".manager", "감독 성향 객체가 필요함");
         }
+        if (yyjson_val* lv = yyjson_obj_get(item, "level"); lv != nullptr) {
+            const std::string_view s = yyjson_is_str(lv) ? yyjson_get_str(lv) : "";
+            if (s == "first") {
+                t.level = domain::TeamLevel::First;
+            } else if (s == "futures") {
+                t.level = domain::TeamLevel::Futures;
+            } else if (s == "military") {
+                t.level = domain::TeamLevel::Military;
+            } else if (s == "independent") {
+                t.level = domain::TeamLevel::Independent;
+            } else {
+                return ctx.Fail(path + ".level", "first, futures, military, independent 중 하나");
+            }
+        }
+        if (yyjson_val* pr = yyjson_obj_get(item, "parent"); pr != nullptr) {
+            const auto pid = yyjson_is_str(pr) ? pack.FindTeam(yyjson_get_str(pr)) : std::nullopt;
+            if (!pid || pack.GetTeam(*pid).level != domain::TeamLevel::First) {
+                return ctx.Fail(path + ".parent", "앞에 정의된 1군 구단 ID 가 필요함");
+            }
+            t.parent = *pid;
+        }
+        if ((t.level == domain::TeamLevel::Futures) != t.parent.IsValid()) {
+            return ctx.Fail(path + ".parent", "퓨처스 팀은 모구단이 필요하고, 다른 팀은 모구단이 없어야 함");
+        }
         yyjson_val* roster = GetArray(ctx, item, "roster", path);
         if (roster == nullptr) {
             return false;
@@ -491,6 +596,35 @@ bool ParseTeams(Ctx& ctx, yyjson_val* root, LoadedPack& pack)
         pack.teamIndex.emplace(t.sourceId, t.id.value);
         pack.teams.push_back(std::move(t));
     }
+    // 보유 구단: career.org 가 우선, 없으면 로스터 (퓨처스 팀은 모구단, 독립 구단은 자기 자신)
+    for (const auto& team : pack.teams) {
+        const TeamId org = team.level == domain::TeamLevel::Futures ? team.parent : team.id;
+        for (PlayerId pid : team.roster) {
+            if (team.level != domain::TeamLevel::Military) {
+                pack.careers[pid.value].org = org;
+            }
+        }
+    }
+    for (const auto& [pidx, orgId] : pendingOrgs) {
+        const auto tid = pack.FindTeam(orgId);
+        if (!tid || (pack.GetTeam(*tid).level != domain::TeamLevel::First &&
+                     pack.GetTeam(*tid).level != domain::TeamLevel::Independent)) {
+            return ctx.Fail("players " + pack.players[pidx].sourceId, "career.org 는 1군 또는 독립 구단: " + orgId);
+        }
+        pack.careers[pidx].org = *tid;
+    }
+    for (const auto& team : pack.teams) {
+        if (team.level == domain::TeamLevel::Military) {
+            for (PlayerId pid : team.roster) {
+                if (pack.careers[pid.value].military != MilitaryStatus::ServingSangmu ||
+                    !pack.careers[pid.value].org.IsValid()) {
+                    return ctx.Fail(team.sourceId, "군 팀 선수는 상무 복무 중 + 원소속 구단 필요: " +
+                                                       pack.players[pid.value].sourceId);
+                }
+            }
+        }
+    }
+    pendingOrgs.clear();
     return true;
 }
 
@@ -614,6 +748,19 @@ bool ParseSlot(Ctx& ctx, yyjson_val* v, const std::string& path, domain::Bracket
         }
         return true;
     }
+    if (s.rfind("div:", 0) == 0) { // div:지구번호:순위 (0부터 지구, 1부터 순위)
+        slot.kind = domain::BracketSlot::Kind::DivisionSeed;
+        const auto colon = s.find(':', 4);
+        if (colon == std::string::npos) {
+            return ctx.Fail(path, "\"div:지구:순위\" 형식");
+        }
+        slot.division = std::atoi(s.c_str() + 4);
+        slot.seed = std::atoi(s.c_str() + colon + 1);
+        if (slot.division < 0 || slot.seed < 1 || slot.seed > 64) {
+            return ctx.Fail(path, "지구·순위 범위 오류");
+        }
+        return true;
+    }
     if (s.rfind("winner:", 0) == 0 && s.size() > 7) {
         slot.kind = domain::BracketSlot::Kind::Winner;
         slot.roundId = s.substr(7);
@@ -673,6 +820,42 @@ bool ParseLeagues(Ctx& ctx, yyjson_val* root, LoadedPack& pack)
         }
         if (def.teams.size() < 2) {
             return ctx.Fail(path + ".teams", "2팀 이상 필요");
+        }
+        if (yyjson_val* divs = yyjson_obj_get(item, "divisions"); divs != nullptr) {
+            if (!yyjson_is_arr(divs) || yyjson_arr_size(divs) < 2) {
+                return ctx.Fail(path + ".divisions", "지구 2개 이상의 배열");
+            }
+            std::set<std::uint32_t> seen;
+            size_t di = 0;
+            size_t dmax = 0;
+            yyjson_val* d = nullptr;
+            yyjson_arr_foreach(divs, di, dmax, d)
+            {
+                const std::string dpath = path + ".divisions[" + std::to_string(di) + "]";
+                std::string name;
+                yyjson_val* dteams = yyjson_is_obj(d) ? GetArray(ctx, d, "teams", dpath) : nullptr;
+                if (dteams == nullptr || !GetString(ctx, d, "nameKo", dpath, name)) {
+                    return ctx.Fail(dpath, "nameKo, teams 가 필요함");
+                }
+                std::vector<TeamId> members;
+                size_t ki = 0;
+                size_t kmax = 0;
+                yyjson_val* k = nullptr;
+                yyjson_arr_foreach(dteams, ki, kmax, k)
+                {
+                    const auto id = yyjson_is_str(k) ? pack.FindTeam(yyjson_get_str(k)) : std::nullopt;
+                    if (!id || std::find(def.teams.begin(), def.teams.end(), *id) == def.teams.end() ||
+                        !seen.insert(id->value).second) {
+                        return ctx.Fail(dpath + ".teams", "리그 소속 팀을 한 번씩만");
+                    }
+                    members.push_back(*id);
+                }
+                def.divisionNames.push_back(name);
+                def.divisions.push_back(std::move(members));
+            }
+            if (seen.size() != def.teams.size()) {
+                return ctx.Fail(path + ".divisions", "모든 팀이 한 지구에 속해야 함");
+            }
         }
         // 순위 규칙
         yyjson_val* st = yyjson_obj_get(item, "standings");
@@ -747,6 +930,11 @@ bool ParseLeagues(Ctx& ctx, yyjson_val* root, LoadedPack& pack)
                     s->seed > static_cast<int>(def.teams.size())) {
                     return ctx.Fail(rpath + ".slots", "시드가 팀 수보다 큼");
                 }
+                if (s->kind == domain::BracketSlot::Kind::DivisionSeed &&
+                    (static_cast<std::size_t>(s->division) >= def.divisions.size() ||
+                     s->seed > static_cast<int>(def.divisions[static_cast<std::size_t>(s->division)].size()))) {
+                    return ctx.Fail(rpath + ".slots", "없는 지구 또는 지구 팀 수보다 큰 순위");
+                }
                 if (s->kind == domain::BracketSlot::Kind::Winner) {
                     bool found = false;
                     for (const auto& prev : def.postseason.rounds) {
@@ -767,6 +955,112 @@ bool ParseLeagues(Ctx& ctx, yyjson_val* root, LoadedPack& pack)
         pack.leagues.push_back(std::move(def));
     }
     return true;
+}
+
+bool GetStringList(Ctx& ctx, yyjson_val* obj, const char* key, const std::string& path, std::vector<std::string>& out)
+{
+    yyjson_val* arr = GetArray(ctx, obj, key, path);
+    if (arr == nullptr) {
+        return false;
+    }
+    size_t i = 0;
+    size_t n = 0;
+    yyjson_val* v = nullptr;
+    yyjson_arr_foreach(arr, i, n, v)
+    {
+        if (!yyjson_is_str(v)) {
+            return ctx.Fail(path + "." + key, "문자열 배열이 필요함");
+        }
+        out.emplace_back(yyjson_get_str(v));
+    }
+    if (out.empty()) {
+        return ctx.Fail(path + "." + key, "비어 있음");
+    }
+    return true;
+}
+
+bool ParseInjuries(Ctx& ctx, yyjson_val* root, std::vector<InjuryDef>& out)
+{
+    yyjson_val* arr = GetArray(ctx, root, "injuries", "");
+    if (arr == nullptr) {
+        return false;
+    }
+    std::set<std::string> ids;
+    size_t idx = 0;
+    size_t max = 0;
+    yyjson_val* item = nullptr;
+    yyjson_arr_foreach(arr, idx, max, item)
+    {
+        const std::string path = "injuries[" + std::to_string(idx) + "]";
+        InjuryDef d;
+        std::string cause;
+        std::string role = "any";
+        if (!GetString(ctx, item, "id", path, d.id) || !GetString(ctx, item, "nameKo", path, d.nameKo) ||
+            !GetString(ctx, item, "bodyPart", path, d.bodyPart) || !GetString(ctx, item, "cause", path, cause) ||
+            !GetNumber(ctx, item, "weight", path, d.weight, 0.0, 1000.0) ||
+            !GetInt(ctx, item, "minDays", path, d.minDays, 1, 1000) ||
+            !GetInt(ctx, item, "maxDays", path, d.maxDays, 1, 1000) ||
+            !GetNumber(ctx, item, "reinjuryRisk", path, d.reinjuryRisk, 0.0, 20.0) ||
+            !GetNumber(ctx, item, "permanentChance", path, d.permanentChance, 0.0, 1.0) ||
+            !GetInt(ctx, item, "permanentLoss", path, d.permanentLoss, 0, 50)) {
+            return false;
+        }
+        if (d.maxDays < d.minDays) {
+            return ctx.Fail(path, "maxDays < minDays");
+        }
+        static const std::pair<std::string_view, InjuryCause> causes[] = {
+            {"pitching", InjuryCause::Pitching}, {"hbp", InjuryCause::HitByPitch}, {"fielding", InjuryCause::Fielding},
+            {"running", InjuryCause::Running},   {"nongame", InjuryCause::NonGame}};
+        bool found = false;
+        for (const auto& [k, v] : causes) {
+            if (k == cause) {
+                d.cause = v;
+                found = true;
+            }
+        }
+        if (!found) {
+            return ctx.Fail(path + ".cause", "pitching, hbp, fielding, running, nongame 중 하나");
+        }
+        if (yyjson_val* r = yyjson_obj_get(item, "role"); yyjson_is_str(r)) {
+            role = yyjson_get_str(r);
+        }
+        if (role == "pitcher") {
+            d.pitcherOnly = true;
+        } else if (role == "fielder") {
+            d.fielderOnly = true;
+        } else if (role != "any") {
+            return ctx.Fail(path + ".role", "pitcher, fielder, any 중 하나");
+        }
+        if (yyjson_obj_get(item, "permanentAttrs") != nullptr) {
+            yyjson_val* pa = GetArray(ctx, item, "permanentAttrs", path);
+            size_t i = 0;
+            size_t n = 0;
+            yyjson_val* v = nullptr;
+            yyjson_arr_foreach(pa, i, n, v)
+            {
+                const std::string_view k = yyjson_is_str(v) ? yyjson_get_str(v) : "";
+                if (!domain::ParseBatAttr(k) && !domain::ParsePitAttr(k)) {
+                    return ctx.Fail(path + ".permanentAttrs", "알 수 없는 능력치 키");
+                }
+                d.permanentAttrs.emplace_back(k);
+            }
+        }
+        if (!ids.insert(d.id).second) {
+            return ctx.Fail(path + ".id", "부상 ID 중복");
+        }
+        out.push_back(std::move(d));
+    }
+    return true;
+}
+
+bool ParseGenerators(Ctx& ctx, yyjson_val* root, GeneratorPools& g)
+{
+    return GetStringList(ctx, root, "surnames", "", g.surnames) &&
+           GetStringList(ctx, root, "givenSyllables", "", g.givenSyllables) &&
+           GetStringList(ctx, root, "foreignGiven", "", g.foreignGiven) &&
+           GetStringList(ctx, root, "foreignFamily", "", g.foreignFamily) &&
+           GetStringList(ctx, root, "asiaGiven", "", g.asiaGiven) &&
+           GetStringList(ctx, root, "asiaFamily", "", g.asiaFamily);
 }
 
 template <typename Fn>
@@ -892,7 +1186,51 @@ Result<LoadedPack> LoadPack(const std::filesystem::path& directory)
             return st.GetError();
         }
     }
+    // 5단계 M2: 선수 생애 계수 (선택 파일)
+    if (std::filesystem::exists(directory / "career_params.json")) {
+        st = LoadFile(directory, "career_params.json",
+                      [&](Ctx& ctx, yyjson_val* root) { return ParseNumberMap(ctx, root, pack.careerParams); });
+        if (!st) {
+            return st.GetError();
+        }
+    }
+    if (std::filesystem::exists(directory / "injuries.json")) {
+        st = LoadFile(directory, "injuries.json",
+                      [&](Ctx& ctx, yyjson_val* root) { return ParseInjuries(ctx, root, pack.injuries); });
+        if (!st) {
+            return st.GetError();
+        }
+    }
+    if (std::filesystem::exists(directory / "generators.json")) {
+        st = LoadFile(directory, "generators.json",
+                      [&](Ctx& ctx, yyjson_val* root) { return ParseGenerators(ctx, root, pack.generators); });
+        if (!st) {
+            return st.GetError();
+        }
+    }
     return pack;
+}
+
+std::vector<TeamId> LoadedPack::TopTeams() const
+{
+    std::vector<TeamId> out;
+    for (const auto& t : teams) {
+        if (t.level == domain::TeamLevel::First) {
+            out.push_back(t.id);
+        }
+    }
+    return out;
+}
+
+std::optional<double> LoadedPack::FindNumber(const std::vector<std::pair<std::string, double>>& table,
+                                             std::string_view key)
+{
+    const auto it = std::lower_bound(table.begin(), table.end(), key,
+                                     [](const auto& entry, std::string_view k) { return entry.first < k; });
+    if (it != table.end() && it->first == key) {
+        return it->second;
+    }
+    return std::nullopt;
 }
 
 } // namespace kbu::data

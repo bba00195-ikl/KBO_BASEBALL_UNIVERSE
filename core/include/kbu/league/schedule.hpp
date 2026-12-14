@@ -6,6 +6,7 @@
 #include "kbu/rules/ruleset.hpp"
 
 #include <cstdint>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -24,6 +25,7 @@ enum class GameStatus : std::uint8_t
     Scheduled,
     Final,
     Postponed, // 우천 취소 후 재편성 대기 (재편성되면 Scheduled 로 돌아간다)
+    Suspended, // 서스펜디드: 정해진 날 중단 지점부터 재개 (LeagueSeason::suspended)
 };
 
 struct ScheduledGame
@@ -41,15 +43,29 @@ struct ScheduledGame
     int seriesGame = 0;   // 포스트시즌 시리즈 안 경기 번호 (1부터)
 };
 
+// 팀 쌍별 정규시즌 경기 수. 지구가 없으면 gamesPerTeam / (팀 수 - 1),
+// 지구가 있으면 다른 지구 상대 = gamesVsOtherDivision, 같은 지구 상대 = 나머지 균등 (05 §7 퓨처스 121경기).
+struct PairPlan
+{
+    std::map<std::pair<std::uint32_t, std::uint32_t>, int> games; // (작은 ID, 큰 ID) → 경기 수
+    std::string error;
+    int Games(TeamId a, TeamId b) const;
+};
+PairPlan MakePairPlan(const std::vector<TeamId>& teams, const std::vector<std::vector<TeamId>>& divisions,
+                      int gamesPerTeam, int gamesVsOtherDivision);
+
 // 정규시즌 일정 생성. teams 순서·시드가 같으면 결과가 같다.
-// 팀 수가 홀수면 매 라운드 1팀이 쉰다. 상대별 경기 수 = gamesPerTeam / (팀 수 - 1) (나누어떨어져야 함).
+// 팀 수가 홀수면 매 라운드 1팀이 쉰다. 지구 2개(같은 크기)면 같은 지구 라운드와 지구 간 라운드를 섞는다.
 Result<std::vector<ScheduledGame>> GenerateRegularSchedule(const std::vector<TeamId>& teams,
                                                             const rules::SeasonRules& rules, int year, int league,
-                                                            std::uint64_t seed, std::uint32_t& nextGameId);
+                                                            std::uint64_t seed, std::uint32_t& nextGameId,
+                                                            const std::vector<std::vector<TeamId>>& divisions = {});
 
 // 일정 검증: 팀당 경기 수, 상대별 경기 수, 홈/원정 균형, 같은 날 중복 출전(더블헤더 제외). 위반 목록 반환.
 std::vector<std::string> ValidateRegularSchedule(const std::vector<ScheduledGame>& games,
-                                                 const std::vector<TeamId>& teams, int gamesPerTeam);
+                                                 const std::vector<TeamId>& teams, int gamesPerTeam,
+                                                 const std::vector<std::vector<TeamId>>& divisions = {},
+                                                 int gamesVsOtherDivision = 0);
 
 // 우천 취소 경기 재편성 (05 §1.3, 15 §7.2).
 // ① 더블헤더 기간의 토요일 취소 경기는 같은 대진의 일요일 경기가 있으면 일요일 더블헤더 (같은 팀 2주 연속 금지)

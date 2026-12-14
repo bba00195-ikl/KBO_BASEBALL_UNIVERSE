@@ -1,8 +1,12 @@
 """가상 10구단 테스트 데이터 팩 생성기 (12 문서 §6.1).
 
 실존 구단·선수와 무관한 가상 데이터를 만든다. 같은 시드 = 같은 결과.
-생성 대상: players.json, teams.json, stadiums.json
-직접 관리 대상(생성하지 않음): manifest.json, definitions.json, rulesets.json, calibration.json
+생성 대상: players.json, teams.json, stadiums.json, generators.json
+직접 관리 대상(생성하지 않음): manifest.json, definitions.json, rulesets.json, calibration.json, leagues.json,
+stats_params.json, career_params.json, injuries.json
+
+v2 (5단계 M2): 1군 선수 280명은 v1 과 같은 난수 순서로 먼저 만들고(4단계 보정 유지), 이후 별도 난수로
+숨김 능력치·경력·외국인 지정, 퓨처스 선수·육성선수·군 복무 선수, 퓨처스 팀 10 + 군 팀 + 독립 구단을 더한다.
 
 사용법:
     python -I tools/datapack/gen_test_league.py --seed 20261214 --out data/packs/test_league
@@ -195,6 +199,218 @@ class Generator:
         return players, teams, stadiums
 
 
+FOREIGN_GIVEN = ["제이크", "마이클", "라이언", "케빈", "타일러", "브랜든", "저스틴", "에릭", "카일", "닉",
+                 "루이스", "카를로스", "호세", "미겔", "다니엘", "앤서니", "조던", "트래비스", "코디", "체이스"]
+FOREIGN_FAMILY = ["하퍼", "월턴", "브룩스", "페어필드", "로웰", "그랜트", "케슬러", "마르티네스", "로드리게스",
+                  "윈슬로", "카버", "던컨", "헤일", "모어랜드", "스펜서", "레이놀즈", "가르시아", "벨", "포드", "킨케이드"]
+ASIA_GIVEN = ["다이키", "쇼타", "유토", "렌", "하야토", "웨이", "천위", "잭", "리암", "카이"]
+ASIA_FAMILY = ["사토", "다카하시", "와타나베", "나카무라", "린", "천", "왕", "톰슨", "맥도널드", "하라다"]
+
+# 5단계 v2: 퓨처스 팀 (모구단 키), 군 팀, 독립 구단, 퓨처스 지구 (05 §7)
+FUTURES_NORTH = ["blue_hawks", "seagulls", "thunders", "stars", "falcons"]
+FUTURES_SOUTH = ["phoenix", "blazes", "mariners", "mountaineers", "orcas"]
+MILITARY_TEAM = ("military", "충무 레인저스", "레인저스")
+INDEPENDENT_TEAM = ("independent", "포항 돌핀스", "돌핀스")
+
+
+class DepthGenerator:
+    """v2 확장: 기존 1군 선수·구단은 그대로 두고 별도 난수로 추가한다 (4단계 보정 유지)."""
+
+    def __init__(self, base: Generator, seed: int):
+        self.base = base
+        self.rng = random.Random(seed * 31 + 7)
+        base.rng = self.rng  # 이후 생성은 새 난수 스트림
+
+    def age_birth(self, lo: int, hi: int) -> str:
+        age = self.rng.randint(lo, hi)
+        return f"{2026 - age:04d}-{self.rng.randint(1, 12):02d}-{self.rng.randint(1, 28):02d}"
+
+    @staticmethod
+    def age_of(p: dict) -> int:
+        return 2026 - int(p["birthDate"][:4])
+
+    def hidden(self, age: int, quality: float) -> dict:
+        # POT: 전성기 예상 종합 수준 (50 = 1군 평균). 어릴수록 현재보다 높게.
+        upside = max(0.0, (27 - age) * 2.2)
+        pot = clamp(50 + quality + upside + self.rng.gauss(0, 7), 20, 95)
+        return {"POT": pot, "DUR": clamp(self.rng.gauss(55, 12), 15, 95),
+                "WRK": clamp(self.rng.gauss(55, 13), 15, 95), "MEN": clamp(self.rng.gauss(52, 12), 15, 95)}
+
+    def entry(self, p: dict, age: int) -> None:
+        college = self.rng.random() < 0.3
+        p["entryPath"] = "college" if college else "highschool"
+        p["entryYear"] = max(1990, 2026 - max(0, age - (23 if college else 19)))
+
+    def military(self, age: int) -> str:
+        r = self.rng.random()
+        if age >= 28:
+            return "completed" if r < 0.85 else "exempt"
+        if age >= 24:
+            return "pending" if r < 0.55 else ("completed" if r < 0.92 else "exempt")
+        return "pending" if r < 0.93 else "exempt"
+
+    def decorate_existing(self, players: list, teams: list) -> None:
+        by_id = {p["id"]: p for p in players}
+        for team in teams:
+            numbers = list(range(1, 100))
+            self.rng.shuffle(numbers)
+            roster = [by_id[i] for i in team["roster"]]
+            # 외국인: 선발 투수 2명 + 야수 1명(일반), 구원 투수 1명(아시아쿼터) — 3명 같은 포지션 금지 (05 §2.5)
+            starters = [p for p in roster[:5]]
+            relievers = [p for p in roster[5:13]]
+            hitters = [p for p in roster[13:] if p["primaryPosition"] in ("1B", "LF", "RF", "3B")]
+            foreign = starters[:2] + hitters[:1]
+            asia = relievers[-1:]
+            for p in roster:
+                age = self.age_of(p)
+                quality = 0.0
+                p["hidden"] = self.hidden(age, quality)
+                career = {"serviceDays": max(0, (age - 21) * 110 + self.rng.randint(-60, 60)),
+                          "uniformNumber": numbers.pop(), "military": self.military(age)}
+                if p in foreign or p in asia:
+                    p["origin"] = "asia" if p in asia else "foreign"
+                    p["entryPath"] = "foreign"
+                    p["entryYear"] = 2026 - self.rng.randint(0, 2)
+                    given, family = (ASIA_GIVEN, ASIA_FAMILY) if p in asia else (FOREIGN_GIVEN, FOREIGN_FAMILY)
+                    while True:
+                        n = self.rng.choice(given) + " " + self.rng.choice(family)
+                        if n not in self.base.used_names:
+                            self.base.used_names.add(n)
+                            p["nameKo"] = n
+                            break
+                    career["military"] = "exempt"
+                    career["serviceDays"] = self.rng.randint(0, 300)
+                else:
+                    p["origin"] = "domestic"
+                    self.entry(p, age)
+                p["career"] = career
+
+    def depth_player(self, kind: str, pos: str | None, quality: float, lo: int, hi: int, starter: bool = False) -> dict:
+        p = self.base.pitcher(starter, quality) if kind == "P" else self.base.fielder(pos, quality)
+        p["birthDate"] = self.age_birth(lo, hi)
+        age = self.age_of(p)
+        p["hidden"] = self.hidden(age, quality + 4)
+        p["origin"] = "domestic"
+        self.entry(p, age)
+        return p
+
+    def futures_stadium(self, key: str, name: str) -> dict:
+        s = self.base.stadium(0, key, name)
+        s["id"] = f"test:stadium_{key}_futures"
+        s["nameKo"] = name.split()[0] + " 퓨처스파크"
+        s["capacity"] = self.rng.randrange(1000, 5001, 500)
+        return s
+
+    def build(self, players: list, teams: list, stadiums: list) -> None:
+        self.decorate_existing(players, teams)
+        firsts = list(teams)
+        military_roster: list[str] = []
+        for i, (key, name, short) in enumerate(TEAMS):
+            team = firsts[i]
+            team["level"] = "first"
+            numbers = set(range(1, 100)) - {by["career"]["uniformNumber"] for by in players if by["id"] in team["roster"]}
+            numbers = sorted(numbers)
+            self.rng.shuffle(numbers)
+            roster = []
+            futures_quality = -12.0
+            # 퓨처스 계약 선수: 투수 17, 야수 17
+            for starter in [True] * 6 + [False] * 11:
+                roster.append(self.depth_player("P", None, futures_quality + self.rng.gauss(0, 3), 19, 31, starter))
+            for pos in ["C", "C", "C", "1B", "2B", "3B", "SS", "2B", "SS", "3B", "LF", "CF", "RF", "CF", "LF", "RF", "1B"]:
+                roster.append(self.depth_player("F", pos, futures_quality + self.rng.gauss(0, 3), 19, 31))
+            # 육성선수 6
+            dev = []
+            for k in range(6):
+                kind = "P" if k < 3 else "F"
+                pos = None if kind == "P" else self.rng.choice(["C", "2B", "SS", "CF", "RF", "3B"])
+                pl = self.depth_player(kind, pos, -18.0 + self.rng.gauss(0, 3), 19, 24)
+                dev.append(pl)
+            for pl in roster + dev:
+                age = self.age_of(pl)
+                pl["career"] = {"serviceDays": max(0, self.rng.randint(0, 150) * (1 if age > 23 else 0)),
+                                "uniformNumber": numbers.pop(), "military": self.military(age),
+                                "developmental": pl in dev}
+                players.append(pl)
+            # 군 복무 중: 상무 4명 (2명은 2026년 6월 전역), 일반 복무 1명
+            for k in range(5):
+                kind = "P" if k % 2 == 0 else "F"
+                pos = None if kind == "P" else self.rng.choice(["2B", "SS", "CF", "LF", "1B", "C"])
+                pl = self.depth_player(kind, pos, -6.0 + self.rng.gauss(0, 4), 21, 26)
+                if k < 4:
+                    enlist, discharge = ("2024-12-01", "2026-06-15") if k < 2 else ("2025-12-01", "2027-06-15")
+                    pl["career"] = {"military": "sangmu", "enlistDate": enlist, "dischargeDate": discharge,
+                                    "org": team["id"], "serviceDays": self.rng.randint(0, 200)}
+                    military_roster.append(pl["id"])
+                else:
+                    pl["career"] = {"military": "active", "enlistDate": "2025-07-14", "dischargeDate": "2027-01-13",
+                                    "org": team["id"], "serviceDays": self.rng.randint(0, 200)}
+                players.append(pl)
+            fst = self.futures_stadium(key, name)
+            stadiums.append(fst)
+            teams.append({
+                "id": f"test:team_{key}_futures", "nameKo": name + " 퓨처스", "shortName": short + "F",
+                "homeStadium": fst["id"], "level": "futures", "parent": team["id"],
+                "manager": {"aggression": round(self.rng.uniform(0.3, 0.7), 2),
+                            "buntTendency": round(self.rng.uniform(0.3, 0.7), 2),
+                            "quickHook": round(self.rng.uniform(0.3, 0.7), 2),
+                            "starterPitchLimit": self.rng.randint(85, 100)},
+                "roster": [p["id"] for p in roster + dev],
+            })
+        # 군 팀
+        key, name, short = MILITARY_TEAM
+        mst = self.futures_stadium(key, name)
+        stadiums.append(mst)
+        teams.append({"id": f"test:team_{key}", "nameKo": name, "shortName": short, "homeStadium": mst["id"],
+                      "level": "military",
+                      "manager": {"aggression": 0.5, "buntTendency": 0.5, "quickHook": 0.5, "starterPitchLimit": 95},
+                      "roster": military_roster})
+        # 독립 구단: 자체 선수 34명 (외국인 3명 허용)
+        key, name, short = INDEPENDENT_TEAM
+        ist = self.futures_stadium(key, name)
+        stadiums.append(ist)
+        roster = []
+        for starter in [True] * 6 + [False] * 10:
+            roster.append(self.depth_player("P", None, -16.0 + self.rng.gauss(0, 3), 20, 33, starter))
+        for pos in ["C", "C", "1B", "2B", "3B", "SS", "2B", "SS", "3B", "LF", "CF", "RF", "CF", "LF", "RF", "1B", "C", "SS"]:
+            roster.append(self.depth_player("F", pos, -16.0 + self.rng.gauss(0, 3), 20, 33))
+        for k, pl in enumerate(roster):
+            age = self.age_of(pl)
+            pl["career"] = {"military": self.military(age), "uniformNumber": k + 1}
+            if k in (0, 1, 20):
+                pl["origin"] = "foreign"
+                pl["entryPath"] = "foreign"
+                pl["career"]["military"] = "exempt"
+                while True:
+                    n = self.rng.choice(FOREIGN_GIVEN) + " " + self.rng.choice(FOREIGN_FAMILY)
+                    if n not in self.base.used_names:
+                        self.base.used_names.add(n)
+                        pl["nameKo"] = n
+                        break
+            else:
+                pl["entryPath"] = "independent"
+            players.append(pl)
+        teams.append({"id": f"test:team_{key}", "nameKo": name, "shortName": short, "homeStadium": ist["id"],
+                      "level": "independent",
+                      "manager": {"aggression": 0.55, "buntTendency": 0.5, "quickHook": 0.5, "starterPitchLimit": 95},
+                      "roster": [p["id"] for p in roster]})
+        # 상무 2025년 입대 기수를 모집 인원(25명)까지: 야수 5명 추가 (앞 선수들의 난수열은 그대로 두려고 마지막에 생성)
+        for k in range(5):
+            pos = ["C", "SS", "CF", "3B", "RF"][k]
+            pl = self.depth_player("F", pos, -6.0 + self.rng.gauss(0, 4), 21, 26)
+            pl["career"] = {"military": "sangmu", "enlistDate": "2025-12-01", "dischargeDate": "2027-06-15",
+                            "org": firsts[k]["id"], "serviceDays": self.rng.randint(0, 200)}
+            military_roster.append(pl["id"])
+            players.append(pl)
+
+
+def write_generators(path: Path) -> None:
+    data = {"surnames": SURNAMES, "givenSyllables": GIVEN_SYLLABLES, "foreignGiven": FOREIGN_GIVEN,
+            "foreignFamily": FOREIGN_FAMILY, "asiaGiven": ASIA_GIVEN, "asiaFamily": ASIA_FAMILY}
+    with path.open("w", encoding="utf-8", newline="\n") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+        f.write("\n")
+
+
 def write_json(path: Path, key: str, items: list) -> None:
     with path.open("w", encoding="utf-8", newline="\n") as f:
         json.dump({key: items}, f, ensure_ascii=False, indent=1)
@@ -208,10 +424,13 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=Path("data/packs/test_league"))
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    players, teams, stadiums = Generator(args.seed).build()
+    base = Generator(args.seed)
+    players, teams, stadiums = base.build()
+    DepthGenerator(base, args.seed).build(players, teams, stadiums)
     write_json(args.out / "players.json", "players", players)
     write_json(args.out / "teams.json", "teams", teams)
     write_json(args.out / "stadiums.json", "stadiums", stadiums)
+    write_generators(args.out / "generators.json")
     print(f"생성 완료: 선수 {len(players)}명, 구단 {len(teams)}개, 구장 {len(stadiums)}개 -> {args.out}")
 
 

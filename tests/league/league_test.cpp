@@ -6,6 +6,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <filesystem>
 #include <map>
 #include <set>
@@ -46,7 +47,7 @@ std::vector<TeamId> Teams(int n)
 
 TEST(League_Data, LeaguesJsonLoaded)
 {
-    ASSERT_EQ(Pack().leagues.size(), 1u);
+    ASSERT_EQ(Pack().leagues.size(), 2u); // 1군 + 퓨처스
     const auto& l = Pack().leagues[0];
     EXPECT_EQ(l.teams.size(), 10u);
     ASSERT_EQ(l.postseason.rounds.size(), 4u);
@@ -66,6 +67,64 @@ TEST(League_Data, SeasonRulesAndPostseasonRuleset)
     ASSERT_TRUE(ps.Ok());
     EXPECT_EQ(ps.Value().game.maxInnings, 15);
     EXPECT_EQ(ps.Value().season.gamesPerTeam, 144); // 상속
+}
+
+TEST(League_Data, FuturesLeagueHasTwoDivisions)
+{
+    const auto& f = Pack().leagues[1];
+    EXPECT_EQ(f.teams.size(), 12u);
+    ASSERT_EQ(f.divisions.size(), 2u);
+    EXPECT_EQ(f.divisions[0].size(), 6u);
+    EXPECT_EQ(f.divisions[1].size(), 6u);
+    ASSERT_EQ(f.postseason.rounds.size(), 3u);
+    EXPECT_EQ(f.postseason.rounds[0].slotA.kind, domain::BracketSlot::Kind::DivisionSeed);
+    auto rs = rules::ResolveRuleSet(Pack(), "KBO_FUTURES_2026");
+    ASSERT_TRUE(rs.Ok()) << rs.GetError().message;
+    EXPECT_EQ(rs.Value().season.gamesPerTeam, 121);
+    EXPECT_EQ(rs.Value().season.gamesVsOtherDivision, 6);
+    EXPECT_EQ(rs.Value().game.doubleheaderInnings, 7);
+}
+
+TEST(League_Schedule, Futures121GamesWithDivisions)
+{
+    const auto& f = Pack().leagues[1];
+    auto rs = rules::ResolveRuleSet(Pack(), "KBO_FUTURES_2026");
+    ASSERT_TRUE(rs.Ok());
+    const auto plan = MakePairPlan(f.teams, f.divisions, 121, 6);
+    ASSERT_TRUE(plan.error.empty()) << plan.error;
+    // 같은 지구 5팀 × 경기 + 다른 지구 6팀 × 6 = 121 → 같은 지구 상대 17경기 (85 = 5 × 17)
+    EXPECT_EQ(plan.Games(f.divisions[0][0], f.divisions[0][1]), 17);
+    EXPECT_EQ(plan.Games(f.divisions[0][0], f.divisions[1][0]), 6);
+    for (std::uint64_t seed : {1ull, 2ull, 3ull}) {
+        std::uint32_t next = 0;
+        auto r = GenerateRegularSchedule(f.teams, rs.Value().season, 2026, 1, seed, next, f.divisions);
+        ASSERT_TRUE(r.Ok()) << r.GetError().message;
+        const auto issues = ValidateRegularSchedule(r.Value(), f.teams, 121, f.divisions, 6);
+        EXPECT_TRUE(issues.empty()) << (issues.empty() ? "" : issues[0]);
+    }
+}
+
+TEST(League_Postseason, DivisionSeedsPickDivisionLeaders)
+{
+    const auto& f = Pack().leagues[1];
+    // 전체 순위: 남부 1위가 리그 1위, 북부 팀이 2·3위
+    std::vector<TeamId> seeds = {f.divisions[1][2], f.divisions[0][4], f.divisions[0][1]};
+    for (const auto& d : f.divisions) {
+        for (TeamId t : d) {
+            if (std::find(seeds.begin(), seeds.end(), t) == seeds.end()) {
+                seeds.push_back(t);
+            }
+        }
+    }
+    auto series = InitBracket(f.postseason, seeds, f.divisions);
+    ASSERT_EQ(series.size(), 3u);
+    ASSERT_TRUE(series[0].ready);
+    EXPECT_EQ(series[0].higher, f.divisions[0][4]); // 북부 1위 (전체 2위)
+    EXPECT_EQ(series[0].lower, f.divisions[0][1]);  // 북부 2위
+    EXPECT_EQ(series[0].higherSeed, 2);
+    ASSERT_TRUE(series[1].ready);
+    EXPECT_EQ(series[1].higher, f.divisions[1][2]); // 남부 1위 (전체 1위)
+    EXPECT_FALSE(series[2].ready);
 }
 
 // ---------- 일정 ----------

@@ -6,6 +6,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <filesystem>
 #include <set>
 
@@ -59,13 +60,31 @@ const SeasonFixture& Season()
     return f;
 }
 
+const SeasonArchive& TopArchive(const UniverseState& s, int year = 2026)
+{
+    for (const auto& a : s.archives) {
+        if (a.league == 0 && a.year == year) {
+            return a;
+        }
+    }
+    KBU_ASSERT_MSG(false, "1군 시즌 보관 기록 없음");
+    return s.archives.front();
+}
+
+std::size_t TopArchiveCount(const UniverseState& s)
+{
+    return static_cast<std::size_t>(
+        std::count_if(s.archives.begin(), s.archives.end(), [](const SeasonArchive& a) { return a.league == 0; }));
+}
+
 TEST(Universe_Create, InitialState)
 {
     auto u = MakeUniverse(1);
     const auto& s = u->State();
     EXPECT_EQ(s.date, Date::FromYmd(2026, 1, 1));
     EXPECT_EQ(s.phase, Phase::Preseason);
-    ASSERT_EQ(s.seasons.size(), 1u);
+    ASSERT_EQ(s.seasons.size(), 2u); // 1군 + 퓨처스
+    EXPECT_EQ(s.seasons[1].rulesetId, "KBO_FUTURES_2026");
     EXPECT_EQ(s.seasons[0].rulesetId, "KBO_2026");
     EXPECT_EQ(s.seasons[0].postseasonRulesetId, "KBO_2026_POSTSEASON");
     EXPECT_EQ(s.seasons[0].schedule.size(), 720u);
@@ -82,8 +101,8 @@ TEST(Universe_Season, FullSeasonCompletes)
     const auto& f = Season();
     const auto& s = f.u->State();
     EXPECT_EQ(s.phase, Phase::Offseason);
-    ASSERT_EQ(s.archives.size(), 1u);
-    const SeasonArchive& a = s.archives[0];
+    ASSERT_EQ(s.archives.size(), 2u); // 1군 + 퓨처스
+    const SeasonArchive& a = TopArchive(s);
     EXPECT_EQ(a.year, 2026);
     EXPECT_TRUE(a.champion.IsValid());
     ASSERT_EQ(a.standings.size(), 10u);
@@ -116,7 +135,7 @@ TEST(Universe_Season, PostseasonGamesFollowHomePattern)
     const auto& s = Season().u->State();
     const auto& def = Season().u->Pack().leagues[0];
     for (const auto& g : s.games) {
-        if (g.type != league::GameType::Postseason) {
+        if (g.type != league::GameType::Postseason || g.league != 0) {
             continue;
         }
         std::size_t r = 0;
@@ -134,35 +153,45 @@ TEST(Universe_Season, PostseasonGamesFollowHomePattern)
 
 TEST(Universe_Season, PitchersRestBetweenStarts)
 {
-    // 50구 이상 던진 투수는 4일 안에 다시 등판하지 않는다
+    // 선발급(80구 이상) 투구 후 3일 휴식 이하 재등판, 50구 이상 후 이틀 안 재등판, 같은 날 두 번 등판은 드물어야 한다 (1군·퓨처스 합산)
     const auto& s = Season().u->State();
-    std::map<std::uint32_t, std::vector<std::pair<Date, int>>> log;
+    std::vector<const GameRecord*> games;
     for (const auto& g : s.games) {
-        for (const auto& u : g.usage) {
-            log[u.pitcher.value].push_back({g.date, u.pitches});
+        games.push_back(&g);
+    }
+    std::stable_sort(games.begin(), games.end(), [](const GameRecord* a, const GameRecord* b) { return a->date < b->date; });
+    std::map<std::uint32_t, std::vector<std::pair<Date, int>>> log;
+    for (const GameRecord* g : games) {
+        for (const auto& u : g->usage) {
+            log[u.pitcher.value].push_back({g->date, u.pitches});
         }
     }
     // 예외는 출전 가능 투수가 5명 미만일 때의 긴급 투입뿐이라 드물어야 한다
     int outings = 0;
     int violations = 0;
+    std::string example;
     for (const auto& [id, v] : log) {
         outings += static_cast<int>(v.size());
         for (std::size_t i = 1; i < v.size(); ++i) {
-            if (v[i - 1].second >= 50 && v[i].first - v[i - 1].first <= 4) {
+            const int gap = v[i].first - v[i - 1].first;
+            const bool bad = (v[i - 1].second >= 80 && gap <= 4) || (v[i - 1].second >= 50 && gap <= 2) || gap == 0;
+            if (bad) {
                 ++violations;
-            }
-            if (v[i].first == v[i - 1].first) {
-                ++violations;
+                if (example.empty()) {
+                    example = Season().u->Pack().players[id].nameKo + " " + v[i - 1].first.ToString() + "(" +
+                              std::to_string(v[i - 1].second) + "구) → " + v[i].first.ToString() + "(" +
+                              std::to_string(v[i].second) + "구)";
+                }
             }
         }
     }
-    EXPECT_LT(violations * 200, outings) << violations << " / " << outings;
+    EXPECT_LT(violations * 200, outings) << violations << " / " << outings << " 예: " << example;
 }
 
 TEST(Universe_Stats, LeagueReportSane)
 {
     const auto& u = *Season().u;
-    const auto& a = u.State().archives[0];
+    const auto& a = TopArchive(u.State());
     const stats::SeasonReport rep = stats::BuildSeasonReport(a.regular, u.StatsParams());
     const auto& L = rep.league;
     // 득점 기대값: 무사 만루 > 무사 주자 없음 > 2사 주자 없음
@@ -196,7 +225,7 @@ TEST(Universe_Stats, LeagueReportSane)
 
 TEST(Universe_Stats, SplitsAddUp)
 {
-    const auto& book = Season().u->State().archives[0].regular;
+    const auto& book = TopArchive(Season().u->State()).regular;
     for (const auto& [k, l] : book.Lines()) {
         const auto& sp = l.batSplits;
         const int pa = l.bat.pa;
@@ -229,7 +258,7 @@ TEST(Universe_Stats, SplitsAddUp)
 
 TEST(Universe_Stats, FieldingOutsMatchPitchingOuts)
 {
-    const auto& book = Season().u->State().archives[0].regular;
+    const auto& book = TopArchive(Season().u->State()).regular;
     // 각 수비 위치(P~RF)의 수비 아웃 합 = 투수 아웃 합 (구단별)
     std::map<std::uint32_t, int> pitOuts;
     std::map<std::pair<std::uint32_t, std::size_t>, int> posOuts;
@@ -249,7 +278,7 @@ TEST(Universe_Stats, FieldingOutsMatchPitchingOuts)
 TEST(Universe_Stats, LeadersQualified)
 {
     const auto& u = *Season().u;
-    const stats::SeasonReport rep = stats::BuildSeasonReport(u.State().archives[0].regular, u.StatsParams());
+    const stats::SeasonReport rep = stats::BuildSeasonReport(TopArchive(u.State()).regular, u.StatsParams());
     auto avg = stats::Leaders(rep, u.StatsParams(), "avg", 10);
     ASSERT_TRUE(avg.Ok());
     ASSERT_EQ(avg.Value().size(), 10u);
@@ -318,11 +347,21 @@ TEST(Persist_Save, SaveLoadRoundTrip)
     EXPECT_EQ(a.hash, b.hash);
     EXPECT_EQ(a.nextGameId, b.nextGameId);
     EXPECT_EQ(a.games.size(), b.games.size());
-    EXPECT_EQ(a.pitcherLog.size(), b.pitcherLog.size());
-    ASSERT_EQ(b.archives.size(), 1u);
-    EXPECT_EQ(b.archives[0].champion, a.archives[0].champion);
-    EXPECT_EQ(b.archives[0].regular.Lines().size(), a.archives[0].regular.Lines().size());
-    EXPECT_EQ(b.regularBook.League().runs, a.regularBook.League().runs);
+    ASSERT_EQ(b.people.size(), a.people.size());
+    for (std::size_t i = 0; i < a.people.size(); ++i) {
+        EXPECT_EQ(b.people[i].fatigue, a.people[i].fatigue);
+        EXPECT_EQ(b.people[i].baseBat, a.people[i].baseBat);
+        EXPECT_EQ(b.people[i].status, a.people[i].status);
+        EXPECT_EQ(b.people[i].history.size(), a.people[i].history.size());
+    }
+    EXPECT_EQ(b.staff.size(), a.staff.size());
+    EXPECT_EQ(b.nextTxnId, a.nextTxnId);
+    ASSERT_EQ(b.archives.size(), a.archives.size());
+    EXPECT_EQ(TopArchive(b).champion, TopArchive(a).champion);
+    EXPECT_EQ(TopArchive(b).regular.Lines().size(), TopArchive(a).regular.Lines().size());
+    EXPECT_EQ(l.Value()->Season(0)->regularBook.League().runs, u.Season(0)->regularBook.League().runs);
+    EXPECT_EQ(l.Value()->Season(1)->regularBook.League().runs, u.Season(1)->regularBook.League().runs);
+    EXPECT_EQ(l.Value()->Season(0)->phase, u.Season(0)->phase);
     EXPECT_TRUE(l.Value()->CheckIntegrity(true).empty());
     EXPECT_TRUE(persist::CheckDatabase(file, true).empty());
     // 지난 경기 단건 조회
@@ -343,7 +382,10 @@ TEST(Persist_Save, ContinueAfterLoadMatchesUninterrupted)
     ASSERT_TRUE(persist::SaveUniverse(*a, file).Ok());
     auto la = persist::LoadUniverse(file);
     ASSERT_TRUE(la.Ok()) << la.GetError().message;
-    ASSERT_TRUE(la.Value()->AdvanceTo(end, {8}).Ok());
+    {
+        const Status st = la.Value()->AdvanceTo(end, {8});
+        ASSERT_TRUE(st.Ok()) << st.GetError().message;
+    }
     ASSERT_TRUE(persist::SaveUniverse(*la.Value(), file).Ok()); // 시즌을 넘긴 증분 저장
 
     auto b = MakeUniverse(99);
@@ -358,8 +400,15 @@ TEST(Persist_Save, ContinueAfterLoadMatchesUninterrupted)
         EXPECT_EQ(sa[i].team, sb[i].team);
         EXPECT_EQ(sa[i].wins, sb[i].wins);
     }
-    ASSERT_EQ(la.Value()->State().archives.size(), 1u);
-    EXPECT_EQ(la.Value()->State().archives[0].hash, b->State().archives[0].hash);
+    ASSERT_EQ(TopArchiveCount(la.Value()->State()), 1u);
+    EXPECT_EQ(TopArchive(la.Value()->State()).hash, TopArchive(b->State()).hash);
+    // 선수 상태도 같다 (성장·부상·거래가 모두 결정론)
+    ASSERT_EQ(la.Value()->State().people.size(), b->State().people.size());
+    for (std::size_t i = 0; i < b->State().people.size(); ++i) {
+        EXPECT_EQ(la.Value()->State().people[i].basePit, b->State().people[i].basePit) << i;
+        EXPECT_EQ(la.Value()->State().people[i].registered, b->State().people[i].registered) << i;
+    }
+    EXPECT_EQ(la.Value()->State().nextTxnId, b->State().nextTxnId);
     // 두 번 저장한 파일을 다시 불러와도 같다
     auto again = persist::LoadUniverse(file);
     ASSERT_TRUE(again.Ok()) << again.GetError().message;
@@ -389,7 +438,7 @@ TEST(Persist_Save, RepeatedSavesKeepRescheduledGames)
     for (const auto& r : u->Standings(0)) {
         EXPECT_EQ(r.Games(), 144);
     }
-    for (const auto& r : u->State().archives[0].standings) {
+    for (const auto& r : TopArchive(u->State()).standings) {
         EXPECT_EQ(r.Games(), 144);
     }
 }

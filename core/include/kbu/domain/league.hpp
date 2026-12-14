@@ -37,11 +37,13 @@ struct BracketSlot
 {
     enum class Kind : std::uint8_t
     {
-        Seed,
+        Seed,         // 리그 전체 순위
+        DivisionSeed, // 지구 안 순위 (퓨처스 북부·남부)
         Winner,
     };
     Kind kind = Kind::Seed;
-    int seed = 0;        // Kind::Seed
+    int seed = 0;        // Kind::Seed, DivisionSeed (지구 안 순위)
+    int division = 0;    // Kind::DivisionSeed
     std::string roundId; // Kind::Winner
 };
 
@@ -71,6 +73,8 @@ struct LeagueDef
     std::string rulesetPrefix;           // 시즌 규정 ID = prefix + 연도 (없으면 직전 연도 규정 상속, 05 §1.5)
     std::string postseasonRulesetSuffix; // 포스트시즌 규정 = 시즌 규정 ID + suffix
     std::vector<TeamId> teams;
+    std::vector<std::string> divisionNames;      // 지구 (없으면 단일 리그)
+    std::vector<std::vector<TeamId>> divisions;  // 지구별 팀 (teams 의 분할)
     StandingsRule standings;
     PostseasonFormat postseason;
 };

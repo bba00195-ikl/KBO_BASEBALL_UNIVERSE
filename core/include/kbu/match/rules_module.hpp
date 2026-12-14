@@ -48,6 +48,9 @@ public:
 
     Status Substitute(int team, SubKind kind, PlayerId out, PlayerId in, domain::Position position,
                       bool forced = false);
+    // 더블 스위치 (지명타자가 없을 때): 새 투수는 나가는 야수의 타순에, 새 야수는 원래 투수 타순에 들어가
+    // 나간 야수의 수비 위치를 맡는다. 교체 이벤트 2개 (투수 교체 + 대수비) 로 기록한다.
+    Status DoubleSwitch(int team, PlayerId newPitcher, PlayerId outFielder, PlayerId newFielder);
     // 마운드 방문. true 면 규정상 투수를 바꿔야 한다 (05 §3 같은 이닝 2번째 방문).
     Result<bool> MoundVisit(int team);
     // 강우 등으로 경기 중단 확정. 정식 경기 요건 미달이면 노게임.

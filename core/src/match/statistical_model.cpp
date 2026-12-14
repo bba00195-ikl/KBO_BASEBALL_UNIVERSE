@@ -132,6 +132,7 @@ PitchDecision StatisticalModel::DecidePitch(const PlateContext& c, random::Rng& 
         }
         w[i] = std::max(0.05, wi);
     }
+    KBU_ASSERT_MSG(n > 0, "구종이 없는 투수 (야수 등판은 FillFielderPitching 필요)");
     d.arsenalIndex = static_cast<std::uint16_t>(rng.Categorical(std::span<const double>(w.data(), n)));
     const bool fastball = pack.pitchTypes[c.pitcher->arsenal[d.arsenalIndex].typeIndex].isFastball;
 

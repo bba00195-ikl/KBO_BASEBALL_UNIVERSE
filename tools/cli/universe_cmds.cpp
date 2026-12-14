@@ -9,6 +9,10 @@
 //   kbu export    --save SAVE --game ID --jsonl FILE
 //   kbu check     --save SAVE [--full]
 //   kbu rebuild-stats --save SAVE
+//   kbu roster    --save SAVE --team T            (보유 선수: 1군·퓨처스·IL·군 복무·육성)
+//   kbu txn       --save SAVE [--team T] [--player 선수] [--type TYPE] [--limit N]
+//   kbu staff     --save SAVE [--team T]
+//   (standings·schedule·leaders 는 --league N: 0 = 1군, 1 = 퓨처스)
 #include "kbu/match/event_io.hpp"
 #include "kbu/persist/save.hpp"
 #include "kbu/stats/stats.hpp"
@@ -17,7 +21,9 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <algorithm>
 #include <map>
+#include <optional>
 #include <string>
 
 namespace kbu::cli {
@@ -196,14 +202,43 @@ int CmdAdvance(const Opts& o)
     return 0;
 }
 
-const SeasonArchive* FindArchive(const Universe& u, int year)
+const SeasonArchive* FindArchive(const Universe& u, int year, int league = 0)
 {
     for (const auto& a : u.State().archives) {
-        if (a.year == year) {
+        if (a.year == year && a.league == league) {
             return &a;
         }
     }
     return nullptr;
+}
+
+int LeagueOpt(const Universe& u, const Opts& o)
+{
+    const int l = static_cast<int>(Int(o, "league", 0));
+    return l >= 0 && l < static_cast<int>(u.Pack().leagues.size()) ? l : 0;
+}
+
+std::optional<TeamId> FindTeamOpt(const Universe& u, const std::string& key)
+{
+    for (const auto& t : u.Pack().teams) {
+        if (t.sourceId == key || t.shortName == key || t.nameKo == key || std::to_string(t.id.value) == key) {
+            return t.id;
+        }
+    }
+    return std::nullopt;
+}
+
+std::optional<PlayerId> FindPlayerOpt(const Universe& u, const std::string& key)
+{
+    auto pid = u.Pack().FindPlayer(key);
+    if (!pid) {
+        for (const auto& p : u.Pack().players) {
+            if (p.nameKo == key || std::to_string(p.id.value) == key) {
+                pid = p.id;
+            }
+        }
+    }
+    return pid;
 }
 
 int CmdStandings(const Opts& o)
@@ -214,20 +249,24 @@ int CmdStandings(const Opts& o)
         return rc;
     }
     const int year = static_cast<int>(Int(o, "year", u->State().year));
+    const int league = LeagueOpt(*u, o);
     if (year != u->State().year) {
-        const SeasonArchive* a = FindArchive(*u, year);
+        const SeasonArchive* a = FindArchive(*u, year, league);
         if (a == nullptr) {
             return Fail("해당 연도 기록 없음", 2);
         }
-        std::printf("%d 시즌 최종 순위 (우승: %s)\n", year, TeamName(*u, a->champion).c_str());
+        std::printf("%d %s 최종 순위 (우승: %s)\n", year, u->Pack().leagues[static_cast<std::size_t>(league)].nameKo.c_str(),
+                    TeamName(*u, a->champion).c_str());
         PrintStandingsRows(*u, a->standings);
         return 0;
     }
     PrintStatus(*u);
-    PrintStandingsRows(*u, u->Standings(0));
-    const auto& ls = u->State().seasons[0];
+    const auto& ls = *u->Season(league);
+    std::printf("[%s] 단계 %s\n", u->Pack().leagues[static_cast<std::size_t>(league)].nameKo.c_str(),
+                std::string(PhaseName(ls.phase)).c_str());
+    PrintStandingsRows(*u, u->Standings(league));
     if (!ls.series.empty()) {
-        const auto& def = u->Pack().leagues[0];
+        const auto& def = u->Pack().leagues[static_cast<std::size_t>(league)];
         std::printf("\n포스트시즌\n");
         for (std::size_t r = 0; r < ls.series.size(); ++r) {
             const auto& s = ls.series[r];
@@ -241,7 +280,8 @@ int CmdStandings(const Opts& o)
                         s.done ? (" → " + TeamName(*u, s.winner)).c_str() : "");
         }
     }
-    std::printf("우천 취소 %d, 더블헤더 %d\n", ls.rainouts, ls.doubleheaders);
+    std::printf("우천 취소 %d, 더블헤더 %d, 강우 콜드 %d, 노게임 %d, 서스펜디드 대기 %zu\n", ls.rainouts, ls.doubleheaders,
+                ls.calledGames, ls.noGames, ls.suspended.size());
     return 0;
 }
 
@@ -252,7 +292,7 @@ int CmdSchedule(const Opts& o)
     if (!u) {
         return rc;
     }
-    const auto& ls = u->State().seasons[0];
+    const auto& ls = *u->Season(LeagueOpt(*u, o));
     Date from = u->State().date;
     if (o.count("date")) {
         const auto d = Date::Parse(Get(o, "date"));
@@ -300,12 +340,13 @@ int CmdSchedule(const Opts& o)
     return 0;
 }
 
-const stats::SeasonStatBook* BookFor(const Universe& u, int year, bool post)
+const stats::SeasonStatBook* BookFor(const Universe& u, int year, bool post, int league = 0)
 {
     if (year == u.State().year) {
-        return post ? &u.State().postseasonBook : &u.State().regularBook;
+        const LeagueSeason* ls = u.Season(league);
+        return ls == nullptr ? nullptr : (post ? &ls->postseasonBook : &ls->regularBook);
     }
-    const SeasonArchive* a = FindArchive(u, year);
+    const SeasonArchive* a = FindArchive(u, year, league);
     return a == nullptr ? nullptr : (post ? &a->postseason : &a->regular);
 }
 
@@ -317,7 +358,7 @@ int CmdLeaders(const Opts& o)
         return rc;
     }
     const int year = static_cast<int>(Int(o, "year", u->State().year));
-    const stats::SeasonStatBook* book = BookFor(*u, year, o.count("post") != 0);
+    const stats::SeasonStatBook* book = BookFor(*u, year, o.count("post") != 0, LeagueOpt(*u, o));
     if (book == nullptr) {
         return Fail("해당 연도 기록 없음", 2);
     }
@@ -356,26 +397,54 @@ int CmdPlayer(const Opts& o)
         return rc;
     }
     const std::string key = Get(o, "id");
-    auto pid = u->Pack().FindPlayer(key);
-    if (!pid) {
-        for (const auto& p : u->Pack().players) {
-            if (p.nameKo == key || std::to_string(p.id.value) == key) {
-                pid = p.id;
-            }
-        }
-    }
+    const auto pid = FindPlayerOpt(*u, key);
     if (!pid) {
         return Fail("선수를 찾을 수 없음: " + key, 1);
     }
     const auto& pl = u->Pack().GetPlayer(*pid);
-    std::printf("%s (%s) %d년생\n", pl.nameKo.c_str(), pl.sourceId.c_str(), pl.birthYear);
-    // 통산 = 보관 시즌 + 이번 시즌
+    const Person& person = u->GetPerson(*pid);
+    std::printf("%s (%s) %d년생 %d세 | %s | 소속 %s%s%s | 등번호 %d\n", pl.nameKo.c_str(), pl.sourceId.c_str(),
+                pl.birthYear, u->Age(*pid, u->State().year), std::string(PlayerStatusKo(person.status)).c_str(),
+                TeamName(*u, person.org).c_str(), person.registered ? " (1군)" : "",
+                person.developmental ? " (육성)" : "", person.uniform);
+    std::printf("가치 %.1f | 컨디션 %+d 사기 %d 피로 %d | 1군 등록일수 %d (이번 시즌 %d)%s\n", u->PlayerValue(*pid),
+                person.condition, person.morale, person.fatigue, person.serviceDays, person.serviceThisSeason,
+                person.draftYear > 0 ? (" | " + std::to_string(person.draftYear) + " 드래프트 " +
+                                        std::to_string(person.draftRound) + "라운드 " + std::to_string(person.draftPick) +
+                                        "순위")
+                                           .c_str()
+                                     : "");
+    if (IsInjured(person, u->State().date)) {
+        std::printf("부상: %s (~%s)%s\n",
+                    u->Pack().injuries[static_cast<std::size_t>(person.injury.def)].nameKo.c_str(),
+                    person.injury.until.ToString().c_str(), person.il.active ? " [부상자 명단]" : "");
+    }
+    if (person.status == PlayerStatus::Military) {
+        std::printf("군 복무: %s %s ~ %s\n",
+                    person.military == data::MilitaryStatus::ServingSangmu ? "상무" : "일반",
+                    person.enlist.ToString().c_str(), person.discharge.ToString().c_str());
+    }
+    if (o.count("attrs")) {
+        std::printf("능력치 (기본/상한):");
+        const bool pitcher = pl.role == domain::RegisteredRole::Pitcher;
+        for (std::size_t k = 0; k < (pitcher ? domain::kPitAttrCount : domain::kBatAttrCount); ++k) {
+            std::printf(" %s %d/%d", std::string(pitcher ? domain::kPitAttrKeys[k] : domain::kBatAttrKeys[k]).c_str(),
+                        pitcher ? person.basePit[k] : person.baseBat[k], pitcher ? person.potPit[k] : person.potBat[k]);
+        }
+        if (pitcher) {
+            std::printf(" 구속 %.1f/%.1f", person.baseVelo, person.potVelo);
+        }
+        std::printf("\n");
+    }
+    // 통산 = 보관 시즌 + 이번 시즌 (1군)
     std::vector<std::pair<int, const stats::SeasonStatBook*>> books;
     for (const auto& a : u->State().archives) {
-        books.emplace_back(a.year, &a.regular);
+        if (a.league == 0) {
+            books.emplace_back(a.year, &a.regular);
+        }
     }
     if (u->State().phase != Phase::Offseason || FindArchive(*u, u->State().year) == nullptr) {
-        books.emplace_back(u->State().year, &u->State().regularBook);
+        books.emplace_back(u->State().year, &u->Season(0)->regularBook);
     }
     stats::BattingStats careerBat;
     stats::PitchingStats careerPit;
@@ -504,13 +573,16 @@ int CmdRebuild(const Opts& o)
     if (!u) {
         return rc;
     }
-    stats::SeasonStatBook reg;
-    stats::SeasonStatBook post;
+    std::vector<stats::SeasonStatBook> reg;
+    std::vector<stats::SeasonStatBook> post;
     if (auto st = u->RebuildCurrentStats(reg, post); !st) {
         return Fail(st.GetError().message, 3);
     }
-    std::printf("이번 시즌 %d경기(포스트시즌 %d) 이벤트에서 기록 재계산: 선수 행 %zu개, 득점 %d\n", reg.Games(),
-                post.Games(), reg.Lines().size(), reg.League().runs);
+    for (std::size_t l = 0; l < reg.size(); ++l) {
+        std::printf("[%s] 이번 시즌 %d경기(포스트시즌 %d) 이벤트에서 기록 재계산: 선수 행 %zu개, 득점 %d\n",
+                    u->Pack().leagues[l].nameKo.c_str(), reg[l].Games(), post[l].Games(), reg[l].Lines().size(),
+                    reg[l].League().runs);
+    }
     const auto problems = u->CheckIntegrity(true);
     if (!problems.empty()) {
         for (const auto& p : problems) {
@@ -519,6 +591,145 @@ int CmdRebuild(const Opts& o)
         return 3;
     }
     std::printf("저장된 캐시와 일치\n");
+    return 0;
+}
+
+int CmdRoster(const Opts& o)
+{
+    int rc = 0;
+    auto u = Open(o, rc);
+    if (!u) {
+        return rc;
+    }
+    const auto team = FindTeamOpt(*u, Get(o, "team"));
+    if (!team) {
+        return Fail("--team 구단이 필요합니다 (ID·약칭·이름)", 1);
+    }
+    PrintStatus(*u);
+    const Date today = u->State().date;
+    struct Row
+    {
+        int group;
+        double value;
+        PlayerId id;
+    };
+    std::vector<Row> rows;
+    for (PlayerId id : u->OrgPlayers(*team)) {
+        const Person& p = u->GetPerson(id);
+        int g = 2; // 퓨처스
+        if (p.status == PlayerStatus::Drafted) {
+            g = 6;
+        } else if (p.status == PlayerStatus::Military) {
+            g = 5;
+        } else if (p.registered) {
+            g = 0;
+        } else if (p.il.active) {
+            g = 1;
+        } else if (p.developmental) {
+            g = 4;
+        } else if (IsInjured(p, today)) {
+            g = 3;
+        }
+        rows.push_back({g, u->PlayerValue(id), id});
+    }
+    std::stable_sort(rows.begin(), rows.end(), [](const Row& a, const Row& b) {
+        return a.group < b.group || (a.group == b.group && a.value > b.value);
+    });
+    const char* groupName[] = {"1군 등록", "부상자 명단", "퓨처스", "퓨처스 (부상)", "육성", "군 복무", "입단 예정"};
+    int last = -1;
+    int contracted = 0;
+    for (const Row& r : rows) {
+        if (r.group != last) {
+            int n = 0;
+            for (const Row& x : rows) {
+                n += x.group == r.group ? 1 : 0;
+            }
+            std::printf("\n[%s] %d명\n", groupName[r.group], n);
+            last = r.group;
+        }
+        const Person& p = u->GetPerson(r.id);
+        const auto& pl = u->Pack().GetPlayer(r.id);
+        contracted += (p.status == PlayerStatus::Active && !p.developmental) ? 1 : 0;
+        std::string note;
+        if (IsInjured(p, today)) {
+            note = " 부상: " + u->Pack().injuries[static_cast<std::size_t>(p.injury.def)].nameKo + " ~" +
+                   p.injury.until.ToString();
+        }
+        if (p.status == PlayerStatus::Military) {
+            note = std::string(p.military == data::MilitaryStatus::ServingSangmu ? " 상무" : " 일반 복무") + " ~" +
+                   p.discharge.ToString();
+        }
+        std::printf("  #%-3d %-10s %-2s %2d세 가치 %5.1f%s%s\n", p.uniform, pl.nameKo.c_str(),
+                    std::string(domain::kPositionKeys[domain::PositionIndex(pl.primaryPosition)]).c_str(),
+                    u->Age(r.id, u->State().year), r.value, pl.origin != domain::Origin::Domestic ? " (외)" : "",
+                    note.c_str());
+    }
+    std::printf("\n소속선수(정원 대상) %d명 / 정원 %d\n", contracted, u->TopRules().roster.contractedMax);
+    return 0;
+}
+
+int CmdTxn(const Opts& o)
+{
+    int rc = 0;
+    auto u = Open(o, rc);
+    if (!u) {
+        return rc;
+    }
+    std::optional<TeamId> team;
+    if (o.count("team")) {
+        team = FindTeamOpt(*u, Get(o, "team"));
+        if (!team) {
+            return Fail("구단을 찾을 수 없음", 1);
+        }
+    }
+    std::optional<PlayerId> player;
+    if (o.count("player")) {
+        player = FindPlayerOpt(*u, Get(o, "player"));
+        if (!player) {
+            return Fail("선수를 찾을 수 없음", 1);
+        }
+    }
+    const std::string type = Get(o, "type");
+    const std::size_t limit = static_cast<std::size_t>(Int(o, "limit", 50));
+    std::vector<const Transaction*> list;
+    for (const Transaction& t : u->State().txns) {
+        if ((team && t.team != *team && t.team2 != *team) || (player && t.player != *player) ||
+            (!type.empty() && TxnTypeName(t.type) != type)) {
+            continue;
+        }
+        list.push_back(&t);
+    }
+    const std::size_t from = list.size() > limit ? list.size() - limit : 0;
+    for (std::size_t i = from; i < list.size(); ++i) {
+        const Transaction& t = *list[i];
+        std::printf("%s #%-6u %-10s %-12s %-10s %s%s %s\n", t.date.ToString().c_str(), t.id,
+                    std::string(TxnTypeKo(t.type)).c_str(), t.team.IsValid() ? TeamName(*u, t.team).c_str() : "-",
+                    t.player.IsValid() ? PlayerName(*u, t.player).c_str() : "", t.value != 0 ? std::to_string(t.value).c_str() : "",
+                    t.team2.IsValid() ? (" ← " + TeamName(*u, t.team2)).c_str() : "", t.note.c_str());
+    }
+    std::printf("(이번 시즌 거래 %zu건 중 %zu건 표시)\n", list.size(), list.size() - from);
+    return 0;
+}
+
+int CmdStaff(const Opts& o)
+{
+    int rc = 0;
+    auto u = Open(o, rc);
+    if (!u) {
+        return rc;
+    }
+    std::optional<TeamId> team;
+    if (o.count("team")) {
+        team = FindTeamOpt(*u, Get(o, "team"));
+    }
+    for (const Staff& s : u->State().staff) {
+        if (s.retired || (team && s.team != *team) || (!team && !s.team.IsValid())) {
+            continue;
+        }
+        std::printf("%-12s %-14s %-8s %2d세 지도 %2d 전술 %2d 의무 %2d 평가 %2d 계약 %d%s\n", TeamName(*u, s.team).c_str(),
+                    std::string(StaffRoleKo(s.role)).c_str(), s.name.c_str(), u->State().year - s.birthYear, s.teaching,
+                    s.tactics, s.medical, s.evaluation, s.contractUntil, s.formerPlayer.IsValid() ? " (선수 출신)" : "");
+    }
     return 0;
 }
 
@@ -547,6 +758,12 @@ bool RunUniverseCommand(const std::string& cmd, const Opts& o, int& rc)
         rc = CmdCheck(o);
     } else if (cmd == "rebuild-stats") {
         rc = CmdRebuild(o);
+    } else if (cmd == "roster") {
+        rc = CmdRoster(o);
+    } else if (cmd == "txn") {
+        rc = CmdTxn(o);
+    } else if (cmd == "staff") {
+        rc = CmdStaff(o);
     } else {
         return false;
     }

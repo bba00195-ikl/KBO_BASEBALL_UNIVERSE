@@ -99,6 +99,8 @@ void RulesModule::OpenAppearance(int team, PlayerId pitcher, bool starter)
     a.entryLead = state.Lead(team);
     a.entryRunnersOn = team == state.FieldingTeam() ? state.RunnersOn() : 0;
     a.entryHalfIndex = state.halfIndex;
+    a.entryOuts = state.outs;
+    a.entryEarnedOuts = state.earnedOuts;
     state.appearances.push_back(a);
     state.currentAppearance[static_cast<std::size_t>(team)] = static_cast<int>(state.appearances.size()) - 1;
 }
@@ -598,7 +600,18 @@ Status RulesModule::ApplyMoves(const PlayResult& input, bool batterPlay, std::op
             if (std::find(scoring.begin(), scoring.end(), i) == scoring.end()) {
                 continue;
             }
-            const bool earned = r.earned && !m.onError && earnedOutsBefore < 3 && play.kind != PlayKind::PassedBall;
+            // 책임 투수 개인 기준 재구성 아웃 (9.16(i)): 이번 이닝 중간에 오른 투수는 등판 시점의 실제 아웃부터
+            int personalOutsBefore = earnedOutsBefore;
+            for (auto it = state.appearances.rbegin(); it != state.appearances.rend(); ++it) {
+                if (it->pitcher == r.responsiblePitcher && it->team == state.FieldingTeam()) {
+                    if (it->entryHalfIndex == state.halfIndex) {
+                        personalOutsBefore = it->entryOuts + (earnedOutsBefore - it->entryEarnedOuts);
+                    }
+                    break;
+                }
+            }
+            const bool earned =
+                r.earned && !m.onError && personalOutsBefore < 3 && play.kind != PlayKind::PassedBall;
             const bool rbi = rbiEligible && !m.onError;
             rbiCount += rbi ? 1 : 0;
             ScoreRun(r, rbi, earned, rbi ? batter : PlayerId{});
@@ -774,15 +787,39 @@ PitcherDecisions RulesModule::DecidePitchers() const
     }
     KBU_ASSERT(winApp != nullptr);
     out.win = winApp->pitcher;
+    // 구원 투수의 효과 점수 (기록원 판단의 대용): 잡은 아웃 - 내보낸 주자·실점 가중 (06 §4.3, 9.17(b)(c))
+    auto effectiveness = [](const PitcherAppearance& a) {
+        const int baserunners = std::max(0, a.battersFaced - a.outsRecorded);
+        return a.outsRecorded * 1.0 - 0.5 * baserunners - 3.0 * a.runsAllowed;
+    };
     if (winApp->starter && winApp->outsRecorded < requiredOuts) {
-        // 가장 효과적인 구원 투수: 4단계는 아웃 수 최다(동률이면 먼저 등판)로 단순화 (06 §4.3)
+        // 9.17(b): 선발이 요건 미달 → 가장 효과적인 구원 투수 (동률이면 먼저 등판)
         const PitcherAppearance* best = nullptr;
         for (const auto& a : state.appearances) {
-            if (a.team == winner && !a.starter && (best == nullptr || a.outsRecorded > best->outsRecorded)) {
+            if (a.team == winner && !a.starter && (best == nullptr || effectiveness(a) > effectiveness(*best))) {
                 best = &a;
             }
         }
         if (best != nullptr) {
+            out.win = best->pitcher;
+        }
+    } else if (!winApp->starter && (winApp->outsRecorded <= 1 || winApp->runsAllowed >= 2)) {
+        // 9.17(c): 짧거나 비효율적으로 던진 구원 투수 뒤에 리드를 지킨 효과적인 구원 투수가 있으면 그에게
+        const PitcherAppearance* best = nullptr;
+        bool after = false;
+        for (const auto& a : state.appearances) {
+            if (&a == winApp) {
+                after = true;
+                continue;
+            }
+            if (!after || a.team != winner || a.outsRecorded < 3 || a.runsAllowed > 0) {
+                continue;
+            }
+            if (best == nullptr || effectiveness(a) > effectiveness(*best)) {
+                best = &a;
+            }
+        }
+        if (best != nullptr && effectiveness(*best) > effectiveness(*winApp)) {
             out.win = best->pitcher;
         }
     }
@@ -963,6 +1000,65 @@ Status RulesModule::Substitute(int team, SubKind kind, PlayerId out, PlayerId in
     }
     }
     Emit(EventType::Substitution, d);
+    return Status::Success();
+}
+
+Status RulesModule::DoubleSwitch(int team, PlayerId newPitcher, PlayerId outFielder, PlayerId newFielder)
+{
+    if (!state.started || state.final) {
+        return Violation("진행 중인 경기가 아님");
+    }
+    if (awaitingPlay) {
+        return Violation("플레이 진행 중에는 교체 불가");
+    }
+    if (team != kAway && team != kHome) {
+        return Violation("교체: 팀 번호 오류");
+    }
+    TeamState& t = state.teams[static_cast<std::size_t>(team)];
+    if (t.dhActive) {
+        return Violation("더블 스위치: 지명타자가 있으면 불가 (투수가 타순에 없음)");
+    }
+    for (PlayerId in : {newPitcher, newFielder}) {
+        if (!in.IsValid() || t.IsRemoved(in) || t.IsInGame(in)) {
+            return Violation("더블 스위치: 들어올 선수가 출전 중이거나 이미 교체됨");
+        }
+    }
+    if (newPitcher == newFielder) {
+        return Violation("더블 스위치: 같은 선수");
+    }
+    const int fielderSlot = t.SlotOf(outFielder);
+    if (fielderSlot < 0 || outFielder == t.pitcher) {
+        return Violation("더블 스위치: 나가는 선수는 타순의 야수여야 함");
+    }
+    int pitcherSlot = -1;
+    for (int i = 0; i < 9; ++i) {
+        if (t.positions[static_cast<std::size_t>(i)] == Position::Pitcher) {
+            pitcherSlot = i;
+        }
+    }
+    KBU_ASSERT(pitcherSlot >= 0 && pitcherSlot != fielderSlot);
+    const PitcherAppearance& cur = CurrentAppearance(team);
+    if (team == state.FieldingTeam() && cur.battersFaced == 0 && cur.entryHalfIndex == state.halfIndex) {
+        return Violation("투수 교체: 첫 타자 상대 전 교체 불가");
+    }
+    const PlayerId oldPitcher = t.pitcher;
+    const Position pos = t.positions[static_cast<std::size_t>(fielderSlot)];
+    const PlayerId atPitcherSlot = t.order[static_cast<std::size_t>(pitcherSlot)];
+    if (!t.IsRemoved(atPitcherSlot)) {
+        t.removed.push_back(atPitcherSlot);
+    }
+    if (!t.IsRemoved(oldPitcher)) {
+        t.removed.push_back(oldPitcher);
+    }
+    t.removed.push_back(outFielder);
+    t.order[static_cast<std::size_t>(fielderSlot)] = newPitcher;
+    t.positions[static_cast<std::size_t>(fielderSlot)] = Position::Pitcher;
+    t.order[static_cast<std::size_t>(pitcherSlot)] = newFielder;
+    t.positions[static_cast<std::size_t>(pitcherSlot)] = pos;
+    t.pitcher = newPitcher;
+    Emit(EventType::Substitution, SubstitutionData{team, SubKind::Pitcher, oldPitcher, newPitcher, fielderSlot, Position::Pitcher});
+    OpenAppearance(team, newPitcher, false);
+    Emit(EventType::Substitution, SubstitutionData{team, SubKind::Defensive, outFielder, newFielder, pitcherSlot, pos});
     return Status::Success();
 }
 

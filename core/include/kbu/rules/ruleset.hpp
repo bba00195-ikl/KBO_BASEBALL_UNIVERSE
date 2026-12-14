@@ -21,6 +21,7 @@ struct GameRules
     int calledGameMinInnings = 5;    // 강우 콜드 성립 최소 이닝
     int coachVisitsBeforeRemoval = 2;
     bool shiftRestriction = false;
+    int doubleheaderInnings = 9;     // 더블헤더 경기 정규 이닝 (퓨처스 7)
 };
 
 struct AbsRules
@@ -47,12 +48,61 @@ struct PitchClockRules
     int disengagementLimit = 0; // 0 = 제한 없음
 };
 
-struct RosterRulesLite
+// 로스터 규정 (05 §2, 15 §9.2). 날짜는 MMDD 정수.
+struct RosterRules
 {
-    int activeMax = 0;
-    int gameEligibleMax = 0;
-    int foreignMax = 0;
-    int asiaQuotaMax = 0;
+    int activeMax = 0;              // 1군 등록 인원
+    int gameEligibleMax = 0;        // 1군 출전 가능 인원
+    int foreignMax = 0;             // 일반 외국인 보유·출전
+    int asiaQuotaMax = 0;           // 아시아쿼터
+    int foreignSamePositionMax = 0; // 일반 외국인 중 같은 포지션(투수/야수) 최대 인원
+    int contractedMax = 0;          // 소속선수 정원 (육성·군보류 제외)
+    int reregisterDays = 0;         // 말소 후 재등록 제한 일수
+    int expandedStartMmdd = 0;      // 확대 엔트리 시작일
+    int expandedExtra = 0;          // 확대 엔트리 추가 인원
+    int doubleheaderExtra = 0;      // 더블헤더 특별 엔트리
+    int developmentalConvertMmdd = 0; // 육성선수 정식 전환 가능일
+    int serviceDaysPerSeason = 0;   // 등록일수 1시즌 인정 기준
+    int ilShortDays = 0;            // 부상자 명단 기간 (짧음·중간·긺)
+    int ilMidDays = 0;
+    int ilLongDays = 0;
+    int ilServiceCreditDays = 0;    // 시즌 중 IL 기간 등록일수 인정 한도
+    int ilExtensions = 0;           // IL 연장 횟수
+    int reserveListMmdd = 0;        // 보류선수 명단 제출 마감
+};
+
+// 신인 드래프트·2차 드래프트 (05 §4)
+struct DraftRules
+{
+    int draftMmdd = 0;            // 신인 드래프트 날짜
+    int rounds = 0;               // 라운드 수 (전년 순위 역순, 매 라운드 같은 순서)
+    int developmentalPerTeam = 0; // 드래프트 후 구단별 육성선수 계약 최대
+    int secondDraftMmdd = 0;      // 2차 드래프트 날짜 (0 = 시행 안 함)
+    int secondDraftInterval = 0;  // 시행 주기 (년)
+    int secondDraftBaseYear = 0;  // 시행 기준 연도 (기준 연도 + 주기 배수)
+    int secondDraftProtected = 0; // 보호 선수 수
+    int secondDraftRounds = 0;
+    int secondDraftExtraRoundTeams = 0; // 추가 라운드 참가 하위 팀 수
+    int secondDraftExcludeYears = 0;    // 입단 n년차 이하 지명 제외
+    int secondDraftMaxLoss = 0;         // 한 팀 최대 피지명 수
+    int secondDraftDuty1 = 0;           // 1라운드 지명 선수 1군 등록 의무 일수
+    int secondDraftDuty2 = 0;           // 2라운드
+    int secondDraftDutySeasons = 0;     // 의무 이행 기간 (시즌)
+};
+
+// 군 복무 (05 §6)
+struct MilitaryRules
+{
+    int sangmuMinAge = 0;          // 지원 나이 (만)
+    int sangmuMaxAge = 0;
+    int sangmuSlotsPerYear = 0;    // 해마다 선발 인원
+    int applyMmdd = 0;             // 지원(서류·체력검정)
+    int announceMmdd = 0;          // 최종 발표
+    int enlistMmdd = 0;            // 입대
+    int serviceMonths = 0;         // 상무 복무 기간
+    int activeServiceMonths = 0;   // 일반 복무 기간
+    int dischargeMmdd = 0;         // 상무 전역일 (입대 + 복무 기간 → 이 날짜)
+    int mandatoryAge = 0;          // 이 나이(만)까지 입대하지 않은 미필 선수는 일반 입대
 };
 
 // 시즌 운영 규정 (05 §1.3~1.4, 15 §6.2). 날짜는 MMDD 정수.
@@ -69,6 +119,7 @@ struct SeasonRules
     bool makeupOnRestDay = false;   // 잔여 경기 편성 시 휴식 요일 경기 허용
     int postseasonGapDays = 1;      // 시리즈 사이 최소 휴식일
     bool postseasonTravelDay = true; // 시리즈 안에서 홈 구장이 바뀌면 이동일
+    int gamesVsOtherDivision = 0;    // 지구가 있는 리그: 다른 지구 상대 팀당 경기 수 (같은 지구는 나머지 균등)
 };
 
 struct ResolvedValue
@@ -86,12 +137,16 @@ struct RuleSet
     GameRules game;
     AbsRules abs;
     PitchClockRules pitchClock;
-    RosterRulesLite roster;
+    RosterRules roster;
     SeasonRules season;
+    DraftRules draft;
+    MilitaryRules military;
     std::vector<ResolvedValue> values; // 키 오름차순, 출처 추적용
 
     // 가정값(assumed)으로 남아 있는 키 목록 (10 문서 §14 대조용).
     std::vector<std::string> AssumedKeys() const;
+    // 키가 가정값인지 (규정 검증 메시지 표시용)
+    bool IsAssumed(std::string_view key) const;
 };
 
 // 사용자 규칙 계층 (05 §1.1 override).

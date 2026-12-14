@@ -30,11 +30,7 @@ const World& W()
 
 std::vector<TeamId> TeamIds()
 {
-    std::vector<TeamId> ids;
-    for (const auto& t : TestPack().teams) {
-        ids.push_back(t.id);
-    }
-    return ids;
+    return TestPack().TopTeams();
 }
 
 TEST(Season_Schedule, EveryTeamPlays144AndMeetsEachOpponent16Times)

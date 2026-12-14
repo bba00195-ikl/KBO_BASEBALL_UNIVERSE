@@ -88,6 +88,7 @@ template <class A> void Io(A& a, GameEndData& d)
     IoIds(a, d.decisions.blownSaves);
 }
 template <class A> void Io(A& a, FieldingCreditData& d) { a(d.team), a(d.fielder), a(d.position), a(d.kind); }
+template <class A> void Io(A& a, InjuryData& d) { a(d.team), a(d.player), a(d.cause); }
 
 // 실수만 0.001 단위로 맞추는 '아카이브'
 struct Quantizer

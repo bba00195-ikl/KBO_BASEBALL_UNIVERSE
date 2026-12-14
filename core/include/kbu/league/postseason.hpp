@@ -25,11 +25,12 @@ struct SeriesState
 };
 
 // 시드(정규시즌 순위 순 팀 목록)로 라운드별 시리즈 상태를 만든다. 참가자가 정해진 시리즈는 ready.
-std::vector<SeriesState> InitBracket(const domain::PostseasonFormat& format, const std::vector<TeamId>& seeds);
+std::vector<SeriesState> InitBracket(const domain::PostseasonFormat& format, const std::vector<TeamId>& seeds,
+                                     const std::vector<std::vector<TeamId>>& divisions = {});
 
 // 끝난 라운드의 승자를 다음 라운드 참가자로 채운다.
 void ResolveParticipants(const domain::PostseasonFormat& format, const std::vector<TeamId>& seeds,
-                         std::vector<SeriesState>& series);
+                         std::vector<SeriesState>& series, const std::vector<std::vector<TeamId>>& divisions = {});
 
 // 시리즈의 k번째 경기(0부터) 홈 팀. 예정 경기 수를 넘는 재경기는 마지막 예정 경기와 같은 구장.
 TeamId HomeTeamForGame(const domain::PostseasonRound& round, const SeriesState& s, int gameIndex);

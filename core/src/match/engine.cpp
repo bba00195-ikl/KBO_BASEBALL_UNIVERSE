@@ -4,6 +4,7 @@
 #include "kbu/rules/pitch_clock.hpp"
 
 #include <algorithm>
+#include <array>
 #include <map>
 
 namespace kbu::match {
@@ -19,6 +20,15 @@ namespace dm = kbu::detmath;
 double Offense(const Player& p)
 {
     return (p.Bat(BatAttr::ConR) + p.Bat(BatAttr::PowR) + p.Bat(BatAttr::Eye)) / 3.0;
+}
+
+// 상대 투수 손 기준 공격력 (좌우 상성, 플래툰)
+double OffenseVs(const Player& p, domain::Hand pitcherHand)
+{
+    if (pitcherHand == domain::Hand::Left) {
+        return (p.Bat(BatAttr::ConL) + p.Bat(BatAttr::PowL) + p.Bat(BatAttr::Eye)) / 3.0;
+    }
+    return Offense(p);
 }
 
 double PitchQuality(const Player& p)
@@ -59,13 +69,27 @@ Status Diagnose(Status st, const GameState& s, const PlayResult& play)
 }
 } // namespace
 
-TeamPlan BuildTeamPlan(const data::LoadedPack& pack, TeamId teamId, const std::vector<PlayerId>& unavailable,
-                       int rotationSlot, bool designatedHitter)
+double InjuryRates::Multiplier(PlayerId id) const
 {
-    const domain::Team& team = pack.GetTeam(teamId);
+    const auto it = std::lower_bound(multiplier.begin(), multiplier.end(), id,
+                                     [](const auto& e, PlayerId v) { return e.first < v; });
+    return it != multiplier.end() && it->first == id ? it->second : 1.0;
+}
+
+TeamPlan BuildTeamPlan(const data::LoadedPack& pack, TeamId teamId, const std::vector<PlayerId>& unavailable,
+                       int rotationSlot, bool designatedHitter, domain::Hand opposingHand)
+{
+    return BuildTeamPlan(pack, pack.GetTeam(teamId).roster, unavailable, rotationSlot, designatedHitter, opposingHand);
+}
+
+TeamPlan BuildTeamPlan(const data::LoadedPack& pack, const std::vector<PlayerId>& roster,
+                       const std::vector<PlayerId>& unavailable, int rotationSlot, bool designatedHitter,
+                       domain::Hand opposingHand)
+{
+    auto off = [&](const Player& p) { return OffenseVs(p, opposingHand); };
     std::vector<PlayerId> pitchers;
     std::vector<PlayerId> hitters;
-    for (PlayerId id : team.roster) {
+    for (PlayerId id : roster) {
         const Player& p = pack.GetPlayer(id);
         if (p.role == domain::RegisteredRole::Pitcher) {
             pitchers.push_back(id);
@@ -106,6 +130,32 @@ TeamPlan BuildTeamPlan(const data::LoadedPack& pack, TeamId teamId, const std::v
     }
     plan.lineup.pitcher = starter;
 
+    // 긴급: 출전 가능한 야수가 모자라면 (부상·군 팀 인원 부족) 선발이 아닌 투수가 야수로 나선다.
+    // 타격이 좋은 투수부터. 실제로는 드물지만 경기를 치를 수 없는 상황을 막는다.
+    {
+        const int need = designatedHitter ? 9 : 8;
+        int availableHitters = 0;
+        for (PlayerId id : hitters) {
+            availableHitters += Contains(unavailable, id) ? 0 : 1;
+        }
+        if (availableHitters < need) {
+            std::vector<PlayerId> extra;
+            for (PlayerId id : plan.bullpen) {
+                if (!Contains(unavailable, id) && id != starter) {
+                    extra.push_back(id);
+                }
+            }
+            std::stable_sort(extra.begin(), extra.end(), [&](PlayerId a, PlayerId b) {
+                return Offense(pack.GetPlayer(a)) > Offense(pack.GetPlayer(b));
+            });
+            for (std::size_t k = 0; k < extra.size() && availableHitters < need; ++k) {
+                hitters.push_back(extra[k]);
+                plan.bullpen.erase(std::find(plan.bullpen.begin(), plan.bullpen.end(), extra[k]));
+                ++availableHitters;
+            }
+        }
+    }
+
     // 수비 위치 배정: 중요 포지션부터, 공격력 + 수비 숙련도
     const Position order[] = {Position::Catcher,    Position::Shortstop, Position::SecondBase, Position::CenterField,
                               Position::ThirdBase,  Position::RightField, Position::LeftField,  Position::FirstBase};
@@ -119,7 +169,7 @@ TeamPlan BuildTeamPlan(const data::LoadedPack& pack, TeamId teamId, const std::v
             if (Contains(used, id) || Contains(unavailable, id) || p.PositionSkill(pos) == 0) {
                 continue;
             }
-            const double score = Offense(p) + 0.6 * p.PositionSkill(pos);
+            const double score = off(p) + 0.6 * p.PositionSkill(pos);
             if (score > bestScore) {
                 bestScore = score;
                 best = id;
@@ -140,8 +190,8 @@ TeamPlan BuildTeamPlan(const data::LoadedPack& pack, TeamId teamId, const std::v
         PlayerId best;
         double bestScore = -1e9;
         for (PlayerId id : hitters) {
-            if (!Contains(used, id) && !Contains(unavailable, id) && Offense(pack.GetPlayer(id)) > bestScore) {
-                bestScore = Offense(pack.GetPlayer(id));
+            if (!Contains(used, id) && !Contains(unavailable, id) && off(pack.GetPlayer(id)) > bestScore) {
+                bestScore = off(pack.GetPlayer(id));
                 best = id;
             }
         }
@@ -149,7 +199,7 @@ TeamPlan BuildTeamPlan(const data::LoadedPack& pack, TeamId teamId, const std::v
     }
     // 타순: 공격력 순위 → 3,4,2,5,1,6,7,8,9번
     std::stable_sort(chosen.begin(), chosen.end(), [&](const auto& a, const auto& b) {
-        return Offense(pack.GetPlayer(a.first)) > Offense(pack.GetPlayer(b.first));
+        return off(pack.GetPlayer(a.first)) > off(pack.GetPlayer(b.first));
     });
     const int slotForRank[9] = {2, 3, 1, 4, 0, 5, 6, 7, 8};
     for (std::size_t rank = 0; rank < chosen.size(); ++rank) {
@@ -198,6 +248,14 @@ private:
     bool BenchCovers(int team, Position pos, PlayerId except) const;
     Status OffensiveSubs();
     Status DefensiveSubs();
+    // 경기 중 부상 (15 §2.2)
+    bool RollInjury(int team, PlayerId player, InjuryCauseCode cause, double prob);
+    bool IsHurt(PlayerId id) const { return Contains(injured, id); }
+    const std::vector<PlayerId>& RosterOf(const TeamSetup& ts) const
+    {
+        return ts.roster.empty() ? pack.GetTeam(ts.team).roster : ts.roster;
+    }
+    Status ReplaceInjured();
 
     const data::LoadedPack& pack;
     const rules::RuleSet& rs;
@@ -213,15 +271,114 @@ private:
     std::map<std::pair<std::uint32_t, std::uint32_t>, int> timesFaced;
     bool buntMode = false;
     int lastPaCount = -1;
+    int paNumber = 0;                // 타석 번호 (강우 중단·서스펜디드 재개 기준)
+    std::array<int, 2> halfStartRuns{0, 0};
+    bool called = false;
     double durationSec = 0.0;
     int totalPitches = 0;
+    std::vector<PlayerId> injured; // 이 경기에서 다친 선수 (교체 대상)
 };
+
+bool GameRun::RollInjury(int team, PlayerId player, InjuryCauseCode cause, double prob)
+{
+    if (!setup.injuries.enabled || !player.IsValid() || IsHurt(player) || S().final) {
+        return false;
+    }
+    const double chance = dm::Clamp(prob * setup.injuries.Multiplier(player), 0.0, 0.5);
+    if (!R(Stream::Injury).Bernoulli(chance)) {
+        return false;
+    }
+    injured.push_back(player);
+    rm.Record(EventType::Injury, InjuryData{team, player, cause});
+    return true;
+}
+
+// 다친 선수 교체: 타석의 타자 → 대타, 루상 주자 → 대주자, 수비 중 야수 → 대수비.
+// 투수는 ManagePitching 이 강제 교체한다. 벤치가 비면 그대로 뛴다.
+Status GameRun::ReplaceInjured()
+{
+    if (injured.empty()) {
+        return Status::Success();
+    }
+    const GameState& gs = S();
+    {
+        const int team = gs.BattingTeam();
+        const TeamState& t = gs.teams[static_cast<std::size_t>(team)];
+        for (int b = 1; b <= 3; ++b) {
+            const auto& r = gs.bases[static_cast<std::size_t>(b - 1)];
+            if (!r || !IsHurt(r->player) || t.SlotOf(r->player) < 0 || r->player == t.pitcher) {
+                continue;
+            }
+            const int slot = t.SlotOf(r->player);
+            const Position pos = t.positions[static_cast<std::size_t>(slot)];
+            PlayerId best;
+            int bestSpd = -1;
+            for (PlayerId id : Bench(team)) {
+                if (Pl(id).Bat(BatAttr::Spd) > bestSpd) {
+                    bestSpd = Pl(id).Bat(BatAttr::Spd);
+                    best = id;
+                }
+            }
+            if (best.IsValid()) {
+                Status st = rm.Substitute(team, SubKind::PinchRunner, r->player, best, pos, true);
+                if (!st) {
+                    return st;
+                }
+            }
+        }
+        const PlayerId cur = gs.CurrentBatter();
+        const int slot = t.SlotOf(cur);
+        if (IsHurt(cur) && slot >= 0 && cur != t.pitcher) {
+            PlayerId best;
+            double bestOff = -1.0;
+            for (PlayerId id : Bench(team)) {
+                if (Offense(Pl(id)) > bestOff) {
+                    bestOff = Offense(Pl(id));
+                    best = id;
+                }
+            }
+            if (best.IsValid()) {
+                Status st = rm.Substitute(team, SubKind::PinchHitter, cur, best,
+                                          t.positions[static_cast<std::size_t>(slot)], true);
+                if (!st) {
+                    return st;
+                }
+            }
+        }
+    }
+    {
+        const int team = gs.FieldingTeam();
+        const TeamState& t = gs.teams[static_cast<std::size_t>(team)];
+        for (std::size_t slot = 0; slot < 9; ++slot) {
+            const Position pos = t.positions[slot];
+            const PlayerId cur = t.order[slot];
+            if (!IsHurt(cur) || pos == Position::DesignatedHitter || pos == Position::Pitcher || cur == t.pitcher) {
+                continue;
+            }
+            PlayerId best;
+            int bestSkill = -1;
+            for (PlayerId id : Bench(team)) {
+                if (Pl(id).PositionSkill(pos) > bestSkill) {
+                    bestSkill = Pl(id).PositionSkill(pos);
+                    best = id;
+                }
+            }
+            if (best.IsValid()) {
+                Status st = rm.Substitute(team, SubKind::Defensive, cur, best, pos, true);
+                if (!st) {
+                    return st;
+                }
+            }
+        }
+    }
+    return Status::Success();
+}
 
 bool GameRun::Available(int team, PlayerId id) const
 {
     const TeamState& t = S().teams[static_cast<std::size_t>(team)];
     const TeamSetup& ts = team == kAway ? setup.away : setup.home;
-    return !t.IsRemoved(id) && t.pitcher != id && !Contains(ts.unavailable, id);
+    return !t.IsRemoved(id) && t.pitcher != id && !Contains(ts.unavailable, id) && !IsHurt(id);
 }
 
 PlayerId GameRun::ChooseReliever(int team) const
@@ -279,9 +436,9 @@ std::vector<PlayerId> GameRun::Bench(int team) const
     const TeamState& t = S().teams[static_cast<std::size_t>(team)];
     const TeamSetup& ts = team == kAway ? setup.away : setup.home;
     std::vector<PlayerId> out;
-    for (PlayerId id : pack.GetTeam(t.team).roster) {
+    for (PlayerId id : RosterOf(ts)) {
         if (Pl(id).role != domain::RegisteredRole::Pitcher && !t.IsInGame(id) && !t.IsRemoved(id) &&
-            !Contains(ts.unavailable, id)) {
+            !Contains(ts.unavailable, id) && !IsHurt(id)) {
             out.push_back(id);
         }
     }
@@ -350,10 +507,12 @@ Status GameRun::OffensiveSubs()
     }
     const Position pos = t.positions[static_cast<std::size_t>(slot)];
     PlayerId best;
-    double bestOff = Offense(Pl(cur)) + p.pinchHitMinGap;
+    // 좌우 상성 기준 (현재 투수의 손)
+    const domain::Hand hand = Pl(gs.CurrentPitcher()).throws;
+    double bestOff = OffenseVs(Pl(cur), hand) + p.pinchHitMinGap;
     for (PlayerId id : Bench(team)) {
-        if (Offense(Pl(id)) >= bestOff && BenchCovers(team, pos, id)) {
-            bestOff = Offense(Pl(id));
+        if (OffenseVs(Pl(id), hand) >= bestOff && BenchCovers(team, pos, id)) {
+            bestOff = OffenseVs(Pl(id), hand);
             best = id;
         }
     }
@@ -411,7 +570,7 @@ Status GameRun::ManagePitching()
     const TeamState& t = S().teams[static_cast<std::size_t>(def)];
     const PitcherAppearance& app = S().appearances[static_cast<std::size_t>(S().currentAppearance[static_cast<std::size_t>(def)])];
     const domain::ManagerProfile& mgr = pack.GetTeam(t.team).manager;
-    const bool mustChange = t.IsRemoved(t.pitcher);
+    const bool mustChange = t.IsRemoved(t.pitcher) || IsHurt(t.pitcher);
     const bool inningStart = S().outs == 0 && S().RunnersOn() == 0;
     bool change = mustChange;
     if (!change && app.battersFaced >= 1) {
@@ -448,12 +607,56 @@ Status GameRun::ManagePitching()
         }
         return Status::Success();
     }
-    const PlayerId next = ChooseReliever(def);
-    if (!next.IsValid()) {
-        if (mustChange) {
+    PlayerId next = ChooseReliever(def);
+    if (!next.IsValid() && mustChange) {
+        // 투수 소진: 벤치 야수가 마운드에 오른다 (투구 능력이 가장 나은 선수)
+        double best = -1e9;
+        for (PlayerId id : Bench(def)) {
+            const double q = PitchQuality(Pl(id));
+            if (q > best) {
+                best = q;
+                next = id;
+            }
+        }
+        if (!next.IsValid()) {
+            if (!t.IsRemoved(t.pitcher)) {
+                return Status::Success(); // 대신할 선수가 아무도 없으면 (부상) 투수가 계속 던진다
+            }
             return MakeError(ErrorCode::Internal, "교체할 투수가 없음");
         }
+    }
+    if (!next.IsValid()) {
         return Status::Success();
+    }
+    // 더블 스위치: 지명타자가 없고 투수 타순이 다음 공격 3타자 안에 오면, 방금 타격을 마친 야수 자리에 새 투수를
+    if (!t.dhActive && Pl(next).role == domain::RegisteredRole::Pitcher && !t.IsRemoved(t.pitcher)) {
+        int pitcherSlot = -1;
+        for (int i = 0; i < 9; ++i) {
+            pitcherSlot = t.positions[static_cast<std::size_t>(i)] == Position::Pitcher ? i : pitcherSlot;
+        }
+        const int dueIn = (pitcherSlot - t.nextSlot + 9) % 9;
+        if (pitcherSlot >= 0 && dueIn <= 2) {
+            const int outSlot = (t.nextSlot + 8) % 9; // 가장 늦게 돌아오는 타순
+            const PlayerId outFielder = t.order[static_cast<std::size_t>(outSlot)];
+            const Position pos = t.positions[static_cast<std::size_t>(outSlot)];
+            PlayerId sub;
+            int bestSkill = 0;
+            if (outSlot != pitcherSlot && pos != Position::Pitcher && pos != Position::DesignatedHitter) {
+                for (PlayerId id : Bench(def)) {
+                    if (Pl(id).PositionSkill(pos) > bestSkill) {
+                        bestSkill = Pl(id).PositionSkill(pos);
+                        sub = id;
+                    }
+                }
+            }
+            if (sub.IsValid() && R(Stream::AI).Bernoulli(p.doubleSwitchRate)) {
+                if (rm.DoubleSwitch(def, next, outFielder, sub)) {
+                    durationSec += p.pitchingChangeSec;
+                    return Status::Success();
+                }
+                // 규칙상 불가하면 일반 투수 교체
+            }
+        }
     }
     Status st = rm.Substitute(def, SubKind::Pitcher, t.pitcher, next, Position::Pitcher, mustChange);
     if (st) {
@@ -580,6 +783,7 @@ Status GameRun::PrePitchRunning(bool& consumed)
                          (from == 2 ? 0.3 : 0.0);
     const bool success = run.Bernoulli(dm::Sigmoid(logit));
     rm.Record(EventType::StolenBaseAttempt, StolenBaseData{runner.id, from + 1, success});
+    RollInjury(st.BattingTeam(), runner.id, InjuryCauseCode::Running, setup.injuries.runningPerPlay);
     if (success) {
         return ApplyRunnerPlay(PlayKind::StolenBase, {Move(from, from + 1)});
     }
@@ -670,6 +874,11 @@ Status GameRun::ThrowPitch()
     thrown.speedKmh = pitch.speedKmh;
     thrown.mistake = pitch.mistake;
     rm.Record(EventType::PitchThrown, thrown);
+    if (setup.injuries.enabled) {
+        const auto& app = st.appearances[static_cast<std::size_t>(st.currentAppearance[static_cast<std::size_t>(st.FieldingTeam())])];
+        RollInjury(st.FieldingTeam(), ctx.pitcher->id, InjuryCauseCode::Pitching,
+                   setup.injuries.pitchingPerPitch * (1.0 + setup.injuries.pitchingFatigueMult * Fatigue(app)));
+    }
 
     rules::PlateCrossing crossing{pitch.plateX, pitch.plateZ, pitch.plateX, pitch.plateZ - 3.0};
     const bool inZone = rules::IsAbsStrike(crossing, ctx.batter->heightCm, rs.abs);
@@ -683,7 +892,11 @@ Status GameRun::ThrowPitch()
     const double insideDist = (ctx.batterLeft ? pitch.plateX : -pitch.plateX) - ctx.zone.halfWidthCm;
     if (insideDist > 6.0 && pitchRng.Bernoulli(dm::Clamp(p.hitByPitchRate * (insideDist - 6.0) / 20.0, 0.0, 0.9))) {
         result.call = PitchCall::HitByPitch;
+        const int battingTeam = st.BattingTeam();
         auto r = rm.ApplyPitch(result);
+        if (r) {
+            RollInjury(battingTeam, ctx.batter->id, InjuryCauseCode::HitByPitch, setup.injuries.hitByPitch);
+        }
         return r ? Status::Success() : Status(r.GetError());
     }
 
@@ -726,7 +939,17 @@ Status GameRun::ThrowPitch()
             ball.responsibleFielder = play.responsibleFielder;
             ball.expectedOut = play.expectedOut;
             rm.Record(EventType::BattedBall, ball);
-            return Diagnose(rm.ApplyPlay(play), S(), play);
+            const int battingTeam = st.BattingTeam();
+            const int fieldingTeam = st.FieldingTeam();
+            const PlayerId fielder =
+                play.responsibleFielder != Position::DesignatedHitter ? st.Defense().FielderAt(play.responsibleFielder)
+                                                                       : PlayerId{};
+            Status applied = Diagnose(rm.ApplyPlay(play), S(), play);
+            if (applied && setup.injuries.enabled) {
+                RollInjury(battingTeam, ctx.batter->id, InjuryCauseCode::Running, setup.injuries.runningPerPlay);
+                RollInjury(fieldingTeam, fielder, InjuryCauseCode::Fielding, setup.injuries.fieldingPerBip);
+            }
+            return applied;
         }
         result.call = contact == ContactResult::Miss      ? PitchCall::SwingingStrike
                       : contact == ContactResult::FoulTip ? PitchCall::FoulTip
@@ -785,8 +1008,31 @@ Result<GameSummary> GameRun::Run()
     }
 
     const bool dh = rs.game.designatedHitter;
-    plans[kAway] = BuildTeamPlan(pack, setup.away.team, setup.away.unavailable, setup.away.rotationSlot, dh);
-    plans[kHome] = BuildTeamPlan(pack, setup.home.team, setup.home.unavailable, setup.home.rotationSlot, dh);
+    // 출전 가능 인원 검사: 야수 (지명타자면 9명, 아니면 8명) + 투수 1명 이상
+    for (const TeamSetup* ts : {&setup.away, &setup.home}) {
+        int hitters = 0;
+        int pitchers = 0;
+        for (PlayerId id : RosterOf(*ts)) {
+            if (std::find(ts->unavailable.begin(), ts->unavailable.end(), id) != ts->unavailable.end()) {
+                continue;
+            }
+            (pack.GetPlayer(id).role == domain::RegisteredRole::Pitcher ? pitchers : hitters) += 1;
+        }
+        if (hitters + pitchers < (dh ? 9 : 8) + 1 || pitchers < 1) {
+            return MakeError(ErrorCode::ValidationError, pack.GetTeam(ts->team).nameKo + ": 출전 가능 인원 부족 (야수 " +
+                                                             std::to_string(hitters) + ", 투수 " +
+                                                             std::to_string(pitchers) + ")");
+        }
+    }
+    // 선발 투수를 먼저 정하고 (손과 무관), 상대 선발의 손에 맞춰 라인업을 짠다 (플래툰)
+    plans[kAway] = BuildTeamPlan(pack, RosterOf(setup.away), setup.away.unavailable, setup.away.rotationSlot, dh);
+    plans[kHome] = BuildTeamPlan(pack, RosterOf(setup.home), setup.home.unavailable, setup.home.rotationSlot, dh);
+    const domain::Hand awayStarterHand = Pl(plans[kAway].lineup.pitcher).throws;
+    const domain::Hand homeStarterHand = Pl(plans[kHome].lineup.pitcher).throws;
+    plans[kAway] = BuildTeamPlan(pack, RosterOf(setup.away), setup.away.unavailable, setup.away.rotationSlot, dh,
+                                 homeStarterHand);
+    plans[kHome] = BuildTeamPlan(pack, RosterOf(setup.home), setup.home.unavailable, setup.home.rotationSlot, dh,
+                                 awayStarterHand);
     GameStartData start;
     start.away = setup.away.team;
     start.home = setup.home.team;
@@ -808,6 +1054,7 @@ Result<GameSummary> GameRun::Run()
         }
         if (S().halfIndex != lastHalf) {
             lastHalf = S().halfIndex;
+            halfStartRuns = {S().teams[kAway].runs, S().teams[kHome].runs};
             durationSec += p.inningBreakSec;
             st = DefensiveSubs();
             if (!st) {
@@ -823,6 +1070,36 @@ Result<GameSummary> GameRun::Run()
                 clock.OnNewPlateAppearance();
                 buntMode = false;
                 durationSec += p.betweenBattersSec;
+                // 경기 중 강우 중단 (05 §5)
+                ++paNumber;
+                if (setup.rainStopPerPa > 0.0 && R(Stream::Weather).Bernoulli(setup.rainStopPerPa) &&
+                    paNumber > setup.resumeAfterPa) {
+                    const GameState& gs = S();
+                    const int minInn = rs.game.calledGameMinInnings;
+                    const bool official = gs.inning - 1 >= minInn ||
+                                          (gs.half == Half::Bottom && gs.inning >= minInn && gs.Lead(kHome) > 0);
+                    // 미완료 이닝 초에 원정팀이 동점·역전 (홈팀 반격 전) → 서스펜디드 (OBR 7.02(a)(4))
+                    const bool visitorTookLeadInIncompleteTop =
+                        gs.half == Half::Top && gs.inning - 1 >= minInn &&
+                        halfStartRuns[kAway] <= halfStartRuns[kHome] && gs.teams[kAway].runs >= gs.teams[kHome].runs &&
+                        gs.teams[kAway].runs > halfStartRuns[kAway];
+                    if (setup.suspendedOnly || (official && visitorTookLeadInIncompleteTop)) {
+                        GameSummary s;
+                        s.suspended = true;
+                        s.suspendedAtPa = paNumber;
+                        return s;
+                    }
+                    st = rm.CallGame();
+                    if (!st) {
+                        return st.GetError();
+                    }
+                    called = true;
+                    break;
+                }
+                st = ReplaceInjured();
+                if (!st) {
+                    return st.GetError();
+                }
                 st = ManagePitching();
                 if (!st) {
                     return st.GetError();
@@ -881,6 +1158,8 @@ Result<GameSummary> GameRun::Run()
     sum.innings = S().inning;
     sum.totalPitches = totalPitches;
     sum.durationMin = durationSec / 60.0;
+    sum.called = called && !S().noGame;
+    sum.noGame = S().noGame;
     for (const auto& a : S().appearances) {
         sum.usage.push_back(PitcherUsage{a.pitcher, a.team, a.pitches, a.starter});
     }

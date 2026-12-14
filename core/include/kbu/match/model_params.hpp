@@ -137,6 +137,7 @@ struct ModelParams
     // 감독 AI: 대타·대주자·대수비·마운드 방문·견제
     double pinchHitMinGap = 0.0;      // 벤치 타자 공격력이 이만큼 높아야 대타 고려
     double pinchHitRate = 0.0;
+    double doubleSwitchRate = 0.0;    // 지명타자 소멸 후 투수 교체 때 더블 스위치 확률 (투수 타순이 곧 돌아올 때)
     double pinchRunMinSpdGap = 0.0;   // 주자 대비 벤치 주력 차이
     double pinchRunRate = 0.0;
     double defensiveSubMinGap = 0.0;  // 수비 숙련 차이 (경기 후반 리드 시)

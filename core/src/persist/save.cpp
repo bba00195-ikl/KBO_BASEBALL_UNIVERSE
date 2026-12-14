@@ -22,6 +22,11 @@ using namespace kbu::universe;
 
 namespace {
 
+// 상태 BLOB 형식 버전 (meta.blob_version). 1 = M1 (IoCore 에 투수 등판 기록, LeagueSeason 에 단계 없음).
+// 불러오기 중에만 바뀐다 (단일 스레드).
+constexpr int kBlobVersion = 2;
+int g_blobVersion = kBlobVersion;
+
 template <class A> void IoDate(A& a, Date& d)
 {
     int v = d.Days();
@@ -74,6 +79,44 @@ template <class A> void Io(A& a, league::StandingRow& r)
     a(r.displayRank), a(r.magicNumber), a(r.tragicNumber);
 }
 
+template <class A> void Io(A& a, match::TeamSetup& t)
+{
+    a(t.team), a(t.rotationSlot);
+    IoVector(a, t.unavailable, [](A& ar, PlayerId& p) { ar(p); });
+    IoVector(a, t.roster, [](A& ar, PlayerId& p) { ar(p); });
+}
+
+template <class A> void Io(A& a, match::GameSetup& g)
+{
+    Io(a, g.away);
+    Io(a, g.home);
+    a(g.seed), a(g.month);
+    a(g.injuries.enabled);
+    a.Bits(g.injuries.hitByPitch);
+    a.Bits(g.injuries.runningPerPlay);
+    a.Bits(g.injuries.fieldingPerBip);
+    a.Bits(g.injuries.pitchingPerPitch);
+    a.Bits(g.injuries.pitchingFatigueMult);
+    IoVector(a, g.injuries.multiplier, [](A& ar, std::pair<PlayerId, double>& m) {
+        ar(m.first);
+        ar.Bits(m.second);
+    });
+    a.Bits(g.rainStopPerPa);
+    a(g.suspendedOnly), a(g.resumeAfterPa);
+}
+
+template <class A> void Io(A& a, SuspendedGame& g)
+{
+    std::uint64_t index = g.index;
+    a(index);
+    g.index = static_cast<std::size_t>(index);
+    IoDate(a, g.suspendedOn);
+    IoDate(a, g.resumeDate);
+    a.Str(g.rulesetId);
+    Io(a, g.setup);
+    a(g.atPa);
+}
+
 template <class A> void Io(A& a, LeagueSeason& s)
 {
     a(s.league), a(s.year);
@@ -85,6 +128,12 @@ template <class A> void Io(A& a, LeagueSeason& s)
     IoVector(a, s.seeds, [](A& ar, TeamId& t) { ar(t); });
     IoVector(a, s.series, [](A& ar, league::SeriesState& x) { Io(ar, x); });
     a(s.champion), a(s.rainouts), a(s.doubleheaders);
+    if (g_blobVersion >= 2) {
+        a(s.phase);
+        a(s.seasonHash);
+        a(s.calledGames), a(s.noGames);
+        IoVector(a, s.suspended, [](A& ar, SuspendedGame& g) { Io(ar, g); });
+    }
 }
 
 template <class A> void Io(A& a, stats::BattingStats& b)
@@ -207,19 +256,32 @@ template <class A> void IoCore(A& a, UniverseState& s)
     a(s.seed);
     IoDate(a, s.date);
     a(s.phase), a(s.year), a(s.nextGameId), a(s.hash), a(s.seasonHash);
-    std::vector<std::pair<std::uint32_t, std::vector<PitcherOuting>>> log;
-    if constexpr (!A::kReading) {
-        for (auto& [k, v] : s.pitcherLog) {
-            log.emplace_back(k, v);
+    if (g_blobVersion < 2) {
+        // M1 투수 등판 기록 (M2 에서는 선수 상태의 피로로 대체) — 읽고 버린다
+        std::vector<std::pair<std::uint32_t, std::vector<std::pair<int, int>>>> log;
+        IoVector(a, log, [](A& ar, std::pair<std::uint32_t, std::vector<std::pair<int, int>>>& e) {
+            ar(e.first);
+            IoVector(ar, e.second, [](A& r2, std::pair<int, int>& o) { r2(o.first), r2(o.second); });
+        });
+    } else {
+        a(s.nextTxnId), a(s.savedTxnId), a(s.nextStaffId), a(s.generatedPlayers);
+        std::vector<std::pair<std::uint32_t, std::vector<int>>> rn;
+        if constexpr (!A::kReading) {
+            for (auto& [k, v] : s.retiredNumbers) {
+                rn.emplace_back(k, v);
+            }
+        }
+        IoVector(a, rn, [](A& ar, std::pair<std::uint32_t, std::vector<int>>& e) {
+            ar(e.first);
+            IoVector(ar, e.second, [](A& r2, int& x) { r2(x); });
+        });
+        if constexpr (A::kReading) {
+            s.retiredNumbers.clear();
+            for (auto& [k, v] : rn) {
+                s.retiredNumbers[k] = v;
+            }
         }
     }
-    IoVector(a, log, [](A& ar, std::pair<std::uint32_t, std::vector<PitcherOuting>>& e) {
-        ar(e.first);
-        IoVector(ar, e.second, [](A& r2, PitcherOuting& o) {
-            IoDate(r2, o.date);
-            r2(o.pitches);
-        });
-    });
     std::vector<std::pair<std::uint32_t, int>> tg;
     if constexpr (!A::kReading) {
         for (auto& [k, v] : s.teamGamesThisSeason) {
@@ -238,10 +300,6 @@ template <class A> void IoCore(A& a, UniverseState& s)
         IoVector(ar, e.second, [](A& r2, TeamId& t) { r2(t); });
     });
     if constexpr (A::kReading) {
-        s.pitcherLog.clear();
-        for (auto& [k, v] : log) {
-            s.pitcherLog[k] = v;
-        }
         s.teamGamesThisSeason.clear();
         for (auto& [k, v] : tg) {
             s.teamGamesThisSeason[k] = v;
@@ -251,6 +309,94 @@ template <class A> void IoCore(A& a, UniverseState& s)
             s.prevSeasonOrder[k] = v;
         }
     }
+}
+
+// ---- 선수 (능력치 전체: 성장·노화·생성 선수 때문에 팩과 달라진다) ----
+template <class A> void Io(A& a, domain::Player& p)
+{
+    a(p.id);
+    a.Str(p.sourceId);
+    a.Str(p.nameKo);
+    a(p.birthYear), a(p.birthMonth), a(p.birthDay), a(p.throws), a(p.bats), a(p.heightCm), a(p.weightKg);
+    a(p.role), a(p.primaryPosition);
+    IoArr(a, p.positionSkill);
+    IoArr(a, p.bat);
+    IoArr(a, p.pit);
+    IoArr(a, p.hidden);
+    a.Bits(p.fastballKmh);
+    a(p.origin), a(p.entryPath), a(p.entryYear);
+    IoVector(a, p.arsenal, [](A& ar, domain::PitchSkill& s) { ar(s.typeIndex), ar(s.proficiency); });
+    a.Bits(p.tendencies.tempo);
+}
+
+template <class A> void Io(A& a, SeasonSummary& s)
+{
+    a(s.year), a(s.team), a(s.level), a(s.g), a(s.pa), a(s.h), a(s.hr), a(s.rbi), a(s.sb), a(s.outs), a(s.w);
+    a(s.sv), a(s.hld), a(s.er), a(s.so);
+    a.Bits(s.war);
+}
+
+template <class A> void Io(A& a, Person& p)
+{
+    a(p.status), a(p.org), a(p.developmental), a(p.registered);
+    IoDate(a, p.registeredSince);
+    IoDate(a, p.lastDeregistered);
+    a(p.il.active);
+    IoDate(a, p.il.start);
+    a(p.il.days);
+    IoDate(a, p.il.earliestReturn);
+    a(p.il.extensions);
+    a(p.ilCreditThisSeason);
+    a(p.injury.def);
+    IoDate(a, p.injury.start);
+    IoDate(a, p.injury.until);
+    a(p.injury.inGame);
+    a(p.injuryCount);
+    IoDate(a, p.lastInjuryEnd);
+    a(p.lastInjuryDef);
+    a(p.military);
+    IoDate(a, p.enlist);
+    IoDate(a, p.discharge);
+    a(p.sangmuApplied), a(p.sangmuAccepted), a(p.serviceDays), a(p.serviceThisSeason), a(p.uniform);
+    IoArr(a, p.baseBat);
+    IoArr(a, p.basePit);
+    IoArr(a, p.potBat);
+    IoArr(a, p.potPit);
+    a.Bits(p.baseVelo);
+    a.Bits(p.potVelo);
+    a(p.condition), a(p.morale), a(p.fatigue);
+    IoDate(a, p.lastPitched);
+    a(p.pitchDayStreak), a(p.streakStarts);
+    IoDate(a, p.lastStart);
+    a(p.rust);
+    IoDate(a, p.specialEntry);
+    a(p.draftYear), a(p.draftRound), a(p.draftPick), a(p.draftTeam), a(p.retiredYear), a(p.hallOfFame);
+    a(p.duty.requiredDays), a(p.duty.deadlineYear), a(p.duty.registeredDays), a(p.duty.team), a(p.duty.settled);
+    a(p.unsignedYears);
+    IoVector(a, p.history, [](A& ar, SeasonSummary& s) { Io(ar, s); });
+}
+
+struct PlayerRow
+{
+    domain::Player player;
+    Person person;
+};
+
+template <class A> void Io(A& a, PlayerRow& r)
+{
+    Io(a, r.player);
+    Io(a, r.person);
+}
+
+template <class A> void Io(A& a, Staff& s)
+{
+    a(s.id);
+    a.Str(s.name);
+    a(s.birthYear), a(s.role), a(s.team), a(s.teaching), a(s.tactics), a(s.medical), a(s.evaluation);
+    a.Bits(s.aggression);
+    a.Bits(s.buntTendency);
+    a.Bits(s.quickHook);
+    a(s.contractUntil), a(s.formerPlayer), a(s.hiredYear), a(s.retired);
 }
 
 template <class T> std::string ToBlob(T& value)
@@ -346,6 +492,26 @@ CREATE TABLE season_archive(year INTEGER NOT NULL, league INTEGER NOT NULL, cham
 CREATE TABLE txn(id INTEGER PRIMARY KEY, date TEXT NOT NULL, type TEXT NOT NULL, content TEXT NOT NULL);
 INSERT INTO schema_version(version) VALUES (1);
 )SQL";
+
+// 1 → 2 (5단계 M2): 선수 상태·스태프·부상 이력, 거래 열 확장, 상태 BLOB 형식 버전
+const char* kMigration1To2 = R"SQL(
+CREATE TABLE player_state(id INTEGER PRIMARY KEY, data BLOB NOT NULL);
+CREATE TABLE staff(id INTEGER PRIMARY KEY, team_id INTEGER REFERENCES team(id), data BLOB NOT NULL);
+CREATE TABLE injury(seq INTEGER PRIMARY KEY AUTOINCREMENT, player_id INTEGER NOT NULL, team_id INTEGER REFERENCES team(id),
+                    injury TEXT NOT NULL, start TEXT NOT NULL, until TEXT NOT NULL, in_game INTEGER NOT NULL);
+CREATE INDEX injury_by_player ON injury(player_id);
+ALTER TABLE txn ADD COLUMN player_id INTEGER;
+ALTER TABLE txn ADD COLUMN team_id INTEGER REFERENCES team(id);
+ALTER TABLE txn ADD COLUMN team2_id INTEGER REFERENCES team(id);
+ALTER TABLE txn ADD COLUMN value INTEGER NOT NULL DEFAULT 0;
+CREATE INDEX txn_by_player ON txn(player_id);
+INSERT OR IGNORE INTO meta(key, value) VALUES ('blob_version', '1');
+)SQL";
+
+Status Migrate1To2(Database& db)
+{
+    return db.Exec(kMigration1To2);
+}
 
 std::string EncodeUsage(const std::vector<match::PitcherUsage>& usage)
 {
@@ -452,7 +618,9 @@ Result<int> Database::SchemaVersion()
 
 const std::vector<Migration>& Migrations()
 {
-    static const std::vector<Migration> list = {};
+    static const std::vector<Migration> list = {
+        {1, "선수 상태·스태프·부상 테이블, 거래 열 확장 (5단계 M2)", &Migrate1To2},
+    };
     return list;
 }
 
@@ -556,6 +724,9 @@ Status SaveUniverse(Universe& u, const std::filesystem::path& file, const SaveOp
         if (auto st = db.Exec(kSchemaV1); !st) {
             return st;
         }
+        if (auto st = RunMigrations(db, kSchemaVersion, Migrations()); !st) {
+            return st;
+        }
     } else {
         auto v = db.SchemaVersion();
         if (!v) {
@@ -587,6 +758,7 @@ Status SaveUniverse(Universe& u, const std::filesystem::path& file, const SaveOp
             {"date", s.date.ToString()},
             {"phase", std::string(PhaseName(s.phase))},
             {"year", std::to_string(s.year)},
+            {"blob_version", std::to_string(kBlobVersion)},
         };
         for (const auto& [k, v] : kv) {
             q.Text(1, k);
@@ -597,7 +769,7 @@ Status SaveUniverse(Universe& u, const std::filesystem::path& file, const SaveOp
             q.Reset();
         }
     }
-    // 구단·선수 (식별 정보; 능력치 변화는 M2 에서 player_attr 로)
+    // 구단·선수 (식별 정보 + 선수 상태 전체: 능력치·생애·이력)
     {
         Stmt q(h, "INSERT OR REPLACE INTO team(id, source_id, name) VALUES (?, ?, ?)");
         for (const auto& t : pack.teams) {
@@ -610,27 +782,111 @@ Status SaveUniverse(Universe& u, const std::filesystem::path& file, const SaveOp
             q.Reset();
         }
         Stmt p(h, "INSERT OR REPLACE INTO player(id, source_id, name, team_id) VALUES (?, ?, ?, ?)");
-        for (const auto& t : pack.teams) {
-            for (PlayerId pid : t.roster) {
-                const auto& pl = pack.GetPlayer(pid);
-                p.Int(1, pid.value);
-                p.Text(2, pl.sourceId);
-                p.Text(3, pl.nameKo);
-                p.Int(4, t.id.value);
-                if (p.Step() != SQLITE_DONE) {
-                    return fail("player");
-                }
-                p.Reset();
+        Stmt ps(h, "INSERT OR REPLACE INTO player_state(id, data) VALUES (?, ?)");
+        for (std::size_t i = 0; i < pack.players.size(); ++i) {
+            const auto& pl = pack.players[i];
+            const Person& person = s.people[i];
+            p.Int(1, static_cast<std::int64_t>(i));
+            p.Text(2, pl.sourceId);
+            p.Text(3, pl.nameKo);
+            if (person.org.IsValid()) {
+                p.Int(4, person.org.value);
+            } else {
+                p.Null(4);
             }
+            if (p.Step() != SQLITE_DONE) {
+                return fail("player");
+            }
+            p.Reset();
+            PlayerRow row{pl, person};
+            ps.Int(1, static_cast<std::int64_t>(i));
+            ps.Blob(2, ToBlob(row));
+            if (ps.Step() != SQLITE_DONE) {
+                return fail("player_state");
+            }
+            ps.Reset();
         }
     }
-    // 핵심 상태
+    // 스태프 (교체)
+    {
+        if (auto st = db.Exec("DELETE FROM staff;"); !st) {
+            (void)db.Exec("ROLLBACK;");
+            return st;
+        }
+        Stmt q(h, "INSERT INTO staff(id, team_id, data) VALUES (?, ?, ?)");
+        for (Staff& st : s.staff) {
+            q.Int(1, st.id);
+            if (st.team.IsValid()) {
+                q.Int(2, st.team.value);
+            } else {
+                q.Null(2);
+            }
+            q.Blob(3, ToBlob(st));
+            if (q.Step() != SQLITE_DONE) {
+                return fail("staff");
+            }
+            q.Reset();
+        }
+    }
+    // 거래·부상 (추가만)
+    {
+        Stmt q(h, "INSERT INTO txn(id, date, type, content, player_id, team_id, team2_id, value) "
+                  "VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+        for (const Transaction& t : s.txns) {
+            if (t.id < s.savedTxnId) {
+                continue;
+            }
+            q.Int(1, t.id);
+            q.Text(2, t.date.ToString());
+            q.Text(3, std::string(TxnTypeName(t.type)));
+            q.Text(4, t.note);
+            auto idOrNull = [&](int col, std::uint32_t v, bool valid) {
+                if (valid) {
+                    q.Int(col, v);
+                } else {
+                    q.Null(col);
+                }
+            };
+            idOrNull(5, t.player.value, t.player.IsValid());
+            idOrNull(6, t.team.value, t.team.IsValid());
+            idOrNull(7, t.team2.value, t.team2.IsValid());
+            q.Int(8, t.value);
+            if (q.Step() != SQLITE_DONE) {
+                return fail("txn");
+            }
+            q.Reset();
+        }
+        Stmt inj(h, "INSERT INTO injury(player_id, team_id, injury, start, until, in_game) VALUES (?, ?, ?, ?, ?, ?)");
+        for (std::size_t k = s.savedInjuries; k < s.injuryLog.size(); ++k) {
+            const InjuryRecord& r = s.injuryLog[k];
+            inj.Int(1, r.player.value);
+            if (r.team.IsValid()) {
+                inj.Int(2, r.team.value);
+            } else {
+                inj.Null(2);
+            }
+            inj.Text(3, r.def >= 0 && static_cast<std::size_t>(r.def) < pack.injuries.size()
+                            ? pack.injuries[static_cast<std::size_t>(r.def)].id
+                            : std::string("?"));
+            inj.Text(4, r.start.ToString());
+            inj.Text(5, r.until.ToString());
+            inj.Int(6, r.inGame ? 1 : 0);
+            if (inj.Step() != SQLITE_DONE) {
+                return fail("injury");
+            }
+            inj.Reset();
+        }
+    }
+    // 핵심 상태 (저장 위치 표시를 먼저 갱신: 불러온 뒤 같은 거래를 다시 쓰지 않게)
+    const std::uint32_t prevSavedTxn = s.savedTxnId;
+    s.savedTxnId = s.nextTxnId;
     {
         Stmt q(h, "INSERT OR REPLACE INTO universe(id, state) VALUES (1, ?)");
         ByteWriter w;
         IoCore(w, s);
         q.Blob(1, Compress(w.buf));
         if (q.Step() != SQLITE_DONE) {
+            s.savedTxnId = prevSavedTxn;
             return fail("universe");
         }
     }
@@ -724,11 +980,18 @@ Status SaveUniverse(Universe& u, const std::filesystem::path& file, const SaveOp
     }
     if (auto st = db.Exec("COMMIT;"); !st) {
         (void)db.Exec("ROLLBACK;");
+        s.savedTxnId = prevSavedTxn;
         return st;
     }
-    // 저장된 지난 시즌 경기는 메모리에서 내린다
+    // 저장된 지난 시즌 경기·거래·부상은 메모리에서 내린다
     s.games.erase(std::remove_if(s.games.begin(), s.games.end(), [&](const GameRecord& g) { return g.year < s.year; }),
                   s.games.end());
+    s.txns.erase(std::remove_if(s.txns.begin(), s.txns.end(), [&](const Transaction& t) { return t.date.Year() < s.year; }),
+                 s.txns.end());
+    s.injuryLog.erase(std::remove_if(s.injuryLog.begin(), s.injuryLog.end(),
+                                     [&](const InjuryRecord& r) { return r.start.Year() < s.year; }),
+                      s.injuryLog.end());
+    s.savedInjuries = s.injuryLog.size();
     return Status::Success();
 }
 
@@ -768,6 +1031,19 @@ Result<std::unique_ptr<Universe>> LoadUniverse(const std::filesystem::path& file
         return MakeError(ErrorCode::ValidationError,
                          "데이터 팩 내용이 저장 당시와 다름 (" + packDir.string() + "). 결과 재현이 깨질 수 있음");
     }
+    // 상태 BLOB 형식 (스키마 1 에서 올라온 파일은 다음 저장 전까지 1)
+    int blobVersion = 1;
+    if (auto bv = MetaValue(h, "blob_version"); bv) {
+        blobVersion = std::atoi(bv.Value().c_str());
+    }
+    if (blobVersion < 1 || blobVersion > kBlobVersion) {
+        return MakeError(ErrorCode::ValidationError, "지원하지 않는 상태 형식: " + std::to_string(blobVersion));
+    }
+    struct BlobVersionScope
+    {
+        explicit BlobVersionScope(int v) { g_blobVersion = v; }
+        ~BlobVersionScope() { g_blobVersion = kBlobVersion; }
+    } scope(blobVersion);
     UniverseState s;
     {
         Stmt q(h, "SELECT state FROM universe WHERE id = 1");
@@ -791,6 +1067,10 @@ Result<std::unique_ptr<Universe>> LoadUniverse(const std::filesystem::path& file
             LeagueSeason ls;
             if (auto st = FromBlob(q.ColBlob(0), ls, "season"); !st) {
                 return st.GetError();
+            }
+            if (blobVersion < 2) { // M1: 1군 리그 하나, 단계는 유니버스 단계
+                ls.phase = s.phase;
+                ls.seasonHash = s.seasonHash;
             }
             s.seasons.push_back(std::move(ls));
         }
@@ -816,7 +1096,87 @@ Result<std::unique_ptr<Universe>> LoadUniverse(const std::filesystem::path& file
             s.archives.push_back(std::move(a));
         }
     }
-    return Universe::FromState(packDir, std::move(s));
+    // 선수 상태 (스키마 1 파일에는 없음 → 팩에서 만든다)
+    std::vector<domain::Player> players;
+    {
+        Stmt q(h, "SELECT id, data FROM player_state ORDER BY id");
+        while (q.Ok() && q.Step() == SQLITE_ROW) {
+            PlayerRow row;
+            if (auto st = FromBlob(q.ColBlob(1), row, "player_state"); !st) {
+                return st.GetError();
+            }
+            if (static_cast<std::int64_t>(players.size()) != q.ColInt(0)) {
+                return MakeError(ErrorCode::ValidationError, "player_state ID 불연속");
+            }
+            players.push_back(std::move(row.player));
+            s.people.push_back(std::move(row.person));
+        }
+    }
+    {
+        Stmt q(h, "SELECT data FROM staff ORDER BY id");
+        while (q.Ok() && q.Step() == SQLITE_ROW) {
+            Staff st;
+            if (auto r = FromBlob(q.ColBlob(0), st, "staff"); !r) {
+                return r.GetError();
+            }
+            s.staff.push_back(std::move(st));
+        }
+    }
+    // 이번 시즌 거래·부상
+    {
+        Stmt q(h, "SELECT id, date, type, content, player_id, team_id, team2_id, value FROM txn WHERE date >= ? ORDER BY id");
+        q.Text(1, Date::FromYmd(s.year, 1, 1).ToString());
+        while (q.Ok() && q.Step() == SQLITE_ROW) {
+            Transaction t;
+            t.id = static_cast<std::uint32_t>(q.ColInt(0));
+            t.date = Date::Parse(q.ColText(1)).value_or(Date());
+            const std::string type = q.ColText(2);
+            for (int k = 0; k < static_cast<int>(TxnType::Count); ++k) {
+                if (TxnTypeName(static_cast<TxnType>(k)) == type) {
+                    t.type = static_cast<TxnType>(k);
+                }
+            }
+            t.note = q.ColText(3);
+
+            const std::string pc = q.ColText(4);
+            const std::string tc = q.ColText(5);
+            const std::string t2c = q.ColText(6);
+            if (!pc.empty()) {
+                t.player = PlayerId(static_cast<std::uint32_t>(q.ColInt(4)));
+            }
+            if (!tc.empty()) {
+                t.team = TeamId(static_cast<std::uint32_t>(q.ColInt(5)));
+            }
+            if (!t2c.empty()) {
+                t.team2 = TeamId(static_cast<std::uint32_t>(q.ColInt(6)));
+            }
+            t.value = static_cast<int>(q.ColInt(7));
+            s.txns.push_back(std::move(t));
+        }
+        Stmt i(h, "SELECT player_id, team_id, injury, start, until, in_game FROM injury WHERE start >= ? ORDER BY seq");
+        i.Text(1, Date::FromYmd(s.year, 1, 1).ToString());
+        while (i.Ok() && i.Step() == SQLITE_ROW) {
+            InjuryRecord r;
+            r.player = PlayerId(static_cast<std::uint32_t>(i.ColInt(0)));
+            if (!i.ColText(1).empty()) {
+                r.team = TeamId(static_cast<std::uint32_t>(i.ColInt(1)));
+            }
+            r.defId = i.ColText(2); // 팩 색인은 FromState 에서 해석
+            r.start = Date::Parse(i.ColText(3)).value_or(Date());
+            r.until = Date::Parse(i.ColText(4)).value_or(Date());
+            r.inGame = i.ColInt(5) != 0;
+            s.injuryLog.push_back(std::move(r));
+        }
+        s.savedInjuries = s.injuryLog.size();
+        if (blobVersion < 2) {
+            s.nextTxnId = 0;
+            for (const Transaction& t : s.txns) {
+                s.nextTxnId = std::max(s.nextTxnId, t.id + 1);
+            }
+            s.savedTxnId = s.nextTxnId;
+        }
+    }
+    return Universe::FromState(packDir, std::move(s), std::move(players));
 }
 
 Result<GameRecord> LoadGame(const std::filesystem::path& file, GameId id)

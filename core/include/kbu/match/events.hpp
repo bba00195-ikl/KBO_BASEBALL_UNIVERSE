@@ -31,6 +31,7 @@ enum class EventType : std::uint8_t
     FieldingCredit,
     InningEnd,
     GameEnd,
+    Injury, // 경기 중 부상 (15 §2.2, 5단계 추가 — 끝에 둬서 기존 코드 값 유지)
 };
 
 std::string_view EventTypeName(EventType t);
@@ -56,6 +57,22 @@ struct FieldingCreditData
     PlayerId fielder;
     domain::Position position = domain::Position::Pitcher;
     CreditKind kind = CreditKind::Putout;
+};
+
+// 경기 중 부상 원인 (data::InjuryCause 와 같은 순서)
+enum class InjuryCauseCode : std::uint8_t
+{
+    Pitching,
+    HitByPitch,
+    Fielding,
+    Running,
+};
+
+struct InjuryData
+{
+    int team = kAway;
+    PlayerId player;
+    InjuryCauseCode cause = InjuryCauseCode::Running;
 };
 
 struct GameStartData
@@ -212,7 +229,7 @@ struct NoData
 using EventPayload = std::variant<NoData, GameStartData, LineupData, PitchThrownData, PitchResultData, BattedBallData,
                                   RunnerAdvanceData, OutData, RunData, PlateAppearanceEndData, SubstitutionData,
                                   StolenBaseData, PickoffData, ClockViolationData, MoundVisitData, GameEndData,
-                                  FieldingCreditData>;
+                                  FieldingCreditData, InjuryData>;
 
 struct GameEvent
 {

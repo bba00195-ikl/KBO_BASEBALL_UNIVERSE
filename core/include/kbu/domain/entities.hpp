@@ -49,6 +49,24 @@ struct PitchSkill
     int proficiency = kAttrAverage;
 };
 
+// 국내/외국인 구분 (07 §3.1 domestic_status, 05 §2.5)
+enum class Origin : std::uint8_t
+{
+    Domestic,
+    Foreign,    // 일반 외국인
+    AsiaQuota,  // 아시아쿼터
+};
+
+// 입단 경로 (07 §3.1 entry_path) — FA 연수(고졸 8 / 대졸 7)와 신인상 자격 계산에 쓴다
+enum class EntryPath : std::uint8_t
+{
+    HighSchool,
+    College,
+    Overseas,    // 해외 프로·학교 출신
+    Independent, // 독립리그·트라이아웃
+    Foreign,     // 외국인 계약
+};
+
 struct Tendencies
 {
     double tempo = 0.5; // 투구 템포 (0 빠름 ~ 1 느림), 피치클락 시간 생성용
@@ -73,6 +91,9 @@ struct Player
     std::array<std::uint8_t, kPitAttrCount> pit{};
     std::array<std::uint8_t, kHiddenAttrCount> hidden{};
     double fastballKmh = 0.0; // 평균 직구 구속. 투수가 아니면 0
+    Origin origin = Origin::Domestic;
+    EntryPath entryPath = EntryPath::HighSchool;
+    int entryYear = 0; // 프로 입단 연도 (0 = 미상)
     std::vector<PitchSkill> arsenal;
     Tendencies tendencies;
 
@@ -91,6 +112,15 @@ struct ManagerProfile
     int starterPitchLimit = 100; // 선발 기본 투구 수 한도
 };
 
+// 팀 종류 (04 §2, 05 §7). 퓨처스 팀은 모구단(parent)의 선수가 뛰는 별도 팀이다.
+enum class TeamLevel : std::uint8_t
+{
+    First,       // 1군 구단 (선수 보유 주체)
+    Futures,     // 퓨처스 팀 (parent = 모구단)
+    Military,    // 군 팀 (상무 역할, 선수 보유는 원소속 구단)
+    Independent, // 독립 구단 (자체 선수, 퓨처스리그만)
+};
+
 struct Team
 {
     TeamId id;
@@ -98,8 +128,10 @@ struct Team
     std::string nameKo;
     std::string shortName;
     StadiumId homeStadium;
-    std::vector<PlayerId> roster;
+    std::vector<PlayerId> roster; // 오늘 경기에 나설 수 있는 등록 선수 (유니버스가 매일 갱신)
     ManagerProfile manager;
+    TeamLevel level = TeamLevel::First;
+    TeamId parent; // 퓨처스 팀의 모구단
 };
 
 enum class Surface : std::uint8_t

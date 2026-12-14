@@ -45,6 +45,8 @@ struct PitcherAppearance
     int entryLead = 0;      // 등판 시점 자기 팀 리드 (음수 = 열세)
     int entryRunnersOn = 0;
     int entryHalfIndex = 0;
+    int entryOuts = 0;       // 등판 시점 실제 아웃 (이닝 중 교체)
+    int entryEarnedOuts = 0; // 등판 시점 자책점 재구성 아웃 — 9.16(i): 구원 투수는 앞선 실책의 혜택을 받지 않는다
     int outsRecorded = 0;
     int battersFaced = 0;
     int pitches = 0;

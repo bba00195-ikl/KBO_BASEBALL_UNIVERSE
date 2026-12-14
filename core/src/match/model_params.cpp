@@ -106,6 +106,7 @@ namespace {
     X(pitchDeadTimeSec)                                                                                              \
     X(pinchHitMinGap)                                                                                                \
     X(pinchHitRate)                                                                                                  \
+    X(doubleSwitchRate)                                                                                              \
     X(pinchRunMinSpdGap)                                                                                             \
     X(pinchRunRate)                                                                                                  \
     X(defensiveSubMinGap)                                                                                            \

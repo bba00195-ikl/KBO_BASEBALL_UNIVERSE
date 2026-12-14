@@ -19,6 +19,8 @@
     "abs.sideMarginCm": 2.0,
     "abs.ballRadiusIncluded": {"value": true, "assumed": true, "source": "05§8.2"},
     "abs.ballRadiusCm": 3.68,
+    "abs.midPlaneYCm": {"value": 21.59, "assumed": true, "source": "05§8.1 중간면 = 플레이트 깊이 중간 (해석)"},
+    "abs.backPlaneYCm": {"value": 0.0, "assumed": true, "source": "05§8.1 끝면 = 뒤 꼭짓점 (해석)"},
     "pitchClock.enabled": false,
     "pitchClock.noRunnerSec": 20,
     "pitchClock.runnerSec": 25,

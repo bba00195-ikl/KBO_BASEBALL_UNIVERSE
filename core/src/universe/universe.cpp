@@ -82,6 +82,22 @@ Status Universe::Init(const std::filesystem::path& dir)
         return cp.GetError();
     }
     career = cp.Value();
+    auto ep = LoadEconomyParams(pack);
+    if (!ep) {
+        return ep.GetError();
+    }
+    econ = ep.Value();
+    // 1군 연도별 RuleSet 미리 해석 (경제 규정은 미래 연도 값을 const 조회한다)
+    const std::string& prefix = pack.leagues.front().rulesetPrefix;
+    for (const data::RuleSetDef& def : pack.rulesets) {
+        if (def.id.rfind(prefix, 0) == 0 && def.id.size() == prefix.size() + 4) {
+            auto r = rules::ResolveRuleSet(pack, def.id);
+            if (!r) {
+                return r.GetError();
+            }
+            ruleSets.emplace(def.id, std::move(r).Value());
+        }
+    }
     return Status::Success();
 }
 
@@ -154,6 +170,12 @@ static std::string FindYearRuleSet(const data::LoadedPack& pack, const std::stri
     return {};
 }
 
+const rules::RuleSet& Universe::TopRulesFor(int year) const
+{
+    const std::string id = FindYearRuleSet(pack, pack.leagues.front().rulesetPrefix, "", year);
+    return id.empty() ? TopRules() : RuleSetFor(id);
+}
+
 Result<std::unique_ptr<Universe>> Universe::Create(const std::filesystem::path& packDir, std::uint64_t seed,
                                                    int startYear)
 {
@@ -177,6 +199,7 @@ Result<std::unique_ptr<Universe>> Universe::Create(const std::filesystem::path& 
     u->ApplyEffectiveAll();
     u->RebuildRosters(u->state.date);
     u->BuildOverallCurve(); // 시작 명단 확정 뒤 (15 §21)
+    u->InitEconomy(startYear);
     return u;
 }
 
@@ -206,6 +229,9 @@ Result<std::unique_ptr<Universe>> Universe::FromState(const std::filesystem::pat
     }
     if (u->state.ovrKnots.empty()) {
         u->BuildOverallCurve(); // 형식 4 이전 저장 파일: 불러온 시점 기준으로 만든다
+    }
+    if (u->state.finance.empty()) {
+        u->InitEconomy(u->state.year); // 형식 5 이전 저장 파일: 계약·재정을 불러온 시점에 만든다
     }
     // 스키마 1 저장 파일: 그때 없던 리그(퓨처스)는 이번 시즌을 쉬고 다음 시즌부터 진행 (15 §5.3)
     for (std::size_t li = 0; li < u->pack.leagues.size(); ++li) {
@@ -636,6 +662,7 @@ Status Universe::PlayGames(const std::vector<std::pair<int, std::size_t>>& games
         ++state.teamGamesThisSeason[g.home.value];
         AfterGameUsage(rec, j.events);
         ProcessInGameInjuries(rec, j.events);
+        GameFinance(rec);
         state.games.push_back(std::move(rec));
     }
     return Status::Success();
@@ -724,6 +751,10 @@ void Universe::FinishSeason(LeagueSeason& ls)
                 tx.note = "시즌 종료 확대 엔트리 정리";
                 ApplyTransaction(std::move(tx));
             }
+        }
+        if (!state.finance.empty()) {
+            SeasonEndEconomy(ls.year);
+            OverseasSeason(ls.year);
         }
     }
     AppendHistory(a);
@@ -884,6 +915,7 @@ Status Universe::AdvanceDay(const AdvanceOptions& opt)
         IndependentTeamAi(today);
     }
     MilitaryEvents(today);
+    EconomyDaily(today); // 연봉·FA·트레이드·외국인·재정 (5단계 M3)
     if (today.ToYmd().day == 1 && today.Month() >= 4 && today.Month() <= 9) {
         MonthlyGrowth(today);
     }
@@ -1150,13 +1182,56 @@ std::vector<std::string> Universe::CheckIntegrity(bool full) const
             case TxnType::Release:
             case TxnType::Enlist:
             case TxnType::Retire:
-            case TxnType::SecondDraft: lastReg[t.player.value] = false; break;
+            case TxnType::SecondDraft:
+            case TxnType::Trade:
+            case TxnType::FaCompensation:
+            case TxnType::FaFile:
+            case TxnType::Posting: lastReg[t.player.value] = false; break;
             default: break;
             }
         }
         for (const auto& [pid, reg] : lastReg) {
             if (state.people[pid].registered != reg) {
                 out.push_back("거래 기록과 등록 상태 불일치: " + pack.players[pid].nameKo);
+            }
+        }
+    }
+    // 경제 (5단계 M3): 장부 = 기초 + 수입·지출, 계약 구단 = 소속, 최저 연봉, FA·해외 상태
+    if (!state.finance.empty()) {
+        for (TeamId t : pack.TopTeams()) {
+            const TeamFinance& f = state.finance[t.value];
+            Money flow = f.current.opening;
+            for (Money m : f.current.sum) {
+                flow += m;
+            }
+            if (flow != f.balance) {
+                out.push_back("재정 장부 불일치: " + pack.teams[t.value].shortName);
+            }
+        }
+        const int year = state.date.Year();
+        const int mmdd = Mmdd(state.date);
+        const bool contractSeason = mmdd >= 201 && mmdd <= 1031; // 연봉 협상 기간 밖
+        for (std::size_t i = 0; i < state.people.size(); ++i) {
+            const Person& p = state.people[i];
+            const domain::Player& pl = pack.players[i];
+            const Contract& c = p.econ.contract;
+            if (p.status == PlayerStatus::Active && p.org.IsValid() &&
+                pack.teams[p.org.value].level == domain::TeamLevel::First) {
+                if (c.type != ContractType::None && c.team != p.org) {
+                    out.push_back("계약 구단과 소속 불일치: " + pl.nameKo);
+                }
+                if (contractSeason && !c.Active(year)) {
+                    out.push_back("이번 시즌 계약 없는 소속 선수: " + pl.nameKo);
+                }
+                if (c.Active(year) && pl.origin == domain::Origin::Domestic && c.SalaryFor(year) < MinSalary(year)) {
+                    out.push_back("최저 연봉 미만: " + pl.nameKo);
+                }
+            }
+            if (p.econ.faFiled && p.status != PlayerStatus::FreeAgent) {
+                out.push_back("FA 신청 상태 불일치: " + pl.nameKo);
+            }
+            if (p.status == PlayerStatus::Overseas && (p.org.IsValid() || p.registered)) {
+                out.push_back("해외 진출 선수의 소속·등록: " + pl.nameKo);
             }
         }
     }

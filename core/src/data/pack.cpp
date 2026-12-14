@@ -1198,6 +1198,14 @@ Result<LoadedPack> LoadPack(const std::filesystem::path& directory)
             return st.GetError();
         }
     }
+    // 5단계 M3: 경제 계수 (선택 파일)
+    if (std::filesystem::exists(directory / "economy_params.json")) {
+        st = LoadFile(directory, "economy_params.json",
+                      [&](Ctx& ctx, yyjson_val* root) { return ParseNumberMap(ctx, root, pack.economyParams); });
+        if (!st) {
+            return st.GetError();
+        }
+    }
     if (std::filesystem::exists(directory / "injuries.json")) {
         st = LoadFile(directory, "injuries.json",
                       [&](Ctx& ctx, yyjson_val* root) { return ParseInjuries(ctx, root, pack.injuries); });

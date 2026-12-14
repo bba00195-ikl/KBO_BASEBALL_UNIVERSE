@@ -114,6 +114,47 @@ const std::vector<Binding>& Bindings()
          Set(&RuleSet::military, &MilitaryRules::activeServiceMonths)},
         {"military.dischargeMmdd", Kind::Int, 101, 1231, Set(&RuleSet::military, &MilitaryRules::dischargeMmdd)},
         {"military.mandatoryAge", Kind::Int, 18, 45, Set(&RuleSet::military, &MilitaryRules::mandatoryAge)},
+        {"economy.baseYear", Kind::Int, 1900, 3000, Set(&RuleSet::economy, &EconomyRules::baseYear)},
+        {"economy.minSalary", Kind::Int, 0, 100000000, Set(&RuleSet::economy, &EconomyRules::minSalary)},
+        {"economy.capUpper", Kind::Int, 0, 100000000, Set(&RuleSet::economy, &EconomyRules::capUpper)},
+        {"economy.capLower", Kind::Int, 0, 100000000, Set(&RuleSet::economy, &EconomyRules::capLower)},
+        {"economy.capListSize", Kind::Int, 1, 200, Set(&RuleSet::economy, &EconomyRules::capListSize)},
+        {"economy.capFranchiseShare", Kind::Real, 0, 1, Set(&RuleSet::economy, &EconomyRules::capFranchiseShare)},
+        {"economy.capFranchiseSeasons", Kind::Int, 0, 30, Set(&RuleSet::economy, &EconomyRules::capFranchiseSeasons)},
+        {"economy.capPenalty1", Kind::Int, 0, 1000, Set(&RuleSet::economy, &EconomyRules::capPenalty1)},
+        {"economy.capPenalty2", Kind::Int, 0, 1000, Set(&RuleSet::economy, &EconomyRules::capPenalty2)},
+        {"economy.capPenalty3", Kind::Int, 0, 1000, Set(&RuleSet::economy, &EconomyRules::capPenalty3)},
+        {"economy.capDraftPenalty", Kind::Int, 0, 30, Set(&RuleSet::economy, &EconomyRules::capDraftPenalty)},
+        {"economy.faSeasonsHighSchool", Kind::Int, 1, 20, Set(&RuleSet::economy, &EconomyRules::faSeasonsHighSchool)},
+        {"economy.faSeasonsCollege", Kind::Int, 1, 20, Set(&RuleSet::economy, &EconomyRules::faSeasonsCollege)},
+        {"economy.reFaSeasons", Kind::Int, 1, 20, Set(&RuleSet::economy, &EconomyRules::reFaSeasons)},
+        {"economy.faGradeATeamRank", Kind::Int, 0, 100, Set(&RuleSet::economy, &EconomyRules::faGradeATeamRank)},
+        {"economy.faGradeALeagueRank", Kind::Int, 0, 1000, Set(&RuleSet::economy, &EconomyRules::faGradeALeagueRank)},
+        {"economy.faGradeBTeamRank", Kind::Int, 0, 100, Set(&RuleSet::economy, &EconomyRules::faGradeBTeamRank)},
+        {"economy.faGradeBLeagueRank", Kind::Int, 0, 1000, Set(&RuleSet::economy, &EconomyRules::faGradeBLeagueRank)},
+        {"economy.faVeteranAge", Kind::Int, 18, 60, Set(&RuleSet::economy, &EconomyRules::faVeteranAge)},
+        {"economy.faProtectA", Kind::Int, 0, 100, Set(&RuleSet::economy, &EconomyRules::faProtectA)},
+        {"economy.faProtectB", Kind::Int, 0, 100, Set(&RuleSet::economy, &EconomyRules::faProtectB)},
+        {"economy.faCompAPlayerPct", Kind::Int, 0, 1000, Set(&RuleSet::economy, &EconomyRules::faCompAPlayerPct)},
+        {"economy.faCompAMoneyPct", Kind::Int, 0, 1000, Set(&RuleSet::economy, &EconomyRules::faCompAMoneyPct)},
+        {"economy.faCompBPlayerPct", Kind::Int, 0, 1000, Set(&RuleSet::economy, &EconomyRules::faCompBPlayerPct)},
+        {"economy.faCompBMoneyPct", Kind::Int, 0, 1000, Set(&RuleSet::economy, &EconomyRules::faCompBMoneyPct)},
+        {"economy.faCompCMoneyPct", Kind::Int, 0, 1000, Set(&RuleSet::economy, &EconomyRules::faCompCMoneyPct)},
+        {"economy.faIntakeMax", Kind::Int, 0, 30, Set(&RuleSet::economy, &EconomyRules::faIntakeMax)},
+        {"economy.faOpenMmdd", Kind::Int, 101, 1231, Set(&RuleSet::economy, &EconomyRules::faOpenMmdd)},
+        {"economy.arbitrationMinSeasons", Kind::Int, 0, 30, Set(&RuleSet::economy, &EconomyRules::arbitrationMinSeasons)},
+        {"economy.arbitrationMmdd", Kind::Int, 101, 1231, Set(&RuleSet::economy, &EconomyRules::arbitrationMmdd)},
+        {"economy.salaryDeadlineMmdd", Kind::Int, 101, 1231, Set(&RuleSet::economy, &EconomyRules::salaryDeadlineMmdd)},
+        {"economy.foreignNewMaxUsd", Kind::Int, 0, 100000, Set(&RuleSet::economy, &EconomyRules::foreignNewMaxUsd)},
+        {"economy.asiaMaxUsd", Kind::Int, 0, 100000, Set(&RuleSet::economy, &EconomyRules::asiaMaxUsd)},
+        {"economy.foreignTotalMaxUsd", Kind::Int, 0, 100000, Set(&RuleSet::economy, &EconomyRules::foreignTotalMaxUsd)},
+        {"economy.foreignResignExtraUsd", Kind::Int, 0, 100000, Set(&RuleSet::economy, &EconomyRules::foreignResignExtraUsd)},
+        {"economy.foreignChangesMax", Kind::Int, 0, 10, Set(&RuleSet::economy, &EconomyRules::foreignChangesMax)},
+        {"economy.postingSeasons", Kind::Int, 1, 30, Set(&RuleSet::economy, &EconomyRules::postingSeasons)},
+        {"economy.overseasFaSeasons", Kind::Int, 1, 30, Set(&RuleSet::economy, &EconomyRules::overseasFaSeasons)},
+        {"economy.tradeDeadlineMmdd", Kind::Int, 101, 1231, Set(&RuleSet::economy, &EconomyRules::tradeDeadlineMmdd)},
+        {"economy.pickTradeYears", Kind::Int, 0, 10, Set(&RuleSet::economy, &EconomyRules::pickTradeYears)},
+        {"economy.salaryPaymentMonths", Kind::Int, 1, 12, Set(&RuleSet::economy, &EconomyRules::salaryPaymentMonths)},
         {"season.gamesPerTeam", Kind::Int, 1, 300, Set(&RuleSet::season, &SeasonRules::gamesPerTeam)},
         {"season.seriesLength", Kind::Int, 1, 7, Set(&RuleSet::season, &SeasonRules::seriesLength)},
         {"season.openingDayMmdd", Kind::Int, 101, 1231, Set(&RuleSet::season, &SeasonRules::openingDayMmdd)},
@@ -230,6 +271,9 @@ Result<RuleSet> ResolveRuleSet(const data::LoadedPack& pack, std::string_view id
     }
     if (rs.military.sangmuMinAge > rs.military.sangmuMaxAge) {
         return MakeError(ErrorCode::ValidationError, "RuleSet " + rs.id + ": 상무 지원 나이 범위 오류");
+    }
+    if (rs.economy.capLower > rs.economy.capUpper) {
+        return MakeError(ErrorCode::ValidationError, "RuleSet " + rs.id + ": 샐러리캡 하한 > 상한");
     }
     if (rs.abs.bottomRatio >= rs.abs.topRatio) {
         return MakeError(ErrorCode::ValidationError, "RuleSet " + rs.id + ": ABS 하단이 상단보다 높음");

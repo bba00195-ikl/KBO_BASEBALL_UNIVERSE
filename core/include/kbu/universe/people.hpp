@@ -4,6 +4,7 @@
 #include "kbu/calendar/date.hpp"
 #include "kbu/data/pack.hpp"
 #include "kbu/domain/attributes.hpp"
+#include "kbu/universe/economy.hpp"
 
 #include <array>
 #include <cstdint>
@@ -22,6 +23,7 @@ enum class PlayerStatus : std::uint8_t
     FreeAgent, // 무소속 (방출·미계약)
     Retired,
     Drafted,   // 지명·계약 후 입단 전 (다음 해 1월 1일 입단)
+    Overseas,  // 해외 리그 진출 (Q16)
 };
 std::string_view PlayerStatusKo(PlayerStatus s);
 
@@ -126,6 +128,8 @@ struct Person
     DraftDuty duty;
     int unsignedYears = 0; // 무소속 연수
 
+    PlayerEconomy econ;    // 계약·FA·해외 진출 (5단계 M3)
+
     std::vector<SeasonSummary> history;
 };
 
@@ -156,6 +160,16 @@ enum class TxnType : std::uint8_t
     StaffHire,
     StaffFire,
     DutyUnmet,         // 2차 드래프트 등록 의무 미이행
+    // ---- 5단계 M3 (경제와 거래) ----
+    SalaryContract,    // 연봉 계약 (value = 연봉 만 원)
+    Arbitration,       // 연봉 중재 결정 (value = 결정 연봉)
+    FaFile,            // FA 신청 (team = 원소속)
+    FaSign,            // FA 계약 (team = 계약 구단, team2 = 원소속, value = 총액 만 원)
+    FaCompensation,    // FA 보상 선수 이적 (team = 받는 원소속 구단, team2 = 내주는 구단)
+    Trade,             // 트레이드 이적 (team = 받는 구단, team2 = 내주는 구단, value = 트레이드 번호)
+    ContractExtend,    // 다년 계약 (비FA 다년, value = 총액)
+    Posting,           // 해외 진출 (team2 = 원소속, value = 리그 1 MLB / 2 NPB)
+    OverseasReturn,    // 해외 복귀 (team = 계약 구단)
     Count,
 };
 std::string_view TxnTypeName(TxnType t); // 저장·표시용 키 ("REGISTER" ...)

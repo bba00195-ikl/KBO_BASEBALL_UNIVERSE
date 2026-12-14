@@ -624,8 +624,21 @@ void Universe::Mutate(const Transaction& t)
         p->status = p->status == PlayerStatus::Drafted ? PlayerStatus::Drafted : PlayerStatus::Active;
         p->org = t.team;
         p->unsignedYears = 0;
+        p->econ.faFiled = false;
         if (p->status == PlayerStatus::Active) {
             p->uniform = FreeUniformNumber(t.team, pitcher, t.player);
+        }
+        if (!state.finance.empty()) {
+            // 기본 계약: 그 시즌 (10월 이후면 다음 시즌) 최저 연봉. 외국인은 호출자가 덮어쓴다.
+            const int year = t.date.Month() >= 10 ? t.date.Year() + 1 : t.date.Year();
+            Contract c;
+            c.type = ContractType::Reserve;
+            c.startYear = year;
+            c.endYear = year;
+            c.signedYear = t.date.Year();
+            c.team = t.team;
+            c.salary = {std::max<Money>(MinSalary(year), t.value > 0 ? t.value : 0)};
+            p->econ.contract = std::move(c);
         }
         break;
     case TxnType::Join:
@@ -641,6 +654,8 @@ void Universe::Mutate(const Transaction& t)
         p->unsignedYears = 0;
         p->uniform = 0;
         p->duty = DraftDuty{};
+        p->econ.contract = Contract{}; // 잔여 연봉 지급 의무는 두지 않는다 (가정, 15 §22)
+        p->econ.faFiled = false;
         break;
     case TxnType::SecondDraft:
         p->org = t.team;
@@ -648,6 +663,7 @@ void Universe::Mutate(const Transaction& t)
         p->il = IlStint{};
         p->uniform = FreeUniformNumber(t.team, pitcher, t.player);
         p->duty = DraftDuty{};
+        p->econ.contract.team = t.team;
         if (t.value == 1 || t.value == 2) {
             const auto& D = TopRules().draft;
             p->duty.requiredDays = t.value == 1 ? D.secondDraftDuty1 : D.secondDraftDuty2;
@@ -678,6 +694,7 @@ void Universe::Mutate(const Transaction& t)
         }
         p->sangmuApplied = false;
         p->sangmuAccepted = false;
+        p->econ.faFiled = false; // FA 신청 중 입대: 신청 철회 (복무 후 무소속)
         break;
     }
     case TxnType::Discharge:
@@ -697,6 +714,61 @@ void Universe::Mutate(const Transaction& t)
         p->retiredYear = t.date.Year();
         p->org = TeamId{};
         p->duty = DraftDuty{};
+        p->econ.contract = Contract{};
+        p->econ.faFiled = false;
+        break;
+    case TxnType::SalaryContract:
+    case TxnType::Arbitration:
+    case TxnType::ContractExtend:
+        break; // 계약 내용은 호출자가 SetContract 로 기록
+    case TxnType::FaFile:
+        p->status = PlayerStatus::FreeAgent;
+        p->econ.faFrom = p->org;
+        p->econ.faFiled = true;
+        p->econ.faDays = 0;
+        p->econ.serviceAtLastFa = p->serviceDays;
+        ++p->econ.faCount;
+        p->org = TeamId{};
+        p->registered = false;
+        p->il = IlStint{};
+        p->uniform = 0;
+        p->econ.contract = Contract{};
+        break;
+    case TxnType::FaSign:
+        p->status = PlayerStatus::Active;
+        p->org = t.team;
+        p->econ.faFiled = false;
+        p->unsignedYears = 0;
+        p->uniform = FreeUniformNumber(t.team, pitcher, t.player);
+        break;
+    case TxnType::FaCompensation:
+    case TxnType::Trade:
+        p->org = t.team;
+        p->registered = false;
+        p->il = IlStint{};
+        p->specialEntry = Date();
+        p->uniform = FreeUniformNumber(t.team, pitcher, t.player);
+        p->econ.contract.team = t.team;
+        p->duty = DraftDuty{};
+        break;
+    case TxnType::Posting:
+        p->status = PlayerStatus::Overseas;
+        p->org = TeamId{};
+        p->registered = false;
+        p->il = IlStint{};
+        p->uniform = 0;
+        p->econ.contract = Contract{};
+        break;
+    case TxnType::OverseasReturn:
+        p->status = t.team.IsValid() ? PlayerStatus::Active : PlayerStatus::FreeAgent;
+        p->org = t.team;
+        p->econ.faFiled = !t.team.IsValid();
+        p->econ.faFrom = TeamId{};
+        p->econ.faDays = 0;
+        p->econ.serviceAtLastFa = p->serviceDays;
+        if (t.team.IsValid()) {
+            p->uniform = FreeUniformNumber(t.team, pitcher, t.player);
+        }
         break;
     case TxnType::RetireNumber:
         state.retiredNumbers[t.team.value].push_back(t.value);

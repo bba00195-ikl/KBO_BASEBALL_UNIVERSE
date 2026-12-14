@@ -10,6 +10,7 @@ std::string_view PlayerStatusKo(PlayerStatus s)
     case PlayerStatus::FreeAgent: return "무소속";
     case PlayerStatus::Retired: return "은퇴";
     case PlayerStatus::Drafted: return "입단 대기";
+    case PlayerStatus::Overseas: return "해외 진출";
     }
     return "?";
 }
@@ -41,6 +42,15 @@ std::string_view TxnTypeName(TxnType t)
     case TxnType::StaffHire: return "STAFF_HIRE";
     case TxnType::StaffFire: return "STAFF_FIRE";
     case TxnType::DutyUnmet: return "DUTY_UNMET";
+    case TxnType::SalaryContract: return "SALARY_CONTRACT";
+    case TxnType::Arbitration: return "ARBITRATION";
+    case TxnType::FaFile: return "FA_FILE";
+    case TxnType::FaSign: return "FA_SIGN";
+    case TxnType::FaCompensation: return "FA_COMPENSATION";
+    case TxnType::Trade: return "TRADE";
+    case TxnType::ContractExtend: return "CONTRACT_EXTEND";
+    case TxnType::Posting: return "POSTING";
+    case TxnType::OverseasReturn: return "OVERSEAS_RETURN";
     case TxnType::Count: break;
     }
     return "?";
@@ -73,6 +83,15 @@ std::string_view TxnTypeKo(TxnType t)
     case TxnType::StaffHire: return "스태프 선임";
     case TxnType::StaffFire: return "스태프 해임";
     case TxnType::DutyUnmet: return "등록 의무 미이행";
+    case TxnType::SalaryContract: return "연봉 계약";
+    case TxnType::Arbitration: return "연봉 중재";
+    case TxnType::FaFile: return "FA 신청";
+    case TxnType::FaSign: return "FA 계약";
+    case TxnType::FaCompensation: return "FA 보상 선수";
+    case TxnType::Trade: return "트레이드";
+    case TxnType::ContractExtend: return "다년 계약";
+    case TxnType::Posting: return "해외 진출";
+    case TxnType::OverseasReturn: return "해외 복귀";
     case TxnType::Count: break;
     }
     return "?";

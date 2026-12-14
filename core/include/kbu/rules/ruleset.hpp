@@ -105,6 +105,52 @@ struct MilitaryRules
     int mandatoryAge = 0;          // 이 나이(만)까지 입대하지 않은 미필 선수는 일반 입대
 };
 
+// 경제 규정 (05 §3, 10 §7~§8, 15 §11). 금액은 만 원(외국인은 만 달러), 기준 연도 이후는 물가 조정.
+struct EconomyRules
+{
+    int baseYear = 0;             // 금액 기준 연도 (이후 시즌은 economy_params inflationPct 로 조정)
+    int minSalary = 0;            // 최저 연봉
+    int capUpper = 0;             // 샐러리캡 상한
+    int capLower = 0;             // 샐러리캡 하한 (0 = 없음)
+    int capListSize = 0;          // 산정 대상 상위 인원
+    double capFranchiseShare = 0; // 프랜차이즈 선수 반영 비율
+    int capFranchiseSeasons = 0;  // 프랜차이즈 인정 시즌 수
+    int capPenalty1 = 0;          // 초과분 제재금 비율 % (1회·2회 연속·3회 이상 연속)
+    int capPenalty2 = 0;
+    int capPenalty3 = 0;
+    int capDraftPenalty = 0;      // 3회 연속 초과 시 1라운드 지명 순번 하락
+    int faSeasonsHighSchool = 0;  // 최초 FA 자격 시즌 (고졸)
+    int faSeasonsCollege = 0;     // (4년제 대졸)
+    int reFaSeasons = 0;          // 재FA
+    int faGradeATeamRank = 0;     // 등급 A: 구단 내 연봉 순위 이내
+    int faGradeALeagueRank = 0;   //          리그 순위 이내
+    int faGradeBTeamRank = 0;
+    int faGradeBLeagueRank = 0;
+    int faVeteranAge = 0;         // 이 나이 이상 신규 FA 는 C
+    int faProtectA = 0;           // 보호선수 수 (A/B)
+    int faProtectB = 0;
+    int faCompAPlayerPct = 0;     // 보상: 선수 + 연봉 %, 또는 연봉 %
+    int faCompAMoneyPct = 0;
+    int faCompBPlayerPct = 0;
+    int faCompBMoneyPct = 0;
+    int faCompCMoneyPct = 0;
+    int faIntakeMax = 0;          // 구단당 타 구단 FA 영입 한도
+    int faOpenMmdd = 0;           // FA 공시 (시즌 종료 후)
+    int arbitrationMinSeasons = 0; // 연봉 중재 신청 자격 (등록 시즌)
+    int arbitrationMmdd = 0;      // 중재 신청 마감
+    int salaryDeadlineMmdd = 0;   // 연봉 계약 마감 (보류 선수)
+    int foreignNewMaxUsd = 0;     // 신규 외국인 상한 (만 달러)
+    int asiaMaxUsd = 0;           // 아시아쿼터 상한
+    int foreignTotalMaxUsd = 0;   // 일반 외국인 3명 총액
+    int foreignResignExtraUsd = 0; // 재계약 연차별 1명당 추가 한도
+    int foreignChangesMax = 0;    // 시즌 중 교체 횟수
+    int postingSeasons = 0;       // 포스팅 자격 시즌
+    int overseasFaSeasons = 0;    // 해외 FA 자격 시즌
+    int tradeDeadlineMmdd = 0;    // 트레이드 마감
+    int pickTradeYears = 0;       // 지명권 트레이드 가능 연도 수 (다음 n개 드래프트)
+    int salaryPaymentMonths = 0;  // 연봉 분할 지급 개월 (2월부터)
+};
+
 // 시즌 운영 규정 (05 §1.3~1.4, 15 §6.2). 날짜는 MMDD 정수.
 struct SeasonRules
 {
@@ -141,6 +187,7 @@ struct RuleSet
     SeasonRules season;
     DraftRules draft;
     MilitaryRules military;
+    EconomyRules economy;
     std::vector<ResolvedValue> values; // 키 오름차순, 출처 추적용
 
     // 가정값(assumed)으로 남아 있는 키 목록 (10 문서 §14 대조용).

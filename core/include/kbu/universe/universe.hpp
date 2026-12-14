@@ -10,6 +10,7 @@
 #include "kbu/rules/ruleset.hpp"
 #include "kbu/stats/stats.hpp"
 #include "kbu/universe/career_params.hpp"
+#include "kbu/universe/economy.hpp"
 #include "kbu/universe/roster.hpp"
 #include "kbu/universe/state.hpp"
 
@@ -54,6 +55,27 @@ public:
     const std::filesystem::path& PackDir() const { return packDir; }
     const stats::StatsParams& StatsParams() const { return statsParams; }
     const CareerParams& Career() const { return career; }
+    const EconomyParams& Economy() const { return econ; }
+
+    // ---- 경제 조회 (M3) ----
+    const rules::RuleSet& TopRulesFor(int year) const; // 그 연도 1군 RuleSet (미래는 직전 규정 상속)
+    Money MinSalary(int year) const;                // 그 해 최저 연봉 (물가 조정)
+    Money Scaled(double amount, int year) const;    // 규정 기준 연도 이후 물가 조정
+    Money CapUpper(int year) const;
+    Money CapLower(int year) const;
+    Money CapPayroll(TeamId team, int year) const;  // 샐러리캡 산정액
+    Money Payroll(TeamId team, int year) const;     // 그 해 연봉 총액 (외국인 포함)
+    int FaSeasons(PlayerId id) const;               // FA 인정 시즌 수 (등록일수 합산)
+    int FaRequiredSeasons(PlayerId id) const;       // 이번 FA 에 필요한 시즌 수
+    bool FaEligible(PlayerId id) const;
+    FaGrade ComputeFaGrade(PlayerId id, int year) const;
+    double ProjectedWar(PlayerId id, int year) const; // 다음 시즌 예상 WAR
+    Money FairSalary(PlayerId id, int year) const;    // 보류 선수 고과 연봉
+    Money FaAnnualValue(PlayerId id, int year) const; // FA 시장 연평균 가치
+    double ScoutedOverall(TeamId team, PlayerId id, int year) const; // 구단 스카우팅 추정 OVR (Q13)
+    double TradeValue(TeamId team, PlayerId id, int year) const;     // 트레이드 평가 가치
+    TeamId PickOwner(int year, int round, TeamId original) const;
+    const TeamFinance* Finance(TeamId team) const;
     const LeagueSeason* Season(int league) const;
     std::vector<league::StandingRow> Standings(int league) const;
     // 이번 시즌 정규시즌 기록 리포트 (지난 시즌은 archive 의 book 으로 직접)
@@ -175,6 +197,38 @@ private:
     domain::Player GenerateProspect(random::Rng& rng, int year, domain::EntryPath path, double quality,
                                     bool pitcher, Person& person) const;
 
+    // ---- 경제 (economy.cpp) ----
+    void InitEconomy(int year);
+    void InitialContract(PlayerId id, int year);
+    void SetContract(PlayerId id, Contract c);
+    void RookieContract(PlayerId id, TeamId team, int year, int round, bool developmental, calendar::Date today);
+    void Book(TeamId team, LedgerCat cat, Money amount);
+    void EconomyDaily(calendar::Date today);
+    void NewYearFinance(int year);
+    void PayMonthly(calendar::Date today);
+    void GameFinance(GameRecord& rec);
+    void SeasonEndEconomy(int year);
+    void UpdateBudget(TeamId team, int year);
+    void SalaryNegotiationStart(calendar::Date today);
+    void SalaryNegotiationDay(calendar::Date today);
+    void ContractExtensions(calendar::Date today);
+    // ---- FA·트레이드·외국인·해외 (market.cpp) ----
+    void FaOpen(calendar::Date today);
+    void FaMarketDay(calendar::Date today);
+    void FaClose(calendar::Date today);
+    void FaSigned(PlayerId id, TeamId team, Contract c, calendar::Date today);
+    void FaCompensate(PlayerId id, TeamId newTeam, TeamId oldTeam, calendar::Date today);
+    void TradeDay(calendar::Date today, bool offseason);
+    bool TryTrade(TeamId buyer, calendar::Date today, random::Rng& rng);
+    void ForeignOffseason(calendar::Date today);
+    void ForeignFill(calendar::Date today);
+    void ForeignInSeason(calendar::Date today);
+    bool SignForeign(TeamId team, bool pitcher, bool asia, calendar::Date today, bool injuryReplacement);
+    void OverseasDeparture(calendar::Date today);
+    void OverseasSeason(int year);
+    void OverseasReturns(calendar::Date today);
+    void UpdateGmStyles(int year);
+
     // ---- 군 복무 (military.cpp) ----
     void MilitaryEvents(calendar::Date today);
     void SangmuTopUp(calendar::Date today);
@@ -185,6 +239,7 @@ private:
     std::unique_ptr<match::StatisticalModel> model;
     stats::StatsParams statsParams;
     CareerParams career;
+    EconomyParams econ;
     std::map<std::string, rules::RuleSet> ruleSets;
     UniverseState state;
     std::vector<std::string> notices;

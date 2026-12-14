@@ -248,7 +248,21 @@ void Universe::RunDraft(Date today)
     std::set<std::uint32_t> taken;
     int overall = 0;
     for (int round = 1; round <= D.rounds; ++round) {
-        for (TeamId t : order) {
+        // 라운드 순서: 샐러리캡 3회 연속 초과 구단은 1라운드 순번 하락 (10 §8), 지명권 트레이드 반영 (11.3)
+        std::vector<TeamId> roundOrder = order;
+        if (round == 1 && !state.finance.empty()) {
+            for (std::size_t k = 0; k < order.size(); ++k) {
+                const int drop = state.finance[order[k].value].draftPenalty;
+                if (drop > 0) {
+                    auto it = std::find(roundOrder.begin(), roundOrder.end(), order[k]);
+                    const std::size_t from = static_cast<std::size_t>(it - roundOrder.begin());
+                    roundOrder.erase(it);
+                    roundOrder.insert(roundOrder.begin() + static_cast<std::ptrdiff_t>(std::min(roundOrder.size(), from + drop)), order[k]);
+                }
+            }
+        }
+        for (TeamId original : roundOrder) {
+            const TeamId t = PickOwner(year, round, original);
             std::pair<double, PlayerId> best{-1e9, PlayerId{}};
             for (PlayerId id : pool) {
                 if (taken.count(id.value) == 0) {
@@ -276,6 +290,9 @@ void Universe::RunDraft(Date today)
                 p.draftRound = round;
                 p.draftPick = overall;
                 p.draftTeam = t;
+                if (!state.finance.empty()) {
+                    RookieContract(best.second, t, year, round, false, today);
+                }
             }
         }
     }
@@ -301,6 +318,9 @@ void Universe::RunDraft(Date today)
             tx.team = t;
             if (ApplyTransaction(std::move(tx)).Ok()) {
                 taken.insert(best.second.value);
+                if (!state.finance.empty()) {
+                    RookieContract(best.second, t, year, 0, true, today);
+                }
             }
         }
     }

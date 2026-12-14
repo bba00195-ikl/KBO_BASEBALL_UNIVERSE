@@ -17,7 +17,7 @@ struct sqlite3;
 namespace kbu::persist {
 
 // 1 = 5단계 M1 (1군만), 2 = M2 (선수 상태·스태프·거래·부상, 리그별 시즌 단계)
-constexpr int kSchemaVersion = 2;
+constexpr int kSchemaVersion = 3;
 
 // SQLite 연결 (RAII)
 class Database

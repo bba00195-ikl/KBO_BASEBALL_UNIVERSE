@@ -8,21 +8,12 @@
 
 #include <sqlite3.h>
 
-#include <chrono>
-#include <cstdio>
-#include <cstdlib>
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
-#include <chrono>
-#include <cstdio>
-#include <cstdlib>
 #include <set>
-#include <chrono>
-#include <cstdio>
-#include <cstdlib>
 #include <sstream>
 
 namespace kbu::persist {
@@ -36,8 +27,9 @@ namespace {
 
 // 상태 BLOB 형식 버전 (meta.blob_version). 1 = M1 (IoCore 에 투수 등판 기록, LeagueSeason 에 단계 없음).
 // 불러오기 중에만 바뀐다 (단일 스레드).
-// 2 = M2 (선수 상태·스태프·서스펜디드), 3 = 일정 경기에 서스펜디드 재개 표시, 4 = 오버롤 변환표.
-constexpr int kBlobVersion = 4;
+// 2 = M2 (선수 상태·스태프·서스펜디드), 3 = 일정 경기에 서스펜디드 재개 표시, 4 = 오버롤 변환표,
+// 5 = M3 (계약·FA·재정·지명권 양도).
+constexpr int kBlobVersion = 5;
 int g_blobVersion = kBlobVersion;
 
 template <class A> void IoDate(A& a, Date& d)
@@ -270,6 +262,41 @@ template <class A> void Io(A& a, SeasonArchive& s)
     a(s.hash);
 }
 
+// ---- 경제 (M3) ----
+template <class A> void Io(A& a, Contract& c)
+{
+    a(c.type), a(c.startYear), a(c.endYear);
+    IoVector(a, c.salary, [](A& ar, Money& m) { ar(m); });
+    a(c.bonusTotal), a(c.optionMax);
+    a.Bits(c.optionWar);
+    a(c.signedYear), a(c.team), a(c.usdSalary);
+}
+
+template <class A> void Io(A& a, PlayerEconomy& e)
+{
+    Io(a, e.contract);
+    IoArr(a, e.salaryHistory);
+    a(e.faCount), a(e.serviceAtLastFa), a(e.faFiled), a(e.faFrom), a(e.faGrade), a(e.faDays), a(e.holdoutDays);
+    a(e.demand), a(e.offer), a(e.arbitration), a(e.overseasYear), a(e.overseasReturn), a(e.overseasLeague);
+    a(e.overseasRights), a(e.foreignYears);
+}
+
+template <class A> void Io(A& a, SeasonLedger& l)
+{
+    a(l.year), a(l.opening);
+    IoArr(a, l.sum);
+    a(l.attendance), a(l.homeGames), a(l.capPayroll), a(l.capUpper), a(l.capLower);
+}
+
+template <class A> void Io(A& a, TeamFinance& f)
+{
+    a(f.balance), a(f.budget);
+    a.Bits(f.popularity);
+    a(f.parentSupport), a(f.style), a(f.capOverStreak), a(f.draftPenalty), a(f.faSignedThisWinter), a(f.foreignChanges);
+    Io(a, f.current);
+    IoVector(a, f.history, [](A& ar, SeasonLedger& l) { Io(ar, l); });
+}
+
 // 유니버스 핵심 상태 (시즌·경기·보관 기록 제외)
 template <class A> void IoCore(A& a, UniverseState& s)
 {
@@ -331,6 +358,11 @@ template <class A> void IoCore(A& a, UniverseState& s)
     }
     if (g_blobVersion >= 4) {
         IoVector(a, s.ovrKnots, [](A& ar, std::pair<double, double>& k) { ar.Bits(k.first), ar.Bits(k.second); }); // 비트 그대로
+    }
+    if (g_blobVersion >= 5) {
+        IoVector(a, s.finance, [](A& ar, TeamFinance& f) { Io(ar, f); });
+        IoVector(a, s.pickTrades, [](A& ar, PickTrade& p) { ar(p.year), ar(p.round), ar(p.original), ar(p.owner); });
+        a(s.nextTradeId);
     }
 }
 
@@ -397,6 +429,9 @@ template <class A> void Io(A& a, Person& p)
     a(p.duty.requiredDays), a(p.duty.deadlineYear), a(p.duty.registeredDays), a(p.duty.team), a(p.duty.settled);
     a(p.unsignedYears);
     IoVector(a, p.history, [](A& ar, SeasonSummary& s) { Io(ar, s); });
+    if (g_blobVersion >= 5) {
+        Io(a, p.econ);
+    }
 }
 
 struct PlayerRow
@@ -536,6 +571,16 @@ Status Migrate1To2(Database& db)
     return db.Exec(kMigration1To2);
 }
 
+// 2 → 3 (5단계 M3): 경기 관중
+const char* kMigration2To3 = R"SQL(
+ALTER TABLE game ADD COLUMN attendance INTEGER NOT NULL DEFAULT 0;
+)SQL";
+
+Status Migrate2To3(Database& db)
+{
+    return db.Exec(kMigration2To3);
+}
+
 std::string EncodeUsage(const std::vector<match::PitcherUsage>& usage)
 {
     ByteWriter w;
@@ -585,11 +630,13 @@ Result<GameRecord> ReadGameRow(Stmt& q)
     g.usage = std::move(usage).Value();
     g.eventHash = static_cast<std::uint64_t>(q.ColInt(17));
     g.eventBlob = q.ColBlob(18);
+    g.attendance = static_cast<int>(q.ColInt(19));
     return g;
 }
 
 constexpr const char* kGameColumns = "id, year, league, date, type, round, series_game, doubleheader, away_id, home_id, "
-                                     "away_runs, home_runs, tie, innings, pitches, duration, usage, event_hash, events";
+                                     "away_runs, home_runs, tie, innings, pitches, duration, usage, event_hash, events, "
+                                     "attendance";
 
 } // namespace
 
@@ -643,6 +690,7 @@ const std::vector<Migration>& Migrations()
 {
     static const std::vector<Migration> list = {
         {1, "선수 상태·스태프·부상 테이블, 거래 열 확장 (5단계 M2)", &Migrate1To2},
+        {2, "경기 관중 열 (5단계 M3)", &Migrate2To3},
     };
     return list;
 }
@@ -956,7 +1004,7 @@ Status SaveUniverse(Universe& u, const std::filesystem::path& file, const SaveOp
             }
         }
         Stmt q(h, (std::string("INSERT INTO game(") + kGameColumns +
-                   ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+                   ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
                       .c_str());
         for (const GameRecord& g : s.games) {
             if (saved.count(g.id.value) != 0) {
@@ -981,6 +1029,7 @@ Status SaveUniverse(Universe& u, const std::filesystem::path& file, const SaveOp
             q.Blob(17, EncodeUsage(g.usage));
             q.Int(18, static_cast<std::int64_t>(g.eventHash));
             q.Blob(19, g.eventBlob);
+            q.Int(20, g.attendance);
             if (q.Step() != SQLITE_DONE) {
                 return fail("game");
             }

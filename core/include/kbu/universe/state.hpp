@@ -42,6 +42,7 @@ struct GameRecord
     int homeRuns = 0;
     bool tie = false;
     int innings = 0;
+    int attendance = 0; // 관중 (5단계 M3)
     int totalPitches = 0;
     double durationMin = 0.0;
     std::vector<match::PitcherUsage> usage;
@@ -87,6 +88,51 @@ struct LeagueSeason
 };
 
 // 끝난 시즌 보관 (순위·우승·시즌 기록 원본)
+// 시상 (5단계 M4, 15 §12.3)
+enum class AwardType : std::uint8_t
+{
+    Mvp,
+    Rookie,
+    GoldenGlove,
+    Defense,    // 수비상
+    Title,      // 개인 타이틀 (key = 기록 부문)
+    KsMvp,      // 한국시리즈 MVP
+    AllStarMvp,
+    HrDerby,
+    Count,
+};
+
+struct AwardRecord
+{
+    int year = 0;
+    int league = 0;
+    AwardType type = AwardType::Mvp;
+    std::string key; // 포지션 키 (골든글러브·수비상) 또는 기록 부문 (타이틀)
+    PlayerId player;
+    TeamId team;
+    double value = 0.0; // 기록 값 또는 점수
+    int votes = 0;      // 득표 (투표 시상)
+};
+
+// 국제대회 결과 (5단계 M4)
+struct TournamentResult
+{
+    int year = 0;
+    std::string id;
+    int wins = 0;
+    int losses = 0;
+    int medal = 0; // 1 금, 2 은, 3 동, 0 없음
+    std::vector<PlayerId> roster;
+};
+
+// 올스타전 결과
+struct AllStarResult
+{
+    int year = 0;
+    int runs[2] = {0, 0}; // 그룹 0, 1
+    std::vector<PlayerId> rosters[2];
+};
+
 struct SeasonArchive
 {
     int year = 0;
@@ -127,6 +173,15 @@ struct UniverseState
     std::map<std::uint32_t, std::vector<int>> retiredNumbers; // 구단 → 영구결번
     std::uint32_t nextStaffId = 0;
     std::uint32_t generatedPlayers = 0;     // 생성 선수 일련번호 (sourceId)
+
+    // ---- 경제와 거래 (M3) ----
+    std::vector<TeamFinance> finance;       // 구단 ID 색인 (1군 구단만 사용)
+    std::vector<PickTrade> pickTrades;      // 지명권 양도
+    std::uint32_t nextTradeId = 1;
+    // 5단계 M4 (형식 6)
+    std::vector<AwardRecord> awards;
+    std::vector<TournamentResult> tournaments;
+    std::vector<AllStarResult> allStars;
 };
 
 } // namespace kbu::universe

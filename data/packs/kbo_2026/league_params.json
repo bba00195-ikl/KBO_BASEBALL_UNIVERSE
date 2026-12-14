@@ -1,0 +1,40 @@
+{
+  "comment": "시상·올스타·국제대회 계수와 국제대회 정의 (15 §12.3, 5단계 M4). 모두 자체 설계 가정값. 국제대회 일정·나이 제한은 최근 대회 관례(아시안게임 만 25세 이하 + 와일드카드 3명, 금메달 병역 특례)를 따른 근사이며 실제 일정과 다를 수 있다.",
+  "values": {
+    "mvpVoters": 125,
+    "voteNoiseSd": 0.9,
+    "mvpTitleBonus": 0.6,
+    "mvpTeamRankCoef": 0.15,
+    "rookieMaxServiceYears": 5,
+    "rookieMaxPriorPa": 60,
+    "rookieMaxPriorOuts": 90,
+    "ggMinGamesShare": 0.5,
+    "ggPitcherMinIpShare": 1.0,
+    "ggDhMinPaShare": 0.6,
+    "defenseVoteShare": 0.75,
+    "defenseMinInningsShare": 0.5,
+    "awardMoraleBonus": 10,
+    "awardPopularity": 0.5,
+    "allStarMmdd": 711,
+    "allStarRosterSize": 25,
+    "allStarFanShare": 0.7,
+    "hrDerbySwings": 7,
+    "hrDerbyEntrants": 8,
+    "intlRosterSize": 28,
+    "intlTeamCap": 4,
+    "intlStrengthCoef": 0.12,
+    "intlInjuryChance": 0.02,
+    "intlServiceDaysAward": 10
+  },
+  "tournaments": [
+    {"id": "AG", "nameKo": "아시안게임", "firstYear": 2030, "cycleYears": 4, "startMmdd": 920, "days": 10, "maxAge": 25, "overAgeSlots": 3,
+     "leagueBreak": false, "exemptionOnGold": true,
+     "opponents": {"일본(사회인)": 70, "대만": 69, "중국": 55, "홍콩": 40, "태국": 38}},
+    {"id": "PREMIER12", "nameKo": "프리미어12", "firstYear": 2027, "cycleYears": 4, "startMmdd": 1110, "days": 12, "maxAge": 0, "overAgeSlots": 0,
+     "leagueBreak": false, "exemptionOnGold": false,
+     "opponents": {"일본": 80, "미국": 74, "대만": 72, "멕시코": 73, "도미니카공화국": 72, "베네수엘라": 72, "쿠바": 68, "호주": 62}},
+    {"id": "WBC", "nameKo": "월드베이스볼클래식", "firstYear": 2029, "cycleYears": 4, "startMmdd": 305, "days": 14, "maxAge": 0, "overAgeSlots": 0,
+     "leagueBreak": false, "exemptionOnGold": false,
+     "opponents": {"일본": 84, "미국": 88, "도미니카공화국": 86, "베네수엘라": 84, "푸에르토리코": 80, "멕시코": 79, "대만": 70, "호주": 64, "체코": 50}}
+  ]
+}

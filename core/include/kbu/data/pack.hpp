@@ -116,6 +116,7 @@ struct LoadedPack
     std::vector<std::pair<std::string, double>> statsParams;  // stats_params.json (기록·WAR 계수, 키 오름차순)
     std::vector<std::pair<std::string, double>> careerParams; // career_params.json (성장·노화·부상·은퇴 계수, 키 오름차순)
     std::vector<InjuryDef> injuries;                          // injuries.json
+    std::vector<std::pair<std::string, double>> economyParams; // economy_params.json (연봉·FA·트레이드·재정 계수, 5단계 M3)
     GeneratorPools generators;                                // generators.json
 
     const domain::Player& GetPlayer(PlayerId id) const;

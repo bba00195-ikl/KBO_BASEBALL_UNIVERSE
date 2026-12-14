@@ -739,6 +739,102 @@ int CmdStaff(const Opts& o)
     return 0;
 }
 
+// 구단 재정 (5단계 M3): 전체 요약 또는 --team 장부 상세
+int CmdFinance(const Opts& o)
+{
+    int rc = 0;
+    auto u = Open(o, rc);
+    if (!u) {
+        return rc;
+    }
+    const int year = u->State().date.Month() >= 11 ? u->State().year + 1 : u->State().year;
+    if (o.count("team")) {
+        const auto team = FindTeamOpt(*u, Get(o, "team"));
+        const TeamFinance* f = team ? u->Finance(*team) : nullptr;
+        if (f == nullptr) {
+            std::fprintf(stderr, "1군 구단이 아님\n");
+            return 2;
+        }
+        std::printf("%s 재정 (%s) | 성향 %s | 인기도 %.1f\n", TeamName(*u, *team).c_str(), u->State().date.ToString().c_str(),
+                    std::string(GmStyleKo(f->style)).c_str(), f->popularity);
+        std::printf("  잔액 %s | 예산(연봉 한도) %s | 모기업 지원 %s\n", MoneyKo(f->balance).c_str(), MoneyKo(f->budget).c_str(),
+                    MoneyKo(f->parentSupport).c_str());
+        std::printf("  %d 연봉 총액 %s | 샐러리캡 산정 %s / 상한 %s / 하한 %s | 연속 초과 %d회\n", year,
+                    MoneyKo(u->Payroll(*team, year)).c_str(), MoneyKo(u->CapPayroll(*team, year)).c_str(),
+                    MoneyKo(u->CapUpper(year)).c_str(), MoneyKo(u->CapLower(year)).c_str(), f->capOverStreak);
+        auto ledger = [&](const SeasonLedger& l, const char* title) {
+            std::printf("  [%d %s] 기초 %s, 홈 관중 %lld명 (%d경기)\n", l.year, title, MoneyKo(l.opening).c_str(),
+                        static_cast<long long>(l.attendance), l.homeGames);
+            for (std::size_t k = 0; k < kLedgerCatCount; ++k) {
+                if (l.sum[k] != 0) {
+                    std::printf("    %-14s %s\n", std::string(LedgerCatKo(static_cast<LedgerCat>(k))).c_str(), MoneyKo(l.sum[k]).c_str());
+                }
+            }
+            std::printf("    %-14s %s\n", "순이익", MoneyKo(l.Net()).c_str());
+        };
+        ledger(f->current, "올해");
+        if (!f->history.empty()) {
+            ledger(f->history.back(), "지난해");
+        }
+        return 0;
+    }
+    std::printf("%-12s %-6s %6s %16s %16s %16s %16s %10s\n", "구단", "성향", "인기", "잔액", "연봉 총액", "캡 산정", "예산", "관중(평균)");
+    for (TeamId t : u->Pack().TopTeams()) {
+        const TeamFinance* f = u->Finance(t);
+        const SeasonLedger& l = f->current.homeGames > 0 || f->history.empty() ? f->current : f->history.back();
+        std::printf("%-12s %-6s %6.1f %16s %16s %16s %16s %10lld\n", TeamName(*u, t).c_str(), std::string(GmStyleKo(f->style)).c_str(),
+                    f->popularity, MoneyKo(f->balance).c_str(), MoneyKo(u->Payroll(t, year)).c_str(),
+                    MoneyKo(u->CapPayroll(t, year)).c_str(), MoneyKo(f->budget).c_str(),
+                    l.homeGames > 0 ? static_cast<long long>(l.attendance / l.homeGames) : 0LL);
+    }
+    std::printf("%d 샐러리캡 상한 %s, 하한 %s, 최저 연봉 %s\n", year, MoneyKo(u->CapUpper(year)).c_str(),
+                MoneyKo(u->CapLower(year)).c_str(), MoneyKo(u->MinSalary(year)).c_str());
+    return 0;
+}
+
+// 계약 목록: --team 구단 전체, 없으면 리그 연봉 상위 (--top)
+int CmdContracts(const Opts& o)
+{
+    int rc = 0;
+    auto u = Open(o, rc);
+    if (!u) {
+        return rc;
+    }
+    const int year = u->State().date.Month() >= 11 ? u->State().year + 1 : u->State().year;
+    std::optional<TeamId> team;
+    if (o.count("team")) {
+        team = FindTeamOpt(*u, Get(o, "team"));
+    }
+    std::vector<std::pair<Money, PlayerId>> rows;
+    for (std::size_t i = 0; i < u->State().people.size(); ++i) {
+        const Person& p = u->State().people[i];
+        const Contract& c = p.econ.contract;
+        if (c.type == ContractType::None || (team && c.team != *team) || (p.status != PlayerStatus::Active && p.status != PlayerStatus::Military && p.status != PlayerStatus::Drafted)) {
+            continue;
+        }
+        const Money s = c.Active(year) ? c.SalaryFor(year) : c.salary.empty() ? 0 : c.salary.back();
+        rows.emplace_back(s, PlayerId(static_cast<std::uint32_t>(i)));
+    }
+    std::stable_sort(rows.begin(), rows.end(), [](const auto& a, const auto& b) { return a.first > b.first || (a.first == b.first && a.second < b.second); });
+    const std::size_t limit = team ? rows.size() : static_cast<std::size_t>(Int(o, "top", 30));
+    std::printf("%d 연봉%s\n", year, team ? (" — " + TeamName(*u, *team)).c_str() : " 상위");
+    for (std::size_t k = 0; k < rows.size() && k < limit; ++k) {
+        const PlayerId id = rows[k].second;
+        const Person& p = u->GetPerson(id);
+        const Contract& c = p.econ.contract;
+        std::string kind = std::string(ContractTypeKo(c.type));
+        if (c.Years() > 1) {
+            kind += " " + std::to_string(c.startYear) + "~" + std::to_string(c.endYear) + " 총액 " + MoneyKo(c.Total());
+        }
+        if (c.usdSalary > 0) {
+            kind += " ($" + std::to_string(c.usdSalary) + "만)";
+        }
+        std::printf("  %3zu. %-10s %-12s OVR %2d %2d세 %16s  %s\n", k + 1, u->Pack().players[id.value].nameKo.c_str(),
+                    TeamName(*u, c.team).c_str(), u->Overall(id), u->Age(id, year), MoneyKo(rows[k].first).c_str(), kind.c_str());
+    }
+    return 0;
+}
+
 // 장기 능력치 분포 (15 §10): 현역 선수 핵심 능력치의 나이대별·전체 분포
 // 오버롤 분포: 1군·퓨처스 구단 소속선수(육성 제외) 기준 구간 비율과 상위 선수
 int CmdOvr(const Opts& o)
@@ -900,6 +996,10 @@ bool RunUniverseCommand(const std::string& cmd, const Opts& o, int& rc)
         rc = CmdOvr(o);
     } else if (cmd == "dist") {
         rc = CmdDist(o);
+    } else if (cmd == "finance") {
+        rc = CmdFinance(o);
+    } else if (cmd == "contracts") {
+        rc = CmdContracts(o);
     } else {
         return false;
     }

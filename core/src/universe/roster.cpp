@@ -341,6 +341,65 @@ ValidationResult Validate(const Transaction& t, const RosterView& v)
             return Fail(v, "status.org", "현역 선수가 아님");
         }
         return Pass();
+    case TxnType::SalaryContract:
+    case TxnType::Arbitration:
+    case TxnType::ContractExtend:
+        if ((pp->status != PlayerStatus::Active && pp->status != PlayerStatus::Military) || pp->org != t.team) {
+            return Fail(v, "status.org", "구단 소속 선수가 아님");
+        }
+        if (pl->origin == domain::Origin::Domestic && t.type != TxnType::ContractExtend &&
+            t.value < v.rules.economy.minSalary) {
+            return Fail(v, "economy.minSalary", "최저 연봉 미만 (" + std::to_string(t.value) + "만 원)");
+        }
+        return Pass();
+    case TxnType::FaFile:
+        if (pp->status != PlayerStatus::Active || pp->org != t.team || pl->origin != domain::Origin::Domestic) {
+            return Fail(v, "status.org", "FA 신청 대상이 아님");
+        }
+        return Pass();
+    case TxnType::FaSign:
+        if (pp->status != PlayerStatus::FreeAgent || !pp->econ.faFiled) {
+            return Fail(v, "status.freeAgent", "FA 신청 선수가 아님");
+        }
+        if (!IsTopTeam(v.pack, t.team)) {
+            return Fail(v, "status.team", "1군 구단이 아님");
+        }
+        if (ContractedCount(v.state, t.team, true) + 1 > R.contractedMax) {
+            return Fail(v, "roster.contractedMax", "소속선수 정원 초과");
+        }
+        if (t.team != t.team2 && t.team.value < v.state.finance.size() &&
+            v.state.finance[t.team.value].faSignedThisWinter >= v.rules.economy.faIntakeMax) {
+            return Fail(v, "economy.faIntakeMax", "외부 FA 영입 한도 초과");
+        }
+        return Pass();
+    case TxnType::FaCompensation:
+    case TxnType::Trade:
+        if (pp->status != PlayerStatus::Active || pp->org != t.team2 || t.team == t.team2 || !IsTopTeam(v.pack, t.team)) {
+            return Fail(v, "status.org", "이적 대상 구단 소속 선수가 아님");
+        }
+        if (t.type == TxnType::Trade && pl->origin != domain::Origin::Domestic) {
+            return Fail(v, "roster.foreignMax", "외국인 선수 트레이드 미지원 (가정)");
+        }
+        if (t.type == TxnType::Trade) {
+            const int mmdd = v.date.Month() * 100 + v.date.ToYmd().day;
+            if (mmdd > v.rules.economy.tradeDeadlineMmdd && mmdd < 1101) {
+                return Fail(v, "economy.tradeDeadlineMmdd", "트레이드 마감 이후");
+            }
+        }
+        return Pass(); // 소속 정원은 패키지 단위로 실행 전에 확인 (TryTrade)
+    case TxnType::Posting:
+        if (pp->status != PlayerStatus::Active || pp->org != t.team2 || pl->origin != domain::Origin::Domestic) {
+            return Fail(v, "status.org", "해외 진출 대상이 아님");
+        }
+        return Pass();
+    case TxnType::OverseasReturn:
+        if (pp->status != PlayerStatus::Overseas) {
+            return Fail(v, "status.overseas", "해외 진출 선수가 아님");
+        }
+        if (t.team.IsValid() && ContractedCount(v.state, t.team, true) + 1 > R.contractedMax) {
+            return Fail(v, "roster.contractedMax", "소속선수 정원 초과");
+        }
+        return Pass();
     case TxnType::StaffHire:
     case TxnType::StaffFire:
     case TxnType::DutyUnmet:

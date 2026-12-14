@@ -555,9 +555,9 @@ PlayResult StatisticalModel::ResolveFielding(const PlateContext& c, const Batted
         const double fx = spot.distM * dm::Sin(a);
         const double fy = spot.distM * dm::Cos(a);
         const double d = dm::Sqrt((lx - fx) * (lx - fx) + (ly - fy) * (ly - fy));
-        const double speed = p.fielderSpeedMs * (1.0 + 0.15 * Dev(Attr(f, BatAttr::Spd)) +
-                                                 0.1 * Dev(Attr(f, BatAttr::FldRange)));
-        const double react = p.fielderReactionSec * (1.0 - 0.4 * Dev(Attr(f, BatAttr::FldReact)));
+        const double speed = p.fielderSpeedMs * (1.0 + p.airSpeedSpdCoef * Dev(Attr(f, BatAttr::Spd)) +
+                                                 p.airSpeedRangeCoef * Dev(Attr(f, BatAttr::FldRange)));
+        const double react = p.fielderReactionSec * (1.0 - p.airReactCoef * Dev(Attr(f, BatAttr::FldReact)));
         const double margin = ball.hangTimeSec - react - d / speed;
         if (margin > bestMargin) {
             bestMargin = margin;

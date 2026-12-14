@@ -1,4 +1,5 @@
 #include "kbu/match/event_io.hpp"
+#include "kbu/season/responsiveness.hpp"
 #include "kbu/season/season_lite.hpp"
 #include "../rules/rules_fixture.hpp"
 
@@ -167,6 +168,19 @@ TEST(Model_Params, MissingOrUnknownKeyIsError)
     copy = TestPack();
     copy.calibration.erase(copy.calibration.begin());
     EXPECT_FALSE(LoadModelParams(copy).Ok());
+}
+
+TEST(Season_Responsiveness, AttributesMoveMetricsInExpectedDirection)
+{
+    // 빠른 버전: 수준별 40경기, 양 끝(20 vs 80) 방향만 확인. 전체 단조성은 kbu respond (수준별 600경기).
+    const auto report = season::RunResponsiveness(TestPack(), W().rs, W().params, 40, 7);
+    ASSERT_EQ(report.rows.size(), 12u);
+    for (const auto& r : report.rows) {
+        EXPECT_GT((r.values.back() - r.values.front()) * r.direction, 0.0) << r.attribute << " / " << r.metric;
+    }
+    for (const auto& e : report.extremes) {
+        EXPECT_TRUE(e.within) << e.label << " 타율 " << e.avg;
+    }
 }
 
 } // namespace

@@ -5,6 +5,8 @@
 //   kbu batch   [--seed N] [--games N] [--threads N]
 //   kbu hash    [--seed N] [--games N]
 //   kbu bench   [--seed N] [--repeat N]
+//   kbu calib   [--seed N] [--seasons N] [--targets FILE]   보정 목표 대비 리그 지표 표
+//   kbu respond [--seed N] [--games N] [--out FILE]          능력치 반응성·극단값 (06 §9.2)
 // 종료 코드: 0 정상, 1 사용법 오류, 2 데이터 오류, 3 시뮬레이션·정합성 오류
 #include "kbu/base/version.hpp"
 #include "kbu/data/pack.hpp"
@@ -13,6 +15,8 @@
 #include "kbu/match/event_io.hpp"
 #include "kbu/random/rng.hpp"
 #include "kbu/rules/ruleset.hpp"
+#include "kbu/season/calibration.hpp"
+#include "kbu/season/responsiveness.hpp"
 #include "kbu/season/season_lite.hpp"
 
 #include <chrono>
@@ -67,7 +71,9 @@ void Usage()
                 "  season: --seed N --games-per-team N --threads N\n"
                 "  batch:  --seed N --games N --threads N\n"
                 "  hash:   --seed N --games N\n"
-                "  bench:  --seed N --repeat N\n");
+                "  bench:  --seed N --repeat N\n"
+                "  calib:  --seed N --seasons N --targets 파일 (기본 data/calibration/kbo_targets_2026.json)\n"
+                "  respond: --seed N --games N(수준별 경기 수, 기본 600) --out 파일\n");
 }
 
 struct World
@@ -246,6 +252,59 @@ int CmdBench(const Args& a, const World& w)
     return kOk;
 }
 
+int CmdRespond(const Args& a, const World& w)
+{
+    const auto t0 = std::chrono::steady_clock::now();
+    const auto report = season::RunResponsiveness(w.pack, w.rs, w.params, static_cast<int>(a.Int("games", 600)),
+                                                  a.U64("seed", 1), static_cast<int>(a.Int("threads", 0)));
+    const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    const std::string text = report.Render();
+    std::fwrite(text.data(), 1, text.size(), stdout);
+    std::printf("소요 %.1f초 | 전체 %s\n", sec, report.AllPass() ? "통과" : "미달 있음");
+    if (a.Has("out")) {
+        WriteFile(a.Get("out", ""), text);
+    }
+    return report.AllPass() ? kOk : kSim;
+}
+
+int CmdCalib(const Args& a, const World& w)
+{
+    auto targets = season::LoadCalibrationTargets(a.Get("targets", "data/calibration/kbo_targets_2026.json"));
+    if (!targets) {
+        std::fprintf(stderr, "보정 목표 오류: %s\n", targets.GetError().message.c_str());
+        return kData;
+    }
+    season::SeasonRunner runner(w.pack, w.rs, w.params);
+    season::SeasonConfig cfg;
+    cfg.seed = a.U64("seed", 1);
+    cfg.gamesPerTeam = 144 * static_cast<int>(a.Int("seasons", 3));
+    cfg.hashEvents = false;
+    cfg.threads = static_cast<int>(a.Int("threads", 0));
+    auto r = runner.Run(cfg);
+    if (!r) {
+        std::fprintf(stderr, "시뮬레이션 오류: %s\n", r.GetError().message.c_str());
+        return kSim;
+    }
+    std::printf("목표: %s\n%s\n", targets.Value().season.c_str(), r.Value().totals.Describe().c_str());
+    const auto rows = season::CompareToTargets(r.Value().totals, targets.Value());
+    const std::string table = season::RenderCalibrationTable(rows);
+    std::fwrite(table.data(), 1, table.size(), stdout);
+    if (a.Has("out")) {
+        WriteFile(a.Get("out", ""), table);
+    }
+    if (a.Has("csv")) { // 보정 스크립트용: key,sim,target,tol
+        std::string csv = "key,sim,target,tol\n";
+        for (const auto& row : rows) {
+            char line[160];
+            std::snprintf(line, sizeof(line), "%s,%.6f,%.6f,%.6f\n", row.target.key.c_str(), row.sim, row.target.value,
+                          row.target.tol);
+            csv += line;
+        }
+        WriteFile(a.Get("csv", ""), csv);
+    }
+    return r.Value().problems.empty() ? kOk : kSim;
+}
+
 } // namespace
 
 int main(int argc, char** argv)
@@ -298,6 +357,12 @@ int main(int argc, char** argv)
     }
     if (a.command == "hash") {
         return CmdHash(a, w);
+    }
+    if (a.command == "respond") {
+        return CmdRespond(a, w);
+    }
+    if (a.command == "calib") {
+        return CmdCalib(a, w);
     }
     if (a.command == "bench") {
         return CmdBench(a, w);

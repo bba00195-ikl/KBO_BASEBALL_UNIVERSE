@@ -104,6 +104,20 @@ namespace {
     X(pitchIntervalRunnerSec)                                                                                        \
     X(pitchIntervalSdSec)                                                                                            \
     X(pitchDeadTimeSec)                                                                                              \
+    X(pinchHitMinGap)                                                                                                \
+    X(pinchHitRate)                                                                                                  \
+    X(pinchRunMinSpdGap)                                                                                             \
+    X(pinchRunRate)                                                                                                  \
+    X(defensiveSubMinGap)                                                                                            \
+    X(defensiveSubRate)                                                                                              \
+    X(moundVisitRate)                                                                                                \
+    X(moundVisitSec)                                                                                                 \
+    X(pickoffAttemptRate)                                                                                            \
+    X(pickoffOutRate)                                                                                                \
+    X(pickoffSec)                                                                                                    \
+    X(airSpeedSpdCoef)                                                                                               \
+    X(airSpeedRangeCoef)                                                                                             \
+    X(airReactCoef)                                                                                                  \
     X(betweenBattersSec)                                                                                             \
     X(inningBreakSec)                                                                                                \
     X(pitchingChangeSec)

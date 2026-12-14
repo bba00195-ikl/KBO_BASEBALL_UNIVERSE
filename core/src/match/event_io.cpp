@@ -427,6 +427,14 @@ std::string RenderTextLog(const data::LoadedPack& pack, const std::vector<GameEv
             break;
         }
         case EventType::Balk: out += "  · 보크\n"; break;
+        case EventType::PickoffAttempt:
+            if (std::get<PickoffData>(e.data).out) {
+                out += Printf("  · 견제사 (1루 주자 %s)\n", Name(pack, s.bases[0]).c_str());
+            }
+            break;
+        case EventType::MoundVisit:
+            out += Printf("  · 마운드 방문 (%s)\n", Name(pack, std::get<MoundVisitData>(e.data).pitcher).c_str());
+            break;
         case EventType::PitchClockViolation: out += "  · 피치클락 위반\n"; break;
         case EventType::Substitution: {
             const auto& d = std::get<SubstitutionData>(e.data);

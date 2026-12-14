@@ -41,6 +41,22 @@ RunnerMove OutMove(int from, int base, OutKind kind, int timeMs = 0)
     return RunnerMove{from, base, true, kind, false, timeMs};
 }
 
+// 플레이 적용 실패 시 진단 정보 (상황·이동 목록)
+Status Diagnose(Status st, const GameState& s, const PlayResult& play)
+{
+    if (st) {
+        return st;
+    }
+    std::string m = st.GetError().message + " [" + std::to_string(s.inning) + (s.half == Half::Top ? "회초" : "회말") +
+                    " " + std::to_string(s.outs) + "아웃 주자 " + (s.bases[0] ? "1" : "-") + (s.bases[1] ? "2" : "-") +
+                    (s.bases[2] ? "3" : "-") + " 이동:";
+    for (const auto& mv : play.moves) {
+        m += " " + std::to_string(mv.from) + (mv.out ? "x" : ">") + std::to_string(mv.to) + "@" +
+             std::to_string(mv.timeMs);
+    }
+    m += " 타구=" + std::to_string(static_cast<int>(play.battedBall)) + "]";
+    return MakeError(st.GetError().code, m);
+}
 } // namespace
 
 TeamPlan BuildTeamPlan(const data::LoadedPack& pack, TeamId teamId, const std::vector<PlayerId>& unavailable,
@@ -178,6 +194,10 @@ private:
     Status ApplyRunnerPlay(PlayKind kind, std::vector<RunnerMove> moves, std::vector<FieldingCredit> credits = {});
     Status BuntPlay(const PlateContext& ctx);
     std::vector<RunnerMove> AllRunnersAdvance() const;
+    std::vector<PlayerId> Bench(int team) const;
+    bool BenchCovers(int team, Position pos, PlayerId except) const;
+    Status OffensiveSubs();
+    Status DefensiveSubs();
 
     const data::LoadedPack& pack;
     const rules::RuleSet& rs;
@@ -254,6 +274,137 @@ double GameRun::Fatigue(const PitcherAppearance& a) const
     return std::max(0.0, (a.pitches - limit) * p.fatiguePerPitch);
 }
 
+std::vector<PlayerId> GameRun::Bench(int team) const
+{
+    const TeamState& t = S().teams[static_cast<std::size_t>(team)];
+    const TeamSetup& ts = team == kAway ? setup.away : setup.home;
+    std::vector<PlayerId> out;
+    for (PlayerId id : pack.GetTeam(t.team).roster) {
+        if (Pl(id).role != domain::RegisteredRole::Pitcher && !t.IsInGame(id) && !t.IsRemoved(id) &&
+            !Contains(ts.unavailable, id)) {
+            out.push_back(id);
+        }
+    }
+    return out;
+}
+
+// 교체 후에도 그 수비 위치를 맡을 벤치 선수가 남는지 (except = 이번에 투입할 선수)
+bool GameRun::BenchCovers(int team, Position pos, PlayerId except) const
+{
+    if (pos == Position::DesignatedHitter || Pl(except).PositionSkill(pos) > 0) {
+        return true;
+    }
+    for (PlayerId id : Bench(team)) {
+        if (id != except && Pl(id).PositionSkill(pos) > 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+Status GameRun::OffensiveSubs()
+{
+    const GameState& gs = S();
+    const int team = gs.BattingTeam();
+    const int lead = gs.Lead(team);
+    if (gs.inning < 7 || lead > 3 || lead < -3) {
+        return Status::Success();
+    }
+    random::Rng& ai = R(Stream::AI);
+    const TeamState& t = gs.teams[static_cast<std::size_t>(team)];
+    // 대주자: 1·2루의 느린 주자, 동점·1점 차 이내 추격 또는 리드
+    if (lead >= -2 && lead <= 1) {
+        for (int b = 2; b >= 1; --b) {
+            const auto& runner = gs.bases[static_cast<std::size_t>(b - 1)];
+            if (!runner) {
+                continue;
+            }
+            const PlayerId out = runner->player;
+            const int slot = t.SlotOf(out);
+            if (slot < 0 || out == t.pitcher) {
+                continue;
+            }
+            const Position pos = t.positions[static_cast<std::size_t>(slot)];
+            PlayerId best;
+            int bestSpd = Pl(out).Bat(BatAttr::Spd) + static_cast<int>(p.pinchRunMinSpdGap);
+            for (PlayerId id : Bench(team)) {
+                if (Pl(id).Bat(BatAttr::Spd) >= bestSpd && BenchCovers(team, pos, id)) {
+                    bestSpd = Pl(id).Bat(BatAttr::Spd);
+                    best = id;
+                }
+            }
+            if (best.IsValid() && ai.Bernoulli(p.pinchRunRate)) {
+                Status st = rm.Substitute(team, SubKind::PinchRunner, out, best, pos, false);
+                if (!st) {
+                    return st;
+                }
+            }
+            break; // 한 타석에 대주자 1명까지
+        }
+    }
+    // 대타: 약한 타자 대신 벤치의 강한 타자
+    const PlayerId cur = gs.CurrentBatter();
+    const int slot = t.SlotOf(cur);
+    if (slot < 0 || cur == t.pitcher) {
+        return Status::Success();
+    }
+    const Position pos = t.positions[static_cast<std::size_t>(slot)];
+    PlayerId best;
+    double bestOff = Offense(Pl(cur)) + p.pinchHitMinGap;
+    for (PlayerId id : Bench(team)) {
+        if (Offense(Pl(id)) >= bestOff && BenchCovers(team, pos, id)) {
+            bestOff = Offense(Pl(id));
+            best = id;
+        }
+    }
+    const double urgency = (gs.RunnersOn() > 0 ? 1.0 : 0.6) * (gs.inning >= 8 ? 1.0 : 0.7);
+    if (best.IsValid() && ai.Bernoulli(dm::Clamp(p.pinchHitRate * urgency, 0.0, 1.0))) {
+        return rm.Substitute(team, SubKind::PinchHitter, cur, best, pos, false);
+    }
+    return Status::Success();
+}
+
+Status GameRun::DefensiveSubs()
+{
+    const GameState& gs = S();
+    const int team = gs.FieldingTeam();
+    const TeamState& t = gs.teams[static_cast<std::size_t>(team)];
+    random::Rng& ai = R(Stream::AI);
+    const int lead = gs.Lead(team);
+    for (std::size_t slot = 0; slot < 9; ++slot) {
+        const Position pos = t.positions[slot];
+        const PlayerId cur = t.order[slot];
+        if (pos == Position::DesignatedHitter || pos == Position::Pitcher || cur == t.pitcher) {
+            continue;
+        }
+        const int curSkill = Pl(cur).PositionSkill(pos);
+        // 수비 불가 선수(대타·대주자가 들어간 자리)는 반드시, 경기 후반 리드 시 핵심 위치는 수비 강화
+        const bool mustFix = curSkill == 0;
+        const bool keyPos = pos == Position::Catcher || pos == Position::Shortstop || pos == Position::SecondBase ||
+                            pos == Position::CenterField;
+        const bool lateLead = gs.inning >= 8 && lead >= 1 && lead <= 3 && keyPos;
+        if (!mustFix && !lateLead) {
+            continue;
+        }
+        PlayerId best;
+        int bestSkill = mustFix ? 0 : curSkill + static_cast<int>(p.defensiveSubMinGap) - 1;
+        for (PlayerId id : Bench(team)) {
+            if (Pl(id).PositionSkill(pos) > bestSkill) {
+                bestSkill = Pl(id).PositionSkill(pos);
+                best = id;
+            }
+        }
+        if (!best.IsValid() || (!mustFix && !ai.Bernoulli(p.defensiveSubRate))) {
+            continue;
+        }
+        Status st = rm.Substitute(team, SubKind::Defensive, cur, best, pos, false);
+        if (!st) {
+            return st;
+        }
+    }
+    return Status::Success();
+}
+
 Status GameRun::ManagePitching()
 {
     const int def = S().FieldingTeam();
@@ -267,7 +418,9 @@ Status GameRun::ManagePitching()
         const Player& pl = Pl(app.pitcher);
         if (app.starter) {
             const double staLimit = p.staminaBasePitches + p.staminaPerPoint * (pl.Pit(PitAttr::Sta) - 50) + 15.0;
-            const double limit = std::min<double>(mgr.starterPitchLimit, staLimit) - 10.0 * (mgr.quickHook - 0.5);
+            // 감독 한도도 체력에 따라 늘고 준다 (체력 좋은 선발은 더 길게)
+            const double mgrLimit = mgr.starterPitchLimit + 0.5 * p.staminaPerPoint * (pl.Pit(PitAttr::Sta) - 50);
+            const double limit = std::min(mgrLimit, staLimit) - 10.0 * (mgr.quickHook - 0.5);
             change = app.pitches >= limit || app.runsAllowed >= p.pullRunsAllowed || Fatigue(app) > 1.2 ||
                      (inningStart && S().inning >= 6 && app.pitches >= limit - 12.0);
         } else {
@@ -284,6 +437,15 @@ Status GameRun::ManagePitching()
         }
     }
     if (!change) {
+        // 위기 상황 마운드 방문 (이닝당 1회)
+        if (S().RunnersOn() >= 2 && app.visitsThisInning == 0 && app.battersFaced >= 1 &&
+            R(Stream::AI).Bernoulli(p.moundVisitRate)) {
+            auto v = rm.MoundVisit(def);
+            if (!v) {
+                return v.GetError();
+            }
+            durationSec += p.moundVisitSec;
+        }
         return Status::Success();
     }
     const PlayerId next = ChooseReliever(def);
@@ -349,7 +511,7 @@ Status GameRun::ApplyRunnerPlay(PlayKind kind, std::vector<RunnerMove> moves, st
     if (kind == PlayKind::StolenBase || kind == PlayKind::WildPitch || kind == PlayKind::PassedBall) {
         clock.OnRunnerAdvanced();
     }
-    return rm.ApplyPlay(play);
+    return Diagnose(rm.ApplyPlay(play), S(), play);
 }
 
 Status GameRun::PrePitchRunning(bool& consumed)
@@ -365,6 +527,29 @@ Status GameRun::PrePitchRunning(bool& consumed)
         consumed = true;
         clock.OnRunnerAdvanced();
         return rm.ApplyBalk();
+    }
+    // 견제: 1루 주자 (2루 비었을 때)
+    if (st.bases[0] && !st.bases[1]) {
+        const Player& r1 = Pl(st.bases[0]->player);
+        const Player& pit = Pl(st.CurrentPitcher());
+        const double attempt = p.pickoffAttemptRate * (1.0 + 0.5 * Dev(r1.Bat(BatAttr::Stl)));
+        if (R(Stream::AI).Bernoulli(dm::Clamp(attempt, 0.0, 0.5))) {
+            consumed = true;
+            durationSec += p.pickoffSec;
+            const double outProb =
+                p.pickoffOutRate * dm::Exp(0.8 * Dev(pit.Pit(PitAttr::Hld)) - 0.8 * Dev(r1.Bat(BatAttr::Brs)));
+            const bool out = run.Bernoulli(dm::Clamp(outProb, 0.0, 0.3));
+            rm.Record(EventType::PickoffAttempt, PickoffData{pit.id, 1, out});
+            if (clock.OnDisengagement(out) == rules::ClockPenalty::Balk) {
+                return rm.ApplyBalk(); // 퓨처스: 투수판 이탈 한도 초과
+            }
+            if (out) {
+                return ApplyRunnerPlay(PlayKind::Pickoff, {OutMove(1, 1, OutKind::Tag)},
+                                       {{Position::Pitcher, CreditKind::Assist},
+                                        {Position::FirstBase, CreditKind::Putout}});
+            }
+            return Status::Success();
+        }
     }
     // 도루: 1루 → 2루 (2루 비었을 때), 2루 → 3루 (드물게)
     int from = 0;
@@ -411,25 +596,32 @@ Status GameRun::BuntPlay(const PlateContext& ctx)
     play.bunt = true;
     play.battedBall = BattedBallType::GroundBall;
     const double u = rf.NextDouble01();
-    if (u < success) { // 희생번트 성공
+    if (u < success) { // 희생번트 성공: 타자 아웃, 밀려나는 주자만 한 루씩 (3루 주자는 만루가 아니면 머문다)
         play.moves.push_back(OutMove(kBatter, 1, OutKind::Force, 3000));
-        for (auto m : AllRunnersAdvance()) {
-            m.timeMs = 2000;
-            if (m.to <= 3 || S().RunnersOn() == 3) {
-                play.moves.push_back(m);
-            }
+        const auto& b = S().bases;
+        const bool move1 = b[0].has_value();
+        const bool move2 = b[1].has_value() && (move1 || !b[2].has_value());
+        const bool move3 = b[2].has_value() && move1 && b[1].has_value();
+        if (move3) {
+            play.moves.push_back(Move(3, 4, 2000));
         }
-        // 3루 주자는 스퀴즈가 아니면 머문다: 만루가 아니면 3루 주자 이동 제거
-        if (S().RunnersOn() != 3) {
-            std::erase_if(play.moves, [](const RunnerMove& m) { return m.from == 3; });
+        if (move2) {
+            play.moves.push_back(Move(2, 3, 2000));
+        }
+        if (move1) {
+            play.moves.push_back(Move(1, 2, 2000));
         }
         play.credits = {{Position::Pitcher, CreditKind::Assist}, {Position::FirstBase, CreditKind::Putout}};
     } else if (u < success + (1.0 - success) * 0.5) { // 선행 주자 포스 아웃
-        const int lead = S().bases[1] && S().bases[0] ? 2 : 1;
+        const int lead = S().bases[1] ? 2 : 1;
+        const bool forced = lead == 1 || S().bases[0].has_value();
         play.moves.push_back(Move(kBatter, 1, 3000));
-        play.moves.push_back(OutMove(lead, lead + 1, OutKind::Force, 1800));
-        if (lead == 2) {
+        play.moves.push_back(OutMove(lead, lead + 1, forced ? OutKind::Force : OutKind::Tag, 1800));
+        if (lead == 2 && S().bases[0]) {
             play.moves.push_back(Move(1, 2, 2000));
+            if (S().bases[2]) { // 만루: 3루 주자도 밀려 득점
+                play.moves.push_back(Move(3, 4, 1500));
+            }
         }
         play.credits = {{Position::Pitcher, CreditKind::Assist},
                         {lead == 2 ? Position::ThirdBase : Position::Shortstop, CreditKind::Putout}};
@@ -442,7 +634,7 @@ Status GameRun::BuntPlay(const PlateContext& ctx)
     if (!r) {
         return r.GetError();
     }
-    return rm.ApplyPlay(play);
+    return Diagnose(rm.ApplyPlay(play), S(), play);
 }
 
 Status GameRun::ThrowPitch()
@@ -489,13 +681,16 @@ Status GameRun::ThrowPitch()
 
     // 몸에 맞는 공
     const double insideDist = (ctx.batterLeft ? pitch.plateX : -pitch.plateX) - ctx.zone.halfWidthCm;
-    if (insideDist > 12.0 && pitchRng.Bernoulli(p.hitByPitchRate * std::min(1.0, (insideDist - 12.0) / 15.0))) {
+    if (insideDist > 6.0 && pitchRng.Bernoulli(dm::Clamp(p.hitByPitchRate * (insideDist - 6.0) / 20.0, 0.0, 0.9))) {
         result.call = PitchCall::HitByPitch;
         auto r = rm.ApplyPitch(result);
         return r ? Status::Success() : Status(r.GetError());
     }
 
-    // 번트 작전
+    // 번트 작전 (도루 등으로 주자 상황이 바뀌면 해제)
+    if (buntMode && ((!st.bases[0] && !st.bases[1]) || st.bases[2])) {
+        buntMode = false;
+    }
     if (buntMode && st.strikes < 2) {
         const double outside = std::max(0.0, std::abs(pitch.plateX) - ctx.zone.halfWidthCm);
         if (inZone || outside < 8.0) {
@@ -527,7 +722,7 @@ Status GameRun::ThrowPitch()
             const BattedBallData ball = model.ResolveBattedBall(ctx, pitch, inZone, R(Stream::BattedBall));
             rm.Record(EventType::BattedBall, ball);
             const PlayResult play = model.ResolveFielding(ctx, ball, R(Stream::Fielding), R(Stream::Running));
-            return rm.ApplyPlay(play);
+            return Diagnose(rm.ApplyPlay(play), S(), play);
         }
         result.call = contact == ContactResult::Miss      ? PitchCall::SwingingStrike
                       : contact == ContactResult::FoulTip ? PitchCall::FoulTip
@@ -555,7 +750,7 @@ Status GameRun::ThrowPitch()
                 k.moves.push_back(OutMove(kBatter, 1, OutKind::Force, 3500));
                 k.credits = {{Position::Catcher, CreditKind::Assist}, {Position::FirstBase, CreditKind::Putout}};
             }
-            return rm.ApplyPlay(k);
+            return Diagnose(rm.ApplyPlay(k), S(), k);
         }
     }
     // 폭투·포일 (투구 후 주자 진루)
@@ -610,6 +805,10 @@ Result<GameSummary> GameRun::Run()
         if (S().halfIndex != lastHalf) {
             lastHalf = S().halfIndex;
             durationSec += p.inningBreakSec;
+            st = DefensiveSubs();
+            if (!st) {
+                return st.GetError();
+            }
         }
         // 타석 시작: 투수 운용·고의4구·번트 작전
         const bool paStart = S().balls == 0 && S().strikes == 0 && S().paPitches == 0;
@@ -621,6 +820,10 @@ Result<GameSummary> GameRun::Run()
                 buntMode = false;
                 durationSec += p.betweenBattersSec;
                 st = ManagePitching();
+                if (!st) {
+                    return st.GetError();
+                }
+                st = OffensiveSubs();
                 if (!st) {
                     return st.GetError();
                 }
@@ -638,11 +841,18 @@ Result<GameSummary> GameRun::Run()
                     }
                     continue;
                 }
-                // 희생번트: 7회 이후, 무사 1루, 1점 차 이내, 약한 타자
+                // 희생번트: 무사(또는 1사) 1루·2루·1·2루, 3점 차 이내. 접전·경기 후반·약한 타자일수록 자주
                 const double buntTendency = pack.GetTeam(gs.Offense().team).manager.buntTendency;
-                if (gs.inning >= 7 && gs.outs == 0 && gs.bases[0] && !gs.bases[1] && std::abs(lead) <= 1 &&
-                    Offense(batter) < 48.0 && R(Stream::AI).Bernoulli(p.buntAttemptRate * buntTendency * 2.0)) {
-                    buntMode = true;
+                const bool buntBases = (gs.bases[0] || gs.bases[1]) && !gs.bases[2];
+                if (buntBases && gs.outs <= 1 && std::abs(lead) <= 3) {
+                    double pb = p.buntAttemptRate * buntTendency * 2.0;
+                    pb *= gs.outs == 0 ? 1.0 : 0.25;
+                    pb *= gs.inning >= 7 ? 1.6 : 1.0;
+                    pb *= std::abs(lead) <= 1 ? 1.4 : 0.6;
+                    pb *= dm::Clamp(1.0 + (52.0 - Offense(batter)) / 10.0, 0.2, 2.5);
+                    if (R(Stream::AI).Bernoulli(dm::Clamp(pb, 0.0, 0.9))) {
+                        buntMode = true;
+                    }
                 }
             }
         }

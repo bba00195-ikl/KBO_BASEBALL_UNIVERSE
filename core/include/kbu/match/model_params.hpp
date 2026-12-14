@@ -133,6 +133,24 @@ struct ModelParams
     double pitchIntervalRunnerSec = 0.0;
     double pitchIntervalSdSec = 0.0;
     double pitchDeadTimeSec = 0.0;   // 투구 후 공 반환 등 피치클락 밖 시간
+
+    // 감독 AI: 대타·대주자·대수비·마운드 방문·견제
+    double pinchHitMinGap = 0.0;      // 벤치 타자 공격력이 이만큼 높아야 대타 고려
+    double pinchHitRate = 0.0;
+    double pinchRunMinSpdGap = 0.0;   // 주자 대비 벤치 주력 차이
+    double pinchRunRate = 0.0;
+    double defensiveSubMinGap = 0.0;  // 수비 숙련 차이 (경기 후반 리드 시)
+    double defensiveSubRate = 0.0;
+    double moundVisitRate = 0.0;      // 위기(주자 2명 이상) 타석 시작 시 방문 확률
+    double moundVisitSec = 0.0;
+    double pickoffAttemptRate = 0.0;  // 1루 주자, 투구 전 견제 확률
+    double pickoffOutRate = 0.0;      // 견제 1회당 견제사 확률 (평균 주자)
+    double pickoffSec = 0.0;
+
+    // 뜬공 포구: 수비수 이동 속도·반응 민감도
+    double airSpeedSpdCoef = 0.0;    // 주력(SPD) 편차당 이동 속도 비율
+    double airSpeedRangeCoef = 0.0;  // 수비 범위 편차당 이동 속도 비율
+    double airReactCoef = 0.0;       // 반응(FLD_REACT) 편차당 반응 시간 감소 비율
     double betweenBattersSec = 0.0;
     double inningBreakSec = 0.0;
     double pitchingChangeSec = 0.0;

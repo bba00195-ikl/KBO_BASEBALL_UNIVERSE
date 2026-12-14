@@ -1,0 +1,21 @@
+# 빌드·실행 산출물
+/out/
+/build/
+CMakeUserPresets.json
+
+# IDE
+.vs/
+.vscode/
+*.user
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 세이브·실행 결과
+*.kbusave
+*.sqlite
+
+# 로컬 Claude 설정
+.claude/settings.local.json

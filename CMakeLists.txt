@@ -20,6 +20,8 @@ add_compile_definitions(_HAS_EXCEPTIONS=0)
 
 # ---------------------------------------------------------------- 외부 라이브러리
 include(FetchContent)
+# 외부 라이브러리의 오래된 cmake_minimum_required 경고를 숨긴다.
+set(CMAKE_WARN_DEPRECATED OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(yyjson
     URL https://github.com/ibireme/yyjson/archive/refs/tags/0.10.0.zip
     URL_HASH SHA256=5c656e136327982a894844442d00624312215935e36169f04cafd88a8398789f
@@ -43,8 +45,9 @@ function(kbu_set_warnings target)
 endfunction()
 
 # ---------------------------------------------------------------- 타깃
-add_library(kbu_core STATIC
-    core/src/base/version.cpp)
+file(GLOB_RECURSE KBU_CORE_SOURCES CONFIGURE_DEPENDS core/src/*.cpp)
+file(GLOB_RECURSE KBU_CORE_HEADERS CONFIGURE_DEPENDS core/include/*.hpp)
+add_library(kbu_core STATIC ${KBU_CORE_SOURCES} ${KBU_CORE_HEADERS})
 target_include_directories(kbu_core PUBLIC core/include)
 target_link_libraries(kbu_core PUBLIC yyjson)
 kbu_set_warnings(kbu_core)
@@ -55,8 +58,9 @@ target_link_libraries(kbu_cli PRIVATE kbu_core)
 kbu_set_warnings(kbu_cli)
 
 enable_testing()
-add_executable(kbu_tests
-    tests/unit/smoke_test.cpp)
+file(GLOB_RECURSE KBU_TEST_SOURCES CONFIGURE_DEPENDS tests/*.cpp)
+add_executable(kbu_tests ${KBU_TEST_SOURCES})
+target_compile_definitions(kbu_tests PRIVATE KBU_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 target_link_libraries(kbu_tests PRIVATE kbu_core GTest::gtest_main)
 kbu_set_warnings(kbu_tests)
 include(GoogleTest)

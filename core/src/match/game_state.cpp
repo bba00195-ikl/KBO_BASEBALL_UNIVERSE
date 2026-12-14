@@ -45,6 +45,7 @@ std::string_view EventTypeName(EventType t)
     case EventType::PitchClockViolation: return "PitchClockViolation";
     case EventType::MoundVisit: return "MoundVisit";
     case EventType::Balk: return "Balk";
+    case EventType::FieldingCredit: return "FieldingCredit";
     case EventType::InningEnd: return "InningEnd";
     case EventType::GameEnd: return "GameEnd";
     }
@@ -106,6 +107,10 @@ EventSnapshot GameState::Snapshot() const
     }
     s.scoreAway = teams[kAway].runs;
     s.scoreHome = teams[kHome].runs;
+    if (started) {
+        s.batter = CurrentBatter();
+        s.pitcher = CurrentPitcher();
+    }
     return s;
 }
 

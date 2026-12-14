@@ -1,5 +1,16 @@
 # CHANGELOG — 설계 문서 변경 이력
 
+## v0.5 — 2026-12-14 (4단계 M2: 시뮬레이션 동작)
+
+### 추가 (코드)
+- 4-7 `match`: `ModelParams`(보정 계수 100개, `calibration.json`), `IPlayModel` 인터페이스와 `StatisticalModel` (투구·스윙·접촉·타구·간이 탄도·수비·주루·도루·폭투·사구·보크·번트)
+- 4-8 `match`: `MatchEngine` (투구 루프, 피치클락, 날씨, 감독 AI: 라인업·로테이션·불펜 역할·투수 교체·고의4구·희생번트)
+- 4-9 `match`: 박스스코어(이벤트 집계), 정합성 검사, JSONL 출력, 한국어 텍스트 중계 로그, 이벤트 해시
+- 4-10 `season`·`tools/cli`: 간이 시즌(라운드로빈 일정, 투수 휴식, 하루 단위 병렬), `kbu.exe` 명령 (verify·game·season·batch·hash·bench)
+- 테스트 415개, 샘플 경기 로그 `docs/samples/m2_sample_game.txt`
+
+### 변경 (문서)
+- 12: §12.2 단순화 목록 추가, §12.3 M2 구현 결정
 ## v0.4 — 2026-12-14 (4단계 M1: 규칙 엔진)
 
 ### 추가 (코드)

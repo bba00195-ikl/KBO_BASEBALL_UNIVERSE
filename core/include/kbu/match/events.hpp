@@ -28,6 +28,7 @@ enum class EventType : std::uint8_t
     PitchClockViolation,
     MoundVisit,
     Balk,
+    FieldingCredit,
     InningEnd,
     GameEnd,
 };
@@ -45,6 +46,16 @@ struct EventSnapshot
     std::array<PlayerId, 3> bases{};
     int scoreAway = 0;
     int scoreHome = 0;
+    PlayerId batter;  // 현재 타자
+    PlayerId pitcher; // 현재 수비 팀 투수
+};
+
+struct FieldingCreditData
+{
+    int team = kAway;
+    PlayerId fielder;
+    domain::Position position = domain::Position::Pitcher;
+    CreditKind kind = CreditKind::Putout;
 };
 
 struct GameStartData
@@ -196,7 +207,8 @@ struct NoData
 
 using EventPayload = std::variant<NoData, GameStartData, LineupData, PitchThrownData, PitchResultData, BattedBallData,
                                   RunnerAdvanceData, OutData, RunData, PlateAppearanceEndData, SubstitutionData,
-                                  StolenBaseData, PickoffData, ClockViolationData, MoundVisitData, GameEndData>;
+                                  StolenBaseData, PickoffData, ClockViolationData, MoundVisitData, GameEndData,
+                                  FieldingCreditData>;
 
 struct GameEvent
 {
@@ -219,6 +231,27 @@ class EventLog : public IEventSink
 public:
     void OnEvent(const GameEvent& event) override { events.push_back(event); }
     std::vector<GameEvent> events;
+};
+
+// 여러 구독자에게 같은 이벤트를 전달
+class MultiSink : public IEventSink
+{
+public:
+    void Add(IEventSink* sink)
+    {
+        if (sink != nullptr) {
+            sinks.push_back(sink);
+        }
+    }
+    void OnEvent(const GameEvent& event) override
+    {
+        for (IEventSink* s : sinks) {
+            s->OnEvent(event);
+        }
+    }
+
+private:
+    std::vector<IEventSink*> sinks;
 };
 
 } // namespace kbu::match

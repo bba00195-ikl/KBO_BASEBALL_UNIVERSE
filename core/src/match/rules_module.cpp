@@ -614,6 +614,8 @@ Status RulesModule::ApplyMoves(const PlayResult& input, bool batterPlay, std::op
         if (c.kind == CreditKind::Error) {
             ++state.Defense().errors;
         }
+        Emit(EventType::FieldingCredit,
+             FieldingCreditData{state.FieldingTeam(), state.Defense().FielderAt(c.position), c.position, c.kind});
     }
     state.earnedOuts += playOuts + play.errorPreventedOuts + (play.batterReachedOnError ? 1 : 0);
     CurrentAppearance(state.FieldingTeam()).outsRecorded += playOuts;

@@ -53,6 +53,9 @@ public:
     // 강우 등으로 경기 중단 확정. 정식 경기 요건 미달이면 노게임.
     Status CallGame();
 
+    // 엔진이 만든 이벤트(투구 궤적, 타구, 도루 시도 등)를 같은 순번 체계로 기록한다.
+    void Record(EventType type, EventPayload data) { Emit(type, std::move(data)); }
+
     bool IsInfieldFlySituation() const;
     bool CanBatterRunOnDroppedThirdStrike() const;
 

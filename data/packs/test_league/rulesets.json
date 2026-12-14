@@ -1,0 +1,69 @@
+{
+ "rulesets": [
+  {
+   "id": "KBO_BASE",
+   "extends": null,
+   "values": {
+    "game.regulationInnings": 9,
+    "game.maxInnings": 12,
+    "game.designatedHitter": true,
+    "game.autoIntentionalWalk": true,
+    "game.extraInningRunner": false,
+    "game.calledGameMinInnings": {"value": 5, "source": "10§3"},
+    "game.coachVisitsBeforeRemoval": {"value": 2, "source": "10§3"},
+    "game.shiftRestriction": false,
+    "abs.enabled": false,
+    "abs.topRatio": 0.5635,
+    "abs.bottomRatio": 0.2764,
+    "abs.plateWidthCm": 43.18,
+    "abs.sideMarginCm": 2.0,
+    "abs.ballRadiusIncluded": {"value": true, "assumed": true, "source": "05§8.2"},
+    "abs.ballRadiusCm": 3.68,
+    "pitchClock.enabled": false,
+    "pitchClock.noRunnerSec": 20,
+    "pitchClock.runnerSec": 25,
+    "pitchClock.betweenBattersSec": 33,
+    "pitchClock.batterReadySec": 8,
+    "pitchClock.batterTimeoutsPerPA": 2,
+    "pitchClock.disengagementLimit": 0,
+    "roster.activeMax": 28,
+    "roster.gameEligibleMax": 26,
+    "roster.foreignMax": 3,
+    "roster.asiaQuotaMax": 0
+   }
+  },
+  {
+   "id": "KBO_2025",
+   "extends": "KBO_BASE",
+   "values": {
+    "game.maxInnings": {"value": 11, "source": "10§3"},
+    "game.shiftRestriction": {"value": true, "source": "10§3"},
+    "abs.enabled": {"value": true, "source": "10§4"},
+    "abs.topRatio": {"value": 0.5575, "source": "10§4"},
+    "abs.bottomRatio": {"value": 0.2704, "source": "10§4"},
+    "pitchClock.enabled": {"value": true, "source": "10§5"}
+   }
+  },
+  {
+   "id": "KBO_2026",
+   "extends": "KBO_2025",
+   "values": {
+    "pitchClock.noRunnerSec": {"value": 18, "source": "10§5"},
+    "pitchClock.runnerSec": {"value": 23, "source": "10§5"},
+    "roster.activeMax": {"value": 29, "source": "10§6"},
+    "roster.gameEligibleMax": {"value": 28, "assumed": true, "source": "10§6 (27/28 출처 충돌)"},
+    "roster.asiaQuotaMax": {"value": 1, "source": "10§7"}
+   }
+  },
+  {
+   "id": "KBO_FUTURES_2026",
+   "extends": "KBO_2026",
+   "values": {
+    "game.maxInnings": {"value": 12, "assumed": true, "source": "10§11 (승부치기 보도와 충돌)"},
+    "pitchClock.betweenBattersSec": {"value": 30, "source": "10§5"},
+    "pitchClock.batterTimeoutsPerPA": {"value": 1, "source": "10§5"},
+    "pitchClock.disengagementLimit": {"value": 3, "source": "10§5"}
+   }
+  }
+ ]
+}

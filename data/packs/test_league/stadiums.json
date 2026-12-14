@@ -1,0 +1,634 @@
+{
+ "stadiums": [
+  {
+   "id": "test:stadium_blue_hawks",
+   "nameKo": "서울 베이스볼파크",
+   "foulTerritory": 0.89,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 21000,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9588,
+     "heightCm": 357
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11397,
+     "heightCm": 335
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12306,
+     "heightCm": 343
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11340,
+     "heightCm": 329
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9530,
+     "heightCm": 465
+    }
+   ],
+   "monthlyTempC": [
+    -0.5,
+    1.9,
+    5.7,
+    14.4,
+    17.1,
+    22.1,
+    26.4,
+    25.4,
+    22.2,
+    15.3,
+    7.1,
+    0.1
+   ],
+   "monthlyRainProb": [
+    0.052,
+    0.052,
+    0.094,
+    0.133,
+    0.119,
+    0.211,
+    0.314,
+    0.253,
+    0.146,
+    0.095,
+    0.078,
+    0.065
+   ]
+  },
+  {
+   "id": "test:stadium_seagulls",
+   "nameKo": "인천 베이스볼파크",
+   "foulTerritory": 1.05,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 20500,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 10001,
+     "heightCm": 357
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11277,
+     "heightCm": 506
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 11997,
+     "heightCm": 497
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 10905,
+     "heightCm": 436
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9630,
+     "heightCm": 483
+    }
+   ],
+   "monthlyTempC": [
+    -2.1,
+    1.4,
+    5.5,
+    13.0,
+    16.5,
+    22.9,
+    26.0,
+    26.3,
+    21.7,
+    13.8,
+    8.0,
+    0.3
+   ],
+   "monthlyRainProb": [
+    0.05,
+    0.057,
+    0.09,
+    0.13,
+    0.139,
+    0.229,
+    0.303,
+    0.313,
+    0.18,
+    0.095,
+    0.077,
+    0.055
+   ]
+  },
+  {
+   "id": "test:stadium_thunders",
+   "nameKo": "수원 베이스볼파크",
+   "foulTerritory": 0.9,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 19500,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9732,
+     "heightCm": 388
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11627,
+     "heightCm": 500
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12118,
+     "heightCm": 515
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11446,
+     "heightCm": 546
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9552,
+     "heightCm": 399
+    }
+   ],
+   "monthlyTempC": [
+    -0.8,
+    -0.1,
+    7.2,
+    14.2,
+    18.1,
+    21.9,
+    24.6,
+    25.4,
+    22.1,
+    13.9,
+    8.0,
+    2.3
+   ],
+   "monthlyRainProb": [
+    0.048,
+    0.06,
+    0.098,
+    0.117,
+    0.134,
+    0.199,
+    0.306,
+    0.252,
+    0.137,
+    0.092,
+    0.071,
+    0.068
+   ]
+  },
+  {
+   "id": "test:stadium_stars",
+   "nameKo": "대전 베이스볼파크",
+   "foulTerritory": 0.97,
+   "surface": "turf",
+   "roof": "open",
+   "capacity": 17500,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9708,
+     "heightCm": 392
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11257,
+     "heightCm": 457
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12464,
+     "heightCm": 450
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 10918,
+     "heightCm": 500
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9368,
+     "heightCm": 398
+    }
+   ],
+   "monthlyTempC": [
+    -2.9,
+    0.8,
+    6.8,
+    13.5,
+    17.7,
+    22.1,
+    27.3,
+    25.7,
+    21.4,
+    14.7,
+    6.9,
+    0.9
+   ],
+   "monthlyRainProb": [
+    0.047,
+    0.061,
+    0.092,
+    0.127,
+    0.14,
+    0.194,
+    0.281,
+    0.262,
+    0.166,
+    0.089,
+    0.082,
+    0.061
+   ]
+  },
+  {
+   "id": "test:stadium_phoenix",
+   "nameKo": "광주 베이스볼파크",
+   "foulTerritory": 0.92,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 19000,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9739,
+     "heightCm": 469
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11285,
+     "heightCm": 495
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12498,
+     "heightCm": 381
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11631,
+     "heightCm": 402
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 10085,
+     "heightCm": 455
+    }
+   ],
+   "monthlyTempC": [
+    -3.0,
+    0.6,
+    6.8,
+    14.4,
+    19.2,
+    22.6,
+    26.8,
+    26.1,
+    21.6,
+    13.6,
+    8.7,
+    0.8
+   ],
+   "monthlyRainProb": [
+    0.044,
+    0.057,
+    0.113,
+    0.132,
+    0.14,
+    0.216,
+    0.307,
+    0.259,
+    0.176,
+    0.087,
+    0.092,
+    0.063
+   ]
+  },
+  {
+   "id": "test:stadium_blazes",
+   "nameKo": "대구 베이스볼파크",
+   "foulTerritory": 1.07,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 22000,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9457,
+     "heightCm": 474
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 10937,
+     "heightCm": 322
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 11896,
+     "heightCm": 417
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11299,
+     "heightCm": 465
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9818,
+     "heightCm": 393
+    }
+   ],
+   "monthlyTempC": [
+    -2.0,
+    -0.4,
+    8.0,
+    12.0,
+    17.6,
+    24.4,
+    25.7,
+    26.3,
+    22.2,
+    16.4,
+    7.5,
+    1.7
+   ],
+   "monthlyRainProb": [
+    0.048,
+    0.051,
+    0.106,
+    0.119,
+    0.14,
+    0.181,
+    0.357,
+    0.258,
+    0.164,
+    0.082,
+    0.07,
+    0.061
+   ]
+  },
+  {
+   "id": "test:stadium_mariners",
+   "nameKo": "부산 베이스볼파크",
+   "foulTerritory": 1.01,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 23000,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9749,
+     "heightCm": 492
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11568,
+     "heightCm": 571
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12351,
+     "heightCm": 555
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11590,
+     "heightCm": 528
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9771,
+     "heightCm": 517
+    }
+   ],
+   "monthlyTempC": [
+    -1.3,
+    -0.1,
+    6.5,
+    12.8,
+    18.1,
+    21.9,
+    25.4,
+    26.0,
+    22.3,
+    16.3,
+    6.8,
+    1.8
+   ],
+   "monthlyRainProb": [
+    0.051,
+    0.069,
+    0.107,
+    0.119,
+    0.132,
+    0.174,
+    0.351,
+    0.264,
+    0.139,
+    0.087,
+    0.078,
+    0.056
+   ]
+  },
+  {
+   "id": "test:stadium_mountaineers",
+   "nameKo": "창원 베이스볼파크",
+   "foulTerritory": 0.89,
+   "surface": "turf",
+   "roof": "dome",
+   "capacity": 19000,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9906,
+     "heightCm": 318
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11192,
+     "heightCm": 301
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12456,
+     "heightCm": 413
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11198,
+     "heightCm": 310
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9913,
+     "heightCm": 407
+    }
+   ],
+   "monthlyTempC": [
+    22.0,
+    22.0,
+    22.0,
+    22.0,
+    22.0,
+    22.0,
+    22.0,
+    22.0,
+    22.0,
+    22.0,
+    22.0,
+    22.0
+   ],
+   "monthlyRainProb": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test:stadium_orcas",
+   "nameKo": "울진 베이스볼파크",
+   "foulTerritory": 1.03,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 19000,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9584,
+     "heightCm": 244
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11258,
+     "heightCm": 398
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12215,
+     "heightCm": 310
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11144,
+     "heightCm": 387
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9470,
+     "heightCm": 264
+    }
+   ],
+   "monthlyTempC": [
+    -0.5,
+    1.2,
+    7.8,
+    12.3,
+    18.5,
+    22.9,
+    24.6,
+    25.8,
+    22.1,
+    14.7,
+    7.0,
+    1.9
+   ],
+   "monthlyRainProb": [
+    0.055,
+    0.069,
+    0.102,
+    0.124,
+    0.14,
+    0.227,
+    0.316,
+    0.311,
+    0.136,
+    0.082,
+    0.071,
+    0.06
+   ]
+  },
+  {
+   "id": "test:stadium_falcons",
+   "nameKo": "청주 베이스볼파크",
+   "foulTerritory": 0.9,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 23500,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9677,
+     "heightCm": 369
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11349,
+     "heightCm": 370
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 11855,
+     "heightCm": 435
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11600,
+     "heightCm": 296
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9927,
+     "heightCm": 375
+    }
+   ],
+   "monthlyTempC": [
+    -2.8,
+    1.6,
+    7.9,
+    11.5,
+    18.7,
+    23.2,
+    25.2,
+    25.1,
+    21.0,
+    14.2,
+    7.0,
+    0.9
+   ],
+   "monthlyRainProb": [
+    0.052,
+    0.063,
+    0.108,
+    0.125,
+    0.121,
+    0.199,
+    0.288,
+    0.298,
+    0.175,
+    0.095,
+    0.088,
+    0.064
+   ]
+  }
+ ]
+}

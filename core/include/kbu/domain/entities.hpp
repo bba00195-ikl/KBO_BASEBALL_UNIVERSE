@@ -1,0 +1,139 @@
+#pragma once
+
+#include "kbu/base/ids.hpp"
+#include "kbu/domain/attributes.hpp"
+
+#include <array>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+// 4단계 도메인 모델 (07 §3 의 부분집합, 12 §4.5).
+namespace kbu::domain {
+
+enum class Hand : std::uint8_t
+{
+    Right,
+    Left,
+};
+
+enum class BatSide : std::uint8_t
+{
+    Right,
+    Left,
+    Switch,
+};
+
+enum class RegisteredRole : std::uint8_t
+{
+    Pitcher,
+    Fielder,
+    TwoWay,
+};
+
+// 구종 정의 (02 §2.3). 무브먼트는 우투수 기준, 포수 시점 +x = 1루 방향 (cm).
+struct PitchTypeDef
+{
+    std::string key; // "FF", "SL" ...
+    std::string nameKo;
+    double veloRatio = 1.0;  // 직구 대비 구속 비율
+    double breakXCm = 0.0;   // 수평 무브먼트
+    double breakZCm = 0.0;   // 수직 무브먼트 (중력만 받은 궤적 대비)
+    double staminaCost = 1.0; // 체력 소모 계수
+    bool isFastball = false;
+};
+
+struct PitchSkill
+{
+    std::uint16_t typeIndex = 0; // LoadedPack::pitchTypes 인덱스
+    int proficiency = kAttrAverage;
+};
+
+struct Tendencies
+{
+    double tempo = 0.5; // 투구 템포 (0 빠름 ~ 1 느림), 피치클락 시간 생성용
+};
+
+struct Player
+{
+    PlayerId id;
+    std::string sourceId;
+    std::string nameKo;
+    int birthYear = 2000;
+    int birthMonth = 1;
+    int birthDay = 1;
+    Hand throws = Hand::Right;
+    BatSide bats = BatSide::Right;
+    int heightCm = 180;
+    int weightKg = 80;
+    RegisteredRole role = RegisteredRole::Fielder;
+    Position primaryPosition = Position::DesignatedHitter;
+    std::array<std::uint8_t, kPositionCount> positionSkill{}; // 0 = 소화 불가
+    std::array<std::uint8_t, kBatAttrCount> bat{};
+    std::array<std::uint8_t, kPitAttrCount> pit{};
+    std::array<std::uint8_t, kHiddenAttrCount> hidden{};
+    double fastballKmh = 0.0; // 평균 직구 구속. 투수가 아니면 0
+    std::vector<PitchSkill> arsenal;
+    Tendencies tendencies;
+
+    int Bat(BatAttr a) const { return bat[static_cast<std::size_t>(a)]; }
+    int Pit(PitAttr a) const { return pit[static_cast<std::size_t>(a)]; }
+    int Hidden(HiddenAttr a) const { return hidden[static_cast<std::size_t>(a)]; }
+    int PositionSkill(Position p) const { return positionSkill[PositionIndex(p)]; }
+    bool CanPitch() const { return role != RegisteredRole::Fielder && !arsenal.empty(); }
+};
+
+struct ManagerProfile
+{
+    double aggression = 0.5;     // 작전(도루·히트앤드런) 성향
+    double buntTendency = 0.5;   // 번트 선호
+    double quickHook = 0.5;      // 선발 조기 교체 성향
+    int starterPitchLimit = 100; // 선발 기본 투구 수 한도
+};
+
+struct Team
+{
+    TeamId id;
+    std::string sourceId;
+    std::string nameKo;
+    std::string shortName;
+    StadiumId homeStadium;
+    std::vector<PlayerId> roster;
+    ManagerProfile manager;
+};
+
+enum class Surface : std::uint8_t
+{
+    Grass,
+    Turf,
+};
+
+enum class Roof : std::uint8_t
+{
+    Open,
+    Dome,
+};
+
+// 펜스 한 점. 각도는 홈→중견수 방향 0도, +는 우익수 쪽(1루 방향), 범위 -45~+45 (04 §5).
+struct FencePoint
+{
+    double angleDeg = 0.0;
+    double distanceCm = 0.0;
+    double heightCm = 0.0;
+};
+
+struct Stadium
+{
+    StadiumId id;
+    std::string sourceId;
+    std::string nameKo;
+    std::vector<FencePoint> fence; // 각도 오름차순
+    double foulTerritory = 1.0;    // 1.0 = 평균
+    Surface surface = Surface::Grass;
+    Roof roof = Roof::Open;
+    int capacity = 20000;
+    std::array<double, 12> monthlyTempC{};    // 월별 평균 기온
+    std::array<double, 12> monthlyRainProb{}; // 월별 경기일 강수 확률
+};
+
+} // namespace kbu::domain

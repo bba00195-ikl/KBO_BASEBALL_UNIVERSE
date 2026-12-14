@@ -4,7 +4,7 @@
   "homeAdvantageLogit": 0.03,
   "timesThroughOrderLogit": 0.08,
 
-  "controlSigmaCm": 8.4523,
+  "controlSigmaCm": 8.3058,
   "controlCtlScale": 0.35,
   "controlFatigueScale": 0.5,
   "mistakeBase": 0.05,
@@ -49,7 +49,7 @@
   "sprayPullCoef": 6.0,
   "spraySdDeg": 22.0,
 
-  "dragBase": 0.859,
+  "dragBase": 0.8553,
   "dragPerMs": 0.0055,
   "carryPerDegC": 0.002,
   "windCarryCoef": 0.012,
@@ -67,7 +67,7 @@
   "fielderReactionSec": 0.5,
   "errorRate": 0.0361,
   "errorHandsScale": 0.6,
-  "doublePlayRate": 0.4428,
+  "doublePlayRate": 0.4292,
   "doublePlaySpeedCoef": 0.5,
   "extraBaseHitDistM": 68.3,
   "tripleShare": 0.3650,
@@ -92,7 +92,7 @@
   "wildPitchRate": 0.05,
   "passedBallRate": 0.0008,
   "wildPitchBlockCoef": 0.6,
-  "hitByPitchRate": 0.7675,
+  "hitByPitchRate": 0.8553,
   "balkRate": 0.0004,
 
   "buntAttemptRate": 0.1353,

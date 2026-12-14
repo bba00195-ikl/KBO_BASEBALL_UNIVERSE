@@ -30,8 +30,48 @@ OUT = ROOT / "data" / "packs" / "kbo_2026"
 SRC = ROOT / "data" / "packs" / "test_league"
 START_YEAR = 2027  # 2026 시즌 종료 뒤 오프시즌 명단으로 2027 시즌을 시작한다
 
-YEAR_W = {2026: 5.0, 2025: 4.0, 2024: 3.0}
-FUT_W = 0.5
+# 2026 시즌 성적 중심 (사용자 지시 2026-12-15). 이전 시즌은 표본 보충용으로만 약하게.
+YEAR_W = {2026: 1.0, 2025: 0.25, 2024: 0.08}
+FUT_W = 0.3  # 퓨처스 성적 (1군 환산 후) 비중
+# 홈 구장 홈런 파크팩터 (가정: 공개 경향 근사). 기록을 구장 영향 없는 값으로 되돌릴 때 홈 경기 절반만 반영
+PARK_HR = {"jamsil": 0.80, "gocheok": 0.90, "sajik": 0.85, "changwon": 1.00, "daegu": 1.25, "incheon": 1.20,
+           "suwon": 1.05, "gwangju": 1.00, "daejeon": 0.95}
+
+# 2026 시즌 수상 (KBO 시상식 2026-11-26, 골든글러브 2026-12-08, 수비상 2026-11-18). 오버롤 반영용 가산점.
+# (구단 코드, 이름) → [(능력치 묶음, 가산)]
+OFF = ["CON_L", "CON_R", "POW_L", "POW_R", "EYE"]
+CONTACT = ["CON_L", "CON_R"]
+POWER = ["POW_L", "POW_R"]
+FLD = ["FLD_RANGE", "FLD_HANDS", "FLD_REACT"]
+PITCH = ["STF", "CTL", "CMD", "BRK"]
+AWARDS = {
+    ("HT", "김도영"): [(OFF, 5), (POWER, 4), (FLD, 5)],            # MVP, 홈런·장타율, 3루 GG·수비상
+    ("OB", "곽빈"): [(PITCH, 6), (["STF"], 3), (["STA"], 4)],         # 평균자책·탈삼진, 투수 GG·수비상
+    ("HH", "허인서"): [(OFF, 3), (["POP", "BLK", "LED"], 6), (FLD, 3)],  # 신인상, 포수 GG·수비상
+    ("LG", "오스틴"): [(OFF, 4), (FLD, 4)],                          # 1루 GG·수비상
+    ("NC", "박민우"): [(OFF, 4)],                                    # 2루 GG
+    ("SK", "박성한"): [(OFF, 3), (FLD, 5)],                          # 유격수 GG·수비상
+    ("SS", "구자욱"): [(OFF, 4), (CONTACT, 4), (["EYE"], 3)],        # 외야 GG, 타율·출루율
+    ("LT", "레이예스"): [(OFF, 4), (CONTACT, 5)],                    # 외야 GG, 최다 안타
+    ("KT", "힐리어드"): [(OFF, 4), (POWER, 3)],                      # 외야 GG, 타점
+    ("HH", "강백호"): [(OFF, 4)],                                    # 지명타자 GG
+    ("LG", "임찬규"): [(PITCH, 3)], ("KT", "고영표"): [(PITCH, 3)],    # 다승
+    ("SS", "김재윤"): [(PITCH, 3)],                                  # 세이브
+    ("KT", "스기모토"): [(PITCH, 3)],                                # 홀드
+    ("KT", "소형준"): [(PITCH, 3)],                                  # 승률
+    ("KT", "최원준"): [(["EYE", "SPD"], 3)],                          # 득점
+    ("LT", "황성빈"): [(["SPD", "STL"], 6)],                          # 도루
+    ("SK", "정준재"): [(FLD, 5)], ("SK", "에레디아"): [(FLD, 5), (OFF, 2)],
+    ("LG", "박해민"): [(FLD, 5)], ("SS", "김성윤"): [(FLD, 5)], ("LG", "구본혁"): [(FLD, 4)],  # 수비상
+}
+# 사용자 지정 구단 보정 (2026-12-15 "롯데 전반적으로 낮은데 다시 조정"): 해당 구단 선수 핵심 능력치 가산
+TEAM_ADJ = {"LT": 1}
+
+# 2026-27 스토브리그 타 구단 FA 이적 (KBO 등록 명단 미반영분): 구자욱 삼성 → SSG (8년 308억, 노컷뉴스 2026-12-08)
+FA_MOVES = {("SS", "구자욱"): "SK"}
+# 2026 아시안게임 금메달 병역 혜택 16명 (위키트리 2026-09-28): 예술체육요원 → 입대 대상 아님
+AG_EXEMPT = {"배찬승", "최민석", "성영탁", "소형준", "최준용", "오원석", "김진욱", "김영우", "조형우", "김건희",
+             "김도영", "이재현", "박준순", "정준재", "박재현", "문현빈"}
 
 # 구단: (코드, id, 이름, 약칭, 1군 구장 key, 퓨처스 이름, 퓨처스 구장 key, 퓨처스 지구 0=북부 1=남부)
 TEAMS = [
@@ -76,9 +116,9 @@ STADIUMS = {
     "ulsan": ("울산문수야구장", (101, 114, 122, 114, 101), (3.0,) * 5, 12000, "open", 1.5, 1.0),
 }
 # 2026-12-07 상무 입대 (국군체육부대 2026-08-06 최종 합격 발표, 스타뉴스 2026-08-07 보도). (구단, 이름, 투타 조건)
-# 최준용은 아시안게임 금메달 시 입대 취소 조건이었으나 결과 미확인 → 입대로 가정
+# 최준용은 합격했으나 아시안게임 금메달(2026-09-27)로 입대 취소, 롯데 잔류
 SANGMU_2026_DEC = [("HT", "정해영", None), ("HT", "한재승", None), ("HT", "윤도현", None),
-                   ("LT", "최준용", None), ("LT", "이민석", None), ("LT", "이호준", None),
+                   ("LT", "이민석", None), ("LT", "이호준", None),
                    ("SS", "이승현", "좌"), ("SS", "함수호", None), ("SS", "심재훈", None),
                    ("OB", "최지강", None), ("WO", "원성준", None)]
 
@@ -140,7 +180,17 @@ def combine(rows_top, rows_fut, fields, fut_scale):
             if scale is None:
                 top_n += w * (r.get("PA", 0) or r.get("TBF", 0) or 0)
     tot["_topShare"] = top_n
+    allw = tot.get("PA", 0) or tot.get("TBF", 0) or 0
+    tot["_futShare"] = max(0.0, 1.0 - top_n / allw) if allw > 0 else 0.0
     return tot
+
+
+def park_eff(p):
+    """홈 구장 홈런 보정 계수 (홈 경기 절반 반영). 2026 마지막 1군 소속 기준."""
+    code = p.get("org")
+    if code not in TEAM_BY_CODE:
+        return 1.0
+    return (1.0 + PARK_HR.get(TEAM_BY_CODE[code][4], 1.0)) / 2.0
 
 
 def reg(num, den, lg, k):
@@ -214,28 +264,35 @@ class Builder:
         prof = p["profile"]
         t = combine(p.get("top", []), p.get("futures", []), HIT_FIELDS, FUT_HIT)
         L, S = self.lg_hit, self.sd
+        pf = park_eff(p)
+        t["HR"] /= pf
         pa = t["PA"]
         ab = max(1.0, t["AB"])
-        k = reg(t["SO"], pa, L["k"], 70)
-        bb = reg(t["BB"] + t["HBP"], pa, L["bb"], 120)
-        hr = reg(t["HR"], pa, L["hr"], 220)
-        iso = reg(t["2B"] + 2 * t["3B"] + 3 * t["HR"], ab, L["iso"], 200)
+        # 표본이 적으면 리그 평균이 아니라 대체 선수 수준으로 회귀 (퓨처스 소표본 과대평가 방지)
+        R = {"k": L["k"] * 1.12, "bb": L["bb"] * 0.88, "hr": L["hr"] * 0.7, "iso": L["iso"] * 0.78,
+             "babip": L["babip"] - 0.012}
+        k = reg(t["SO"], pa, R["k"], 70)
+        bb = reg(t["BB"] + t["HBP"], pa, R["bb"], 120)
+        hr = reg(t["HR"], pa, R["hr"], 220)
+        iso = reg(t["2B"] + 2 * t["3B"] + 3 * t["HR"], ab, R["iso"], 200)
         bip = max(1.0, t["AB"] - t["SO"] - t["HR"])
-        babip = reg(t["H"] - t["HR"], bip, L["babip"], 600)
+        babip = reg(t["H"] - t["HR"], bip, R["babip"], 600)
         x3b = reg(t["3B"], pa, L["x3b"], 400)
         sb = reg(t["SB"] + t["CS"], pa, L["sb"], 150)
         sbpct = reg(t["SB"], t["SB"] + t["CS"], L["sbpct"], 15)
         gdp = reg(t["GDP"], pa, L["gdp"], 300)
         sac = reg(max(0.0, t["PA"] - t["AB"] - t["BB"] - t["HBP"]), pa, L["sac"] + 0.008, 200)
         z = lambda v, key, inv=False: ((L[key] - v) if inv else (v - L[key])) / S[key]
-        shrink = min(1.0, pa / 120.0)  # 표본이 거의 없으면 추정치(quality_hint) 쪽으로
+        shrink = min(1.0, pa / 30.0)  # 기록이 거의 없는 선수(신인·새 외국인)만 추정치(quality_hint) 쪽으로
         base = 50 + quality_hint
         def mix(v):
-            return base + (v - 50) * shrink if pa < 120 else v
-        con = mix(50 + 10 * (0.6 * z(k, "k", True) + 0.4 * z(babip, "babip")))
-        pw = mix(50 + 10 * (0.65 * z(iso, "iso") + 0.35 * z(hr, "hr")))
-        eye = mix(50 + 10 * z(bb, "bb"))
-        dis = mix(50 + 10 * (0.5 * z(bb, "bb") + 0.5 * z(k, "k", True)))
+            return base + (v - 50) * shrink if pa < 30 else v
+        # 퓨처스 위주 기록은 수준 차이만큼 더 깎는다 (가정: 퓨처스만 뛴 선수 -6)
+        fp = 6.0 * t["_futShare"]
+        con = mix(50 + 10 * (0.5 * z(k, "k", True) + 0.5 * z(babip, "babip")) - fp)
+        pw = mix(50 + 10 * (0.65 * z(iso, "iso") + 0.35 * z(hr, "hr")) - fp)
+        eye = mix(50 + 10 * z(bb, "bb") - fp)
+        dis = mix(50 + 10 * (0.5 * z(bb, "bb") + 0.5 * z(k, "k", True)) - fp)
         age = age_of(prof.get("birth", ""))
         spd = 50 + 10 * (0.55 * z(sb, "sb") + 0.35 * z(x3b, "x3b")) - max(0, age - 30) * 1.2
         stl = 50 + 10 * (0.6 * z(sb, "sb")) + (sbpct - L["sbpct"]) * 60
@@ -324,26 +381,29 @@ class Builder:
         prof = p["profile"]
         t = combine(p.get("top", []), p.get("futures", []), PIT_FIELDS, FUT_PIT)
         L, S = self.lg_pit, self.sd
+        t["HR"] /= park_eff(p)
         tbf = t["TBF"]
-        k = reg(t["SO"], tbf, L["k"], 80)
-        bb = reg(t["BB"] + t["HBP"], tbf, L["bb"], 180)
-        hr = reg(t["HR"], tbf, L["hr"], 900)
+        R = {"k": L["k"] * 0.88, "bb": L["bb"] * 1.12, "hr": L["hr"] * 1.2, "h": L["h"] + 0.010}
+        k = reg(t["SO"], tbf, R["k"], 80)
+        bb = reg(t["BB"] + t["HBP"], tbf, R["bb"], 180)
+        hr = reg(t["HR"], tbf, R["hr"], 900)
         bip = max(1.0, tbf - t["SO"] - t["BB"] - t["HBP"] - t["HR"])
-        hh = reg(t["H"] - t["HR"], bip, L["h"], 900)
+        hh = reg(t["H"] - t["HR"], bip, R["h"], 900)
         zk = (k - L["k"]) / S["pk"]
         zbb = (L["bb"] - bb) / S["pbb"]
         zhr = (L["hr"] - hr) / S["phr"]
         zh = (L["h"] - hh) / S["ph"]
-        shrink = min(1.0, tbf / 150.0)
+        shrink = min(1.0, tbf / 40.0)
         base = 50 + quality_hint
         def mix(v):
-            return base + (v - 50) * shrink if tbf < 150 else v
+            return base + (v - 50) * shrink if tbf < 40 else v
         n = lambda tag, sd=3.0: hgauss(p["id"], tag) * sd
         pit = {}
-        pit["STF"] = clamp(mix(50 + 10 * (0.8 * zk + 0.2 * zh)))
-        pit["CTL"] = clamp(mix(50 + 10 * zbb))
-        pit["CMD"] = clamp(mix(50 + 10 * (0.5 * zhr + 0.3 * zbb + 0.2 * zh)))
-        pit["BRK"] = clamp(mix(50 + 10 * (0.6 * zk + 0.4 * zh)))
+        fp = 6.0 * t["_futShare"]
+        pit["STF"] = clamp(mix(50 + 10 * (0.8 * zk + 0.2 * zh) - fp))
+        pit["CTL"] = clamp(mix(50 + 10 * zbb - fp))
+        pit["CMD"] = clamp(mix(50 + 10 * (0.5 * zhr + 0.3 * zbb + 0.2 * zh) - fp))
+        pit["BRK"] = clamp(mix(50 + 10 * (0.6 * zk + 0.4 * zh) - fp))
         # 선발/구원: 최근 시즌 경기당 이닝
         recent = [r for r in p.get("top", []) + p.get("futures", []) if r.get("year") in (2025, 2026) and r.get("G")]
         ip = sum(r.get("IP", 0) for r in recent)
@@ -521,8 +581,9 @@ def assign(players):
     for code, key, name, short, st, fname, fst, div in TEAMS:
         pool = by_org.get(code, [])
         # 외국인 정원: 일반 3명 + 아시아쿼터 1명. 초과분은 명단에서 제외 (2026 시즌 교체 선수 등, 가정)
-        foreign = sorted([p for p in pool if p["origin"] == "foreign"], key=lambda p: -p["_value"])  # 가치 순 (가정)
-        asia = sorted([p for p in pool if p["origin"] == "asia"], key=lambda p: -p["_value"])
+        # 2026 수상자 우선, 그다음 가치 순 (가정)
+        foreign = sorted([p for p in pool if p["origin"] == "foreign"], key=lambda p: (not p["_award"], -p["_value"]))
+        asia = sorted([p for p in pool if p["origin"] == "asia"], key=lambda p: (not p["_award"], -p["_value"]))
         # 같은 포지션(투수/야수) 3명 금지: 셋 다 투수면 셋째를 가장 나은 외국인 야수로 바꾸고, 없으면 2명만
         keep_f = foreign[:3]
         if len(keep_f) == 3 and len({p["role"] for p in keep_f}) == 1:
@@ -661,12 +722,49 @@ def leagues_json(first, div):
     return src
 
 
+def adjust_2026(players):
+    """2026 수상 가산, 스토브리그 이적, 아시안게임 병역 혜택."""
+    found = set()
+    for p in players:
+        key = (p["_org"], p["nameKo"])
+        p["_award"] = False
+        if key in AWARDS:
+            found.add(key)
+            total = 0
+            for keys, pts in AWARDS[key]:
+                for k in keys:
+                    grp = "pitching" if k in PIT_KEYS and p["pitching"] else "batting"
+                    if k in p[grp]:
+                        p[grp][k] = clamp(p[grp][k] + pts)
+                        total += pts
+                if keys is FLD and p["role"] == "fielder":
+                    pos = p["primaryPosition"]
+                    p["positions"][pos] = clamp(p["positions"][pos] + pts, 30, 95)
+            p["_value"] += 2 + total / 8.0
+            p["_award"] = True
+        adj = TEAM_ADJ.get(p["_org"], 0)
+        if adj:
+            for k in (["CON_L", "CON_R", "POW_L", "POW_R", "EYE", "DIS"] if p["role"] == "fielder" else PITCH):
+                grp = "batting" if p["role"] == "fielder" else "pitching"
+                p[grp][k] = clamp(p[grp][k] + adj)
+            p["_value"] += adj
+        if key in FA_MOVES:
+            p["_org"] = FA_MOVES[key]
+            p["_lastTeam"] = FA_MOVES[key]
+        if p["nameKo"] in AG_EXEMPT and p["origin"] == "domestic" and p["_org"] != "SM":
+            p["career"]["military"] = "exempt"
+    for key in AWARDS:
+        if key not in found:
+            print(f"  수상자 명단에 없음(미등록): {key[0]} {key[1]}")
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     raw = json.loads((RAW / "players.json").read_text(encoding="utf-8"))
     defense = json.loads((RAW / "defense.json").read_text(encoding="utf-8"))
     b = Builder(raw, defense)
     players = b.build()
+    adjust_2026(players)
     teams, stads, first, div, notes = assign(players)
     players = [p for p in players if p.get("_keep")]
     fix_numbers(players, teams)

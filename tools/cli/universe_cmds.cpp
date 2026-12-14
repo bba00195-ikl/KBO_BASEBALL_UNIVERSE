@@ -19,6 +19,7 @@
 #include "kbu/universe/universe.hpp"
 
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <algorithm>
@@ -733,6 +734,87 @@ int CmdStaff(const Opts& o)
     return 0;
 }
 
+// 장기 능력치 분포 (15 §10): 현역 선수 핵심 능력치의 나이대별·전체 분포
+int CmdDist(const Opts& o)
+{
+    int rc = 0;
+    auto u = Open(o, rc);
+    if (!u) {
+        return rc;
+    }
+    using domain::BatAttr;
+    using domain::PitAttr;
+    struct Bucket
+    {
+        std::vector<double> v;
+    };
+    std::map<std::string, Bucket> hit;
+    std::map<std::string, Bucket> pit;
+    std::vector<double> allHit;
+    std::vector<double> allPit;
+    int ages[60] = {};
+    const int year = u->State().year;
+    for (std::size_t i = 0; i < u->State().people.size(); ++i) {
+        const Person& p = u->State().people[i];
+        if (p.status != PlayerStatus::Active && p.status != PlayerStatus::Military) {
+            continue;
+        }
+        const PlayerId id(static_cast<std::uint32_t>(i));
+        const int age = u->Age(id, year);
+        ++ages[std::clamp(age, 0, 59)];
+        const std::string band = age <= 22 ? "~22" : age <= 26 ? "23-26" : age <= 30 ? "27-30" : age <= 34 ? "31-34" : "35~";
+        if (u->Pack().players[i].role == domain::RegisteredRole::Pitcher) {
+            const double s = (p.basePit[static_cast<std::size_t>(PitAttr::Ctl)] + p.basePit[static_cast<std::size_t>(PitAttr::Stf)] +
+                              p.basePit[static_cast<std::size_t>(PitAttr::Brk)]) / 3.0;
+            pit[band].v.push_back(s);
+            allPit.push_back(s);
+        } else {
+            const double s = (p.baseBat[static_cast<std::size_t>(BatAttr::ConR)] + p.baseBat[static_cast<std::size_t>(BatAttr::PowR)] +
+                              p.baseBat[static_cast<std::size_t>(BatAttr::Eye)]) / 3.0;
+            hit[band].v.push_back(s);
+            allHit.push_back(s);
+        }
+    }
+    auto summary = [](std::vector<double> v) {
+        if (v.empty()) {
+            return std::string("-");
+        }
+        std::sort(v.begin(), v.end());
+        double sum = 0.0;
+        for (double x : v) {
+            sum += x;
+        }
+        const double mean = sum / static_cast<double>(v.size());
+        double var = 0.0;
+        for (double x : v) {
+            var += (x - mean) * (x - mean);
+        }
+        const double sd = std::sqrt(var / static_cast<double>(v.size()));
+        auto q = [&](double f) { return v[static_cast<std::size_t>(f * static_cast<double>(v.size() - 1))]; };
+        char buf[160];
+        std::snprintf(buf, sizeof(buf), "%4zu명 평균 %5.1f 표준편차 %4.1f | 10%% %4.1f 50%% %4.1f 90%% %4.1f 최고 %4.1f",
+                      v.size(), mean, sd, q(0.1), q(0.5), q(0.9), v.back());
+        return std::string(buf);
+    };
+    std::printf("%d년 현역·복무 선수 핵심 능력치 (야수: 대우투 컨택트·파워·선구안, 투수: 제구·구위·변화구)\n", year);
+    std::printf("야수 전체   %s\n", summary(allHit).c_str());
+    for (const char* b : {"~22", "23-26", "27-30", "31-34", "35~"}) {
+        std::printf("  %-8s  %s\n", b, summary(hit[b].v).c_str());
+    }
+    std::printf("투수 전체   %s\n", summary(allPit).c_str());
+    for (const char* b : {"~22", "23-26", "27-30", "31-34", "35~"}) {
+        std::printf("  %-8s  %s\n", b, summary(pit[b].v).c_str());
+    }
+    int total = 0;
+    double ageSum = 0.0;
+    for (int a = 0; a < 60; ++a) {
+        total += ages[a];
+        ageSum += a * ages[a];
+    }
+    std::printf("선수 %d명, 평균 나이 %.1f세\n", total, total > 0 ? ageSum / total : 0.0);
+    return 0;
+}
+
 } // namespace
 
 // 처리했으면 true
@@ -764,6 +846,8 @@ bool RunUniverseCommand(const std::string& cmd, const Opts& o, int& rc)
         rc = CmdTxn(o);
     } else if (cmd == "staff") {
         rc = CmdStaff(o);
+    } else if (cmd == "dist") {
+        rc = CmdDist(o);
     } else {
         return false;
     }

@@ -12,6 +12,7 @@ namespace kbu::universe {
 struct CareerParams
 {
     // 컨디션·사기·피로 (15 §10.1)
+    double futuresProspectBonus = 0;  // 퓨처스 유망주 선발 출전 가산점 (15 §11)
     double weatherInGameStopShare = 0; // 강수 확률 중 경기 도중 중단으로 이어지는 비율 (05 §5)
     double weatherPaPerGame = 0;       // 경기당 타석 수 (타석당 중단 확률 환산)
     double conditionSd = 0;          // 일일 변동 표준편차 (단계)

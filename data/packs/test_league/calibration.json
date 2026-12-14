@@ -24,7 +24,7 @@
   "swingChaseDistCoef": 0.6,
   "swingDeceptionCoef": 0.3,
 
-  "contactZoneLogit": 2.7876,
+  "contactZoneLogit": 2.83,
   "contactChaseLogit": 1.3876,
   "contactConCoef": 0.7,
   "contactStuffCoef": 0.6,
@@ -49,13 +49,13 @@
   "sprayPullCoef": 6.0,
   "spraySdDeg": 22.0,
 
-  "dragBase": 0.8620,
+  "dragBase": 0.859,
   "dragPerMs": 0.0055,
   "carryPerDegC": 0.002,
   "windCarryCoef": 0.012,
   "hrHeightCoef": 0.5,
 
-  "gbHitLogit": -1.0507,
+  "gbHitLogit": -1.035,
   "gbEvCoef": 0.25,
   "gbGapCoef": 0.06,
   "gbRangeCoef": 0.15,
@@ -67,9 +67,9 @@
   "fielderReactionSec": 0.5,
   "errorRate": 0.0356,
   "errorHandsScale": 0.6,
-  "doublePlayRate": 0.4402,
+  "doublePlayRate": 0.4279,
   "doublePlaySpeedCoef": 0.5,
-  "extraBaseHitDistM": 68.9721,
+  "extraBaseHitDistM": 68.3,
   "tripleShare": 0.3210,
 
   "advanceScoreFromSecondOnSingle": 0.6,

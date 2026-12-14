@@ -355,6 +355,9 @@ std::vector<std::string> ValidateRegularSchedule(const std::vector<ScheduledGame
         ++homeCount[g.home.value];
         ++pair[{std::min(g.away.value, g.home.value), std::max(g.away.value, g.home.value)}];
         for (TeamId t : {g.away, g.home}) {
+            if (g.resumed) {
+                break; // 서스펜디드 재개 경기는 그날 정규 경기와 별도
+            }
             if (++perDay[{t.value, g.date.Days()}] > (g.doubleheader > 0 ? 2 : 1)) {
                 out.push_back("같은 날 중복 출전: 팀 " + std::to_string(t.value) + " " + g.date.ToString());
             }

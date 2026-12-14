@@ -80,6 +80,7 @@ const std::vector<Field>& Fields()
         {"retire.mmdd", &CareerParams::retireMmdd},
         {"retire.base", &CareerParams::retireBase},
         {"weather.inGameStopShare", &CareerParams::weatherInGameStopShare},
+        {"ai.futuresProspectBonus", &CareerParams::futuresProspectBonus},
         {"weather.paPerGame", &CareerParams::weatherPaPerGame},
         {"retire.ageCoef", &CareerParams::retireAgeCoef},
         {"retire.ageMid", &CareerParams::retireAgeMid},

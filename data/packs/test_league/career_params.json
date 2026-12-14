@@ -92,6 +92,7 @@
   "ai.convertMargin": 0,
   "ai.futuresProspectAge": 23,
   "ai.futuresProspectPot": 65,
+    "ai.futuresProspectBonus": 6.0,
   "draft.classSize": 200,
   "draft.shareHighSchool": 0.55,
   "draft.shareCollege": 0.3,

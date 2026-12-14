@@ -41,6 +41,7 @@ struct ScheduledGame
     int doubleheader = 0; // 0 = 아님, 1·2 = 더블헤더 1·2차전
     std::string roundId;  // 포스트시즌 라운드
     int seriesGame = 0;   // 포스트시즌 시리즈 안 경기 번호 (1부터)
+    bool resumed = false; // 서스펜디드 뒤 다른 경기 날 이어 치른 경기 (그날 정규 경기와 별도)
 };
 
 // 팀 쌍별 정규시즌 경기 수. 지구가 없으면 gamesPerTeam / (팀 수 - 1),

@@ -84,9 +84,14 @@ TeamPlan BuildTeamPlan(const data::LoadedPack& pack, TeamId teamId, const std::v
 
 TeamPlan BuildTeamPlan(const data::LoadedPack& pack, const std::vector<PlayerId>& roster,
                        const std::vector<PlayerId>& unavailable, int rotationSlot, bool designatedHitter,
-                       domain::Hand opposingHand)
+                       domain::Hand opposingHand, const std::vector<std::pair<PlayerId, double>>& lineupBonus)
 {
     auto off = [&](const Player& p) { return OffenseVs(p, opposingHand); };
+    auto bonus = [&](PlayerId id) {
+        const auto it = std::lower_bound(lineupBonus.begin(), lineupBonus.end(), id,
+                                         [](const auto& e, PlayerId v) { return e.first < v; });
+        return it != lineupBonus.end() && it->first == id ? it->second : 0.0;
+    };
     std::vector<PlayerId> pitchers;
     std::vector<PlayerId> hitters;
     for (PlayerId id : roster) {
@@ -100,7 +105,7 @@ TeamPlan BuildTeamPlan(const data::LoadedPack& pack, const std::vector<PlayerId>
     // 선발: 체력 상위 5명 (동률은 ID 순), 품질 순 정렬
     std::vector<PlayerId> bySta = pitchers;
     std::stable_sort(bySta.begin(), bySta.end(), [&](PlayerId a, PlayerId b) {
-        return pack.GetPlayer(a).Pit(PitAttr::Sta) > pack.GetPlayer(b).Pit(PitAttr::Sta);
+        return pack.GetPlayer(a).Pit(PitAttr::Sta) + bonus(a) > pack.GetPlayer(b).Pit(PitAttr::Sta) + bonus(b);
     });
     TeamPlan plan;
     const std::size_t starters = std::min<std::size_t>(5, bySta.size());
@@ -169,7 +174,7 @@ TeamPlan BuildTeamPlan(const data::LoadedPack& pack, const std::vector<PlayerId>
             if (Contains(used, id) || Contains(unavailable, id) || p.PositionSkill(pos) == 0) {
                 continue;
             }
-            const double score = off(p) + 0.6 * p.PositionSkill(pos);
+            const double score = off(p) + 0.6 * p.PositionSkill(pos) + bonus(id);
             if (score > bestScore) {
                 bestScore = score;
                 best = id;
@@ -190,8 +195,8 @@ TeamPlan BuildTeamPlan(const data::LoadedPack& pack, const std::vector<PlayerId>
         PlayerId best;
         double bestScore = -1e9;
         for (PlayerId id : hitters) {
-            if (!Contains(used, id) && !Contains(unavailable, id) && off(pack.GetPlayer(id)) > bestScore) {
-                bestScore = off(pack.GetPlayer(id));
+            if (!Contains(used, id) && !Contains(unavailable, id) && off(pack.GetPlayer(id)) + bonus(id) > bestScore) {
+                bestScore = off(pack.GetPlayer(id)) + bonus(id);
                 best = id;
             }
         }
@@ -1025,14 +1030,16 @@ Result<GameSummary> GameRun::Run()
         }
     }
     // 선발 투수를 먼저 정하고 (손과 무관), 상대 선발의 손에 맞춰 라인업을 짠다 (플래툰)
-    plans[kAway] = BuildTeamPlan(pack, RosterOf(setup.away), setup.away.unavailable, setup.away.rotationSlot, dh);
-    plans[kHome] = BuildTeamPlan(pack, RosterOf(setup.home), setup.home.unavailable, setup.home.rotationSlot, dh);
+    plans[kAway] = BuildTeamPlan(pack, RosterOf(setup.away), setup.away.unavailable, setup.away.rotationSlot, dh,
+                                 domain::Hand::Right, setup.away.lineupBonus);
+    plans[kHome] = BuildTeamPlan(pack, RosterOf(setup.home), setup.home.unavailable, setup.home.rotationSlot, dh,
+                                 domain::Hand::Right, setup.home.lineupBonus);
     const domain::Hand awayStarterHand = Pl(plans[kAway].lineup.pitcher).throws;
     const domain::Hand homeStarterHand = Pl(plans[kHome].lineup.pitcher).throws;
     plans[kAway] = BuildTeamPlan(pack, RosterOf(setup.away), setup.away.unavailable, setup.away.rotationSlot, dh,
-                                 homeStarterHand);
+                                 homeStarterHand, setup.away.lineupBonus);
     plans[kHome] = BuildTeamPlan(pack, RosterOf(setup.home), setup.home.unavailable, setup.home.rotationSlot, dh,
-                                 awayStarterHand);
+                                 awayStarterHand, setup.home.lineupBonus);
     GameStartData start;
     start.away = setup.away.team;
     start.home = setup.home.team;

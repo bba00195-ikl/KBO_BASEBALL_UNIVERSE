@@ -18,6 +18,7 @@ struct TeamSetup
     int rotationSlot = 0;                 // 선발 로테이션 순번
     std::vector<PlayerId> unavailable;    // 휴식·부상 등으로 출전 불가
     std::vector<PlayerId> roster;         // 비어 있으면 팩의 구단 로스터 (서스펜디드 재개 때는 중단 시점 명단)
+    std::vector<std::pair<PlayerId, double>> lineupBonus; // 선발 출전 가산점 (퓨처스 유망주 육성 우선), ID 오름차순
 };
 
 // 경기 중 부상 확률 (15 §2.2, §10.3). enabled = false 면 부상 판정 없음 (4단계 보정과 같은 경기).
@@ -83,7 +84,8 @@ TeamPlan BuildTeamPlan(const data::LoadedPack& pack, TeamId team, const std::vec
                        int rotationSlot, bool designatedHitter, domain::Hand opposingHand = domain::Hand::Right);
 TeamPlan BuildTeamPlan(const data::LoadedPack& pack, const std::vector<PlayerId>& roster,
                        const std::vector<PlayerId>& unavailable, int rotationSlot, bool designatedHitter,
-                       domain::Hand opposingHand = domain::Hand::Right);
+                       domain::Hand opposingHand = domain::Hand::Right,
+                       const std::vector<std::pair<PlayerId, double>>& lineupBonus = {});
 
 class MatchEngine
 {

@@ -453,6 +453,26 @@ Status Universe::PlayGames(const std::vector<std::pair<int, std::size_t>>& games
             }
             ts.unavailable = Unavailable(ts.team, g.date, eligible);
             ts.roster = pack.teams[ts.team.value].roster; // 서스펜디드 재개용 명단 고정
+            if (pack.teams[ts.team.value].level == domain::TeamLevel::Futures) {
+                // 퓨처스: 육성 우선 — 젊고 성장 여지가 큰 선수에게 선발 출전 가산점 (15 §11)
+                for (PlayerId id : ts.roster) {
+                    if (Age(id, g.date.Year()) > static_cast<int>(career.futuresProspectAge)) {
+                        continue;
+                    }
+                    // 잠재력: 핵심 능력치 상한 평균 (투수 제구·구위·변화구, 야수 컨택트·파워·선구안)
+                    const Person& p = state.people[id.value];
+                    const bool pitcher = pack.players[id.value].role == domain::RegisteredRole::Pitcher;
+                    const double pot =
+                        pitcher ? (p.potPit[static_cast<std::size_t>(domain::PitAttr::Ctl)] + p.potPit[static_cast<std::size_t>(domain::PitAttr::Stf)] +
+                                   p.potPit[static_cast<std::size_t>(domain::PitAttr::Brk)]) / 3.0
+                                : (p.potBat[static_cast<std::size_t>(domain::BatAttr::ConR)] + p.potBat[static_cast<std::size_t>(domain::BatAttr::PowR)] +
+                                   p.potBat[static_cast<std::size_t>(domain::BatAttr::Eye)]) / 3.0;
+                    if (pot >= career.futuresProspectPot) {
+                        ts.lineupBonus.emplace_back(id, career.futuresProspectBonus);
+                    }
+                }
+                std::sort(ts.lineupBonus.begin(), ts.lineupBonus.end());
+            }
         }
         // 경기 중 강우 중단 (05 §5): 그날 구장 강수 확률 × 경기 중 중단 비율을 타석당으로
         {
@@ -554,6 +574,7 @@ Status Universe::PlayGames(const std::vector<std::pair<int, std::size_t>>& games
             notices.push_back("서스펜디드: " + pack.GetTeam(g.away).nameKo + " @ " + pack.GetTeam(g.home).nameKo + " (" +
                               std::to_string(j.summary.suspendedAtPa) + "번째 타석) → " + resume.ToString() + " 재개");
             g.status = GameStatus::Suspended;
+            g.resumed = resume != g.date;
             g.date = resume;
             continue;
         }
@@ -673,6 +694,31 @@ void Universe::FinishSeason(LeagueSeason& ls)
         order.push_back(r.team);
     }
     state.prevSeasonOrder[ls.league] = order;
+    if (ls.league == 0) {
+        // 시즌 종료: 확대 엔트리로 늘어난 인원을 기본 정원까지 말소 (재등록 제한 없음, 가정 — 10 §14)
+        const int cap = TopRules().roster.activeMax;
+        for (TeamId t : pack.TopTeams()) {
+            std::vector<std::pair<double, PlayerId>> reg;
+            for (PlayerId id : OrgPlayers(t)) {
+                if (state.people[id.value].registered) {
+                    reg.emplace_back(RegistrationValue(id), id);
+                }
+            }
+            std::stable_sort(reg.begin(), reg.end(), [](const auto& x, const auto& y) {
+                return x.first < y.first || (x.first == y.first && x.second < y.second);
+            });
+            for (std::size_t i = 0; i + static_cast<std::size_t>(cap) < reg.size(); ++i) {
+                Transaction tx;
+                tx.date = state.date;
+                tx.type = TxnType::Deregister;
+                tx.player = reg[i].second;
+                tx.team = t;
+                tx.value = 1;
+                tx.note = "시즌 종료 확대 엔트리 정리";
+                ApplyTransaction(std::move(tx));
+            }
+        }
+    }
     AppendHistory(a);
     state.archives.push_back(std::move(a));
     ls.phase = Phase::Offseason;

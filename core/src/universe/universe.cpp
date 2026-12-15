@@ -585,6 +585,7 @@ Status Universe::PlayGames(const std::vector<std::pair<int, std::size_t>>& games
         const ScheduledGame& g = state.seasons[static_cast<std::size_t>(games[k].first)].schedule[games[k].second];
         match::GameSetup setup = j.setup;
         setup.human = liveGame->BeginLiveGame(setup, g);
+        setup.script = setup.human != nullptr ? liveGame->LiveScripts() : nullptr;
         struct Tee : match::IEventSink
         {
             match::EventLog log;

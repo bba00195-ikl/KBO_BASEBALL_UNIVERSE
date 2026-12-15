@@ -93,7 +93,7 @@ struct TacticOrder
     int base = 0;
 };
 
-class InteractiveGame : private IHumanController, private IEventSink
+class InteractiveGame : private IHumanController, private IEventSink, private IPlayScriptSink
 {
 public:
     InteractiveGame(const data::LoadedPack& pack, const rules::RuleSet& ruleSet, const IPlayModel& model,
@@ -123,6 +123,8 @@ public:
     void DelegateAll();                            // 남은 경기 전부 AI (대기 중 요청은 AI 추천으로 응답)
 
     std::vector<GameEvent> TakeEvents(); // 지난 호출 이후 이벤트
+    std::vector<PlayScript> TakePlayScripts(); // 지난 호출 이후 연출 자료 (EnablePlayScripts 를 켠 경우만)
+    void EnablePlayScripts(bool on);           // Start·BeginExternal 전에 부른다
     bool Finished() const;
     Result<GameSummary> Summary() const; // Finished() 이후
     std::vector<InputRecord> Inputs() const;
@@ -136,6 +138,7 @@ public:
     GameSetup CurrentSetup() const;
     IHumanController* Human() { return this; }
     IEventSink* Sink() { return this; }
+    IPlayScriptSink* Scripts(); // 꺼져 있으면 nullptr
 
 private:
     // IHumanController (엔진 스레드)
@@ -156,6 +159,7 @@ private:
     void OnPlateAppearanceStart(const GameState& s) override;
     // IEventSink (엔진 스레드)
     void OnEvent(const GameEvent& event) override;
+    void OnPlayScript(const PlayScript& script) override;
 
     // 요청을 올리고 응답을 기다린다. 위임·AI 응답이면 nullopt.
     std::optional<InputRecord> Ask(std::unique_lock<std::mutex>& lock, DecisionRequest req);
@@ -182,6 +186,8 @@ private:
     std::deque<TacticOrder> orders;
     std::vector<InputRecord> inputs;
     std::vector<GameEvent> events;
+    bool scriptsOn = false;
+    std::vector<PlayScript> scripts;
     std::optional<Result<GameSummary>> summary;
 };
 

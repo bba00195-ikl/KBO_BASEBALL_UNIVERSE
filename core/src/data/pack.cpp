@@ -1067,6 +1067,113 @@ bool ParseGenerators(Ctx& ctx, yyjson_val* root, GeneratorPools& g)
            GetStringList(ctx, root, "asiaFamily", "", g.asiaFamily);
 }
 
+bool GetColor(Ctx& ctx, yyjson_val* obj, const char* key, const std::string& path, std::uint32_t& out)
+{
+    std::string s;
+    if (!GetString(ctx, obj, key, path, s)) {
+        return false;
+    }
+    if (s.size() != 7 || s[0] != '#' || s.find_first_not_of("0123456789abcdefABCDEF", 1) != std::string::npos) {
+        return ctx.Fail(path + "." + key, "색은 #RRGGBB 형식이어야 함");
+    }
+    out = static_cast<std::uint32_t>(std::strtoul(s.c_str() + 1, nullptr, 16));
+    return true;
+}
+
+bool GetOptionalInt(Ctx& ctx, yyjson_val* obj, const char* key, const std::string& path, std::optional<int>& out, int hi)
+{
+    if (yyjson_obj_get(obj, key) == nullptr) {
+        return true;
+    }
+    int v = 0;
+    if (!GetInt(ctx, obj, key, path, v, 0, hi)) {
+        return false;
+    }
+    out = v;
+    return true;
+}
+
+bool ParseAppearance(Ctx& ctx, yyjson_val* root, LoadedPack& pack)
+{
+    yyjson_val* players = GetArray(ctx, root, "players", "");
+    yyjson_val* kits = players != nullptr ? GetArray(ctx, root, "teamKits", "") : nullptr;
+    if (kits == nullptr) {
+        return false;
+    }
+    std::size_t i = 0;
+    std::size_t n = 0;
+    yyjson_val* item = nullptr;
+    yyjson_arr_foreach(players, i, n, item) {
+        const std::string path = "players[" + std::to_string(i) + "]";
+        domain::PlayerLookOverride o;
+        if (!GetString(ctx, item, "id", path, o.playerId)) {
+            return false;
+        }
+        if (!pack.FindPlayer(o.playerId)) {
+            return ctx.Fail(path + ".id", "선수 없음: " + o.playerId);
+        }
+        std::string text;
+        if (yyjson_obj_get(item, "face") != nullptr) {
+            if (!GetString(ctx, item, "face", path, text)) {
+                return false;
+            }
+            o.faceAsset = text;
+        }
+        if (yyjson_obj_get(item, "throwSlot") != nullptr) {
+            if (!GetString(ctx, item, "throwSlot", path, text)) {
+                return false;
+            }
+            o.throwSlot = domain::ParseThrowSlot(text);
+            if (!o.throwSlot) {
+                return ctx.Fail(path + ".throwSlot", "알 수 없는 투구 폼: " + text);
+            }
+        }
+        if (yyjson_obj_get(item, "stance") != nullptr) {
+            if (!GetString(ctx, item, "stance", path, text)) {
+                return false;
+            }
+            o.stance = domain::ParseBatStance(text);
+            if (!o.stance) {
+                return ctx.Fail(path + ".stance", "알 수 없는 타격 자세: " + text);
+            }
+        }
+        if (!GetOptionalInt(ctx, item, "facePreset", path, o.facePreset, domain::kFacePresets - 1) ||
+            !GetOptionalInt(ctx, item, "skinTone", path, o.skinTone, domain::kSkinTones - 1) ||
+            !GetOptionalInt(ctx, item, "hairStyle", path, o.hairStyle, domain::kHairStyles - 1) ||
+            !GetOptionalInt(ctx, item, "beardStyle", path, o.beardStyle, domain::kBeardStyles - 1)) {
+            return false;
+        }
+        pack.appearance.players.push_back(std::move(o));
+    }
+    yyjson_arr_foreach(kits, i, n, item) {
+        const std::string path = "teamKits[" + std::to_string(i) + "]";
+        domain::TeamKit k;
+        if (!GetString(ctx, item, "team", path, k.teamId) || !GetColor(ctx, item, "primary", path, k.primary) ||
+            !GetColor(ctx, item, "secondary", path, k.secondary) || !GetColor(ctx, item, "accent", path, k.accent)) {
+            return false;
+        }
+        if (!pack.FindTeam(k.teamId)) {
+            return ctx.Fail(path + ".team", "구단 없음: " + k.teamId);
+        }
+        pack.appearance.kits.push_back(std::move(k));
+    }
+    auto& ps = pack.appearance.players;
+    auto& ks = pack.appearance.kits;
+    std::sort(ps.begin(), ps.end(), [](const auto& a, const auto& b) { return a.playerId < b.playerId; });
+    std::sort(ks.begin(), ks.end(), [](const auto& a, const auto& b) { return a.teamId < b.teamId; });
+    for (std::size_t k = 1; k < ps.size(); ++k) {
+        if (ps[k].playerId == ps[k - 1].playerId) {
+            return ctx.Fail("players", "중복: " + ps[k].playerId);
+        }
+    }
+    for (std::size_t k = 1; k < ks.size(); ++k) {
+        if (ks[k].teamId == ks[k - 1].teamId) {
+            return ctx.Fail("teamKits", "중복: " + ks[k].teamId);
+        }
+    }
+    return true;
+}
+
 template <typename Fn>
 Status LoadFile(const std::filesystem::path& dir, const char* fileName, Fn parse)
 {
@@ -1216,6 +1323,14 @@ Result<LoadedPack> LoadPack(const std::filesystem::path& directory)
     if (std::filesystem::exists(directory / "generators.json")) {
         st = LoadFile(directory, "generators.json",
                       [&](Ctx& ctx, yyjson_val* root) { return ParseGenerators(ctx, root, pack.generators); });
+        if (!st) {
+            return st.GetError();
+        }
+    }
+    // 7단계: 3D 외형 (선택 파일)
+    if (std::filesystem::exists(directory / "appearance.json")) {
+        st = LoadFile(directory, "appearance.json",
+                      [&](Ctx& ctx, yyjson_val* root) { return ParseAppearance(ctx, root, pack); });
         if (!st) {
             return st.GetError();
         }

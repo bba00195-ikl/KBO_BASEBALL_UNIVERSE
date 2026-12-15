@@ -4,6 +4,7 @@
 #include "kbu/data/pack.hpp"
 #include "kbu/match/human.hpp"
 #include "kbu/match/play_model.hpp"
+#include "kbu/match/play_script.hpp"
 #include "kbu/match/rules_module.hpp"
 #include "kbu/rules/ruleset.hpp"
 
@@ -53,6 +54,7 @@ struct GameSetup
     bool suspendedOnly = false; // 포스트시즌: 강우 콜드·노게임 없이 서스펜디드만
     int resumeAfterPa = -1;     // 서스펜디드 재개: 이 타석 번호까지는 중단 판정을 무시하고 그대로 재현
     IHumanController* human = nullptr; // 직접 플레이 (18 §2). nullptr = 자동 경기 (기존 경로와 비트 단위 동일)
+    IPlayScriptSink* script = nullptr; // 연출 채널 (20 §3.4). 있어도 이벤트·결과는 같다
 };
 
 struct PitcherUsage

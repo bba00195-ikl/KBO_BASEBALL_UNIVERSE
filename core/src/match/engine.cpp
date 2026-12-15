@@ -247,6 +247,14 @@ private:
     Status PrePitchRunning(bool& consumed);
     Status ThrowPitch();
     Status ApplyRunnerPlay(PlayKind kind, std::vector<RunnerMove> moves, std::vector<FieldingCredit> credits = {});
+    // 연출 채널: 결과를 적용하기 직전에 부른다 (난수·상태를 바꾸지 않음)
+    void SendScript(const PlateContext& ctx, const PlayResult& play, const BattedBallData* ball = nullptr,
+                    int buntDir = 0) const
+    {
+        if (setup.script != nullptr) {
+            setup.script->OnPlayScript(BuildPlayScript(pack, ctx, play, ball, buntDir, rm.LastSeq()));
+        }
+    }
     Status BuntPlay(const PlateContext& ctx);
     std::vector<RunnerMove> AllRunnersAdvance() const;
     std::vector<PlayerId> Bench(int team) const;
@@ -819,6 +827,9 @@ Status GameRun::ApplyRunnerPlay(PlayKind kind, std::vector<RunnerMove> moves, st
     play.kind = kind;
     play.moves = std::move(moves);
     play.credits = std::move(credits);
+    if (setup.script != nullptr) {
+        SendScript(Context(), play);
+    }
     if (kind == PlayKind::StolenBase || kind == PlayKind::WildPitch || kind == PlayKind::PassedBall) {
         clock.OnRunnerAdvanced();
     }
@@ -855,6 +866,11 @@ Status GameRun::PrePitchRunning(bool& consumed)
                 p.pickoffOutRate * dm::Exp(0.8 * Dev(pit.Pit(PitAttr::Hld)) - 0.8 * Dev(r1.Bat(BatAttr::Brs)));
             const bool out = run.Bernoulli(dm::Clamp(outProb, 0.0, 0.3));
             rm.Record(EventType::PickoffAttempt, PickoffData{pit.id, 1, out});
+            if (!out && setup.script != nullptr) {
+                PlayResult safe;
+                safe.kind = PlayKind::Pickoff;
+                SendScript(Context(), safe);
+            }
             if (clock.OnDisengagement(out) == rules::ClockPenalty::Balk) {
                 return rm.ApplyBalk(); // 퓨처스: 투수판 이탈 한도 초과
             }
@@ -970,6 +986,7 @@ Status GameRun::BuntPlay(const PlateContext& ctx)
     if (!r) {
         return r.GetError();
     }
+    SendScript(ctx, play, nullptr, dir);
     return Diagnose(rm.ApplyPlay(play), S(), play);
 }
 
@@ -1130,6 +1147,7 @@ Status GameRun::ThrowPitch()
             ball.responsibleFielder = play.responsibleFielder;
             ball.expectedOut = play.expectedOut;
             rm.Record(EventType::BattedBall, ball);
+            SendScript(ctx, play, &ball);
             const int battingTeam = st.BattingTeam();
             const int fieldingTeam = st.FieldingTeam();
             const PlayerId fielder =
@@ -1168,6 +1186,7 @@ Status GameRun::ThrowPitch()
                 k.moves.push_back(OutMove(kBatter, 1, OutKind::Force, 3500));
                 k.credits = {{Position::Catcher, CreditKind::Assist}, {Position::FirstBase, CreditKind::Putout}};
             }
+            SendScript(ctx, k);
             return Diagnose(rm.ApplyPlay(k), S(), k);
         }
     }

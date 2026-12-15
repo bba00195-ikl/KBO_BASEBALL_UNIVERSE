@@ -42,6 +42,7 @@ Status InteractiveGame::Start(const GameSetup& gameSetup, const ControlConfig& c
     std::lock_guard<std::mutex> lock(mutex);
     setup = gameSetup;
     setup.human = this;
+    setup.script = scriptsOn ? this : nullptr;
     extra = extraSink;
     control = ctl;
     delegated = false;
@@ -54,6 +55,7 @@ Status InteractiveGame::Start(const GameSetup& gameSetup, const ControlConfig& c
     orders.clear();
     inputs.clear();
     events.clear();
+    scripts.clear();
     summary.reset();
     worker = std::thread([this] {
         const MatchEngine engine(pack, ruleSet, model, params);
@@ -73,6 +75,7 @@ void InteractiveGame::BeginExternal(const GameSetup& gameSetup, const ControlCon
     std::lock_guard<std::mutex> lock(mutex);
     setup = gameSetup;
     setup.human = this;
+    setup.script = scriptsOn ? this : nullptr;
     extra = nullptr;
     control = ctl;
     delegated = false;
@@ -85,6 +88,7 @@ void InteractiveGame::BeginExternal(const GameSetup& gameSetup, const ControlCon
     orders.clear();
     inputs.clear();
     events.clear();
+    scripts.clear();
     summary.reset();
     cv.notify_all();
 }
@@ -286,6 +290,32 @@ std::vector<GameEvent> InteractiveGame::TakeEvents()
     std::vector<GameEvent> out;
     out.swap(events);
     return out;
+}
+
+std::vector<PlayScript> InteractiveGame::TakePlayScripts()
+{
+    std::lock_guard<std::mutex> lock(mutex);
+    std::vector<PlayScript> out;
+    out.swap(scripts);
+    return out;
+}
+
+void InteractiveGame::EnablePlayScripts(bool on)
+{
+    std::lock_guard<std::mutex> lock(mutex);
+    scriptsOn = on;
+}
+
+IPlayScriptSink* InteractiveGame::Scripts()
+{
+    std::lock_guard<std::mutex> lock(mutex);
+    return scriptsOn ? this : nullptr;
+}
+
+void InteractiveGame::OnPlayScript(const PlayScript& script)
+{
+    std::lock_guard<std::mutex> lock(mutex);
+    scripts.push_back(script);
 }
 
 bool InteractiveGame::Finished() const

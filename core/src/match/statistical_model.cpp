@@ -483,6 +483,7 @@ PlayResult StatisticalModel::ResolveFielding(const PlateContext& c, const Batted
             r.credits.push_back({base == 4 ? Position::Catcher : Position::ThirdBase, CreditKind::Putout});
         };
         r.cleanHitBases = bases;
+        r.fieldedBy = fielderPos;
         r.moves.push_back(Adv(kBatter, bases, 1000 * bases + 3000));
         if (bases >= 3) {
             for (int b = 1; b <= 3; ++b) {

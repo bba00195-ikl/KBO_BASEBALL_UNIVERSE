@@ -40,6 +40,7 @@ public:
     // 경기 시작 직전. nullptr 이면 자동 경기.
     virtual match::IHumanController* BeginLiveGame(const match::GameSetup& setup, const league::ScheduledGame& game) = 0;
     virtual match::IEventSink* LiveSink() = 0;
+    virtual match::IPlayScriptSink* LiveScripts() { return nullptr; } // 연출 채널 (20 §3.4), 3D 화면만 쓴다
     // 경기 결과 전달. 반환할 때까지 유니버스는 다음 진행을 멈춘다 (화면이 경기를 다 보여 줄 때까지 기다릴 수 있다).
     virtual void EndLiveGame(const Result<match::GameSummary>& result) = 0;
 };

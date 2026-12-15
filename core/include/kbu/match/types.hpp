@@ -143,6 +143,7 @@ struct PlayResult
     bool fieldable = false;
     domain::Position responsibleFielder = domain::Position::Pitcher;
     double expectedOut = 0.0;
+    domain::Position fieldedBy = domain::Position::CenterField; // 안타 타구를 처리한 야수 (연출 채널용, 판정·기록에 쓰지 않음)
 };
 
 enum class SubKind : std::uint8_t

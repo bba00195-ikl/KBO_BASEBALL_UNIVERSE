@@ -1,0 +1,183 @@
+{
+ "_note": "teamKits 색상은 공식 코드 미확인 근사값 (tools/datapack/build_appearance.py)",
+ "players": [
+  {
+   "id": "kbo:p50360",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p50613",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p50705",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p50711",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p51526",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p52163",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p52661",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p52867",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p53029",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p53139",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p53504",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p53701",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p54149",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p60263",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p60841",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p61268",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p62754",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p64001",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p65056",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p65639",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p67263",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p67266",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p68501",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p68619",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p68896",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p69159",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p69974",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p73117",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p76118",
+   "throwSlot": "sidearm"
+  }
+ ],
+ "teamKits": [
+  {
+   "team": "kbo:team_doosan",
+   "primary": "#131230",
+   "secondary": "#ED1C24",
+   "accent": "#FFFFFF"
+  },
+  {
+   "team": "kbo:team_hanwha",
+   "primary": "#FC4E00",
+   "secondary": "#07111F",
+   "accent": "#FFFFFF"
+  },
+  {
+   "team": "kbo:team_kia",
+   "primary": "#EA0029",
+   "secondary": "#06141F",
+   "accent": "#FFFFFF"
+  },
+  {
+   "team": "kbo:team_kiwoom",
+   "primary": "#570514",
+   "secondary": "#B07F4A",
+   "accent": "#FFFFFF"
+  },
+  {
+   "team": "kbo:team_kt",
+   "primary": "#000000",
+   "secondary": "#EB1C24",
+   "accent": "#FFFFFF"
+  },
+  {
+   "team": "kbo:team_lg",
+   "primary": "#C30452",
+   "secondary": "#000000",
+   "accent": "#FFFFFF"
+  },
+  {
+   "team": "kbo:team_lotte",
+   "primary": "#041E42",
+   "secondary": "#D00F31",
+   "accent": "#FFFFFF"
+  },
+  {
+   "team": "kbo:team_nc",
+   "primary": "#315288",
+   "secondary": "#AF917B",
+   "accent": "#FFFFFF"
+  },
+  {
+   "team": "kbo:team_samsung",
+   "primary": "#074CA1",
+   "secondary": "#C0C0C0",
+   "accent": "#FFFFFF"
+  },
+  {
+   "team": "kbo:team_ssg",
+   "primary": "#CE0E2D",
+   "secondary": "#FFB81C",
+   "accent": "#FFFFFF"
+  }
+ ]
+}

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "kbu/base/result.hpp"
+#include "kbu/domain/appearance.hpp"
 #include "kbu/domain/entities.hpp"
 #include "kbu/domain/league.hpp"
 
@@ -118,6 +119,7 @@ struct LoadedPack
     std::vector<InjuryDef> injuries;                          // injuries.json
     std::vector<std::pair<std::string, double>> economyParams; // economy_params.json (연봉·FA·트레이드·재정 계수, 5단계 M3)
     GeneratorPools generators;                                // generators.json
+    domain::AppearanceData appearance;                        // appearance.json (3D 외형, 판정에 쓰지 않음, 20 §3.3)
 
     const domain::Player& GetPlayer(PlayerId id) const;
     const domain::Team& GetTeam(TeamId id) const;

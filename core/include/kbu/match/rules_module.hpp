@@ -58,6 +58,7 @@ public:
 
     // 엔진이 만든 이벤트(투구 궤적, 타구, 도루 시도 등)를 같은 순번 체계로 기록한다.
     void Record(EventType type, EventPayload data) { Emit(type, std::move(data)); }
+    std::uint32_t LastSeq() const { return seq == 0 ? 0 : seq - 1; } // 마지막으로 낸 이벤트 번호
 
     bool IsInfieldFlySituation() const;
     bool CanBatterRunOnDroppedThirdStrike() const;

@@ -54,6 +54,34 @@ struct Weather
     double windDirDeg = 0.0;
 };
 
+// 직접 플레이 입력 → 판정기 보정 (18 §4). 자동 경기에서는 nullptr.
+// neutral = true 면 보정 0 (AI 와 같은 판정 — 통로 동일성 시험용).
+struct PitchInput
+{
+    bool human = false;
+    bool neutral = false;
+    double meterQuality = 0.75; // 투구 미터 품질 0~1
+    bool fullEffort = false;    // 전력 투구
+};
+
+enum class SwingType : std::uint8_t
+{
+    Normal,
+    Contact,
+    Power,
+};
+
+struct SwingInput
+{
+    bool human = false;
+    bool neutral = false;
+    SwingType type = SwingType::Normal;
+    double timingMs = 0.0;   // 음수 = 빠름
+    bool hasCursor = false;  // 타격 커서 방식
+    double cursorDxCm = 0.0; // 커서 - 공 (가로, 포수 시점 +x)
+    double cursorDzCm = 0.0; // 커서 - 공 (세로, + = 커서가 위)
+};
+
 // 한 투구를 판정할 때 필요한 정보. 포인터는 호출 동안만 유효.
 struct PlateContext
 {
@@ -68,6 +96,8 @@ struct PlateContext
     bool homeBatter = false;
     rules::AbsZone zone;
     Weather weather;
+    const PitchInput* pitchInput = nullptr; // 직접 투구 (ResolvePitch)
+    const SwingInput* swingInput = nullptr; // 직접 타격 (ResolveSwing·ResolveBattedBall)
 };
 
 class IPlayModel
@@ -111,6 +141,13 @@ private:
     const data::LoadedPack& pack;
     ModelParams p;
 };
+
+// 직접 플레이 입력 보정 (18 §4)
+double MeterMultiplier(double quality, const ModelParams& p);       // 투구 미터 품질 → 제구 오차 배율
+double TimingQuality(double timingMs, const ModelParams& p);         // 1 - (t / 기준)^2 (기준 분포에서 기댓값 0)
+double CursorQuality(const SwingInput& in, const ModelParams& p);    // 1 - 오차 / 기준
+double SwingTypeLogit(const SwingInput* in, const ModelParams& p);   // 컨택·파워 스윙 → 컨택 로짓 보정
+double AdjustContactProb(double prob, const SwingInput* in, const ModelParams& p); // 타이밍·커서 → 컨택 확률
 
 // 능력치 편차 정규화: (a - 50) / 50
 inline double Dev(int attr)

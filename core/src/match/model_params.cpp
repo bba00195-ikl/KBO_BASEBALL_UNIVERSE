@@ -122,7 +122,28 @@ namespace {
     X(betweenBattersSec)                                                                                             \
     X(inningBreakSec)                                                                                                \
     X(pitchingChangeSec)                                                                                             \
-    X(rainoutShare)
+    X(rainoutShare)                                                                                                  \
+    X(inputMeterRefQuality)                                                                                          \
+    X(inputMeterPerfectMult)                                                                                         \
+    X(inputMeterWorstMult)                                                                                           \
+    X(inputEffortVeloKmh)                                                                                            \
+    X(inputEffortStuff)                                                                                              \
+    X(inputEffortSigmaMult)                                                                                          \
+    X(inputEffortFatiguePitches)                                                                                     \
+    X(inputTimingRefMs)                                                                                              \
+    X(inputTimingContactMax)                                                                                         \
+    X(inputTimingContactMin)                                                                                         \
+    X(inputTimingEvMax)                                                                                              \
+    X(inputTimingEvMin)                                                                                              \
+    X(inputTimingSprayDegPerMs)                                                                                      \
+    X(inputCursorRefCm)                                                                                              \
+    X(inputCursorContactMax)                                                                                         \
+    X(inputCursorContactMin)                                                                                         \
+    X(inputCursorLaPerCm)                                                                                            \
+    X(inputContactSwingLogit)                                                                                        \
+    X(inputContactSwingEvKmh)                                                                                        \
+    X(inputPowerSwingLogit)                                                                                          \
+    X(inputPowerSwingEvKmh)
 
 struct Binding
 {

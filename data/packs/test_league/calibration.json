@@ -128,6 +128,27 @@
   "betweenBattersSec": 25.0,
   "inningBreakSec": 130.0,
   "pitchingChangeSec": 150.0,
-  "rainoutShare": 0.4
+  "rainoutShare": 0.4,
+  "inputMeterRefQuality": 0.75,
+  "inputMeterPerfectMult": 0.8,
+  "inputMeterWorstMult": 2.0,
+  "inputEffortVeloKmh": 2.5,
+  "inputEffortStuff": 0.15,
+  "inputEffortSigmaMult": 1.15,
+  "inputEffortFatiguePitches": 0.5,
+  "inputTimingRefMs": 40.0,
+  "inputTimingContactMax": 0.35,
+  "inputTimingContactMin": -3.0,
+  "inputTimingEvMax": 4.0,
+  "inputTimingEvMin": -15.0,
+  "inputTimingSprayDegPerMs": 0.12,
+  "inputCursorRefCm": 12.0,
+  "inputCursorContactMax": 0.6,
+  "inputCursorContactMin": -2.5,
+  "inputCursorLaPerCm": 0.8,
+  "inputContactSwingLogit": 0.3,
+  "inputContactSwingEvKmh": -6.0,
+  "inputPowerSwingLogit": -0.35,
+  "inputPowerSwingEvKmh": 6.0
  }
 }

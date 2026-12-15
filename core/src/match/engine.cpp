@@ -282,6 +282,7 @@ private:
     double durationSec = 0.0;
     int totalPitches = 0;
     std::vector<PlayerId> injured; // 이 경기에서 다친 선수 (교체 대상)
+    std::map<std::uint32_t, double> effortPitches; // 직접 투구 전력 투구의 추가 피로 (투구 수 환산)
 };
 
 bool GameRun::RollInjury(int team, PlayerId player, InjuryCauseCode cause, double prob)
@@ -433,7 +434,9 @@ double GameRun::Fatigue(const PitcherAppearance& a) const
 {
     const Player& pl = Pl(a.pitcher);
     const double limit = p.staminaBasePitches + p.staminaPerPoint * (pl.Pit(PitAttr::Sta) - 50);
-    return std::max(0.0, (a.pitches - limit) * p.fatiguePerPitch);
+    const auto extra = effortPitches.find(a.pitcher.value);
+    const double pitches = a.pitches + (extra == effortPitches.end() ? 0.0 : extra->second);
+    return std::max(0.0, (pitches - limit) * p.fatiguePerPitch);
 }
 
 std::vector<PlayerId> GameRun::Bench(int team) const
@@ -866,8 +869,36 @@ Status GameRun::ThrowPitch()
     durationSec += interval + p.pitchDeadTimeSec;
     ++totalPitches;
 
-    const PitchDecision decision = model.DecidePitch(ctx, R(Stream::AI));
+    // AI 결정은 사람 차례여도 먼저 만든다 (같은 난수 소비 → 추천으로 제시, 18 §2)
+    PitchDecision decision = model.DecidePitch(ctx, R(Stream::AI));
+    PitchInput pitchInput;
+    if (setup.human != nullptr && setup.human->ControlsPitching(st, st.FieldingTeam())) {
+        PitchPrompt prompt;
+        prompt.state = &st;
+        prompt.pitcher = ctx.pitcher->id;
+        prompt.batter = ctx.batter->id;
+        prompt.batterLeft = ctx.batterLeft;
+        prompt.fatigue = ctx.fatigue;
+        prompt.zone = ctx.zone;
+        prompt.suggestion = decision;
+        prompt.arsenal = ctx.pitcher->arsenal;
+        prompt.fastballKmh = ctx.pitcher->fastballKmh;
+        const HumanPitch hp = setup.human->ChoosePitch(prompt);
+        decision = hp.decision;
+        if (decision.arsenalIndex >= ctx.pitcher->arsenal.size()) {
+            decision.arsenalIndex = 0;
+        }
+        decision.targetX = dm::Clamp(decision.targetX, -150.0, 150.0);
+        decision.targetZ = dm::Clamp(decision.targetZ, -50.0, 250.0);
+        pitchInput = hp.input;
+        pitchInput.human = true;
+        ctx.pitchInput = &pitchInput;
+        if (pitchInput.fullEffort && !pitchInput.neutral) {
+            effortPitches[ctx.pitcher->id.value] += p.inputEffortFatiguePitches;
+        }
+    }
     const PitchOutcome pitch = model.ResolvePitch(ctx, decision, pitchRng);
+    ctx.pitchInput = nullptr;
     PitchThrownData thrown;
     thrown.pitcher = ctx.pitcher->id;
     thrown.batter = ctx.batter->id;
@@ -909,20 +940,51 @@ Status GameRun::ThrowPitch()
     if (buntMode && ((!st.bases[0] && !st.bases[1]) || st.bases[2])) {
         buntMode = false;
     }
+    random::Rng& swingRng = R(Stream::Swing);
+    // AI 타격 결정: 번트 작전 중(2스트라이크 전)이면 칠 만한 공에 번트, 아니면 지켜본다. 그 밖에는 스윙 판단.
+    SwingChoice choice = SwingChoice::Take;
+    bool needSwingRoll = true;
     if (buntMode && st.strikes < 2) {
         const double outside = std::max(0.0, std::abs(pitch.plateX) - ctx.zone.halfWidthCm);
-        if (inZone || outside < 8.0) {
-            if (R(Stream::Swing).Bernoulli(0.55)) {
-                return BuntPlay(ctx);
-            }
-            result.call = PitchCall::FoulBunt;
-            auto r = rm.ApplyPitch(result);
-            return r ? Status::Success() : Status(r.GetError());
-        }
+        choice = (inZone || outside < 8.0) ? SwingChoice::Bunt : SwingChoice::Take;
+        needSwingRoll = false;
     }
-
-    random::Rng& swingRng = R(Stream::Swing);
-    const bool swing = !(buntMode && st.strikes < 2) && model.DecideSwing(ctx, pitch, inZone, swingRng);
+    if (needSwingRoll) {
+        choice = model.DecideSwing(ctx, pitch, inZone, swingRng) ? SwingChoice::Swing : SwingChoice::Take;
+    }
+    // 직접 타격: AI 결정은 추천, 사람 응답으로 덮어쓴다 (18 §3)
+    SwingInput swingInput;
+    if (setup.human != nullptr && setup.human->ControlsBatting(st, st.BattingTeam())) {
+        SwingPrompt prompt;
+        prompt.state = &st;
+        prompt.pitcher = ctx.pitcher->id;
+        prompt.batter = ctx.batter->id;
+        prompt.batterLeft = ctx.batterLeft;
+        prompt.zone = ctx.zone;
+        prompt.pitch = pitch;
+        prompt.inZone = inZone;
+        prompt.flightMs = PitchFlightMs(pitch.speedKmh);
+        prompt.aiSwing = choice == SwingChoice::Swing;
+        prompt.aiChoice = choice;
+        prompt.buntAllowed = (st.bases[0].has_value() || st.bases[1].has_value()) && !st.bases[2].has_value();
+        const HumanSwing hs = setup.human->ChooseSwing(prompt);
+        choice = hs.choice;
+        if (choice == SwingChoice::Bunt && !prompt.buntAllowed) {
+            choice = SwingChoice::Take;
+        }
+        swingInput = hs.input;
+        swingInput.human = true;
+        ctx.swingInput = &swingInput;
+    }
+    if (choice == SwingChoice::Bunt) {
+        if (swingRng.Bernoulli(0.55)) {
+            return BuntPlay(ctx);
+        }
+        result.call = PitchCall::FoulBunt;
+        auto r = rm.ApplyPitch(result);
+        return r ? Status::Success() : Status(r.GetError());
+    }
+    const bool swing = choice == SwingChoice::Swing;
     if (!swing) {
         result.call = inZone ? PitchCall::CalledStrike : PitchCall::Ball;
         const bool caught = !(dirt && result.call == PitchCall::CalledStrike);

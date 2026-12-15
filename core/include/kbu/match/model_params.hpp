@@ -127,6 +127,29 @@ struct ModelParams
     double relieverPitchTarget = 0.0;
     double pullRunsAllowed = 0.0;    // 선발 강판 실점 기준
 
+    // --- 직접 플레이 입력 보정 (18 §4). 모두 "AI 기준 입력"에서 보정 0 ---
+    double inputMeterRefQuality = 0.0;   // 보정 0 이 되는 투구 미터 품질
+    double inputMeterPerfectMult = 0.0;  // 품질 1 의 제구 오차 배율
+    double inputMeterWorstMult = 0.0;    // 품질 0 의 제구 오차 배율
+    double inputEffortVeloKmh = 0.0;     // 전력 투구 구속 증가
+    double inputEffortStuff = 0.0;       // 전력 투구 구위 증가
+    double inputEffortSigmaMult = 0.0;   // 전력 투구 제구 오차 배율
+    double inputEffortFatiguePitches = 0.0; // 전력 투구 1구당 추가 피로 (투구 수 환산)
+    double inputTimingRefMs = 0.0;       // 보정 0 이 되는 타이밍 오차 (ms)
+    double inputTimingContactMax = 0.0;  // 완벽한 타이밍의 컨택 로짓 보정
+    double inputTimingContactMin = 0.0;
+    double inputTimingEvMax = 0.0;       // 완벽한 타이밍의 타구 속도 보정 (km/h)
+    double inputTimingEvMin = 0.0;
+    double inputTimingSprayDegPerMs = 0.0; // 빠를수록 당겨침
+    double inputCursorRefCm = 0.0;       // 보정 0 이 되는 커서 오차 (cm)
+    double inputCursorContactMax = 0.0;
+    double inputCursorContactMin = 0.0;
+    double inputCursorLaPerCm = 0.0;     // 커서가 공보다 1cm 위 → 발사각 감소 (도)
+    double inputContactSwingLogit = 0.0; // 컨택 스윙
+    double inputContactSwingEvKmh = 0.0;
+    double inputPowerSwingLogit = 0.0;   // 파워 스윙
+    double inputPowerSwingEvKmh = 0.0;
+
     // --- 시간 (피치클락) ---
     double pitchIntervalSec = 0.0;
     double pitchIntervalTempoSec = 0.0;

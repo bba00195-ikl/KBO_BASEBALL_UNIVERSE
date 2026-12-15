@@ -33,6 +33,8 @@
 
 namespace kbu::cli {
 bool RunUniverseCommand(const std::string& cmd, const std::map<std::string, std::string>& opts, int& rc);
+int CmdPlay(const std::map<std::string, std::string>& opts);
+int CmdInputCheck(const std::map<std::string, std::string>& opts);
 }
 
 namespace {
@@ -81,6 +83,9 @@ void Usage()
                 "  bench:  --seed N --repeat N\n"
                 "  calib:  --seed N --seasons N --targets 파일 (기본 data/calibration/kbo_targets_2026.json)\n"
                 "  respond: --seed N --games N(수준별 경기 수, 기본 600) --out 파일\n"
+                "  play:   --away 팀 --home 팀 [--seed N] [--pitch away|home|both|none] [--bat away|home|both|none]\n"
+                "          [--clutch(주요 상황만)] [--script 입력파일]   텍스트 모드 직접 플레이 (6단계)\n"
+                "  inputcheck: --games N(기본 40000) --seed N   사람 통로 + AI 기준 입력 vs 자동 경기 분포 비교\n"
                 "유니버스 (5단계):\n"
                 "  new       --out 저장파일 [--pack DIR] [--seed N] [--year Y(기본: 팩 시작 연도)] [--force]\n"
                 "  advance   --save 저장파일 (--days N | --to YYYY-MM-DD | --to-phase 단계 | --seasons N) [--threads N]\n"
@@ -385,6 +390,12 @@ int main(int argc, char** argv)
         std::printf("KBO BASEBALL UNIVERSE core %.*s\n", static_cast<int>(v.size()), v.data());
         Usage();
         return a.command.empty() ? kUsage : kOk;
+    }
+    if (a.command == "play") {
+        return kbu::cli::CmdPlay(a.opts);
+    }
+    if (a.command == "inputcheck") {
+        return kbu::cli::CmdInputCheck(a.opts);
     }
     if (int rc = 0; kbu::cli::RunUniverseCommand(a.command, a.opts, rc)) {
         return rc;

@@ -88,6 +88,70 @@ double BatterOffenseBonus(const PlateContext& c, const ModelParams& p)
 
 } // namespace
 
+double MeterMultiplier(double quality, const ModelParams& p)
+{
+    const double q = dm::Clamp(quality, 0.0, 1.0);
+    const double ref = dm::Clamp(p.inputMeterRefQuality, 0.01, 0.99);
+    if (q >= ref) {
+        return 1.0 + (p.inputMeterPerfectMult - 1.0) * (q - ref) / (1.0 - ref);
+    }
+    return p.inputMeterWorstMult + (1.0 - p.inputMeterWorstMult) * q / ref;
+}
+
+namespace {
+
+const SwingInput* ActiveSwing(const SwingInput* in)
+{
+    return (in != nullptr && in->human && !in->neutral) ? in : nullptr;
+}
+
+} // namespace
+
+double TimingQuality(double timingMs, const ModelParams& p)
+{
+    const double x = timingMs / p.inputTimingRefMs;
+    return 1.0 - x * x;
+}
+
+double CursorQuality(const SwingInput& in, const ModelParams& p)
+{
+    const double e = dm::Sqrt(in.cursorDxCm * in.cursorDxCm + in.cursorDzCm * in.cursorDzCm);
+    return 1.0 - e / p.inputCursorRefCm;
+}
+
+double SwingTypeLogit(const SwingInput* in, const ModelParams& p)
+{
+    in = ActiveSwing(in);
+    if (in == nullptr) {
+        return 0.0;
+    }
+    return in->type == SwingType::Contact ? p.inputContactSwingLogit
+           : in->type == SwingType::Power ? p.inputPowerSwingLogit
+                                           : 0.0;
+}
+
+// 컨택 확률 보정은 확률 공간에서 품질에 선형이다: p' = p + a·g·p(1-p).
+// 품질 g 의 기댓값이 0 인 입력 분포면 평균 컨택 확률이 그대로다 (로짓에 더하면 젠센 효과로 컨택이 줄어든다).
+double AdjustContactProb(double prob, const SwingInput* in, const ModelParams& p)
+{
+    in = ActiveSwing(in);
+    if (in == nullptr) {
+        return prob;
+    }
+    const double pq = prob * (1.0 - prob);
+    double out = prob + std::max(p.inputTimingContactMin, p.inputTimingContactMax * TimingQuality(in->timingMs, p)) * pq;
+    if (in->hasCursor) {
+        out += std::max(p.inputCursorContactMin, p.inputCursorContactMax * CursorQuality(*in, p)) * pq;
+    }
+    return dm::Clamp(out, 0.005, 0.995);
+}
+
+double PitchFlightMs(double speedKmh)
+{
+    const double v = std::max(60.0, speedKmh) / 3.6 * 0.96; // 평균 속도 (감속 반영)
+    return 17.0 / v * 1000.0;
+}
+
 double StatisticalModel::FenceDistanceCm(const domain::Stadium& s, double sprayDeg)
 {
     const double a = dm::Clamp(sprayDeg, -45.0, 45.0);
@@ -193,9 +257,17 @@ PitchOutcome StatisticalModel::ResolvePitch(const PlateContext& c, const PitchDe
     o.pitchType = skill.typeIndex;
     o.isFastball = type.isFastball;
 
-    const double sigma = p.controlSigmaCm * dm::Exp(-p.controlCtlScale * (ctl + 0.3 * prof)) *
-                         (1.0 + p.controlFatigueScale * f);
-    const double pMistake = dm::Clamp(p.mistakeBase * dm::Exp(-p.mistakeCtlScale * ctl) * (1.0 + f), 0.0, 0.5);
+    double sigma = p.controlSigmaCm * dm::Exp(-p.controlCtlScale * (ctl + 0.3 * prof)) *
+                   (1.0 + p.controlFatigueScale * f);
+    double pMistake = dm::Clamp(p.mistakeBase * dm::Exp(-p.mistakeCtlScale * ctl) * (1.0 + f), 0.0, 0.5);
+    // 직접 투구: 투구 미터 품질 → 제구 오차·실투 배율, 전력 투구 (18 §4.1). 난수 소비 순서는 같다.
+    const PitchInput* in = (c.pitchInput != nullptr && c.pitchInput->human && !c.pitchInput->neutral) ? c.pitchInput
+                                                                                                         : nullptr;
+    if (in != nullptr) {
+        const double mult = MeterMultiplier(in->meterQuality, p);
+        sigma *= mult * (in->fullEffort ? p.inputEffortSigmaMult : 1.0);
+        pMistake = dm::Clamp(pMistake * mult, 0.0, 0.5);
+    }
     double tx = d.targetX;
     double tz = d.targetZ;
     o.mistake = rng.Bernoulli(pMistake);
@@ -207,8 +279,14 @@ PitchOutcome StatisticalModel::ResolvePitch(const PlateContext& c, const PitchDe
     o.plateX = tx + rng.Normal(0.0, sigma);
     o.plateZ = tz + rng.Normal(0.0, sigma);
     o.speedKmh = c.pitcher->fastballKmh * type.veloRatio * (1.0 - 0.03 * std::min(f, 1.0)) + rng.Normal(0.0, 1.2);
+    if (in != nullptr && in->fullEffort) {
+        o.speedKmh += p.inputEffortVeloKmh;
+    }
 
     double stuff = Dev(c.pitcher->Pit(PitAttr::Stf)) + 0.4 * prof + 0.2 * Dev(c.pitcher->Pit(PitAttr::Dec)) - 0.3 * f;
+    if (in != nullptr && in->fullEffort) {
+        stuff += p.inputEffortStuff;
+    }
     stuff += type.isFastball ? (o.speedKmh - 145.0) / 15.0 : 0.5 * Dev(c.pitcher->Pit(PitAttr::Brk));
     if (o.mistake) {
         stuff -= 1.0;
@@ -254,7 +332,8 @@ ContactResult StatisticalModel::ResolveSwing(const PlateContext& c, const PitchO
     if (o.isFastball) {
         logit -= p.contactVeloCoef * (o.speedKmh - 145.0) / 10.0;
     }
-    if (!rng.Bernoulli(dm::Sigmoid(logit))) {
+    logit += SwingTypeLogit(c.swingInput, p);
+    if (!rng.Bernoulli(AdjustContactProb(dm::Sigmoid(logit), c.swingInput, p))) {
         return ContactResult::Miss;
     }
     double foul = p.foulLogit + (inZone ? -0.2 : 0.4);
@@ -281,18 +360,40 @@ BattedBallData StatisticalModel::ResolveBattedBall(const PlateContext& c, const 
     if (!inZone) {
         evMean -= 6.0;
     }
-    b.exitVeloKmh = dm::Clamp(rng.Normal(evMean, p.evSdKmh), 30.0, 190.0);
+    // 직접 타격: 타이밍·스윙 유형·커서 (18 §4.2)
+    const SwingInput* in = (c.swingInput != nullptr && c.swingInput->human && !c.swingInput->neutral) ? c.swingInput
+                                                                                                         : nullptr;
+    // 타이밍 품질 g 가 기준 분포(타이밍 ~ 정규(0, 기준 ms), Var(g) = 2)일 때 타구 속도·방향의 전체 분산이
+    // 자동 경기와 같도록, 입력이 더하는 분산만큼 기본 편차를 줄인다 (분산이 커지면 홈런이 늘어난다).
+    double evSd = p.evSdKmh;
+    if (in != nullptr) {
+        evMean += std::max(p.inputTimingEvMin, p.inputTimingEvMax * TimingQuality(in->timingMs, p));
+        evMean += in->type == SwingType::Contact ? p.inputContactSwingEvKmh
+                  : in->type == SwingType::Power ? p.inputPowerSwingEvKmh
+                                                  : 0.0;
+        evSd = dm::Sqrt(std::max(1.0, p.evSdKmh * p.evSdKmh - 2.0 * p.inputTimingEvMax * p.inputTimingEvMax));
+    }
+    b.exitVeloKmh = dm::Clamp(rng.Normal(evMean, evSd), 30.0, 190.0);
 
     const double midZ = (c.zone.topCm + c.zone.bottomCm) / 2.0;
     const double halfH = (c.zone.topCm - c.zone.bottomCm) / 2.0;
-    const double laMean = p.laMeanDeg + p.laTendencyCoef * Dev(c.batter->Bat(BatAttr::Lau)) +
-                          p.laPitchHeightCoef * (o.plateZ - midZ) / halfH;
+    double laMean = p.laMeanDeg + p.laTendencyCoef * Dev(c.batter->Bat(BatAttr::Lau)) +
+                    p.laPitchHeightCoef * (o.plateZ - midZ) / halfH;
+    if (in != nullptr && in->hasCursor) {
+        laMean -= p.inputCursorLaPerCm * in->cursorDzCm;
+    }
     b.launchAngleDeg = dm::Clamp(rng.Normal(laMean, p.laSdDeg), -60.0, 85.0);
 
     const double pullDir = c.batterLeft ? 1.0 : -1.0;
     const double late = o.isFastball ? (o.speedKmh - 140.0) / 10.0 * 2.0 : -2.0;
-    const double sprayMean = pullDir * (p.sprayPullDeg + p.sprayPullCoef * Dev(c.batter->Bat(BatAttr::Pul)) - late);
-    b.sprayDeg = dm::Clamp(rng.Normal(sprayMean, p.spraySdDeg), -44.5, 44.5);
+    double sprayMean = pullDir * (p.sprayPullDeg + p.sprayPullCoef * Dev(c.batter->Bat(BatAttr::Pul)) - late);
+    double spraySd = p.spraySdDeg;
+    if (in != nullptr) {
+        sprayMean += pullDir * (-in->timingMs * p.inputTimingSprayDegPerMs); // 빠르면(음수) 당김
+        const double k = p.inputTimingSprayDegPerMs * p.inputTimingRefMs;   // 기준 분포에서 더해지는 편차
+        spraySd = dm::Sqrt(std::max(1.0, p.spraySdDeg * p.spraySdDeg - k * k));
+    }
+    b.sprayDeg = dm::Clamp(rng.Normal(sprayMean, spraySd), -44.5, 44.5);
 
     const double la = b.launchAngleDeg;
     b.type = la < 10.0   ? BattedBallType::GroundBall

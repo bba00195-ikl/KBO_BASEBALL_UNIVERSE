@@ -95,8 +95,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 29,
-    "CTL": 26,
+    "STF": 28,
+    "CTL": 27,
     "CMD": 29,
     "BRK": 29,
     "STA": 40,
@@ -345,8 +345,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 44,
+    "STF": 40,
+    "CTL": 45,
     "CMD": 44,
     "BRK": 42,
     "STA": 62,
@@ -487,8 +487,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 42,
-    "CTL": 41,
+    "STF": 41,
+    "CTL": 42,
     "CMD": 43,
     "BRK": 43,
     "STA": 62,
@@ -573,8 +573,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 32,
-    "CTL": 30,
+    "STF": 31,
+    "CTL": 31,
     "CMD": 32,
     "BRK": 32,
     "STA": 23,
@@ -655,8 +655,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 32,
-    "CTL": 30,
+    "STF": 31,
+    "CTL": 31,
     "CMD": 32,
     "BRK": 32,
     "STA": 40,
@@ -793,8 +793,8 @@
     "LED": 32
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 37,
+    "STF": 39,
+    "CTL": 38,
     "CMD": 40,
     "BRK": 40,
     "STA": 38,
@@ -987,8 +987,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 40,
+    "STF": 40,
+    "CTL": 41,
     "CMD": 43,
     "BRK": 41,
     "STA": 63,
@@ -1241,8 +1241,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 23,
-    "CTL": 19,
+    "STF": 22,
+    "CTL": 20,
     "CMD": 23,
     "BRK": 23,
     "STA": 46,
@@ -1323,8 +1323,8 @@
     "LED": 15
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 37,
+    "STF": 37,
+    "CTL": 38,
     "CMD": 40,
     "BRK": 38,
     "STA": 44,
@@ -1519,8 +1519,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 56,
-    "CTL": 66,
+    "STF": 55,
+    "CTL": 67,
     "CMD": 60,
     "BRK": 55,
     "STA": 64,
@@ -1606,8 +1606,8 @@
     "LED": 10
    },
    "pitching": {
-    "STF": 46,
-    "CTL": 37,
+    "STF": 45,
+    "CTL": 38,
     "CMD": 44,
     "BRK": 46,
     "STA": 35,
@@ -1920,8 +1920,8 @@
     "LED": 33
    },
    "pitching": {
-    "STF": 57,
-    "CTL": 47,
+    "STF": 56,
+    "CTL": 48,
     "CMD": 52,
     "BRK": 56,
     "STA": 39,
@@ -2003,8 +2003,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 35,
-    "CTL": 32,
+    "STF": 34,
+    "CTL": 33,
     "CMD": 35,
     "BRK": 35,
     "STA": 35,
@@ -2142,8 +2142,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 33,
+    "STF": 39,
+    "CTL": 34,
     "CMD": 39,
     "BRK": 40,
     "STA": 55,
@@ -2285,8 +2285,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 42,
-    "CTL": 35,
+    "STF": 41,
+    "CTL": 36,
     "CMD": 44,
     "BRK": 44,
     "STA": 43,
@@ -2485,8 +2485,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 37,
+    "STF": 38,
+    "CTL": 38,
     "CMD": 40,
     "BRK": 39,
     "STA": 39,
@@ -2568,8 +2568,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 34,
-    "CTL": 31,
+    "STF": 33,
+    "CTL": 32,
     "CMD": 33,
     "BRK": 34,
     "STA": 36,
@@ -2710,8 +2710,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 42,
-    "CTL": 40,
+    "STF": 41,
+    "CTL": 41,
     "CMD": 43,
     "BRK": 43,
     "STA": 54,
@@ -2854,8 +2854,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 37,
+    "STF": 38,
+    "CTL": 38,
     "CMD": 40,
     "BRK": 39,
     "STA": 56,
@@ -2937,8 +2937,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 37,
+    "STF": 39,
+    "CTL": 38,
     "CMD": 40,
     "BRK": 40,
     "STA": 49,
@@ -3038,7 +3038,7 @@
     "serviceDays": 92,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 3
+    "uniformNumber": 5
    }
   },
   {
@@ -3137,8 +3137,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 36,
+    "STF": 39,
+    "CTL": 37,
     "CMD": 40,
     "BRK": 40,
     "STA": 36,
@@ -3280,8 +3280,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 39,
+    "STF": 39,
+    "CTL": 40,
     "CMD": 41,
     "BRK": 40,
     "STA": 42,
@@ -3363,8 +3363,8 @@
     "LED": 15
    },
    "pitching": {
-    "STF": 33,
-    "CTL": 32,
+    "STF": 32,
+    "CTL": 33,
     "CMD": 33,
     "BRK": 33,
     "STA": 37,
@@ -3446,8 +3446,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 37,
+    "STF": 37,
+    "CTL": 38,
     "CMD": 39,
     "BRK": 38,
     "STA": 37,
@@ -3529,8 +3529,8 @@
     "LED": 29
    },
    "pitching": {
-    "STF": 44,
-    "CTL": 35,
+    "STF": 43,
+    "CTL": 36,
     "CMD": 41,
     "BRK": 43,
     "STA": 38,
@@ -3614,8 +3614,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 36,
+    "STF": 38,
+    "CTL": 37,
     "CMD": 40,
     "BRK": 39,
     "STA": 45,
@@ -3755,8 +3755,8 @@
     "LED": 15
    },
    "pitching": {
-    "STF": 56,
-    "CTL": 50,
+    "STF": 55,
+    "CTL": 51,
     "CMD": 54,
     "BRK": 56,
     "STA": 32,
@@ -3896,8 +3896,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 57,
-    "CTL": 51,
+    "STF": 56,
+    "CTL": 52,
     "CMD": 53,
     "BRK": 56,
     "STA": 35,
@@ -3979,8 +3979,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 35,
+    "STF": 37,
+    "CTL": 36,
     "CMD": 37,
     "BRK": 38,
     "STA": 35,
@@ -4078,7 +4078,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": false,
-    "uniformNumber": 6
+    "uniformNumber": 17
    }
   },
   {
@@ -4178,8 +4178,8 @@
     "LED": 28
    },
    "pitching": {
-    "STF": 31,
-    "CTL": 27,
+    "STF": 30,
+    "CTL": 28,
     "CMD": 30,
     "BRK": 31,
     "STA": 35,
@@ -4318,8 +4318,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 32,
-    "CTL": 29,
+    "STF": 31,
+    "CTL": 30,
     "CMD": 32,
     "BRK": 33,
     "STA": 49,
@@ -4401,8 +4401,8 @@
     "LED": 29
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 37,
+    "STF": 38,
+    "CTL": 38,
     "CMD": 39,
     "BRK": 39,
     "STA": 36,
@@ -4484,8 +4484,8 @@
     "LED": 17
    },
    "pitching": {
-    "STF": 43,
-    "CTL": 36,
+    "STF": 42,
+    "CTL": 37,
     "CMD": 42,
     "BRK": 43,
     "STA": 40,
@@ -4567,8 +4567,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 38,
+    "STF": 39,
+    "CTL": 39,
     "CMD": 41,
     "BRK": 41,
     "STA": 41,
@@ -4708,8 +4708,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 52,
-    "CTL": 54,
+    "STF": 51,
+    "CTL": 55,
     "CMD": 51,
     "BRK": 51,
     "STA": 35,
@@ -4851,8 +4851,8 @@
     "LED": 28
    },
    "pitching": {
-    "STF": 47,
-    "CTL": 38,
+    "STF": 46,
+    "CTL": 39,
     "CMD": 45,
     "BRK": 47,
     "STA": 40,
@@ -5050,8 +5050,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 38,
+    "STF": 36,
+    "CTL": 39,
     "CMD": 40,
     "BRK": 38,
     "STA": 43,
@@ -5133,8 +5133,8 @@
     "LED": 29
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 34,
+    "STF": 37,
+    "CTL": 35,
     "CMD": 37,
     "BRK": 38,
     "STA": 35,
@@ -5174,7 +5174,7 @@
     "serviceDays": 12,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 14
+    "uniformNumber": 15
    }
   },
   {
@@ -5216,8 +5216,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 39,
+    "STF": 40,
+    "CTL": 40,
     "CMD": 41,
     "BRK": 41,
     "STA": 41,
@@ -5299,8 +5299,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 41,
+    "STF": 40,
+    "CTL": 42,
     "CMD": 42,
     "BRK": 41,
     "STA": 38,
@@ -5382,8 +5382,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 36,
+    "STF": 37,
+    "CTL": 37,
     "CMD": 38,
     "BRK": 38,
     "STA": 60,
@@ -5469,8 +5469,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 46,
-    "CTL": 43,
+    "STF": 45,
+    "CTL": 44,
     "CMD": 45,
     "BRK": 46,
     "STA": 43,
@@ -5552,8 +5552,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 39,
+    "STF": 37,
+    "CTL": 40,
     "CMD": 40,
     "BRK": 39,
     "STA": 43,
@@ -5593,7 +5593,7 @@
     "serviceDays": 2,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 15
+    "uniformNumber": 21
    }
   },
   {
@@ -5749,8 +5749,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 33,
-    "CTL": 29,
+    "STF": 32,
+    "CTL": 30,
     "CMD": 33,
     "BRK": 33,
     "STA": 39,
@@ -5790,7 +5790,7 @@
     "serviceDays": 3,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 11
+    "uniformNumber": 23
    }
   },
   {
@@ -5890,8 +5890,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 50,
-    "CTL": 51,
+    "STF": 49,
+    "CTL": 52,
     "CMD": 49,
     "BRK": 48,
     "STA": 55,
@@ -6208,8 +6208,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 43,
-    "CTL": 39,
+    "STF": 42,
+    "CTL": 40,
     "CMD": 42,
     "BRK": 43,
     "STA": 46,
@@ -6291,8 +6291,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 36,
-    "CTL": 35,
+    "STF": 35,
+    "CTL": 36,
     "CMD": 39,
     "BRK": 37,
     "STA": 57,
@@ -6431,8 +6431,8 @@
     "LED": 28
    },
    "pitching": {
-    "STF": 44,
-    "CTL": 41,
+    "STF": 43,
+    "CTL": 42,
     "CMD": 44,
     "BRK": 44,
     "STA": 53,
@@ -6514,8 +6514,8 @@
     "LED": 14
    },
    "pitching": {
-    "STF": 45,
-    "CTL": 43,
+    "STF": 44,
+    "CTL": 44,
     "CMD": 45,
     "BRK": 45,
     "STA": 39,
@@ -6941,8 +6941,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 42,
-    "CTL": 47,
+    "STF": 41,
+    "CTL": 48,
     "CMD": 45,
     "BRK": 42,
     "STA": 54,
@@ -7024,8 +7024,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 28,
-    "CTL": 24,
+    "STF": 27,
+    "CTL": 25,
     "CMD": 28,
     "BRK": 28,
     "STA": 41,
@@ -7107,8 +7107,8 @@
     "LED": 12
    },
    "pitching": {
-    "STF": 42,
-    "CTL": 40,
+    "STF": 41,
+    "CTL": 41,
     "CMD": 43,
     "BRK": 43,
     "STA": 36,
@@ -7249,8 +7249,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 36,
+    "STF": 37,
+    "CTL": 37,
     "CMD": 38,
     "BRK": 38,
     "STA": 30,
@@ -7332,8 +7332,8 @@
     "LED": 28
    },
    "pitching": {
-    "STF": 34,
-    "CTL": 31,
+    "STF": 33,
+    "CTL": 32,
     "CMD": 34,
     "BRK": 34,
     "STA": 50,
@@ -7415,8 +7415,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 47,
-    "CTL": 53,
+    "STF": 46,
+    "CTL": 54,
     "CMD": 49,
     "BRK": 47,
     "STA": 59,
@@ -7502,8 +7502,8 @@
     "LED": 28
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 35,
+    "STF": 37,
+    "CTL": 36,
     "CMD": 38,
     "BRK": 38,
     "STA": 51,
@@ -7585,8 +7585,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 46,
-    "CTL": 51,
+    "STF": 45,
+    "CTL": 52,
     "CMD": 50,
     "BRK": 47,
     "STA": 48,
@@ -7668,8 +7668,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 33,
+    "STF": 38,
+    "CTL": 34,
     "CMD": 38,
     "BRK": 39,
     "STA": 36,
@@ -7866,8 +7866,8 @@
     "LED": 13
    },
    "pitching": {
-    "STF": 45,
-    "CTL": 40,
+    "STF": 44,
+    "CTL": 41,
     "CMD": 43,
     "BRK": 45,
     "STA": 50,
@@ -7949,8 +7949,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 43,
-    "CTL": 49,
+    "STF": 42,
+    "CTL": 50,
     "CMD": 46,
     "BRK": 43,
     "STA": 56,
@@ -8094,8 +8094,8 @@
     "LED": 12
    },
    "pitching": {
-    "STF": 24,
-    "CTL": 20,
+    "STF": 23,
+    "CTL": 21,
     "CMD": 25,
     "BRK": 25,
     "STA": 35,
@@ -8233,8 +8233,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 43,
-    "CTL": 50,
+    "STF": 42,
+    "CTL": 51,
     "CMD": 48,
     "BRK": 44,
     "STA": 48,
@@ -8332,7 +8332,7 @@
     "serviceDays": 84,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 5
+    "uniformNumber": 6
    }
   },
   {
@@ -8548,8 +8548,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 38,
+    "STF": 39,
+    "CTL": 39,
     "CMD": 40,
     "BRK": 40,
     "STA": 60,
@@ -8593,7 +8593,7 @@
     "serviceDays": 53,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 6
+    "uniformNumber": 7
    }
   },
   {
@@ -8693,8 +8693,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 38,
+    "STF": 40,
+    "CTL": 39,
     "CMD": 41,
     "BRK": 41,
     "STA": 40,
@@ -8834,8 +8834,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 46,
-    "CTL": 46,
+    "STF": 45,
+    "CTL": 47,
     "CMD": 47,
     "BRK": 45,
     "STA": 49,
@@ -8924,8 +8924,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 49,
-    "CTL": 39,
+    "STF": 48,
+    "CTL": 40,
     "CMD": 47,
     "BRK": 49,
     "STA": 35,
@@ -9007,8 +9007,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 35,
-    "CTL": 31,
+    "STF": 34,
+    "CTL": 32,
     "CMD": 35,
     "BRK": 35,
     "STA": 50,
@@ -9146,8 +9146,8 @@
     "LED": 13
    },
    "pitching": {
-    "STF": 51,
-    "CTL": 51,
+    "STF": 50,
+    "CTL": 52,
     "CMD": 49,
     "BRK": 51,
     "STA": 54,
@@ -9233,8 +9233,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 50,
-    "CTL": 45,
+    "STF": 49,
+    "CTL": 46,
     "CMD": 48,
     "BRK": 49,
     "STA": 33,
@@ -9373,8 +9373,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 39,
+    "STF": 39,
+    "CTL": 40,
     "CMD": 40,
     "BRK": 41,
     "STA": 45,
@@ -9513,8 +9513,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 30,
+    "STF": 37,
+    "CTL": 31,
     "CMD": 37,
     "BRK": 38,
     "STA": 34,
@@ -9596,8 +9596,8 @@
     "LED": 15
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 39,
+    "STF": 39,
+    "CTL": 40,
     "CMD": 42,
     "BRK": 40,
     "STA": 48,
@@ -9679,8 +9679,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 34,
-    "CTL": 31,
+    "STF": 33,
+    "CTL": 32,
     "CMD": 34,
     "BRK": 34,
     "STA": 48,
@@ -9766,8 +9766,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 47,
-    "CTL": 42,
+    "STF": 46,
+    "CTL": 43,
     "CMD": 46,
     "BRK": 47,
     "STA": 35,
@@ -10136,8 +10136,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 49,
-    "CTL": 29,
+    "STF": 48,
+    "CTL": 30,
     "CMD": 40,
     "BRK": 48,
     "STA": 52,
@@ -10219,8 +10219,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 34,
+    "STF": 36,
+    "CTL": 35,
     "CMD": 37,
     "BRK": 37,
     "STA": 49,
@@ -10302,8 +10302,8 @@
     "LED": 13
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 37,
+    "STF": 38,
+    "CTL": 38,
     "CMD": 39,
     "BRK": 39,
     "STA": 37,
@@ -10442,8 +10442,8 @@
     "LED": 34
    },
    "pitching": {
-    "STF": 43,
-    "CTL": 41,
+    "STF": 42,
+    "CTL": 42,
     "CMD": 43,
     "BRK": 43,
     "STA": 55,
@@ -10529,8 +10529,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 36,
-    "CTL": 34,
+    "STF": 35,
+    "CTL": 35,
     "CMD": 36,
     "BRK": 36,
     "STA": 37,
@@ -10614,8 +10614,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 42,
+    "STF": 39,
+    "CTL": 43,
     "CMD": 44,
     "BRK": 40,
     "STA": 53,
@@ -10703,8 +10703,8 @@
     "LED": 14
    },
    "pitching": {
-    "STF": 44,
-    "CTL": 53,
+    "STF": 43,
+    "CTL": 54,
     "CMD": 48,
     "BRK": 43,
     "STA": 44,
@@ -11015,8 +11015,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 36,
-    "CTL": 34,
+    "STF": 35,
+    "CTL": 35,
     "CMD": 36,
     "BRK": 36,
     "STA": 38,
@@ -11212,8 +11212,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 47,
-    "CTL": 38,
+    "STF": 46,
+    "CTL": 39,
     "CMD": 43,
     "BRK": 47,
     "STA": 54,
@@ -11353,8 +11353,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 43,
+    "STF": 38,
+    "CTL": 44,
     "CMD": 43,
     "BRK": 40,
     "STA": 42,
@@ -11436,8 +11436,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 67,
-    "CTL": 50,
+    "STF": 66,
+    "CTL": 51,
     "CMD": 56,
     "BRK": 65,
     "STA": 38,
@@ -11634,8 +11634,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 47,
-    "CTL": 44,
+    "STF": 46,
+    "CTL": 45,
     "CMD": 48,
     "BRK": 47,
     "STA": 40,
@@ -11774,8 +11774,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 46,
-    "CTL": 40,
+    "STF": 45,
+    "CTL": 41,
     "CMD": 45,
     "BRK": 46,
     "STA": 38,
@@ -12035,8 +12035,8 @@
     "LED": 15
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 39,
+    "STF": 39,
+    "CTL": 40,
     "CMD": 41,
     "BRK": 40,
     "STA": 54,
@@ -12118,8 +12118,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 29,
-    "CTL": 27,
+    "STF": 28,
+    "CTL": 28,
     "CMD": 30,
     "BRK": 29,
     "STA": 39,
@@ -12258,8 +12258,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 60,
-    "CTL": 58,
+    "STF": 59,
+    "CTL": 59,
     "CMD": 56,
     "BRK": 58,
     "STA": 64,
@@ -12345,8 +12345,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 61,
-    "CTL": 55,
+    "STF": 60,
+    "CTL": 56,
     "CMD": 56,
     "BRK": 60,
     "STA": 34,
@@ -12428,8 +12428,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 31,
+    "STF": 37,
+    "CTL": 32,
     "CMD": 38,
     "BRK": 38,
     "STA": 52,
@@ -12511,8 +12511,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 35,
+    "STF": 37,
+    "CTL": 36,
     "CMD": 37,
     "BRK": 38,
     "STA": 30,
@@ -12769,8 +12769,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 39,
+    "STF": 37,
+    "CTL": 40,
     "CMD": 41,
     "BRK": 38,
     "STA": 48,
@@ -12913,8 +12913,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 42,
-    "CTL": 40,
+    "STF": 41,
+    "CTL": 41,
     "CMD": 42,
     "BRK": 42,
     "STA": 60,
@@ -13000,8 +13000,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 42,
-    "CTL": 37,
+    "STF": 41,
+    "CTL": 38,
     "CMD": 41,
     "BRK": 41,
     "STA": 53,
@@ -13140,8 +13140,8 @@
     "LED": 28
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 38,
+    "STF": 39,
+    "CTL": 39,
     "CMD": 40,
     "BRK": 40,
     "STA": 26,
@@ -13223,8 +13223,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 49,
-    "CTL": 45,
+    "STF": 48,
+    "CTL": 46,
     "CMD": 48,
     "BRK": 48,
     "STA": 42,
@@ -13306,8 +13306,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 47,
-    "CTL": 45,
+    "STF": 46,
+    "CTL": 46,
     "CMD": 47,
     "BRK": 46,
     "STA": 41,
@@ -13389,8 +13389,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 46,
-    "CTL": 41,
+    "STF": 45,
+    "CTL": 42,
     "CMD": 44,
     "BRK": 45,
     "STA": 35,
@@ -13758,8 +13758,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 36,
+    "STF": 38,
+    "CTL": 37,
     "CMD": 39,
     "BRK": 39,
     "STA": 32,
@@ -13956,8 +13956,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 29,
-    "CTL": 25,
+    "STF": 28,
+    "CTL": 26,
     "CMD": 29,
     "BRK": 30,
     "STA": 37,
@@ -14039,8 +14039,8 @@
     "LED": 13
    },
    "pitching": {
-    "STF": 44,
-    "CTL": 49,
+    "STF": 43,
+    "CTL": 50,
     "CMD": 46,
     "BRK": 44,
     "STA": 35,
@@ -14122,8 +14122,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 36,
+    "STF": 37,
+    "CTL": 37,
     "CMD": 38,
     "BRK": 38,
     "STA": 60,
@@ -14209,8 +14209,8 @@
     "LED": 29
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 41,
+    "STF": 36,
+    "CTL": 42,
     "CMD": 41,
     "BRK": 38,
     "STA": 57,
@@ -14693,8 +14693,8 @@
     "LED": 14
    },
    "pitching": {
-    "STF": 34,
-    "CTL": 31,
+    "STF": 33,
+    "CTL": 32,
     "CMD": 34,
     "BRK": 34,
     "STA": 35,
@@ -14776,8 +14776,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 35,
+    "STF": 36,
+    "CTL": 36,
     "CMD": 37,
     "BRK": 37,
     "STA": 36,
@@ -15032,8 +15032,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 43,
-    "CTL": 38,
+    "STF": 42,
+    "CTL": 39,
     "CMD": 44,
     "BRK": 44,
     "STA": 49,
@@ -15122,8 +15122,8 @@
     "LED": 13
    },
    "pitching": {
-    "STF": 43,
-    "CTL": 36,
+    "STF": 42,
+    "CTL": 37,
     "CMD": 41,
     "BRK": 43,
     "STA": 48,
@@ -15549,8 +15549,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 43,
-    "CTL": 40,
+    "STF": 42,
+    "CTL": 41,
     "CMD": 43,
     "BRK": 44,
     "STA": 41,
@@ -15689,8 +15689,8 @@
     "LED": 34
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 36,
+    "STF": 37,
+    "CTL": 37,
     "CMD": 38,
     "BRK": 38,
     "STA": 28,
@@ -15834,8 +15834,8 @@
     "LED": 13
    },
    "pitching": {
-    "STF": 50,
-    "CTL": 49,
+    "STF": 49,
+    "CTL": 50,
     "CMD": 49,
     "BRK": 49,
     "STA": 59,
@@ -15921,8 +15921,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 33,
-    "CTL": 30,
+    "STF": 32,
+    "CTL": 31,
     "CMD": 33,
     "BRK": 33,
     "STA": 39,
@@ -16004,8 +16004,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 36,
+    "STF": 37,
+    "CTL": 37,
     "CMD": 38,
     "BRK": 38,
     "STA": 34,
@@ -16045,7 +16045,7 @@
     "serviceDays": 0,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 21
+    "uniformNumber": 23
    }
   },
   {
@@ -16219,7 +16219,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 23
+    "uniformNumber": 24
    }
   },
   {
@@ -16261,8 +16261,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 47,
-    "CTL": 36,
+    "STF": 46,
+    "CTL": 37,
     "CMD": 42,
     "BRK": 47,
     "STA": 52,
@@ -16589,7 +16589,7 @@
     "serviceDays": 61,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 13
+    "uniformNumber": 26
    }
   },
   {
@@ -16688,8 +16688,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 53,
-    "CTL": 39,
+    "STF": 52,
+    "CTL": 40,
     "CMD": 44,
     "BRK": 52,
     "STA": 39,
@@ -16771,8 +16771,8 @@
     "LED": 15
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 26,
+    "STF": 38,
+    "CTL": 27,
     "CMD": 38,
     "BRK": 40,
     "STA": 34,
@@ -16854,8 +16854,8 @@
     "LED": 29
    },
    "pitching": {
-    "STF": 35,
-    "CTL": 32,
+    "STF": 34,
+    "CTL": 33,
     "CMD": 35,
     "BRK": 35,
     "STA": 35,
@@ -16895,7 +16895,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 17
+    "uniformNumber": 27
    }
   },
   {
@@ -16937,8 +16937,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 33,
+    "STF": 37,
+    "CTL": 34,
     "CMD": 37,
     "BRK": 38,
     "STA": 33,
@@ -17020,8 +17020,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 42,
-    "CTL": 32,
+    "STF": 41,
+    "CTL": 33,
     "CMD": 41,
     "BRK": 42,
     "STA": 51,
@@ -17103,8 +17103,8 @@
     "LED": 17
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 38,
+    "STF": 37,
+    "CTL": 39,
     "CMD": 39,
     "BRK": 38,
     "STA": 45,
@@ -17188,8 +17188,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 29,
-    "CTL": 30,
+    "STF": 28,
+    "CTL": 31,
     "CMD": 31,
     "BRK": 30,
     "STA": 39,
@@ -17271,8 +17271,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 55,
-    "CTL": 39,
+    "STF": 54,
+    "CTL": 40,
     "CMD": 45,
     "BRK": 54,
     "STA": 39,
@@ -17354,8 +17354,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 38,
+    "STF": 38,
+    "CTL": 39,
     "CMD": 41,
     "BRK": 40,
     "STA": 48,
@@ -17609,8 +17609,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 48,
-    "CTL": 38,
+    "STF": 47,
+    "CTL": 39,
     "CMD": 46,
     "BRK": 48,
     "STA": 44,
@@ -17692,8 +17692,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 40,
+    "STF": 39,
+    "CTL": 41,
     "CMD": 41,
     "BRK": 41,
     "STA": 43,
@@ -17775,8 +17775,8 @@
     "LED": 31
    },
    "pitching": {
-    "STF": 43,
-    "CTL": 40,
+    "STF": 42,
+    "CTL": 41,
     "CMD": 43,
     "BRK": 43,
     "STA": 51,
@@ -17976,8 +17976,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 36,
+    "STF": 37,
+    "CTL": 37,
     "CMD": 38,
     "BRK": 38,
     "STA": 24,
@@ -18059,8 +18059,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 33,
-    "CTL": 31,
+    "STF": 32,
+    "CTL": 32,
     "CMD": 33,
     "BRK": 33,
     "STA": 32,
@@ -18142,8 +18142,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 35,
+    "STF": 37,
+    "CTL": 36,
     "CMD": 40,
     "BRK": 38,
     "STA": 53,
@@ -18286,8 +18286,8 @@
     "LED": 15
    },
    "pitching": {
-    "STF": 52,
-    "CTL": 44,
+    "STF": 51,
+    "CTL": 45,
     "CMD": 48,
     "BRK": 51,
     "STA": 40,
@@ -18428,8 +18428,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 38,
+    "STF": 39,
+    "CTL": 39,
     "CMD": 40,
     "BRK": 40,
     "STA": 36,
@@ -18625,8 +18625,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 28,
-    "CTL": 22,
+    "STF": 27,
+    "CTL": 23,
     "CMD": 27,
     "BRK": 28,
     "STA": 34,
@@ -18666,7 +18666,7 @@
     "serviceDays": 0,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 7
+    "uniformNumber": 16
    }
   },
   {
@@ -18708,8 +18708,8 @@
     "LED": 28
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 37,
+    "STF": 38,
+    "CTL": 38,
     "CMD": 39,
     "BRK": 39,
     "STA": 38,
@@ -18791,8 +18791,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 36,
-    "CTL": 34,
+    "STF": 35,
+    "CTL": 35,
     "CMD": 36,
     "BRK": 36,
     "STA": 32,
@@ -19105,8 +19105,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 46,
-    "CTL": 44,
+    "STF": 45,
+    "CTL": 45,
     "CMD": 46,
     "BRK": 47,
     "STA": 35,
@@ -19247,8 +19247,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 27,
+    "STF": 39,
+    "CTL": 28,
     "CMD": 36,
     "BRK": 39,
     "STA": 35,
@@ -19387,8 +19387,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 35,
+    "STF": 36,
+    "CTL": 36,
     "CMD": 39,
     "BRK": 38,
     "STA": 42,
@@ -19584,8 +19584,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 48,
-    "CTL": 42,
+    "STF": 47,
+    "CTL": 43,
     "CMD": 44,
     "BRK": 48,
     "STA": 46,
@@ -19667,8 +19667,8 @@
     "LED": 15
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 29,
+    "STF": 40,
+    "CTL": 30,
     "CMD": 38,
     "BRK": 41,
     "STA": 54,
@@ -19750,8 +19750,8 @@
     "LED": 34
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 35,
+    "STF": 36,
+    "CTL": 36,
     "CMD": 37,
     "BRK": 38,
     "STA": 31,
@@ -19948,8 +19948,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 35,
+    "STF": 36,
+    "CTL": 36,
     "CMD": 37,
     "BRK": 37,
     "STA": 37,
@@ -20031,8 +20031,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 45,
-    "CTL": 44,
+    "STF": 44,
+    "CTL": 45,
     "CMD": 46,
     "BRK": 46,
     "STA": 34,
@@ -20072,7 +20072,7 @@
     "serviceDays": 122,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 16
+    "uniformNumber": 23
    }
   },
   {
@@ -20403,8 +20403,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 50,
-    "CTL": 64,
+    "STF": 49,
+    "CTL": 65,
     "CMD": 57,
     "BRK": 51,
     "STA": 69,
@@ -20605,8 +20605,8 @@
     "LED": 30
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 35,
+    "STF": 36,
+    "CTL": 36,
     "CMD": 37,
     "BRK": 37,
     "STA": 38,
@@ -20745,8 +20745,8 @@
     "LED": 17
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 36,
+    "STF": 38,
+    "CTL": 37,
     "CMD": 39,
     "BRK": 39,
     "STA": 37,
@@ -20886,8 +20886,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 38,
+    "STF": 39,
+    "CTL": 39,
     "CMD": 40,
     "BRK": 40,
     "STA": 37,
@@ -20969,8 +20969,8 @@
     "LED": 28
    },
    "pitching": {
-    "STF": 48,
-    "CTL": 43,
+    "STF": 47,
+    "CTL": 44,
     "CMD": 45,
     "BRK": 47,
     "STA": 31,
@@ -21109,8 +21109,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 37,
+    "STF": 38,
+    "CTL": 38,
     "CMD": 39,
     "BRK": 39,
     "STA": 41,
@@ -21192,8 +21192,8 @@
     "LED": 11
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 39,
+    "STF": 40,
+    "CTL": 40,
     "CMD": 41,
     "BRK": 41,
     "STA": 45,
@@ -21275,8 +21275,8 @@
     "LED": 29
    },
    "pitching": {
-    "STF": 34,
-    "CTL": 31,
+    "STF": 33,
+    "CTL": 32,
     "CMD": 34,
     "BRK": 34,
     "STA": 45,
@@ -21415,8 +21415,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 44,
-    "CTL": 42,
+    "STF": 43,
+    "CTL": 43,
     "CMD": 44,
     "BRK": 44,
     "STA": 54,
@@ -21556,8 +21556,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 32,
-    "CTL": 29,
+    "STF": 31,
+    "CTL": 30,
     "CMD": 32,
     "BRK": 32,
     "STA": 39,
@@ -21639,8 +21639,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 45,
-    "CTL": 48,
+    "STF": 44,
+    "CTL": 49,
     "CMD": 49,
     "BRK": 45,
     "STA": 37,
@@ -21780,8 +21780,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 27,
-    "CTL": 24,
+    "STF": 26,
+    "CTL": 25,
     "CMD": 27,
     "BRK": 27,
     "STA": 37,
@@ -21919,8 +21919,8 @@
     "LED": 15
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 34,
+    "STF": 36,
+    "CTL": 35,
     "CMD": 37,
     "BRK": 37,
     "STA": 40,
@@ -22002,8 +22002,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 34,
-    "CTL": 32,
+    "STF": 33,
+    "CTL": 33,
     "CMD": 34,
     "BRK": 34,
     "STA": 36,
@@ -22200,8 +22200,8 @@
     "LED": 17
    },
    "pitching": {
-    "STF": 54,
-    "CTL": 43,
+    "STF": 53,
+    "CTL": 44,
     "CMD": 49,
     "BRK": 53,
     "STA": 33,
@@ -22283,8 +22283,8 @@
     "LED": 32
    },
    "pitching": {
-    "STF": 45,
-    "CTL": 41,
+    "STF": 44,
+    "CTL": 42,
     "CMD": 45,
     "BRK": 45,
     "STA": 54,
@@ -22370,8 +22370,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 32,
+    "STF": 36,
+    "CTL": 33,
     "CMD": 38,
     "BRK": 38,
     "STA": 53,
@@ -22515,8 +22515,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 35,
+    "STF": 37,
+    "CTL": 36,
     "CMD": 38,
     "BRK": 38,
     "STA": 26,
@@ -22655,8 +22655,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 34,
-    "CTL": 32,
+    "STF": 33,
+    "CTL": 33,
     "CMD": 34,
     "BRK": 34,
     "STA": 53,
@@ -22738,8 +22738,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 33,
+    "STF": 38,
+    "CTL": 34,
     "CMD": 39,
     "BRK": 40,
     "STA": 46,
@@ -22878,8 +22878,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 34,
-    "CTL": 31,
+    "STF": 33,
+    "CTL": 32,
     "CMD": 34,
     "BRK": 34,
     "STA": 34,
@@ -23018,8 +23018,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 34,
+    "STF": 38,
+    "CTL": 35,
     "CMD": 40,
     "BRK": 40,
     "STA": 36,
@@ -23159,8 +23159,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 52,
-    "CTL": 29,
+    "STF": 51,
+    "CTL": 30,
     "CMD": 44,
     "BRK": 51,
     "STA": 33,
@@ -23415,8 +23415,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 30,
-    "CTL": 25,
+    "STF": 29,
+    "CTL": 26,
     "CMD": 29,
     "BRK": 30,
     "STA": 31,
@@ -23456,7 +23456,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 26
+    "uniformNumber": 41
    }
   },
   {
@@ -23498,8 +23498,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 29,
-    "CTL": 24,
+    "STF": 28,
+    "CTL": 25,
     "CMD": 28,
     "BRK": 30,
     "STA": 41,
@@ -23540,63 +23540,6 @@
     "military": "pending",
     "uniformNumber": 104,
     "developmental": true
-   }
-  },
-  {
-   "id": "kbo:p53827",
-   "nameKo": "에레디아",
-   "birthDate": "1991-01-31",
-   "heightCm": 178,
-   "weightKg": 88,
-   "tendencies": {
-    "tempo": 0.47
-   },
-   "throws": "L",
-   "bats": "R",
-   "role": "fielder",
-   "primaryPosition": "LF",
-   "positions": {
-    "LF": 69,
-    "RF": 57,
-    "DH": 60
-   },
-   "batting": {
-    "CON_L": 60,
-    "CON_R": 58,
-    "POW_L": 59,
-    "POW_R": 58,
-    "EYE": 44,
-    "DIS": 51,
-    "SPD": 40,
-    "STL": 41,
-    "BRS": 42,
-    "BNT": 45,
-    "LAU": 47,
-    "PUL": 49,
-    "FLD_RANGE": 58,
-    "FLD_HANDS": 58,
-    "FLD_REACT": 63,
-    "ARM_STR": 52,
-    "ARM_ACC": 51,
-    "BLK": 25,
-    "POP": 29,
-    "LED": 30
-   },
-   "pitching": null,
-   "hidden": {
-    "POT": 46,
-    "DUR": 55,
-    "WRK": 28,
-    "MEN": 49
-   },
-   "origin": "foreign",
-   "entryPath": "foreign",
-   "entryYear": 2023,
-   "career": {
-    "serviceDays": 580,
-    "military": "exempt",
-    "uniformNumber": 27,
-    "developmental": false
    }
   },
   {
@@ -23695,8 +23638,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 54,
-    "CTL": 51,
+    "STF": 53,
+    "CTL": 52,
     "CMD": 53,
     "BRK": 54,
     "STA": 30,
@@ -23794,7 +23737,7 @@
     "serviceDays": 27,
     "military": "pending",
     "developmental": false,
-    "uniformNumber": 41
+    "uniformNumber": 50
    }
   },
   {
@@ -23836,8 +23779,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 39,
+    "STF": 38,
+    "CTL": 40,
     "CMD": 42,
     "BRK": 40,
     "STA": 56,
@@ -23921,8 +23864,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 38,
+    "STF": 37,
+    "CTL": 39,
     "CMD": 39,
     "BRK": 39,
     "STA": 37,
@@ -24004,8 +23947,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 57,
-    "CTL": 19,
+    "STF": 56,
+    "CTL": 20,
     "CMD": 41,
     "BRK": 55,
     "STA": 47,
@@ -24087,8 +24030,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 42,
-    "CTL": 38,
+    "STF": 41,
+    "CTL": 39,
     "CMD": 42,
     "BRK": 43,
     "STA": 50,
@@ -24407,8 +24350,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 29,
-    "CTL": 29,
+    "STF": 28,
+    "CTL": 30,
     "CMD": 31,
     "BRK": 30,
     "STA": 54,
@@ -24494,8 +24437,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 30,
-    "CTL": 29,
+    "STF": 29,
+    "CTL": 30,
     "CMD": 31,
     "BRK": 30,
     "STA": 56,
@@ -24577,8 +24520,8 @@
     "LED": 10
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 38,
+    "STF": 39,
+    "CTL": 39,
     "CMD": 40,
     "BRK": 40,
     "STA": 60,
@@ -24664,8 +24607,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 36,
+    "STF": 37,
+    "CTL": 37,
     "CMD": 38,
     "BRK": 38,
     "STA": 41,
@@ -24805,8 +24748,8 @@
     "LED": 36
    },
    "pitching": {
-    "STF": 34,
-    "CTL": 32,
+    "STF": 33,
+    "CTL": 33,
     "CMD": 34,
     "BRK": 34,
     "STA": 39,
@@ -24888,8 +24831,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 46,
-    "CTL": 44,
+    "STF": 45,
+    "CTL": 45,
     "CMD": 46,
     "BRK": 46,
     "STA": 37,
@@ -24971,8 +24914,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 38,
+    "STF": 39,
+    "CTL": 39,
     "CMD": 40,
     "BRK": 40,
     "STA": 48,
@@ -25111,8 +25054,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 36,
+    "STF": 37,
+    "CTL": 37,
     "CMD": 38,
     "BRK": 38,
     "STA": 40,
@@ -25194,8 +25137,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 36,
+    "STF": 37,
+    "CTL": 37,
     "CMD": 38,
     "BRK": 38,
     "STA": 38,
@@ -25277,8 +25220,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 34,
-    "CTL": 32,
+    "STF": 33,
+    "CTL": 33,
     "CMD": 34,
     "BRK": 34,
     "STA": 30,
@@ -25474,8 +25417,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 30,
+    "STF": 38,
+    "CTL": 31,
     "CMD": 38,
     "BRK": 40,
     "STA": 41,
@@ -25557,8 +25500,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 34,
+    "STF": 40,
+    "CTL": 35,
     "CMD": 39,
     "BRK": 41,
     "STA": 37,
@@ -25875,8 +25818,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 35,
+    "STF": 39,
+    "CTL": 36,
     "CMD": 40,
     "BRK": 40,
     "STA": 35,
@@ -26131,8 +26074,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 64,
-    "CTL": 47,
+    "STF": 63,
+    "CTL": 48,
     "CMD": 53,
     "BRK": 62,
     "STA": 40,
@@ -26271,8 +26214,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 31,
+    "STF": 37,
+    "CTL": 32,
     "CMD": 37,
     "BRK": 39,
     "STA": 35,
@@ -26428,7 +26371,7 @@
     "serviceDays": 60,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 23
+    "uniformNumber": 24
    }
   },
   {
@@ -26588,8 +26531,8 @@
     "LED": 32
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 41,
+    "STF": 40,
+    "CTL": 42,
     "CMD": 42,
     "BRK": 42,
     "STA": 49,
@@ -26735,8 +26678,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 43,
-    "CTL": 32,
+    "STF": 42,
+    "CTL": 33,
     "CMD": 44,
     "BRK": 44,
     "STA": 52,
@@ -26818,8 +26761,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 33,
+    "STF": 38,
+    "CTL": 34,
     "CMD": 38,
     "BRK": 39,
     "STA": 35,
@@ -26859,7 +26802,7 @@
     "serviceDays": 12,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 24
+    "uniformNumber": 33
    }
   },
   {
@@ -26901,8 +26844,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 38,
+    "STF": 36,
+    "CTL": 39,
     "CMD": 41,
     "BRK": 38,
     "STA": 51,
@@ -27156,8 +27099,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 41,
+    "STF": 40,
+    "CTL": 42,
     "CMD": 41,
     "BRK": 42,
     "STA": 52,
@@ -27241,8 +27184,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 34,
-    "CTL": 35,
+    "STF": 33,
+    "CTL": 36,
     "CMD": 38,
     "BRK": 36,
     "STA": 49,
@@ -27324,8 +27267,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 33,
-    "CTL": 28,
+    "STF": 32,
+    "CTL": 29,
     "CMD": 32,
     "BRK": 33,
     "STA": 35,
@@ -27407,8 +27350,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 44,
-    "CTL": 35,
+    "STF": 43,
+    "CTL": 36,
     "CMD": 42,
     "BRK": 45,
     "STA": 37,
@@ -27611,8 +27554,8 @@
     "LED": 15
    },
    "pitching": {
-    "STF": 30,
-    "CTL": 25,
+    "STF": 29,
+    "CTL": 26,
     "CMD": 29,
     "BRK": 30,
     "STA": 52,
@@ -27656,7 +27599,7 @@
     "serviceDays": 1,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 5
+    "uniformNumber": 6
    }
   },
   {
@@ -27698,8 +27641,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 38,
+    "STF": 39,
+    "CTL": 39,
     "CMD": 40,
     "BRK": 40,
     "STA": 60,
@@ -27785,8 +27728,8 @@
     "LED": 39
    },
    "pitching": {
-    "STF": 42,
-    "CTL": 47,
+    "STF": 41,
+    "CTL": 48,
     "CMD": 46,
     "BRK": 42,
     "STA": 47,
@@ -27868,8 +27811,8 @@
     "LED": 17
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 36,
+    "STF": 37,
+    "CTL": 37,
     "CMD": 38,
     "BRK": 38,
     "STA": 60,
@@ -28298,8 +28241,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 50,
-    "CTL": 44,
+    "STF": 49,
+    "CTL": 45,
     "CMD": 48,
     "BRK": 50,
     "STA": 34,
@@ -28381,8 +28324,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 38,
+    "STF": 40,
+    "CTL": 39,
     "CMD": 41,
     "BRK": 41,
     "STA": 37,
@@ -28644,8 +28587,8 @@
     "LED": 13
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 41,
+    "STF": 36,
+    "CTL": 42,
     "CMD": 42,
     "BRK": 38,
     "STA": 52,
@@ -28733,8 +28676,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 37,
+    "STF": 38,
+    "CTL": 38,
     "CMD": 39,
     "BRK": 39,
     "STA": 43,
@@ -28816,8 +28759,8 @@
     "LED": 12
    },
    "pitching": {
-    "STF": 52,
-    "CTL": 57,
+    "STF": 51,
+    "CTL": 58,
     "CMD": 56,
     "BRK": 53,
     "STA": 39,
@@ -28899,8 +28842,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 36,
+    "STF": 37,
+    "CTL": 37,
     "CMD": 38,
     "BRK": 38,
     "STA": 43,
@@ -29041,8 +28984,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 55,
-    "CTL": 59,
+    "STF": 54,
+    "CTL": 60,
     "CMD": 57,
     "BRK": 55,
     "STA": 67,
@@ -29128,8 +29071,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 35,
-    "CTL": 33,
+    "STF": 34,
+    "CTL": 34,
     "CMD": 35,
     "BRK": 35,
     "STA": 34,
@@ -29211,8 +29154,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 45,
-    "CTL": 38,
+    "STF": 44,
+    "CTL": 39,
     "CMD": 43,
     "BRK": 45,
     "STA": 40,
@@ -29294,8 +29237,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 36,
+    "STF": 40,
+    "CTL": 37,
     "CMD": 40,
     "BRK": 41,
     "STA": 55,
@@ -29377,8 +29320,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 25,
+    "STF": 40,
+    "CTL": 26,
     "CMD": 37,
     "BRK": 41,
     "STA": 44,
@@ -29574,8 +29517,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 49,
-    "CTL": 37,
+    "STF": 48,
+    "CTL": 38,
     "CMD": 43,
     "BRK": 48,
     "STA": 48,
@@ -29714,8 +29657,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 51,
-    "CTL": 49,
+    "STF": 50,
+    "CTL": 50,
     "CMD": 50,
     "BRK": 50,
     "STA": 37,
@@ -29855,8 +29798,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 44,
-    "CTL": 40,
+    "STF": 43,
+    "CTL": 41,
     "CMD": 44,
     "BRK": 44,
     "STA": 39,
@@ -29896,7 +29839,7 @@
     "serviceDays": 28,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 50
+    "uniformNumber": 52
    }
   },
   {
@@ -29938,8 +29881,8 @@
     "LED": 29
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 36,
+    "STF": 36,
+    "CTL": 37,
     "CMD": 39,
     "BRK": 38,
     "STA": 57,
@@ -30139,8 +30082,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 33,
+    "STF": 37,
+    "CTL": 34,
     "CMD": 39,
     "BRK": 39,
     "STA": 40,
@@ -30224,8 +30167,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 34,
+    "STF": 39,
+    "CTL": 35,
     "CMD": 40,
     "BRK": 41,
     "STA": 47,
@@ -30307,8 +30250,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 28,
-    "CTL": 26,
+    "STF": 27,
+    "CTL": 27,
     "CMD": 29,
     "BRK": 28,
     "STA": 39,
@@ -30566,8 +30509,8 @@
     "LED": 29
    },
    "pitching": {
-    "STF": 49,
-    "CTL": 42,
+    "STF": 48,
+    "CTL": 43,
     "CMD": 47,
     "BRK": 50,
     "STA": 57,
@@ -30653,8 +30596,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 46,
-    "CTL": 37,
+    "STF": 45,
+    "CTL": 38,
     "CMD": 44,
     "BRK": 46,
     "STA": 41,
@@ -30736,8 +30679,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 47,
-    "CTL": 41,
+    "STF": 46,
+    "CTL": 42,
     "CMD": 44,
     "BRK": 47,
     "STA": 35,
@@ -30878,8 +30821,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 41,
+    "STF": 40,
+    "CTL": 42,
     "CMD": 45,
     "BRK": 41,
     "STA": 49,
@@ -31075,8 +31018,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 47,
-    "CTL": 36,
+    "STF": 46,
+    "CTL": 37,
     "CMD": 43,
     "BRK": 46,
     "STA": 37,
@@ -31216,8 +31159,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 39,
+    "STF": 40,
+    "CTL": 40,
     "CMD": 42,
     "BRK": 41,
     "STA": 36,
@@ -31358,8 +31301,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 37,
+    "STF": 38,
+    "CTL": 38,
     "CMD": 39,
     "BRK": 39,
     "STA": 37,
@@ -31671,8 +31614,8 @@
     "LED": 29
    },
    "pitching": {
-    "STF": 34,
-    "CTL": 33,
+    "STF": 33,
+    "CTL": 34,
     "CMD": 35,
     "BRK": 35,
     "STA": 39,
@@ -31811,8 +31754,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 39,
+    "STF": 38,
+    "CTL": 40,
     "CMD": 41,
     "BRK": 39,
     "STA": 38,
@@ -31894,8 +31837,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 32,
+    "STF": 38,
+    "CTL": 33,
     "CMD": 38,
     "BRK": 39,
     "STA": 37,
@@ -31976,8 +31919,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 38,
+    "STF": 39,
+    "CTL": 39,
     "CMD": 40,
     "BRK": 40,
     "STA": 44,
@@ -32059,8 +32002,8 @@
     "LED": 35
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 29,
+    "STF": 38,
+    "CTL": 30,
     "CMD": 37,
     "BRK": 39,
     "STA": 44,
@@ -32144,8 +32087,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 31,
-    "CTL": 29,
+    "STF": 30,
+    "CTL": 30,
     "CMD": 31,
     "BRK": 32,
     "STA": 37,
@@ -32284,8 +32227,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 27,
-    "CTL": 20,
+    "STF": 26,
+    "CTL": 21,
     "CMD": 27,
     "BRK": 27,
     "STA": 31,
@@ -32383,7 +32326,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 9
+    "uniformNumber": 22
    }
   },
   {
@@ -32425,8 +32368,8 @@
     "LED": 29
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 35,
+    "STF": 36,
+    "CTL": 36,
     "CMD": 37,
     "BRK": 37,
     "STA": 41,
@@ -32466,7 +32409,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 22
+    "uniformNumber": 24
    }
   },
   {
@@ -32508,8 +32451,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 48,
-    "CTL": 45,
+    "STF": 47,
+    "CTL": 46,
     "CMD": 49,
     "BRK": 48,
     "STA": 50,
@@ -32591,8 +32534,8 @@
     "LED": 29
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 37,
+    "STF": 36,
+    "CTL": 38,
     "CMD": 40,
     "BRK": 38,
     "STA": 49,
@@ -32676,8 +32619,8 @@
     "LED": 28
    },
    "pitching": {
-    "STF": 50,
-    "CTL": 58,
+    "STF": 49,
+    "CTL": 59,
     "CMD": 53,
     "BRK": 50,
     "STA": 63,
@@ -32951,7 +32894,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 24
+    "uniformNumber": 33
    }
   },
   {
@@ -32993,8 +32936,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 51,
-    "CTL": 50,
+    "STF": 50,
+    "CTL": 51,
     "CMD": 52,
     "BRK": 51,
     "STA": 34,
@@ -33091,7 +33034,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 8
+    "uniformNumber": 18
    }
   },
   {
@@ -33133,8 +33076,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 51,
-    "CTL": 41,
+    "STF": 50,
+    "CTL": 42,
     "CMD": 45,
     "BRK": 49,
     "STA": 35,
@@ -33231,7 +33174,7 @@
     "serviceDays": 1,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 18
+    "uniformNumber": 21
    }
   },
   {
@@ -33288,7 +33231,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 21
+    "uniformNumber": 35
    }
   },
   {
@@ -33330,8 +33273,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 42,
-    "CTL": 40,
+    "STF": 41,
+    "CTL": 41,
     "CMD": 42,
     "BRK": 42,
     "STA": 42,
@@ -33413,8 +33356,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 36,
-    "CTL": 31,
+    "STF": 35,
+    "CTL": 32,
     "CMD": 36,
     "BRK": 37,
     "STA": 51,
@@ -33511,7 +33454,7 @@
     "serviceDays": 16,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 35
+    "uniformNumber": 38
    }
   },
   {
@@ -33570,93 +33513,6 @@
     "military": "pending",
     "uniformNumber": 110,
     "developmental": true
-   }
-  },
-  {
-   "id": "kbo:p55239",
-   "nameKo": "잭로그",
-   "birthDate": "1996-04-23",
-   "heightCm": 183,
-   "weightKg": 84,
-   "tendencies": {
-    "tempo": 0.36
-   },
-   "throws": "L",
-   "bats": "L",
-   "role": "pitcher",
-   "primaryPosition": "P",
-   "positions": {
-    "P": 41
-   },
-   "batting": {
-    "CON_L": 13,
-    "CON_R": 20,
-    "POW_L": 17,
-    "POW_R": 26,
-    "EYE": 29,
-    "DIS": 14,
-    "SPD": 27,
-    "BRS": 21,
-    "STL": 28,
-    "FLD_RANGE": 23,
-    "FLD_HANDS": 23,
-    "FLD_REACT": 21,
-    "ARM_STR": 13,
-    "ARM_ACC": 19,
-    "BNT": 25,
-    "LAU": 24,
-    "PUL": 33,
-    "BLK": 15,
-    "POP": 20,
-    "LED": 22
-   },
-   "pitching": {
-    "STF": 52,
-    "CTL": 60,
-    "CMD": 53,
-    "BRK": 52,
-    "STA": 64,
-    "REC": 49,
-    "CLU": 46,
-    "HLD": 57,
-    "PFD": 52,
-    "DEC": 48,
-    "VS_L": 54,
-    "VS_R": 50
-   },
-   "fastballKmh": 140.2,
-   "arsenal": [
-    {
-     "type": "FF",
-     "proficiency": 48
-    },
-    {
-     "type": "SL",
-     "proficiency": 47
-    },
-    {
-     "type": "CH",
-     "proficiency": 42
-    },
-    {
-     "type": "CU",
-     "proficiency": 54
-    }
-   ],
-   "hidden": {
-    "POT": 56,
-    "DUR": 50,
-    "WRK": 73,
-    "MEN": 28
-   },
-   "origin": "foreign",
-   "entryPath": "foreign",
-   "entryYear": 2025,
-   "career": {
-    "serviceDays": 97,
-    "military": "exempt",
-    "uniformNumber": 39,
-    "developmental": false
    }
   },
   {
@@ -33757,8 +33613,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 30,
-    "CTL": 26,
+    "STF": 29,
+    "CTL": 27,
     "CMD": 30,
     "BRK": 30,
     "STA": 38,
@@ -33840,8 +33696,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 53,
-    "CTL": 52,
+    "STF": 52,
+    "CTL": 53,
     "CMD": 54,
     "BRK": 53,
     "STA": 59,
@@ -33927,8 +33783,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 36,
+    "STF": 39,
+    "CTL": 37,
     "CMD": 39,
     "BRK": 40,
     "STA": 47,
@@ -34010,8 +33866,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 36,
+    "STF": 40,
+    "CTL": 37,
     "CMD": 41,
     "BRK": 41,
     "STA": 37,
@@ -34093,8 +33949,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 40,
+    "STF": 38,
+    "CTL": 41,
     "CMD": 42,
     "BRK": 40,
     "STA": 51,
@@ -34234,8 +34090,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 26,
+    "STF": 40,
+    "CTL": 27,
     "CMD": 36,
     "BRK": 41,
     "STA": 40,
@@ -34432,8 +34288,8 @@
     "LED": 17
    },
    "pitching": {
-    "STF": 35,
-    "CTL": 37,
+    "STF": 34,
+    "CTL": 38,
     "CMD": 38,
     "BRK": 36,
     "STA": 56,
@@ -34515,8 +34371,8 @@
     "LED": 15
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 34,
+    "STF": 38,
+    "CTL": 35,
     "CMD": 39,
     "BRK": 40,
     "STA": 35,
@@ -34598,8 +34454,8 @@
     "LED": 33
    },
    "pitching": {
-    "STF": 30,
-    "CTL": 28,
+    "STF": 29,
+    "CTL": 29,
     "CMD": 31,
     "BRK": 30,
     "STA": 43,
@@ -34681,8 +34537,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 25,
-    "CTL": 20,
+    "STF": 24,
+    "CTL": 21,
     "CMD": 25,
     "BRK": 25,
     "STA": 42,
@@ -34879,8 +34735,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 45,
-    "CTL": 36,
+    "STF": 44,
+    "CTL": 37,
     "CMD": 45,
     "BRK": 45,
     "STA": 41,
@@ -34962,8 +34818,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 30,
+    "STF": 39,
+    "CTL": 31,
     "CMD": 38,
     "BRK": 40,
     "STA": 32,
@@ -35105,8 +34961,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 32,
-    "CTL": 29,
+    "STF": 31,
+    "CTL": 30,
     "CMD": 32,
     "BRK": 32,
     "STA": 50,
@@ -35192,8 +35048,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 34,
+    "STF": 38,
+    "CTL": 35,
     "CMD": 39,
     "BRK": 39,
     "STA": 42,
@@ -35332,8 +35188,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 38,
+    "STF": 36,
+    "CTL": 39,
     "CMD": 40,
     "BRK": 37,
     "STA": 52,
@@ -35419,8 +35275,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 44,
-    "CTL": 39,
+    "STF": 43,
+    "CTL": 40,
     "CMD": 44,
     "BRK": 45,
     "STA": 44,
@@ -35617,8 +35473,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 31,
-    "CTL": 24,
+    "STF": 30,
+    "CTL": 25,
     "CMD": 28,
     "BRK": 30,
     "STA": 35,
@@ -35700,8 +35556,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 31,
+    "STF": 37,
+    "CTL": 32,
     "CMD": 38,
     "BRK": 39,
     "STA": 47,
@@ -35961,8 +35817,8 @@
     "LED": 28
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 38,
+    "STF": 39,
+    "CTL": 39,
     "CMD": 40,
     "BRK": 40,
     "STA": 60,
@@ -36048,8 +35904,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 55,
-    "CTL": 38,
+    "STF": 54,
+    "CTL": 39,
     "CMD": 49,
     "BRK": 55,
     "STA": 36,
@@ -36188,8 +36044,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 49,
-    "CTL": 38,
+    "STF": 48,
+    "CTL": 39,
     "CMD": 43,
     "BRK": 48,
     "STA": 41,
@@ -36271,8 +36127,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 45,
+    "STF": 40,
+    "CTL": 46,
     "CMD": 44,
     "BRK": 41,
     "STA": 47,
@@ -36527,8 +36383,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 31,
-    "CTL": 30,
+    "STF": 30,
+    "CTL": 31,
     "CMD": 32,
     "BRK": 32,
     "STA": 43,
@@ -36782,8 +36638,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 37,
+    "STF": 38,
+    "CTL": 38,
     "CMD": 39,
     "BRK": 39,
     "STA": 34,
@@ -36865,8 +36721,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 43,
-    "CTL": 45,
+    "STF": 42,
+    "CTL": 46,
     "CMD": 46,
     "BRK": 44,
     "STA": 49,
@@ -36952,8 +36808,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 41,
+    "STF": 37,
+    "CTL": 42,
     "CMD": 42,
     "BRK": 39,
     "STA": 38,
@@ -37035,8 +36891,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 35,
-    "CTL": 32,
+    "STF": 34,
+    "CTL": 33,
     "CMD": 36,
     "BRK": 36,
     "STA": 47,
@@ -37118,8 +36974,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 28,
+    "STF": 37,
+    "CTL": 29,
     "CMD": 36,
     "BRK": 38,
     "STA": 48,
@@ -37259,8 +37115,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 33,
-    "CTL": 28,
+    "STF": 32,
+    "CTL": 29,
     "CMD": 32,
     "BRK": 33,
     "STA": 40,
@@ -37342,8 +37198,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 60,
-    "CTL": 53,
+    "STF": 59,
+    "CTL": 54,
     "CMD": 55,
     "BRK": 59,
     "STA": 65,
@@ -37544,8 +37400,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 33,
-    "CTL": 31,
+    "STF": 32,
+    "CTL": 32,
     "CMD": 33,
     "BRK": 34,
     "STA": 34,
@@ -37627,8 +37483,8 @@
     "LED": 29
    },
    "pitching": {
-    "STF": 34,
-    "CTL": 29,
+    "STF": 33,
+    "CTL": 30,
     "CMD": 33,
     "BRK": 34,
     "STA": 39,
@@ -37710,8 +37566,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 36,
+    "STF": 38,
+    "CTL": 37,
     "CMD": 40,
     "BRK": 39,
     "STA": 46,
@@ -37795,8 +37651,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 35,
-    "CTL": 31,
+    "STF": 34,
+    "CTL": 32,
     "CMD": 34,
     "BRK": 35,
     "STA": 46,
@@ -37936,8 +37792,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 35,
+    "STF": 38,
+    "CTL": 36,
     "CMD": 40,
     "BRK": 39,
     "STA": 39,
@@ -38078,8 +37934,8 @@
     "LED": 15
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 32,
+    "STF": 38,
+    "CTL": 33,
     "CMD": 38,
     "BRK": 39,
     "STA": 49,
@@ -38220,8 +38076,8 @@
     "LED": 15
    },
    "pitching": {
-    "STF": 52,
-    "CTL": 35,
+    "STF": 51,
+    "CTL": 36,
     "CMD": 43,
     "BRK": 50,
     "STA": 35,
@@ -38303,8 +38159,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 44,
-    "CTL": 44,
+    "STF": 43,
+    "CTL": 45,
     "CMD": 45,
     "BRK": 44,
     "STA": 47,
@@ -38501,8 +38357,8 @@
     "LED": 35
    },
    "pitching": {
-    "STF": 32,
-    "CTL": 30,
+    "STF": 31,
+    "CTL": 31,
     "CMD": 33,
     "BRK": 33,
     "STA": 34,
@@ -38542,7 +38398,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 52
+    "uniformNumber": 55
    }
   },
   {
@@ -38643,8 +38499,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 33,
+    "STF": 39,
+    "CTL": 34,
     "CMD": 38,
     "BRK": 40,
     "STA": 52,
@@ -38726,8 +38582,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 32,
-    "CTL": 31,
+    "STF": 31,
+    "CTL": 32,
     "CMD": 32,
     "BRK": 32,
     "STA": 56,
@@ -38923,8 +38779,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 36,
+    "STF": 37,
+    "CTL": 37,
     "CMD": 39,
     "BRK": 38,
     "STA": 43,
@@ -39006,8 +38862,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 35,
-    "CTL": 36,
+    "STF": 34,
+    "CTL": 37,
     "CMD": 39,
     "BRK": 36,
     "STA": 48,
@@ -39210,8 +39066,8 @@
     "LED": 32
    },
    "pitching": {
-    "STF": 65,
-    "CTL": 59,
+    "STF": 64,
+    "CTL": 60,
     "CMD": 54,
     "BRK": 62,
     "STA": 66,
@@ -39297,8 +39153,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 51,
-    "CTL": 54,
+    "STF": 50,
+    "CTL": 55,
     "CMD": 51,
     "BRK": 51,
     "STA": 63,
@@ -39384,8 +39240,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 34,
-    "CTL": 32,
+    "STF": 33,
+    "CTL": 33,
     "CMD": 34,
     "BRK": 34,
     "STA": 29,
@@ -39868,8 +39724,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 46,
-    "CTL": 45,
+    "STF": 45,
+    "CTL": 46,
     "CMD": 46,
     "BRK": 47,
     "STA": 38,
@@ -39951,8 +39807,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 45,
+    "STF": 37,
+    "CTL": 46,
     "CMD": 42,
     "BRK": 39,
     "STA": 58,
@@ -40034,8 +39890,8 @@
     "LED": 15
    },
    "pitching": {
-    "STF": 29,
-    "CTL": 26,
+    "STF": 28,
+    "CTL": 27,
     "CMD": 29,
     "BRK": 30,
     "STA": 56,
@@ -40175,8 +40031,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 59,
-    "CTL": 52,
+    "STF": 58,
+    "CTL": 53,
     "CMD": 53,
     "BRK": 57,
     "STA": 63,
@@ -40396,89 +40252,6 @@
    }
   },
   {
-   "id": "kbo:p56011",
-   "nameKo": "스기모토",
-   "birthDate": "2000-05-19",
-   "heightCm": 182,
-   "weightKg": 90,
-   "tendencies": {
-    "tempo": 0.55
-   },
-   "throws": "R",
-   "bats": "R",
-   "role": "pitcher",
-   "primaryPosition": "P",
-   "positions": {
-    "P": 35
-   },
-   "batting": {
-    "CON_L": 27,
-    "CON_R": 29,
-    "POW_L": 25,
-    "POW_R": 22,
-    "EYE": 19,
-    "DIS": 24,
-    "SPD": 31,
-    "BRS": 22,
-    "STL": 20,
-    "FLD_RANGE": 20,
-    "FLD_HANDS": 32,
-    "FLD_REACT": 22,
-    "ARM_STR": 27,
-    "ARM_ACC": 26,
-    "BNT": 26,
-    "LAU": 22,
-    "PUL": 13,
-    "BLK": 15,
-    "POP": 19,
-    "LED": 21
-   },
-   "pitching": {
-    "STF": 53,
-    "CTL": 52,
-    "CMD": 52,
-    "BRK": 52,
-    "STA": 36,
-    "REC": 60,
-    "CLU": 54,
-    "HLD": 47,
-    "PFD": 61,
-    "DEC": 55,
-    "VS_L": 43,
-    "VS_R": 52
-   },
-   "fastballKmh": 144.6,
-   "arsenal": [
-    {
-     "type": "FF",
-     "proficiency": 50
-    },
-    {
-     "type": "CH",
-     "proficiency": 52
-    },
-    {
-     "type": "FS",
-     "proficiency": 44
-    }
-   ],
-   "hidden": {
-    "POT": 52,
-    "DUR": 50,
-    "WRK": 54,
-    "MEN": 67
-   },
-   "origin": "asia",
-   "entryPath": "foreign",
-   "entryYear": 2026,
-   "career": {
-    "serviceDays": 116,
-    "military": "exempt",
-    "uniformNumber": 11,
-    "developmental": false
-   }
-  },
-  {
    "id": "kbo:p56012",
    "nameKo": "이민준",
    "birthDate": "2007-06-14",
@@ -40517,8 +40290,8 @@
     "LED": 12
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 35,
+    "STF": 36,
+    "CTL": 36,
     "CMD": 37,
     "BRK": 37,
     "STA": 35,
@@ -40600,8 +40373,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 33,
-    "CTL": 31,
+    "STF": 32,
+    "CTL": 32,
     "CMD": 33,
     "BRK": 33,
     "STA": 36,
@@ -40797,8 +40570,8 @@
     "LED": 12
    },
    "pitching": {
-    "STF": 31,
-    "CTL": 27,
+    "STF": 30,
+    "CTL": 28,
     "CMD": 31,
     "BRK": 31,
     "STA": 36,
@@ -40880,8 +40653,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 32,
-    "CTL": 30,
+    "STF": 31,
+    "CTL": 31,
     "CMD": 32,
     "BRK": 32,
     "STA": 42,
@@ -41079,8 +40852,8 @@
     "LED": 29
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 33,
+    "STF": 38,
+    "CTL": 34,
     "CMD": 38,
     "BRK": 39,
     "STA": 50,
@@ -41166,8 +40939,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 36,
-    "CTL": 32,
+    "STF": 35,
+    "CTL": 33,
     "CMD": 35,
     "BRK": 36,
     "STA": 31,
@@ -41249,8 +41022,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 36,
+    "STF": 37,
+    "CTL": 37,
     "CMD": 38,
     "BRK": 38,
     "STA": 60,
@@ -41469,93 +41242,6 @@
    }
   },
   {
-   "id": "kbo:p56103",
-   "nameKo": "카라스코",
-   "birthDate": "1987-03-21",
-   "heightCm": 193,
-   "weightKg": 102,
-   "tendencies": {
-    "tempo": 0.46
-   },
-   "throws": "R",
-   "bats": "R",
-   "role": "pitcher",
-   "primaryPosition": "P",
-   "positions": {
-    "P": 55
-   },
-   "batting": {
-    "CON_L": 26,
-    "CON_R": 20,
-    "POW_L": 21,
-    "POW_R": 19,
-    "EYE": 17,
-    "DIS": 22,
-    "SPD": 24,
-    "BRS": 23,
-    "STL": 16,
-    "FLD_RANGE": 30,
-    "FLD_HANDS": 24,
-    "FLD_REACT": 16,
-    "ARM_STR": 23,
-    "ARM_ACC": 20,
-    "BNT": 15,
-    "LAU": 29,
-    "PUL": 14,
-    "BLK": 17,
-    "POP": 20,
-    "LED": 20
-   },
-   "pitching": {
-    "STF": 42,
-    "CTL": 54,
-    "CMD": 52,
-    "BRK": 45,
-    "STA": 63,
-    "REC": 58,
-    "CLU": 47,
-    "HLD": 57,
-    "PFD": 53,
-    "DEC": 47,
-    "VS_L": 48,
-    "VS_R": 54
-   },
-   "fastballKmh": 138.5,
-   "arsenal": [
-    {
-     "type": "FF",
-     "proficiency": 51
-    },
-    {
-     "type": "SI",
-     "proficiency": 45
-    },
-    {
-     "type": "CH",
-     "proficiency": 32
-    },
-    {
-     "type": "CU",
-     "proficiency": 35
-    }
-   ],
-   "hidden": {
-    "POT": 42,
-    "DUR": 67,
-    "WRK": 56,
-    "MEN": 30
-   },
-   "origin": "foreign",
-   "entryPath": "foreign",
-   "entryYear": 2026,
-   "career": {
-    "serviceDays": 17,
-    "military": "exempt",
-    "uniformNumber": 59,
-    "developmental": false
-   }
-  },
-  {
    "id": "kbo:p56107",
    "nameKo": "주정환",
    "birthDate": "2004-05-27",
@@ -41610,7 +41296,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 33
+    "uniformNumber": 41
    }
   },
   {
@@ -41781,7 +41467,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 41
+    "uniformNumber": 51
    }
   },
   {
@@ -41823,8 +41509,8 @@
     "LED": 28
    },
    "pitching": {
-    "STF": 36,
-    "CTL": 34,
+    "STF": 35,
+    "CTL": 35,
     "CMD": 36,
     "BRK": 36,
     "STA": 40,
@@ -41906,8 +41592,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 33,
-    "CTL": 31,
+    "STF": 32,
+    "CTL": 32,
     "CMD": 33,
     "BRK": 33,
     "STA": 53,
@@ -41989,8 +41675,8 @@
     "LED": 14
    },
    "pitching": {
-    "STF": 27,
-    "CTL": 22,
+    "STF": 26,
+    "CTL": 23,
     "CMD": 27,
     "BRK": 28,
     "STA": 31,
@@ -42072,8 +41758,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 34,
+    "STF": 37,
+    "CTL": 35,
     "CMD": 38,
     "BRK": 38,
     "STA": 35,
@@ -42155,8 +41841,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 39,
+    "STF": 38,
+    "CTL": 40,
     "CMD": 40,
     "BRK": 39,
     "STA": 51,
@@ -42238,8 +41924,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 35,
+    "STF": 36,
+    "CTL": 36,
     "CMD": 38,
     "BRK": 38,
     "STA": 36,
@@ -42321,8 +42007,8 @@
     "LED": 28
    },
    "pitching": {
-    "STF": 51,
-    "CTL": 44,
+    "STF": 50,
+    "CTL": 45,
     "CMD": 48,
     "BRK": 50,
     "STA": 41,
@@ -42404,8 +42090,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 37,
+    "STF": 38,
+    "CTL": 38,
     "CMD": 39,
     "BRK": 39,
     "STA": 60,
@@ -42491,8 +42177,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 34,
-    "CTL": 32,
+    "STF": 33,
+    "CTL": 33,
     "CMD": 34,
     "BRK": 34,
     "STA": 36,
@@ -42632,8 +42318,8 @@
     "LED": 17
    },
    "pitching": {
-    "STF": 51,
-    "CTL": 46,
+    "STF": 50,
+    "CTL": 47,
     "CMD": 50,
     "BRK": 51,
     "STA": 37,
@@ -42772,8 +42458,8 @@
     "LED": 35
    },
    "pitching": {
-    "STF": 45,
-    "CTL": 34,
+    "STF": 44,
+    "CTL": 35,
     "CMD": 41,
     "BRK": 44,
     "STA": 40,
@@ -42970,8 +42656,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 45,
-    "CTL": 47,
+    "STF": 44,
+    "CTL": 48,
     "CMD": 45,
     "BRK": 45,
     "STA": 36,
@@ -43011,7 +42697,7 @@
     "serviceDays": 27,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 38
+    "uniformNumber": 39
    }
   },
   {
@@ -43053,8 +42739,8 @@
     "LED": 17
    },
    "pitching": {
-    "STF": 29,
-    "CTL": 27,
+    "STF": 28,
+    "CTL": 28,
     "CMD": 30,
     "BRK": 29,
     "STA": 40,
@@ -43136,8 +42822,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 26,
+    "STF": 36,
+    "CTL": 27,
     "CMD": 36,
     "BRK": 38,
     "STA": 42,
@@ -43276,8 +42962,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 23,
-    "CTL": 19,
+    "STF": 22,
+    "CTL": 20,
     "CMD": 24,
     "BRK": 24,
     "STA": 41,
@@ -43417,8 +43103,8 @@
     "LED": 28
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 37,
+    "STF": 38,
+    "CTL": 38,
     "CMD": 39,
     "BRK": 39,
     "STA": 60,
@@ -43618,8 +43304,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 40,
+    "STF": 37,
+    "CTL": 41,
     "CMD": 41,
     "BRK": 38,
     "STA": 50,
@@ -43873,8 +43559,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 26,
-    "CTL": 23,
+    "STF": 25,
+    "CTL": 24,
     "CMD": 26,
     "BRK": 26,
     "STA": 36,
@@ -43956,8 +43642,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 42,
-    "CTL": 40,
+    "STF": 41,
+    "CTL": 41,
     "CMD": 42,
     "BRK": 42,
     "STA": 37,
@@ -44039,8 +43725,8 @@
     "LED": 32
    },
    "pitching": {
-    "STF": 30,
-    "CTL": 28,
+    "STF": 29,
+    "CTL": 29,
     "CMD": 31,
     "BRK": 30,
     "STA": 30,
@@ -44122,8 +43808,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 28,
-    "CTL": 25,
+    "STF": 27,
+    "CTL": 26,
     "CMD": 28,
     "BRK": 28,
     "STA": 43,
@@ -44319,8 +44005,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 27,
-    "CTL": 26,
+    "STF": 26,
+    "CTL": 27,
     "CMD": 28,
     "BRK": 27,
     "STA": 52,
@@ -44402,8 +44088,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 49,
-    "CTL": 32,
+    "STF": 48,
+    "CTL": 33,
     "CMD": 43,
     "BRK": 48,
     "STA": 52,
@@ -44546,8 +44232,8 @@
     "LED": 11
    },
    "pitching": {
-    "STF": 45,
-    "CTL": 41,
+    "STF": 44,
+    "CTL": 42,
     "CMD": 45,
     "BRK": 46,
     "STA": 43,
@@ -44687,8 +44373,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 35,
+    "STF": 40,
+    "CTL": 36,
     "CMD": 41,
     "BRK": 42,
     "STA": 39,
@@ -44732,89 +44418,6 @@
    }
   },
   {
-   "id": "kbo:p56348",
-   "nameKo": "유토",
-   "birthDate": "1999-11-04",
-   "heightCm": 185,
-   "weightKg": 87,
-   "tendencies": {
-    "tempo": 0.56
-   },
-   "throws": "R",
-   "bats": "L",
-   "role": "pitcher",
-   "primaryPosition": "P",
-   "positions": {
-    "P": 52
-   },
-   "batting": {
-    "CON_L": 23,
-    "CON_R": 17,
-    "POW_L": 21,
-    "POW_R": 26,
-    "EYE": 21,
-    "DIS": 26,
-    "SPD": 27,
-    "BRS": 24,
-    "STL": 26,
-    "FLD_RANGE": 31,
-    "FLD_HANDS": 22,
-    "FLD_REACT": 23,
-    "ARM_STR": 15,
-    "ARM_ACC": 23,
-    "BNT": 23,
-    "LAU": 23,
-    "PUL": 20,
-    "BLK": 24,
-    "POP": 19,
-    "LED": 15
-   },
-   "pitching": {
-    "STF": 53,
-    "CTL": 52,
-    "CMD": 50,
-    "BRK": 51,
-    "STA": 35,
-    "REC": 57,
-    "CLU": 42,
-    "HLD": 63,
-    "PFD": 48,
-    "DEC": 57,
-    "VS_L": 52,
-    "VS_R": 61
-   },
-   "fastballKmh": 145.1,
-   "arsenal": [
-    {
-     "type": "FF",
-     "proficiency": 50
-    },
-    {
-     "type": "CH",
-     "proficiency": 48
-    },
-    {
-     "type": "FS",
-     "proficiency": 41
-    }
-   ],
-   "hidden": {
-    "POT": 55,
-    "DUR": 57,
-    "WRK": 46,
-    "MEN": 45
-   },
-   "origin": "asia",
-   "entryPath": "foreign",
-   "entryYear": 2026,
-   "career": {
-    "serviceDays": 94,
-    "military": "exempt",
-    "uniformNumber": 48,
-    "developmental": false
-   }
-  },
-  {
    "id": "kbo:p56366",
    "nameKo": "이태양",
    "birthDate": "2007-03-03",
@@ -44853,8 +44456,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 29,
-    "CTL": 23,
+    "STF": 28,
+    "CTL": 24,
     "CMD": 29,
     "BRK": 30,
     "STA": 44,
@@ -44936,8 +44539,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 34,
-    "CTL": 32,
+    "STF": 33,
+    "CTL": 33,
     "CMD": 34,
     "BRK": 34,
     "STA": 33,
@@ -45019,8 +44622,8 @@
     "LED": 28
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 34,
+    "STF": 38,
+    "CTL": 35,
     "CMD": 39,
     "BRK": 39,
     "STA": 45,
@@ -45217,8 +44820,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 35,
-    "CTL": 33,
+    "STF": 34,
+    "CTL": 34,
     "CMD": 35,
     "BRK": 35,
     "STA": 34,
@@ -45300,8 +44903,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 36,
+    "STF": 38,
+    "CTL": 37,
     "CMD": 40,
     "BRK": 39,
     "STA": 53,
@@ -45387,8 +44990,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 27,
-    "CTL": 18,
+    "STF": 26,
+    "CTL": 19,
     "CMD": 26,
     "BRK": 27,
     "STA": 51,
@@ -45470,8 +45073,8 @@
     "LED": 17
    },
    "pitching": {
-    "STF": 45,
-    "CTL": 43,
+    "STF": 44,
+    "CTL": 44,
     "CMD": 45,
     "BRK": 45,
     "STA": 60,
@@ -45729,8 +45332,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 57,
-    "CTL": 59,
+    "STF": 56,
+    "CTL": 60,
     "CMD": 55,
     "BRK": 56,
     "STA": 66,
@@ -45816,8 +45419,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 48,
-    "CTL": 49,
+    "STF": 47,
+    "CTL": 50,
     "CMD": 48,
     "BRK": 48,
     "STA": 44,
@@ -45861,6 +45464,93 @@
    }
   },
   {
+   "id": "kbo:p56464",
+   "nameKo": "오러클린",
+   "birthDate": "2000-03-14",
+   "heightCm": 196,
+   "weightKg": 101,
+   "tendencies": {
+    "tempo": 0.6
+   },
+   "throws": "L",
+   "bats": "L",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 51
+   },
+   "batting": {
+    "CON_L": 11,
+    "CON_R": 26,
+    "POW_L": 30,
+    "POW_R": 22,
+    "EYE": 26,
+    "DIS": 19,
+    "SPD": 22,
+    "BRS": 29,
+    "STL": 15,
+    "FLD_RANGE": 21,
+    "FLD_HANDS": 15,
+    "FLD_REACT": 18,
+    "ARM_STR": 23,
+    "ARM_ACC": 19,
+    "BNT": 21,
+    "LAU": 18,
+    "PUL": 23,
+    "BLK": 28,
+    "POP": 28,
+    "LED": 34
+   },
+   "pitching": {
+    "STF": 50,
+    "CTL": 43,
+    "CMD": 47,
+    "BRK": 50,
+    "STA": 59,
+    "REC": 47,
+    "CLU": 46,
+    "HLD": 48,
+    "PFD": 47,
+    "DEC": 42,
+    "VS_L": 53,
+    "VS_R": 49
+   },
+   "fastballKmh": 141.8,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 50
+    },
+    {
+     "type": "CU",
+     "proficiency": 54
+    },
+    {
+     "type": "FC",
+     "proficiency": 43
+    },
+    {
+     "type": "FS",
+     "proficiency": 44
+    }
+   ],
+   "hidden": {
+    "POT": 45,
+    "DUR": 56,
+    "WRK": 51,
+    "MEN": 53
+   },
+   "origin": "asia",
+   "entryPath": "foreign",
+   "entryYear": 2026,
+   "career": {
+    "serviceDays": 27,
+    "military": "exempt",
+    "developmental": false,
+    "uniformNumber": 5
+   }
+  },
+  {
    "id": "kbo:p56467",
    "nameKo": "김상호",
    "birthDate": "2006-08-19",
@@ -45899,8 +45589,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 29,
-    "CTL": 22,
+    "STF": 28,
+    "CTL": 23,
     "CMD": 28,
     "BRK": 29,
     "STA": 39,
@@ -45982,8 +45672,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 26,
-    "CTL": 23,
+    "STF": 25,
+    "CTL": 24,
     "CMD": 26,
     "BRK": 26,
     "STA": 38,
@@ -46065,8 +45755,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 33,
-    "CTL": 31,
+    "STF": 32,
+    "CTL": 32,
     "CMD": 33,
     "BRK": 33,
     "STA": 36,
@@ -46110,89 +45800,6 @@
    }
   },
   {
-   "id": "kbo:p56474",
-   "nameKo": "사토시",
-   "birthDate": "1998-05-28",
-   "heightCm": 193,
-   "weightKg": 93,
-   "tendencies": {
-    "tempo": 0.53
-   },
-   "throws": "R",
-   "bats": "R",
-   "role": "pitcher",
-   "primaryPosition": "P",
-   "positions": {
-    "P": 36
-   },
-   "batting": {
-    "CON_L": 14,
-    "CON_R": 14,
-    "POW_L": 29,
-    "POW_R": 27,
-    "EYE": 25,
-    "DIS": 29,
-    "SPD": 21,
-    "BRS": 20,
-    "STL": 29,
-    "FLD_RANGE": 17,
-    "FLD_HANDS": 22,
-    "FLD_REACT": 38,
-    "ARM_STR": 19,
-    "ARM_ACC": 22,
-    "BNT": 29,
-    "LAU": 31,
-    "PUL": 13,
-    "BLK": 17,
-    "POP": 24,
-    "LED": 28
-   },
-   "pitching": {
-    "STF": 44,
-    "CTL": 44,
-    "CMD": 45,
-    "BRK": 44,
-    "STA": 41,
-    "REC": 57,
-    "CLU": 50,
-    "HLD": 40,
-    "PFD": 62,
-    "DEC": 40,
-    "VS_L": 46,
-    "VS_R": 57
-   },
-   "fastballKmh": 144.2,
-   "arsenal": [
-    {
-     "type": "FF",
-     "proficiency": 48
-    },
-    {
-     "type": "CU",
-     "proficiency": 49
-    },
-    {
-     "type": "SL",
-     "proficiency": 42
-    }
-   ],
-   "hidden": {
-    "POT": 50,
-    "DUR": 59,
-    "WRK": 50,
-    "MEN": 33
-   },
-   "origin": "asia",
-   "entryPath": "foreign",
-   "entryYear": 2026,
-   "career": {
-    "serviceDays": 28,
-    "military": "exempt",
-    "uniformNumber": 74,
-    "developmental": false
-   }
-  },
-  {
    "id": "kbo:p56503",
    "nameKo": "이이무라",
    "birthDate": "1998-04-28",
@@ -46231,8 +45838,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 48,
-    "CTL": 54,
+    "STF": 47,
+    "CTL": 55,
     "CMD": 51,
     "BRK": 48,
     "STA": 40,
@@ -46602,8 +46209,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 54,
-    "CTL": 53,
+    "STF": 53,
+    "CTL": 54,
     "CMD": 51,
     "BRK": 52,
     "STA": 63,
@@ -46746,8 +46353,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 58,
-    "CTL": 52,
+    "STF": 57,
+    "CTL": 53,
     "CMD": 49,
     "BRK": 56,
     "STA": 63,
@@ -46833,8 +46440,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 58,
-    "CTL": 40,
+    "STF": 57,
+    "CTL": 41,
     "CMD": 49,
     "BRK": 57,
     "STA": 38,
@@ -46916,8 +46523,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 35,
+    "STF": 36,
+    "CTL": 36,
     "CMD": 37,
     "BRK": 37,
     "STA": 46,
@@ -47056,8 +46663,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 37,
+    "STF": 38,
+    "CTL": 38,
     "CMD": 39,
     "BRK": 39,
     "STA": 42,
@@ -47139,8 +46746,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 46,
-    "CTL": 37,
+    "STF": 45,
+    "CTL": 38,
     "CMD": 42,
     "BRK": 46,
     "STA": 44,
@@ -47222,8 +46829,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 35,
+    "STF": 36,
+    "CTL": 36,
     "CMD": 37,
     "BRK": 37,
     "STA": 39,
@@ -47362,8 +46969,8 @@
     "LED": 13
    },
    "pitching": {
-    "STF": 35,
-    "CTL": 33,
+    "STF": 34,
+    "CTL": 34,
     "CMD": 35,
     "BRK": 35,
     "STA": 37,
@@ -47445,8 +47052,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 47,
-    "CTL": 48,
+    "STF": 46,
+    "CTL": 49,
     "CMD": 49,
     "BRK": 47,
     "STA": 39,
@@ -47586,8 +47193,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 36,
+    "STF": 40,
+    "CTL": 37,
     "CMD": 41,
     "BRK": 41,
     "STA": 42,
@@ -47726,8 +47333,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 37,
+    "STF": 37,
+    "CTL": 38,
     "CMD": 39,
     "BRK": 39,
     "STA": 35,
@@ -47866,8 +47473,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 35,
-    "CTL": 32,
+    "STF": 34,
+    "CTL": 33,
     "CMD": 35,
     "BRK": 35,
     "STA": 40,
@@ -47949,8 +47556,8 @@
     "LED": 15
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 30,
+    "STF": 39,
+    "CTL": 31,
     "CMD": 38,
     "BRK": 40,
     "STA": 36,
@@ -48089,8 +47696,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 35,
+    "STF": 36,
+    "CTL": 36,
     "CMD": 37,
     "BRK": 37,
     "STA": 35,
@@ -48172,8 +47779,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 39,
+    "STF": 37,
+    "CTL": 40,
     "CMD": 40,
     "BRK": 38,
     "STA": 52,
@@ -48602,8 +48209,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 28,
-    "CTL": 23,
+    "STF": 27,
+    "CTL": 24,
     "CMD": 28,
     "BRK": 29,
     "STA": 49,
@@ -48685,8 +48292,8 @@
     "LED": 13
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 30,
+    "STF": 36,
+    "CTL": 31,
     "CMD": 38,
     "BRK": 38,
     "STA": 49,
@@ -48772,8 +48379,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 39,
+    "STF": 40,
+    "CTL": 40,
     "CMD": 41,
     "BRK": 41,
     "STA": 30,
@@ -48912,8 +48519,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 38,
+    "STF": 37,
+    "CTL": 39,
     "CMD": 40,
     "BRK": 38,
     "STA": 57,
@@ -49167,8 +48774,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 35,
+    "STF": 36,
+    "CTL": 36,
     "CMD": 37,
     "BRK": 37,
     "STA": 33,
@@ -49307,8 +48914,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 43,
-    "CTL": 36,
+    "STF": 42,
+    "CTL": 37,
     "CMD": 40,
     "BRK": 43,
     "STA": 49,
@@ -49508,8 +49115,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 48,
-    "CTL": 48,
+    "STF": 47,
+    "CTL": 49,
     "CMD": 50,
     "BRK": 48,
     "STA": 61,
@@ -49553,93 +49160,6 @@
     "serviceDays": 41,
     "military": "exempt",
     "uniformNumber": 19,
-    "developmental": false
-   }
-  },
-  {
-   "id": "kbo:p56724",
-   "nameKo": "화이트",
-   "birthDate": "1999-08-09",
-   "heightCm": 190,
-   "weightKg": 90,
-   "tendencies": {
-    "tempo": 0.45
-   },
-   "throws": "R",
-   "bats": "R",
-   "role": "pitcher",
-   "primaryPosition": "P",
-   "positions": {
-    "P": 33
-   },
-   "batting": {
-    "CON_L": 17,
-    "CON_R": 16,
-    "POW_L": 25,
-    "POW_R": 19,
-    "EYE": 26,
-    "DIS": 21,
-    "SPD": 26,
-    "BRS": 16,
-    "STL": 20,
-    "FLD_RANGE": 15,
-    "FLD_HANDS": 23,
-    "FLD_REACT": 11,
-    "ARM_STR": 20,
-    "ARM_ACC": 27,
-    "BNT": 27,
-    "LAU": 23,
-    "PUL": 20,
-    "BLK": 20,
-    "POP": 28,
-    "LED": 16
-   },
-   "pitching": {
-    "STF": 48,
-    "CTL": 57,
-    "CMD": 54,
-    "BRK": 49,
-    "STA": 63,
-    "REC": 49,
-    "CLU": 51,
-    "HLD": 52,
-    "PFD": 60,
-    "DEC": 49,
-    "VS_L": 45,
-    "VS_R": 54
-   },
-   "fastballKmh": 142.9,
-   "arsenal": [
-    {
-     "type": "FF",
-     "proficiency": 51
-    },
-    {
-     "type": "FC",
-     "proficiency": 40
-    },
-    {
-     "type": "CU",
-     "proficiency": 39
-    },
-    {
-     "type": "FS",
-     "proficiency": 50
-    }
-   ],
-   "hidden": {
-    "POT": 51,
-    "DUR": 68,
-    "WRK": 54,
-    "MEN": 37
-   },
-   "origin": "foreign",
-   "entryPath": "foreign",
-   "entryYear": 2026,
-   "career": {
-    "serviceDays": 40,
-    "military": "exempt",
-    "uniformNumber": 24,
     "developmental": false
    }
   },
@@ -49740,8 +49260,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 39,
+    "STF": 39,
+    "CTL": 40,
     "CMD": 41,
     "BRK": 40,
     "STA": 45,
@@ -49937,8 +49457,8 @@
     "LED": 17
    },
    "pitching": {
-    "STF": 33,
-    "CTL": 28,
+    "STF": 32,
+    "CTL": 29,
     "CMD": 32,
     "BRK": 33,
     "STA": 38,
@@ -49982,89 +49502,6 @@
    }
   },
   {
-   "id": "kbo:p56799",
-   "nameKo": "짐머맨",
-   "birthDate": "1995-02-09",
-   "heightCm": 190,
-   "weightKg": 107,
-   "tendencies": {
-    "tempo": 0.32
-   },
-   "throws": "L",
-   "bats": "L",
-   "role": "pitcher",
-   "primaryPosition": "P",
-   "positions": {
-    "P": 67
-   },
-   "batting": {
-    "CON_L": 25,
-    "CON_R": 33,
-    "POW_L": 25,
-    "POW_R": 16,
-    "EYE": 15,
-    "DIS": 18,
-    "SPD": 29,
-    "BRS": 25,
-    "STL": 24,
-    "FLD_RANGE": 20,
-    "FLD_HANDS": 16,
-    "FLD_REACT": 23,
-    "ARM_STR": 16,
-    "ARM_ACC": 21,
-    "BNT": 20,
-    "LAU": 24,
-    "PUL": 23,
-    "BLK": 17,
-    "POP": 24,
-    "LED": 22
-   },
-   "pitching": {
-    "STF": 42,
-    "CTL": 46,
-    "CMD": 42,
-    "BRK": 41,
-    "STA": 46,
-    "REC": 52,
-    "CLU": 39,
-    "HLD": 55,
-    "PFD": 49,
-    "DEC": 44,
-    "VS_L": 60,
-    "VS_R": 44
-   },
-   "fastballKmh": 138.2,
-   "arsenal": [
-    {
-     "type": "FF",
-     "proficiency": 38
-    },
-    {
-     "type": "FC",
-     "proficiency": 34
-    },
-    {
-     "type": "FS",
-     "proficiency": 41
-    }
-   ],
-   "hidden": {
-    "POT": 33,
-    "DUR": 53,
-    "WRK": 59,
-    "MEN": 60
-   },
-   "origin": "foreign",
-   "entryPath": "foreign",
-   "entryYear": 2026,
-   "career": {
-    "serviceDays": 22,
-    "military": "exempt",
-    "uniformNumber": 12,
-    "developmental": false
-   }
-  },
-  {
    "id": "kbo:p56801",
    "nameKo": "아빌라",
    "birthDate": "1997-01-14",
@@ -50103,8 +49540,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 60,
-    "CTL": 56,
+    "STF": 59,
+    "CTL": 57,
     "CMD": 58,
     "BRK": 59,
     "STA": 72,
@@ -50190,8 +49627,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 36,
-    "CTL": 34,
+    "STF": 35,
+    "CTL": 35,
     "CMD": 36,
     "BRK": 36,
     "STA": 54,
@@ -50387,8 +49824,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 30,
+    "STF": 39,
+    "CTL": 31,
     "CMD": 38,
     "BRK": 40,
     "STA": 36,
@@ -50470,8 +49907,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 35,
+    "STF": 36,
+    "CTL": 36,
     "CMD": 37,
     "BRK": 37,
     "STA": 38,
@@ -50553,8 +49990,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 35,
+    "STF": 36,
+    "CTL": 36,
     "CMD": 37,
     "BRK": 37,
     "STA": 60,
@@ -50698,8 +50135,8 @@
     "LED": 30
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 34,
+    "STF": 38,
+    "CTL": 35,
     "CMD": 38,
     "BRK": 39,
     "STA": 46,
@@ -50857,89 +50294,6 @@
    }
   },
   {
-   "id": "kbo:p56823",
-   "nameKo": "타케다",
-   "birthDate": "1993-04-03",
-   "heightCm": 187,
-   "weightKg": 92,
-   "tendencies": {
-    "tempo": 0.43
-   },
-   "throws": "R",
-   "bats": "R",
-   "role": "pitcher",
-   "primaryPosition": "P",
-   "positions": {
-    "P": 54
-   },
-   "batting": {
-    "CON_L": 10,
-    "CON_R": 27,
-    "POW_L": 20,
-    "POW_R": 23,
-    "EYE": 20,
-    "DIS": 12,
-    "SPD": 23,
-    "BRS": 23,
-    "STL": 24,
-    "FLD_RANGE": 19,
-    "FLD_HANDS": 18,
-    "FLD_REACT": 20,
-    "ARM_STR": 26,
-    "ARM_ACC": 26,
-    "BNT": 22,
-    "LAU": 28,
-    "PUL": 27,
-    "BLK": 17,
-    "POP": 16,
-    "LED": 20
-   },
-   "pitching": {
-    "STF": 40,
-    "CTL": 45,
-    "CMD": 44,
-    "BRK": 40,
-    "STA": 56,
-    "REC": 60,
-    "CLU": 55,
-    "HLD": 57,
-    "PFD": 63,
-    "DEC": 52,
-    "VS_L": 46,
-    "VS_R": 54
-   },
-   "fastballKmh": 143.2,
-   "arsenal": [
-    {
-     "type": "FF",
-     "proficiency": 44
-    },
-    {
-     "type": "SL",
-     "proficiency": 37
-    },
-    {
-     "type": "FS",
-     "proficiency": 34
-    }
-   ],
-   "hidden": {
-    "POT": 45,
-    "DUR": 61,
-    "WRK": 39,
-    "MEN": 52
-   },
-   "origin": "asia",
-   "entryPath": "foreign",
-   "entryYear": 2026,
-   "career": {
-    "serviceDays": 44,
-    "military": "exempt",
-    "uniformNumber": 23,
-    "developmental": false
-   }
-  },
-  {
    "id": "kbo:p56840",
    "nameKo": "김민준",
    "birthDate": "2006-04-08",
@@ -50978,8 +50332,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 52,
-    "CTL": 47,
+    "STF": 51,
+    "CTL": 48,
     "CMD": 51,
     "BRK": 52,
     "STA": 60,
@@ -51141,93 +50495,6 @@
    }
   },
   {
-   "id": "kbo:p56855",
-   "nameKo": "해치",
-   "birthDate": "1994-09-29",
-   "heightCm": 185,
-   "weightKg": 88,
-   "tendencies": {
-    "tempo": 0.58
-   },
-   "throws": "R",
-   "bats": "R",
-   "role": "pitcher",
-   "primaryPosition": "P",
-   "positions": {
-    "P": 53
-   },
-   "batting": {
-    "CON_L": 24,
-    "CON_R": 23,
-    "POW_L": 17,
-    "POW_R": 17,
-    "EYE": 27,
-    "DIS": 21,
-    "SPD": 22,
-    "BRS": 27,
-    "STL": 22,
-    "FLD_RANGE": 18,
-    "FLD_HANDS": 24,
-    "FLD_REACT": 27,
-    "ARM_STR": 26,
-    "ARM_ACC": 22,
-    "BNT": 14,
-    "LAU": 30,
-    "PUL": 10,
-    "BLK": 27,
-    "POP": 20,
-    "LED": 25
-   },
-   "pitching": {
-    "STF": 47,
-    "CTL": 47,
-    "CMD": 47,
-    "BRK": 46,
-    "STA": 60,
-    "REC": 52,
-    "CLU": 49,
-    "HLD": 47,
-    "PFD": 55,
-    "DEC": 44,
-    "VS_L": 49,
-    "VS_R": 49
-   },
-   "fastballKmh": 141.0,
-   "arsenal": [
-    {
-     "type": "FF",
-     "proficiency": 44
-    },
-    {
-     "type": "SI",
-     "proficiency": 46
-    },
-    {
-     "type": "FC",
-     "proficiency": 38
-    },
-    {
-     "type": "CU",
-     "proficiency": 40
-    }
-   ],
-   "hidden": {
-    "POT": 44,
-    "DUR": 69,
-    "WRK": 52,
-    "MEN": 55
-   },
-   "origin": "foreign",
-   "entryPath": "foreign",
-   "entryYear": 2026,
-   "career": {
-    "serviceDays": 12,
-    "military": "exempt",
-    "uniformNumber": 55,
-    "developmental": false
-   }
-  },
-  {
    "id": "kbo:p56904",
    "nameKo": "허윤",
    "birthDate": "2007-03-29",
@@ -51381,8 +50648,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 46,
-    "CTL": 52,
+    "STF": 45,
+    "CTL": 53,
     "CMD": 48,
     "BRK": 46,
     "STA": 60,
@@ -51525,8 +50792,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 36,
+    "STF": 37,
+    "CTL": 37,
     "CMD": 38,
     "BRK": 38,
     "STA": 41,
@@ -51608,8 +50875,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 30,
-    "CTL": 26,
+    "STF": 29,
+    "CTL": 27,
     "CMD": 30,
     "BRK": 30,
     "STA": 53,
@@ -51748,8 +51015,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 32,
-    "CTL": 30,
+    "STF": 31,
+    "CTL": 31,
     "CMD": 33,
     "BRK": 33,
     "STA": 55,
@@ -51889,8 +51156,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 33,
-    "CTL": 31,
+    "STF": 32,
+    "CTL": 32,
     "CMD": 33,
     "BRK": 33,
     "STA": 43,
@@ -51972,8 +51239,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 35,
+    "STF": 36,
+    "CTL": 36,
     "CMD": 37,
     "BRK": 37,
     "STA": 60,
@@ -52232,8 +51499,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 48,
-    "CTL": 44,
+    "STF": 47,
+    "CTL": 45,
     "CMD": 49,
     "BRK": 49,
     "STA": 63,
@@ -52319,8 +51586,8 @@
     "LED": 30
    },
    "pitching": {
-    "STF": 45,
-    "CTL": 40,
+    "STF": 44,
+    "CTL": 41,
     "CMD": 44,
     "BRK": 45,
     "STA": 36,
@@ -52402,8 +51669,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 45,
-    "CTL": 47,
+    "STF": 44,
+    "CTL": 48,
     "CMD": 47,
     "BRK": 45,
     "STA": 36,
@@ -52485,8 +51752,8 @@
     "LED": 14
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 43,
+    "STF": 40,
+    "CTL": 44,
     "CMD": 44,
     "BRK": 43,
     "STA": 52,
@@ -52568,8 +51835,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 39,
+    "STF": 39,
+    "CTL": 40,
     "CMD": 41,
     "BRK": 41,
     "STA": 35,
@@ -52710,8 +51977,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 41,
+    "STF": 37,
+    "CTL": 42,
     "CMD": 42,
     "BRK": 39,
     "STA": 36,
@@ -52793,8 +52060,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 45,
-    "CTL": 53,
+    "STF": 44,
+    "CTL": 54,
     "CMD": 52,
     "BRK": 46,
     "STA": 39,
@@ -52876,8 +52143,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 31,
+    "STF": 36,
+    "CTL": 32,
     "CMD": 39,
     "BRK": 39,
     "STA": 52,
@@ -52959,8 +52226,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 48,
-    "CTL": 61,
+    "STF": 47,
+    "CTL": 62,
     "CMD": 57,
     "BRK": 49,
     "STA": 65,
@@ -53103,8 +52370,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 48,
-    "CTL": 43,
+    "STF": 47,
+    "CTL": 44,
     "CMD": 48,
     "BRK": 49,
     "STA": 34,
@@ -53186,8 +52453,8 @@
     "LED": 14
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 43,
+    "STF": 37,
+    "CTL": 44,
     "CMD": 43,
     "BRK": 39,
     "STA": 31,
@@ -53383,8 +52650,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 44,
-    "CTL": 44,
+    "STF": 43,
+    "CTL": 45,
     "CMD": 46,
     "BRK": 45,
     "STA": 33,
@@ -53466,8 +52733,8 @@
     "LED": 28
    },
    "pitching": {
-    "STF": 53,
-    "CTL": 45,
+    "STF": 52,
+    "CTL": 46,
     "CMD": 49,
     "BRK": 52,
     "STA": 40,
@@ -53549,8 +52816,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 43,
-    "CTL": 45,
+    "STF": 42,
+    "CTL": 46,
     "CMD": 45,
     "BRK": 44,
     "STA": 41,
@@ -53805,8 +53072,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 51,
-    "CTL": 53,
+    "STF": 50,
+    "CTL": 54,
     "CMD": 53,
     "BRK": 52,
     "STA": 30,
@@ -54003,8 +53270,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 55,
-    "CTL": 51,
+    "STF": 54,
+    "CTL": 52,
     "CMD": 55,
     "BRK": 55,
     "STA": 40,
@@ -54201,8 +53468,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 44,
-    "CTL": 54,
+    "STF": 43,
+    "CTL": 55,
     "CMD": 49,
     "BRK": 45,
     "STA": 44,
@@ -54400,8 +53667,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 42,
-    "CTL": 46,
+    "STF": 41,
+    "CTL": 47,
     "CMD": 50,
     "BRK": 45,
     "STA": 46,
@@ -54828,8 +54095,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 43,
-    "CTL": 44,
+    "STF": 42,
+    "CTL": 45,
     "CMD": 46,
     "BRK": 43,
     "STA": 37,
@@ -54970,8 +54237,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 43,
-    "CTL": 32,
+    "STF": 42,
+    "CTL": 33,
     "CMD": 40,
     "BRK": 43,
     "STA": 37,
@@ -55110,8 +54377,8 @@
     "LED": 28
    },
    "pitching": {
-    "STF": 45,
-    "CTL": 43,
+    "STF": 44,
+    "CTL": 44,
     "CMD": 46,
     "BRK": 46,
     "STA": 38,
@@ -55308,8 +54575,8 @@
     "LED": 15
    },
    "pitching": {
-    "STF": 53,
-    "CTL": 53,
+    "STF": 52,
+    "CTL": 54,
     "CMD": 55,
     "BRK": 53,
     "STA": 33,
@@ -55391,8 +54658,8 @@
     "LED": 37
    },
    "pitching": {
-    "STF": 46,
-    "CTL": 44,
+    "STF": 45,
+    "CTL": 45,
     "CMD": 46,
     "BRK": 46,
     "STA": 40,
@@ -55474,8 +54741,8 @@
     "LED": 15
    },
    "pitching": {
-    "STF": 47,
-    "CTL": 44,
+    "STF": 46,
+    "CTL": 45,
     "CMD": 47,
     "BRK": 47,
     "STA": 35,
@@ -55557,8 +54824,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 42,
-    "CTL": 42,
+    "STF": 41,
+    "CTL": 43,
     "CMD": 44,
     "BRK": 43,
     "STA": 39,
@@ -55697,8 +54964,8 @@
     "LED": 13
    },
    "pitching": {
-    "STF": 47,
-    "CTL": 39,
+    "STF": 46,
+    "CTL": 40,
     "CMD": 45,
     "BRK": 47,
     "STA": 36,
@@ -55780,8 +55047,8 @@
     "LED": 29
    },
    "pitching": {
-    "STF": 35,
-    "CTL": 31,
+    "STF": 34,
+    "CTL": 32,
     "CMD": 34,
     "BRK": 35,
     "STA": 38,
@@ -55863,8 +55130,8 @@
     "LED": 17
    },
    "pitching": {
-    "STF": 49,
-    "CTL": 52,
+    "STF": 48,
+    "CTL": 53,
     "CMD": 51,
     "BRK": 49,
     "STA": 35,
@@ -55946,8 +55213,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 42,
-    "CTL": 44,
+    "STF": 41,
+    "CTL": 45,
     "CMD": 46,
     "BRK": 43,
     "STA": 41,
@@ -56086,8 +55353,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 58,
-    "CTL": 67,
+    "STF": 57,
+    "CTL": 68,
     "CMD": 60,
     "BRK": 57,
     "STA": 65,
@@ -56346,8 +55613,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 37,
+    "STF": 39,
+    "CTL": 38,
     "CMD": 40,
     "BRK": 40,
     "STA": 40,
@@ -56428,8 +55695,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 50,
-    "CTL": 52,
+    "STF": 49,
+    "CTL": 53,
     "CMD": 51,
     "BRK": 49,
     "STA": 63,
@@ -56803,8 +56070,8 @@
     "LED": 32
    },
    "pitching": {
-    "STF": 34,
-    "CTL": 35,
+    "STF": 33,
+    "CTL": 36,
     "CMD": 37,
     "BRK": 35,
     "STA": 60,
@@ -57006,8 +56273,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 50,
-    "CTL": 53,
+    "STF": 49,
+    "CTL": 54,
     "CMD": 52,
     "BRK": 49,
     "STA": 61,
@@ -57267,8 +56534,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 43,
-    "CTL": 43,
+    "STF": 42,
+    "CTL": 44,
     "CMD": 43,
     "BRK": 43,
     "STA": 31,
@@ -57350,8 +56617,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 46,
-    "CTL": 40,
+    "STF": 45,
+    "CTL": 41,
     "CMD": 44,
     "BRK": 46,
     "STA": 31,
@@ -57391,7 +56658,7 @@
     "serviceDays": 414,
     "military": "completed",
     "developmental": false,
-    "uniformNumber": 51
+    "uniformNumber": 59
    }
   },
   {
@@ -57491,8 +56758,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 46,
+    "STF": 36,
+    "CTL": 47,
     "CMD": 43,
     "BRK": 38,
     "STA": 52,
@@ -57631,8 +56898,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 50,
-    "CTL": 45,
+    "STF": 49,
+    "CTL": 46,
     "CMD": 48,
     "BRK": 50,
     "STA": 33,
@@ -57772,8 +57039,8 @@
     "LED": 14
    },
    "pitching": {
-    "STF": 53,
-    "CTL": 47,
+    "STF": 52,
+    "CTL": 48,
     "CMD": 51,
     "BRK": 53,
     "STA": 36,
@@ -57912,8 +57179,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 47,
-    "CTL": 50,
+    "STF": 46,
+    "CTL": 51,
     "CMD": 49,
     "BRK": 47,
     "STA": 38,
@@ -57995,8 +57262,8 @@
     "LED": 28
    },
    "pitching": {
-    "STF": 46,
-    "CTL": 44,
+    "STF": 45,
+    "CTL": 45,
     "CMD": 44,
     "BRK": 45,
     "STA": 52,
@@ -58078,8 +57345,8 @@
     "LED": 30
    },
    "pitching": {
-    "STF": 43,
-    "CTL": 50,
+    "STF": 42,
+    "CTL": 51,
     "CMD": 50,
     "BRK": 44,
     "STA": 37,
@@ -58161,8 +57428,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 57,
-    "CTL": 58,
+    "STF": 56,
+    "CTL": 59,
     "CMD": 58,
     "BRK": 58,
     "STA": 37,
@@ -58244,8 +57511,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 44,
-    "CTL": 38,
+    "STF": 43,
+    "CTL": 39,
     "CMD": 42,
     "BRK": 44,
     "STA": 37,
@@ -58327,8 +57594,8 @@
     "LED": 10
    },
    "pitching": {
-    "STF": 45,
-    "CTL": 48,
+    "STF": 44,
+    "CTL": 49,
     "CMD": 48,
     "BRK": 45,
     "STA": 46,
@@ -58582,8 +57849,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 51,
-    "CTL": 50,
+    "STF": 50,
+    "CTL": 51,
     "CMD": 50,
     "BRK": 50,
     "STA": 59,
@@ -58669,8 +57936,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 42,
-    "CTL": 37,
+    "STF": 41,
+    "CTL": 38,
     "CMD": 41,
     "BRK": 42,
     "STA": 34,
@@ -58752,8 +58019,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 29,
+    "STF": 38,
+    "CTL": 30,
     "CMD": 37,
     "BRK": 39,
     "STA": 47,
@@ -58893,8 +58160,8 @@
     "LED": 14
    },
    "pitching": {
-    "STF": 51,
-    "CTL": 46,
+    "STF": 50,
+    "CTL": 47,
     "CMD": 51,
     "BRK": 50,
     "STA": 59,
@@ -58976,8 +58243,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 44,
-    "CTL": 47,
+    "STF": 43,
+    "CTL": 48,
     "CMD": 48,
     "BRK": 45,
     "STA": 43,
@@ -59116,8 +58383,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 44,
-    "CTL": 48,
+    "STF": 43,
+    "CTL": 49,
     "CMD": 50,
     "BRK": 45,
     "STA": 43,
@@ -59199,8 +58466,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 42,
-    "CTL": 41,
+    "STF": 41,
+    "CTL": 42,
     "CMD": 44,
     "BRK": 43,
     "STA": 40,
@@ -59340,8 +58607,8 @@
     "LED": 32
    },
    "pitching": {
-    "STF": 46,
-    "CTL": 44,
+    "STF": 45,
+    "CTL": 45,
     "CMD": 46,
     "BRK": 46,
     "STA": 35,
@@ -59482,8 +58749,8 @@
     "LED": 10
    },
    "pitching": {
-    "STF": 44,
-    "CTL": 53,
+    "STF": 43,
+    "CTL": 54,
     "CMD": 46,
     "BRK": 44,
     "STA": 40,
@@ -59565,8 +58832,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 43,
-    "CTL": 41,
+    "STF": 42,
+    "CTL": 42,
     "CMD": 43,
     "BRK": 43,
     "STA": 36,
@@ -59648,8 +58915,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 50,
-    "CTL": 41,
+    "STF": 49,
+    "CTL": 42,
     "CMD": 48,
     "BRK": 50,
     "STA": 33,
@@ -59788,8 +59055,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 51,
-    "CTL": 56,
+    "STF": 50,
+    "CTL": 57,
     "CMD": 52,
     "BRK": 51,
     "STA": 60,
@@ -59875,8 +59142,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 48,
-    "CTL": 44,
+    "STF": 47,
+    "CTL": 45,
     "CMD": 46,
     "BRK": 48,
     "STA": 39,
@@ -59958,8 +59225,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 40,
+    "STF": 37,
+    "CTL": 41,
     "CMD": 44,
     "BRK": 41,
     "STA": 41,
@@ -60041,8 +59308,8 @@
     "LED": 17
    },
    "pitching": {
-    "STF": 45,
-    "CTL": 44,
+    "STF": 44,
+    "CTL": 45,
     "CMD": 44,
     "BRK": 44,
     "STA": 49,
@@ -60124,8 +59391,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 31,
-    "CTL": 28,
+    "STF": 30,
+    "CTL": 29,
     "CMD": 31,
     "BRK": 31,
     "STA": 33,
@@ -60264,8 +59531,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 36,
+    "STF": 36,
+    "CTL": 37,
     "CMD": 39,
     "BRK": 38,
     "STA": 44,
@@ -60519,8 +59786,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 62,
-    "CTL": 46,
+    "STF": 61,
+    "CTL": 47,
     "CMD": 53,
     "BRK": 60,
     "STA": 35,
@@ -60717,8 +59984,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 36,
+    "STF": 37,
+    "CTL": 37,
     "CMD": 39,
     "BRK": 38,
     "STA": 38,
@@ -60858,8 +60125,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 56,
-    "CTL": 59,
+    "STF": 55,
+    "CTL": 60,
     "CMD": 57,
     "BRK": 57,
     "STA": 37,
@@ -61345,8 +60612,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 34,
+    "STF": 40,
+    "CTL": 35,
     "CMD": 40,
     "BRK": 41,
     "STA": 47,
@@ -61487,8 +60754,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 43,
-    "CTL": 46,
+    "STF": 42,
+    "CTL": 47,
     "CMD": 44,
     "BRK": 43,
     "STA": 41,
@@ -61686,8 +60953,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 37,
+    "STF": 40,
+    "CTL": 38,
     "CMD": 41,
     "BRK": 41,
     "STA": 34,
@@ -61769,8 +61036,8 @@
     "LED": 13
    },
    "pitching": {
-    "STF": 45,
-    "CTL": 38,
+    "STF": 44,
+    "CTL": 39,
     "CMD": 46,
     "BRK": 46,
     "STA": 36,
@@ -61852,8 +61119,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 55,
-    "CTL": 51,
+    "STF": 54,
+    "CTL": 52,
     "CMD": 51,
     "BRK": 54,
     "STA": 39,
@@ -61992,8 +61259,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 56,
-    "CTL": 49,
+    "STF": 55,
+    "CTL": 50,
     "CMD": 55,
     "BRK": 55,
     "STA": 52,
@@ -62134,8 +61401,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 45,
+    "STF": 40,
+    "CTL": 46,
     "CMD": 44,
     "BRK": 41,
     "STA": 35,
@@ -62217,8 +61484,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 34,
-    "CTL": 32,
+    "STF": 33,
+    "CTL": 33,
     "CMD": 34,
     "BRK": 34,
     "STA": 40,
@@ -62299,8 +61566,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 46,
-    "CTL": 48,
+    "STF": 45,
+    "CTL": 49,
     "CMD": 48,
     "BRK": 47,
     "STA": 47,
@@ -62382,8 +61649,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 50,
-    "CTL": 50,
+    "STF": 49,
+    "CTL": 51,
     "CMD": 50,
     "BRK": 49,
     "STA": 36,
@@ -62465,8 +61732,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 33,
-    "CTL": 30,
+    "STF": 32,
+    "CTL": 31,
     "CMD": 33,
     "BRK": 33,
     "STA": 34,
@@ -62506,7 +61773,7 @@
     "serviceDays": 106,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 33
+    "uniformNumber": 48
    }
   },
   {
@@ -62548,8 +61815,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 44,
+    "STF": 39,
+    "CTL": 45,
     "CMD": 44,
     "BRK": 41,
     "STA": 43,
@@ -62631,8 +61898,8 @@
     "LED": 12
    },
    "pitching": {
-    "STF": 46,
-    "CTL": 37,
+    "STF": 45,
+    "CTL": 38,
     "CMD": 42,
     "BRK": 46,
     "STA": 49,
@@ -62714,8 +61981,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 51,
-    "CTL": 47,
+    "STF": 50,
+    "CTL": 48,
     "CMD": 50,
     "BRK": 51,
     "STA": 36,
@@ -62912,8 +62179,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 51,
-    "CTL": 57,
+    "STF": 50,
+    "CTL": 58,
     "CMD": 52,
     "BRK": 50,
     "STA": 62,
@@ -62999,8 +62266,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 46,
-    "CTL": 34,
+    "STF": 45,
+    "CTL": 35,
     "CMD": 41,
     "BRK": 45,
     "STA": 38,
@@ -63082,8 +62349,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 33,
+    "STF": 36,
+    "CTL": 34,
     "CMD": 38,
     "BRK": 38,
     "STA": 49,
@@ -63165,8 +62432,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 30,
-    "CTL": 24,
+    "STF": 29,
+    "CTL": 25,
     "CMD": 28,
     "BRK": 30,
     "STA": 34,
@@ -63363,8 +62630,8 @@
     "LED": 17
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 38,
+    "STF": 39,
+    "CTL": 39,
     "CMD": 40,
     "BRK": 40,
     "STA": 40,
@@ -63503,8 +62770,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 53,
-    "CTL": 52,
+    "STF": 52,
+    "CTL": 53,
     "CMD": 52,
     "BRK": 52,
     "STA": 35,
@@ -63643,8 +62910,8 @@
     "LED": 12
    },
    "pitching": {
-    "STF": 45,
-    "CTL": 40,
+    "STF": 44,
+    "CTL": 41,
     "CMD": 45,
     "BRK": 45,
     "STA": 40,
@@ -63899,8 +63166,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 52,
-    "CTL": 30,
+    "STF": 51,
+    "CTL": 31,
     "CMD": 46,
     "BRK": 52,
     "STA": 35,
@@ -63982,8 +63249,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 36,
-    "CTL": 33,
+    "STF": 35,
+    "CTL": 34,
     "CMD": 36,
     "BRK": 36,
     "STA": 38,
@@ -64065,8 +63332,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 36,
-    "CTL": 34,
+    "STF": 35,
+    "CTL": 35,
     "CMD": 36,
     "BRK": 36,
     "STA": 34,
@@ -64148,8 +63415,8 @@
     "LED": 14
    },
    "pitching": {
-    "STF": 45,
-    "CTL": 39,
+    "STF": 44,
+    "CTL": 40,
     "CMD": 43,
     "BRK": 45,
     "STA": 41,
@@ -64231,8 +63498,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 59,
-    "CTL": 51,
+    "STF": 58,
+    "CTL": 52,
     "CMD": 55,
     "BRK": 58,
     "STA": 36,
@@ -64428,8 +63695,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 45,
-    "CTL": 47,
+    "STF": 44,
+    "CTL": 48,
     "CMD": 48,
     "BRK": 45,
     "STA": 33,
@@ -64568,8 +63835,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 31,
-    "CTL": 28,
+    "STF": 30,
+    "CTL": 29,
     "CMD": 31,
     "BRK": 31,
     "STA": 33,
@@ -64764,8 +64031,8 @@
     "LED": 29
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 38,
+    "STF": 39,
+    "CTL": 39,
     "CMD": 40,
     "BRK": 40,
     "STA": 39,
@@ -64847,8 +64114,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 38,
+    "STF": 39,
+    "CTL": 39,
     "CMD": 40,
     "BRK": 40,
     "STA": 46,
@@ -64930,8 +64197,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 34,
+    "STF": 39,
+    "CTL": 35,
     "CMD": 41,
     "BRK": 41,
     "STA": 53,
@@ -65071,8 +64338,8 @@
     "LED": 17
    },
    "pitching": {
-    "STF": 73,
-    "CTL": 65,
+    "STF": 72,
+    "CTL": 66,
     "CMD": 63,
     "BRK": 68,
     "STA": 69,
@@ -65158,8 +64425,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 48,
-    "CTL": 46,
+    "STF": 47,
+    "CTL": 47,
     "CMD": 48,
     "BRK": 48,
     "STA": 32,
@@ -65241,8 +64508,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 47,
-    "CTL": 45,
+    "STF": 46,
+    "CTL": 46,
     "CMD": 47,
     "BRK": 47,
     "STA": 36,
@@ -65324,8 +64591,8 @@
     "LED": 29
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 35,
+    "STF": 39,
+    "CTL": 36,
     "CMD": 39,
     "BRK": 40,
     "STA": 32,
@@ -65519,8 +64786,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 58,
-    "CTL": 52,
+    "STF": 57,
+    "CTL": 53,
     "CMD": 52,
     "BRK": 56,
     "STA": 59,
@@ -65664,8 +64931,8 @@
     "LED": 14
    },
    "pitching": {
-    "STF": 32,
-    "CTL": 26,
+    "STF": 31,
+    "CTL": 27,
     "CMD": 30,
     "BRK": 32,
     "STA": 39,
@@ -65747,8 +65014,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 47,
-    "CTL": 49,
+    "STF": 46,
+    "CTL": 50,
     "CMD": 49,
     "BRK": 47,
     "STA": 49,
@@ -65830,8 +65097,8 @@
     "LED": 14
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 43,
+    "STF": 40,
+    "CTL": 44,
     "CMD": 43,
     "BRK": 42,
     "STA": 51,
@@ -65913,8 +65180,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 32,
-    "CTL": 31,
+    "STF": 31,
+    "CTL": 32,
     "CMD": 33,
     "BRK": 32,
     "STA": 37,
@@ -66053,8 +65320,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 38,
+    "STF": 39,
+    "CTL": 39,
     "CMD": 41,
     "BRK": 40,
     "STA": 40,
@@ -66366,8 +65633,8 @@
     "LED": 15
    },
    "pitching": {
-    "STF": 44,
-    "CTL": 40,
+    "STF": 43,
+    "CTL": 41,
     "CMD": 43,
     "BRK": 44,
     "STA": 38,
@@ -66449,8 +65716,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 32,
-    "CTL": 28,
+    "STF": 31,
+    "CTL": 29,
     "CMD": 32,
     "BRK": 32,
     "STA": 54,
@@ -66532,8 +65799,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 40,
+    "STF": 40,
+    "CTL": 41,
     "CMD": 42,
     "BRK": 41,
     "STA": 39,
@@ -66672,8 +65939,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 40,
+    "STF": 38,
+    "CTL": 41,
     "CMD": 41,
     "BRK": 40,
     "STA": 37,
@@ -66755,8 +66022,8 @@
     "LED": 12
    },
    "pitching": {
-    "STF": 44,
-    "CTL": 37,
+    "STF": 43,
+    "CTL": 38,
     "CMD": 41,
     "BRK": 43,
     "STA": 34,
@@ -66953,8 +66220,8 @@
     "LED": 15
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 42,
+    "STF": 40,
+    "CTL": 43,
     "CMD": 42,
     "BRK": 41,
     "STA": 54,
@@ -67097,8 +66364,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 53,
-    "CTL": 44,
+    "STF": 52,
+    "CTL": 45,
     "CMD": 51,
     "BRK": 54,
     "STA": 39,
@@ -67180,8 +66447,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 47,
-    "CTL": 45,
+    "STF": 46,
+    "CTL": 46,
     "CMD": 47,
     "BRK": 47,
     "STA": 52,
@@ -67377,8 +66644,8 @@
     "LED": 30
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 37,
+    "STF": 37,
+    "CTL": 38,
     "CMD": 40,
     "BRK": 39,
     "STA": 44,
@@ -67460,8 +66727,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 51,
-    "CTL": 44,
+    "STF": 50,
+    "CTL": 45,
     "CMD": 49,
     "BRK": 51,
     "STA": 37,
@@ -67543,8 +66810,8 @@
     "LED": 31
    },
    "pitching": {
-    "STF": 44,
-    "CTL": 52,
+    "STF": 43,
+    "CTL": 53,
     "CMD": 48,
     "BRK": 46,
     "STA": 57,
@@ -67800,8 +67067,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 42,
-    "CTL": 42,
+    "STF": 41,
+    "CTL": 43,
     "CMD": 42,
     "BRK": 42,
     "STA": 41,
@@ -67883,8 +67150,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 54,
-    "CTL": 51,
+    "STF": 53,
+    "CTL": 52,
     "CMD": 52,
     "BRK": 54,
     "STA": 33,
@@ -67966,8 +67233,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 52,
-    "CTL": 66,
+    "STF": 51,
+    "CTL": 67,
     "CMD": 55,
     "BRK": 52,
     "STA": 69,
@@ -68053,8 +67320,8 @@
     "LED": 14
    },
    "pitching": {
-    "STF": 51,
-    "CTL": 36,
+    "STF": 50,
+    "CTL": 37,
     "CMD": 47,
     "BRK": 50,
     "STA": 35,
@@ -68136,8 +67403,8 @@
     "LED": 15
    },
    "pitching": {
-    "STF": 47,
-    "CTL": 48,
+    "STF": 46,
+    "CTL": 49,
     "CMD": 47,
     "BRK": 47,
     "STA": 30,
@@ -68508,8 +67775,8 @@
     "LED": 15
    },
    "pitching": {
-    "STF": 28,
-    "CTL": 23,
+    "STF": 27,
+    "CTL": 24,
     "CMD": 27,
     "BRK": 28,
     "STA": 33,
@@ -68648,8 +67915,8 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 46,
-    "CTL": 44,
+    "STF": 45,
+    "CTL": 45,
     "CMD": 46,
     "BRK": 46,
     "STA": 42,
@@ -68731,8 +67998,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 42,
-    "CTL": 37,
+    "STF": 41,
+    "CTL": 38,
     "CMD": 41,
     "BRK": 42,
     "STA": 39,
@@ -68814,8 +68081,8 @@
     "LED": 33
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 46,
+    "STF": 37,
+    "CTL": 47,
     "CMD": 46,
     "BRK": 39,
     "STA": 45,
@@ -68897,8 +68164,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 30,
+    "STF": 38,
+    "CTL": 31,
     "CMD": 38,
     "BRK": 40,
     "STA": 38,
@@ -68980,8 +68247,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 36,
+    "STF": 38,
+    "CTL": 37,
     "CMD": 41,
     "BRK": 39,
     "STA": 50,
@@ -69067,8 +68334,8 @@
     "LED": 28
    },
    "pitching": {
-    "STF": 30,
-    "CTL": 24,
+    "STF": 29,
+    "CTL": 25,
     "CMD": 30,
     "BRK": 31,
     "STA": 32,
@@ -69150,8 +68417,8 @@
     "LED": 28
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 33,
+    "STF": 38,
+    "CTL": 34,
     "CMD": 39,
     "BRK": 39,
     "STA": 43,
@@ -69233,8 +68500,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 46,
-    "CTL": 42,
+    "STF": 45,
+    "CTL": 43,
     "CMD": 45,
     "BRK": 46,
     "STA": 40,
@@ -69373,8 +68640,8 @@
     "LED": 17
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 45,
+    "STF": 40,
+    "CTL": 46,
     "CMD": 44,
     "BRK": 42,
     "STA": 52,
@@ -69513,8 +68780,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 47,
-    "CTL": 49,
+    "STF": 46,
+    "CTL": 50,
     "CMD": 48,
     "BRK": 48,
     "STA": 41,
@@ -69653,8 +68920,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 40,
+    "STF": 39,
+    "CTL": 41,
     "CMD": 42,
     "BRK": 41,
     "STA": 49,
@@ -69798,8 +69065,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 23,
-    "CTL": 22,
+    "STF": 22,
+    "CTL": 23,
     "CMD": 24,
     "BRK": 23,
     "STA": 40,
@@ -70110,8 +69377,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 49,
-    "CTL": 60,
+    "STF": 48,
+    "CTL": 61,
     "CMD": 55,
     "BRK": 49,
     "STA": 65,
@@ -70255,8 +69522,8 @@
     "LED": 30
    },
    "pitching": {
-    "STF": 44,
-    "CTL": 42,
+    "STF": 43,
+    "CTL": 43,
     "CMD": 45,
     "BRK": 44,
     "STA": 38,
@@ -70454,8 +69721,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 47,
-    "CTL": 48,
+    "STF": 46,
+    "CTL": 49,
     "CMD": 48,
     "BRK": 47,
     "STA": 38,
@@ -70537,8 +69804,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 42,
-    "CTL": 35,
+    "STF": 41,
+    "CTL": 36,
     "CMD": 42,
     "BRK": 43,
     "STA": 38,
@@ -70735,8 +70002,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 48,
-    "CTL": 44,
+    "STF": 47,
+    "CTL": 45,
     "CMD": 47,
     "BRK": 49,
     "STA": 40,
@@ -71046,8 +70313,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 44,
-    "CTL": 49,
+    "STF": 43,
+    "CTL": 50,
     "CMD": 48,
     "BRK": 45,
     "STA": 61,
@@ -71190,8 +70457,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 28,
-    "CTL": 23,
+    "STF": 27,
+    "CTL": 24,
     "CMD": 28,
     "BRK": 28,
     "STA": 40,
@@ -71444,8 +70711,8 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 38,
+    "STF": 40,
+    "CTL": 39,
     "CMD": 41,
     "BRK": 42,
     "STA": 49,
@@ -71531,8 +70798,8 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 28,
-    "CTL": 25,
+    "STF": 27,
+    "CTL": 26,
     "CMD": 29,
     "BRK": 29,
     "STA": 37,
@@ -71671,8 +70938,8 @@
     "LED": 17
    },
    "pitching": {
-    "STF": 47,
-    "CTL": 43,
+    "STF": 46,
+    "CTL": 44,
     "CMD": 43,
     "BRK": 46,
     "STA": 52,
@@ -71754,8 +71021,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 48,
-    "CTL": 41,
+    "STF": 47,
+    "CTL": 42,
     "CMD": 49,
     "BRK": 49,
     "STA": 38,
@@ -71837,8 +71104,8 @@
     "LED": 13
    },
    "pitching": {
-    "STF": 31,
-    "CTL": 29,
+    "STF": 30,
+    "CTL": 30,
     "CMD": 31,
     "BRK": 31,
     "STA": 49,
@@ -71977,8 +71244,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 35,
+    "STF": 38,
+    "CTL": 36,
     "CMD": 40,
     "BRK": 39,
     "STA": 49,
@@ -72118,8 +71385,8 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 33,
+    "STF": 39,
+    "CTL": 34,
     "CMD": 40,
     "BRK": 41,
     "STA": 37,
@@ -72316,8 +71583,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 32,
-    "CTL": 39,
+    "STF": 31,
+    "CTL": 40,
     "CMD": 43,
     "BRK": 36,
     "STA": 30,
@@ -72398,8 +71665,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 57,
+    "STF": 36,
+    "CTL": 58,
     "CMD": 54,
     "BRK": 41,
     "STA": 34,
@@ -72481,8 +71748,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 42,
-    "CTL": 54,
+    "STF": 41,
+    "CTL": 55,
     "CMD": 53,
     "BRK": 46,
     "STA": 36,
@@ -72736,8 +72003,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 42,
-    "CTL": 54,
+    "STF": 41,
+    "CTL": 55,
     "CMD": 53,
     "BRK": 45,
     "STA": 32,
@@ -72819,8 +72086,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 52,
+    "STF": 37,
+    "CTL": 53,
     "CMD": 50,
     "BRK": 40,
     "STA": 31,
@@ -72902,8 +72169,8 @@
     "LED": 15
    },
    "pitching": {
-    "STF": 34,
-    "CTL": 40,
+    "STF": 33,
+    "CTL": 41,
     "CMD": 42,
     "BRK": 37,
     "STA": 43,
@@ -73215,8 +72482,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 37,
-    "CTL": 43,
+    "STF": 36,
+    "CTL": 44,
     "CMD": 44,
     "BRK": 39,
     "STA": 34,
@@ -73298,8 +72565,8 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 45,
-    "CTL": 64,
+    "STF": 44,
+    "CTL": 65,
     "CMD": 56,
     "BRK": 47,
     "STA": 63,
@@ -73442,8 +72709,8 @@
     "LED": 28
    },
    "pitching": {
-    "STF": 44,
-    "CTL": 50,
+    "STF": 43,
+    "CTL": 51,
     "CMD": 46,
     "BRK": 45,
     "STA": 38,
@@ -73525,8 +72792,8 @@
     "LED": 13
    },
    "pitching": {
-    "STF": 43,
-    "CTL": 42,
+    "STF": 42,
+    "CTL": 43,
     "CMD": 48,
     "BRK": 45,
     "STA": 35,
@@ -73608,8 +72875,8 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 33,
-    "CTL": 38,
+    "STF": 32,
+    "CTL": 39,
     "CMD": 40,
     "BRK": 35,
     "STA": 35,
@@ -73691,8 +72958,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 38,
-    "CTL": 46,
+    "STF": 37,
+    "CTL": 47,
     "CMD": 47,
     "BRK": 41,
     "STA": 33,
@@ -73889,8 +73156,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 50,
+    "STF": 40,
+    "CTL": 51,
     "CMD": 50,
     "BRK": 44,
     "STA": 60,
@@ -73976,8 +73243,8 @@
     "LED": 30
    },
    "pitching": {
-    "STF": 43,
-    "CTL": 48,
+    "STF": 42,
+    "CTL": 49,
     "CMD": 48,
     "BRK": 44,
     "STA": 61,
@@ -74637,8 +73904,8 @@
     "LED": 17
    },
    "pitching": {
-    "STF": 34,
-    "CTL": 39,
+    "STF": 33,
+    "CTL": 40,
     "CMD": 40,
     "BRK": 36,
     "STA": 41,
@@ -75197,6 +74464,735 @@
     "military": "completed",
     "developmental": true,
     "uniformNumber": 70
+   }
+  },
+  {
+   "id": "kbo:p990001",
+   "nameKo": "벡",
+   "birthDate": "1996-06-24",
+   "heightCm": 193,
+   "weightKg": 91,
+   "tendencies": {
+    "tempo": 0.35
+   },
+   "throws": "R",
+   "bats": "R",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 54
+   },
+   "batting": {
+    "CON_L": 17,
+    "CON_R": 27,
+    "POW_L": 31,
+    "POW_R": 18,
+    "EYE": 24,
+    "DIS": 26,
+    "SPD": 25,
+    "BRS": 24,
+    "STL": 23,
+    "FLD_RANGE": 18,
+    "FLD_HANDS": 23,
+    "FLD_REACT": 24,
+    "ARM_STR": 22,
+    "ARM_ACC": 18,
+    "BNT": 23,
+    "LAU": 20,
+    "PUL": 21,
+    "BLK": 35,
+    "POP": 25,
+    "LED": 26
+   },
+   "pitching": {
+    "STF": 53,
+    "CTL": 53,
+    "CMD": 54,
+    "BRK": 54,
+    "STA": 41,
+    "REC": 43,
+    "CLU": 35,
+    "HLD": 43,
+    "PFD": 50,
+    "DEC": 52,
+    "VS_L": 46,
+    "VS_R": 59
+   },
+   "fastballKmh": 143.3,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 54
+    },
+    {
+     "type": "CH",
+     "proficiency": 54
+    },
+    {
+     "type": "SL",
+     "proficiency": 51
+    }
+   ],
+   "hidden": {
+    "POT": 52,
+    "DUR": 72,
+    "WRK": 81,
+    "MEN": 60
+   },
+   "origin": "foreign",
+   "entryPath": "foreign",
+   "entryYear": 2026,
+   "career": {
+    "serviceDays": 0,
+    "military": "exempt",
+    "developmental": false,
+    "uniformNumber": 9
+   }
+  },
+  {
+   "id": "kbo:p990002",
+   "nameKo": "수아레즈",
+   "birthDate": "1998-01-03",
+   "heightCm": 178,
+   "weightKg": 102,
+   "tendencies": {
+    "tempo": 0.68
+   },
+   "throws": "L",
+   "bats": "L",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 54
+   },
+   "batting": {
+    "CON_L": 20,
+    "CON_R": 22,
+    "POW_L": 23,
+    "POW_R": 18,
+    "EYE": 15,
+    "DIS": 22,
+    "SPD": 18,
+    "BRS": 15,
+    "STL": 28,
+    "FLD_RANGE": 18,
+    "FLD_HANDS": 21,
+    "FLD_REACT": 23,
+    "ARM_STR": 13,
+    "ARM_ACC": 22,
+    "BNT": 19,
+    "LAU": 21,
+    "PUL": 24,
+    "BLK": 23,
+    "POP": 22,
+    "LED": 20
+   },
+   "pitching": {
+    "STF": 53,
+    "CTL": 53,
+    "CMD": 54,
+    "BRK": 54,
+    "STA": 41,
+    "REC": 47,
+    "CLU": 41,
+    "HLD": 41,
+    "PFD": 53,
+    "DEC": 50,
+    "VS_L": 56,
+    "VS_R": 48
+   },
+   "fastballKmh": 140.7,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 56
+    },
+    {
+     "type": "CH",
+     "proficiency": 51
+    },
+    {
+     "type": "CU",
+     "proficiency": 49
+    }
+   ],
+   "hidden": {
+    "POT": 48,
+    "DUR": 58,
+    "WRK": 57,
+    "MEN": 58
+   },
+   "origin": "foreign",
+   "entryPath": "foreign",
+   "entryYear": 2026,
+   "career": {
+    "serviceDays": 0,
+    "military": "exempt",
+    "developmental": false,
+    "uniformNumber": 8
+   }
+  },
+  {
+   "id": "kbo:p990003",
+   "nameKo": "리처드슨",
+   "birthDate": "1998-06-01",
+   "heightCm": 190,
+   "weightKg": 95,
+   "tendencies": {
+    "tempo": 0.43
+   },
+   "throws": "R",
+   "bats": "R",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 47
+   },
+   "batting": {
+    "CON_L": 21,
+    "CON_R": 10,
+    "POW_L": 29,
+    "POW_R": 24,
+    "EYE": 29,
+    "DIS": 26,
+    "SPD": 18,
+    "BRS": 24,
+    "STL": 21,
+    "FLD_RANGE": 24,
+    "FLD_HANDS": 29,
+    "FLD_REACT": 16,
+    "ARM_STR": 25,
+    "ARM_ACC": 21,
+    "BNT": 15,
+    "LAU": 26,
+    "PUL": 25,
+    "BLK": 26,
+    "POP": 30,
+    "LED": 20
+   },
+   "pitching": {
+    "STF": 53,
+    "CTL": 53,
+    "CMD": 54,
+    "BRK": 54,
+    "STA": 38,
+    "REC": 50,
+    "CLU": 51,
+    "HLD": 50,
+    "PFD": 40,
+    "DEC": 40,
+    "VS_L": 43,
+    "VS_R": 58
+   },
+   "fastballKmh": 142.3,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 55
+    },
+    {
+     "type": "FC",
+     "proficiency": 50
+    },
+    {
+     "type": "SL",
+     "proficiency": 50
+    }
+   ],
+   "hidden": {
+    "POT": 57,
+    "DUR": 51,
+    "WRK": 62,
+    "MEN": 63
+   },
+   "origin": "foreign",
+   "entryPath": "foreign",
+   "entryYear": 2026,
+   "career": {
+    "serviceDays": 0,
+    "military": "exempt",
+    "developmental": false,
+    "uniformNumber": 11
+   }
+  },
+  {
+   "id": "kbo:p990004",
+   "nameKo": "하인즈",
+   "birthDate": "2000-06-01",
+   "heightCm": 188,
+   "weightKg": 95,
+   "tendencies": {
+    "tempo": 0.38
+   },
+   "throws": "R",
+   "bats": "L",
+   "role": "fielder",
+   "primaryPosition": "RF",
+   "positions": {
+    "RF": 59,
+    "LF": 45,
+    "DH": 60
+   },
+   "batting": {
+    "CON_L": 53,
+    "CON_R": 54,
+    "POW_L": 54,
+    "POW_R": 57,
+    "EYE": 54,
+    "DIS": 54,
+    "SPD": 52,
+    "STL": 45,
+    "BRS": 57,
+    "BNT": 49,
+    "LAU": 47,
+    "PUL": 54,
+    "FLD_RANGE": 44,
+    "FLD_HANDS": 46,
+    "FLD_REACT": 50,
+    "ARM_STR": 52,
+    "ARM_ACC": 48,
+    "BLK": 32,
+    "POP": 36,
+    "LED": 28
+   },
+   "pitching": null,
+   "hidden": {
+    "POT": 48,
+    "DUR": 56,
+    "WRK": 50,
+    "MEN": 42
+   },
+   "origin": "foreign",
+   "entryPath": "foreign",
+   "entryYear": 2026,
+   "career": {
+    "serviceDays": 0,
+    "military": "exempt",
+    "developmental": false,
+    "uniformNumber": 13
+   }
+  },
+  {
+   "id": "kbo:p990005",
+   "nameKo": "이와시타",
+   "birthDate": "1997-06-01",
+   "heightCm": 180,
+   "weightKg": 80,
+   "tendencies": {
+    "tempo": 0.41
+   },
+   "throws": "R",
+   "bats": "R",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 70
+   },
+   "batting": {
+    "CON_L": 25,
+    "CON_R": 32,
+    "POW_L": 25,
+    "POW_R": 23,
+    "EYE": 20,
+    "DIS": 25,
+    "SPD": 27,
+    "BRS": 16,
+    "STL": 27,
+    "FLD_RANGE": 16,
+    "FLD_HANDS": 23,
+    "FLD_REACT": 24,
+    "ARM_STR": 25,
+    "ARM_ACC": 27,
+    "BNT": 32,
+    "LAU": 24,
+    "PUL": 11,
+    "BLK": 17,
+    "POP": 19,
+    "LED": 33
+   },
+   "pitching": {
+    "STF": 49,
+    "CTL": 49,
+    "CMD": 50,
+    "BRK": 50,
+    "STA": 60,
+    "REC": 49,
+    "CLU": 48,
+    "HLD": 49,
+    "PFD": 52,
+    "DEC": 55,
+    "VS_L": 47,
+    "VS_R": 55
+   },
+   "fastballKmh": 141.7,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 46
+    },
+    {
+     "type": "FS",
+     "proficiency": 47
+    },
+    {
+     "type": "CH",
+     "proficiency": 46
+    },
+    {
+     "type": "FC",
+     "proficiency": 36
+    }
+   ],
+   "hidden": {
+    "POT": 46,
+    "DUR": 54,
+    "WRK": 57,
+    "MEN": 47
+   },
+   "origin": "asia",
+   "entryPath": "foreign",
+   "entryYear": 2026,
+   "career": {
+    "serviceDays": 0,
+    "military": "exempt",
+    "developmental": false,
+    "uniformNumber": 6
+   }
+  },
+  {
+   "id": "kbo:p990006",
+   "nameKo": "후쿠타니",
+   "birthDate": "1991-01-09",
+   "heightCm": 183,
+   "weightKg": 88,
+   "tendencies": {
+    "tempo": 0.37
+   },
+   "throws": "R",
+   "bats": "R",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 58
+   },
+   "batting": {
+    "CON_L": 28,
+    "CON_R": 24,
+    "POW_L": 23,
+    "POW_R": 26,
+    "EYE": 21,
+    "DIS": 16,
+    "SPD": 18,
+    "BRS": 13,
+    "STL": 21,
+    "FLD_RANGE": 24,
+    "FLD_HANDS": 16,
+    "FLD_REACT": 29,
+    "ARM_STR": 23,
+    "ARM_ACC": 15,
+    "BNT": 23,
+    "LAU": 23,
+    "PUL": 21,
+    "BLK": 24,
+    "POP": 16,
+    "LED": 19
+   },
+   "pitching": {
+    "STF": 46,
+    "CTL": 49,
+    "CMD": 50,
+    "BRK": 48,
+    "STA": 41,
+    "REC": 47,
+    "CLU": 44,
+    "HLD": 49,
+    "PFD": 59,
+    "DEC": 56,
+    "VS_L": 51,
+    "VS_R": 52
+   },
+   "fastballKmh": 143.0,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 47
+    },
+    {
+     "type": "FS",
+     "proficiency": 47
+    },
+    {
+     "type": "SI",
+     "proficiency": 48
+    }
+   ],
+   "hidden": {
+    "POT": 52,
+    "DUR": 51,
+    "WRK": 74,
+    "MEN": 56
+   },
+   "origin": "asia",
+   "entryPath": "foreign",
+   "entryYear": 2026,
+   "career": {
+    "serviceDays": 0,
+    "military": "exempt",
+    "developmental": false,
+    "uniformNumber": 3
+   }
+  },
+  {
+   "id": "kbo:p990007",
+   "nameKo": "왓슨",
+   "birthDate": "1997-06-01",
+   "heightCm": 193,
+   "weightKg": 100,
+   "tendencies": {
+    "tempo": 0.65
+   },
+   "throws": "R",
+   "bats": "R",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 59
+   },
+   "batting": {
+    "CON_L": 22,
+    "CON_R": 31,
+    "POW_L": 21,
+    "POW_R": 16,
+    "EYE": 33,
+    "DIS": 23,
+    "SPD": 27,
+    "BRS": 26,
+    "STL": 26,
+    "FLD_RANGE": 24,
+    "FLD_HANDS": 20,
+    "FLD_REACT": 17,
+    "ARM_STR": 19,
+    "ARM_ACC": 12,
+    "BNT": 18,
+    "LAU": 22,
+    "PUL": 25,
+    "BLK": 20,
+    "POP": 24,
+    "LED": 11
+   },
+   "pitching": {
+    "STF": 53,
+    "CTL": 53,
+    "CMD": 54,
+    "BRK": 54,
+    "STA": 60,
+    "REC": 62,
+    "CLU": 61,
+    "HLD": 61,
+    "PFD": 48,
+    "DEC": 53,
+    "VS_L": 39,
+    "VS_R": 53
+   },
+   "fastballKmh": 141.2,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 51
+    },
+    {
+     "type": "SL",
+     "proficiency": 49
+    },
+    {
+     "type": "FS",
+     "proficiency": 47
+    },
+    {
+     "type": "CU",
+     "proficiency": 48
+    }
+   ],
+   "hidden": {
+    "POT": 56,
+    "DUR": 48,
+    "WRK": 68,
+    "MEN": 45
+   },
+   "origin": "foreign",
+   "entryPath": "foreign",
+   "entryYear": 2026,
+   "career": {
+    "serviceDays": 0,
+    "military": "exempt",
+    "developmental": false,
+    "uniformNumber": 12
+   }
+  },
+  {
+   "id": "kbo:p990008",
+   "nameKo": "숄턴스",
+   "birthDate": "1994-04-21",
+   "heightCm": 193,
+   "weightKg": 101,
+   "tendencies": {
+    "tempo": 0.6
+   },
+   "throws": "R",
+   "bats": "R",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 48
+   },
+   "batting": {
+    "CON_L": 13,
+    "CON_R": 21,
+    "POW_L": 30,
+    "POW_R": 27,
+    "EYE": 17,
+    "DIS": 25,
+    "SPD": 27,
+    "BRS": 21,
+    "STL": 34,
+    "FLD_RANGE": 12,
+    "FLD_HANDS": 23,
+    "FLD_REACT": 21,
+    "ARM_STR": 29,
+    "ARM_ACC": 22,
+    "BNT": 24,
+    "LAU": 19,
+    "PUL": 26,
+    "BLK": 20,
+    "POP": 22,
+    "LED": 24
+   },
+   "pitching": {
+    "STF": 53,
+    "CTL": 53,
+    "CMD": 54,
+    "BRK": 54,
+    "STA": 38,
+    "REC": 49,
+    "CLU": 47,
+    "HLD": 53,
+    "PFD": 51,
+    "DEC": 40,
+    "VS_L": 41,
+    "VS_R": 53
+   },
+   "fastballKmh": 143.7,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 50
+    },
+    {
+     "type": "FS",
+     "proficiency": 56
+    },
+    {
+     "type": "SL",
+     "proficiency": 43
+    }
+   ],
+   "hidden": {
+    "POT": 49,
+    "DUR": 49,
+    "WRK": 36,
+    "MEN": 48
+   },
+   "origin": "foreign",
+   "entryPath": "foreign",
+   "entryYear": 2026,
+   "career": {
+    "serviceDays": 0,
+    "military": "exempt",
+    "developmental": false,
+    "uniformNumber": 14
+   }
+  },
+  {
+   "id": "kbo:p990009",
+   "nameKo": "소프",
+   "birthDate": "1995-11-23",
+   "heightCm": 185,
+   "weightKg": 99,
+   "tendencies": {
+    "tempo": 0.57
+   },
+   "throws": "L",
+   "bats": "L",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 46
+   },
+   "batting": {
+    "CON_L": 25,
+    "CON_R": 25,
+    "POW_L": 21,
+    "POW_R": 25,
+    "EYE": 22,
+    "DIS": 22,
+    "SPD": 18,
+    "BRS": 28,
+    "STL": 25,
+    "FLD_RANGE": 13,
+    "FLD_HANDS": 25,
+    "FLD_REACT": 23,
+    "ARM_STR": 20,
+    "ARM_ACC": 21,
+    "BNT": 21,
+    "LAU": 18,
+    "PUL": 22,
+    "BLK": 26,
+    "POP": 25,
+    "LED": 22
+   },
+   "pitching": {
+    "STF": 49,
+    "CTL": 49,
+    "CMD": 50,
+    "BRK": 50,
+    "STA": 35,
+    "REC": 55,
+    "CLU": 59,
+    "HLD": 42,
+    "PFD": 50,
+    "DEC": 55,
+    "VS_L": 57,
+    "VS_R": 44
+   },
+   "fastballKmh": 140.7,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 44
+    },
+    {
+     "type": "SL",
+     "proficiency": 41
+    },
+    {
+     "type": "FC",
+     "proficiency": 44
+    }
+   ],
+   "hidden": {
+    "POT": 58,
+    "DUR": 58,
+    "WRK": 41,
+    "MEN": 54
+   },
+   "origin": "asia",
+   "entryPath": "foreign",
+   "entryYear": 2026,
+   "career": {
+    "serviceDays": 0,
+    "military": "exempt",
+    "developmental": false,
+    "uniformNumber": 11
    }
   }
  ]

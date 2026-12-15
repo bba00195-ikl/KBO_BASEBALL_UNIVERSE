@@ -44,6 +44,19 @@ CONTACT = ["CON_L", "CON_R"]
 POWER = ["POW_L", "POW_R"]
 FLD = ["FLD_RANGE", "FLD_HANDS", "FLD_REACT"]
 PITCH = ["STF", "CTL", "CMD", "BRK"]
+# 2026 시즌 종료 시점 구단별 외국인 3명 + 아시아쿼터 1명 (시즌 중 교체 반영, 2026-12 언론 보도 확인)
+FOREIGN_FINAL = {
+    "LG": (["오스틴", "톨허스트", "카라스코"], "케네디"),     # 치리노스→리오스→카라스코, 웰스→케네디
+    "OB": (["잭로그", "벤자민", "세베리노"], "타카다"),       # 플렉센→벤자민, 카메론→세베리노, 타무라→타카타
+    "SK": (["에레디아", "해치", "아빌라"], "타케다"),         # 화이트→해치, 베니지아노→아빌라
+    "WO": (["알칸타라", "히우라", "데이비슨"], "유토"),       # 브룩스→히우라, 와일스→데이비슨
+    "HH": (["페라자", "화이트", "짐머맨"], "왕옌청"),         # 에르난데스→짐머맨
+    "SS": (["디아즈", "후라도", "페덱"], "사토시"),           # 오러클린→페덱, 미야지→미야모리
+    "HT": (["올러", "네일", "카스트로"], "시라카와"),         # 데일→시라카와
+    "LT": (["레이예스", "로드리게스", "비슬리"], "이이무라"), # 쿄야마→이이무라
+    "NC": (["라일리", "테일러", "블레인"], "토다"),           # 데이비슨→블레인
+    "KT": (["힐리어드", "대니엘", "로건"], "스기모토"),       # 보쉴리→로건, 사우어→대니엘
+}
 AWARDS = {
     ("HT", "김도영"): [(OFF, 5), (POWER, 4), (FLD, 5)],            # MVP, 홈런·장타율, 3루 GG·수비상
     ("OB", "곽빈"): [(PITCH, 6), (["STF"], 3), (["STA"], 4)],         # 평균자책·탈삼진, 투수 GG·수비상
@@ -678,19 +691,21 @@ def assign(players):
     notes = []
     for code, key, name, short, st, fname, fst, div in TEAMS:
         pool = by_org.get(code, [])
-        # 외국인 정원: 일반 3명 + 아시아쿼터 1명. 초과분은 명단에서 제외 (2026 시즌 교체 선수 등, 가정)
-        # 2026 수상자 우선, 그다음 가치 순 (가정)
-        foreign = sorted([p for p in pool if p["origin"] == "foreign"], key=lambda p: (not p["_award"], -p["_value"]))
-        asia = sorted([p for p in pool if p["origin"] == "asia"], key=lambda p: (not p["_award"], -p["_value"]))
-        # 같은 포지션(투수/야수) 3명 금지: 셋 다 투수면 셋째를 가장 나은 외국인 야수로 바꾸고, 없으면 2명만
-        keep_f = foreign[:3]
-        if len(keep_f) == 3 and len({p["role"] for p in keep_f}) == 1:
-            other = [p for p in foreign[3:] if p["role"] != keep_f[0]["role"]]
-            keep_f = keep_f[:2] + other[:1]
-        cut = [p for p in foreign if p not in keep_f] + asia[1:]
+        # 외국인 정원: 일반 3명 + 아시아쿼터 1명. 2026 시즌 종료 시점 실제 보유 선수로 고정 (언론 보도 확인)
+        final_f, final_a = FOREIGN_FINAL[code]
+        outsiders = [p for p in pool if p["origin"] != "domestic"]
+        by_name = {p["nameKo"]: p for p in outsiders}
+        missing = [n for n in final_f + [final_a] if n not in by_name]
+        if missing:
+            raise SystemExit(f"{name}: 2026 종료 외국인 명단의 선수가 원본 데이터에 없음 {missing}")
+        keep_f = [by_name[n] for n in final_f]
+        for p in keep_f:
+            p["origin"] = "foreign"
+        by_name[final_a]["origin"] = "asia"
+        cut = [p for p in outsiders if p not in keep_f and p is not by_name[final_a]]
         drop = set(id(p) for p in cut)
         for p in cut:
-            notes.append(f"{name}: 외국인 정원 초과로 제외 — {p['nameKo']}")
+            notes.append(f"{name}: 2026 시즌 중 교체·방출로 제외 — {p['nameKo']}")
         pool = [p for p in pool if id(p) not in drop]
         # 육성선수: 등번호 100 이상 또는 등번호 없음(국내) (가정)
         for p in pool:
@@ -763,7 +778,7 @@ def assign(players):
     ul = by_org.get("UL", [])
     ul_f = sorted([p for p in ul if p["origin"] != "domestic"], key=lambda p: -p["_value"])
     for p in ul_f[3:]:
-        notes.append(f"울산: 외국인 정원 초과로 제외 — {p['nameKo']}")
+        notes.append(f"울산: 2026 시즌 중 교체·방출로 제외 — {p['nameKo']}")
         ul.remove(p)
     for k, p in enumerate(ul):
         p["_keep"] = True

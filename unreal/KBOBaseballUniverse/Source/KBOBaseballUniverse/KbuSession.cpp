@@ -19,6 +19,7 @@ void UKbuSession::Initialize(FSubsystemCollectionBase& Collection)
 void UKbuSession::Deinitialize()
 {
 	Hands.Reset();
+	Clip.Reset();
 	Playing.Reset(); // 유니버스 팩을 참조하므로 구단보다 먼저
 	Club.Reset();
 	Super::Deinitialize();
@@ -128,6 +129,7 @@ bool UKbuSession::StartFriendly(kbu::TeamId Away, kbu::TeamId Home, int32 InSide
 		*KbuToFString(Core->Pack.GetTeam(Home).nameKo), Seed);
 	bLive = false;
 	Message.Reset();
+	bNight = FriendlyTime != 0;
 	Enter(Next, InSide);
 	return true;
 }
@@ -224,6 +226,7 @@ void UKbuSession::LeaveMatch()
 		Playing->Game().DelegateAll(); // 중간에 나가면 남은 경기는 AI 가 치른다
 	}
 	Hands.Reset();
+	Clip.Reset();
 	Playing.Reset();
 	if (bLive && Club)
 	{
@@ -231,6 +234,19 @@ void UKbuSession::LeaveMatch()
 	}
 	Go(bLive ? EKbuScreen::Franchise : EKbuScreen::Title);
 	bLive = false;
+}
+
+void UKbuSession::PlayClip(uint32 PitchSeq, const FString& Label)
+{
+	Clip = Playing && PitchSeq > 0 ? Playing->MakeClip(PitchSeq) : nullptr;
+	ClipLabel = Label;
+	Touch();
+}
+
+void UKbuSession::StopClip()
+{
+	Clip.Reset();
+	Touch();
 }
 
 void UKbuSession::Tick(double RealSec)
@@ -241,6 +257,8 @@ void UKbuSession::Tick(double RealSec)
 		{
 			bLive = true;
 			UE_LOG(LogKbuSession, Display, TEXT("우리 경기 시작: %s"), *KbuToFString(Club->World().State().date.ToString()));
+			const auto Day = Club->World().State().date.GetWeekday(); // KBO: 주말은 낮, 평일은 밤 경기로 본다
+			bNight = Day != kbu::calendar::Weekday::Sat && Day != kbu::calendar::Weekday::Sun;
 			const bool bHome = Next->Game().CurrentSetup().home.team == Club->Team();
 			Enter(Next.ToSharedRef(), Club->Live == EKbuLive::Play ? (bHome ? kHome : kAway) : 2);
 		}
@@ -252,6 +270,15 @@ void UKbuSession::Tick(double RealSec)
 	}
 	if (!Playing)
 	{
+		return;
+	}
+	if (Clip) // 경기는 멈춰 두고 다시보기만 돌린다
+	{
+		Clip->Advance(RealSec * 0.8);
+		if (Clip->CaughtUp())
+		{
+			StopClip();
+		}
 		return;
 	}
 	const bool bPaused = Hands && Hands->Paused();

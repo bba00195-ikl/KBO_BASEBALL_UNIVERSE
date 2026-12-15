@@ -14,6 +14,12 @@ struct KBUCORE_API FKbuCoreData
 	static FString FindPackDirectory(); // 개발: 저장소 data/packs, 패키지: 실행 파일 옆 KbuData
 };
 
+struct FKbuHighlight
+{
+	uint32 PitchSeq = 0;
+	FString Label;
+};
+
 // 경기 1개: 코어는 자기 스레드에서 앞서 달리고(InteractiveGame), 게임 스레드가 Tick 으로 받아 재생한다
 class KBUCORE_API FKbuMatch
 {
@@ -30,6 +36,10 @@ public:
 	const FKbuCoreData& Data() const { return *CoreData; }
 	const kbu::data::LoadedPack& Pack() const { return GamePack; }
 	uint32 LastPitch() const { return NewestPitch; } // 코어가 마지막으로 던진 투구의 이벤트 번호
+	// 다시보기: 화면에 나온 이벤트만으로 새 재생을 만들어 그 투구 직전으로 돌려 놓는다. 끝나면 CaughtUp()
+	TSharedPtr<FKbuReplay> MakeClip(uint32 PitchSeq) const;
+	TArray<FKbuHighlight> Highlights() const; // 홈런·득점·병살·만루 삼진 (일어난 순서)
+	uint32 LastPlayPitch() const;             // 마지막으로 끝난 타석의 마지막 투구 (0 = 없음)
 	bool Done() const { return bCoreDone && Player.CaughtUp(); } // 강우 중단처럼 GameEnd 없이 끝나기도 한다
 
 private:
@@ -41,4 +51,5 @@ private:
 	bool bCoreDone = false;
 	std::vector<kbu::match::GameEvent> Events;
 	std::vector<kbu::match::PlayScript> Scripts;
+	std::vector<kbu::match::PlayScript> AllScripts;
 };

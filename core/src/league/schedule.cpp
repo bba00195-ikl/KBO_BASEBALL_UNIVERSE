@@ -79,6 +79,57 @@ std::vector<std::vector<std::pair<TeamId, TeamId>>> CircleRounds(const std::vect
     return out;
 }
 
+// 홈·원정 연속 길이 제한 (docs/15: 시리즈 배정). 같은 두 팀의 같은 길이 시리즈끼리 홈만 맞바꾸므로
+// 날짜·상대·팀당 홈 경기 수는 그대로다. 연속 2시리즈까지는 벌점이 없고 그보다 길수록 크게 준다.
+void BalanceHomeStreaks(std::vector<std::vector<Series>>& rounds, random::Rng& rng)
+{
+    auto cost = [&](TeamId team) {
+        int total = 0;
+        int run = 0;
+        bool last = false;
+        for (const auto& rs : rounds) {
+            for (const auto& s : rs) {
+                if (s.home != team && s.away != team) {
+                    continue;
+                }
+                const bool home = s.home == team;
+                run = run > 0 && home == last ? run + 1 : 1;
+                last = home;
+                total += run > 2 ? (run - 2) * (run - 2) * (run - 2) : 0;
+            }
+        }
+        return total;
+    };
+    std::vector<Series*> all;
+    std::map<std::pair<std::uint32_t, std::uint32_t>, std::vector<Series*>> byPair;
+    for (auto& rs : rounds) {
+        for (auto& s : rs) {
+            all.push_back(&s);
+            byPair[{std::min(s.home.value, s.away.value), std::max(s.home.value, s.away.value)}].push_back(&s);
+        }
+    }
+    if (all.empty()) {
+        return;
+    }
+    const int tries = static_cast<int>(all.size()) * 60;
+    for (int i = 0; i < tries; ++i) {
+        Series* a = all[rng.NextBelow(static_cast<std::uint32_t>(all.size()))];
+        const auto& same = byPair[{std::min(a->home.value, a->away.value), std::max(a->home.value, a->away.value)}];
+        Series* b = same[rng.NextBelow(static_cast<std::uint32_t>(same.size()))];
+        if (a->home == b->home || a->size != b->size) {
+            continue;
+        }
+        const TeamId x = a->home;
+        const TeamId y = a->away;
+        const int before = cost(x) + cost(y);
+        std::swap(a->home, a->away);
+        std::swap(b->home, b->away);
+        if (cost(x) + cost(y) > before) { // 같은 벌점은 받아들여 막다른 곳에서 빠져나온다
+            std::swap(a->home, a->away);
+            std::swap(b->home, b->away);
+        }
+    }
+}
 } // namespace
 
 PairPlan MakePairPlan(const std::vector<TeamId>& teams, const std::vector<std::vector<TeamId>>& divisions,
@@ -278,6 +329,9 @@ Result<std::vector<ScheduledGame>> GenerateRegularSchedule(const std::vector<Tea
             }
         }
     }
+
+    random::Rng homeRng(random::DeriveSeed(seed, "schedule-home"));
+    BalanceHomeStreaks(rounds, homeRng);
 
     std::vector<ScheduledGame> games;
     Date d = opening;

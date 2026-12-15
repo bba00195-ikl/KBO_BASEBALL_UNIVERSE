@@ -16,6 +16,10 @@ public:
 
 private:
 	bool Plate(const FVector2D& Cm, FVector2D& Out) const; // 홈플레이트 평면 → 화면
+	void DrawTrail(const class UKbuSession& Session); // 공이 지나온 길
+	void DrawPitches(const class UKbuSession& Session); // 이번 타석의 공이 들어온 자리
+	TArray<FVector> Trail;
+	bool bTrailPitch = false;
 	void Ring(const FVector2D& Center, double Radius, const FLinearColor& Color, float Thick);
 };
 

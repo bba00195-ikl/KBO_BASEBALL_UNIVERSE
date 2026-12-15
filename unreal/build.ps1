@@ -60,4 +60,8 @@ if ($Package) {
     & "$Engine\Engine\Build\BatchFiles\RunUAT.bat" BuildCookRun "-project=$proj" -noP4 -platform=Win64 `
         -clientconfig=Development -build -cook -stage -pak -archive "-archivedirectory=$PSScriptRoot\package" -utf8output -NoUBA
     if ($LASTEXITCODE -ne 0) { throw '패키징 실패' }
+    # 선수 자료를 실행 파일 옆에 둔다 (FKbuCoreData::FindPackDirectory)
+    $data = Join-Path $PSScriptRoot 'package\Windows\KBOBaseballUniverse\Binaries\Win64\KbuData'
+    New-Item -ItemType Directory -Force $data | Out-Null
+    Copy-Item (Join-Path $repo 'data\packs\kbo_2026') $data -Recurse -Force
 }

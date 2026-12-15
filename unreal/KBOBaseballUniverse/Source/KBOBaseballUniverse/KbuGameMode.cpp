@@ -46,11 +46,90 @@ void AKbuHud::Ring(const FVector2D& Center, double Radius, const FLinearColor& C
 	}
 }
 
+void AKbuHud::DrawTrail(const UKbuSession& Session)
+{
+	const FKbuReplay& Replay = *Session.Stage();
+	const FKbuView& View = Replay.View();
+	const bool bPitch = Replay.PitchInFlight();
+	if (!View.bBall || (!bPitch && !Replay.PlayRunning()) || bPitch != bTrailPitch)
+	{
+		Trail.Reset();
+	}
+	bTrailPitch = bPitch;
+	if (!bPitch && !Replay.PlayRunning())
+	{
+		return;
+	}
+	const FVector Now = KbuToUe(View.Ball.X, View.Ball.Y, View.Ball.Z);
+	if (Trail.IsEmpty() || FVector::Distance(Trail.Last(), Now) > 5.0)
+	{
+		Trail.Add(Now);
+	}
+	if (Trail.Num() > 26)
+	{
+		Trail.RemoveAt(0);
+	}
+	for (int32 I = 1; I < Trail.Num(); ++I)
+	{
+		FVector2D A;
+		FVector2D B;
+		const auto* Eye = GetOwningPlayerController();
+		if (Eye->ProjectWorldLocationToScreen(Trail[I - 1], A) && Eye->ProjectWorldLocationToScreen(Trail[I], B))
+		{
+			DrawLine(A.X, A.Y, B.X, B.Y, FLinearColor(1.0f, 1.0f, 1.0f, 0.45f * I / Trail.Num()), (bPitch ? 3.0f : 2.0f) * Canvas->SizeY / 1080.0f);
+		}
+	}
+}
+
+void AKbuHud::DrawPitches(const UKbuSession& Session)
+{
+	using namespace kbu::match;
+	const FKbuReplay& Replay = *Session.Stage();
+	const FVector Eye = GetOwningPlayerController()->PlayerCameraManager->GetCameraLocation();
+	if (Replay.PlayRunning() || Replay.SceneIsCut() || Eye.Z > 1200.0)
+	{
+		return;
+	}
+	const auto& Log = Replay.ShownEvents();
+	std::size_t From = Log.size();
+	while (From > 0 && Log[From - 1].type != EventType::PlateAppearanceEnd && Log[From - 1].type != EventType::InningStart)
+	{
+		--From;
+	}
+	for (std::size_t I = From; I < Log.size(); ++I)
+	{
+		if (Log[I].type != EventType::PitchThrown)
+		{
+			continue;
+		}
+		const auto& D = std::get<PitchThrownData>(Log[I].data);
+		FLinearColor Color(0.6f, 0.6f, 0.6f, 0.8f);
+		for (std::size_t K = I + 1; K < Log.size() && Log[K].type != EventType::PitchThrown; ++K)
+		{
+			if (Log[K].type == EventType::PitchResult)
+			{
+				const PitchCall Call = std::get<PitchResultData>(Log[K].data).call;
+				Color = Call == PitchCall::Ball || Call == PitchCall::HitByPitch ? FLinearColor(0.25f, 0.8f, 0.35f, 0.85f)
+					: Call == PitchCall::InPlay									 ? FLinearColor(0.3f, 0.55f, 1.0f, 0.85f)
+																				 : FLinearColor(1.0f, 0.65f, 0.1f, 0.85f);
+			}
+		}
+		Ring(FVector2D(D.plateX, D.plateZ), 3.7, Color, 2.0f * Canvas->SizeY / 1080.0f);
+	}
+}
+
 void AKbuHud::DrawHUD()
 {
 	Super::DrawHUD();
-	const auto Hands = GetGameInstance()->GetSubsystem<UKbuSession>()->Input();
-	if (!Hands)
+	const auto* Session = GetGameInstance()->GetSubsystem<UKbuSession>();
+	if (Session->Screen() != EKbuScreen::Game || !Session->Stage() || (Session->Match()->Done() && !Session->Replaying()))
+	{
+		return;
+	}
+	DrawTrail(*Session);
+	DrawPitches(*Session);
+	const auto Hands = Session->Input();
+	if (!Hands || Session->Replaying())
 	{
 		return;
 	}

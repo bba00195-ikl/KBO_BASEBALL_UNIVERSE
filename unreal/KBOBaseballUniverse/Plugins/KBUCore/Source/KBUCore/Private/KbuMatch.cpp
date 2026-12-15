@@ -68,7 +68,105 @@ void FKbuMatch::Tick(double DeltaSec)
 	{
 		NewestPitch = E.type == kbu::match::EventType::PitchThrown ? E.seq : NewestPitch;
 	}
+	AllScripts.insert(AllScripts.end(), Scripts.begin(), Scripts.end());
 	Player.Append(Events, Scripts, bStopped);
 	Player.Advance(DeltaSec);
 	bCoreDone = bFinished;
+}
+
+TSharedPtr<FKbuReplay> FKbuMatch::MakeClip(uint32 PitchSeq) const
+{
+	using namespace kbu::match;
+	const auto& Log = Player.ShownEvents();
+	// 그 투구부터 타석이 끝날 때까지
+	std::size_t End = 0;
+	while (End < Log.size() && (Log[End].seq <= PitchSeq || Log[End].type != EventType::PlateAppearanceEnd))
+	{
+		++End;
+	}
+	End = FMath::Min(End + 1, Log.size());
+	while (End < Log.size() && (Log[End].type == EventType::RunnerAdvance || Log[End].type == EventType::Run || Log[End].type == EventType::Out || Log[End].type == EventType::FieldingCredit))
+	{
+		++End;
+	}
+	if (End == 0)
+	{
+		return nullptr;
+	}
+	std::vector<PlayScript> Plays;
+	for (const PlayScript& S : AllScripts)
+	{
+		if (S.anchorSeq <= Log[End - 1].seq)
+		{
+			Plays.push_back(S);
+		}
+	}
+	TSharedPtr<FKbuReplay> Clip = MakeShared<FKbuReplay>(GamePack);
+	Clip->Append(std::vector<GameEvent>(Log.begin(), Log.begin() + static_cast<std::ptrdiff_t>(End)), Plays, true);
+	for (int32 I = 0; I < 400000 && Clip->PitchSeq() < PitchSeq && (I == 0 || !Clip->CaughtUp()); ++I)
+	{
+		Clip->Advance(0.2);
+	}
+	return Clip->PitchSeq() == PitchSeq ? Clip : nullptr;
+}
+
+TArray<FKbuHighlight> FKbuMatch::Highlights() const
+{
+	using namespace kbu::match;
+	TArray<FKbuHighlight> Out;
+	uint32 Pitch = 0;
+	int32 Outs = 0; // 이 투구 뒤의 아웃 수
+	for (const GameEvent& E : Player.ShownEvents())
+	{
+		if (E.type == EventType::PitchThrown)
+		{
+			Pitch = E.seq;
+			Outs = 0;
+		}
+		Outs += E.type == EventType::Out ? 1 : 0;
+		if (E.type != EventType::PlateAppearanceEnd || Pitch == 0)
+		{
+			continue;
+		}
+		const auto& D = std::get<PlateAppearanceEndData>(E.data);
+		const bool bStrikeout = D.result == PaResult::Strikeout;
+		FString What;
+		if (D.result == PaResult::HomeRun)
+		{
+			What = FString::Printf(TEXT("홈런 (%d타점)"), D.rbi);
+		}
+		else if (D.rbi > 0)
+		{
+			What = FString::Printf(TEXT("%d타점"), D.rbi);
+		}
+		else if (D.groundIntoDoublePlay || (Outs >= 2 && !bStrikeout))
+		{
+			What = TEXT("병살");
+		}
+		else if (bStrikeout && E.snap.bases[0].IsValid() && E.snap.bases[1].IsValid() && E.snap.bases[2].IsValid())
+		{
+			What = TEXT("만루 삼진");
+		}
+		if (!What.IsEmpty())
+		{
+			Out.Add({Pitch, FString::Printf(TEXT("%d회%s  %s  %s"), E.snap.inning, E.snap.half == Half::Top ? TEXT("초") : TEXT("말"), *KbuToFString(GamePack.GetPlayer(D.batter).nameKo), *What)});
+		}
+		Pitch = 0;
+	}
+	return Out;
+}
+
+uint32 FKbuMatch::LastPlayPitch() const
+{
+	const auto& Log = Player.ShownEvents();
+	bool bEnded = false;
+	for (auto It = Log.rbegin(); It != Log.rend(); ++It)
+	{
+		bEnded = bEnded || It->type == kbu::match::EventType::PlateAppearanceEnd;
+		if (bEnded && It->type == kbu::match::EventType::PitchThrown)
+		{
+			return It->seq;
+		}
+	}
+	return 0;
 }

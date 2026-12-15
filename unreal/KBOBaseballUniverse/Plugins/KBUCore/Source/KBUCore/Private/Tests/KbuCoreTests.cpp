@@ -428,7 +428,24 @@ bool FKbuFranchiseTest::RunTest(const FString&)
 	TestEqual(TEXT("날짜"), KbuToFString(A.date.ToString()), KbuToFString(B.date.ToString()));
 	TestEqual(TEXT("경기 수"), static_cast<int32>(A.games.size()), static_cast<int32>(B.games.size()));
 	TestTrue(TEXT("세계 해시"), A.hash == B.hash); // 모든 경기의 이벤트가 같다
-	AddInfo(FString::Printf(TEXT("[KBU] %s 까지 %d경기 (화면으로 %d경기)"), *KbuToFString(A.date.ToString()), static_cast<int32>(A.games.size()), Shown));
+	auto ByGame = [](const auto& Games)
+	{
+		std::map<uint32, uint64> Out;
+		for (const auto& G : Games)
+		{
+			Out[G.id.value] = G.eventHash;
+		}
+		return Out;
+	};
+	const auto X = ByGame(A.games);
+	const auto Y = ByGame(B.games);
+	int32 Differ = 0;
+	for (const auto& [Id, Hash] : X)
+	{
+		const auto It = Y.find(Id);
+		Differ += It == Y.end() || It->second != Hash ? 1 : 0;
+	}
+	TestEqual(TEXT("해시가 다른 경기"), Differ, 0);	AddInfo(FString::Printf(TEXT("[KBU] %s 까지 %d경기 (화면으로 %d경기)"), *KbuToFString(A.date.ToString()), static_cast<int32>(A.games.size()), Shown));
 
 	// 경기 화면 도중에 닫아도 멈추지 않는다
 	TestTrue(TEXT("진행 시작"), Again->Advance(EKbuAdvance::Week));

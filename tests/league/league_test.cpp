@@ -104,6 +104,39 @@ TEST(League_Schedule, Futures121GamesWithDivisions)
     }
 }
 
+// 홈이나 원정이 한 팀에 계속 몰리지 않는다: 연속 3시리즈(최대 9경기)까지
+TEST(League_Schedule, HomeAndAwayStreaksAreShort)
+{
+    auto longest = [](const std::vector<ScheduledGame>& games, TeamId team) {
+        int best = 0;
+        int run = 0;
+        bool last = false;
+        for (const auto& g : games) {
+            if (g.home != team && g.away != team) {
+                continue;
+            }
+            const bool home = g.home == team;
+            run = run > 0 && home == last ? run + 1 : 1;
+            last = home;
+            best = std::max(best, run);
+        }
+        return best;
+    };
+    const auto& f = Pack().leagues[1];
+    auto rs = rules::ResolveRuleSet(Pack(), "KBO_FUTURES_2026");
+    ASSERT_TRUE(rs.Ok());
+    for (std::uint64_t seed = 1; seed <= 20; ++seed) {
+        std::uint32_t next = 0;
+        const auto games = GenerateRegularSchedule(Teams(10), Season2026(), 2026, 0, seed, next).Value();
+        for (TeamId t : Teams(10)) {
+            EXPECT_LE(longest(games, t), 9) << "시드 " << seed << " 팀 " << t.value;
+        }
+        const auto futures = GenerateRegularSchedule(f.teams, rs.Value().season, 2026, 1, seed, next, f.divisions).Value();
+        for (TeamId t : f.teams) {
+            EXPECT_LE(longest(futures, t), 12) << "퓨처스 시드 " << seed << " 팀 " << t.value;
+        }
+    }
+}
 TEST(League_Postseason, DivisionSeedsPickDivisionLeaders)
 {
     const auto& f = Pack().leagues[1];

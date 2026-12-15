@@ -2,7 +2,11 @@
 
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Components/WidgetComponent.h"
+#include "Engine/GameInstance.h"
+#include "KbuBoard.h"
 #include "KbuCoreApi.h"
+#include "KbuSession.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -15,6 +19,15 @@ AKbuStadium::AKbuStadium()
 	Cube = CubeMesh.Object;
 	Cylinder = CylinderMesh.Object;
 	Material = Basic.Object;
+	Screen = CreateDefaultSubobject<UWidgetComponent>(TEXT("Screen"));
+	Screen->SetupAttachment(RootComponent);
+	Screen->SetDrawSize(FVector2D(1600.0, 586.0));
+	Screen->SetRelativeRotation(FRotator(0.0, 180.0, 0.0)); // 홈 쪽을 본다
+	Screen->SetRelativeScale3D(FVector(1.8));
+	Screen->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Screen->SetBlendMode(EWidgetBlendMode::Opaque);
+	Screen->SetRedrawTime(0.25f);
+	Screen->SetWindowFocusable(false);
 }
 
 void AKbuStadium::Add(UStaticMesh* Mesh, const FVector& Location, const FVector& Scale, const FLinearColor& Color, double Yaw)
@@ -25,7 +38,7 @@ void AKbuStadium::Add(UStaticMesh* Mesh, const FVector& Location, const FVector&
 		Group = NewObject<UInstancedStaticMeshComponent>(this);
 		Group->SetStaticMesh(Mesh);
 		Group->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		Group->SetCastShadow(Scale.X > 0.5 || Scale.Z > 5.0); // 관중 2만 명의 그림자는 그리지 않는다
+		Group->SetCastShadow((Scale.X > 0.5 || Scale.Z > 5.0) && Location.Z < 2900.0); // 관중 2만 명의 그림자는 그리지 않는다
 		Group->SetupAttachment(RootComponent);
 		auto* Dynamic = UMaterialInstanceDynamic::Create(Material, this);
 		Dynamic->SetVectorParameterValue(TEXT("Color"), Color);
@@ -171,6 +184,21 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 			}
 		}
 	}
+	if (Stadium.roof == kbu::domain::Roof::Dome)
+	{
+		const FLinearColor Shell(0.30f, 0.31f, 0.33f);
+		for (int32 I = 0; I < 48; ++I)
+		{
+			const double Deg = I * 7.5;
+			const FVector2D At = FVector2D(5200.0, 0.0) + Polar(Deg, 13000.0);
+			Add(Cube, FVector(At.X, At.Y, 3000.0), FVector(0.5, 17.5, 60.0), Shell, Deg);
+		}
+		Add(Cylinder, FVector(5200.0, 0.0, 6050.0), FVector(262.0, 262.0, 1.0), Shell);
+		for (int32 I = -4; I <= 4; ++I) // 천장 조명
+		{
+			Add(Cube, FVector(5200.0 + I * 1900.0, 0.0, 5960.0), FVector(1.5, 150.0, 0.4), FLinearColor(0.95f, 0.95f, 0.9f));
+		}
+	}
 	// 파울 라인·폴대·조명탑
 	for (const auto* P : {&F.front(), &F.back()})
 	{
@@ -186,4 +214,9 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 	}
 	// 전광판
 	Add(Cube, FVector(F[F.size() / 2].distanceCm + 2100.0, 0.0, 1500.0), FVector(2.0, 30.0, 11.0), FLinearColor(0.01f, 0.01f, 0.015f));
+	Screen->SetRelativeLocation(FVector(F[F.size() / 2].distanceCm + 1995.0, 0.0, 1500.0));
+	if (!Screen->GetSlateWidget())
+	{
+		Screen->SetSlateWidget(MakeKbuBoard(GetGameInstance()->GetSubsystem<UKbuSession>()));
+	}
 }

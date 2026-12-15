@@ -8,11 +8,13 @@
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Kismet/GameplayStatics.h"
 #include "KbuSession.h"
+#include "KbuSound.h"
 #include "KbuStadium.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/CommandLine.h"
@@ -45,6 +47,7 @@ FLinearColor TeamColor(const kbu::data::LoadedPack& Pack, kbu::TeamId Team)
 AKbuDirector::AKbuDirector()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	Sound = CreateDefaultSubobject<UKbuSound>(TEXT("Sound"));
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderMesh(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
@@ -54,7 +57,14 @@ AKbuDirector::AKbuDirector()
 	Sphere = SphereMesh.Object;
 	Material = Basic.Object;
 
-	auto* Sun = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Sun"));
+	Flood = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Flood"));
+	Flood->SetupAttachment(RootComponent);
+	Flood->SetRelativeRotation(FRotator(-68.0, 60.0, 0.0));
+	Flood->SetLightColor(FLinearColor(0.93f, 0.97f, 1.0f));
+	Flood->SetSpecularScale(0.15f);
+	Flood->SetIntensity(0.0f);
+	Flood->ForwardShadingPriority = -1;
+	Sun = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Sun"));
 	Sun->SetupAttachment(RootComponent);
 	Sun->SetRelativeRotation(FRotator(-52.0, 110.0, 0.0)); // 3루 쪽에서 비춘다
 	Sun->SetIntensity(8.0f);
@@ -125,6 +135,46 @@ void AKbuDirector::BeginPlay()
 		auto* Cap = Solid(Sphere, Pawn, TEXT("head"), FVector(0.25, 0.25, 0.21), FLinearColor::White);
 		Cap->SetRelativeLocation(FVector(12.0, 1.0, 0.0)); // head 뼈의 X 가 정수리 쪽
 		Caps.Add(Cap);
+		auto* Number = NewObject<UTextRenderComponent>(this);
+		Number->SetHorizontalAlignment(EHTA_Center);
+		Number->SetVerticalAlignment(EVRTA_TextCenter);
+		Number->SetWorldSize(26.0f);
+		Number->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Number->SetupAttachment(Pawn, TEXT("spine_04"));
+		// 등 한가운데, 뒤(-Y)를 보게. 뼈의 기본 자세를 기준으로 자리를 구한다
+		const FReferenceSkeleton& Bones = Body->GetRefSkeleton();
+		FTransform Back = FTransform::Identity;
+		for (int32 Bone = Bones.FindBoneIndex(TEXT("spine_04")); Bone != INDEX_NONE; Bone = Bones.GetParentIndex(Bone))
+		{
+			Back = Back * Bones.GetRefBonePose()[Bone];
+		}
+		Number->SetRelativeTransform(FTransform(FRotator(0.0, -90.0, 0.0), FVector(0.0, -17.0, 132.0)).GetRelativeTransform(Back));
+		Number->RegisterComponent();
+		Numbers.Add(Number);
+	}
+	for (int32 I = 0; I < 4 && Body && Moves; ++I)
+	{
+		auto* Judge = NewObject<USkeletalMeshComponent>(this);
+		Judge->SetSkeletalMesh(Body);
+		Judge->SetMobility(EComponentMobility::Movable);
+		Judge->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Judge->SetupAttachment(RootComponent);
+		Judge->RegisterComponent();
+		Judge->SetAnimInstanceClass(UKbuAnim::StaticClass());
+		if (auto* Anim = Cast<UKbuAnim>(Judge->GetAnimInstance()))
+		{
+			Anim->SetAnimationAsset(Moves, true);
+			Anim->SetPlaying(true);
+			Anim->SetPosition(0.31f * I, false);
+		}
+		for (int32 M = 0; M < Judge->GetNumMaterials(); ++M)
+		{
+			Judge->CreateDynamicMaterialInstance(M, Judge->GetMaterial(M))->SetVectorParameterValue(TEXT("Paint Tint"), FLinearColor(0.012f, 0.014f, 0.02f));
+		}
+		auto* Cap = Solid(Sphere, Judge, TEXT("head"), FVector(0.25, 0.25, 0.21), FLinearColor(0.01f, 0.01f, 0.015f));
+		Cap->SetRelativeLocation(FVector(12.0, 1.0, 0.0));
+		Judge->SetVisibility(false, true);
+		Umpires.Add(Judge);
 	}
 	Ball = Solid(Sphere, RootComponent, NAME_None, FVector(0.11), FLinearColor(0.95f, 0.95f, 0.95f)); // 실제 지름 7.3cm 의 1.5배
 	if (Body)
@@ -151,6 +201,7 @@ void AKbuDirector::BeginPlay()
 	uint32 Home = 1;
 	int32 Number = 0;
 	FParse::Value(Cmd, TEXT("KbuSeed="), Seed);
+	FParse::Value(Cmd, TEXT("KbuNight="), Session->FriendlyTime);
 	if (FParse::Value(Cmd, TEXT("KbuAway="), Away))
 	{
 		int32 Side = 2;
@@ -175,6 +226,10 @@ void AKbuDirector::BeginPlay()
 				}
 			}
 			FParse::Value(Cmd, TEXT("KbuSpeed="), Session->Speed);
+			if (FParse::Param(Cmd, TEXT("KbuClip"))) // 직전 타석 다시보기
+			{
+				Session->PlayClip(Session->Match()->LastPlayPitch(), TEXT("직전 타석"));
+			}
 		}
 		else
 		{
@@ -239,6 +294,18 @@ void AKbuDirector::RunBot()
 		const BoxScoreLine Line(Match->Replay().Board());
 		UE_LOG(LogKbuDirector, Display, TEXT("점검 경기 끝: %d회, %d:%d, 어긋남 %d, 투구 %d, 타격 %d"), Line.Inning, Line.Away, Line.Home, Match->Replay().Mismatches().Num(),
 			Session->Input() ? Session->Input()->Submitted(kbu::match::RequestKind::Pitch) : 0, Session->Input() ? Session->Input()->Submitted(kbu::match::RequestKind::Swing) : 0);
+		int32 Bad = 0;
+		const auto Moments = Match->Highlights();
+		for (const FKbuHighlight& H : Moments) // 하이라이트가 모두 끝까지 다시 재생되는지
+		{
+			const auto Clip = Match->MakeClip(H.PitchSeq);
+			for (int32 I = 0; Clip && I < 100000 && !Clip->CaughtUp(); ++I)
+			{
+				Clip->Advance(0.1);
+			}
+			Bad += !Clip || !Clip->CaughtUp() || !Clip->Mismatches().IsEmpty() ? 1 : 0;
+		}
+		UE_LOG(LogKbuDirector, Display, TEXT("다시보기 점검: 하이라이트 %d개, 실패 %d"), Moments.Num(), Bad);
 		if (--BotGames > 0 || Shots.IsEmpty())
 		{
 			Session->LeaveMatch();
@@ -273,7 +340,70 @@ void AKbuDirector::StartMatch()
 	{
 		Stadium = GetWorld()->SpawnActor<AKbuStadium>();
 	}
-	Stadium->Build(Pack.GetStadium(Pack.GetTeam(Home).homeStadium), TeamColor(Pack, Home));
+	const auto& Park = Pack.GetStadium(Pack.GetTeam(Home).homeStadium);
+	Stadium->Build(Park, TeamColor(Pack, Home));
+	SetLight(GetGameInstance()->GetSubsystem<UKbuSession>()->bNight || Park.roof == kbu::domain::Roof::Dome);
+}
+
+void AKbuDirector::SetLight(bool bNight)
+{
+	// 밤에는 해를 지평선 아래로 내려 하늘을 어둡게 하고 조명탑 빛으로 바꾼다
+	Sun->SetRelativeRotation(bNight ? FRotator(7.0, 110.0, 0.0) : FRotator(-52.0, 110.0, 0.0));
+	Sun->SetCastShadows(!bNight);
+	Flood->SetIntensity(bNight ? 6.5f : 0.0f);
+	Flood->SetCastShadows(bNight);
+}
+
+void AKbuDirector::SetNumber(int32 I, kbu::PlayerId Player)
+{
+	if (!Numbers.IsValidIndex(I) || Wearer[I] == Player)
+	{
+		return;
+	}
+	Wearer[I] = Player;
+	if (!Player.IsValid())
+	{
+		return;
+	}
+	const auto& P = Current->Pack().GetPlayer(Player);
+	int32 Number = 0; // 등번호는 구단 운영에만 있다 (팩에는 없다)
+	if (const auto Club = GetGameInstance()->GetSubsystem<UKbuSession>()->Franchise())
+	{
+		Number = Club->World().GetPerson(Player).uniform;
+	}
+	Numbers[I]->SetText(FText::FromString(Number > 0 ? FString::FromInt(Number) : FString()));
+	// 실제 키·몸무게로 체격을 맞춘다
+	const double Tall = FMath::Clamp(P.heightCm / PlayerHeight, 0.88, 1.12);
+	const double Normal = 88.0 * Tall * Tall * Tall;
+	const double Wide = Tall * FMath::Clamp(FMath::Sqrt(P.weightKg / Normal), 0.92, 1.14);
+	Pawns[I]->SetRelativeScale3D(FVector(Wide, Wide, Tall));
+}
+
+void AKbuDirector::ShowUmpires(bool bBehindPlate)
+{
+	const FVector Spots[] = {FVector(-225.0, 22.0, 0.0), FVector(2450.0, 2560.0, 0.0), FVector(4750.0, 420.0, 0.0), FVector(2450.0, -2560.0, 0.0)};
+	const FVector Looks[] = {FVector(1.0, 0.0, 0.0), FVector(-0.6, -1.0, 0.0), FVector(-1.0, -0.08, 0.0), FVector(-0.6, 1.0, 0.0)};
+	for (int32 I = 0; I < Umpires.Num(); ++I)
+	{
+		Umpires[I]->SetVisibility(!(I == 0 && bBehindPlate), true);
+		Umpires[I]->SetRelativeLocationAndRotation(Spots[I], FRotator(0.0, Looks[I].Rotation().Yaw - 90.0, 0.0));
+		if (auto* Anim = Cast<UKbuAnim>(Umpires[I]->GetAnimInstance()))
+		{
+			FKbuPose P;
+			const bool bSet = Stage().PitchClock() > -1.0 && Stage().PitchClock() < 0.7 && !Stage().PlayRunning();
+			if (bSet) // 투구를 지켜보는 자세
+			{
+				P.Pelvis = FVector(0, -12, I == 0 ? -26 : -14);
+				P.Lean = I == 0 ? 30.0 : 22.0;
+				P.Foot[0] = FVector(-14, 0, 0);
+				P.Foot[1] = FVector(14, 0, 0);
+				P.HandWeight[0] = P.HandWeight[1] = 1.0;
+				P.Hand[0] = FVector(-20, 30, 62);
+				P.Hand[1] = FVector(20, 30, 62);
+			}
+			Anim->Pose = FKbuPose::Mix(Anim->Pose, P, 0.2);
+		}
+	}
 }
 
 void AKbuDirector::DressTeams(int32 Batting)
@@ -310,19 +440,21 @@ void AKbuDirector::DressTeams(int32 Batting)
 		if (Caps.IsValidIndex(I))
 		{
 			Cast<UMaterialInstanceDynamic>(Caps[I]->GetMaterial(0))->SetVectorParameterValue(TEXT("Color"), Colors[Team]);
+			Numbers[I]->SetTextRenderColor((Team == 1 ? Colors[1] : FLinearColor(0.9f, 0.9f, 0.9f)).ToFColor(true));
 		}
 	}
 }
 
 void AKbuDirector::ShowPawns(float DeltaSeconds)
 {
-	const FKbuView& View = Current->Replay().View();
+	const FKbuView& View = Stage().View();
 	const FVector Eye = UGameplayStatics::GetPlayerCameraManager(this, 0)->GetCameraLocation();
 	const bool bBehindPlate = Eye.X < 0.0 && Eye.Size() < 700.0; // 포수 뒤 화면에서는 포수가 공을 가린다
 	for (int32 I = 0; I < Pawns.Num(); ++I)
 	{
 		const FKbuPawnView& P = I < 9 ? View.Fielders[I] : I == 9 ? View.Batter : View.Runners[I - 10];
 		FMotion& M = Motions[I];
+		SetNumber(I, P.Player);
 		const bool bShow = P.bVisible && !(I == 1 && bBehindPlate);
 		Pawns[I]->SetVisibility(bShow, true);
 		const FVector At = KbuToUe(P.Pos.X, P.Pos.Y, Body ? 0.0 : PlayerHeight * 0.5);
@@ -338,7 +470,7 @@ void AKbuDirector::ShowPawns(float DeltaSeconds)
 		{
 			Face = FVector2D(0.0, Now.Y > 0.0 ? -1.0 : 1.0); // 타석에서는 홈플레이트를 보고 선다
 		}
-		else if (M.Speed <= 60.0 && (!Current->Replay().PlayRunning() || Face.Size() < 150.0))
+		else if (M.Speed <= 60.0 && (!Stage().PlayRunning() || Face.Size() < 150.0))
 		{
 			Face = I == 1 ? FVector2D(1.0, 0.0) : I < 9 ? -Now : FVector2D(-Now.Y, Now.X);
 		}
@@ -352,13 +484,19 @@ void AKbuDirector::ShowPawns(float DeltaSeconds)
 			if (auto* Anim = Cast<UKbuAnim>(Mesh->GetAnimInstance()))
 			{
 				Anim->SetBlendSpacePosition(FVector(M.Speed, 0.0, 0.0));
+				const bool bHad = M.bHolding;
 				const FKbuPose Want = Act(I, M, Mesh->GetComponentTransform(), DeltaSeconds);
+				if (I < 9 && M.bHolding && !bHad && !bJump && Stage().PlayRunning())
+				{
+					Sound->Mitt(GetGameInstance()->GetSubsystem<UKbuSession>()->Volume * 0.5f);
+				}
 				const bool bQuick = I == 0 || I == 9 || M.SinceThrow < 0.3;
 				M.Pose = bJump ? Want : FKbuPose::Mix(M.Pose, Want, 1.0 - FMath::Exp(-DeltaSeconds * (bQuick ? 45.0 : 9.0)));
 				Anim->Pose = M.Pose;
 			}
 		}
 	}
+	ShowUmpires(bBehindPlate);
 	if (Bat)
 	{
 		const FKbuPose& Pose = Motions[9].Pose;
@@ -371,7 +509,7 @@ void AKbuDirector::ShowPawns(float DeltaSeconds)
 	{
 		const FKbuPose& Pose = Motions[I].Pose;
 		const FTransform Frame = Pawns[I]->GetComponentTransform();
-		const bool bWindup = I == 0 && Current->Replay().PitchClock() < 0.0;
+		const bool bWindup = I == 0 && Stage().PitchClock() < 0.0;
 		if (bWindup || (Motions[I].bHolding && View.Fielders[I].bVisible))
 		{
 			const bool bLeft = View.Fielders[I].Player.IsValid() && Current->Pack().GetPlayer(View.Fielders[I].Player).throws == kbu::domain::Hand::Left;
@@ -384,7 +522,7 @@ void AKbuDirector::ShowPawns(float DeltaSeconds)
 
 FKbuPose AKbuDirector::Act(int32 I, FMotion& M, const FTransform& Frame, float DeltaSeconds) const
 {
-	const FKbuReplay& Replay = Current->Replay();
+	const FKbuReplay& Replay = Stage();
 	const FKbuView& View = Replay.View();
 	const auto& Pack = Current->Pack();
 	FKbuPose P;
@@ -481,18 +619,37 @@ void AKbuDirector::Tick(float DeltaSeconds)
 		{
 			P->SetVisibility(false, true);
 		}
+		for (USceneComponent* P : Umpires)
+		{
+			P->SetVisibility(false, true);
+		}
+		for (kbu::PlayerId& P : Wearer)
+		{
+			P = {};
+		}
 		Ball->SetVisibility(false);
 	}
-	if (!Current)
+	Shown = Session->Stage();
+	Sound->Follow(Shown, Session->Volume * 0.5f, DeltaSeconds);
+	if (!Current || !Shown)
 	{
 		return;
+	}
+	if (Shown != LastShown) // 경기와 다시보기를 오갈 때
+	{
+		LastShown = Shown;
+		ShownTeam = -1;
+		for (FMotion& M : Motions)
+		{
+			M = FMotion();
+		}
 	}
 	const FKbuReplay& Replay = Current->Replay();
 	for (; Reported < Replay.Mismatches().Num(); ++Reported)
 	{
 		UE_LOG(LogKbuDirector, Warning, TEXT("화면과 코어가 어긋나 다시 맞춤: %s"), *Replay.Mismatches()[Reported]);
 	}
-	if (const int32 Batting = Replay.Board().BattingTeam(); Batting != ShownTeam)
+	if (const int32 Batting = Stage().Board().BattingTeam(); Batting != ShownTeam)
 	{
 		DressTeams(Batting);
 	}

@@ -193,7 +193,7 @@ TSharedRef<SWidget> SKbuUi::Build()
 	case EKbuScreen::NewFranchise: return NewFranchise();
 	case EKbuScreen::Friendly: return Friendly();
 	case EKbuScreen::Franchise: return Franchise();
-	case EKbuScreen::Game: return bBuiltResult ? GameResult() : Game();
+	case EKbuScreen::Game: return Session->Replaying() ? ClipBar() : bBuiltResult ? GameResult() : Game();
 	default: return Title();
 	}
 }
@@ -306,6 +306,7 @@ TSharedRef<SWidget> SKbuUi::Settings()
 		+ SVerticalBox::Slot().AutoHeight()[Choice(TEXT("타격 때 공 속도"), {TEXT("실제 속도"), TEXT("1.5배 느리게"), TEXT("2배 느리게")}, S->SlowIndex,
 			[S](int32 I) { S->SlowIndex = I; S->SettingsChanged(); })]
 		+ SVerticalBox::Slot().AutoHeight()[Parts]
+		+ SVerticalBox::Slot().AutoHeight()[Choice(TEXT("소리"), {TEXT("끔"), TEXT("작게"), TEXT("보통")}, S->Volume, [S](int32 I) { S->Volume = I; S->SettingsChanged(); })]
 		+ SVerticalBox::Slot().AutoHeight()[Choice(TEXT("화면 지연 보정"), {TEXT("없음"), TEXT("30ms"), TEXT("60ms"), TEXT("90ms"), TEXT("120ms")}, Delay,
 			[S, Delays](int32 I) { S->LatencyMs = Delays[I]; S->SettingsChanged(); })];
 }
@@ -360,6 +361,7 @@ TSharedRef<SWidget> SKbuUi::Friendly()
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 10, 0, 4)[Text(TEXT("홈"), 13, KbuDim)]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)[Teams(HomeTeam, [this](int32 I) { HomeTeam = I; Session->Touch(); })]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 14, 0, 6)[Choice(TEXT("내 팀"), {TEXT("원정"), TEXT("홈"), TEXT("관전")}, Side, [this](int32 I) { Side = I; Session->Touch(); })]
+		+ SVerticalBox::Slot().AutoHeight()[Choice(TEXT("시간"), {TEXT("낮"), TEXT("밤")}, S->FriendlyTime, [S](int32 I) { S->FriendlyTime = I; S->SettingsChanged(); })]
 		+ SVerticalBox::Slot().AutoHeight()[Settings()]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0, 16)[SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth()[Press(TEXT("경기 시작"), [this, S]
@@ -1075,6 +1077,7 @@ TSharedRef<SWidget> SKbuUi::Game()
 	{
 		Tools->AddSlot().AutoWidth().Padding(2, 0)[Press(FString::Printf(TEXT("%.0f배속"), Rate), [S, Rate] { S->Speed = Rate; S->Touch(); }, S->Speed == Rate, 11)];
 	}
+	Tools->AddSlot().AutoWidth().Padding(2, 0)[Press(TEXT("다시보기"), [S] { if (S->Match()) { S->PlayClip(S->Match()->LastPlayPitch(), TEXT("직전 타석")); } }, false, 11)];
 	Tools->AddSlot().AutoWidth().Padding(2, 0)[Press(TEXT("다음 타석"), [S] { S->SkipPlateAppearance(); }, false, 11)];
 	if (S->Human())
 	{
@@ -1084,9 +1087,12 @@ TSharedRef<SWidget> SKbuUi::Game()
 	Tools->AddSlot().AutoWidth().Padding(2, 0)[Press(TEXT("AI 에게 맡기기"), [S] { S->DelegateRest(); }, false, 11)];
 	Tools->AddSlot().AutoWidth().Padding(2, 0)[Press(TEXT("나가기"), [S] { S->LeaveMatch(); }, false, 11)];
 
+	TSharedRef<SWidget> Left = SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()[Bug]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0, 4, 0, 0)[SNew(SBox).Visibility_Lambda([this] { return PitchText().IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })[Card(Live([this] { return PitchText(); }, 12), KbuGlass, FMargin(10, 4))]];
 	auto Prompt = [S] { return S->Input() ? S->Input()->Prompt() : FKbuPrompt(); };
 	return SNew(SOverlay)
-		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(20)[Bug]
+		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(20)[Left]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(20)[Tools]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(20)[SNew(SBox).WidthOverride(330)[Card(
 			SNew(STextBlock).Text_Lambda([this] { return FText::FromString(LogText); }).Font(Font(11)).ColorAndOpacity(KbuInk).AutoWrapText(true), KbuGlass, FMargin(12, 8))]]
@@ -1099,6 +1105,37 @@ TSharedRef<SWidget> SKbuUi::Game()
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(20)[SNew(SBox).WidthOverride(380).MaxDesiredHeight(430)
 			.Visibility_Lambda([Prompt] { return Prompt().Options.IsEmpty() ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible; })[Card(
 				SNew(SScrollBox) + SScrollBox::Slot()[SAssignNew(OptionBox, SVerticalBox)], KbuGlass, FMargin(8))]];
+}
+
+FString SKbuUi::PitchText() const
+{
+	const FKbuReplay* Stage = Session->Stage();
+	if (!Stage)
+	{
+		return FString();
+	}
+	const auto& Log = Stage->ShownEvents();
+	for (auto It = Log.rbegin(); It != Log.rend() && It->type != EventType::InningStart; ++It)
+	{
+		if (It->type == EventType::PitchThrown)
+		{
+			const TCHAR* Names[] = {TEXT("볼"), TEXT("스트라이크"), TEXT("헛스윙"), TEXT("파울"), TEXT("파울팁"), TEXT("번트 파울"), TEXT("몸에 맞는 공"), TEXT("타격")};
+			const auto& D = std::get<PitchThrownData>(It->data);
+			const auto Call = It->seq == Stage->PitchSeq() ? Stage->Call() : std::nullopt;
+			return FString::Printf(TEXT("%s  %.0fkm/h  %s"), *KbuToFString(Session->Match()->Pack().pitchTypes[D.pitchType].nameKo), D.speedKmh, Call ? Names[static_cast<int32>(*Call)] : TEXT(""));
+		}
+	}
+	return FString();
+}
+
+TSharedRef<SWidget> SKbuUi::ClipBar()
+{
+	UKbuSession* S = Session;
+	return SNew(SOverlay)
+		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(20)[Card(SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Text(TEXT("다시보기"), 15, KbuGold, true)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14, 0)[Text(S->ClipLabel, 13)], KbuGlass)]
+		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(20)[Press(TEXT("닫기 (아무 키)"), [S] { S->StopClip(); })];
 }
 
 void SKbuUi::UpdateOptions()
@@ -1164,6 +1201,12 @@ TSharedRef<SWidget> SKbuUi::GameResult()
 	const BoxScore Box = BuildBoxScore(Match->Replay().ShownEvents());
 	const auto Setup = Match->Game().CurrentSetup();
 	const TeamId Ids[2] = {Setup.away.team, Setup.home.team};
+	TSharedRef<SWrapBox> Moments = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(5, 5));
+	Moments->AddSlot().VAlign(VAlign_Center)[Text(TEXT("하이라이트"), 12, KbuDim)];
+	for (const FKbuHighlight& H : Match->Highlights())
+	{
+		Moments->AddSlot()[Press(H.Label, [S, H] { S->PlayClip(H.PitchSeq, H.Label); }, false, 10)];
+	}
 	TArray<FColumn> Innings = {{TEXT(""), 120}};
 	const int32 N = FMath::Max(Box.innings, 9);
 	for (int32 I = 0; I < N; ++I)
@@ -1211,6 +1254,7 @@ TSharedRef<SWidget> SKbuUi::GameResult()
 			+ SHorizontalBox::Slot().FillWidth(1.0f)[Text(Box.finished ? TEXT("경기 종료") : TEXT("경기 중단 (비)"), 24, KbuInk, true)]
 			+ SHorizontalBox::Slot().AutoWidth()[Press(S->Franchise() ? TEXT("구단으로 (진행 계속)") : TEXT("첫 화면으로"), [S] { S->LeaveMatch(); }, true, 14)]]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 10)[Card(SNew(SBox).HeightOverride(82)[Table(Innings, Lines)])]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 10)[Moments]
 		+ SVerticalBox::Slot().FillHeight(0.62f)[Bats]
 		+ SVerticalBox::Slot().FillHeight(0.38f).Padding(0, 10, 0, 0)[Arms]];
 }

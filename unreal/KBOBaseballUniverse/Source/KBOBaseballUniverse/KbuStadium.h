@@ -7,6 +7,7 @@
 class UInstancedStaticMeshComponent;
 class UMaterialInterface;
 class UStaticMesh;
+class UWidgetComponent;
 
 namespace kbu::domain
 {
@@ -34,4 +35,6 @@ private:
 	TObjectPtr<UMaterialInterface> Material;
 	UPROPERTY()
 	TMap<FString, TObjectPtr<UInstancedStaticMeshComponent>> Groups; // 모양·색마다 한 묶음
+	UPROPERTY()
+	TObjectPtr<UWidgetComponent> Screen; // 전광판
 };

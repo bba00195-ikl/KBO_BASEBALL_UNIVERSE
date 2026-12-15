@@ -61,6 +61,7 @@ public:
 	double PlateClock() const { return SincePlate; }
 	double PitchClock() const { return SinceRelease; } // 투수가 공을 놓은 뒤 시간 (놓기 전은 음수)
 	double SwingClock() const { return SinceSwing; }   // 타자가 스윙을 시작한 뒤 시간. 맞는 순간은 0.17초
+	std::optional<kbu::match::PitchCall> Call() const { return PitchCalled; } // 마지막으로 보여 준 투구의 판정 (공이 닿기 전에 알 수도 있다)
 	uint32 PitchSeq() const { return ShownPitch; } // 마지막으로 보여 준 투구 이벤트 번호
 	bool PitchInFlight() const { return Scene && Scene->Kind == EScene::Pitch && SceneTime >= Scene->Duration - Scene->Pitch->FlightSec(); }
 	bool PlayRunning() const { return Scene && Scene->Kind == EScene::Play; }
@@ -140,6 +141,7 @@ private:
 	uint32 ShownPitch = 0;
 	double SinceRelease = 1000.0;
 	double SinceSwing = 1000.0;
+	std::optional<kbu::match::PitchCall> PitchCalled;
 	bool bSwingKnown = true; // 이번 공에 스윙했는지 안다
 
 	FKbuBoard State;

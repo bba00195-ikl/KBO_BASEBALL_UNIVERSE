@@ -4,6 +4,7 @@
 #include "Templates/SharedPointer.h"
 
 #include "KbuAnim.h"
+#include "KbuReplay.h"
 
 #include "KbuDirector.generated.h"
 
@@ -84,4 +85,21 @@ private:
 	int32 Weeks = 0;
 	int32 BotGames = 0; // 남은 자동 점검 경기
 	void RunBot();
+	const FKbuReplay& Stage() const { return *Shown; }
+	void SetLight(bool bNight);
+	void SetNumber(int32 I, kbu::PlayerId Player);
+	void ShowUmpires(bool bBehindPlate);
+	const FKbuReplay* Shown = nullptr; // 경기 또는 다시보기. Tick 안에서만 쓴다
+	const FKbuReplay* LastShown = nullptr;
+	kbu::PlayerId Wearer[13];
+	UPROPERTY()
+	TArray<TObjectPtr<class UTextRenderComponent>> Numbers;
+	UPROPERTY()
+	TArray<TObjectPtr<USkeletalMeshComponent>> Umpires; // 주심, 1·2·3루심
+	UPROPERTY()
+	TObjectPtr<class UDirectionalLightComponent> Sun;
+	UPROPERTY()
+	TObjectPtr<class UDirectionalLightComponent> Flood; // 조명탑
+	UPROPERTY()
+	TObjectPtr<class UKbuSound> Sound;
 };

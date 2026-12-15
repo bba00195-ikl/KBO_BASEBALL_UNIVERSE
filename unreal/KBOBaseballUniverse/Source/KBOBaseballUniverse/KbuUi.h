@@ -62,6 +62,8 @@ private:
 	TSharedRef<SWidget> Transactions();
 	TSharedRef<SWidget> Game();
 	TSharedRef<SWidget> GameResult();
+	TSharedRef<SWidget> ClipBar(); // 다시보기 중
+	FString PitchText() const;     // 마지막 공의 구종·구속·판정
 	TSharedRef<SWidget> Settings();
 
 	TSharedRef<SWidget> Table(const TArray<FColumn>& Columns, const TArray<FRow>& Rows, float ScrollToRow = -1.0f);

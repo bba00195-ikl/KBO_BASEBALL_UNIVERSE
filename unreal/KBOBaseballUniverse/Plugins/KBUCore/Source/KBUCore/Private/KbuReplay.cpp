@@ -151,6 +151,7 @@ bool FKbuReplay::BuildNext()
 			Next.Kind = EScene::Pitch;
 			ShownPitch = E.seq;
 			bSwingKnown = false;
+			PitchCalled.reset();
 			SinceSwing = 1000.0;
 			Next.Pitch = PitchPath::Make(D, Pack.pitchTypes[D.pitchType], Pitcher,
 				kbu::domain::MakePlayerLook(Pitcher, Pack.appearance));
@@ -653,6 +654,7 @@ void FKbuReplay::SetSwing(PitchCall Call)
 		return;
 	}
 	bSwingKnown = true;
+	PitchCalled = Call;
 	if (Call == PitchCall::SwingingStrike || Call == PitchCall::Foul || Call == PitchCall::FoulTip || Call == PitchCall::InPlay)
 	{
 		// 사람의 타격 결과는 공이 닿은 뒤에야 온다. 그때는 맞기 직전부터 보여 준다

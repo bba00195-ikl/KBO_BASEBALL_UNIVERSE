@@ -105,7 +105,11 @@ void AKbuPlayerController::SetupInputComponent()
 void AKbuPlayerController::OnButton(EKbuButton Button)
 {
 	auto* Session = GetGameInstance()->GetSubsystem<UKbuSession>();
-	if (const auto Hands = Session->Input(); Hands && Session->Screen() == EKbuScreen::Game)
+	if (Session->Replaying())
+	{
+		Session->StopClip();
+	}
+	else if (const auto Hands = Session->Input(); Hands && Session->Screen() == EKbuScreen::Game)
 	{
 		Hands->Press(Button);
 	}
@@ -168,17 +172,24 @@ void AKbuPlayerController::UpdateCursor(float DeltaTime)
 void AKbuPlayerController::UpdateCamera(float DeltaTime)
 {
 	const auto* Session = GetGameInstance()->GetSubsystem<UKbuSession>();
-	const auto Match = Session->Match();
+	const FKbuReplay* Stage = Session->Stage();
 	FVector From(-2600.0, 0.0, 1500.0);
 	FVector To(2500.0, 0.0, 0.0);
 	double Fov = 70.0;
 	int32 Shot = 0;
-	if (Match)
+	if (Stage)
 	{
-		const FKbuReplay& Replay = Match->Replay();
+		const FKbuReplay& Replay = *Stage;
 		const FKbuView& View = Replay.View();
-		const bool bBatting = Session->Human() && Replay.Board().BattingTeam() == Session->MySide();
-		if (ViewMode == 1 || (ViewMode == 0 && (Replay.PlayRunning() || Replay.SceneIsCut())))
+		const bool bBatting = Session->Human() && !Session->Replaying() && Replay.Board().BattingTeam() == Session->MySide();
+		if (Session->Replaying() && Replay.PlayRunning())
+		{
+			Shot = 5; // 다시보기: 1루 쪽 낮은 자리에서 공을 따라간다
+			From = FVector(500.0, 2300.0, 330.0);
+			To = View.bBall ? KbuToUe(View.Ball.X, View.Ball.Y, FMath::Min(View.Ball.Z, 2500.0) * 0.7 + 60.0) : FVector(1800.0, 0.0, 100.0);
+			Fov = FMath::Clamp(60.0 - (To - From).Size() / 250.0, 20.0, 52.0);
+		}
+		else if (ViewMode == 1 || (ViewMode == 0 && (Replay.PlayRunning() || Replay.SceneIsCut())))
 		{
 			// 중계석: 공을 따라간다
 			Shot = 1;
@@ -193,7 +204,7 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			To = FVector(900.0, 0.0, 50.0);
 			Fov = 50.0;
 		}
-		else if (Session->Human())
+		else if (Session->Human() && !Session->Replaying())
 		{
 			Shot = 3; // 투수 뒤: 투구
 			From = FVector(2420.0, -120.0, 245.0);

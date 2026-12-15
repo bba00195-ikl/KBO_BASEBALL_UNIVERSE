@@ -50,6 +50,12 @@ public:
 	TSharedPtr<FKbuMatch> Match() const { return Playing; }
 	TSharedPtr<FKbuInput> Input() const { return Hands; }
 	TSharedPtr<FKbuFranchise> Franchise() const { return Club; }
+	const FKbuReplay* Stage() const { return Clip ? Clip.Get() : Playing ? &Playing->Replay() : nullptr; } // 지금 3D 로 보여 줄 재생
+	bool Replaying() const { return Clip.IsValid(); }
+	void PlayClip(uint32 PitchSeq, const FString& Label);
+	void StopClip();
+	FString ClipLabel;
+	bool bNight = false; // 지금 경기가 야간 경기
 	int32 MySide() const { return Side; }
 	bool Human() const { return Side < 2; }
 	FString Message;
@@ -66,6 +72,10 @@ public:
 	int32 LatencyMs = 0;
 	UPROPERTY(Config)
 	int32 LiveMode = 0; // 직접, 관전, 결과만
+	UPROPERTY(Config)
+	int32 FriendlyTime = 1; // 친선 경기: 0 낮, 1 밤
+	UPROPERTY(Config)
+	int32 Volume = 2; // 0 끔, 1 작게, 2 보통
 	UPROPERTY(Config)
 	bool bPitch = true;
 	UPROPERTY(Config)
@@ -89,6 +99,7 @@ private:
 	TSharedPtr<FKbuFranchise> Club;
 	TSharedPtr<FKbuMatch> Playing;
 	TSharedPtr<FKbuInput> Hands;
+	TSharedPtr<FKbuReplay> Clip; // 다시보기 (Playing 의 팩을 참조한다)
 	int32 Side = 2;
 	bool bLive = false; // 지금 경기가 구단 운영 경기
 	bool bSkip = false;

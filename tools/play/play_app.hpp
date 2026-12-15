@@ -5,11 +5,17 @@
 #include "kbu/match/engine.hpp"
 #include "kbu/match/interactive.hpp"
 #include "kbu/rules/ruleset.hpp"
+#include "kbu/stats/stats.hpp"
+#include "kbu/universe/universe.hpp"
 
+#include <atomic>
 #include <chrono>
+#include <condition_variable>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
+#include <thread>
 #include <vector>
 
 struct ImFont;
@@ -22,15 +28,30 @@ namespace kbu::play {
 struct AppOptions
 {
     std::string packDir;
-    std::string scenario; // 자동 확인용: setup | watch | pitch | swing | tactics
+    std::string scenario; // 자동 확인용: setup | watch | pitch | swing | tactics | title | franchise | roster | lineup | live
     bool warp = false;
     ImFont* bigFont = nullptr;
 };
 
 enum class Screen
 {
-    Setup,
-    Game,
+    Title,     // 첫 화면: 새 구단 운영 / 불러오기 / 친선 경기
+    Setup,     // 친선 경기 설정
+    Game,      // 경기 (친선 또는 구단 운영 중 우리 경기)
+    NewFranchise,
+    Franchise, // 구단 운영 (18 M3)
+};
+
+enum class FranchiseTab
+{
+    Home,
+    Roster,
+    Lineup,
+    Schedule,
+    Standings,
+    Records,
+    Player,
+    Transactions,
 };
 
 enum class Speed
@@ -72,7 +93,35 @@ private:
     double Now() const;
 
     bool LoadWorld();
+    void TitleScreen();
     void SetupScreen();
+    void ResetDisplay();
+
+    // 구단 운영 (franchise.cpp)
+    class LiveBridge;
+    void NewFranchiseScreen();
+    void FranchiseScreen();
+    bool CreateFranchise(TeamId team, std::uint64_t worldSeed);
+    bool OpenFranchise(const std::string& file);
+    bool SaveFranchise();
+    void StartAdvance(int mode); // 0 하루, 1 다음 우리 경기, 2 일주일, 3 정규시즌 끝, 4 다음 시즌 개막
+    void StopAdvanceThread();
+    void PollLive();             // 진행 스레드가 우리 경기를 시작했는지
+    void FinishLiveGame();       // 경기 화면 → 구단 화면 (진행 계속)
+    void FrHeader();
+    void FrHome();
+    void FrRoster();
+    void FrLineup();
+    void FrSchedule();
+    void FrStandings();
+    void FrRecords();
+    void FrPlayer();
+    void FrTransactions();
+    void FrRefreshLineupEditor();
+    std::string FrTeamName(TeamId t) const;
+    std::string FrResult(const Result<std::string>& r);
+    const stats::SeasonReport& FrReport(); // 올해 1군 기록 (경기 수가 바뀔 때만 다시 계산)
+    void FranchiseScenarioStart();
     void StartGame();
     void GameScreen();
     void PumpGame();
@@ -102,18 +151,21 @@ private:
     std::string TeamName(int side) const;
     bool UserSide(int side) const;
     void ApplyControl();
+    const data::LoadedPack& Pk() const { return *packPtr; }
     bool CaughtUp() const { return shown >= events.size(); }
 
     AppOptions opt;
     bool loaded = false;
     std::string loadError;
-    data::LoadedPack pack;
+    std::string packDir;
+    data::LoadedPack ownPack;
+    const data::LoadedPack* packPtr = &ownPack; // 구단 운영 중 우리 경기는 유니버스 팩
     rules::RuleSet ruleSet;
     match::ModelParams params;
     std::unique_ptr<match::StatisticalModel> model;
     std::unique_ptr<match::InteractiveGame> game;
     Clock::time_point t0;
-    Screen screen = Screen::Setup;
+    Screen screen = Screen::Title;
     bool quit = false;
     bool shotReady = false;
 
@@ -191,6 +243,42 @@ private:
     int pickBench = 0;
     int pickRunBase = 1;
     int pickReq = 0;
+
+    // ---- 구단 운영 (18 M3) ----
+    std::unique_ptr<universe::Universe> uni;
+    TeamId myTeam;
+    std::string savePath = "saves/my_team.kbu";
+    char savePathBuf[260] = "saves/my_team.kbu";
+    std::uint64_t worldSeed = 2026;
+    int newTeamIdx = 0;
+    FranchiseTab tab = FranchiseTab::Home;
+    bool liveGame = false;            // 지금 경기 화면이 구단 운영 중 우리 경기
+    std::atomic<int> liveMode{0};     // 우리 경기: 0 직접, 1 관전, 2 자동
+    std::unique_ptr<LiveBridge> bridge;
+    std::thread advThread;
+    std::atomic<bool> advancing{false};
+    std::atomic<bool> advCancel{false};
+    std::atomic<bool> liveReady{false}; // 진행 스레드가 경기 객체를 준비함
+    std::mutex liveMutex;
+    std::condition_variable liveCv;
+    bool liveAck = false;               // 화면이 경기를 다 보여 줌 (진행 계속)
+    std::string advStatus;              // 진행 결과·오류 (UI 스레드에서만 읽기, 진행 끝난 뒤)
+    std::string frMessage;              // 마지막 명령 결과
+    std::vector<std::string> frNotices;
+    PlayerId frPlayer;                  // 선수 상세
+    int frRosterFilter = 0;             // 0 1군, 1 퓨처스, 2 전체
+    int frTxnFilter = 0;                // 0 우리 구단, 1 전체
+    int frRecordsWhat = 0;              // 0 우리 타자, 1 우리 투수, 2 리그 순위
+    // 라인업 편집 (9 자리) · 로테이션 편집 (5 자리)
+    bool edLineupAi = true;
+    std::array<PlayerId, 9> edOrder{};
+    std::array<int, 9> edPos{};         // domain::Position 값
+    std::array<PlayerId, 5> edRot{};
+    bool edRotAi = true;
+    bool edDirty = true;
+    std::optional<stats::SeasonReport> repCache;
+    std::size_t repGames = 0;
+    int repYear = 0;
 };
 
 } // namespace kbu::play

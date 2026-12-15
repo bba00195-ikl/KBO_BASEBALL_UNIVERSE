@@ -563,9 +563,6 @@ Result<std::string> Universe::UserCommandRun(TeamId team, const std::string& cmd
         if (f == nullptr || (arg(1) != "ai" && arg(1) != "user")) {
             return MakeError(ErrorCode::InvalidArgument, "delegate roster|contract|draft|game ai|user");
         }
-        if (f == &u->aiGame && arg(1) == "user") {
-            return MakeError(ErrorCode::InvalidArgument, "경기 직접 지휘는 6단계에서 제공 (지금은 AI 고정)");
-        }
         *f = arg(1) == "ai";
         RecordUserCommand(team, {}, "위임 " + arg(0) + " = " + arg(1));
         return "위임 설정: " + arg(0) + " → " + (arg(1) == "ai" ? "AI" : "사용자");
@@ -699,8 +696,92 @@ Result<std::string> Universe::UserCommandRun(TeamId team, const std::string& cmd
         }
         return MakeError(ErrorCode::NotFound, "대기 중인 결정 없음");
     }
-    return MakeError(ErrorCode::InvalidArgument,
-                     "명령: control on|off, delegate, register, deregister, release, sign, draftlist, offer, faoffer, trade, answer");
+    if (cmd == "rotation") { // rotation 선수1 .. 선수5 (비우거나 ai = AI 로테이션)
+        u->rotation.clear();
+        std::string names;
+        for (const auto& a : args) {
+            if (a == "ai") {
+                break;
+            }
+            auto r = ResolvePlayer(a);
+            if (!r) {
+                return r.GetError();
+            }
+            const PlayerId id(r.Value());
+            if (state.people[id.value].org != team || !pack.players[id.value].CanPitch()) {
+                u->rotation.clear();
+                return MakeError(ErrorCode::InvalidArgument, pack.players[id.value].nameKo + ": 우리 구단 투수가 아님");
+            }
+            u->rotation.push_back(id);
+            names += " " + pack.players[id.value].nameKo;
+        }
+        RecordUserCommand(team, {}, u->rotation.empty() ? "선발 로테이션 AI" : "선발 로테이션:" + names);
+        return u->rotation.empty() ? std::string("선발 로테이션: AI") : "선발 로테이션:" + names;
+    }
+    if (cmd == "lineup") { // lineup 선수:포지션 x9 (포지션 C 1B 2B 3B SS LF CF RF DH P), ai = AI 라인업
+        if (args.empty() || arg(0) == "ai") {
+            u->lineupSet = false;
+            RecordUserCommand(team, {}, "라인업 AI");
+            return std::string("라인업: AI");
+        }
+        if (args.size() != 9) {
+            return MakeError(ErrorCode::InvalidArgument, "lineup 선수:포지션 9개 (투수 자리는 P)");
+        }
+        std::array<PlayerId, 9> order{};
+        std::array<domain::Position, 9> pos{};
+        std::string text;
+        for (std::size_t k = 0; k < 9; ++k) {
+            const auto colon = args[k].rfind(':');
+            const std::string key = colon == std::string::npos ? args[k] : args[k].substr(0, colon);
+            const std::string p = colon == std::string::npos ? "" : args[k].substr(colon + 1);
+            std::optional<domain::Position> position;
+            for (std::size_t i = 0; i < domain::kPositionCount; ++i) {
+                if (domain::kPositionKeys[i] == p) {
+                    position = static_cast<domain::Position>(i + 1);
+                }
+            }
+            if (!position) {
+                return MakeError(ErrorCode::InvalidArgument, "포지션 오류: " + args[k]);
+            }
+            pos[k] = *position;
+            if (*position != domain::Position::Pitcher) {
+                auto r = ResolvePlayer(key);
+                if (!r) {
+                    return r.GetError();
+                }
+                order[k] = PlayerId(r.Value());
+                if (state.people[order[k].value].org != team) {
+                    return MakeError(ErrorCode::InvalidArgument, pack.players[order[k].value].nameKo + ": 우리 구단 선수가 아님");
+                }
+                text += " " + pack.players[order[k].value].nameKo + "(" + p + ")";
+            } else {
+                text += " 투수";
+            }
+        }
+        u->lineupSet = true;
+        u->lineupOrder = order;
+        u->lineupPositions = pos;
+        RecordUserCommand(team, {}, "라인업:" + text);
+        return "라인업:" + text + " (출전 불가 선수가 있는 날은 AI 라인업)";
+    }
+    return MakeError(ErrorCode::InvalidArgument, "명령: control on|off, delegate, register, deregister, release, sign, draftlist, "
+                                                 "offer, faoffer, trade, answer, rotation, lineup");
+}
+
+const league::ScheduledGame* Universe::NextGameOf(TeamId team) const
+{
+    const league::ScheduledGame* best = nullptr;
+    for (const LeagueSeason& ls : state.seasons) {
+        for (const auto& g : ls.schedule) {
+            if ((g.away != team && g.home != team) || g.date < state.date || g.status == league::GameStatus::Final) {
+                continue;
+            }
+            if (best == nullptr || g.date < best->date || (g.date == best->date && g.id < best->id)) {
+                best = &g;
+            }
+        }
+    }
+    return best;
 }
 
 // 사용자 제안 트레이드: 상대 AI 구단이 스카우팅 평가로 판단 (TryTrade 와 같은 가치 기준)

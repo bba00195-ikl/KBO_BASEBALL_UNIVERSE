@@ -1,4 +1,5 @@
 #include "play_app.hpp"
+#include "live_bridge.hpp"
 
 #include "kbu/match/event_io.hpp"
 
@@ -93,6 +94,10 @@ PlayApp::PlayApp(const AppOptions& options) : opt(options), t0(Clock::now())
 {
     loaded = LoadWorld();
     seed = static_cast<unsigned long long>(std::random_device{}()) % 1000000ULL + 1ULL;
+    if (opt.scenario == "setup") {
+        screen = Screen::Setup;
+    }
+    FranchiseScenarioStart();
     if (opt.scenario == "watch" || opt.scenario == "pitch" || opt.scenario == "swing" || opt.scenario == "tactics") {
         seed = 2026;
         if (opt.scenario == "watch") {
@@ -112,10 +117,6 @@ PlayApp::PlayApp(const AppOptions& options) : opt(options), t0(Clock::now())
     }
 }
 
-PlayApp::~PlayApp()
-{
-    game.reset();
-}
 
 double PlayApp::Now() const
 {
@@ -141,17 +142,18 @@ bool PlayApp::LoadWorld()
             loadError = p.GetError().message;
             return false;
         }
-        pack = std::move(p).Value();
-        auto rs = rules::ResolveRuleSet(pack, "KBO_2026");
-        auto mp = LoadModelParams(pack);
+        ownPack = std::move(p).Value();
+        packDir = dir;
+        auto rs = rules::ResolveRuleSet(ownPack, "KBO_2026");
+        auto mp = LoadModelParams(ownPack);
         if (!rs || !mp) {
             loadError = "규정·보정 데이터를 읽을 수 없습니다";
             return false;
         }
         ruleSet = rs.Value();
         params = mp.Value();
-        model = std::make_unique<StatisticalModel>(pack, params);
-        teams = pack.TopTeams();
+        model = std::make_unique<StatisticalModel>(ownPack, params);
+        teams = Pk().TopTeams();
         awayIdx = 0;
         homeIdx = teams.size() > 7 ? 7 : 1; // 기본: LG vs 롯데 순서와 무관하게 서로 다른 두 팀
         return true;
@@ -165,13 +167,13 @@ std::string PlayApp::PlayerName(PlayerId id) const
     if (!id.IsValid()) {
         return "-";
     }
-    return pack.GetPlayer(id).nameKo;
+    return Pk().GetPlayer(id).nameKo;
 }
 
 std::string PlayApp::TeamName(int side) const
 {
     const TeamId id = side == kAway ? setup.away.team : setup.home.team;
-    return pack.GetTeam(id).shortName.empty() ? pack.GetTeam(id).nameKo : pack.GetTeam(id).shortName;
+    return Pk().GetTeam(id).shortName.empty() ? Pk().GetTeam(id).nameKo : Pk().GetTeam(id).shortName;
 }
 
 std::string PlayApp::PlayerLine(PlayerId id) const
@@ -179,7 +181,7 @@ std::string PlayApp::PlayerLine(PlayerId id) const
     if (!id.IsValid()) {
         return "-";
     }
-    const auto& p = pack.GetPlayer(id);
+    const auto& p = Pk().GetPlayer(id);
     char buf[256];
     if (p.CanPitch() && p.role != domain::RegisteredRole::Fielder) {
         std::snprintf(buf, sizeof(buf), "%s  %s투  구위 %d 제구 %d 변화 %d 체력 %d  (%.0fkm/h)", p.nameKo.c_str(),
@@ -217,8 +219,17 @@ bool PlayApp::Frame()
         if (ImGui::Button("종료")) {
             quit = true;
         }
+    } else if (screen == Screen::Title) {
+        TitleScreen();
     } else if (screen == Screen::Setup) {
         SetupScreen();
+    } else if (screen == Screen::NewFranchise) {
+        NewFranchiseScreen();
+    } else if (screen == Screen::Franchise) {
+        PollLive();
+        if (screen == Screen::Franchise) {
+            FranchiseScreen();
+        }
     } else {
         PumpGame();
         AdvanceDisplay();
@@ -245,11 +256,11 @@ void PlayApp::SetupScreen()
     }
     ImGui::Separator();
     auto teamCombo = [&](const char* label, int& idx) {
-        const std::string cur = pack.GetTeam(teams[static_cast<std::size_t>(idx)]).nameKo;
+        const std::string cur = Pk().GetTeam(teams[static_cast<std::size_t>(idx)]).nameKo;
         if (ImGui::BeginCombo(label, cur.c_str())) {
             for (std::size_t i = 0; i < teams.size(); ++i) {
                 const bool sel = static_cast<int>(i) == idx;
-                if (ImGui::Selectable(pack.GetTeam(teams[i]).nameKo.c_str(), sel)) {
+                if (ImGui::Selectable(Pk().GetTeam(teams[i]).nameKo.c_str(), sel)) {
                     idx = static_cast<int>(i);
                 }
             }
@@ -312,8 +323,8 @@ void PlayApp::SetupScreen()
     }
     ImGui::EndDisabled();
     ImGui::SameLine();
-    if (ImGui::Button("종료", ImVec2(100, 44))) {
-        quit = true;
+    if (ImGui::Button("첫 화면으로", ImVec2(140, 44))) {
+        screen = Screen::Title;
     }
     ImGui::Spacing();
     ImGui::Separator();
@@ -344,6 +355,20 @@ void PlayApp::StartGame()
     }
     ctl.clutchOnly = clutchOnly;
     ctl.pace = true;
+    ResetDisplay();
+    liveGame = false;
+    packPtr = &ownPack;
+    game = std::make_unique<InteractiveGame>(Pk(), ruleSet, *model, params);
+    if (auto st = game->Start(setup, ctl); !st) {
+        loadError = st.GetError().message;
+        loaded = false;
+        return;
+    }
+    screen = Screen::Game;
+}
+
+void PlayApp::ResetDisplay()
+{
     events.clear();
     shown = 0;
     nextShowAt = 0.0;
@@ -361,13 +386,8 @@ void PlayApp::StartGame()
     uiSeq = 0;
     finished = false;
     summaryText.clear();
-    game = std::make_unique<InteractiveGame>(pack, ruleSet, *model, params);
-    if (auto st = game->Start(setup, ctl); !st) {
-        loadError = st.GetError().message;
-        loaded = false;
-        return;
-    }
-    screen = Screen::Game;
+    meter = MeterPhase::Idle;
+    swing = SwingPhase::Ready;
 }
 
 // ------------------------------------------------------------------ 진행
@@ -523,7 +543,7 @@ void PlayApp::RebuildDerived()
     derivedDirty = false;
     const std::vector<GameEvent> part(events.begin(), events.begin() + static_cast<std::ptrdiff_t>(shown));
     box = BuildBoxScore(part);
-    logText = RenderTextLog(pack, part);
+    logText = RenderTextLog(Pk(), part);
 }
 
 // ------------------------------------------------------------------ 경기 화면
@@ -674,10 +694,10 @@ void PlayApp::ZoneView(ImVec2 size)
     }
     // 타자 위치 (우타자 = 포수 시점 왼쪽)
     if (snap.batter.IsValid()) {
-        const auto& b = pack.GetPlayer(snap.batter);
+        const auto& b = Pk().GetPlayer(snap.batter);
         bool left = b.bats == domain::BatSide::Left;
         if (b.bats == domain::BatSide::Switch && snap.pitcher.IsValid()) {
-            left = pack.GetPlayer(snap.pitcher).throws == domain::Hand::Right;
+            left = Pk().GetPlayer(snap.pitcher).throws == domain::Hand::Right;
         }
         const double bx = left ? 52.0 : -52.0;
         dl->AddRectFilled(toScreen(bx - 9.0, 150.0), toScreen(bx + 9.0, 0.0), Col(55, 70, 64));
@@ -829,10 +849,13 @@ void PlayApp::ControlPanel()
         }
         ImGui::SameLine();
     }
-    if (ImGui::Button("설정 화면으로")) {
+    if (!liveGame && ImGui::Button("설정 화면으로")) {
         game.reset();
         screen = Screen::Setup;
         return;
+    }
+    if (liveGame) {
+        ImGui::TextDisabled("구단 운영 경기");
     }
     ImGui::Separator();
     if (!req || !CaughtUp()) {
@@ -857,7 +880,7 @@ void PlayApp::PitchControls(const DecisionRequest& r)
     ImGui::TextColored(ImVec4(0.5f, 0.85f, 1, 1), "투구 — %s 상대", PlayerName(p.batter).c_str());
     ImGui::Text("피로 %.0f%%", p.fatigue * 100.0);
     for (std::size_t i = 0; i < p.arsenal.size(); ++i) {
-        const auto& def = pack.pitchTypes[p.arsenal[i].typeIndex];
+        const auto& def = Pk().pitchTypes[p.arsenal[i].typeIndex];
         char label[96];
         std::snprintf(label, sizeof(label), "%zu %s %.0f%s", i + 1, def.nameKo.c_str(), p.fastballKmh * def.veloRatio,
                       i == p.suggestion.arsenalIndex ? " *" : "");
@@ -1184,8 +1207,8 @@ void PlayApp::TacticsPanel()
         }
         // 투수 교체 후보
         std::vector<PlayerId> pitchers;
-        for (PlayerId id : pack.GetTeam(d.team).roster) {
-            if (!d.IsInGame(id) && !d.IsRemoved(id) && pack.GetPlayer(id).CanPitch()) {
+        for (PlayerId id : Pk().GetTeam(d.team).roster) {
+            if (!d.IsInGame(id) && !d.IsRemoved(id) && Pk().GetPlayer(id).CanPitch()) {
                 pitchers.push_back(id);
             }
         }
@@ -1225,8 +1248,8 @@ void PlayApp::TacticsPanel()
             game->QueueOrder(TacticOrder{OrderKind::Bunt, off, PlayerId{}, 0});
         }
         std::vector<PlayerId> bench;
-        for (PlayerId id : pack.GetTeam(o.team).roster) {
-            if (!o.IsInGame(id) && !o.IsRemoved(id) && pack.GetPlayer(id).role != domain::RegisteredRole::Pitcher) {
+        for (PlayerId id : Pk().GetTeam(o.team).roster) {
+            if (!o.IsInGame(id) && !o.IsRemoved(id) && Pk().GetPlayer(id).role != domain::RegisteredRole::Pitcher) {
                 bench.push_back(id);
             }
         }
@@ -1280,7 +1303,7 @@ void PlayApp::TacticsPanel()
 void PlayApp::EndOfGame()
 {
     if (summaryText.empty()) {
-        summaryText = RenderBoxScore(pack, box);
+        summaryText = RenderBoxScore(Pk(), box);
     }
     if (opt.bigFont != nullptr) {
         ImGui::PushFont(opt.bigFont);
@@ -1290,14 +1313,25 @@ void PlayApp::EndOfGame()
     if (opt.bigFont != nullptr) {
         ImGui::PopFont();
     }
-    if (ImGui::Button("새 경기")) {
-        game.reset();
-        screen = Screen::Setup;
-        return;
-    }
-    ImGui::SameLine();
-    if (ImGui::Button("종료")) {
-        quit = true;
+    if (liveGame) {
+        if (ImGui::Button("구단 화면으로 (진행 계속)", ImVec2(260, 36)) || opt.scenario == "live") {
+            if (opt.scenario == "live") {
+                shotReady = true;
+                return;
+            }
+            FinishLiveGame();
+            return;
+        }
+    } else {
+        if (ImGui::Button("새 경기")) {
+            game.reset();
+            screen = Screen::Setup;
+            return;
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("종료")) {
+            quit = true;
+        }
     }
     ImGui::BeginChild("box", ImVec2(0, 0), ImGuiChildFlags_None, ImGuiWindowFlags_HorizontalScrollbar);
     ImGui::TextUnformatted(summaryText.c_str());

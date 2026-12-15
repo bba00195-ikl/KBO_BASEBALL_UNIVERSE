@@ -489,6 +489,7 @@ Status Universe::PlayGames(const std::vector<std::pair<int, std::size_t>>& games
         std::string error;
         match::GameSummary summary;
         std::vector<match::GameEvent> events;
+        bool live = false; // 사용자 구단 경기를 화면에서 진행 (18 M3)
     };
     std::vector<Job> jobs(games.size());
     for (std::size_t k = 0; k < games.size(); ++k) {
@@ -518,6 +519,17 @@ Status Universe::PlayGames(const std::vector<std::pair<int, std::size_t>>& games
             }
             ts.unavailable = Unavailable(ts.team, g.date, eligible);
             ts.roster = pack.teams[ts.team.value].roster; // 서스펜디드 재개용 명단 고정
+            if (const UserControl* uc = User(ts.team); uc != nullptr && !uc->aiGame) {
+                // 사용자 경기 운영: 지정 라인업·로테이션 (출전 불가면 엔진이 AI 구성으로)
+                ts.userLineup = uc->lineupSet;
+                ts.userOrder = uc->lineupOrder;
+                ts.userPositions = uc->lineupPositions;
+                if (!uc->rotation.empty()) {
+                    ts.userStarter = uc->rotation[static_cast<std::size_t>(state.teamGamesThisSeason[ts.team.value]) %
+                                                  uc->rotation.size()];
+                }
+                j.live = liveGame != nullptr;
+            }
             if (pack.teams[ts.team.value].level == domain::TeamLevel::Futures) {
                 // 퓨처스: 육성 우선 — 젊고 성장 여지가 큰 선수에게 선발 출전 가산점 (15 §11)
                 for (PlayerId id : ts.roster) {
@@ -567,15 +579,50 @@ Status Universe::PlayGames(const std::vector<std::pair<int, std::size_t>>& games
         j.summary = r.Value();
         j.events = std::move(log.events);
     };
+    // 사용자 구단 경기: 다른 경기를 다 치른 뒤 이 스레드에서 화면과 함께 진행
+    auto workLive = [&](std::size_t k) {
+        Job& j = jobs[k];
+        const ScheduledGame& g = state.seasons[static_cast<std::size_t>(games[k].first)].schedule[games[k].second];
+        match::GameSetup setup = j.setup;
+        setup.human = liveGame->BeginLiveGame(setup, g);
+        struct Tee : match::IEventSink
+        {
+            match::EventLog log;
+            match::IEventSink* other = nullptr;
+            void OnEvent(const match::GameEvent& e) override
+            {
+                log.OnEvent(e);
+                if (other != nullptr) {
+                    other->OnEvent(e);
+                }
+            }
+        } tee;
+        tee.other = liveGame->LiveSink();
+        match::MatchEngine engine(pack, *j.rs, *model, params);
+        auto r = engine.Play(setup, &tee);
+        liveGame->EndLiveGame(r);
+        if (!r) {
+            j.error = r.GetError().message;
+            return;
+        }
+        j.ok = true;
+        j.summary = r.Value();
+        j.events = std::move(tee.log.events);
+    };
     const unsigned hw = std::max(1u, std::thread::hardware_concurrency());
     const unsigned threads = opt.threads > 0 ? static_cast<unsigned>(opt.threads) : hw;
     if (threads <= 1 || jobs.size() <= 1) {
         for (std::size_t k = 0; k < jobs.size(); ++k) {
-            work(k);
+            if (!jobs[k].live) {
+                work(k);
+            }
         }
     } else {
         std::vector<std::thread> pool;
         for (std::size_t k = 0; k < jobs.size(); ++k) {
+            if (jobs[k].live) {
+                continue;
+            }
             pool.emplace_back(work, k);
             if (pool.size() >= threads) {
                 for (auto& t : pool) {
@@ -586,6 +633,11 @@ Status Universe::PlayGames(const std::vector<std::pair<int, std::size_t>>& games
         }
         for (auto& t : pool) {
             t.join();
+        }
+    }
+    for (std::size_t k = 0; k < jobs.size(); ++k) {
+        if (jobs[k].live) {
+            workLive(k);
         }
     }
     // 리그 순서 → 일정 순서로 반영 (S9)

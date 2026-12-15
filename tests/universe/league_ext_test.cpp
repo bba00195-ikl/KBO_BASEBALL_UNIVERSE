@@ -262,7 +262,8 @@ TEST(LeagueExt_User, DelegationAndCommands)
     EXPECT_FALSE(u.UserCommandRun(team, "delegate", {"roster", "user"}).Ok()); // 사용자 구단 지정 전
     ASSERT_TRUE(u.UserCommandRun(team, "control", {"on"}).Ok());
     ASSERT_TRUE(u.UserCommandRun(team, "delegate", {"roster", "user"}).Ok());
-    EXPECT_FALSE(u.UserCommandRun(team, "delegate", {"game", "user"}).Ok()); // 6단계 전까지 경기는 AI
+    EXPECT_TRUE(u.UserCommandRun(team, "delegate", {"game", "user"}).Ok()); // 6단계 M3: 경기 운영 사용자 가능
+    ASSERT_TRUE(u.UserCommandRun(team, "delegate", {"game", "ai"}).Ok());
     EXPECT_FALSE(u.AiHandles(team, 0));
     ASSERT_TRUE(u.AdvanceTo(Date::FromYmd(2026, 5, 1)).Ok());
     // 등록 선수 1명 말소 → 다음 날 AI 가 다시 올리지 않는다 (엔트리 부족이 아니면)

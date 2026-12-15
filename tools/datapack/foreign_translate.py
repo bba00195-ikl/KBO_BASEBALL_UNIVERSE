@@ -54,6 +54,7 @@ NEW = {
     "벡": ("Tristan Beck", "1996"), "수아레즈": ("Jose Suarez", "1998"), "리처드슨": ("Lyon Richardson", "2000"),
     "하인즈": ("Rece Hinds", "2000"), "왓슨": ("Troy Watson", "1997"), "숄턴스": ("Jesse Scholtens", "1994"),
     "소프": ("Lewis Thorpe", "1995"),
+    "마타": ("Bryan Mata", "1999"), "비벤스": ("Spencer Bivens", "1994"), "로클리어": ("Tyler Locklear", "2000"),
 }
 
 

@@ -32,6 +32,18 @@ struct AdvanceOptions
     int threads = 0; // 0 = 하드웨어 스레드 수
 };
 
+// 사용자 구단 경기를 화면에서 직접 진행 (18 M3). 진행 함수를 부른 스레드에서, 그날 다른 경기를 다 치른 뒤 호출된다.
+class ILiveGame
+{
+public:
+    virtual ~ILiveGame() = default;
+    // 경기 시작 직전. nullptr 이면 자동 경기.
+    virtual match::IHumanController* BeginLiveGame(const match::GameSetup& setup, const league::ScheduledGame& game) = 0;
+    virtual match::IEventSink* LiveSink() = 0;
+    // 경기 결과 전달. 반환할 때까지 유니버스는 다음 진행을 멈춘다 (화면이 경기를 다 보여 줄 때까지 기다릴 수 있다).
+    virtual void EndLiveGame(const Result<match::GameSummary>& result) = 0;
+};
+
 class Universe
 {
 public:
@@ -111,6 +123,11 @@ public:
 
     // 마지막 진행 명령에서 생긴 일 (CLI 출력용)
     const std::vector<std::string>& Notices() const { return notices; }
+
+    // 사용자 구단(경기 운영 = 사용자) 경기를 live 로 진행. nullptr = 모두 자동.
+    void SetLiveGame(ILiveGame* live) { liveGame = live; }
+    // 사용자 구단 다음 경기 (오늘 이후, 없으면 nullptr)
+    const league::ScheduledGame* NextGameOf(TeamId team) const;
 
 private:
     Universe() = default;
@@ -290,6 +307,7 @@ private:
     std::map<std::string, rules::RuleSet> ruleSets;
     UniverseState state;
     std::vector<std::string> notices;
+    ILiveGame* liveGame = nullptr;
 };
 
 std::string_view AwardTypeKo(AwardType t);

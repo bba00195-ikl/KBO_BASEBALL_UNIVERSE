@@ -20,6 +20,11 @@ struct TeamSetup
     std::vector<PlayerId> unavailable;    // 휴식·부상 등으로 출전 불가
     std::vector<PlayerId> roster;         // 비어 있으면 팩의 구단 로스터 (서스펜디드 재개 때는 중단 시점 명단)
     std::vector<std::pair<PlayerId, double>> lineupBonus; // 선발 출전 가산점 (퓨처스 유망주 육성 우선), ID 오름차순
+    // 사용자 지정 (18 M3). userLineup = false 면 AI. 출전 불가·중복·포지션 누락이면 AI 라인업으로 (선발은 따로 판단).
+    bool userLineup = false;
+    std::array<PlayerId, 9> userOrder{};
+    std::array<domain::Position, 9> userPositions{};
+    PlayerId userStarter; // 무효·출전 불가면 AI 로테이션
 };
 
 // 경기 중 부상 확률 (15 §2.2, §10.3). enabled = false 면 부상 판정 없음 (4단계 보정과 같은 경기).

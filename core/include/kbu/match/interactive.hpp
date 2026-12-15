@@ -128,6 +128,15 @@ public:
     std::vector<InputRecord> Inputs() const;
     void Wait(); // 경기 종료까지 기다림
 
+    // 외부 엔진 모드 (18 M3): 유니버스가 경기를 돌리고 이 객체는 사람 결정·이벤트 창구만 맡는다.
+    // 엔진 스레드에서 BeginExternal → 엔진에 Human()·Sink() 전달 → EndExternal.
+    void BeginExternal(const GameSetup& setup, const ControlConfig& control);
+    void EndExternal(const Result<GameSummary>& result);
+    bool Active() const; // BeginExternal 이후 EndExternal 전 (또는 Start 진행 중)
+    GameSetup CurrentSetup() const;
+    IHumanController* Human() { return this; }
+    IEventSink* Sink() { return this; }
+
 private:
     // IHumanController (엔진 스레드)
     bool ControlsPitching(const GameState& s, int fieldingTeam) override;

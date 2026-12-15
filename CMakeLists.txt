@@ -103,7 +103,7 @@ target_include_directories(kbu_imgui PUBLIC ${imguisrc_SOURCE_DIR} ${imguisrc_SO
 target_compile_options(kbu_imgui PRIVATE /W0)
 target_link_libraries(kbu_imgui PUBLIC d3d11 dxgi d3dcompiler)
 
-add_executable(kbu_play WIN32 tools/play/main.cpp tools/play/play_app.cpp)
+add_executable(kbu_play WIN32 tools/play/main.cpp tools/play/play_app.cpp tools/play/franchise.cpp)
 target_link_libraries(kbu_play PRIVATE kbu_core kbu_imgui)
 kbu_set_warnings(kbu_play)
 

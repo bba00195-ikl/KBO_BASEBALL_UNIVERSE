@@ -29,7 +29,7 @@ namespace {
 // 불러오기 중에만 바뀐다 (단일 스레드).
 // 2 = M2 (선수 상태·스태프·서스펜디드), 3 = 일정 경기에 서스펜디드 재개 표시, 4 = 오버롤 변환표,
 // 5 = M3 (계약·FA·재정·지명권 양도).
-constexpr int kBlobVersion = 6;
+constexpr int kBlobVersion = 7; // 7 = 6단계 M3: 사용자 라인업·로테이션 (UserControl, 서스펜디드 경기 구성)
 int g_blobVersion = kBlobVersion;
 
 template <class A> void IoDate(A& a, Date& d)
@@ -96,6 +96,16 @@ template <class A> void Io(A& a, match::TeamSetup& t)
         ar(b.first);
         ar.Bits(b.second);
     });
+    if (g_blobVersion >= 7) {
+        a(t.userLineup);
+        for (auto& p : t.userOrder) {
+            a(p);
+        }
+        for (auto& p : t.userPositions) {
+            a(p);
+        }
+        a(t.userStarter);
+    }
 }
 
 template <class A> void Io(A& a, match::GameSetup& g)
@@ -409,6 +419,16 @@ template <class A> void IoCore(A& a, UniverseState& s)
             IoVector(ar, c.draftList, [](A& r2, PlayerId& p) { r2(p); });
             IoVector(ar, c.offers, [](A& r2, std::pair<PlayerId, Money>& o) { r2(o.first), r2(o.second); });
             IoVector(ar, c.faOffers, [](A& r2, UserFaOffer& o) { r2(o.player), r2(o.years), r2(o.annual); });
+            if (g_blobVersion >= 7) {
+                IoVector(ar, c.rotation, [](A& r2, PlayerId& p) { r2(p); });
+                ar(c.lineupSet);
+                for (auto& p : c.lineupOrder) {
+                    ar(p);
+                }
+                for (auto& p : c.lineupPositions) {
+                    ar(p);
+                }
+            }
         });
         IoVector(a, s.decisions, [&](A& ar, PendingDecision& d) {
             ar(d.id);

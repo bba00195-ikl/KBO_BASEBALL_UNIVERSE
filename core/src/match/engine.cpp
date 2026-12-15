@@ -253,6 +253,9 @@ private:
     bool BenchCovers(int team, Position pos, PlayerId except) const;
     Status OffensiveSubs();
     Status DefensiveSubs();
+    // 사용자 지정 선발·라인업 (18 M3): 검증을 통과하면 AI 구성을 덮어쓴다
+    void ApplyUserStarter(TeamPlan& plan, const TeamSetup& ts) const;
+    void ApplyUserLineup(TeamPlan& plan, const TeamSetup& ts, bool dh) const;
     // 경기 중 부상 (15 §2.2)
     bool RollInjury(int team, PlayerId player, InjuryCauseCode cause, double prob);
     bool IsHurt(PlayerId id) const { return Contains(injured, id); }
@@ -1167,6 +1170,62 @@ Status GameRun::ThrowPitch()
     return Status::Success();
 }
 
+void GameRun::ApplyUserStarter(TeamPlan& plan, const TeamSetup& ts) const
+{
+    const PlayerId id = ts.userStarter;
+    if (!id.IsValid() || plan.lineup.pitcher == id) {
+        return;
+    }
+    if (!Contains(RosterOf(ts), id) || Contains(ts.unavailable, id) || !Pl(id).CanPitch()) {
+        return; // 출전 불가 → AI 로테이션
+    }
+    const PlayerId old = plan.lineup.pitcher;
+    plan.lineup.pitcher = id;
+    plan.bullpen.erase(std::remove(plan.bullpen.begin(), plan.bullpen.end(), id), plan.bullpen.end());
+    for (std::size_t k = 0; k < 9; ++k) {
+        if (plan.lineup.order[k] == old && plan.lineup.positions[k] == Position::Pitcher) {
+            plan.lineup.order[k] = id;
+        }
+    }
+}
+
+void GameRun::ApplyUserLineup(TeamPlan& plan, const TeamSetup& ts, bool dh) const
+{
+    if (!ts.userLineup) {
+        return;
+    }
+    const auto& roster = RosterOf(ts);
+    std::vector<Position> need = {Position::Catcher,   Position::FirstBase, Position::SecondBase,
+                                  Position::ThirdBase, Position::Shortstop, Position::LeftField,
+                                  Position::CenterField, Position::RightField,
+                                  dh ? Position::DesignatedHitter : Position::Pitcher};
+    std::vector<PlayerId> seen;
+    for (std::size_t k = 0; k < 9; ++k) {
+        const Position pos = ts.userPositions[k];
+        if (pos != Position::Pitcher) {
+            const PlayerId id = ts.userOrder[k];
+            if (!id.IsValid() || !Contains(roster, id) || Contains(ts.unavailable, id) || Contains(seen, id) ||
+                id == plan.lineup.pitcher) {
+                return; // 출전 불가·중복 → AI 라인업
+            }
+            seen.push_back(id);
+        }
+        const auto it = std::find(need.begin(), need.end(), pos);
+        if (it == need.end()) {
+            return; // 포지션 중복·DH 규정 불일치
+        }
+        need.erase(it);
+    }
+    for (std::size_t k = 0; k < 9; ++k) {
+        plan.lineup.positions[k] = ts.userPositions[k];
+        plan.lineup.order[k] = ts.userPositions[k] == Position::Pitcher ? plan.lineup.pitcher : ts.userOrder[k];
+    }
+    // 라인업에 든 선수는 불펜에서 뺀다 (긴급 야수 투수)
+    for (PlayerId id : seen) {
+        plan.bullpen.erase(std::remove(plan.bullpen.begin(), plan.bullpen.end(), id), plan.bullpen.end());
+    }
+}
+
 Result<GameSummary> GameRun::Run()
 {
     stadium = &pack.GetStadium(pack.GetTeam(setup.home.team).homeStadium);
@@ -1201,12 +1260,19 @@ Result<GameSummary> GameRun::Run()
                                  domain::Hand::Right, setup.away.lineupBonus);
     plans[kHome] = BuildTeamPlan(pack, RosterOf(setup.home), setup.home.unavailable, setup.home.rotationSlot, dh,
                                  domain::Hand::Right, setup.home.lineupBonus);
+    ApplyUserStarter(plans[kAway], setup.away);
+    ApplyUserStarter(plans[kHome], setup.home);
     const domain::Hand awayStarterHand = Pl(plans[kAway].lineup.pitcher).throws;
     const domain::Hand homeStarterHand = Pl(plans[kHome].lineup.pitcher).throws;
     plans[kAway] = BuildTeamPlan(pack, RosterOf(setup.away), setup.away.unavailable, setup.away.rotationSlot, dh,
                                  homeStarterHand, setup.away.lineupBonus);
     plans[kHome] = BuildTeamPlan(pack, RosterOf(setup.home), setup.home.unavailable, setup.home.rotationSlot, dh,
                                  awayStarterHand, setup.home.lineupBonus);
+    for (int side = 0; side < 2; ++side) {
+        const TeamSetup& ts = side == kAway ? setup.away : setup.home;
+        ApplyUserStarter(plans[static_cast<std::size_t>(side)], ts);
+        ApplyUserLineup(plans[static_cast<std::size_t>(side)], ts, dh);
+    }
     GameStartData start;
     start.away = setup.away.team;
     start.home = setup.home.team;

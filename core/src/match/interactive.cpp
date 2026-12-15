@@ -68,6 +68,49 @@ Status InteractiveGame::Start(const GameSetup& gameSetup, const ControlConfig& c
     return Status::Success();
 }
 
+void InteractiveGame::BeginExternal(const GameSetup& gameSetup, const ControlConfig& ctl)
+{
+    std::lock_guard<std::mutex> lock(mutex);
+    setup = gameSetup;
+    setup.human = this;
+    extra = nullptr;
+    control = ctl;
+    delegated = false;
+    running = true;
+    finished = false;
+    nextSeq = 1;
+    pending.reset();
+    answer.reset();
+    answerAi = false;
+    orders.clear();
+    inputs.clear();
+    events.clear();
+    summary.reset();
+    cv.notify_all();
+}
+
+void InteractiveGame::EndExternal(const Result<GameSummary>& result)
+{
+    std::lock_guard<std::mutex> lock(mutex);
+    running = false;
+    finished = true;
+    pending.reset();
+    summary.emplace(result);
+    cv.notify_all();
+}
+
+bool InteractiveGame::Active() const
+{
+    std::lock_guard<std::mutex> lock(mutex);
+    return running;
+}
+
+GameSetup InteractiveGame::CurrentSetup() const
+{
+    std::lock_guard<std::mutex> lock(mutex);
+    return setup;
+}
+
 std::optional<DecisionRequest> InteractiveGame::Pending() const
 {
     std::lock_guard<std::mutex> lock(mutex);

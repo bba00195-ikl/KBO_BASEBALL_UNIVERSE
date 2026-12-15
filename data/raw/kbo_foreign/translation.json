@@ -2003,6 +2003,68 @@
     "h": 0.2974,
     "era": 3.6248
    }
+  },
+  "마타": {
+   "eng": "Bryan Mata",
+   "mlbId": 667356,
+   "birth": "1999-05-03",
+   "throws": "R",
+   "bats": "R",
+   "height": "6' 3\"",
+   "kind": "P",
+   "starter": false,
+   "usSample": {
+    "AAA": 509
+   },
+   "pred": {
+    "k": 0.2584,
+    "bb": 0.1247,
+    "hr": 0.0126,
+    "h": 0.3233,
+    "era": 3.7204
+   }
+  },
+  "비벤스": {
+   "eng": "Spencer Bivens",
+   "mlbId": 702352,
+   "birth": "1994-06-28",
+   "throws": "R",
+   "bats": "R",
+   "height": "6' 4\"",
+   "kind": "P",
+   "starter": false,
+   "usSample": {
+    "MLB": 587,
+    "AAA": 542
+   },
+   "pred": {
+    "k": 0.2242,
+    "bb": 0.0742,
+    "hr": 0.0152,
+    "h": 0.2939,
+    "era": 3.1146
+   }
+  },
+  "로클리어": {
+   "eng": "Tyler Locklear",
+   "mlbId": 682988,
+   "birth": "2000-11-24",
+   "throws": "R",
+   "bats": "R",
+   "height": "6' 2\"",
+   "kind": "H",
+   "starter": false,
+   "usSample": {
+    "MLB": 207,
+    "AAA": 1054
+   },
+   "pred": {
+    "k": 0.1855,
+    "bb": 0.1057,
+    "hr": 0.0413,
+    "iso": 0.2046,
+    "babip": 0.362
+   }
   }
  }
 }

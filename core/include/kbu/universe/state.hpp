@@ -153,6 +153,11 @@ struct UserControl
     std::vector<PlayerId> draftList;               // 지명 희망 순서 (없거나 소진되면 AI)
     std::vector<std::pair<PlayerId, Money>> offers; // 연봉 제시 (협상 시작 때 구단 제시액으로)
     std::vector<UserFaOffer> faOffers;              // FA 계약 제시 (시장에서 다른 구단 제시와 경쟁)
+    // 경기 운영이 사용자일 때 (18 M3): 선발 로테이션(비면 AI)·라인업(lineupSet = false 면 AI)
+    std::vector<PlayerId> rotation;
+    bool lineupSet = false;
+    std::array<PlayerId, 9> lineupOrder{};
+    std::array<domain::Position, 9> lineupPositions{};
 };
 
 // 사용자 결정 대기 (15 §12.4): 기한 안에 응답이 없으면 위임 규칙(AI 기본값) 적용

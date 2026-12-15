@@ -237,6 +237,9 @@ bool PlayApp::Frame()
         GameScreen();
     }
     ImGui::End();
+    if (opt.scenario == "live" && Now() > 90.0) {
+        shotReady = true; // 진단용: 90초 안에 끝나지 않으면 그 시점 화면
+    }
     return !quit;
 }
 

@@ -49,8 +49,9 @@
   "sprayPullCoef": 6.0,
   "spraySdDeg": 22.0,
 
-  "dragBase": 0.859,
+  "dragBase": 0.8570,
   "dragPerMs": 0.0055,
+  "dragHighAngle": 0.014,
   "carryPerDegC": 0.002,
   "windCarryCoef": 0.012,
   "hrHeightCoef": 0.5,

@@ -68,6 +68,7 @@ struct ModelParams
     // --- 비거리 ---
     double dragBase = 0.0;           // 진공 비거리 대비 비율 = dragBase - dragPerMs × 속도(m/s)
     double dragPerMs = 0.0;
+    double dragHighAngle = 0.0;      // 발사각 45도 초과 1도 당 비거리 감소 비율 (오래 떠 있어 저항을 더 받는다)
     double carryPerDegC = 0.0;       // 20℃ 대비 1℃ 당 비거리 비율
     double windCarryCoef = 0.0;      // 순풍 1m/s 당 비거리 비율
     double hrHeightCoef = 0.0;       // 펜스 높이 1cm 당 추가로 필요한 비거리(cm)

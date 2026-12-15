@@ -228,7 +228,7 @@ private:
         }
         if (flyOut) {
             s.caught = true;
-            // 코어는 높은 뜬공의 낙하 지점을 펜스로 자르지 않는다 → 펜스 바로 앞에서 잡는 것으로 보여 준다
+            // 펜스 바로 앞 낙하 지점은 야수가 펜스와 겹치지 않게 조금 안쪽으로
             const double far = Dist(land, {0.0, 0.0});
             const Pt at = Polar(spray, std::min(far, FenceM(spray) - 0.5));
             Path(hang, at, CatchHeightCm(*ball) / 100.0);

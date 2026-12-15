@@ -152,6 +152,12 @@ double PitchFlightMs(double speedKmh)
     return 17.0 / v * 1000.0;
 }
 
+double CarryRatio(double speedMs, double launchAngleDeg, const ModelParams& p)
+{
+    const double high = 1.0 - p.dragHighAngle * std::max(0.0, launchAngleDeg - 45.0);
+    return std::max(0.3, p.dragBase - p.dragPerMs * speedMs) * high;
+}
+
 double StatisticalModel::FenceDistanceCm(const domain::Stadium& s, double sprayDeg)
 {
     const double a = dm::Clamp(sprayDeg, -45.0, 45.0);
@@ -407,7 +413,7 @@ BattedBallData StatisticalModel::ResolveBattedBall(const PlateContext& c, const 
     if (la > 0.0) {
         const double theta = la * dm::kDegToRad;
         const double vacuum = v * v * dm::Sin(2.0 * theta) / kGravity;
-        const double drag = std::max(0.3, p.dragBase - p.dragPerMs * v);
+        const double drag = CarryRatio(v, la, p);
         const double windAlong =
             c.weather.windSpeedMps * dm::Cos((c.weather.windDirDeg - b.sprayDeg) * dm::kDegToRad);
         const double carry = 1.0 + p.carryPerDegC * (c.weather.temperatureC - 20.0) + p.windCarryCoef * windAlong;
@@ -565,7 +571,7 @@ PlayResult StatisticalModel::ResolveFielding(const PlateContext& c, const Batted
     const bool air = ball.type == BattedBallType::LineDrive || ball.type == BattedBallType::FlyBall ||
                      ball.type == BattedBallType::PopUp;
     // 펜스 판정
-    if (air && ball.type != BattedBallType::PopUp) {
+    if (air) {
         const double fenceD = FenceDistanceCm(*c.stadium, spray);
         const double fenceH = FenceHeightCm(*c.stadium, spray);
         if (distM * 100.0 > fenceD + p.hrHeightCoef * fenceH) {
@@ -578,7 +584,8 @@ PlayResult StatisticalModel::ResolveFielding(const PlateContext& c, const Batted
             }
             return r;
         }
-        if (distM * 100.0 > fenceD - 300.0) { // 펜스 직격
+        // 펜스 직격. 높이 뜬 공은 거의 수직으로 떨어지므로 펜스 앞 3m 안이라도 야수가 잡는다
+        if (distM * 100.0 > fenceD - (ball.type == BattedBallType::PopUp ? 0.0 : 300.0)) {
             const Position of = spray < -12  ? Position::LeftField
                                 : spray > 12 ? Position::RightField
                                              : Position::CenterField;

@@ -124,6 +124,8 @@ TEST(Trajectory, BattedBallsMatchCore)
     int walls = 0;
     int raised = 0;
     int beyondFence = 0;
+    int highHomers = 0; // 발사각 50도 이상 홈런
+    double highestLa = 0.0;
     double worstLand = 0.0;
     double worstPick = 0.0;
     double maxSpeedup = 0.0;
@@ -174,6 +176,8 @@ TEST(Trajectory, BattedBallsMatchCore)
             }
             if (s.homeRun) {
                 ++homers;
+                highHomers += d.launchAngleDeg >= 50.0 ? 1 : 0;
+                highestLa = std::max(highestLa, d.launchAngleDeg);
                 double z = -1.0;
                 double apex = 0.0;
                 for (int i = 0; i <= 4000; ++i) {
@@ -218,11 +222,26 @@ TEST(Trajectory, BattedBallsMatchCore)
                 homers, hrApex / homers / 100.0, raised, maxStand / 100.0, walls);
     std::printf("[trajectory] 낙하 가속도 %.1f~%.1fm/s², 처음 속도 대비 최대 속도 %.2f배, 코어 낙하 지점이 펜스 밖인 뜬공 아웃 %d개\n",
                 minG, maxG, maxSpeedup, beyondFence);
+    std::printf("[trajectory] 발사각 50도 이상 홈런 %d개 (%.1f%%), 최고 %.0f도\n", highHomers, 100.0 * highHomers / homers, highestLa);
+    EXPECT_EQ(beyondFence, 0); // 펜스 밖에 떨어지는 공은 아웃이 될 수 없다
+    EXPECT_LT(highHomers, homers / 10);
     EXPECT_GT(n, 10000);
     EXPECT_GT(homers, 300);
     EXPECT_LT(worstLand, 0.01);
     EXPECT_LT(worstPick, 0.01);
     EXPECT_LT(maxSpeedup, 1.6);
+}
+
+// 높은 발사각의 비거리: 공기 저항을 넣은 수치 적분(Cd 0.35, 양력 포함)과 비교한 값
+TEST(Trajectory, HighFliesCarryLess)
+{
+    const double v = 160.0 / 3.6;
+    const ModelParams p = LoadModelParams(Kbo()).Value();
+    auto dist = [&](double la) { return v * v * std::sin(2.0 * la / 57.29578) / 9.80665 * CarryRatio(v, la, p); };
+    EXPECT_DOUBLE_EQ(CarryRatio(v, 30.0, p), CarryRatio(v, 45.0, p)); // 45도까지는 이전과 같다
+    EXPECT_NEAR(dist(60.0), 75.0, 13.0);
+    EXPECT_NEAR(dist(70.0), 43.0, 13.0);
+    EXPECT_GT(CarryRatio(v, 85.0, p), 0.0);
 }
 
 TEST(Trajectory, ThrowPassesBothEnds)

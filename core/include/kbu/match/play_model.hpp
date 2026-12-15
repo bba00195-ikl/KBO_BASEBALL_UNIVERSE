@@ -186,6 +186,9 @@ double CursorQuality(const SwingInput& in, const ModelParams& p);    // 1 - 오�
 double SwingTypeLogit(const SwingInput* in, const ModelParams& p);   // 컨택·파워 스윙 → 컨택 로짓 보정
 double AdjustContactProb(double prob, const SwingInput* in, const ModelParams& p); // 타이밍·커서 → 컨택 확률
 
+// 간이 탄도: 진공 비거리 대비 실제 비거리 비율 (기온·바람 제외)
+double CarryRatio(double speedMs, double launchAngleDeg, const ModelParams& p);
+
 // 능력치 편차 정규화: (a - 50) / 50
 inline double Dev(int attr)
 {

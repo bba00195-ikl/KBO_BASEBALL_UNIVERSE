@@ -224,7 +224,7 @@ TEST(Human_Play, NeutralInputMatchesAutoSimulationExactly)
 // 전체 판정(1,000경기 이상, 허용 오차 절반)은 `kbu inputcheck` 로 한다.
 TEST(Human_Play, ReferenceInputDistributionMatchesAuto)
 {
-    const int games = 240;
+    const int games = 2400; // 240경기면 득점 차이의 우연 오차(표준 오차 약 0.2)가 허용치 0.30 과 비슷하다
     const Totals a = PlayGames(404, games, nullptr);
     ScriptedHuman human(ScriptedHuman::Mode::Reference, 7);
     const Totals h = PlayGames(404, games, &human);

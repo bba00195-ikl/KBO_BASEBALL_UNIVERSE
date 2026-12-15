@@ -51,6 +51,7 @@ namespace {
     X(spraySdDeg)                                                                                                    \
     X(dragBase)                                                                                                      \
     X(dragPerMs)                                                                                                     \
+    X(dragHighAngle)                                                                                                 \
     X(carryPerDegC)                                                                                                  \
     X(windCarryCoef)                                                                                                 \
     X(hrHeightCoef)                                                                                                  \

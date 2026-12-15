@@ -259,7 +259,7 @@ void Universe::HomeRunDerby(Date today)
             }
             ball.type = la < 25.0 ? match::BattedBallType::LineDrive : la < 50.0 ? match::BattedBallType::FlyBall : match::BattedBallType::PopUp;
             const double theta = la * detmath::kDegToRad;
-            const double distM = v * v * detmath::Sin(2.0 * theta) / 9.80665 * std::max(0.3, mp.dragBase - mp.dragPerMs * v);
+            const double distM = v * v * detmath::Sin(2.0 * theta) / 9.80665 * match::CarryRatio(v, la, mp);
             ball.landingX = distM * 100.0 * detmath::Sin(ball.sprayDeg * detmath::kDegToRad);
             ball.landingY = distM * 100.0 * detmath::Cos(ball.sprayDeg * detmath::kDegToRad);
             ball.hangTimeSec = 2.0 * v * detmath::Sin(theta) / 9.80665 * 0.95;

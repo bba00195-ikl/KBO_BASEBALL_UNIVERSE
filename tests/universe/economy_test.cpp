@@ -102,10 +102,19 @@ TEST(Economy_Year, FreeAgencyRunsWithinRules)
     EXPECT_GT(CountTxn(u, TxnType::FaFile), 0);
     EXPECT_GT(CountTxn(u, TxnType::FaSign), 0);
     std::map<std::uint32_t, int> external;
-    for (const auto& t : u.State().txns) {
+    const auto& txns = u.State().txns;
+    for (std::size_t i = 0; i < txns.size(); ++i) {
+        const auto& t = txns[i];
         if (t.type == TxnType::FaSign) {
+            // 계약 뒤 방출·은퇴했으면 계약이 지워진다 (예: 1월 전역 복귀 정원 정리)
+            bool left = false;
+            for (std::size_t k = i + 1; k < txns.size(); ++k) {
+                left = left || (txns[k].player == t.player &&
+                                (txns[k].type == TxnType::Release || txns[k].type == TxnType::Retire));
+            }
             const Person& p = u.State().people[t.player.value];
-            EXPECT_EQ(p.econ.contract.type, ContractType::FreeAgent);
+            EXPECT_EQ(p.econ.contract.type, left ? ContractType::None : ContractType::FreeAgent)
+                << u.Pack().players[t.player.value].nameKo << " (선수 " << t.player.value << ")";
             EXPECT_GE(p.econ.faCount, 1);
             if (t.team != t.team2) {
                 ++external[t.team.value];

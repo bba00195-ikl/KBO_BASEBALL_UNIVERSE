@@ -9,13 +9,22 @@ THIRD_PARTY_INCLUDES_START
 #include "kbu/match/event_io.hpp"
 #include "kbu/match/interactive.hpp"
 #include "kbu/match/trajectory.hpp"
+#include "kbu/persist/save.hpp"
 #include "kbu/rules/ruleset.hpp"
+#include "kbu/stats/stats.hpp"
+#include "kbu/universe/universe.hpp"
 THIRD_PARTY_INCLUDES_END
 
 // 코어 문자열은 UTF-8
 inline FString KbuToFString(const std::string& S)
 {
 	return FString(FUTF8ToTCHAR(S.c_str(), static_cast<int32>(S.size())));
+}
+
+inline std::string KbuToUtf8(const FString& S)
+{
+	const FTCHARToUTF8 Utf8(*S);
+	return std::string(reinterpret_cast<const char*>(Utf8.Get()), static_cast<std::size_t>(Utf8.Length()));
 }
 
 // 좌표 변환 (docs/20 §3.6): 코어 +y 중견수·+x 1루 → UE +X 중견수·+Y 1루, 둘 다 cm·Z 위

@@ -40,8 +40,8 @@ TSharedPtr<FKbuCoreData> FKbuCoreData::Load(const FString& Directory, FString& O
 	return Out;
 }
 
-FKbuMatch::FKbuMatch(TSharedRef<FKbuCoreData> InData)
-	: CoreData(InData), Core(InData->Pack, *InData->Rules, *InData->Model, InData->Params), Player(InData->Pack)
+FKbuMatch::FKbuMatch(TSharedRef<FKbuCoreData> InData, const kbu::data::LoadedPack* InPack)
+	: CoreData(InData), GamePack(InPack ? *InPack : InData->Pack), Core(GamePack, *InData->Rules, *InData->Model, InData->Params), Player(GamePack)
 {
 }
 
@@ -61,8 +61,14 @@ bool FKbuMatch::Start(const kbu::match::GameSetup& Setup, const kbu::match::Cont
 void FKbuMatch::Tick(double DeltaSec)
 {
 	// 멈췄는지를 먼저 본다: 멈춘 뒤에 꺼낸 이벤트에는 그때까지의 것이 모두 들어 있다
-	const bool bStopped = Core.Finished() || Core.Pending().has_value();
+	const bool bFinished = Core.Finished();
+	const bool bStopped = bFinished || Core.Pending().has_value();
 	Core.TakeStream(Events, Scripts);
+	for (const kbu::match::GameEvent& E : Events)
+	{
+		NewestPitch = E.type == kbu::match::EventType::PitchThrown ? E.seq : NewestPitch;
+	}
 	Player.Append(Events, Scripts, bStopped);
 	Player.Advance(DeltaSec);
+	bCoreDone = bFinished;
 }

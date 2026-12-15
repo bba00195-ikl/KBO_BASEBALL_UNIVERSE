@@ -57,6 +57,11 @@ public:
 	bool CaughtUp() const { return !Scene.has_value(); } // 받은 것을 모두 보여 줌
 	bool GameOver() const { return bGameOver; }
 	int32 SceneIndex() const { return Scenes; } // 장면이 바뀔 때마다 1씩 는다
+	// 화면에서 공이 홈플레이트에 닿은 뒤 지난 시간(초, 닿기 전은 음수). 타격 타이밍의 기준이다 (docs/20 §3.10)
+	double PlateClock() const { return SincePlate; }
+	uint32 PitchSeq() const { return ShownPitch; } // 마지막으로 보여 준 투구 이벤트 번호
+	bool PitchInFlight() const { return Scene && Scene->Kind == EScene::Pitch && SceneTime >= Scene->Duration - Scene->Pitch->FlightSec(); }
+	bool PlayRunning() const { return Scene && Scene->Kind == EScene::Play; }
 	bool SceneIsCut() const { return Scene && Scene->bCut; } // 이닝 교대: 선수 위치가 한 번에 바뀐다
 	const kbu::match::GameStartData& Start() const { return GameInfo; }
 
@@ -125,6 +130,8 @@ private:
 	std::optional<FScene> Scene;
 	double SceneTime = 0.0;
 	int32 Scenes = 0;
+	double SincePlate = 1000.0;
+	uint32 ShownPitch = 0;
 
 	FKbuBoard State;
 	kbu::match::GameStartData GameInfo;

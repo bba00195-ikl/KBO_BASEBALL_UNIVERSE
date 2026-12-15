@@ -7,6 +7,7 @@
 		{ "Name": "KBOBaseballUniverse", "Type": "Runtime", "LoadingPhase": "Default" }
 	],
 	"Plugins": [
-		{ "Name": "KBUCore", "Enabled": true }
+		{ "Name": "KBUCore", "Enabled": true },
+		{ "Name": "AndroidFileServer", "Enabled": false }
 	]
 }

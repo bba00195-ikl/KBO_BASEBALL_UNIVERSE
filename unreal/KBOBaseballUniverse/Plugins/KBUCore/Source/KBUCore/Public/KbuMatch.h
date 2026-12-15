@@ -18,7 +18,8 @@ struct KBUCORE_API FKbuCoreData
 class KBUCORE_API FKbuMatch
 {
 public:
-	explicit FKbuMatch(TSharedRef<FKbuCoreData> InData);
+	// InPack: 구단 운영 경기는 유니버스의 팩(그날 능력치)을 쓴다. 이 객체보다 오래 살아 있어야 한다
+	explicit FKbuMatch(TSharedRef<FKbuCoreData> InData, const kbu::data::LoadedPack* InPack = nullptr);
 
 	bool Start(const kbu::match::GameSetup& Setup, const kbu::match::ControlConfig& Control, FString& OutError,
 		kbu::match::IEventSink* ExtraSink = nullptr);
@@ -27,12 +28,17 @@ public:
 	FKbuReplay& Replay() { return Player; }
 	kbu::match::InteractiveGame& Game() { return Core; }
 	const FKbuCoreData& Data() const { return *CoreData; }
-	bool Done() const { return Player.GameOver() && Player.CaughtUp(); }
+	const kbu::data::LoadedPack& Pack() const { return GamePack; }
+	uint32 LastPitch() const { return NewestPitch; } // 코어가 마지막으로 던진 투구의 이벤트 번호
+	bool Done() const { return bCoreDone && Player.CaughtUp(); } // 강우 중단처럼 GameEnd 없이 끝나기도 한다
 
 private:
 	TSharedRef<FKbuCoreData> CoreData;
+	const kbu::data::LoadedPack& GamePack;
 	kbu::match::InteractiveGame Core;
 	FKbuReplay Player;
+	uint32 NewestPitch = 0;
+	bool bCoreDone = false;
 	std::vector<kbu::match::GameEvent> Events;
 	std::vector<kbu::match::PlayScript> Scripts;
 };

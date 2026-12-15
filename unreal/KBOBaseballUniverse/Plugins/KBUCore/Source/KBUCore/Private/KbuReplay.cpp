@@ -61,11 +61,13 @@ bool FKbuReplay::ScriptAnchoredAt(uint32 Seq) const
 
 void FKbuReplay::Advance(double DeltaSec)
 {
+	SincePlate += DeltaSec;
 	if (!Scene)
 	{
 		SceneTime = 0.0;
 		if (!BuildNext())
 		{
+			UpdateView(DeltaSec);
 			return;
 		}
 	}
@@ -77,9 +79,11 @@ void FKbuReplay::Advance(double DeltaSec)
 	{
 		// 긴 프레임에도 다음 장면으로 시간이 이어진다
 		const double Left = SceneTime - Scene->Duration;
+		SincePlate = Scene->Kind == EScene::Pitch ? Left : SincePlate;
 		EndScene();
 		SceneTime = BuildNext() ? Left : 0.0;
 	}
+	SincePlate = Scene && Scene->Kind == EScene::Pitch ? SceneTime - Scene->Duration : SincePlate;
 	UpdateView(DeltaSec);
 }
 
@@ -142,6 +146,7 @@ bool FKbuReplay::BuildNext()
 			const auto& D = std::get<PitchThrownData>(E.data);
 			const auto& Pitcher = Pack.GetPlayer(D.pitcher);
 			Next.Kind = EScene::Pitch;
+			ShownPitch = E.seq;
 			Next.Pitch = PitchPath::Make(D, Pack.pitchTypes[D.pitchType], Pitcher,
 				kbu::domain::MakePlayerLook(Pitcher, Pack.appearance));
 			Next.Duration = WindupSec + Next.Pitch->FlightSec();
@@ -624,6 +629,10 @@ void FKbuReplay::UpdateView(double DeltaSec)
 	if (!Scene)
 	{
 		Shown.bBall = Shown.bBall && !bGameOver;
+		if (SincePlate < 0.5) // 타자의 결정을 기다리는 동안 공은 포수 미트로 들어간다
+		{
+			Shown.Ball = FMath::Lerp(Shown.Ball, CatcherMitt, FMath::Clamp(DeltaSec / FMath::Max(0.05 - SincePlate, 0.001), 0.0, 1.0));
+		}
 		return;
 	}
 	const bool bPlay = Scene->Kind == EScene::Play;

@@ -1,8 +1,11 @@
 // 화면 없이 도는 시험 (docs/20 7-3 완료 조건). 실행: unreal\build.ps1 -Test
+#include "KbuFranchise.h"
+#include "KbuInput.h"
 #include "KbuMatch.h"
 
 #include "HAL/PlatformProcess.h"
 #include "Misc/AutomationTest.h"
+#include "Misc/Paths.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -262,6 +265,174 @@ bool FKbuMatchTest::RunTest(const FString&)
 		Match.Game().Wait();
 		TestEqual(TEXT("해시"), HashText(Log.events), HashText(Plain.events));
 	}
+	return true;
+}
+
+// 사람처럼 단추를 누르는 시험용 선수: 미터는 초록 칸에서, 스윙은 공이 닿는 프레임에
+struct FKbuBot
+{
+	double PressAtMs = 0.0;
+	int32 Swings = 0;
+	double WorstMs = 0.0;
+
+	void Play(FKbuInput& Input, FKbuMatch& Match)
+	{
+		const FKbuPrompt P = Input.Prompt();
+		if (!P.Options.IsEmpty())
+		{
+			Input.Press(EKbuButton::Confirm);
+		}
+		else if (P.bZone && P.bPitching)
+		{
+			if (Input.Settings.Pitch == EKbuPitchKind::Classic)
+			{
+				Input.Press(EKbuButton::Slot1);
+			}
+			else if (P.Ring < 0.0 && P.Meter <= 0.0)
+			{
+				Input.Press(EKbuButton::Action); // 시작
+			}
+			else if (P.Ring >= 0.0 ? P.Ring < 6.0 : P.MeterPower >= 0.0 ? P.Meter <= 0.1 : P.Meter >= P.Sweet)
+			{
+				Input.Press(EKbuButton::Action);
+			}
+		}
+		else if (P.bZone && Match.Replay().PitchSeq() == Match.LastPitch() && Match.Replay().PlateClock() * 1000.0 >= PressAtMs)
+		{
+			const int32 Before = Input.Submitted(RequestKind::Swing);
+			Input.Press(Input.Settings.Bat == EKbuBatKind::Cursor ? EKbuButton::Slot3 : EKbuButton::Action);
+			if (Input.Submitted(RequestKind::Swing) > Before)
+			{
+				++Swings;
+				WorstMs = FMath::Max(WorstMs, FMath::Abs(Input.LastTimingMs() - PressAtMs));
+			}
+		}
+	}
+};
+
+// 조작 방식 7가지(투구 4, 타격 3)를 모두 3D 재생 시간에 맞춰 입력한다: 타이밍 기준이 화면의 공 도착 프레임이다
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKbuInputTest, "KBU.Input.AllControls", Flags)
+bool FKbuInputTest::RunTest(const FString&)
+{
+	const auto Data = LoadForTest(*this);
+	if (!Data) { return false; }
+	for (uint32 G = 0; G < 4; ++G)
+	{
+		FKbuPlaySettings Settings;
+		Settings.Pitch = static_cast<EKbuPitchKind>(G);
+		Settings.Bat = static_cast<EKbuBatKind>(G % 3);
+		Settings.Slow = G == 1 ? 2.0 : 1.0;
+		Settings.LatencyMs = G == 3 ? 60.0 : 0.0;
+		ControlConfig Control;
+		Control.pitching = Control.batting = Control.tactics = Control.running = {true, true};
+		Control.pace = true;
+		const TSharedRef<FKbuMatch> Match = MakeShared<FKbuMatch>(Data.ToSharedRef());
+		FString Error;
+		if (!TestTrue(*Error, Match->Start(MakeSetup(*Data, 300 + G), Control, Error))) { return false; }
+		FKbuInput Input(Match, Settings);
+		FKbuBot Bot;
+		constexpr double Dt = 1.0 / 60.0;
+		int32 Idle = 0;
+		while (!Match->Done() && Idle < 40000)
+		{
+			const bool bHurry = !Input.Prompt().bZone; // 사람 차례가 아니면 빨리 넘긴다
+			const double Step = bHurry ? 0.25 : Dt;
+			Match->Tick(Step * Input.TimeScale());
+			Input.Tick(Dt);
+			Bot.Play(Input, *Match);
+			if (Match->Replay().CaughtUp() && Input.Prompt().Title.IsEmpty())
+			{
+				FPlatformProcess::Sleep(0.0002f);
+				++Idle;
+			}
+		}
+		TestTrue(TEXT("끝까지 진행"), Match->Done());
+		TestEqual(TEXT("화면 불일치"), Match->Replay().Mismatches().Num(), 0);
+		double Meter = 0.0;
+		int32 Pitches = 0;
+		int32 Cursors = 0;
+		for (const InputRecord& R : Match->Game().Inputs())
+		{
+			Meter += R.kind == RequestKind::Pitch ? R.pitch.input.meterQuality : 0.0;
+			Pitches += R.kind == RequestKind::Pitch ? 1 : 0;
+			Cursors += R.kind == RequestKind::Swing && R.swing.input.hasCursor ? 1 : 0;
+		}
+		AddInfo(FString::Printf(TEXT("[KBU] 투구 방식 %d 타격 방식 %d: 투구 %d개 평균 품질 %.2f, 스윙 %d번 타이밍 오차 최대 %.1fms"), G, G % 3,
+			Pitches, Meter / FMath::Max(Pitches, 1), Bot.Swings, Bot.WorstMs));
+		TestTrue(TEXT("투구 입력"), Pitches > 100 && Meter / FMath::Max(Pitches, 1) > 0.7);
+		TestTrue(TEXT("스윙 입력"), Bot.Swings > 50);
+		// 누른 프레임과 기준 시각의 차이는 한 프레임 + 지연 보정을 넘지 않는다
+		TestTrue(TEXT("타이밍"), Bot.WorstMs <= Dt * 1000.0 + Settings.LatencyMs + 1.0);
+		TestEqual(TEXT("커서"), Cursors > 0, Settings.Bat != EKbuBatKind::Timing);
+	}
+	return true;
+}
+
+// 시즌 진행: 우리 경기를 화면으로 보며 AI 대로 진행해도 화면 없이 진행한 것과 같다. 저장·불러오기·이어서 진행도 같다
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKbuFranchiseTest, "KBU.Franchise.LiveSeason", Flags)
+bool FKbuFranchiseTest::RunTest(const FString&)
+{
+	const auto Data = LoadForTest(*this);
+	if (!Data) { return false; }
+	const kbu::TeamId Team = Data->Pack.TopTeams()[7];
+	const FString Dir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("Tests"));
+	int32 Shown = 0;
+	auto Play = [this, &Shown](FKbuFranchise& F, int32 Games)
+	{
+		for (int32 I = 0; I < Games; ++I)
+		{
+			TestTrue(TEXT("진행 시작"), F.Advance(EKbuAdvance::NextGame));
+			TSharedPtr<FKbuMatch> Match;
+			for (int32 Guard = 0; F.Advancing() && Guard < 600000; ++Guard)
+			{
+				if (!Match)
+				{
+					Match = F.TakeLiveMatch();
+					if (!Match)
+					{
+						FPlatformProcess::Sleep(0.0005f);
+						continue;
+					}
+				}
+				Match->Tick(0.5);
+				if (const auto Ask = Match->Game().Pending(); Ask && Match->Replay().CaughtUp())
+				{
+					Match->Game().SubmitAi(Ask->seq);
+				}
+				if (Match->Done())
+				{
+					TestEqual(TEXT("화면 불일치"), Match->Replay().Mismatches().Num(), 0);
+					++Shown;
+					Match.Reset();
+					F.FinishLiveMatch();
+				}
+			}
+			TestFalse(TEXT("진행 끝"), F.Advancing());
+		}
+	};
+	FString Error;
+	const auto Screen = FKbuFranchise::Create(Data.ToSharedRef(), Team, 2026, Dir / TEXT("live.kbu"), Error);
+	const auto Plain = FKbuFranchise::Create(Data.ToSharedRef(), Team, 2026, Dir / TEXT("plain.kbu"), Error);
+	if (!TestTrue(*Error, Screen.IsValid() && Plain.IsValid())) { return false; }
+	Plain->Live = EKbuLive::Auto;
+	Play(*Screen, 3);
+	Play(*Plain, 5);
+	TestTrue(TEXT("우리 경기가 화면에 나옴"), Shown >= 3);
+	const auto Again = FKbuFranchise::Open(Data.ToSharedRef(), Screen->SaveFile(), Error); // 자동 저장에서 이어서
+	if (!TestTrue(*Error, Again.IsValid())) { return false; }
+	TestEqual(TEXT("구단"), Again->Team().value, Team.value);
+	Again->Live = EKbuLive::Watch;
+	Play(*Again, 2);
+	const auto& A = Again->World().State();
+	const auto& B = Plain->World().State();
+	TestEqual(TEXT("날짜"), KbuToFString(A.date.ToString()), KbuToFString(B.date.ToString()));
+	TestEqual(TEXT("경기 수"), static_cast<int32>(A.games.size()), static_cast<int32>(B.games.size()));
+	TestTrue(TEXT("세계 해시"), A.hash == B.hash); // 모든 경기의 이벤트가 같다
+	AddInfo(FString::Printf(TEXT("[KBU] %s 까지 %d경기 (화면으로 %d경기)"), *KbuToFString(A.date.ToString()), static_cast<int32>(A.games.size()), Shown));
+
+	// 경기 화면 도중에 닫아도 멈추지 않는다
+	TestTrue(TEXT("진행 시작"), Again->Advance(EKbuAdvance::Week));
+	FPlatformProcess::Sleep(0.5f);
 	return true;
 }
 

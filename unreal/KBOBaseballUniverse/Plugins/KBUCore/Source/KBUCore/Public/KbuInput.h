@@ -1,0 +1,147 @@
+#pragma once
+
+#include "KbuMatch.h"
+
+// 직접 플레이 입력 (docs/20 §3.10, 6단계 18 §4 와 같은 조작 방식·키 배치).
+// 키 이름이 아니라 자리(단추)로 받아 키보드·게임패드를 함께 쓴다. 화면과 분리돼 있어 자동 시험할 수 있다.
+
+enum class EKbuButton : uint8
+{
+	Action, // 스페이스
+	Slot1,  // W A S D Z X C: 구종 1~7. 커서 타격은 Slot2 파워, Slot3 일반, Slot4 컨택
+	Slot2,
+	Slot3,
+	Slot4,
+	Slot5,
+	Slot6,
+	Slot7,
+	Modifier, // F: 전력 투구 / 번트
+	Ai,       // R: AI 추천대로
+	Type1,    // 1 2 3: 일반·컨택·파워 스윙
+	Type2,
+	Type3,
+	Left, // 방향키: 존 타격의 칸, 목록 고르기
+	Up,
+	Right,
+	Down,
+	Confirm, // Enter
+	Menu,    // Tab: 작전 창
+	Pause,   // P
+	Count,
+};
+
+enum class EKbuPitchKind : uint8
+{
+	Meter2,
+	Meter3,
+	Pinpoint,
+	Classic,
+};
+
+enum class EKbuBatKind : uint8
+{
+	Timing,
+	Cursor,
+	Zone,
+};
+
+struct FKbuPlaySettings
+{
+	EKbuPitchKind Pitch = EKbuPitchKind::Meter2;
+	EKbuBatKind Bat = EKbuBatKind::Timing;
+	double Slow = 1.0;      // 타격 때 공을 몇 배 느리게 보여 줄지 (1, 1.5, 2)
+	double LatencyMs = 0.0; // 화면 지연 보정: 원격 화면으로 할 때 그만큼 일찍 친 것으로 본다
+};
+
+// 화면이 그릴 내용
+struct FKbuPrompt
+{
+	FString Title;
+	TArray<FString> Lines;
+	TArray<FString> Options; // 고를 수 있는 목록 (위아래 + Enter)
+	int32 Selected = 0;
+	bool bZone = false; // 스트라이크존과 목표(투구)·커서(타격)를 그린다
+	bool bPitching = false;
+	FVector2D Target = FVector2D::ZeroVector; // 홈플레이트 위치 cm (가로, 높이)
+	FVector2D AiTarget = FVector2D::ZeroVector;
+	double ZoneHalfWidth = 0.0;
+	double ZoneBottom = 0.0;
+	double ZoneTop = 0.0;
+	double Ring = -1.0;  // 핀포인트 조준 원 반지름 cm (음수 = 없음)
+	double Meter = -1.0; // 0~1 (음수 = 없음)
+	double MeterPower = -1.0;
+	double Sweet = 0.0; // 초록 칸 가운데와 반폭
+	double SweetHalf = 0.0;
+	bool bAccuracy = false; // 3단계 미터의 파란 칸
+	int32 ZoneGuess = -1;   // 존 타격의 칸 0~2
+};
+
+class KBUCORE_API FKbuInput
+{
+public:
+	FKbuInput(TSharedRef<FKbuMatch> InMatch, const FKbuPlaySettings& InSettings);
+
+	void Tick(double RealSec); // 경기 Tick 뒤에 부른다
+	void Press(EKbuButton Button);
+	void SetCursor(const FVector2D& PlateCm) { Cursor = PlateCm; }
+	void Choose(int32 Option); // 목록에서 바로 고르기 (마우스)
+
+	double TimeScale() const; // 타격 때 느린 공
+	const FKbuPrompt& Prompt() const { return Shown; }
+	FKbuPlaySettings Settings;
+	bool Paused() const { return bPaused; }
+	double LastTimingMs() const { return LastTiming; } // 직전 스윙. 스윙한 적이 없으면 NaN
+	int32 Submitted(kbu::match::RequestKind Kind) const { return Counts[static_cast<int32>(Kind)]; }
+
+private:
+	struct FOption
+	{
+		FString Label;
+		TFunction<void()> Run;
+	};
+	enum class EMeter : uint8
+	{
+		Idle,
+		Power,
+		Accuracy,
+		Done,
+	};
+
+	void Begin(const kbu::match::DecisionRequest& R);
+	void BuildMenu();
+	void BuildOptions();
+	void ShowPitch();
+	void ShowSwing();
+	void PressPitch(EKbuButton Button);
+	void PressSwing(EKbuButton Button);
+	void SubmitPitch(double Quality);
+	void SubmitSwing(kbu::match::SwingChoice Choice, double TimingMs);
+	void Answered(bool bOk);
+	bool SwingOpen() const; // 이 요청의 공이 화면에 나왔다
+	double MeterPos() const;
+	double MeterPeriod() const;
+	int32 BuntDir() const;
+	FString Name(kbu::PlayerId Id) const;
+	FString Line(kbu::PlayerId Id) const;
+
+	TSharedRef<FKbuMatch> Match;
+	std::optional<kbu::match::DecisionRequest> Request; // 화면이 따라잡아 지금 물어보고 있는 것
+	std::optional<kbu::match::GameState> LastState;     // 작전 창용
+	TArray<FOption> Options;
+	int32 Selected = 0;
+	bool bMenu = false;
+	bool bPaused = false;
+	FKbuPrompt Shown;
+	int32 Counts[8] = {};
+
+	FVector2D Cursor = FVector2D(0.0, 75.0);
+	int32 Arsenal = 0;
+	bool bFullEffort = false;
+	EMeter Meter = EMeter::Idle;
+	double MeterTime = 0.0;
+	double Power = 0.0;
+	int32 SwingType = 0;
+	int32 ZoneGuess = 1;
+	bool bSwingDone = false;
+	double LastTiming = std::numeric_limits<double>::quiet_NaN();
+};

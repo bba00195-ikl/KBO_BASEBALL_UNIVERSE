@@ -296,6 +296,12 @@ void AKbuDirector::RunBot()
 			Session->Franchise()->Live = EKbuLive::Play;
 			Session->Advance(EKbuAdvance::NextGame);
 		}
+		else
+		{
+			UE_LOG(LogKbuDirector, Error, TEXT("점검할 경기가 없음: %s"), *Session->Message);
+			FPlatformMisc::RequestExitWithStatus(false, 1);
+			BotGames = 0;
+		}
 		return;
 	}
 	if (Match->Done())

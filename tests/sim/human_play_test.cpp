@@ -67,6 +67,7 @@ public:
     double meter = 0.75;
     double timingMs = 0.0;
     SwingType swingType = SwingType::Normal;
+    int buntPolicy = 0; // 0 AI 대로, 1 번트 가능하면 맞는 방향으로 번트, 2 반대 방향으로 번트
     int pitchPrompts = 0;
     int swingPrompts = 0;
 
@@ -122,6 +123,11 @@ public:
         h.choice = p.aiChoice;
         h.input.neutral = mode == Mode::Neutral;
         h.input.type = swingType;
+        if (buntPolicy != 0 && p.buntAllowed) {
+            const int good = p.state->bases[1] ? -1 : 1;
+            h.choice = SwingChoice::Bunt;
+            h.input.buntDir = buntPolicy == 1 ? good : -good;
+        }
         if (mode == Mode::Reference) {
             h.input.timingMs = rng.Normal(0.0, 40.0); // E[(t/40)^2] = 1 → 컨택·타구 속도 보정 기댓값 0
         } else if (mode == Mode::Fixed) {
@@ -138,7 +144,7 @@ private:
 struct Totals
 {
     double games = 0, runs = 0, pa = 0, ab = 0, h = 0, hr = 0, bb = 0, so = 0, hbp = 0, sf = 0;
-    double swings = 0, whiffs = 0, ev = 0, bip = 0;
+    double swings = 0, whiffs = 0, ev = 0, bip = 0, sh = 0, buntInPlay = 0;
 
     void Add(const GameSummary& s, const std::vector<GameEvent>& events)
     {
@@ -147,6 +153,7 @@ struct Totals
         const BoxScore box = BuildBoxScore(events);
         for (const auto& b : box.batters) {
             pa += b.pa; ab += b.ab; h += b.h; hr += b.hr; bb += b.bb + b.ibb; so += b.so; hbp += b.hbp; sf += b.sf;
+            sh += b.sh;
         }
         for (const auto& e : events) {
             if (e.type == EventType::PitchResult) {
@@ -267,6 +274,22 @@ TEST(Human_Play, BetterTimingMeansBetterContact)
     EXPECT_LT(ref.WhiffRate(), late.WhiffRate());
     EXPECT_GT(perfect.MeanEv(), ref.MeanEv());
     EXPECT_GT(ref.MeanEv(), late.MeanEv());
+}
+
+// 번트 방향 (마우스 왼쪽 = 3루 쪽, 오른쪽 = 1루 쪽): 주자 상황에 맞는 방향이 희생번트 성공이 더 많다
+TEST(Human_Play, BuntDirectionMatters)
+{
+    auto run = [](int policy) {
+        ScriptedHuman human(ScriptedHuman::Mode::Fixed);
+        human.pitch = false;
+        human.buntPolicy = policy;
+        return PlayGames(828, 150, &human);
+    };
+    const Totals good = run(1);
+    const Totals bad = run(2);
+    std::printf("[bunt] good SH=%.0f  bad SH=%.0f\n", good.sh, bad.sh);
+    EXPECT_GT(good.sh, 100.0);
+    EXPECT_GT(good.sh, bad.sh * 1.1);
 }
 
 // 입력이 완벽해도 능력치 차이는 남는다 (02 §3.4): 같은 완벽한 타이밍이면 강타자 쪽 타구가 더 빠르다

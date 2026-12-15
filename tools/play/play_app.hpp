@@ -161,6 +161,7 @@ private:
     void EndOfGame();
     void ScenarioTick();
     void InputStatsPanel();
+    void ControlKindRadios(bool compact); // 투구·타격 방식 고르기 (설정 화면·경기 중 공통)
     void RecordInputResult(const match::GameEvent& e);
     void LoadInputLog();
     void AppendInputLog(const std::string& line);
@@ -199,8 +200,10 @@ private:
     bool ctlTactics = true;
     bool ctlRunning = true;
     bool clutchOnly = false;
-    int meterKind = 0;  // 0 = 2단계, 1 = 3단계
-    int batKind = 0;    // 0 = 타이밍, 1 = 타이밍 + 커서
+    // 조작 방식 (사용자가 설정에서 고른다). 번호는 input_log.csv 의 방식 번호와 같다.
+    int pitchKind = 0;  // 0 미터 2단계, 1 미터 3단계, 2 핀포인트, 3 클래식(마우스 위치 + 구종 키)
+    int batKind = 0;    // 0 타이밍만(스페이스), 1 커서 타격(마우스 + A 파워·S 일반·D 컨택), 2 존 타격(왼쪽·가운데·오른쪽)
+    int zoneGuess = 1;  // 존 타격: 0 왼쪽, 1 가운데, 2 오른쪽 (포수 시점 화면 기준)
     int slowIdx = 0;    // 공 속도: 0 = 실제, 1 = 1.5배 느리게, 2 = 2배 느리게
     Speed speed = Speed::PerPitch;
     unsigned long long seed = 0;
@@ -249,7 +252,6 @@ private:
     // 타격 입력 상태
     SwingPhase swing = SwingPhase::Ready;
     int swingType = 0; // 0 일반, 1 컨택, 2 파워
-    bool buntArmed = false;
     double releaseAt = 0.0;
     double arriveAt = 0.0;
     double lastTimingMs = 0.0;
@@ -265,8 +267,8 @@ private:
     int pickReq = 0;
 
     // 조작 방식 비교 기록
-    std::array<InputStats, 2> pitchStats{}; // 0 = 2단계 미터, 1 = 3단계
-    std::array<InputStats, 2> batStats{};   // 0 = 타이밍만, 1 = 타이밍 + 커서
+    std::array<InputStats, 4> pitchStats{}; // pitchKind 번호
+    std::array<InputStats, 3> batStats{};   // batKind 번호
     int pendingUserPitch = -1;              // 결과를 기다리는 사람 투구의 미터 방식
     int pendingUserSwing = -1;              // 결과를 기다리는 사람 스윙의 타격 방식
     double pendingQuality = 0.0;

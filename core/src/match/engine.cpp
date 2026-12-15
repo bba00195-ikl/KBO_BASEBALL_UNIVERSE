@@ -911,7 +911,19 @@ Status GameRun::PrePitchRunning(bool& consumed)
 Status GameRun::BuntPlay(const PlateContext& ctx)
 {
     random::Rng& rf = R(Stream::Fielding);
-    const double success = dm::Sigmoid(p.buntSuccessLogit + p.buntSkillCoef * Dev(ctx.batter->Bat(BatAttr::Bnt)));
+    // 직접 타격의 번트 방향 (자동 경기·방향 없음은 0 = 투수 앞, 판정 그대로)
+    const int dir = (ctx.swingInput != nullptr && ctx.swingInput->human && !ctx.swingInput->neutral)
+                        ? std::clamp(ctx.swingInput->buntDir, -1, 1)
+                        : 0;
+    double dirLogit = 0.0;
+    if (dir != 0) {
+        // 2루 주자가 있으면 3루 쪽(3루수가 나오게 해 3루를 비움), 1루 주자만 있으면 1루 쪽(1루수가 주자를 묶고 있음)
+        const int good = S().bases[1] ? -1 : 1;
+        dirLogit = dir == good ? p.inputBuntGoodDirLogit : p.inputBuntBadDirLogit;
+    }
+    const double success =
+        dm::Sigmoid(p.buntSuccessLogit + p.buntSkillCoef * Dev(ctx.batter->Bat(BatAttr::Bnt)) + dirLogit);
+    const Position fielder = dir < 0 ? Position::ThirdBase : (dir > 0 ? Position::FirstBase : Position::Pitcher);
     PlayResult play;
     play.bunt = true;
     play.battedBall = BattedBallType::GroundBall;
@@ -931,7 +943,9 @@ Status GameRun::BuntPlay(const PlateContext& ctx)
         if (move1) {
             play.moves.push_back(Move(1, 2, 2000));
         }
-        play.credits = {{Position::Pitcher, CreditKind::Assist}, {Position::FirstBase, CreditKind::Putout}};
+        // 1루 쪽 번트는 1루수가 잡아 1루 커버에 들어온 2루수에게
+        play.credits = {{fielder, CreditKind::Assist},
+                        {fielder == Position::FirstBase ? Position::SecondBase : Position::FirstBase, CreditKind::Putout}};
     } else if (u < success + (1.0 - success) * 0.5) { // 선행 주자 포스 아웃
         const int lead = S().bases[1] ? 2 : 1;
         const bool forced = lead == 1 || S().bases[0].has_value();
@@ -943,8 +957,10 @@ Status GameRun::BuntPlay(const PlateContext& ctx)
                 play.moves.push_back(Move(3, 4, 1500));
             }
         }
-        play.credits = {{Position::Pitcher, CreditKind::Assist},
-                        {lead == 2 ? Position::ThirdBase : Position::Shortstop, CreditKind::Putout}};
+        // 3루 포스는 3루수가 직접 잡으면 유격수가 3루 커버
+        const Position cover = lead == 2 ? (fielder == Position::ThirdBase ? Position::Shortstop : Position::ThirdBase)
+                                         : Position::Shortstop;
+        play.credits = {{fielder, CreditKind::Assist}, {cover, CreditKind::Putout}};
     } else { // 번트 뜬공
         play.battedBall = BattedBallType::PopUp;
         play.moves.push_back(OutMove(kBatter, 1, OutKind::Fly, 1500));

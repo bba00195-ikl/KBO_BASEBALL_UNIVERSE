@@ -614,12 +614,7 @@ void PlayApp::FrHome()
     ImGui::SameLine();
     ImGui::Checkbox("주루", &ctlRunning);
     ImGui::Checkbox("주요 상황만 직접 투구·타격", &clutchOnly);
-    ImGui::RadioButton("투구 미터 2단계", &meterKind, 0);
-    ImGui::SameLine();
-    ImGui::RadioButton("3단계", &meterKind, 1);
-    ImGui::RadioButton("타격 타이밍만", &batKind, 0);
-    ImGui::SameLine();
-    ImGui::RadioButton("타이밍 + 커서", &batKind, 1);
+    ControlKindRadios(true);
     ImGui::SetNextItemWidth(180);
     ImGui::Combo("타격 시 공 속도", &slowIdx, "실제 속도\0" "1.5배 느리게\0" "2배 느리게\0");
     ImGui::Spacing();

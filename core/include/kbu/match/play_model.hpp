@@ -80,6 +80,7 @@ struct SwingInput
     bool hasCursor = false;  // 타격 커서 방식
     double cursorDxCm = 0.0; // 커서 - 공 (가로, 포수 시점 +x)
     double cursorDzCm = 0.0; // 커서 - 공 (세로, + = 커서가 위)
+    int buntDir = 0;         // 번트 방향: -1 3루 쪽, 0 투수 앞, +1 1루 쪽 (포수 시점 왼쪽 = 3루 쪽)
 };
 
 // 수비 지시 (18 §3): 수비 대형. 자동 경기는 Normal (판정 그대로).

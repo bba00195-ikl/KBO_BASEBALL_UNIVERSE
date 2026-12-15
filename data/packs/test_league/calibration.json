@@ -150,6 +150,8 @@
   "inputContactSwingEvKmh": -6.0,
   "inputPowerSwingLogit": -0.35,
   "inputPowerSwingEvKmh": 6.0,
+  "inputBuntGoodDirLogit": 0.35,
+  "inputBuntBadDirLogit": -0.3,
   "tacticSendOutCoef": 0.6,
   "tacticInfieldInHitLogit": 0.4,
   "tacticInfieldInScoreMult": 0.3,

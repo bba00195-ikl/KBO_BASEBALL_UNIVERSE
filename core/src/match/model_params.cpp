@@ -144,6 +144,8 @@ namespace {
     X(inputContactSwingEvKmh)                                                                                        \
     X(inputPowerSwingLogit)                                                                                          \
     X(inputPowerSwingEvKmh)                                                                                          \
+    X(inputBuntGoodDirLogit)                                                                                         \
+    X(inputBuntBadDirLogit)                                                                                          \
     X(tacticSendOutCoef)                                                                                             \
     X(tacticInfieldInHitLogit)                                                                                       \
     X(tacticInfieldInScoreMult)                                                                                      \

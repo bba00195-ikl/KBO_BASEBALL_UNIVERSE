@@ -90,6 +90,41 @@ const char* PosText(domain::Position p)
 const char* kSlowLabels[] = {"실제 속도", "1.5배 느리게", "2배 느리게"};
 const double kSlowFactor[] = {1.0, 1.5, 2.0};
 
+void HintWrapped(const char* s)
+{
+    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+    ImGui::TextWrapped("%s", s);
+    ImGui::PopStyleColor();
+}
+
+// 구종 키: 레퍼토리 순서대로 W A S D Z X C
+const ImGuiKey kPitchKeys[] = {ImGuiKey_W, ImGuiKey_A, ImGuiKey_S, ImGuiKey_D, ImGuiKey_Z, ImGuiKey_X, ImGuiKey_C};
+const char* kPitchKeyNames[] = {"W", "A", "S", "D", "Z", "X", "C"};
+constexpr std::size_t kPitchKeyCount = 7;
+
+const char* kPitchKindNames[] = {"미터 2단계", "미터 3단계", "핀포인트", "클래식"};
+const char* kBatKindNames[] = {"타이밍만", "커서 타격", "존 타격"};
+
+// 핀포인트: 조준 원이 크게 → 작게 → 크게 한 번 순환. 가장 작을 때(가운데) 멈출수록 정확.
+constexpr double kPinRMaxCm = 34.0;
+constexpr double kPinRMinCm = 3.0;
+
+double PinPhaseQuality(double t) // t: 0~1 순환 위치
+{
+    return std::clamp(1.0 - std::abs(t - 0.5) / 0.3, 0.0, 1.0);
+}
+
+double PinRadius(double t)
+{
+    return kPinRMinCm + (kPinRMaxCm - kPinRMinCm) * std::min(1.0, std::abs(t - 0.5) * 2.0);
+}
+
+// 존 타격: 스트라이크존 가로 3등분의 가운데 x (포수 시점)
+double ZoneGuessX(int guess, double halfWidthCm)
+{
+    return (guess - 1) * halfWidthCm * 2.0 / 3.0;
+}
+
 } // namespace
 
 PlayApp::PlayApp(const AppOptions& options) : opt(options), t0(Clock::now())
@@ -101,14 +136,17 @@ PlayApp::PlayApp(const AppOptions& options) : opt(options), t0(Clock::now())
         screen = Screen::Setup;
     }
     FranchiseScenarioStart();
-    if (opt.scenario == "watch" || opt.scenario == "pitch" || opt.scenario == "swing" || opt.scenario == "tactics") {
+    const std::string& s0 = opt.scenario;
+    const bool scPitch = s0 == "pitch" || s0 == "pin";
+    const bool scSwing = s0 == "swing" || s0 == "zoneswing" || s0 == "cursorswing";
+    if (s0 == "watch" || scPitch || scSwing || s0 == "tactics") {
         seed = 2026;
         if (opt.scenario == "watch") {
             mySide = 3;
             speed = Speed::Instant;
-        } else if (opt.scenario == "pitch") {
+        } else if (scPitch) {
             mySide = 1;
-        } else if (opt.scenario == "swing") {
+        } else if (scSwing) {
             mySide = 0;
         } else {
             mySide = 1;
@@ -300,14 +338,7 @@ void PlayApp::SetupScreen()
         ImGui::Checkbox("주루 (추가 진루·태그업)", &ctlRunning);
         ImGui::Checkbox("주요 상황만 직접 투구·타격 (득점권, 7회 이후 3점 차 이내)", &clutchOnly);
         ImGui::Spacing();
-        ImGui::TextUnformatted("투구 미터");
-        ImGui::RadioButton("2단계 (시작 → 멈춤)", &meterKind, 0);
-        ImGui::SameLine();
-        ImGui::RadioButton("3단계 (시작 → 파워 → 정확도)", &meterKind, 1);
-        ImGui::TextUnformatted("타격");
-        ImGui::RadioButton("타이밍만", &batKind, 0);
-        ImGui::SameLine();
-        ImGui::RadioButton("타이밍 + 타격 커서 (마우스 위치)", &batKind, 1);
+        ControlKindRadios(false);
         ImGui::SetNextItemWidth(200);
         ImGui::Combo("타격 시 공 속도", &slowIdx, kSlowLabels, 3);
     }
@@ -335,8 +366,14 @@ void PlayApp::SetupScreen()
     ImGui::Spacing();
     ImGui::Separator();
     ImGui::TextUnformatted("조작");
-    ImGui::BulletText("투구: 1~6 구종, 스트라이크존 클릭 = 목표, F = 전력 투구, 스페이스 = 미터 (2단계: 시작·멈춤 / 3단계: 시작·파워·정확도), A = AI 추천대로");
-    ImGui::BulletText("타격: 투구 동작 중 1 일반 / 2 컨택 / 3 파워, B = 번트 준비, 공이 홈플레이트에 올 때 스페이스 = 스윙, A = AI 대로");
+    ImGui::BulletText("투구 구종 키: W A S D Z X C (레퍼토리 순서), F = 전력 투구, R = AI 추천대로");
+    ImGui::BulletText("  미터: 존 클릭 = 목표, 스페이스 = 미터 (2단계: 시작·멈춤 / 3단계: 시작·파워·정확도)");
+    ImGui::BulletText("  핀포인트: 존 클릭 = 목표, 스페이스 = 시작, 조준 원이 가장 작을 때 스페이스");
+    ImGui::BulletText("  클래식: 마우스를 존 위에 두고 구종 키를 누르면 바로 던짐");
+    ImGui::BulletText("타격: F = 번트 (마우스 왼쪽 = 3루 쪽, 가운데 = 투수 앞, 오른쪽 = 1루 쪽), R = AI 대로");
+    ImGui::BulletText("  타이밍만: 1 일반 / 2 컨택 / 3 파워, 공이 올 때 스페이스");
+    ImGui::BulletText("  커서 타격: 마우스로 공을 따라가며 A = 파워 히트, S = 일반 히트, D = 컨택 히트");
+    ImGui::BulletText("  존 타격: ← 왼쪽 / ↑ 가운데 / → 오른쪽 칸을 노리고 스페이스 (1/2/3 스윙 종류)");
     ImGui::BulletText("작전은 오른쪽 '작전' 창에서 미리 지시합니다. AI 가 교체·번트·고의4구를 하려 할 때는 화면이 물어봅니다.");
     ImGui::BulletText("P = 일시정지, 남은 경기 위임 버튼으로 언제든 AI 에게 넘길 수 있습니다.");
     ImGui::Spacing();
@@ -419,7 +456,6 @@ void PlayApp::PumpGame()
         } else if (req->kind == RequestKind::Swing) {
             swing = SwingPhase::Windup;
             swingType = 0;
-            buntArmed = false;
             releaseAt = -1.0; // 화면이 따라잡은 뒤 시작
         } else if (req->kind == RequestKind::Pitching) {
             pickPitcher = 0;
@@ -748,7 +784,8 @@ void PlayApp::ZoneView(ImVec2 size)
     }
     // 직접 투구: 목표 설정
     if (req && req->kind == RequestKind::Pitch && CaughtUp()) {
-        if (clicked && meter == MeterPhase::Idle) {
+        // 클래식은 마우스를 따라가고, 나머지는 클릭으로 목표를 정한다
+        if (meter == MeterPhase::Idle && ((pitchKind == 3 && hovered) || clicked)) {
             fromScreen(ImGui::GetIO().MousePos, targetX, targetZ);
             targetX = std::clamp(targetX, -60.0, 60.0);
             targetZ = std::clamp(targetZ, 5.0, 170.0);
@@ -757,6 +794,20 @@ void PlayApp::ZoneView(ImVec2 size)
         dl->AddCircle(t, 14.0f, Col(80, 200, 255), 24, 2.5f);
         dl->AddLine(ImVec2(t.x - 18, t.y), ImVec2(t.x + 18, t.y), Col(80, 200, 255));
         dl->AddLine(ImVec2(t.x, t.y - 18), ImVec2(t.x, t.y + 18), Col(80, 200, 255));
+        if (pitchKind == 2 && meter == MeterPhase::Power) {
+            // 핀포인트 조준 원: 크기가 줄었다 커지며, 클수록 흔들린다
+            const double period = fullEffort ? 0.85 : 1.15;
+            const double ph = std::clamp((now - meterT0) / period, 0.0, 1.0);
+            const double rc = PinRadius(ph);
+            const double wob = (rc - kPinRMinCm) * 0.35;
+            const double cx = targetX + wob * std::sin(now * 9.0);
+            const double cz = targetZ + wob * std::cos(now * 7.0);
+            const ImVec2 c = toScreen(cx, cz);
+            const float rpx = F(rc / (2.0 * xr)) * size.x;
+            const ImU32 col = PinPhaseQuality(ph) > 0.7 ? Col(90, 230, 120) : Col(255, 190, 70);
+            dl->AddCircle(c, rpx, col, 40, 3.0f);
+            dl->AddCircleFilled(c, 3.0f, col);
+        }
         const ImVec2 s = toScreen(req->pitch.suggestion.targetX, req->pitch.suggestion.targetZ);
         dl->AddCircle(s, 6.0f, Col(255, 255, 255, 120), 16, 1.5f);
     }
@@ -772,6 +823,15 @@ void PlayApp::ZoneView(ImVec2 size)
         if (batKind == 1 && hovered) {
             const ImVec2 m = ImGui::GetIO().MousePos;
             dl->AddEllipse(m, ImVec2(26, 16), Col(255, 170, 60), 0.0f, 24, 2.0f);
+        }
+        if (batKind == 2) {
+            // 존 타격: 노리는 3분의 1 칸을 위아래로 길게 표시
+            const double cx = ZoneGuessX(zoneGuess, hw);
+            const double third = hw * 2.0 / 3.0;
+            dl->AddRectFilled(toScreen(cx - third / 2.0, zt + 20.0), toScreen(cx + third / 2.0, zb - 20.0),
+                              Col(255, 170, 60, 50));
+            dl->AddRect(toScreen(cx - third / 2.0, zt + 20.0), toScreen(cx + third / 2.0, zb - 20.0),
+                        Col(255, 170, 60), 0.0f, 0, 2.0f);
         }
     }
     // 결과 문구
@@ -870,13 +930,11 @@ void PlayApp::ControlPanel()
     }
     ImGui::Separator();
     if (ImGui::CollapsingHeader("조작 방식 바꾸기·비교 기록")) {
-        ImGui::RadioButton("미터 2단계", &meterKind, 0);
-        ImGui::SameLine();
-        ImGui::RadioButton("미터 3단계", &meterKind, 1);
-        ImGui::SameLine();
-        ImGui::RadioButton("타이밍만", &batKind, 0);
-        ImGui::SameLine();
-        ImGui::RadioButton("타이밍+커서", &batKind, 1);
+        if (meter == MeterPhase::Idle) {
+            ControlKindRadios(true);
+        } else {
+            ImGui::TextDisabled("투구 중에는 방식을 바꿀 수 없습니다");
+        }
         InputStatsPanel();
     }
     if (!req || !CaughtUp()) {
@@ -900,38 +958,7 @@ void PlayApp::PitchControls(const DecisionRequest& r)
     const PitchPrompt& p = r.pitch;
     ImGui::TextColored(ImVec4(0.5f, 0.85f, 1, 1), "투구 — %s 상대", PlayerName(p.batter).c_str());
     ImGui::Text("피로 %.0f%%", p.fatigue * 100.0);
-    for (std::size_t i = 0; i < p.arsenal.size(); ++i) {
-        const auto& def = Pk().pitchTypes[p.arsenal[i].typeIndex];
-        char label[96];
-        std::snprintf(label, sizeof(label), "%zu %s %.0f%s", i + 1, def.nameKo.c_str(), p.fastballKmh * def.veloRatio,
-                      i == p.suggestion.arsenalIndex ? " *" : "");
-        if (i % 3 != 0) {
-            ImGui::SameLine();
-        }
-        if (ImGui::RadioButton(label, pickArsenal == static_cast<int>(i)) && meter == MeterPhase::Idle) {
-            pickArsenal = static_cast<int>(i);
-        }
-        if (meter == MeterPhase::Idle && ImGui::IsKeyPressed(static_cast<ImGuiKey>(ImGuiKey_1 + static_cast<int>(i)), false)) {
-            pickArsenal = static_cast<int>(i);
-        }
-    }
-    if (meter == MeterPhase::Idle && ImGui::IsKeyPressed(ImGuiKey_F, false)) {
-        fullEffort = !fullEffort;
-    }
-    ImGui::Checkbox("전력 투구 (F)", &fullEffort);
-    ImGui::SameLine();
-    ImGui::TextDisabled("* = AI 추천, 흰 원 = 추천 목표");
-
-    // 미터
     const double now = Now();
-    const double period = fullEffort ? 0.8 : 1.05;
-    const double sweet = 0.85;
-    double pos = 0.0;
-    if (meter == MeterPhase::Power || meter == MeterPhase::Start) {
-        pos = std::min(1.0, (now - meterT0) / period);
-    } else if (meter == MeterPhase::Accuracy) {
-        pos = std::max(0.0, meterPower - (now - meterT0) / period);
-    }
     auto submit = [&](double q) {
         HumanPitch h;
         h.decision = p.suggestion;
@@ -942,56 +969,111 @@ void PlayApp::PitchControls(const DecisionRequest& r)
         h.input.fullEffort = fullEffort;
         meterQuality = h.input.meterQuality;
         meter = MeterPhase::Done;
-        pendingUserPitch = meterKind;
+        pendingUserPitch = pitchKind;
         pendingQuality = meterQuality;
         (void)game->SubmitPitch(r.seq, h);
     };
-    const bool space = ImGui::IsKeyPressed(ImGuiKey_Space, false);
-    if (meter == MeterPhase::Idle && space) {
-        meter = MeterPhase::Power;
-        meterT0 = now;
-    } else if (meter == MeterPhase::Power) {
-        if (space || pos >= 1.0) {
-            const double hit = space ? pos : 1.0;
-            if (meterKind == 0) {
-                submit(space ? 1.0 - std::abs(hit - sweet) / 0.35 : 0.05);
-            } else {
-                meterPower = hit;
-                meter = MeterPhase::Accuracy;
-                meterT0 = now;
+
+    // 구종: W A S D Z X C. 클래식은 키를 누르는 즉시 마우스 위치로 던진다.
+    const std::size_t nArs = std::min(p.arsenal.size(), kPitchKeyCount);
+    for (std::size_t i = 0; i < nArs; ++i) {
+        const auto& def = Pk().pitchTypes[p.arsenal[i].typeIndex];
+        char label[96];
+        std::snprintf(label, sizeof(label), "%s %s %.0f%s", kPitchKeyNames[i], def.nameKo.c_str(),
+                      p.fastballKmh * def.veloRatio, i == p.suggestion.arsenalIndex ? " *" : "");
+        if (i % 3 != 0) {
+            ImGui::SameLine();
+        }
+        if (ImGui::RadioButton(label, pickArsenal == static_cast<int>(i)) && meter == MeterPhase::Idle) {
+            pickArsenal = static_cast<int>(i);
+        }
+        if (meter == MeterPhase::Idle && ImGui::IsKeyPressed(kPitchKeys[i], false)) {
+            pickArsenal = static_cast<int>(i);
+            if (pitchKind == 3) {
+                submit(params.inputMeterRefQuality); // 클래식: 입력 실력 요소 없음 (능력치대로)
+                return;
             }
         }
-    } else if (meter == MeterPhase::Accuracy) {
-        if (space || pos <= 0.0) {
-            const double acc = space ? 1.0 - std::abs(pos - 0.08) / 0.2 : 0.0;
-            const double pow = 1.0 - std::abs(meterPower - sweet) / 0.35;
-            submit(0.5 * std::clamp(pow, 0.0, 1.0) + 0.5 * std::clamp(acc, 0.0, 1.0));
+    }
+    if (meter == MeterPhase::Idle && ImGui::IsKeyPressed(ImGuiKey_F, false)) {
+        fullEffort = !fullEffort;
+    }
+    ImGui::Checkbox("전력 투구 (F)", &fullEffort);
+    ImGui::SameLine();
+    ImGui::TextDisabled("* = AI 추천, 흰 원 = 추천 목표");
+
+    const bool space = ImGui::IsKeyPressed(ImGuiKey_Space, false);
+    if (pitchKind == 3) {
+        HintWrapped("클래식: 스트라이크존 위에서 마우스로 목표를 옮기고 구종 키(W A S D Z X C)를 누르면 바로 던집니다");
+    } else if (pitchKind == 2) {
+        // 핀포인트: 목표 위 조준 원이 크게 → 작게 → 크게. 가장 작을 때 스페이스.
+        const double period = fullEffort ? 0.85 : 1.15;
+        if (meter == MeterPhase::Idle && space) {
+            meter = MeterPhase::Power;
+            meterT0 = now;
+        } else if (meter == MeterPhase::Power) {
+            const double t = (now - meterT0) / period;
+            if (space || t >= 1.0) {
+                submit(space ? PinPhaseQuality(std::min(t, 1.0)) : 0.0);
+            }
         }
+        HintWrapped("핀포인트: 존 클릭 = 목표 → 구종 키 → 스페이스로 시작 → 조준 원이 가장 작을 때(초록) 스페이스");
+    } else {
+        // 미터 (2단계·3단계)
+        const double period = fullEffort ? 0.8 : 1.05;
+        const double sweet = 0.85;
+        double pos = 0.0;
+        if (meter == MeterPhase::Power || meter == MeterPhase::Start) {
+            pos = std::min(1.0, (now - meterT0) / period);
+        } else if (meter == MeterPhase::Accuracy) {
+            pos = std::max(0.0, meterPower - (now - meterT0) / period);
+        }
+        if (meter == MeterPhase::Idle && space) {
+            meter = MeterPhase::Power;
+            meterT0 = now;
+        } else if (meter == MeterPhase::Power) {
+            if (space || pos >= 1.0) {
+                const double hit = space ? pos : 1.0;
+                if (pitchKind == 0) {
+                    submit(space ? 1.0 - std::abs(hit - sweet) / 0.35 : 0.05);
+                } else {
+                    meterPower = hit;
+                    meter = MeterPhase::Accuracy;
+                    meterT0 = now;
+                }
+            }
+        } else if (meter == MeterPhase::Accuracy) {
+            if (space || pos <= 0.0) {
+                const double acc = space ? 1.0 - std::abs(pos - 0.08) / 0.2 : 0.0;
+                const double pow = 1.0 - std::abs(meterPower - sweet) / 0.35;
+                submit(0.5 * std::clamp(pow, 0.0, 1.0) + 0.5 * std::clamp(acc, 0.0, 1.0));
+            }
+        }
+        // 미터 그리기
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+        const ImVec2 o = ImGui::GetCursorScreenPos();
+        const float w = 420.0f;
+        ImGui::Dummy(ImVec2(w, 30));
+        dl->AddRectFilled(o, ImVec2(o.x + w, o.y + 24), Col(45, 45, 45), 4.0f);
+        const float sx = o.x + w * F(sweet);
+        const float sw = w * 0.35f * (pitchKind == 0 ? 0.25f : 0.2f);
+        dl->AddRectFilled(ImVec2(sx - sw, o.y), ImVec2(sx + sw, o.y + 24), Col(70, 160, 90, 160));
+        if (pitchKind == 1) {
+            const float ax = o.x + w * 0.08f;
+            dl->AddRectFilled(ImVec2(ax - 10, o.y), ImVec2(ax + 10, o.y + 24), Col(70, 120, 200, 160));
+        }
+        if (meter != MeterPhase::Idle && meter != MeterPhase::Done) {
+            const float mx = o.x + w * F(pos);
+            dl->AddRectFilled(ImVec2(o.x, o.y + 6), ImVec2(mx, o.y + 18), fullEffort ? Col(240, 110, 60) : Col(240, 220, 90));
+            dl->AddLine(ImVec2(mx, o.y - 2), ImVec2(mx, o.y + 26), Col(255, 255, 255), 2.0f);
+        }
+        if (pitchKind == 1 && meter == MeterPhase::Accuracy) {
+            dl->AddLine(ImVec2(o.x + w * F(meterPower), o.y), ImVec2(o.x + w * F(meterPower), o.y + 24), Col(255, 120, 80), 2.0f);
+        }
+        ImGui::TextDisabled(pitchKind == 0 ? "스페이스: 시작 → 초록 칸에서 멈춤" : "스페이스: 시작 → 초록 칸(파워) → 파란 칸(정확도)");
     }
-    // 미터 그리기
-    ImDrawList* dl = ImGui::GetWindowDrawList();
-    const ImVec2 o = ImGui::GetCursorScreenPos();
-    const float w = 420.0f;
-    ImGui::Dummy(ImVec2(w, 30));
-    dl->AddRectFilled(o, ImVec2(o.x + w, o.y + 24), Col(45, 45, 45), 4.0f);
-    const float sx = o.x + w * F(sweet);
-    const float sw = w * 0.35f * (meterKind == 0 ? 0.25f : 0.2f);
-    dl->AddRectFilled(ImVec2(sx - sw, o.y), ImVec2(sx + sw, o.y + 24), Col(70, 160, 90, 160));
-    if (meterKind == 1) {
-        const float ax = o.x + w * 0.08f;
-        dl->AddRectFilled(ImVec2(ax - 10, o.y), ImVec2(ax + 10, o.y + 24), Col(70, 120, 200, 160));
-    }
-    if (meter != MeterPhase::Idle && meter != MeterPhase::Done) {
-        const float mx = o.x + w * F(pos);
-        dl->AddRectFilled(ImVec2(o.x, o.y + 6), ImVec2(mx, o.y + 18), fullEffort ? Col(240, 110, 60) : Col(240, 220, 90));
-        dl->AddLine(ImVec2(mx, o.y - 2), ImVec2(mx, o.y + 26), Col(255, 255, 255), 2.0f);
-    }
-    if (meterKind == 1 && meter == MeterPhase::Accuracy) {
-        dl->AddLine(ImVec2(o.x + w * F(meterPower), o.y), ImVec2(o.x + w * F(meterPower), o.y + 24), Col(255, 120, 80), 2.0f);
-    }
-    ImGui::TextDisabled(meterKind == 0 ? "스페이스: 시작 → 초록 칸에서 멈춤" : "스페이스: 시작 → 초록 칸(파워) → 파란 칸(정확도)");
     if (meter == MeterPhase::Idle) {
-        if (ImGui::Button("AI 추천대로 던지기 (A)") || ImGui::IsKeyPressed(ImGuiKey_A, false)) {
+        if (ImGui::Button("AI 추천대로 던지기 (R)") || ImGui::IsKeyPressed(ImGuiKey_R, false)) {
             (void)game->SubmitAi(r.seq);
         }
     }
@@ -1011,23 +1093,51 @@ void PlayApp::SwingControls(const DecisionRequest& r)
         swing = SwingPhase::Flight;
     }
     ImGui::TextColored(ImVec4(1, 0.8f, 0.5f, 1), "타격 — %s 상대", PlayerName(p.pitcher).c_str());
-    const char* types[] = {"일반 (1)", "컨택 (2)", "파워 (3)"};
-    for (int i = 0; i < 3; ++i) {
-        if (i > 0) {
-            ImGui::SameLine();
-        }
-        if (ImGui::RadioButton(types[i], swingType == i)) {
-            swingType = i;
-        }
-        if (ImGui::IsKeyPressed(static_cast<ImGuiKey>(ImGuiKey_1 + i), false)) {
-            swingType = i;
+    if (batKind == 1) {
+        HintWrapped("커서 타격: 마우스로 공 위치를 따라가며  A = 파워 히트,  S = 일반 히트,  D = 컨택 히트");
+    } else {
+        const char* types[] = {"일반 (1)", "컨택 (2)", "파워 (3)"};
+        for (int i = 0; i < 3; ++i) {
+            if (i > 0) {
+                ImGui::SameLine();
+            }
+            if (ImGui::RadioButton(types[i], swingType == i)) {
+                swingType = i;
+            }
+            if (ImGui::IsKeyPressed(static_cast<ImGuiKey>(ImGuiKey_1 + i), false)) {
+                swingType = i;
+            }
         }
     }
-    if (p.buntAllowed) {
-        if (ImGui::IsKeyPressed(ImGuiKey_B, false) && swing != SwingPhase::Done) {
-            buntArmed = !buntArmed;
+    if (batKind == 2) {
+        const char* zn[] = {"왼쪽 (←)", "가운데 (↑)", "오른쪽 (→)"};
+        ImGui::TextUnformatted("노리는 존:");
+        for (int i = 0; i < 3; ++i) {
+            ImGui::SameLine();
+            if (ImGui::RadioButton(zn[i], zoneGuess == i) && swing != SwingPhase::Done) {
+                zoneGuess = i;
+            }
         }
-        ImGui::Checkbox("번트 준비 (B)", &buntArmed);
+        if (swing != SwingPhase::Done) {
+            if (ImGui::IsKeyPressed(ImGuiKey_LeftArrow, false)) {
+                zoneGuess = 0;
+            } else if (ImGui::IsKeyPressed(ImGuiKey_UpArrow, false) || ImGui::IsKeyPressed(ImGuiKey_DownArrow, false)) {
+                zoneGuess = 1;
+            } else if (ImGui::IsKeyPressed(ImGuiKey_RightArrow, false)) {
+                zoneGuess = 2;
+            }
+        }
+    }
+    // 번트 방향: 마우스가 스트라이크존 화면의 왼쪽(3루 쪽)·가운데(투수 앞)·오른쪽(1루 쪽)
+    const double mouseCm =
+        (static_cast<double>(ImGui::GetIO().MousePos.x - zoneOx) / std::max(1.0f, zoneW)) * 140.0 - 70.0;
+    const int buntDir = mouseCm < -12.0 ? -1 : (mouseCm > 12.0 ? 1 : 0);
+    const char* buntDirName[] = {"3루 쪽", "투수 앞", "1루 쪽"};
+    if (p.buntAllowed) {
+        ImGui::Text("F = 번트 → %s", buntDirName[buntDir + 1]);
+        HintWrapped("번트 방향: 마우스 왼쪽 = 3루 쪽, 가운데 = 투수 앞, 오른쪽 = 1루 쪽");
+    } else {
+        ImGui::TextDisabled("번트: 1·2루 주자가 있고 3루가 비었을 때만 (F)");
     }
     const char* ai = p.aiChoice == SwingChoice::Bunt ? "번트" : (p.aiChoice == SwingChoice::Swing ? "스윙" : "지켜보기");
     ImGui::TextDisabled("AI 판단: %s   구속 %.0fkm/h", ai, p.pitch.speedKmh);
@@ -1037,6 +1147,15 @@ void PlayApp::SwingControls(const DecisionRequest& r)
         h.choice = c;
         h.input.type = static_cast<SwingType>(swingType);
         h.input.timingMs = timingMs;
+        if (c == SwingChoice::Bunt) {
+            h.input.buntDir = buntDir;
+        }
+        if (batKind == 2 && c == SwingChoice::Swing) {
+            // 존 타격: 노린 칸의 가운데와 공의 가로 거리만 본다 (높이는 영향 없음)
+            h.input.hasCursor = true;
+            h.input.cursorDxCm = std::clamp(ZoneGuessX(zoneGuess, p.zone.halfWidthCm) - p.pitch.plateX, -80.0, 80.0);
+            h.input.cursorDzCm = 0.0;
+        }
         if (batKind == 1 && c == SwingChoice::Swing) {
             // 커서: 스트라이크존 화면에서의 마우스 위치 (ZoneView 와 같은 좌표계를 쓰기 위해 마지막 클릭 대신 현재 위치)
             const ImVec2 m = ImGui::GetIO().MousePos;
@@ -1056,23 +1175,35 @@ void PlayApp::SwingControls(const DecisionRequest& r)
         (void)game->SubmitSwing(r.seq, h);
     };
     if (swing == SwingPhase::Windup || swing == SwingPhase::Flight) {
-        if (ImGui::IsKeyPressed(ImGuiKey_Space, false)) {
-            if (buntArmed) {
-                submit(SwingChoice::Bunt, 0.0);
-            } else {
-                submit(SwingChoice::Swing, (now - arriveAt) * 1000.0 / slow);
+        // 커서 타격은 A 파워 / S 일반 / D 컨택 키가 곧 스윙 (스페이스 = 일반)
+        int hitKey = -1;
+        if (batKind == 1) {
+            if (ImGui::IsKeyPressed(ImGuiKey_A, false)) {
+                hitKey = 2;
+            } else if (ImGui::IsKeyPressed(ImGuiKey_S, false)) {
+                hitKey = 0;
+            } else if (ImGui::IsKeyPressed(ImGuiKey_D, false)) {
+                hitKey = 1;
             }
+        }
+        if (hitKey >= 0) {
+            swingType = hitKey;
+        }
+        if (p.buntAllowed && ImGui::IsKeyPressed(ImGuiKey_F, false)) {
+            submit(SwingChoice::Bunt, 0.0);
+        } else if (hitKey >= 0 || ImGui::IsKeyPressed(ImGuiKey_Space, false)) {
+            submit(SwingChoice::Swing, (now - arriveAt) * 1000.0 / slow);
         } else if (now > arriveAt + 0.25 * slow) {
-            submit(buntArmed ? SwingChoice::Bunt : SwingChoice::Take, 0.0);
-        } else if (ImGui::IsKeyPressed(ImGuiKey_A, false)) {
+            submit(SwingChoice::Take, 0.0);
+        } else if (ImGui::IsKeyPressed(ImGuiKey_R, false)) {
             (void)game->SubmitAi(r.seq);
             swing = SwingPhase::Done;
         }
     }
     if (swing == SwingPhase::Windup) {
-        ImGui::TextUnformatted("투구 동작…  스페이스 = 스윙");
+        ImGui::TextUnformatted(batKind == 1 ? "투구 동작…  A 파워 / S 일반 / D 컨택" : "투구 동작…  스페이스 = 스윙");
     } else if (swing == SwingPhase::Flight) {
-        ImGui::TextUnformatted("공이 날아온다! 스페이스 = 스윙");
+        ImGui::TextUnformatted(batKind == 1 ? "공이 날아온다! A 파워 / S 일반 / D 컨택" : "공이 날아온다! 스페이스 = 스윙");
     }
     if (lastSwung) {
         ImGui::TextDisabled("직전 스윙 타이밍 %+.0fms (%s)", lastTimingMs,
@@ -1436,7 +1567,8 @@ void PlayApp::LoadInputLog()
         const double a = v[1];
         const int b = static_cast<int>(v[2]);
         const double ev = v.size() > 3 ? v[3] : 0.0;
-        if (method < 0 || method > 1) {
+        if (method < 0 || (kind == "pitch" && method >= static_cast<int>(pitchStats.size())) ||
+            (kind == "swing" && method >= static_cast<int>(batStats.size()))) {
             continue;
         }
         if (kind == "pitch") {
@@ -1457,19 +1589,44 @@ void PlayApp::LoadInputLog()
     }
 }
 
+void PlayApp::ControlKindRadios(bool compact)
+{
+    ImGui::TextUnformatted(compact ? "투구" : "투구 방식");
+    for (int i = 0; i < 4; ++i) {
+        ImGui::SameLine();
+        ImGui::RadioButton(kPitchKindNames[i], &pitchKind, i);
+    }
+    if (!compact) {
+        const char* help[] = {"구종 키 → 존 클릭 → 스페이스 시작·멈춤", "구종 키 → 존 클릭 → 스페이스 시작·파워·정확도",
+                              "구종 키 → 존 클릭 → 스페이스 → 조준 원이 가장 작을 때 스페이스",
+                              "마우스로 위치 → 구종 키(W A S D Z X C)를 누르면 바로 투구 (입력 실력 요소 없음)"};
+        ImGui::TextDisabled("  %s", help[pitchKind]);
+    }
+    ImGui::TextUnformatted(compact ? "타격" : "타격 방식");
+    for (int i = 0; i < 3; ++i) {
+        ImGui::SameLine();
+        ImGui::RadioButton(kBatKindNames[i], &batKind, i);
+    }
+    if (!compact) {
+        const char* help[] = {"1 일반 / 2 컨택 / 3 파워 고르고, 공이 올 때 스페이스",
+                              "마우스로 공 위치를 맞추고 A 파워 / S 일반 / D 컨택 히트 (키가 곧 스윙)",
+                              "← 왼쪽 / ↑ 가운데 / → 오른쪽 칸을 노리고 스페이스 (노린 칸에 오면 유리)"};
+        ImGui::TextDisabled("  %s", help[batKind]);
+    }
+}
+
 void PlayApp::InputStatsPanel()
 {
     if (ImGui::BeginTable("inputstats", 4, ImGuiTableFlags_Borders | ImGuiTableFlags_SizingFixedFit)) {
-        for (const char* h : {"투구 방식", "투구 수", "평균 미터 품질", "볼 비율"}) {
+        for (const char* h : {"투구 방식", "투구 수", "평균 입력 품질", "볼 비율"}) {
             ImGui::TableSetupColumn(h);
         }
         ImGui::TableHeadersRow();
-        const char* pn[] = {"2단계 미터", "3단계 미터"};
-        for (std::size_t i = 0; i < 2; ++i) {
+        for (std::size_t i = 0; i < pitchStats.size(); ++i) {
             const InputStats& s = pitchStats[i];
             ImGui::TableNextRow();
             ImGui::TableNextColumn();
-            ImGui::TextUnformatted(pn[i]);
+            ImGui::TextUnformatted(kPitchKindNames[i]);
             ImGui::TableNextColumn();
             ImGui::Text("%d", s.pitches);
             ImGui::TableNextColumn();
@@ -1485,12 +1642,11 @@ void PlayApp::InputStatsPanel()
             ImGui::TableSetupColumn(h);
         }
         ImGui::TableHeadersRow();
-        const char* bn[] = {"타이밍만", "타이밍 + 커서"};
-        for (std::size_t i = 0; i < 2; ++i) {
+        for (std::size_t i = 0; i < batStats.size(); ++i) {
             const InputStats& s = batStats[i];
             ImGui::TableNextRow();
             ImGui::TableNextColumn();
-            ImGui::TextUnformatted(bn[i]);
+            ImGui::TextUnformatted(kBatKindNames[i]);
             ImGui::TableNextColumn();
             ImGui::Text("%d", s.swings);
             ImGui::TableNextColumn();
@@ -1521,9 +1677,19 @@ void PlayApp::ScenarioTick()
     if (!req || !CaughtUp()) {
         return;
     }
+    if (sc == "pin") {
+        pitchKind = 2;
+    } else if (sc == "zoneswing") {
+        batKind = 2;
+        zoneGuess = 2;
+    } else if (sc == "cursorswing") {
+        batKind = 1;
+    }
+    const bool scPitch = sc == "pitch" || sc == "pin";
+    const bool scSwing = sc == "swing" || sc == "zoneswing" || sc == "cursorswing";
     // 원하는 화면이 아니면 AI 대로 넘긴다
-    const bool want = (sc == "pitch" && req->kind == RequestKind::Pitch && snap.inning >= 2) ||
-                      (sc == "swing" && req->kind == RequestKind::Swing && snap.inning >= 2) ||
+    const bool want = (scPitch && req->kind == RequestKind::Pitch && snap.inning >= 2) ||
+                      (scSwing && req->kind == RequestKind::Swing && snap.inning >= 2) ||
                       (sc == "tactics" && (req->kind == RequestKind::Pitching || req->kind == RequestKind::Sub ||
                                            req->kind == RequestKind::Advance || req->kind == RequestKind::Bunt ||
                                            req->kind == RequestKind::IntentionalWalk));
@@ -1534,17 +1700,17 @@ void PlayApp::ScenarioTick()
         }
         return;
     }
-    if (sc == "pitch") {
+    if (scPitch) {
         if (meter == MeterPhase::Idle) {
             meter = MeterPhase::Power;
             meterT0 = Now();
             targetX = 15.0;
             targetZ = 60.0;
-        } else if (Now() - meterT0 > 0.6) {
+        } else if (Now() - meterT0 > (sc == "pin" ? 0.3 : 0.6)) {
             paused = true;
             shotReady = true;
         }
-    } else if (sc == "swing") {
+    } else if (scSwing) {
         if (swing == SwingPhase::Flight && Now() > releaseAt + (arriveAt - releaseAt) * 0.6) {
             shotReady = true;
         }

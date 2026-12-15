@@ -149,6 +149,8 @@ struct ModelParams
     double inputContactSwingEvKmh = 0.0;
     double inputPowerSwingLogit = 0.0;   // 파워 스윙
     double inputPowerSwingEvKmh = 0.0;
+    double inputBuntGoodDirLogit = 0.0;  // 번트 방향이 주자 상황에 맞을 때 (2루 주자 → 3루 쪽, 1루 주자만 → 1루 쪽)
+    double inputBuntBadDirLogit = 0.0;   // 반대 방향
 
     // --- 작전·수비·주루 지시 (18 §3, 6단계 M2) ---
     double tacticSendOutCoef = 0.0;          // AI 가 보내지 않을 때 진루 시도: 송구 아웃 확률 += 계수 × (1 - AI 시도 확률)

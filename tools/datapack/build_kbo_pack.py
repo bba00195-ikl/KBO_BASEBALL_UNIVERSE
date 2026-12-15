@@ -59,6 +59,8 @@ FOREIGN_FINAL = {
     "KT": (["힐리어드", "대니엘", "로건"], "소프"),            # 힐리어드·대니엘 재계약, 소프 신규 / 1자리 미발표 → 로건 유지
 }
 
+TRANSLATE_EXCLUDE = {"하인즈"}
+
 # KBO 기록이 없는 2027 신규 외국인 (가정: 생년·신장은 보도 기준 또는 추정, 능력치는 계약 총액으로 추정)
 NEW_SIGNINGS = [
     # (구단, 이름, 투수/타자, 생년월일, 투타, 포지션, 신장, 체중, 총액 달러)
@@ -928,7 +930,8 @@ def main():
             if t.get("year") == 2026 and r["org"] not in team_str:
                 team_str[r["org"]] = t["team"]
     for i, (org, name, kind, birth, hand, pos, ht, wt, sal) in enumerate(NEW_SIGNINGS):
-        pr = preds.get(name, {})
+        # 하인즈: 환산값(OVR 62) 대신 계약 총액 추정 OVR 유지 (2026-12-15 사용자 지시)
+        pr = {} if name in TRANSLATE_EXCLUDE else preds.get(name, {})
         top = []
         if pr.get("pred") and all(v is not None for v in pr["pred"].values()):
             top = [expected_line(pr, kind, org in ("KT",) and sal <= 200000, team_str.get(org, ""))]

@@ -81,9 +81,10 @@ target_include_directories(kbu_core PUBLIC core/include)
 target_link_libraries(kbu_core PUBLIC yyjson PRIVATE kbu_sqlite3 kbu_zstd)
 kbu_set_warnings(kbu_core)
 
-add_executable(kbu_cli tools/cli/main.cpp tools/cli/universe_cmds.cpp tools/cli/play_cmd.cpp)
+add_executable(kbu_cli tools/cli/main.cpp tools/cli/universe_cmds.cpp tools/cli/play_cmd.cpp
+    tools/cli/serve_cmd.cpp)
 set_target_properties(kbu_cli PROPERTIES OUTPUT_NAME kbu)
-target_link_libraries(kbu_cli PRIVATE kbu_core)
+target_link_libraries(kbu_cli PRIVATE kbu_core ws2_32)
 kbu_set_warnings(kbu_cli)
 
 # 6단계 (18 §5): 2D 클라이언트 kbu_play.exe — Dear ImGui (MIT) + DirectX 11. 소스만 받아 정적 라이브러리로 빌드한다.

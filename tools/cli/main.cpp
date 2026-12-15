@@ -35,6 +35,8 @@ namespace kbu::cli {
 bool RunUniverseCommand(const std::string& cmd, const std::map<std::string, std::string>& opts, int& rc);
 int CmdPlay(const std::map<std::string, std::string>& opts);
 int CmdInputCheck(const std::map<std::string, std::string>& opts);
+int CmdServe(const std::map<std::string, std::string>& opts);
+int CmdConnect(const std::map<std::string, std::string>& opts);
 }
 
 namespace {
@@ -86,6 +88,9 @@ void Usage()
                 "  play:   --away 팀 --home 팀 [--seed N] [--pitch away|home|both|none] [--bat away|home|both|none]\n"
                 "          [--clutch(주요 상황만)] [--script 입력파일]   텍스트 모드 직접 플레이 (6단계)\n"
                 "  inputcheck: --games N(기본 40000) --seed N   사람 통로 + AI 기준 입력 vs 자동 경기 분포 비교\n"
+                "  serve:   --port N(기본 7310) --away 팀 --home 팀 --seed N [--pitch|--bat|--tactics|--running away|home|both|none]\n"
+                "           [--pace] [--clutch]   3D 클라이언트용 경기 서버 (127.0.0.1 전용, 디버그)\n"
+                "  connect: --port N [--drop N] [--quiet]   serve 시험용 클라이언트\n"
                 "유니버스 (5단계):\n"
                 "  new       --out 저장파일 [--pack DIR] [--seed N] [--year Y(기본: 팩 시작 연도)] [--force]\n"
                 "  advance   --save 저장파일 (--days N | --to YYYY-MM-DD | --to-phase 단계 | --seasons N) [--threads N]\n"
@@ -393,6 +398,12 @@ int main(int argc, char** argv)
     }
     if (a.command == "play") {
         return kbu::cli::CmdPlay(a.opts);
+    }
+    if (a.command == "serve") {
+        return kbu::cli::CmdServe(a.opts);
+    }
+    if (a.command == "connect") {
+        return kbu::cli::CmdConnect(a.opts);
     }
     if (a.command == "inputcheck") {
         return kbu::cli::CmdInputCheck(a.opts);

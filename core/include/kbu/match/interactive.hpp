@@ -124,6 +124,8 @@ public:
 
     std::vector<GameEvent> TakeEvents(); // 지난 호출 이후 이벤트
     std::vector<PlayScript> TakePlayScripts(); // 지난 호출 이후 연출 자료 (EnablePlayScripts 를 켠 경우만)
+    // 둘을 한 번에 (같은 시점까지). out 은 덮어쓴다
+    void TakeStream(std::vector<GameEvent>& outEvents, std::vector<PlayScript>& outScripts);
     void EnablePlayScripts(bool on);           // Start·BeginExternal 전에 부른다
     bool Finished() const;
     Result<GameSummary> Summary() const; // Finished() 이후

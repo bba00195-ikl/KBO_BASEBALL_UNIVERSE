@@ -159,6 +159,9 @@ HumanSwing AskSwing(const data::LoadedPack& pack, const DecisionRequest& r, Play
     return h;
 }
 
+} // namespace
+
+TeamId FindTeamId(const data::LoadedPack& pack, const std::string& key, std::size_t fallback); // serve_cmd.cpp 와 공용
 TeamId FindTeamId(const data::LoadedPack& pack, const std::string& key, std::size_t fallback)
 {
     if (!key.empty()) {
@@ -171,6 +174,8 @@ TeamId FindTeamId(const data::LoadedPack& pack, const std::string& key, std::siz
     const auto top = pack.TopTeams();
     return top[fallback % top.size()];
 }
+
+namespace {
 
 std::string Opt(const std::map<std::string, std::string>& o, const char* k, const char* def)
 {

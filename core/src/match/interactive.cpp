@@ -300,6 +300,15 @@ std::vector<PlayScript> InteractiveGame::TakePlayScripts()
     return out;
 }
 
+void InteractiveGame::TakeStream(std::vector<GameEvent>& outEvents, std::vector<PlayScript>& outScripts)
+{
+    std::lock_guard<std::mutex> lock(mutex);
+    outEvents.clear();
+    outScripts.clear();
+    outEvents.swap(events);
+    outScripts.swap(scripts);
+}
+
 void InteractiveGame::EnablePlayScripts(bool on)
 {
     std::lock_guard<std::mutex> lock(mutex);

@@ -557,7 +557,7 @@ class Builder:
     # ---------------------------------------------- 공통
     def career(self, p, origin):
         prof = p["profile"]
-        rows = p.get("top", [])
+        rows = [r for r in p.get("top", []) if not r.get("_expected")]  # 신규 외국인의 예상 기록은 등록일수에 넣지 않음
         days = 0
         for r in rows:
             g = r.get("G", 0) or 0
@@ -889,11 +889,54 @@ def adjust_2026(players):
             print(f"  수상자 명단에 없음(미등록): {key[0]} {key[1]}")
 
 
+def expected_line(pr, kind, asia_reliever, team):
+    """환산된 KBO 예상 비율 → 빌더가 읽는 KBO 1시즌 기록 형식 (가상 표본: 타자 400타석, 선발 550타자, 구원 250타자)."""
+    p = pr["pred"]
+    if kind == "H":
+        pa = 400.0
+        so, bb, hr = p["k"] * pa, p["bb"] * pa * 0.9, p["hr"] * pa
+        hbp = p["bb"] * pa * 0.1
+        ab = pa - bb - hbp - 4
+        h = hr + p["babip"] * (ab - so - hr)
+        x = max(0.0, p["iso"] * ab - 3 * hr)
+        b3 = 0.03 * x
+        b2 = x - 2 * b3
+        return {"year": 2026, "team": team, "G": 100, "PA": pa, "AB": ab, "H": h, "2B": b2, "3B": b3, "HR": hr,
+                "BB": bb, "HBP": hbp, "SO": so, "SB": 5, "CS": 2, "GDP": 8, "R": 0, "RBI": 0, "TB": 0, "E": 0,
+                "_expected": True}
+    starter = not asia_reliever  # KBO 외국인 투수는 거의 선발 (아시아쿼터 소프는 구원 가정)
+    tbf = 550.0 if starter else 250.0
+    so, bbh, hr = p["k"] * tbf, p["bb"] * tbf, p["hr"] * tbf
+    bb, hbp = bbh * 0.9, bbh * 0.1
+    h = hr + p["h"] * (tbf - so - bbh - hr)
+    ip = (tbf - h - bbh) / 3.0
+    g = ip / 5.6 if starter else ip / 1.0
+    return {"year": 2026, "team": team, "G": g, "GS": g if starter else 0, "TBF": tbf, "IP": ip, "H": h, "HR": hr,
+            "BB": bb, "HBP": hbp, "SO": so, "ER": p["era"] * ip / 9.0, "R": p["era"] * ip / 9.0 * 1.08,
+            "W": 0, "L": 0, "SV": 0, "HLD": 0, "_expected": True}
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     raw = json.loads((RAW / "players.json").read_text(encoding="utf-8"))
+    # 신규 외국인: 미국 기록을 과거 외국인 평균 환산 비율로 바꾼 예상 KBO 1시즌 기록 (tools/datapack/foreign_translate.py)
+    tr_path = ROOT / "data" / "raw" / "kbo_foreign" / "translation.json"
+    preds = json.loads(tr_path.read_text(encoding="utf-8"))["new"] if tr_path.exists() else {}
+    team_str = {}
+    for r in raw:
+        for t in r.get("top", []):
+            if t.get("year") == 2026 and r["org"] not in team_str:
+                team_str[r["org"]] = t["team"]
     for i, (org, name, kind, birth, hand, pos, ht, wt, sal) in enumerate(NEW_SIGNINGS):
-        raw.append({"id": 990001 + i, "org": org, "kind": kind, "top": [], "futures": [],
+        pr = preds.get(name, {})
+        top = []
+        if pr.get("pred") and all(v is not None for v in pr["pred"].values()):
+            top = [expected_line(pr, kind, org in ("KT",) and sal <= 200000, team_str.get(org, ""))]
+            if pr.get("birth"):
+                birth = pr["birth"]
+            if pr.get("throws"):
+                hand = ("좌투" if pr["throws"] == "L" else "우투") + {"L": "좌타", "S": "양타"}.get(pr.get("bats"), "우타")
+        raw.append({"id": 990001 + i, "org": org, "kind": kind, "top": top, "futures": [],
                     "profile": {"name": name, "birth": birth, "position": pos, "handed": hand, "height": ht,
                                 "weight": wt, "salary": sal, "salaryUnit": "달러", "entry": "27신규",
                                 "career": "2027 신규 외국인"}})

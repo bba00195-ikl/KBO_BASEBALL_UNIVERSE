@@ -160,7 +160,7 @@
     "CON_L": 41,
     "CON_R": 41,
     "POW_L": 38,
-    "POW_R": 34,
+    "POW_R": 33,
     "EYE": 32,
     "DIS": 38,
     "SPD": 47,
@@ -273,7 +273,7 @@
     "CON_R": 29,
     "POW_L": 24,
     "POW_R": 30,
-    "EYE": 30,
+    "EYE": 31,
     "DIS": 28,
     "SPD": 43,
     "STL": 48,
@@ -358,7 +358,7 @@
     "VS_L": 51,
     "VS_R": 54
    },
-   "fastballKmh": 142.2,
+   "fastballKmh": 142.1,
    "arsenal": [
     {
      "type": "FF",
@@ -500,7 +500,7 @@
     "VS_L": 47,
     "VS_R": 54
    },
-   "fastballKmh": 143.2,
+   "fastballKmh": 143.1,
    "arsenal": [
     {
      "type": "FF",
@@ -586,7 +586,7 @@
     "VS_L": 45,
     "VS_R": 51
    },
-   "fastballKmh": 141.2,
+   "fastballKmh": 141.1,
    "arsenal": [
     {
      "type": "FF",
@@ -728,7 +728,7 @@
     "BRS": 41,
     "BNT": 56,
     "LAU": 40,
-    "PUL": 54,
+    "PUL": 53,
     "FLD_RANGE": 49,
     "FLD_HANDS": 53,
     "FLD_REACT": 46,
@@ -987,10 +987,10 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 40,
+    "STF": 39,
     "CTL": 41,
     "CMD": 43,
-    "BRK": 41,
+    "BRK": 40,
     "STA": 63,
     "REC": 55,
     "CLU": 49,
@@ -1000,7 +1000,7 @@
     "VS_L": 45,
     "VS_R": 59
    },
-   "fastballKmh": 141.4,
+   "fastballKmh": 141.3,
    "arsenal": [
     {
      "type": "FF",
@@ -1008,19 +1008,19 @@
     },
     {
      "type": "CH",
-     "proficiency": 40
+     "proficiency": 39
     },
     {
      "type": "SL",
-     "proficiency": 42
+     "proficiency": 41
     },
     {
      "type": "CU",
-     "proficiency": 35
+     "proficiency": 34
     }
    ],
    "hidden": {
-    "POT": 42,
+    "POT": 41,
     "DUR": 67,
     "WRK": 61,
     "MEN": 44
@@ -1167,7 +1167,7 @@
    "batting": {
     "CON_L": 34,
     "CON_R": 38,
-    "POW_L": 32,
+    "POW_L": 31,
     "POW_R": 38,
     "EYE": 38,
     "DIS": 37,
@@ -1519,8 +1519,8 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 55,
-    "CTL": 67,
+    "STF": 54,
+    "CTL": 66,
     "CMD": 60,
     "BRK": 55,
     "STA": 64,
@@ -1532,7 +1532,7 @@
     "VS_L": 53,
     "VS_R": 57
    },
-   "fastballKmh": 139.2,
+   "fastballKmh": 139.1,
    "arsenal": [
     {
      "type": "FF",
@@ -1552,7 +1552,7 @@
     }
    ],
    "hidden": {
-    "POT": 58,
+    "POT": 57,
     "DUR": 69,
     "WRK": 48,
     "MEN": 42
@@ -1732,7 +1732,7 @@
     "CON_L": 40,
     "CON_R": 39,
     "POW_L": 40,
-    "POW_R": 37,
+    "POW_R": 36,
     "EYE": 52,
     "DIS": 46,
     "SPD": 39,
@@ -1790,7 +1790,7 @@
     "CON_L": 40,
     "CON_R": 35,
     "POW_L": 39,
-    "POW_R": 38,
+    "POW_R": 37,
     "EYE": 41,
     "DIS": 35,
     "SPD": 53,
@@ -2213,7 +2213,7 @@
     "POW_L": 51,
     "POW_R": 49,
     "EYE": 44,
-    "DIS": 47,
+    "DIS": 48,
     "SPD": 46,
     "STL": 46,
     "BRS": 42,
@@ -2288,7 +2288,7 @@
     "STF": 41,
     "CTL": 36,
     "CMD": 44,
-    "BRK": 44,
+    "BRK": 43,
     "STA": 43,
     "REC": 58,
     "CLU": 54,
@@ -2298,7 +2298,7 @@
     "VS_L": 55,
     "VS_R": 46
    },
-   "fastballKmh": 137.0,
+   "fastballKmh": 136.9,
    "arsenal": [
     {
      "type": "FF",
@@ -2306,11 +2306,11 @@
     },
     {
      "type": "FC",
-     "proficiency": 39
+     "proficiency": 38
     },
     {
      "type": "CH",
-     "proficiency": 39
+     "proficiency": 38
     }
    ],
    "hidden": {
@@ -2415,7 +2415,7 @@
     "EYE": 48,
     "DIS": 52,
     "SPD": 49,
-    "STL": 49,
+    "STL": 50,
     "BRS": 48,
     "BNT": 57,
     "LAU": 48,
@@ -2854,7 +2854,7 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 38,
+    "STF": 37,
     "CTL": 38,
     "CMD": 40,
     "BRK": 39,
@@ -2867,7 +2867,7 @@
     "VS_L": 44,
     "VS_R": 55
    },
-   "fastballKmh": 140.8,
+   "fastballKmh": 140.7,
    "arsenal": [
     {
      "type": "FF",
@@ -2950,7 +2950,7 @@
     "VS_L": 47,
     "VS_R": 56
    },
-   "fastballKmh": 140.7,
+   "fastballKmh": 140.6,
    "arsenal": [
     {
      "type": "FF",
@@ -3137,7 +3137,7 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 39,
+    "STF": 38,
     "CTL": 37,
     "CMD": 40,
     "BRK": 40,
@@ -3150,7 +3150,7 @@
     "VS_L": 54,
     "VS_R": 51
    },
-   "fastballKmh": 139.2,
+   "fastballKmh": 139.1,
    "arsenal": [
     {
      "type": "FF",
@@ -3166,7 +3166,7 @@
     }
    ],
    "hidden": {
-    "POT": 38,
+    "POT": 37,
     "DUR": 46,
     "WRK": 45,
     "MEN": 50
@@ -3755,10 +3755,10 @@
     "LED": 15
    },
    "pitching": {
-    "STF": 55,
+    "STF": 54,
     "CTL": 51,
     "CMD": 54,
-    "BRK": 56,
+    "BRK": 55,
     "STA": 32,
     "REC": 64,
     "CLU": 61,
@@ -3768,23 +3768,23 @@
     "VS_L": 55,
     "VS_R": 44
    },
-   "fastballKmh": 142.2,
+   "fastballKmh": 142.1,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 53
+     "proficiency": 52
     },
     {
      "type": "FS",
-     "proficiency": 49
+     "proficiency": 48
     },
     {
      "type": "FC",
-     "proficiency": 51
+     "proficiency": 50
     }
    ],
    "hidden": {
-    "POT": 57,
+    "POT": 56,
     "DUR": 43,
     "WRK": 62,
     "MEN": 42
@@ -3909,7 +3909,7 @@
     "VS_L": 47,
     "VS_R": 58
    },
-   "fastballKmh": 147.2,
+   "fastballKmh": 147.1,
    "arsenal": [
     {
      "type": "FF",
@@ -4191,7 +4191,7 @@
     "VS_L": 55,
     "VS_R": 49
    },
-   "fastballKmh": 139.9,
+   "fastballKmh": 139.8,
    "arsenal": [
     {
      "type": "FF",
@@ -4485,9 +4485,9 @@
    },
    "pitching": {
     "STF": 42,
-    "CTL": 37,
+    "CTL": 36,
     "CMD": 42,
-    "BRK": 43,
+    "BRK": 42,
     "STA": 40,
     "REC": 52,
     "CLU": 54,
@@ -4505,11 +4505,11 @@
     },
     {
      "type": "CH",
-     "proficiency": 44
+     "proficiency": 43
     },
     {
      "type": "CU",
-     "proficiency": 44
+     "proficiency": 43
     }
    ],
    "hidden": {
@@ -4580,7 +4580,7 @@
     "VS_L": 47,
     "VS_R": 55
    },
-   "fastballKmh": 142.1,
+   "fastballKmh": 142.0,
    "arsenal": [
     {
      "type": "FF",
@@ -4633,7 +4633,7 @@
    "batting": {
     "CON_L": 49,
     "CON_R": 47,
-    "POW_L": 46,
+    "POW_L": 45,
     "POW_R": 46,
     "EYE": 41,
     "DIS": 46,
@@ -4721,7 +4721,7 @@
     "VS_L": 44,
     "VS_R": 61
    },
-   "fastballKmh": 144.2,
+   "fastballKmh": 144.1,
    "arsenal": [
     {
      "type": "FF",
@@ -4864,7 +4864,7 @@
     "VS_L": 43,
     "VS_R": 55
    },
-   "fastballKmh": 133.6,
+   "fastballKmh": 133.5,
    "arsenal": [
     {
      "type": "FF",
@@ -4920,7 +4920,7 @@
     "POW_L": 43,
     "POW_R": 47,
     "EYE": 50,
-    "DIS": 54,
+    "DIS": 55,
     "SPD": 42,
     "STL": 43,
     "BRS": 47,
@@ -5053,7 +5053,7 @@
     "STF": 36,
     "CTL": 39,
     "CMD": 40,
-    "BRK": 38,
+    "BRK": 37,
     "STA": 43,
     "REC": 62,
     "CLU": 57,
@@ -5071,11 +5071,11 @@
     },
     {
      "type": "FS",
-     "proficiency": 32
+     "proficiency": 31
     },
     {
      "type": "FC",
-     "proficiency": 37
+     "proficiency": 36
     }
    ],
    "hidden": {
@@ -5134,7 +5134,7 @@
    },
    "pitching": {
     "STF": 37,
-    "CTL": 35,
+    "CTL": 34,
     "CMD": 37,
     "BRK": 38,
     "STA": 35,
@@ -5482,7 +5482,7 @@
     "VS_L": 55,
     "VS_R": 43
    },
-   "fastballKmh": 141.5,
+   "fastballKmh": 141.4,
    "arsenal": [
     {
      "type": "FF",
@@ -5565,7 +5565,7 @@
     "VS_L": 50,
     "VS_R": 58
    },
-   "fastballKmh": 141.0,
+   "fastballKmh": 140.9,
    "arsenal": [
     {
      "type": "FF",
@@ -5762,7 +5762,7 @@
     "VS_L": 44,
     "VS_R": 50
    },
-   "fastballKmh": 144.0,
+   "fastballKmh": 143.9,
    "arsenal": [
     {
      "type": "FF",
@@ -5890,8 +5890,8 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 49,
-    "CTL": 52,
+    "STF": 48,
+    "CTL": 51,
     "CMD": 49,
     "BRK": 48,
     "STA": 55,
@@ -5903,7 +5903,7 @@
     "VS_L": 53,
     "VS_R": 45
    },
-   "fastballKmh": 139.3,
+   "fastballKmh": 139.2,
    "arsenal": [
     {
      "type": "FF",
@@ -5923,7 +5923,7 @@
     }
    ],
    "hidden": {
-    "POT": 61,
+    "POT": 60,
     "DUR": 55,
     "WRK": 64,
     "MEN": 51
@@ -6014,9 +6014,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 40,
     "CON_R": 37,
-    "POW_L": 37,
+    "POW_L": 36,
     "POW_R": 36,
     "EYE": 41,
     "DIS": 40,
@@ -6221,7 +6221,7 @@
     "VS_L": 48,
     "VS_R": 60
    },
-   "fastballKmh": 143.0,
+   "fastballKmh": 142.9,
    "arsenal": [
     {
      "type": "FF",
@@ -6582,7 +6582,7 @@
     "CON_R": 41,
     "POW_L": 42,
     "POW_R": 43,
-    "EYE": 42,
+    "EYE": 43,
     "DIS": 41,
     "SPD": 56,
     "STL": 50,
@@ -6639,7 +6639,7 @@
     "CON_L": 40,
     "CON_R": 47,
     "POW_L": 44,
-    "POW_R": 50,
+    "POW_R": 49,
     "EYE": 49,
     "DIS": 40,
     "SPD": 56,
@@ -6954,7 +6954,7 @@
     "VS_L": 48,
     "VS_R": 52
    },
-   "fastballKmh": 143.2,
+   "fastballKmh": 143.1,
    "arsenal": [
     {
      "type": "FF",
@@ -7120,7 +7120,7 @@
     "VS_L": 45,
     "VS_R": 56
    },
-   "fastballKmh": 141.9,
+   "fastballKmh": 141.8,
    "arsenal": [
     {
      "type": "FF",
@@ -7174,7 +7174,7 @@
    "batting": {
     "CON_L": 36,
     "CON_R": 40,
-    "POW_L": 38,
+    "POW_L": 37,
     "POW_R": 44,
     "EYE": 34,
     "DIS": 32,
@@ -7183,7 +7183,7 @@
     "BRS": 46,
     "BNT": 57,
     "LAU": 44,
-    "PUL": 42,
+    "PUL": 41,
     "FLD_RANGE": 57,
     "FLD_HANDS": 53,
     "FLD_REACT": 52,
@@ -7417,7 +7417,7 @@
    "pitching": {
     "STF": 46,
     "CTL": 54,
-    "CMD": 49,
+    "CMD": 48,
     "BRK": 47,
     "STA": 59,
     "REC": 53,
@@ -7598,7 +7598,7 @@
     "VS_L": 43,
     "VS_R": 49
    },
-   "fastballKmh": 142.1,
+   "fastballKmh": 142.0,
    "arsenal": [
     {
      "type": "FF",
@@ -7879,7 +7879,7 @@
     "VS_L": 42,
     "VS_R": 52
    },
-   "fastballKmh": 142.2,
+   "fastballKmh": 142.1,
    "arsenal": [
     {
      "type": "FF",
@@ -7949,7 +7949,7 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 42,
+    "STF": 41,
     "CTL": 50,
     "CMD": 46,
     "BRK": 43,
@@ -7962,7 +7962,7 @@
     "VS_L": 52,
     "VS_R": 48
    },
-   "fastballKmh": 139.2,
+   "fastballKmh": 139.1,
    "arsenal": [
     {
      "type": "FF",
@@ -7982,7 +7982,7 @@
     }
    ],
    "hidden": {
-    "POT": 54,
+    "POT": 53,
     "DUR": 38,
     "WRK": 57,
     "MEN": 58
@@ -8097,7 +8097,7 @@
     "STF": 23,
     "CTL": 21,
     "CMD": 25,
-    "BRK": 25,
+    "BRK": 24,
     "STA": 35,
     "REC": 64,
     "CLU": 43,
@@ -8115,11 +8115,11 @@
     },
     {
      "type": "CH",
-     "proficiency": 17
+     "proficiency": 16
     },
     {
      "type": "SI",
-     "proficiency": 19
+     "proficiency": 18
     }
    ],
    "hidden": {
@@ -8156,7 +8156,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 38,
     "CON_R": 34,
     "POW_L": 43,
     "POW_R": 37,
@@ -8414,7 +8414,7 @@
    "batting": {
     "CON_L": 52,
     "CON_R": 50,
-    "POW_L": 61,
+    "POW_L": 60,
     "POW_R": 56,
     "EYE": 56,
     "DIS": 54,
@@ -8706,7 +8706,7 @@
     "VS_L": 47,
     "VS_R": 58
    },
-   "fastballKmh": 144.4,
+   "fastballKmh": 144.3,
    "arsenal": [
     {
      "type": "FF",
@@ -8835,8 +8835,8 @@
    },
    "pitching": {
     "STF": 45,
-    "CTL": 47,
-    "CMD": 47,
+    "CTL": 46,
+    "CMD": 46,
     "BRK": 45,
     "STA": 49,
     "REC": 46,
@@ -8847,7 +8847,7 @@
     "VS_L": 50,
     "VS_R": 41
    },
-   "fastballKmh": 138.8,
+   "fastballKmh": 138.7,
    "arsenal": [
     {
      "type": "FF",
@@ -8867,7 +8867,7 @@
     }
    ],
    "hidden": {
-    "POT": 57,
+    "POT": 56,
     "DUR": 56,
     "WRK": 33,
     "MEN": 57
@@ -8937,7 +8937,7 @@
     "VS_L": 48,
     "VS_R": 54
    },
-   "fastballKmh": 143.1,
+   "fastballKmh": 143.0,
    "arsenal": [
     {
      "type": "FF",
@@ -9159,7 +9159,7 @@
     "VS_L": 54,
     "VS_R": 48
    },
-   "fastballKmh": 138.8,
+   "fastballKmh": 138.7,
    "arsenal": [
     {
      "type": "FF",
@@ -9233,7 +9233,7 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 49,
+    "STF": 48,
     "CTL": 46,
     "CMD": 48,
     "BRK": 49,
@@ -9246,7 +9246,7 @@
     "VS_L": 41,
     "VS_R": 55
    },
-   "fastballKmh": 135.4,
+   "fastballKmh": 135.3,
    "arsenal": [
     {
      "type": "FF",
@@ -9262,7 +9262,7 @@
     }
    ],
    "hidden": {
-    "POT": 51,
+    "POT": 50,
     "DUR": 61,
     "WRK": 71,
     "MEN": 42
@@ -9439,7 +9439,7 @@
     "CON_L": 56,
     "CON_R": 58,
     "POW_L": 51,
-    "POW_R": 54,
+    "POW_R": 53,
     "EYE": 57,
     "DIS": 59,
     "SPD": 46,
@@ -9779,7 +9779,7 @@
     "VS_L": 58,
     "VS_R": 36
    },
-   "fastballKmh": 141.6,
+   "fastballKmh": 141.5,
    "arsenal": [
     {
      "type": "FF",
@@ -10061,7 +10061,7 @@
    "batting": {
     "CON_L": 41,
     "CON_R": 38,
-    "POW_L": 37,
+    "POW_L": 36,
     "POW_R": 35,
     "EYE": 36,
     "DIS": 36,
@@ -10137,8 +10137,8 @@
    },
    "pitching": {
     "STF": 48,
-    "CTL": 30,
-    "CMD": 40,
+    "CTL": 29,
+    "CMD": 39,
     "BRK": 48,
     "STA": 52,
     "REC": 59,
@@ -10232,7 +10232,7 @@
     "VS_L": 57,
     "VS_R": 47
    },
-   "fastballKmh": 140.6,
+   "fastballKmh": 140.5,
    "arsenal": [
     {
      "type": "FF",
@@ -10443,7 +10443,7 @@
    },
    "pitching": {
     "STF": 42,
-    "CTL": 42,
+    "CTL": 41,
     "CMD": 43,
     "BRK": 43,
     "STA": 55,
@@ -10455,7 +10455,7 @@
     "VS_L": 49,
     "VS_R": 51
    },
-   "fastballKmh": 139.9,
+   "fastballKmh": 139.8,
    "arsenal": [
     {
      "type": "FF",
@@ -10475,7 +10475,7 @@
     }
    ],
    "hidden": {
-    "POT": 50,
+    "POT": 49,
     "DUR": 52,
     "WRK": 43,
     "MEN": 39
@@ -10616,7 +10616,7 @@
    "pitching": {
     "STF": 39,
     "CTL": 43,
-    "CMD": 44,
+    "CMD": 43,
     "BRK": 40,
     "STA": 53,
     "REC": 60,
@@ -10704,7 +10704,7 @@
    },
    "pitching": {
     "STF": 43,
-    "CTL": 54,
+    "CTL": 53,
     "CMD": 48,
     "BRK": 43,
     "STA": 44,
@@ -10716,7 +10716,7 @@
     "VS_L": 49,
     "VS_R": 61
    },
-   "fastballKmh": 141.6,
+   "fastballKmh": 141.5,
    "arsenal": [
     {
      "type": "FF",
@@ -10732,7 +10732,7 @@
     }
    ],
    "hidden": {
-    "POT": 45,
+    "POT": 44,
     "DUR": 36,
     "WRK": 55,
     "MEN": 49
@@ -11215,7 +11215,7 @@
     "STF": 46,
     "CTL": 39,
     "CMD": 43,
-    "BRK": 47,
+    "BRK": 46,
     "STA": 54,
     "REC": 62,
     "CLU": 41,
@@ -11233,11 +11233,11 @@
     },
     {
      "type": "CH",
-     "proficiency": 54
+     "proficiency": 53
     },
     {
      "type": "FS",
-     "proficiency": 43
+     "proficiency": 42
     }
    ],
    "hidden": {
@@ -11366,7 +11366,7 @@
     "VS_L": 43,
     "VS_R": 51
    },
-   "fastballKmh": 138.1,
+   "fastballKmh": 138.0,
    "arsenal": [
     {
      "type": "FF",
@@ -11436,7 +11436,7 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 66,
+    "STF": 65,
     "CTL": 51,
     "CMD": 56,
     "BRK": 65,
@@ -11449,7 +11449,7 @@
     "VS_L": 46,
     "VS_R": 51
    },
-   "fastballKmh": 145.1,
+   "fastballKmh": 145.0,
    "arsenal": [
     {
      "type": "FF",
@@ -11465,7 +11465,7 @@
     }
    ],
    "hidden": {
-    "POT": 67,
+    "POT": 66,
     "DUR": 77,
     "WRK": 58,
     "MEN": 46
@@ -11501,7 +11501,7 @@
    "batting": {
     "CON_L": 39,
     "CON_R": 35,
-    "POW_L": 39,
+    "POW_L": 38,
     "POW_R": 34,
     "EYE": 39,
     "DIS": 35,
@@ -11647,7 +11647,7 @@
     "VS_L": 49,
     "VS_R": 57
    },
-   "fastballKmh": 141.4,
+   "fastballKmh": 141.3,
    "arsenal": [
     {
      "type": "FF",
@@ -11774,8 +11774,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 45,
-    "CTL": 41,
+    "STF": 44,
+    "CTL": 40,
     "CMD": 45,
     "BRK": 46,
     "STA": 38,
@@ -11791,7 +11791,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 42
+     "proficiency": 41
     },
     {
      "type": "CH",
@@ -11803,7 +11803,7 @@
     }
    ],
    "hidden": {
-    "POT": 49,
+    "POT": 48,
     "DUR": 40,
     "WRK": 48,
     "MEN": 64
@@ -12048,7 +12048,7 @@
     "VS_L": 57,
     "VS_R": 44
    },
-   "fastballKmh": 141.2,
+   "fastballKmh": 141.1,
    "arsenal": [
     {
      "type": "FF",
@@ -12258,8 +12258,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 59,
-    "CTL": 59,
+    "STF": 58,
+    "CTL": 58,
     "CMD": 56,
     "BRK": 58,
     "STA": 64,
@@ -12271,7 +12271,7 @@
     "VS_L": 55,
     "VS_R": 46
    },
-   "fastballKmh": 139.6,
+   "fastballKmh": 139.5,
    "arsenal": [
     {
      "type": "FF",
@@ -12291,7 +12291,7 @@
     }
    ],
    "hidden": {
-    "POT": 61,
+    "POT": 60,
     "DUR": 90,
     "WRK": 58,
     "MEN": 41
@@ -12346,8 +12346,8 @@
    },
    "pitching": {
     "STF": 60,
-    "CTL": 56,
-    "CMD": 56,
+    "CTL": 55,
+    "CMD": 55,
     "BRK": 60,
     "STA": 34,
     "REC": 60,
@@ -12358,7 +12358,7 @@
     "VS_L": 41,
     "VS_R": 51
    },
-   "fastballKmh": 143.6,
+   "fastballKmh": 143.5,
    "arsenal": [
     {
      "type": "FF",
@@ -12374,7 +12374,7 @@
     }
    ],
    "hidden": {
-    "POT": 63,
+    "POT": 62,
     "DUR": 53,
     "WRK": 60,
     "MEN": 48
@@ -12441,7 +12441,7 @@
     "VS_L": 46,
     "VS_R": 53
    },
-   "fastballKmh": 142.0,
+   "fastballKmh": 141.9,
    "arsenal": [
     {
      "type": "FF",
@@ -12715,7 +12715,7 @@
    },
    "pitching": null,
    "hidden": {
-    "POT": 52,
+    "POT": 51,
     "DUR": 50,
     "WRK": 59,
     "MEN": 35
@@ -12926,7 +12926,7 @@
     "VS_L": 53,
     "VS_R": 45
    },
-   "fastballKmh": 140.1,
+   "fastballKmh": 140.0,
    "arsenal": [
     {
      "type": "FF",
@@ -13223,7 +13223,7 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 48,
+    "STF": 47,
     "CTL": 46,
     "CMD": 48,
     "BRK": 48,
@@ -13236,11 +13236,11 @@
     "VS_L": 42,
     "VS_R": 55
    },
-   "fastballKmh": 142.7,
+   "fastballKmh": 142.6,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 44
+     "proficiency": 43
     },
     {
      "type": "CH",
@@ -13252,7 +13252,7 @@
     }
    ],
    "hidden": {
-    "POT": 52,
+    "POT": 51,
     "DUR": 51,
     "WRK": 48,
     "MEN": 43
@@ -13306,7 +13306,7 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 46,
+    "STF": 45,
     "CTL": 46,
     "CMD": 47,
     "BRK": 46,
@@ -13319,11 +13319,11 @@
     "VS_L": 60,
     "VS_R": 43
    },
-   "fastballKmh": 139.6,
+   "fastballKmh": 139.5,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 52
+     "proficiency": 51
     },
     {
      "type": "FC",
@@ -13389,7 +13389,7 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 45,
+    "STF": 44,
     "CTL": 42,
     "CMD": 44,
     "BRK": 45,
@@ -13402,7 +13402,7 @@
     "VS_L": 52,
     "VS_R": 56
    },
-   "fastballKmh": 140.8,
+   "fastballKmh": 140.7,
    "arsenal": [
     {
      "type": "FF",
@@ -13881,7 +13881,7 @@
    "batting": {
     "CON_L": 47,
     "CON_R": 43,
-    "POW_L": 57,
+    "POW_L": 56,
     "POW_R": 52,
     "EYE": 54,
     "DIS": 47,
@@ -13969,7 +13969,7 @@
     "VS_L": 51,
     "VS_R": 58
    },
-   "fastballKmh": 143.2,
+   "fastballKmh": 143.1,
    "arsenal": [
     {
      "type": "FF",
@@ -14052,7 +14052,7 @@
     "VS_L": 54,
     "VS_R": 46
    },
-   "fastballKmh": 141.8,
+   "fastballKmh": 141.7,
    "arsenal": [
     {
      "type": "FF",
@@ -14448,7 +14448,7 @@
     "CON_R": 36,
     "POW_L": 37,
     "POW_R": 32,
-    "EYE": 31,
+    "EYE": 32,
     "DIS": 35,
     "SPD": 48,
     "STL": 47,
@@ -14619,7 +14619,7 @@
     "CON_L": 39,
     "CON_R": 36,
     "POW_L": 51,
-    "POW_R": 54,
+    "POW_R": 53,
     "EYE": 42,
     "DIS": 38,
     "SPD": 39,
@@ -15045,7 +15045,7 @@
     "VS_L": 45,
     "VS_R": 56
    },
-   "fastballKmh": 137.7,
+   "fastballKmh": 137.6,
    "arsenal": [
     {
      "type": "FF",
@@ -15304,7 +15304,7 @@
     "CON_L": 51,
     "CON_R": 43,
     "POW_L": 52,
-    "POW_R": 51,
+    "POW_R": 50,
     "EYE": 56,
     "DIS": 50,
     "SPD": 50,
@@ -15551,8 +15551,8 @@
    "pitching": {
     "STF": 42,
     "CTL": 41,
-    "CMD": 43,
-    "BRK": 44,
+    "CMD": 42,
+    "BRK": 43,
     "STA": 41,
     "REC": 69,
     "CLU": 59,
@@ -15570,11 +15570,11 @@
     },
     {
      "type": "FC",
-     "proficiency": 51
+     "proficiency": 50
     },
     {
      "type": "FS",
-     "proficiency": 41
+     "proficiency": 40
     }
    ],
    "hidden": {
@@ -15847,7 +15847,7 @@
     "VS_L": 46,
     "VS_R": 60
    },
-   "fastballKmh": 142.1,
+   "fastballKmh": 142.0,
    "arsenal": [
     {
      "type": "FF",
@@ -16262,7 +16262,7 @@
    },
    "pitching": {
     "STF": 46,
-    "CTL": 37,
+    "CTL": 36,
     "CMD": 42,
     "BRK": 47,
     "STA": 52,
@@ -16274,7 +16274,7 @@
     "VS_L": 39,
     "VS_R": 52
    },
-   "fastballKmh": 144.7,
+   "fastballKmh": 144.6,
    "arsenal": [
     {
      "type": "FF",
@@ -16392,7 +16392,7 @@
     "BRS": 48,
     "BNT": 53,
     "LAU": 45,
-    "PUL": 44,
+    "PUL": 43,
     "FLD_RANGE": 47,
     "FLD_HANDS": 51,
     "FLD_REACT": 50,
@@ -16557,7 +16557,7 @@
     "CON_L": 40,
     "CON_R": 35,
     "POW_L": 39,
-    "POW_R": 36,
+    "POW_R": 35,
     "EYE": 40,
     "DIS": 36,
     "SPD": 53,
@@ -16701,7 +16701,7 @@
     "VS_L": 48,
     "VS_R": 56
    },
-   "fastballKmh": 147.6,
+   "fastballKmh": 147.5,
    "arsenal": [
     {
      "type": "FF",
@@ -16774,7 +16774,7 @@
     "STF": 38,
     "CTL": 27,
     "CMD": 38,
-    "BRK": 40,
+    "BRK": 39,
     "STA": 34,
     "REC": 54,
     "CLU": 50,
@@ -16792,11 +16792,11 @@
     },
     {
      "type": "FC",
-     "proficiency": 36
+     "proficiency": 35
     },
     {
      "type": "SL",
-     "proficiency": 33
+     "proficiency": 32
     }
    ],
    "hidden": {
@@ -16950,7 +16950,7 @@
     "VS_L": 44,
     "VS_R": 51
    },
-   "fastballKmh": 135.6,
+   "fastballKmh": 135.5,
    "arsenal": [
     {
      "type": "FF",
@@ -17033,7 +17033,7 @@
     "VS_L": 56,
     "VS_R": 48
    },
-   "fastballKmh": 140.2,
+   "fastballKmh": 140.1,
    "arsenal": [
     {
      "type": "FF",
@@ -17116,7 +17116,7 @@
     "VS_L": 50,
     "VS_R": 52
    },
-   "fastballKmh": 145.0,
+   "fastballKmh": 144.9,
    "arsenal": [
     {
      "type": "FF",
@@ -17274,7 +17274,7 @@
     "STF": 54,
     "CTL": 40,
     "CMD": 45,
-    "BRK": 54,
+    "BRK": 53,
     "STA": 39,
     "REC": 58,
     "CLU": 61,
@@ -17292,11 +17292,11 @@
     },
     {
      "type": "FC",
-     "proficiency": 52
+     "proficiency": 51
     },
     {
      "type": "CU",
-     "proficiency": 48
+     "proficiency": 47
     }
    ],
    "hidden": {
@@ -17367,7 +17367,7 @@
     "VS_L": 45,
     "VS_R": 56
    },
-   "fastballKmh": 144.9,
+   "fastballKmh": 144.8,
    "arsenal": [
     {
      "type": "FF",
@@ -17423,7 +17423,7 @@
     "POW_L": 30,
     "POW_R": 40,
     "EYE": 34,
-    "DIS": 36,
+    "DIS": 37,
     "SPD": 50,
     "STL": 53,
     "BRS": 51,
@@ -17610,8 +17610,8 @@
    },
    "pitching": {
     "STF": 47,
-    "CTL": 39,
-    "CMD": 46,
+    "CTL": 38,
+    "CMD": 45,
     "BRK": 48,
     "STA": 44,
     "REC": 71,
@@ -17638,7 +17638,7 @@
     }
    ],
    "hidden": {
-    "POT": 53,
+    "POT": 52,
     "DUR": 69,
     "WRK": 49,
     "MEN": 56
@@ -17775,7 +17775,7 @@
     "LED": 31
    },
    "pitching": {
-    "STF": 42,
+    "STF": 41,
     "CTL": 41,
     "CMD": 43,
     "BRK": 43,
@@ -17788,7 +17788,7 @@
     "VS_L": 42,
     "VS_R": 54
    },
-   "fastballKmh": 139.2,
+   "fastballKmh": 139.1,
    "arsenal": [
     {
      "type": "FF",
@@ -18155,7 +18155,7 @@
     "VS_L": 48,
     "VS_R": 59
    },
-   "fastballKmh": 142.6,
+   "fastballKmh": 142.5,
    "arsenal": [
     {
      "type": "FF",
@@ -18286,7 +18286,7 @@
     "LED": 15
    },
    "pitching": {
-    "STF": 51,
+    "STF": 50,
     "CTL": 45,
     "CMD": 48,
     "BRK": 51,
@@ -18299,11 +18299,11 @@
     "VS_L": 47,
     "VS_R": 56
    },
-   "fastballKmh": 136.2,
+   "fastballKmh": 136.1,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 48
+     "proficiency": 47
     },
     {
      "type": "CH",
@@ -18491,7 +18491,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 35,
+    "CON_L": 36,
     "CON_R": 40,
     "POW_L": 33,
     "POW_R": 39,
@@ -18860,7 +18860,7 @@
     "POW_L": 40,
     "POW_R": 36,
     "EYE": 39,
-    "DIS": 34,
+    "DIS": 35,
     "SPD": 57,
     "STL": 58,
     "BRS": 47,
@@ -18878,7 +18878,7 @@
    },
    "pitching": null,
    "hidden": {
-    "POT": 35,
+    "POT": 34,
     "DUR": 56,
     "WRK": 32,
     "MEN": 56
@@ -19172,7 +19172,7 @@
    "batting": {
     "CON_L": 37,
     "CON_R": 39,
-    "POW_L": 31,
+    "POW_L": 30,
     "POW_R": 39,
     "EYE": 36,
     "DIS": 37,
@@ -19321,7 +19321,7 @@
     "BRS": 51,
     "BNT": 58,
     "LAU": 47,
-    "PUL": 55,
+    "PUL": 54,
     "FLD_RANGE": 51,
     "FLD_HANDS": 48,
     "FLD_REACT": 49,
@@ -19510,7 +19510,7 @@
     "CON_L": 34,
     "CON_R": 40,
     "POW_L": 30,
-    "POW_R": 36,
+    "POW_R": 35,
     "EYE": 35,
     "DIS": 37,
     "SPD": 47,
@@ -19597,7 +19597,7 @@
     "VS_L": 45,
     "VS_R": 53
    },
-   "fastballKmh": 143.2,
+   "fastballKmh": 143.1,
    "arsenal": [
     {
      "type": "FF",
@@ -19669,7 +19669,7 @@
    "pitching": {
     "STF": 40,
     "CTL": 30,
-    "CMD": 38,
+    "CMD": 37,
     "BRK": 41,
     "STA": 54,
     "REC": 48,
@@ -19680,7 +19680,7 @@
     "VS_L": 46,
     "VS_R": 53
    },
-   "fastballKmh": 144.5,
+   "fastballKmh": 144.4,
    "arsenal": [
     {
      "type": "FF",
@@ -20098,7 +20098,7 @@
     "CON_L": 39,
     "CON_R": 35,
     "POW_L": 38,
-    "POW_R": 36,
+    "POW_R": 35,
     "EYE": 41,
     "DIS": 39,
     "SPD": 51,
@@ -20214,7 +20214,7 @@
    "batting": {
     "CON_L": 42,
     "CON_R": 40,
-    "POW_L": 38,
+    "POW_L": 37,
     "POW_R": 35,
     "EYE": 45,
     "DIS": 44,
@@ -20271,7 +20271,7 @@
    "batting": {
     "CON_L": 48,
     "CON_R": 45,
-    "POW_L": 52,
+    "POW_L": 51,
     "POW_R": 46,
     "EYE": 39,
     "DIS": 38,
@@ -20404,7 +20404,7 @@
    },
    "pitching": {
     "STF": 49,
-    "CTL": 65,
+    "CTL": 64,
     "CMD": 57,
     "BRK": 51,
     "STA": 69,
@@ -20416,7 +20416,7 @@
     "VS_L": 48,
     "VS_R": 48
    },
-   "fastballKmh": 143.4,
+   "fastballKmh": 143.3,
    "arsenal": [
     {
      "type": "FF",
@@ -20982,7 +20982,7 @@
     "VS_L": 40,
     "VS_R": 52
    },
-   "fastballKmh": 145.2,
+   "fastballKmh": 145.1,
    "arsenal": [
     {
      "type": "FF",
@@ -21038,12 +21038,12 @@
     "POW_R": 34,
     "EYE": 36,
     "DIS": 39,
-    "SPD": 50,
+    "SPD": 51,
     "STL": 50,
     "BRS": 43,
     "BNT": 56,
     "LAU": 48,
-    "PUL": 52,
+    "PUL": 51,
     "FLD_RANGE": 48,
     "FLD_HANDS": 56,
     "FLD_REACT": 54,
@@ -21428,7 +21428,7 @@
     "VS_L": 44,
     "VS_R": 52
    },
-   "fastballKmh": 145.2,
+   "fastballKmh": 145.1,
    "arsenal": [
     {
      "type": "FF",
@@ -21569,7 +21569,7 @@
     "VS_L": 44,
     "VS_R": 57
    },
-   "fastballKmh": 142.1,
+   "fastballKmh": 142.0,
    "arsenal": [
     {
      "type": "FF",
@@ -21793,7 +21793,7 @@
     "VS_L": 55,
     "VS_R": 45
    },
-   "fastballKmh": 139.3,
+   "fastballKmh": 139.2,
    "arsenal": [
     {
      "type": "FF",
@@ -22296,7 +22296,7 @@
     "VS_L": 54,
     "VS_R": 49
    },
-   "fastballKmh": 137.6,
+   "fastballKmh": 137.5,
    "arsenal": [
     {
      "type": "FF",
@@ -22371,7 +22371,7 @@
    },
    "pitching": {
     "STF": 36,
-    "CTL": 33,
+    "CTL": 32,
     "CMD": 38,
     "BRK": 38,
     "STA": 53,
@@ -22580,7 +22580,7 @@
    "batting": {
     "CON_L": 40,
     "CON_R": 40,
-    "POW_L": 39,
+    "POW_L": 38,
     "POW_R": 33,
     "EYE": 44,
     "DIS": 42,
@@ -22741,7 +22741,7 @@
     "STF": 38,
     "CTL": 34,
     "CMD": 39,
-    "BRK": 40,
+    "BRK": 39,
     "STA": 46,
     "REC": 48,
     "CLU": 57,
@@ -22759,11 +22759,11 @@
     },
     {
      "type": "SI",
-     "proficiency": 36
+     "proficiency": 35
     },
     {
      "type": "CU",
-     "proficiency": 31
+     "proficiency": 30
     }
    ],
    "hidden": {
@@ -23031,7 +23031,7 @@
     "VS_L": 45,
     "VS_R": 58
    },
-   "fastballKmh": 143.3,
+   "fastballKmh": 143.2,
    "arsenal": [
     {
      "type": "FF",
@@ -23223,7 +23223,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 53,
+    "CON_L": 54,
     "CON_R": 63,
     "POW_L": 52,
     "POW_R": 53,
@@ -23292,7 +23292,7 @@
     "BRS": 51,
     "BNT": 52,
     "LAU": 51,
-    "PUL": 51,
+    "PUL": 50,
     "FLD_RANGE": 46,
     "FLD_HANDS": 47,
     "FLD_REACT": 46,
@@ -23428,7 +23428,7 @@
     "VS_L": 43,
     "VS_R": 52
    },
-   "fastballKmh": 142.8,
+   "fastballKmh": 142.7,
    "arsenal": [
     {
      "type": "FF",
@@ -23640,8 +23640,8 @@
    "pitching": {
     "STF": 53,
     "CTL": 52,
-    "CMD": 53,
-    "BRK": 54,
+    "CMD": 52,
+    "BRK": 53,
     "STA": 30,
     "REC": 61,
     "CLU": 52,
@@ -23659,11 +23659,11 @@
     },
     {
      "type": "FS",
-     "proficiency": 42
+     "proficiency": 41
     },
     {
      "type": "SL",
-     "proficiency": 45
+     "proficiency": 44
     }
    ],
    "hidden": {
@@ -23792,7 +23792,7 @@
     "VS_L": 45,
     "VS_R": 56
    },
-   "fastballKmh": 141.2,
+   "fastballKmh": 141.1,
    "arsenal": [
     {
      "type": "FF",
@@ -23877,7 +23877,7 @@
     "VS_L": 49,
     "VS_R": 58
    },
-   "fastballKmh": 143.2,
+   "fastballKmh": 143.1,
    "arsenal": [
     {
      "type": "FF",
@@ -23948,7 +23948,7 @@
    },
    "pitching": {
     "STF": 56,
-    "CTL": 20,
+    "CTL": 19,
     "CMD": 41,
     "BRK": 55,
     "STA": 47,
@@ -23960,7 +23960,7 @@
     "VS_L": 50,
     "VS_R": 63
    },
-   "fastballKmh": 147.3,
+   "fastballKmh": 147.2,
    "arsenal": [
     {
      "type": "FF",
@@ -23976,7 +23976,7 @@
     }
    ],
    "hidden": {
-    "POT": 47,
+    "POT": 46,
     "DUR": 67,
     "WRK": 54,
     "MEN": 39
@@ -24033,7 +24033,7 @@
     "STF": 41,
     "CTL": 39,
     "CMD": 42,
-    "BRK": 43,
+    "BRK": 42,
     "STA": 50,
     "REC": 43,
     "CLU": 57,
@@ -24043,7 +24043,7 @@
     "VS_L": 46,
     "VS_R": 51
    },
-   "fastballKmh": 140.0,
+   "fastballKmh": 139.9,
    "arsenal": [
     {
      "type": "FF",
@@ -24051,15 +24051,15 @@
     },
     {
      "type": "CH",
-     "proficiency": 42
+     "proficiency": 41
     },
     {
      "type": "FS",
-     "proficiency": 40
+     "proficiency": 39
     },
     {
      "type": "SI",
-     "proficiency": 35
+     "proficiency": 34
     }
    ],
    "hidden": {
@@ -24222,7 +24222,7 @@
     "STL": 51,
     "BRS": 44,
     "BNT": 47,
-    "LAU": 47,
+    "LAU": 46,
     "PUL": 46,
     "FLD_RANGE": 49,
     "FLD_HANDS": 45,
@@ -24450,7 +24450,7 @@
     "VS_L": 49,
     "VS_R": 55
    },
-   "fastballKmh": 142.3,
+   "fastballKmh": 142.2,
    "arsenal": [
     {
      "type": "FF",
@@ -24533,7 +24533,7 @@
     "VS_L": 43,
     "VS_R": 53
    },
-   "fastballKmh": 139.0,
+   "fastballKmh": 138.9,
    "arsenal": [
     {
      "type": "FF",
@@ -25513,7 +25513,7 @@
     "VS_L": 44,
     "VS_R": 54
    },
-   "fastballKmh": 130.6,
+   "fastballKmh": 130.5,
    "arsenal": [
     {
      "type": "FF",
@@ -25692,7 +25692,7 @@
     "BRS": 51,
     "BNT": 58,
     "LAU": 45,
-    "PUL": 47,
+    "PUL": 46,
     "FLD_RANGE": 47,
     "FLD_HANDS": 47,
     "FLD_REACT": 44,
@@ -26076,7 +26076,7 @@
    "pitching": {
     "STF": 63,
     "CTL": 48,
-    "CMD": 53,
+    "CMD": 52,
     "BRK": 62,
     "STA": 40,
     "REC": 69,
@@ -26087,7 +26087,7 @@
     "VS_L": 52,
     "VS_R": 49
    },
-   "fastballKmh": 145.9,
+   "fastballKmh": 145.8,
    "arsenal": [
     {
      "type": "FF",
@@ -26217,7 +26217,7 @@
     "STF": 37,
     "CTL": 32,
     "CMD": 37,
-    "BRK": 39,
+    "BRK": 38,
     "STA": 35,
     "REC": 52,
     "CLU": 38,
@@ -26235,15 +26235,15 @@
     },
     {
      "type": "CH",
-     "proficiency": 46
+     "proficiency": 45
     },
     {
      "type": "SI",
-     "proficiency": 32
+     "proficiency": 31
     }
    ],
    "hidden": {
-    "POT": 51,
+    "POT": 50,
     "DUR": 74,
     "WRK": 48,
     "MEN": 50
@@ -26393,7 +26393,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 39,
     "CON_R": 32,
     "POW_L": 38,
     "POW_R": 36,
@@ -26691,7 +26691,7 @@
     "VS_L": 42,
     "VS_R": 54
    },
-   "fastballKmh": 142.8,
+   "fastballKmh": 142.7,
    "arsenal": [
     {
      "type": "FF",
@@ -26967,7 +26967,7 @@
    "batting": {
     "CON_L": 38,
     "CON_R": 35,
-    "POW_L": 38,
+    "POW_L": 37,
     "POW_R": 35,
     "EYE": 36,
     "DIS": 35,
@@ -27102,7 +27102,7 @@
     "STF": 40,
     "CTL": 42,
     "CMD": 41,
-    "BRK": 42,
+    "BRK": 41,
     "STA": 52,
     "REC": 63,
     "CLU": 59,
@@ -27120,11 +27120,11 @@
     },
     {
      "type": "CU",
-     "proficiency": 45
+     "proficiency": 44
     },
     {
      "type": "SI",
-     "proficiency": 34
+     "proficiency": 33
     }
    ],
    "hidden": {
@@ -27197,7 +27197,7 @@
     "VS_L": 48,
     "VS_R": 53
    },
-   "fastballKmh": 142.3,
+   "fastballKmh": 142.2,
    "arsenal": [
     {
      "type": "FF",
@@ -27351,9 +27351,9 @@
    },
    "pitching": {
     "STF": 43,
-    "CTL": 36,
+    "CTL": 35,
     "CMD": 42,
-    "BRK": 45,
+    "BRK": 44,
     "STA": 37,
     "REC": 54,
     "CLU": 58,
@@ -27371,11 +27371,11 @@
     },
     {
      "type": "FS",
-     "proficiency": 48
+     "proficiency": 47
     },
     {
      "type": "CU",
-     "proficiency": 37
+     "proficiency": 36
     }
    ],
    "hidden": {
@@ -28167,7 +28167,7 @@
     "CON_L": 76,
     "CON_R": 76,
     "POW_L": 59,
-    "POW_R": 63,
+    "POW_R": 62,
     "EYE": 47,
     "DIS": 57,
     "SPD": 41,
@@ -28243,8 +28243,8 @@
    "pitching": {
     "STF": 49,
     "CTL": 45,
-    "CMD": 48,
-    "BRK": 50,
+    "CMD": 47,
+    "BRK": 49,
     "STA": 34,
     "REC": 61,
     "CLU": 49,
@@ -28254,7 +28254,7 @@
     "VS_L": 62,
     "VS_R": 54
    },
-   "fastballKmh": 141.5,
+   "fastballKmh": 141.4,
    "arsenal": [
     {
      "type": "FF",
@@ -28262,11 +28262,11 @@
     },
     {
      "type": "FS",
-     "proficiency": 44
+     "proficiency": 43
     },
     {
      "type": "CU",
-     "proficiency": 43
+     "proficiency": 42
     }
    ],
    "hidden": {
@@ -28600,7 +28600,7 @@
     "VS_L": 48,
     "VS_R": 55
    },
-   "fastballKmh": 138.7,
+   "fastballKmh": 138.6,
    "arsenal": [
     {
      "type": "FF",
@@ -28761,8 +28761,8 @@
    "pitching": {
     "STF": 51,
     "CTL": 58,
-    "CMD": 56,
-    "BRK": 53,
+    "CMD": 55,
+    "BRK": 52,
     "STA": 39,
     "REC": 64,
     "CLU": 53,
@@ -28780,11 +28780,11 @@
     },
     {
      "type": "SI",
-     "proficiency": 61
+     "proficiency": 60
     },
     {
      "type": "FC",
-     "proficiency": 53
+     "proficiency": 52
     }
    ],
    "hidden": {
@@ -28855,7 +28855,7 @@
     "VS_L": 43,
     "VS_R": 50
    },
-   "fastballKmh": 144.8,
+   "fastballKmh": 144.7,
    "arsenal": [
     {
      "type": "FF",
@@ -28984,10 +28984,10 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 54,
+    "STF": 53,
     "CTL": 60,
     "CMD": 57,
-    "BRK": 55,
+    "BRK": 54,
     "STA": 67,
     "REC": 55,
     "CLU": 50,
@@ -28997,27 +28997,27 @@
     "VS_L": 45,
     "VS_R": 56
    },
-   "fastballKmh": 142.2,
+   "fastballKmh": 142.1,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 53
+     "proficiency": 52
     },
     {
      "type": "FC",
-     "proficiency": 55
+     "proficiency": 54
     },
     {
      "type": "CU",
-     "proficiency": 53
+     "proficiency": 52
     },
     {
      "type": "CH",
-     "proficiency": 49
+     "proficiency": 48
     }
    ],
    "hidden": {
-    "POT": 58,
+    "POT": 57,
     "DUR": 62,
     "WRK": 36,
     "MEN": 42
@@ -29084,7 +29084,7 @@
     "VS_L": 48,
     "VS_R": 56
    },
-   "fastballKmh": 144.4,
+   "fastballKmh": 144.3,
    "arsenal": [
     {
      "type": "FF",
@@ -29154,7 +29154,7 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 44,
+    "STF": 43,
     "CTL": 39,
     "CMD": 43,
     "BRK": 45,
@@ -29171,7 +29171,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 46
+     "proficiency": 45
     },
     {
      "type": "SL",
@@ -29183,7 +29183,7 @@
     }
    ],
    "hidden": {
-    "POT": 61,
+    "POT": 60,
     "DUR": 40,
     "WRK": 61,
     "MEN": 62
@@ -29250,7 +29250,7 @@
     "VS_L": 45,
     "VS_R": 50
    },
-   "fastballKmh": 142.9,
+   "fastballKmh": 142.8,
    "arsenal": [
     {
      "type": "FF",
@@ -29658,7 +29658,7 @@
    },
    "pitching": {
     "STF": 50,
-    "CTL": 50,
+    "CTL": 49,
     "CMD": 50,
     "BRK": 50,
     "STA": 37,
@@ -29686,7 +29686,7 @@
     }
    ],
    "hidden": {
-    "POT": 63,
+    "POT": 62,
     "DUR": 52,
     "WRK": 56,
     "MEN": 46
@@ -29811,7 +29811,7 @@
     "VS_L": 43,
     "VS_R": 53
    },
-   "fastballKmh": 141.7,
+   "fastballKmh": 141.6,
    "arsenal": [
     {
      "type": "FF",
@@ -29884,7 +29884,7 @@
     "STF": 36,
     "CTL": 37,
     "CMD": 39,
-    "BRK": 38,
+    "BRK": 37,
     "STA": 57,
     "REC": 59,
     "CLU": 48,
@@ -29894,7 +29894,7 @@
     "VS_L": 45,
     "VS_R": 50
    },
-   "fastballKmh": 143.9,
+   "fastballKmh": 143.8,
    "arsenal": [
     {
      "type": "FF",
@@ -29902,11 +29902,11 @@
     },
     {
      "type": "SL",
-     "proficiency": 43
+     "proficiency": 42
     },
     {
      "type": "FC",
-     "proficiency": 32
+     "proficiency": 31
     }
    ],
    "hidden": {
@@ -30007,7 +30007,7 @@
    "batting": {
     "CON_L": 29,
     "CON_R": 30,
-    "POW_L": 32,
+    "POW_L": 31,
     "POW_R": 39,
     "EYE": 32,
     "DIS": 27,
@@ -30433,8 +30433,8 @@
     "CON_L": 37,
     "CON_R": 43,
     "POW_L": 31,
-    "POW_R": 40,
-    "EYE": 41,
+    "POW_R": 39,
+    "EYE": 42,
     "DIS": 42,
     "SPD": 51,
     "STL": 49,
@@ -30512,7 +30512,7 @@
     "STF": 48,
     "CTL": 43,
     "CMD": 47,
-    "BRK": 50,
+    "BRK": 49,
     "STA": 57,
     "REC": 37,
     "CLU": 50,
@@ -30522,7 +30522,7 @@
     "VS_L": 43,
     "VS_R": 52
    },
-   "fastballKmh": 141.2,
+   "fastballKmh": 141.1,
    "arsenal": [
     {
      "type": "FF",
@@ -30530,19 +30530,19 @@
     },
     {
      "type": "FS",
-     "proficiency": 43
+     "proficiency": 42
     },
     {
      "type": "SI",
-     "proficiency": 49
+     "proficiency": 48
     },
     {
      "type": "CH",
-     "proficiency": 44
+     "proficiency": 43
     }
    ],
    "hidden": {
-    "POT": 46,
+    "POT": 45,
     "DUR": 65,
     "WRK": 52,
     "MEN": 53
@@ -30598,7 +30598,7 @@
    "pitching": {
     "STF": 45,
     "CTL": 38,
-    "CMD": 44,
+    "CMD": 43,
     "BRK": 46,
     "STA": 41,
     "REC": 50,
@@ -30609,7 +30609,7 @@
     "VS_L": 46,
     "VS_R": 52
    },
-   "fastballKmh": 143.7,
+   "fastballKmh": 143.6,
    "arsenal": [
     {
      "type": "FF",
@@ -30821,9 +30821,9 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 42,
-    "CMD": 45,
+    "STF": 39,
+    "CTL": 41,
+    "CMD": 44,
     "BRK": 41,
     "STA": 49,
     "REC": 46,
@@ -30834,11 +30834,11 @@
     "VS_L": 47,
     "VS_R": 55
    },
-   "fastballKmh": 143.8,
+   "fastballKmh": 143.7,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 51
+     "proficiency": 50
     },
     {
      "type": "CH",
@@ -31018,7 +31018,7 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 46,
+    "STF": 45,
     "CTL": 37,
     "CMD": 43,
     "BRK": 46,
@@ -31035,7 +31035,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 44
+     "proficiency": 43
     },
     {
      "type": "FS",
@@ -31314,7 +31314,7 @@
     "VS_L": 49,
     "VS_R": 53
    },
-   "fastballKmh": 141.9,
+   "fastballKmh": 141.8,
    "arsenal": [
     {
      "type": "FF",
@@ -31539,7 +31539,7 @@
    "batting": {
     "CON_L": 23,
     "CON_R": 31,
-    "POW_L": 33,
+    "POW_L": 32,
     "POW_R": 42,
     "EYE": 36,
     "DIS": 28,
@@ -31627,7 +31627,7 @@
     "VS_L": 47,
     "VS_R": 54
    },
-   "fastballKmh": 142.2,
+   "fastballKmh": 142.1,
    "arsenal": [
     {
      "type": "FF",
@@ -31688,7 +31688,7 @@
     "BRS": 54,
     "BNT": 59,
     "LAU": 40,
-    "PUL": 47,
+    "PUL": 46,
     "FLD_RANGE": 52,
     "FLD_HANDS": 45,
     "FLD_REACT": 48,
@@ -31837,7 +31837,7 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 38,
+    "STF": 37,
     "CTL": 33,
     "CMD": 38,
     "BRK": 39,
@@ -31854,7 +31854,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 48
+     "proficiency": 47
     },
     {
      "type": "CU",
@@ -32152,7 +32152,7 @@
    "batting": {
     "CON_L": 39,
     "CON_R": 34,
-    "POW_L": 33,
+    "POW_L": 32,
     "POW_R": 31,
     "EYE": 35,
     "DIS": 35,
@@ -32464,7 +32464,7 @@
     "VS_L": 44,
     "VS_R": 50
    },
-   "fastballKmh": 143.6,
+   "fastballKmh": 143.5,
    "arsenal": [
     {
      "type": "FF",
@@ -32688,7 +32688,7 @@
    "batting": {
     "CON_L": 37,
     "CON_R": 32,
-    "POW_L": 41,
+    "POW_L": 40,
     "POW_R": 36,
     "EYE": 39,
     "DIS": 33,
@@ -32744,7 +32744,7 @@
    },
    "batting": {
     "CON_L": 37,
-    "CON_R": 32,
+    "CON_R": 33,
     "POW_L": 39,
     "POW_R": 32,
     "EYE": 37,
@@ -32869,7 +32869,7 @@
     "STL": 52,
     "BRS": 40,
     "BNT": 53,
-    "LAU": 44,
+    "LAU": 43,
     "PUL": 50,
     "FLD_RANGE": 48,
     "FLD_HANDS": 50,
@@ -32949,7 +32949,7 @@
     "VS_L": 50,
     "VS_R": 48
    },
-   "fastballKmh": 139.5,
+   "fastballKmh": 139.4,
    "arsenal": [
     {
      "type": "FF",
@@ -33076,7 +33076,7 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 50,
+    "STF": 49,
     "CTL": 42,
     "CMD": 45,
     "BRK": 49,
@@ -33089,11 +33089,11 @@
     "VS_L": 47,
     "VS_R": 54
    },
-   "fastballKmh": 146.2,
+   "fastballKmh": 146.1,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 48
+     "proficiency": 47
     },
     {
      "type": "CH",
@@ -33357,7 +33357,7 @@
    },
    "pitching": {
     "STF": 35,
-    "CTL": 32,
+    "CTL": 31,
     "CMD": 36,
     "BRK": 37,
     "STA": 51,
@@ -33369,7 +33369,7 @@
     "VS_L": 49,
     "VS_R": 55
    },
-   "fastballKmh": 143.8,
+   "fastballKmh": 143.7,
    "arsenal": [
     {
      "type": "FF",
@@ -33385,7 +33385,7 @@
     }
    ],
    "hidden": {
-    "POT": 44,
+    "POT": 43,
     "DUR": 45,
     "WRK": 55,
     "MEN": 54
@@ -33539,7 +33539,7 @@
     "CON_L": 57,
     "CON_R": 52,
     "POW_L": 58,
-    "POW_R": 56,
+    "POW_R": 55,
     "EYE": 40,
     "DIS": 45,
     "SPD": 50,
@@ -33547,7 +33547,7 @@
     "BRS": 50,
     "BNT": 54,
     "LAU": 44,
-    "PUL": 55,
+    "PUL": 54,
     "FLD_RANGE": 42,
     "FLD_HANDS": 45,
     "FLD_REACT": 42,
@@ -33696,10 +33696,10 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 52,
-    "CTL": 53,
+    "STF": 51,
+    "CTL": 52,
     "CMD": 54,
-    "BRK": 53,
+    "BRK": 52,
     "STA": 59,
     "REC": 53,
     "CLU": 51,
@@ -33709,7 +33709,7 @@
     "VS_L": 46,
     "VS_R": 57
    },
-   "fastballKmh": 140.6,
+   "fastballKmh": 140.5,
    "arsenal": [
     {
      "type": "FF",
@@ -33717,19 +33717,19 @@
     },
     {
      "type": "FS",
-     "proficiency": 56
+     "proficiency": 55
     },
     {
      "type": "SL",
-     "proficiency": 48
+     "proficiency": 47
     },
     {
      "type": "FC",
-     "proficiency": 40
+     "proficiency": 39
     }
    ],
    "hidden": {
-    "POT": 61,
+    "POT": 60,
     "DUR": 49,
     "WRK": 64,
     "MEN": 43
@@ -33796,7 +33796,7 @@
     "VS_L": 49,
     "VS_R": 58
    },
-   "fastballKmh": 142.2,
+   "fastballKmh": 142.1,
    "arsenal": [
     {
      "type": "FF",
@@ -33962,7 +33962,7 @@
     "VS_L": 58,
     "VS_R": 39
    },
-   "fastballKmh": 138.9,
+   "fastballKmh": 138.8,
    "arsenal": [
     {
      "type": "FF",
@@ -34092,7 +34092,7 @@
    "pitching": {
     "STF": 40,
     "CTL": 27,
-    "CMD": 36,
+    "CMD": 35,
     "BRK": 41,
     "STA": 40,
     "REC": 58,
@@ -34103,7 +34103,7 @@
     "VS_L": 43,
     "VS_R": 56
    },
-   "fastballKmh": 141.1,
+   "fastballKmh": 141.0,
    "arsenal": [
     {
      "type": "FF",
@@ -34213,7 +34213,7 @@
    "batting": {
     "CON_L": 48,
     "CON_R": 42,
-    "POW_L": 44,
+    "POW_L": 43,
     "POW_R": 39,
     "EYE": 41,
     "DIS": 41,
@@ -34372,7 +34372,7 @@
    },
    "pitching": {
     "STF": 38,
-    "CTL": 35,
+    "CTL": 34,
     "CMD": 39,
     "BRK": 40,
     "STA": 35,
@@ -34467,7 +34467,7 @@
     "VS_L": 43,
     "VS_R": 50
    },
-   "fastballKmh": 143.9,
+   "fastballKmh": 143.8,
    "arsenal": [
     {
      "type": "FF",
@@ -34537,7 +34537,7 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 24,
+    "STF": 23,
     "CTL": 21,
     "CMD": 25,
     "BRK": 25,
@@ -34554,7 +34554,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 39
+     "proficiency": 38
     },
     {
      "type": "CH",
@@ -34566,7 +34566,7 @@
     }
    ],
    "hidden": {
-    "POT": 25,
+    "POT": 24,
     "DUR": 45,
     "WRK": 70,
     "MEN": 49
@@ -34605,7 +34605,7 @@
     "CON_R": 49,
     "POW_L": 39,
     "POW_R": 43,
-    "EYE": 45,
+    "EYE": 46,
     "DIS": 46,
     "SPD": 51,
     "STL": 49,
@@ -34748,7 +34748,7 @@
     "VS_L": 56,
     "VS_R": 50
    },
-   "fastballKmh": 139.7,
+   "fastballKmh": 139.6,
    "arsenal": [
     {
      "type": "FF",
@@ -34886,7 +34886,7 @@
    "batting": {
     "CON_L": 38,
     "CON_R": 45,
-    "POW_L": 32,
+    "POW_L": 31,
     "POW_R": 40,
     "EYE": 43,
     "DIS": 40,
@@ -35277,7 +35277,7 @@
    "pitching": {
     "STF": 43,
     "CTL": 40,
-    "CMD": 44,
+    "CMD": 43,
     "BRK": 45,
     "STA": 44,
     "REC": 60,
@@ -35342,7 +35342,7 @@
     "CON_L": 40,
     "CON_R": 43,
     "POW_L": 35,
-    "POW_R": 39,
+    "POW_R": 38,
     "EYE": 46,
     "DIS": 44,
     "SPD": 52,
@@ -35559,7 +35559,7 @@
     "STF": 37,
     "CTL": 32,
     "CMD": 38,
-    "BRK": 39,
+    "BRK": 38,
     "STA": 47,
     "REC": 54,
     "CLU": 54,
@@ -35569,7 +35569,7 @@
     "VS_L": 45,
     "VS_R": 57
    },
-   "fastballKmh": 139.8,
+   "fastballKmh": 139.7,
    "arsenal": [
     {
      "type": "FF",
@@ -35577,15 +35577,15 @@
     },
     {
      "type": "SI",
-     "proficiency": 39
+     "proficiency": 38
     },
     {
      "type": "FC",
-     "proficiency": 26
+     "proficiency": 25
     }
    ],
    "hidden": {
-    "POT": 45,
+    "POT": 44,
     "DUR": 20,
     "WRK": 71,
     "MEN": 59
@@ -35681,7 +35681,7 @@
     "CON_R": 38,
     "POW_L": 40,
     "POW_R": 39,
-    "EYE": 36,
+    "EYE": 37,
     "DIS": 35,
     "SPD": 54,
     "STL": 46,
@@ -35748,7 +35748,7 @@
     "BRS": 38,
     "BNT": 51,
     "LAU": 55,
-    "PUL": 45,
+    "PUL": 44,
     "FLD_RANGE": 50,
     "FLD_HANDS": 49,
     "FLD_REACT": 47,
@@ -35907,7 +35907,7 @@
     "STF": 54,
     "CTL": 39,
     "CMD": 49,
-    "BRK": 55,
+    "BRK": 54,
     "STA": 36,
     "REC": 80,
     "CLU": 47,
@@ -35917,7 +35917,7 @@
     "VS_L": 54,
     "VS_R": 46
    },
-   "fastballKmh": 141.3,
+   "fastballKmh": 141.2,
    "arsenal": [
     {
      "type": "FF",
@@ -35925,15 +35925,15 @@
     },
     {
      "type": "FC",
-     "proficiency": 57
+     "proficiency": 56
     },
     {
      "type": "FS",
-     "proficiency": 50
+     "proficiency": 49
     }
    ],
    "hidden": {
-    "POT": 64,
+    "POT": 63,
     "DUR": 43,
     "WRK": 67,
     "MEN": 46
@@ -36057,7 +36057,7 @@
     "VS_L": 55,
     "VS_R": 46
    },
-   "fastballKmh": 143.3,
+   "fastballKmh": 143.2,
    "arsenal": [
     {
      "type": "FF",
@@ -36140,7 +36140,7 @@
     "VS_L": 50,
     "VS_R": 59
    },
-   "fastballKmh": 143.4,
+   "fastballKmh": 143.3,
    "arsenal": [
     {
      "type": "FF",
@@ -36248,17 +36248,17 @@
    },
    "batting": {
     "CON_L": 39,
-    "CON_R": 32,
+    "CON_R": 33,
     "POW_L": 42,
     "POW_R": 37,
-    "EYE": 35,
+    "EYE": 36,
     "DIS": 29,
     "SPD": 40,
     "STL": 45,
     "BRS": 46,
     "BNT": 47,
     "LAU": 44,
-    "PUL": 54,
+    "PUL": 53,
     "FLD_RANGE": 55,
     "FLD_HANDS": 41,
     "FLD_REACT": 48,
@@ -36651,7 +36651,7 @@
     "VS_L": 50,
     "VS_R": 54
    },
-   "fastballKmh": 141.0,
+   "fastballKmh": 140.9,
    "arsenal": [
     {
      "type": "FF",
@@ -36821,7 +36821,7 @@
     "VS_L": 45,
     "VS_R": 50
    },
-   "fastballKmh": 143.0,
+   "fastballKmh": 142.9,
    "arsenal": [
     {
      "type": "FF",
@@ -36904,7 +36904,7 @@
     "VS_L": 45,
     "VS_R": 54
    },
-   "fastballKmh": 142.7,
+   "fastballKmh": 142.6,
    "arsenal": [
     {
      "type": "FF",
@@ -36974,7 +36974,7 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 37,
+    "STF": 36,
     "CTL": 29,
     "CMD": 36,
     "BRK": 38,
@@ -36987,7 +36987,7 @@
     "VS_L": 43,
     "VS_R": 55
    },
-   "fastballKmh": 140.8,
+   "fastballKmh": 140.7,
    "arsenal": [
     {
      "type": "FF",
@@ -37211,7 +37211,7 @@
     "VS_L": 51,
     "VS_R": 50
    },
-   "fastballKmh": 143.9,
+   "fastballKmh": 143.8,
    "arsenal": [
     {
      "type": "FF",
@@ -37267,7 +37267,7 @@
    },
    "batting": {
     "CON_L": 50,
-    "CON_R": 53,
+    "CON_R": 54,
     "POW_L": 52,
     "POW_R": 57,
     "EYE": 35,
@@ -37413,7 +37413,7 @@
     "VS_L": 44,
     "VS_R": 59
    },
-   "fastballKmh": 142.2,
+   "fastballKmh": 142.1,
    "arsenal": [
     {
      "type": "FF",
@@ -37664,7 +37664,7 @@
     "VS_L": 57,
     "VS_R": 43
    },
-   "fastballKmh": 142.8,
+   "fastballKmh": 142.7,
    "arsenal": [
     {
      "type": "FF",
@@ -37719,7 +37719,7 @@
     "CON_R": 34,
     "POW_L": 39,
     "POW_R": 38,
-    "EYE": 37,
+    "EYE": 38,
     "DIS": 36,
     "SPD": 48,
     "STL": 44,
@@ -37947,7 +37947,7 @@
     "VS_L": 44,
     "VS_R": 55
    },
-   "fastballKmh": 140.5,
+   "fastballKmh": 140.4,
    "arsenal": [
     {
      "type": "FF",
@@ -38077,8 +38077,8 @@
    },
    "pitching": {
     "STF": 51,
-    "CTL": 36,
-    "CMD": 43,
+    "CTL": 35,
+    "CMD": 42,
     "BRK": 50,
     "STA": 35,
     "REC": 70,
@@ -38172,7 +38172,7 @@
     "VS_L": 55,
     "VS_R": 46
    },
-   "fastballKmh": 138.0,
+   "fastballKmh": 137.9,
    "arsenal": [
     {
      "type": "FF",
@@ -38423,7 +38423,7 @@
     "CON_L": 38,
     "CON_R": 33,
     "POW_L": 42,
-    "POW_R": 38,
+    "POW_R": 37,
     "EYE": 45,
     "DIS": 39,
     "SPD": 40,
@@ -38512,7 +38512,7 @@
     "VS_L": 60,
     "VS_R": 52
    },
-   "fastballKmh": 140.0,
+   "fastballKmh": 139.9,
    "arsenal": [
     {
      "type": "FF",
@@ -38779,7 +38779,7 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 37,
+    "STF": 36,
     "CTL": 37,
     "CMD": 39,
     "BRK": 38,
@@ -39066,7 +39066,7 @@
     "LED": 32
    },
    "pitching": {
-    "STF": 64,
+    "STF": 63,
     "CTL": 60,
     "CMD": 54,
     "BRK": 62,
@@ -39079,11 +39079,11 @@
     "VS_L": 49,
     "VS_R": 50
    },
-   "fastballKmh": 146.8,
+   "fastballKmh": 146.7,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 58
+     "proficiency": 57
     },
     {
      "type": "FS",
@@ -39154,9 +39154,9 @@
    },
    "pitching": {
     "STF": 50,
-    "CTL": 55,
+    "CTL": 54,
     "CMD": 51,
-    "BRK": 51,
+    "BRK": 50,
     "STA": 63,
     "REC": 51,
     "CLU": 59,
@@ -39166,7 +39166,7 @@
     "VS_L": 56,
     "VS_R": 47
    },
-   "fastballKmh": 141.9,
+   "fastballKmh": 141.8,
    "arsenal": [
     {
      "type": "FF",
@@ -39174,19 +39174,19 @@
     },
     {
      "type": "FS",
-     "proficiency": 47
+     "proficiency": 46
     },
     {
      "type": "CH",
-     "proficiency": 49
+     "proficiency": 48
     },
     {
      "type": "SL",
-     "proficiency": 41
+     "proficiency": 40
     }
    ],
    "hidden": {
-    "POT": 53,
+    "POT": 52,
     "DUR": 66,
     "WRK": 42,
     "MEN": 33
@@ -39253,7 +39253,7 @@
     "VS_L": 57,
     "VS_R": 49
    },
-   "fastballKmh": 140.8,
+   "fastballKmh": 140.7,
    "arsenal": [
     {
      "type": "FF",
@@ -39727,7 +39727,7 @@
     "STF": 45,
     "CTL": 46,
     "CMD": 46,
-    "BRK": 47,
+    "BRK": 46,
     "STA": 38,
     "REC": 37,
     "CLU": 56,
@@ -39745,11 +39745,11 @@
     },
     {
      "type": "SI",
-     "proficiency": 46
+     "proficiency": 45
     },
     {
      "type": "CU",
-     "proficiency": 45
+     "proficiency": 44
     }
    ],
    "hidden": {
@@ -39820,7 +39820,7 @@
     "VS_L": 44,
     "VS_R": 54
    },
-   "fastballKmh": 142.3,
+   "fastballKmh": 142.2,
    "arsenal": [
     {
      "type": "FF",
@@ -40032,7 +40032,7 @@
    },
    "pitching": {
     "STF": 58,
-    "CTL": 53,
+    "CTL": 52,
     "CMD": 53,
     "BRK": 57,
     "STA": 63,
@@ -40044,7 +40044,7 @@
     "VS_L": 47,
     "VS_R": 55
    },
-   "fastballKmh": 145.3,
+   "fastballKmh": 145.2,
    "arsenal": [
     {
      "type": "FF",
@@ -40504,7 +40504,7 @@
     "BRS": 49,
     "BNT": 46,
     "LAU": 48,
-    "PUL": 54,
+    "PUL": 53,
     "FLD_RANGE": 43,
     "FLD_HANDS": 54,
     "FLD_REACT": 45,
@@ -40666,7 +40666,7 @@
     "VS_L": 47,
     "VS_R": 52
    },
-   "fastballKmh": 142.4,
+   "fastballKmh": 142.3,
    "arsenal": [
     {
      "type": "FF",
@@ -40939,7 +40939,7 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 35,
+    "STF": 34,
     "CTL": 33,
     "CMD": 35,
     "BRK": 36,
@@ -41035,7 +41035,7 @@
     "VS_L": 47,
     "VS_R": 48
    },
-   "fastballKmh": 139.8,
+   "fastballKmh": 139.7,
    "arsenal": [
     {
      "type": "FF",
@@ -41092,7 +41092,7 @@
     "CON_L": 39,
     "CON_R": 34,
     "POW_L": 38,
-    "POW_R": 36,
+    "POW_R": 35,
     "EYE": 32,
     "DIS": 34,
     "SPD": 48,
@@ -41323,7 +41323,7 @@
     "POW_L": 37,
     "POW_R": 36,
     "EYE": 43,
-    "DIS": 41,
+    "DIS": 42,
     "SPD": 64,
     "STL": 62,
     "BRS": 62,
@@ -42020,7 +42020,7 @@
     "VS_L": 59,
     "VS_R": 39
    },
-   "fastballKmh": 141.5,
+   "fastballKmh": 141.4,
    "arsenal": [
     {
      "type": "FF",
@@ -42190,7 +42190,7 @@
     "VS_L": 44,
     "VS_R": 54
    },
-   "fastballKmh": 143.4,
+   "fastballKmh": 143.3,
    "arsenal": [
     {
      "type": "FF",
@@ -42319,7 +42319,7 @@
    },
    "pitching": {
     "STF": 50,
-    "CTL": 47,
+    "CTL": 46,
     "CMD": 50,
     "BRK": 51,
     "STA": 37,
@@ -42347,7 +42347,7 @@
     }
    ],
    "hidden": {
-    "POT": 63,
+    "POT": 62,
     "DUR": 65,
     "WRK": 40,
     "MEN": 47
@@ -42657,9 +42657,9 @@
    },
    "pitching": {
     "STF": 44,
-    "CTL": 48,
+    "CTL": 47,
     "CMD": 45,
-    "BRK": 45,
+    "BRK": 44,
     "STA": 36,
     "REC": 54,
     "CLU": 65,
@@ -42669,7 +42669,7 @@
     "VS_L": 42,
     "VS_R": 52
    },
-   "fastballKmh": 139.3,
+   "fastballKmh": 139.2,
    "arsenal": [
     {
      "type": "FF",
@@ -42677,15 +42677,15 @@
     },
     {
      "type": "FC",
-     "proficiency": 43
+     "proficiency": 42
     },
     {
      "type": "CH",
-     "proficiency": 32
+     "proficiency": 31
     }
    ],
    "hidden": {
-    "POT": 39,
+    "POT": 38,
     "DUR": 47,
     "WRK": 70,
     "MEN": 55
@@ -43172,7 +43172,7 @@
    "batting": {
     "CON_L": 48,
     "CON_R": 49,
-    "POW_L": 53,
+    "POW_L": 52,
     "POW_R": 56,
     "EYE": 52,
     "DIS": 47,
@@ -43306,7 +43306,7 @@
    "pitching": {
     "STF": 37,
     "CTL": 41,
-    "CMD": 41,
+    "CMD": 40,
     "BRK": 38,
     "STA": 50,
     "REC": 41,
@@ -43317,7 +43317,7 @@
     "VS_L": 42,
     "VS_R": 53
    },
-   "fastballKmh": 141.3,
+   "fastballKmh": 141.2,
    "arsenal": [
     {
      "type": "FF",
@@ -43368,7 +43368,7 @@
    },
    "batting": {
     "CON_L": 36,
-    "CON_R": 33,
+    "CON_R": 34,
     "POW_L": 37,
     "POW_R": 33,
     "EYE": 34,
@@ -43931,7 +43931,7 @@
     "CON_L": 26,
     "CON_R": 30,
     "POW_L": 27,
-    "POW_R": 34,
+    "POW_R": 33,
     "EYE": 31,
     "DIS": 29,
     "SPD": 45,
@@ -44245,7 +44245,7 @@
     "VS_L": 45,
     "VS_R": 58
    },
-   "fastballKmh": 144.4,
+   "fastballKmh": 144.3,
    "arsenal": [
     {
      "type": "FF",
@@ -44386,7 +44386,7 @@
     "VS_L": 46,
     "VS_R": 53
    },
-   "fastballKmh": 138.8,
+   "fastballKmh": 138.7,
    "arsenal": [
     {
      "type": "FF",
@@ -44689,7 +44689,7 @@
     "CON_R": 40,
     "POW_L": 33,
     "POW_R": 34,
-    "EYE": 37,
+    "EYE": 38,
     "DIS": 39,
     "SPD": 44,
     "STL": 48,
@@ -44916,7 +44916,7 @@
     "VS_L": 47,
     "VS_R": 51
    },
-   "fastballKmh": 143.5,
+   "fastballKmh": 143.4,
    "arsenal": [
     {
      "type": "FF",
@@ -45201,7 +45201,7 @@
     "CON_L": 44,
     "CON_R": 39,
     "POW_L": 36,
-    "POW_R": 34,
+    "POW_R": 33,
     "EYE": 37,
     "DIS": 40,
     "SPD": 48,
@@ -45334,7 +45334,7 @@
    "pitching": {
     "STF": 56,
     "CTL": 60,
-    "CMD": 55,
+    "CMD": 54,
     "BRK": 56,
     "STA": 66,
     "REC": 52,
@@ -45419,7 +45419,7 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 47,
+    "STF": 46,
     "CTL": 50,
     "CMD": 48,
     "BRK": 48,
@@ -45432,7 +45432,7 @@
     "VS_L": 48,
     "VS_R": 55
    },
-   "fastballKmh": 142.8,
+   "fastballKmh": 142.7,
    "arsenal": [
     {
      "type": "FF",
@@ -45448,7 +45448,7 @@
     }
    ],
    "hidden": {
-    "POT": 65,
+    "POT": 64,
     "DUR": 51,
     "WRK": 47,
     "MEN": 48
@@ -45515,7 +45515,7 @@
     "VS_L": 53,
     "VS_R": 49
    },
-   "fastballKmh": 141.8,
+   "fastballKmh": 141.7,
    "arsenal": [
     {
      "type": "FF",
@@ -45768,7 +45768,7 @@
     "VS_L": 48,
     "VS_R": 51
    },
-   "fastballKmh": 144.5,
+   "fastballKmh": 144.4,
    "arsenal": [
     {
      "type": "FF",
@@ -45840,8 +45840,8 @@
    "pitching": {
     "STF": 47,
     "CTL": 55,
-    "CMD": 51,
-    "BRK": 48,
+    "CMD": 50,
+    "BRK": 47,
     "STA": 40,
     "REC": 52,
     "CLU": 44,
@@ -45859,11 +45859,11 @@
     },
     {
      "type": "CU",
-     "proficiency": 53
+     "proficiency": 52
     },
     {
      "type": "SL",
-     "proficiency": 45
+     "proficiency": 44
     }
    ],
    "hidden": {
@@ -46209,10 +46209,10 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 53,
-    "CTL": 54,
-    "CMD": 51,
-    "BRK": 52,
+    "STF": 52,
+    "CTL": 53,
+    "CMD": 50,
+    "BRK": 51,
     "STA": 63,
     "REC": 51,
     "CLU": 44,
@@ -46222,27 +46222,27 @@
     "VS_L": 46,
     "VS_R": 61
    },
-   "fastballKmh": 144.2,
+   "fastballKmh": 144.1,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 50
+     "proficiency": 49
     },
     {
      "type": "FC",
-     "proficiency": 53
+     "proficiency": 52
     },
     {
      "type": "CH",
-     "proficiency": 40
+     "proficiency": 39
     },
     {
      "type": "CU",
-     "proficiency": 45
+     "proficiency": 44
     }
    ],
    "hidden": {
-    "POT": 52,
+    "POT": 51,
     "DUR": 50,
     "WRK": 47,
     "MEN": 49
@@ -46366,7 +46366,7 @@
     "VS_L": 44,
     "VS_R": 55
    },
-   "fastballKmh": 144.0,
+   "fastballKmh": 143.9,
    "arsenal": [
     {
      "type": "FF",
@@ -46440,9 +46440,9 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 57,
+    "STF": 56,
     "CTL": 41,
-    "CMD": 49,
+    "CMD": 48,
     "BRK": 57,
     "STA": 38,
     "REC": 52,
@@ -46453,11 +46453,11 @@
     "VS_L": 45,
     "VS_R": 57
    },
-   "fastballKmh": 145.9,
+   "fastballKmh": 145.8,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 52
+     "proficiency": 51
     },
     {
      "type": "FC",
@@ -46469,7 +46469,7 @@
     }
    ],
    "hidden": {
-    "POT": 51,
+    "POT": 50,
     "DUR": 58,
     "WRK": 57,
     "MEN": 64
@@ -46842,7 +46842,7 @@
     "VS_L": 51,
     "VS_R": 53
    },
-   "fastballKmh": 144.3,
+   "fastballKmh": 144.2,
    "arsenal": [
     {
      "type": "FF",
@@ -47052,7 +47052,7 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 46,
+    "STF": 45,
     "CTL": 49,
     "CMD": 49,
     "BRK": 47,
@@ -47206,7 +47206,7 @@
     "VS_L": 49,
     "VS_R": 48
    },
-   "fastballKmh": 142.3,
+   "fastballKmh": 142.2,
    "arsenal": [
     {
      "type": "FF",
@@ -47569,7 +47569,7 @@
     "VS_L": 55,
     "VS_R": 45
    },
-   "fastballKmh": 141.1,
+   "fastballKmh": 141.0,
    "arsenal": [
     {
      "type": "FF",
@@ -47621,8 +47621,8 @@
    "batting": {
     "CON_L": 53,
     "CON_R": 60,
-    "POW_L": 62,
-    "POW_R": 67,
+    "POW_L": 61,
+    "POW_R": 66,
     "EYE": 37,
     "DIS": 48,
     "SPD": 40,
@@ -47779,7 +47779,7 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 37,
+    "STF": 36,
     "CTL": 40,
     "CMD": 40,
     "BRK": 38,
@@ -47796,7 +47796,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 39
+     "proficiency": 38
     },
     {
      "type": "FC",
@@ -48078,7 +48078,7 @@
     "CON_L": 37,
     "CON_R": 31,
     "POW_L": 34,
-    "POW_R": 35,
+    "POW_R": 34,
     "EYE": 40,
     "DIS": 31,
     "SPD": 58,
@@ -48914,7 +48914,7 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 42,
+    "STF": 41,
     "CTL": 37,
     "CMD": 40,
     "BRK": 43,
@@ -48927,11 +48927,11 @@
     "VS_L": 48,
     "VS_R": 48
    },
-   "fastballKmh": 140.4,
+   "fastballKmh": 140.3,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 45
+     "proficiency": 44
     },
     {
      "type": "CU",
@@ -49117,7 +49117,7 @@
    "pitching": {
     "STF": 47,
     "CTL": 49,
-    "CMD": 50,
+    "CMD": 49,
     "BRK": 48,
     "STA": 61,
     "REC": 39,
@@ -49184,7 +49184,7 @@
    },
    "batting": {
     "CON_L": 51,
-    "CON_R": 52,
+    "CON_R": 53,
     "POW_L": 35,
     "POW_R": 43,
     "EYE": 45,
@@ -49260,7 +49260,7 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 39,
+    "STF": 38,
     "CTL": 40,
     "CMD": 41,
     "BRK": 40,
@@ -49325,7 +49325,7 @@
    "batting": {
     "CON_L": 39,
     "CON_R": 46,
-    "POW_L": 35,
+    "POW_L": 34,
     "POW_R": 40,
     "EYE": 33,
     "DIS": 39,
@@ -49470,7 +49470,7 @@
     "VS_L": 52,
     "VS_R": 50
    },
-   "fastballKmh": 137.7,
+   "fastballKmh": 137.6,
    "arsenal": [
     {
      "type": "FF",
@@ -49540,10 +49540,10 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 59,
-    "CTL": 57,
-    "CMD": 58,
-    "BRK": 59,
+    "STF": 58,
+    "CTL": 56,
+    "CMD": 57,
+    "BRK": 58,
     "STA": 72,
     "REC": 49,
     "CLU": 52,
@@ -49553,7 +49553,7 @@
     "VS_L": 44,
     "VS_R": 60
    },
-   "fastballKmh": 143.4,
+   "fastballKmh": 143.3,
    "arsenal": [
     {
      "type": "FF",
@@ -49561,19 +49561,19 @@
     },
     {
      "type": "FS",
-     "proficiency": 64
+     "proficiency": 63
     },
     {
      "type": "SL",
-     "proficiency": 58
+     "proficiency": 57
     },
     {
      "type": "CU",
-     "proficiency": 43
+     "proficiency": 42
     }
    ],
    "hidden": {
-    "POT": 51,
+    "POT": 50,
     "DUR": 38,
     "WRK": 61,
     "MEN": 56
@@ -49824,7 +49824,7 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 39,
+    "STF": 38,
     "CTL": 31,
     "CMD": 38,
     "BRK": 40,
@@ -49837,11 +49837,11 @@
     "VS_L": 46,
     "VS_R": 53
    },
-   "fastballKmh": 141.6,
+   "fastballKmh": 141.5,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 39
+     "proficiency": 38
     },
     {
      "type": "FC",
@@ -49853,7 +49853,7 @@
     }
    ],
    "hidden": {
-    "POT": 55,
+    "POT": 54,
     "DUR": 28,
     "WRK": 61,
     "MEN": 57
@@ -50332,9 +50332,9 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 51,
+    "STF": 50,
     "CTL": 48,
-    "CMD": 51,
+    "CMD": 50,
     "BRK": 52,
     "STA": 60,
     "REC": 58,
@@ -50349,7 +50349,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 46
+     "proficiency": 45
     },
     {
      "type": "CH",
@@ -50575,7 +50575,7 @@
     "CON_R": 43,
     "POW_L": 47,
     "POW_R": 44,
-    "EYE": 52,
+    "EYE": 53,
     "DIS": 50,
     "SPD": 51,
     "STL": 47,
@@ -50661,7 +50661,7 @@
     "VS_L": 52,
     "VS_R": 55
    },
-   "fastballKmh": 139.4,
+   "fastballKmh": 139.3,
    "arsenal": [
     {
      "type": "FF",
@@ -50888,7 +50888,7 @@
     "VS_L": 59,
     "VS_R": 45
    },
-   "fastballKmh": 141.6,
+   "fastballKmh": 141.5,
    "arsenal": [
     {
      "type": "FF",
@@ -51501,8 +51501,8 @@
    "pitching": {
     "STF": 47,
     "CTL": 45,
-    "CMD": 49,
-    "BRK": 49,
+    "CMD": 48,
+    "BRK": 48,
     "STA": 63,
     "REC": 46,
     "CLU": 58,
@@ -51512,7 +51512,7 @@
     "VS_L": 46,
     "VS_R": 57
    },
-   "fastballKmh": 146.4,
+   "fastballKmh": 146.3,
    "arsenal": [
     {
      "type": "FF",
@@ -51520,19 +51520,19 @@
     },
     {
      "type": "FS",
-     "proficiency": 52
+     "proficiency": 51
     },
     {
      "type": "SI",
-     "proficiency": 49
+     "proficiency": 48
     },
     {
      "type": "CH",
-     "proficiency": 43
+     "proficiency": 42
     }
    ],
    "hidden": {
-    "POT": 49,
+    "POT": 48,
     "DUR": 51,
     "WRK": 59,
     "MEN": 56
@@ -51670,7 +51670,7 @@
    },
    "pitching": {
     "STF": 44,
-    "CTL": 48,
+    "CTL": 47,
     "CMD": 47,
     "BRK": 45,
     "STA": 36,
@@ -51682,7 +51682,7 @@
     "VS_L": 47,
     "VS_R": 54
    },
-   "fastballKmh": 139.3,
+   "fastballKmh": 139.2,
    "arsenal": [
     {
      "type": "FF",
@@ -51753,7 +51753,7 @@
    },
    "pitching": {
     "STF": 40,
-    "CTL": 44,
+    "CTL": 43,
     "CMD": 44,
     "BRK": 43,
     "STA": 52,
@@ -51765,7 +51765,7 @@
     "VS_L": 44,
     "VS_R": 56
    },
-   "fastballKmh": 130.6,
+   "fastballKmh": 130.5,
    "arsenal": [
     {
      "type": "FF",
@@ -51838,7 +51838,7 @@
     "STF": 39,
     "CTL": 40,
     "CMD": 41,
-    "BRK": 41,
+    "BRK": 40,
     "STA": 35,
     "REC": 62,
     "CLU": 46,
@@ -51848,7 +51848,7 @@
     "VS_L": 54,
     "VS_R": 43
    },
-   "fastballKmh": 140.1,
+   "fastballKmh": 140.0,
    "arsenal": [
     {
      "type": "FF",
@@ -51856,11 +51856,11 @@
     },
     {
      "type": "FS",
-     "proficiency": 35
+     "proficiency": 34
     },
     {
      "type": "FC",
-     "proficiency": 38
+     "proficiency": 37
     }
    ],
    "hidden": {
@@ -51978,7 +51978,7 @@
    },
    "pitching": {
     "STF": 37,
-    "CTL": 42,
+    "CTL": 41,
     "CMD": 42,
     "BRK": 39,
     "STA": 36,
@@ -52060,7 +52060,7 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 44,
+    "STF": 43,
     "CTL": 54,
     "CMD": 52,
     "BRK": 46,
@@ -52073,7 +52073,7 @@
     "VS_L": 43,
     "VS_R": 57
    },
-   "fastballKmh": 138.6,
+   "fastballKmh": 138.5,
    "arsenal": [
     {
      "type": "FF",
@@ -52146,7 +52146,7 @@
     "STF": 36,
     "CTL": 32,
     "CMD": 39,
-    "BRK": 39,
+    "BRK": 38,
     "STA": 52,
     "REC": 65,
     "CLU": 61,
@@ -52156,7 +52156,7 @@
     "VS_L": 45,
     "VS_R": 62
    },
-   "fastballKmh": 132.8,
+   "fastballKmh": 132.7,
    "arsenal": [
     {
      "type": "FF",
@@ -52164,15 +52164,15 @@
     },
     {
      "type": "SL",
-     "proficiency": 34
+     "proficiency": 33
     },
     {
      "type": "CU",
-     "proficiency": 34
+     "proficiency": 33
     }
    ],
    "hidden": {
-    "POT": 26,
+    "POT": 25,
     "DUR": 44,
     "WRK": 38,
     "MEN": 62
@@ -52576,7 +52576,7 @@
     "CON_L": 53,
     "CON_R": 48,
     "POW_L": 46,
-    "POW_R": 45,
+    "POW_R": 44,
     "EYE": 39,
     "DIS": 47,
     "SPD": 42,
@@ -52734,7 +52734,7 @@
    },
    "pitching": {
     "STF": 52,
-    "CTL": 46,
+    "CTL": 45,
     "CMD": 49,
     "BRK": 52,
     "STA": 40,
@@ -52762,7 +52762,7 @@
     }
    ],
    "hidden": {
-    "POT": 41,
+    "POT": 40,
     "DUR": 55,
     "WRK": 74,
     "MEN": 41
@@ -52817,7 +52817,7 @@
    },
    "pitching": {
     "STF": 42,
-    "CTL": 46,
+    "CTL": 45,
     "CMD": 45,
     "BRK": 44,
     "STA": 41,
@@ -52829,7 +52829,7 @@
     "VS_L": 45,
     "VS_R": 56
    },
-   "fastballKmh": 143.9,
+   "fastballKmh": 143.8,
    "arsenal": [
     {
      "type": "FF",
@@ -52845,7 +52845,7 @@
     }
    ],
    "hidden": {
-    "POT": 36,
+    "POT": 35,
     "DUR": 43,
     "WRK": 54,
     "MEN": 64
@@ -53139,14 +53139,14 @@
     "CON_R": 74,
     "POW_L": 56,
     "POW_R": 64,
-    "EYE": 66,
+    "EYE": 67,
     "DIS": 60,
     "SPD": 44,
     "STL": 42,
     "BRS": 41,
     "BNT": 39,
-    "LAU": 60,
-    "PUL": 53,
+    "LAU": 59,
+    "PUL": 52,
     "FLD_RANGE": 38,
     "FLD_HANDS": 37,
     "FLD_REACT": 41,
@@ -53272,7 +53272,7 @@
    "pitching": {
     "STF": 54,
     "CTL": 52,
-    "CMD": 55,
+    "CMD": 54,
     "BRK": 55,
     "STA": 40,
     "REC": 63,
@@ -53283,7 +53283,7 @@
     "VS_L": 43,
     "VS_R": 53
    },
-   "fastballKmh": 141.2,
+   "fastballKmh": 141.1,
    "arsenal": [
     {
      "type": "FF",
@@ -53469,8 +53469,8 @@
    },
    "pitching": {
     "STF": 43,
-    "CTL": 55,
-    "CMD": 49,
+    "CTL": 54,
+    "CMD": 48,
     "BRK": 45,
     "STA": 44,
     "REC": 58,
@@ -53481,7 +53481,7 @@
     "VS_L": 41,
     "VS_R": 59
    },
-   "fastballKmh": 132.4,
+   "fastballKmh": 132.3,
    "arsenal": [
     {
      "type": "FF",
@@ -53680,7 +53680,7 @@
     "VS_L": 44,
     "VS_R": 52
    },
-   "fastballKmh": 137.8,
+   "fastballKmh": 137.7,
    "arsenal": [
     {
      "type": "FF",
@@ -54095,9 +54095,9 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 42,
+    "STF": 41,
     "CTL": 45,
-    "CMD": 46,
+    "CMD": 45,
     "BRK": 43,
     "STA": 37,
     "REC": 57,
@@ -54108,7 +54108,7 @@
     "VS_L": 46,
     "VS_R": 51
    },
-   "fastballKmh": 142.9,
+   "fastballKmh": 142.8,
    "arsenal": [
     {
      "type": "FF",
@@ -54124,7 +54124,7 @@
     }
    ],
    "hidden": {
-    "POT": 47,
+    "POT": 46,
     "DUR": 59,
     "WRK": 61,
     "MEN": 47
@@ -54380,7 +54380,7 @@
     "STF": 44,
     "CTL": 44,
     "CMD": 46,
-    "BRK": 46,
+    "BRK": 45,
     "STA": 38,
     "REC": 56,
     "CLU": 58,
@@ -54398,11 +54398,11 @@
     },
     {
      "type": "FS",
-     "proficiency": 47
+     "proficiency": 46
     },
     {
      "type": "CH",
-     "proficiency": 43
+     "proficiency": 42
     }
    ],
    "hidden": {
@@ -54444,7 +54444,7 @@
     "CON_R": 42,
     "POW_L": 44,
     "POW_R": 47,
-    "EYE": 53,
+    "EYE": 54,
     "DIS": 43,
     "SPD": 46,
     "STL": 46,
@@ -54576,7 +54576,7 @@
    },
    "pitching": {
     "STF": 52,
-    "CTL": 54,
+    "CTL": 53,
     "CMD": 55,
     "BRK": 53,
     "STA": 33,
@@ -54588,7 +54588,7 @@
     "VS_L": 40,
     "VS_R": 57
    },
-   "fastballKmh": 143.2,
+   "fastballKmh": 143.1,
    "arsenal": [
     {
      "type": "FF",
@@ -54754,7 +54754,7 @@
     "VS_L": 45,
     "VS_R": 51
    },
-   "fastballKmh": 144.5,
+   "fastballKmh": 144.4,
    "arsenal": [
     {
      "type": "FF",
@@ -54890,7 +54890,7 @@
     "CON_L": 51,
     "CON_R": 46,
     "POW_L": 44,
-    "POW_R": 42,
+    "POW_R": 41,
     "EYE": 45,
     "DIS": 44,
     "SPD": 27,
@@ -54964,9 +54964,9 @@
     "LED": 13
    },
    "pitching": {
-    "STF": 46,
-    "CTL": 40,
-    "CMD": 45,
+    "STF": 45,
+    "CTL": 39,
+    "CMD": 44,
     "BRK": 47,
     "STA": 36,
     "REC": 65,
@@ -54977,7 +54977,7 @@
     "VS_L": 51,
     "VS_R": 51
    },
-   "fastballKmh": 144.2,
+   "fastballKmh": 144.1,
    "arsenal": [
     {
      "type": "FF",
@@ -54993,7 +54993,7 @@
     }
    ],
    "hidden": {
-    "POT": 46,
+    "POT": 45,
     "DUR": 74,
     "WRK": 56,
     "MEN": 58
@@ -55143,7 +55143,7 @@
     "VS_L": 43,
     "VS_R": 52
    },
-   "fastballKmh": 147.3,
+   "fastballKmh": 147.2,
    "arsenal": [
     {
      "type": "FF",
@@ -55279,7 +55279,7 @@
     "CON_L": 57,
     "CON_R": 52,
     "POW_L": 51,
-    "POW_R": 47,
+    "POW_R": 46,
     "EYE": 67,
     "DIS": 62,
     "SPD": 41,
@@ -55626,7 +55626,7 @@
     "VS_L": 55,
     "VS_R": 44
    },
-   "fastballKmh": 143.6,
+   "fastballKmh": 143.5,
    "arsenal": [
     {
      "type": "FF",
@@ -55696,7 +55696,7 @@
    },
    "pitching": {
     "STF": 49,
-    "CTL": 53,
+    "CTL": 52,
     "CMD": 51,
     "BRK": 49,
     "STA": 63,
@@ -55708,7 +55708,7 @@
     "VS_L": 45,
     "VS_R": 53
    },
-   "fastballKmh": 142.4,
+   "fastballKmh": 142.3,
    "arsenal": [
     {
      "type": "FF",
@@ -56273,7 +56273,7 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 49,
+    "STF": 48,
     "CTL": 54,
     "CMD": 52,
     "BRK": 49,
@@ -56286,11 +56286,11 @@
     "VS_L": 45,
     "VS_R": 53
    },
-   "fastballKmh": 143.4,
+   "fastballKmh": 143.3,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 51
+     "proficiency": 50
     },
     {
      "type": "FC",
@@ -56306,7 +56306,7 @@
     }
    ],
    "hidden": {
-    "POT": 54,
+    "POT": 53,
     "DUR": 45,
     "WRK": 63,
     "MEN": 50
@@ -56403,8 +56403,8 @@
     "CON_L": 51,
     "CON_R": 48,
     "POW_L": 45,
-    "POW_R": 41,
-    "EYE": 42,
+    "POW_R": 40,
+    "EYE": 43,
     "DIS": 43,
     "SPD": 42,
     "STL": 48,
@@ -56460,9 +56460,9 @@
     "CON_L": 48,
     "CON_R": 39,
     "POW_L": 41,
-    "POW_R": 37,
+    "POW_R": 36,
     "EYE": 49,
-    "DIS": 45,
+    "DIS": 46,
     "SPD": 42,
     "STL": 44,
     "BRS": 46,
@@ -56898,7 +56898,7 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 49,
+    "STF": 48,
     "CTL": 46,
     "CMD": 48,
     "BRK": 50,
@@ -56911,7 +56911,7 @@
     "VS_L": 49,
     "VS_R": 53
    },
-   "fastballKmh": 144.4,
+   "fastballKmh": 144.3,
    "arsenal": [
     {
      "type": "FF",
@@ -56964,7 +56964,7 @@
    "batting": {
     "CON_L": 48,
     "CON_R": 51,
-    "POW_L": 40,
+    "POW_L": 39,
     "POW_R": 41,
     "EYE": 37,
     "DIS": 45,
@@ -57039,10 +57039,10 @@
     "LED": 14
    },
    "pitching": {
-    "STF": 52,
+    "STF": 51,
     "CTL": 48,
-    "CMD": 51,
-    "BRK": 53,
+    "CMD": 50,
+    "BRK": 52,
     "STA": 36,
     "REC": 67,
     "CLU": 59,
@@ -57052,7 +57052,7 @@
     "VS_L": 48,
     "VS_R": 55
    },
-   "fastballKmh": 143.4,
+   "fastballKmh": 143.3,
    "arsenal": [
     {
      "type": "FF",
@@ -57060,15 +57060,15 @@
     },
     {
      "type": "SL",
-     "proficiency": 54
+     "proficiency": 53
     },
     {
      "type": "SI",
-     "proficiency": 46
+     "proficiency": 45
     }
    ],
    "hidden": {
-    "POT": 49,
+    "POT": 48,
     "DUR": 49,
     "WRK": 44,
     "MEN": 48
@@ -57179,8 +57179,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 46,
-    "CTL": 51,
+    "STF": 45,
+    "CTL": 50,
     "CMD": 49,
     "BRK": 47,
     "STA": 38,
@@ -57208,7 +57208,7 @@
     }
    ],
    "hidden": {
-    "POT": 49,
+    "POT": 48,
     "DUR": 65,
     "WRK": 52,
     "MEN": 49
@@ -57345,7 +57345,7 @@
     "LED": 30
    },
    "pitching": {
-    "STF": 42,
+    "STF": 41,
     "CTL": 51,
     "CMD": 50,
     "BRK": 44,
@@ -57362,7 +57362,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 37
+     "proficiency": 36
     },
     {
      "type": "SI",
@@ -57374,7 +57374,7 @@
     }
    ],
    "hidden": {
-    "POT": 40,
+    "POT": 39,
     "DUR": 75,
     "WRK": 42,
     "MEN": 51
@@ -57441,7 +57441,7 @@
     "VS_L": 49,
     "VS_R": 57
    },
-   "fastballKmh": 140.6,
+   "fastballKmh": 140.5,
    "arsenal": [
     {
      "type": "FF",
@@ -57512,7 +57512,7 @@
    },
    "pitching": {
     "STF": 43,
-    "CTL": 39,
+    "CTL": 38,
     "CMD": 42,
     "BRK": 44,
     "STA": 37,
@@ -57524,7 +57524,7 @@
     "VS_L": 47,
     "VS_R": 58
    },
-   "fastballKmh": 141.9,
+   "fastballKmh": 141.8,
    "arsenal": [
     {
      "type": "FF",
@@ -57595,7 +57595,7 @@
    },
    "pitching": {
     "STF": 44,
-    "CTL": 49,
+    "CTL": 48,
     "CMD": 48,
     "BRK": 45,
     "STA": 46,
@@ -57726,7 +57726,7 @@
     "BRS": 50,
     "BNT": 52,
     "LAU": 47,
-    "PUL": 44,
+    "PUL": 43,
     "FLD_RANGE": 55,
     "FLD_HANDS": 54,
     "FLD_REACT": 46,
@@ -57774,7 +57774,7 @@
    "batting": {
     "CON_L": 44,
     "CON_R": 37,
-    "POW_L": 38,
+    "POW_L": 37,
     "POW_R": 35,
     "EYE": 37,
     "DIS": 38,
@@ -57850,9 +57850,9 @@
    },
    "pitching": {
     "STF": 50,
-    "CTL": 51,
-    "CMD": 50,
-    "BRK": 50,
+    "CTL": 50,
+    "CMD": 49,
+    "BRK": 49,
     "STA": 59,
     "REC": 48,
     "CLU": 43,
@@ -57862,7 +57862,7 @@
     "VS_L": 47,
     "VS_R": 53
    },
-   "fastballKmh": 144.4,
+   "fastballKmh": 144.3,
    "arsenal": [
     {
      "type": "FF",
@@ -57870,19 +57870,19 @@
     },
     {
      "type": "CH",
-     "proficiency": 49
+     "proficiency": 48
     },
     {
      "type": "FC",
-     "proficiency": 36
+     "proficiency": 35
     },
     {
      "type": "SL",
-     "proficiency": 34
+     "proficiency": 33
     }
    ],
    "hidden": {
-    "POT": 45,
+    "POT": 44,
     "DUR": 61,
     "WRK": 60,
     "MEN": 50
@@ -58032,7 +58032,7 @@
     "VS_L": 49,
     "VS_R": 53
    },
-   "fastballKmh": 142.0,
+   "fastballKmh": 141.9,
    "arsenal": [
     {
      "type": "FF",
@@ -58160,9 +58160,9 @@
     "LED": 14
    },
    "pitching": {
-    "STF": 50,
+    "STF": 49,
     "CTL": 47,
-    "CMD": 51,
+    "CMD": 50,
     "BRK": 50,
     "STA": 59,
     "REC": 53,
@@ -58173,7 +58173,7 @@
     "VS_L": 41,
     "VS_R": 59
    },
-   "fastballKmh": 142.6,
+   "fastballKmh": 142.5,
    "arsenal": [
     {
      "type": "FF",
@@ -58256,7 +58256,7 @@
     "VS_L": 50,
     "VS_R": 52
    },
-   "fastballKmh": 141.2,
+   "fastballKmh": 141.1,
    "arsenal": [
     {
      "type": "FF",
@@ -58317,7 +58317,7 @@
     "BRS": 42,
     "BNT": 43,
     "LAU": 43,
-    "PUL": 53,
+    "PUL": 52,
     "FLD_RANGE": 49,
     "FLD_HANDS": 56,
     "FLD_REACT": 49,
@@ -58396,7 +58396,7 @@
     "VS_L": 43,
     "VS_R": 56
    },
-   "fastballKmh": 142.4,
+   "fastballKmh": 142.3,
    "arsenal": [
     {
      "type": "FF",
@@ -58683,7 +58683,7 @@
     "BRS": 52,
     "BNT": 61,
     "LAU": 55,
-    "PUL": 44,
+    "PUL": 43,
     "FLD_RANGE": 45,
     "FLD_HANDS": 46,
     "FLD_REACT": 42,
@@ -58749,7 +58749,7 @@
     "LED": 10
    },
    "pitching": {
-    "STF": 43,
+    "STF": 42,
     "CTL": 54,
     "CMD": 46,
     "BRK": 44,
@@ -58762,7 +58762,7 @@
     "VS_L": 44,
     "VS_R": 53
    },
-   "fastballKmh": 142.4,
+   "fastballKmh": 142.3,
    "arsenal": [
     {
      "type": "FF",
@@ -58916,7 +58916,7 @@
    },
    "pitching": {
     "STF": 49,
-    "CTL": 42,
+    "CTL": 41,
     "CMD": 48,
     "BRK": 50,
     "STA": 33,
@@ -58928,7 +58928,7 @@
     "VS_L": 61,
     "VS_R": 47
    },
-   "fastballKmh": 140.1,
+   "fastballKmh": 140.0,
    "arsenal": [
     {
      "type": "FF",
@@ -58981,7 +58981,7 @@
     "CON_L": 45,
     "CON_R": 45,
     "POW_L": 45,
-    "POW_R": 54,
+    "POW_R": 53,
     "EYE": 55,
     "DIS": 49,
     "SPD": 50,
@@ -59145,7 +59145,7 @@
     "STF": 47,
     "CTL": 45,
     "CMD": 46,
-    "BRK": 48,
+    "BRK": 47,
     "STA": 39,
     "REC": 58,
     "CLU": 55,
@@ -59155,7 +59155,7 @@
     "VS_L": 49,
     "VS_R": 52
    },
-   "fastballKmh": 144.6,
+   "fastballKmh": 144.5,
    "arsenal": [
     {
      "type": "FF",
@@ -59163,15 +59163,15 @@
     },
     {
      "type": "FC",
-     "proficiency": 44
+     "proficiency": 43
     },
     {
      "type": "CH",
-     "proficiency": 40
+     "proficiency": 39
     }
    ],
    "hidden": {
-    "POT": 48,
+    "POT": 47,
     "DUR": 63,
     "WRK": 57,
     "MEN": 59
@@ -59238,7 +59238,7 @@
     "VS_L": 50,
     "VS_R": 50
    },
-   "fastballKmh": 141.5,
+   "fastballKmh": 141.4,
    "arsenal": [
     {
      "type": "FF",
@@ -59308,7 +59308,7 @@
     "LED": 17
    },
    "pitching": {
-    "STF": 44,
+    "STF": 43,
     "CTL": 45,
     "CMD": 44,
     "BRK": 44,
@@ -59321,7 +59321,7 @@
     "VS_L": 57,
     "VS_R": 43
    },
-   "fastballKmh": 139.8,
+   "fastballKmh": 139.7,
    "arsenal": [
     {
      "type": "FF",
@@ -59465,7 +59465,7 @@
     "BRS": 43,
     "BNT": 54,
     "LAU": 39,
-    "PUL": 43,
+    "PUL": 42,
     "FLD_RANGE": 47,
     "FLD_HANDS": 45,
     "FLD_REACT": 49,
@@ -59852,7 +59852,7 @@
     "CON_L": 40,
     "CON_R": 41,
     "POW_L": 36,
-    "POW_R": 39,
+    "POW_R": 38,
     "EYE": 40,
     "DIS": 39,
     "SPD": 44,
@@ -60138,7 +60138,7 @@
     "VS_L": 44,
     "VS_R": 47
    },
-   "fastballKmh": 142.9,
+   "fastballKmh": 142.8,
    "arsenal": [
     {
      "type": "FF",
@@ -60539,7 +60539,7 @@
     "CON_L": 42,
     "CON_R": 39,
     "POW_L": 38,
-    "POW_R": 37,
+    "POW_R": 36,
     "EYE": 33,
     "DIS": 38,
     "SPD": 40,
@@ -60625,7 +60625,7 @@
     "VS_L": 46,
     "VS_R": 54
    },
-   "fastballKmh": 144.3,
+   "fastballKmh": 144.2,
    "arsenal": [
     {
      "type": "FF",
@@ -60754,7 +60754,7 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 42,
+    "STF": 41,
     "CTL": 47,
     "CMD": 44,
     "BRK": 43,
@@ -60767,11 +60767,11 @@
     "VS_L": 57,
     "VS_R": 39
    },
-   "fastballKmh": 141.9,
+   "fastballKmh": 141.8,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 51
+     "proficiency": 50
     },
     {
      "type": "FS",
@@ -61039,7 +61039,7 @@
     "STF": 44,
     "CTL": 39,
     "CMD": 46,
-    "BRK": 46,
+    "BRK": 45,
     "STA": 36,
     "REC": 63,
     "CLU": 49,
@@ -61057,11 +61057,11 @@
     },
     {
      "type": "FC",
-     "proficiency": 43
+     "proficiency": 42
     },
     {
      "type": "SL",
-     "proficiency": 32
+     "proficiency": 31
     }
    ],
    "hidden": {
@@ -61132,7 +61132,7 @@
     "VS_L": 40,
     "VS_R": 51
    },
-   "fastballKmh": 145.1,
+   "fastballKmh": 145.0,
    "arsenal": [
     {
      "type": "FF",
@@ -61261,7 +61261,7 @@
    "pitching": {
     "STF": 55,
     "CTL": 50,
-    "CMD": 55,
+    "CMD": 54,
     "BRK": 55,
     "STA": 52,
     "REC": 66,
@@ -61272,7 +61272,7 @@
     "VS_L": 54,
     "VS_R": 43
    },
-   "fastballKmh": 144.6,
+   "fastballKmh": 144.5,
    "arsenal": [
     {
      "type": "FF",
@@ -61402,7 +61402,7 @@
    },
    "pitching": {
     "STF": 40,
-    "CTL": 46,
+    "CTL": 45,
     "CMD": 44,
     "BRK": 41,
     "STA": 35,
@@ -61566,10 +61566,10 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 45,
+    "STF": 44,
     "CTL": 49,
-    "CMD": 48,
-    "BRK": 47,
+    "CMD": 47,
+    "BRK": 46,
     "STA": 47,
     "REC": 61,
     "CLU": 61,
@@ -61587,11 +61587,11 @@
     },
     {
      "type": "CH",
-     "proficiency": 49
+     "proficiency": 48
     },
     {
      "type": "CU",
-     "proficiency": 44
+     "proficiency": 43
     }
    ],
    "hidden": {
@@ -61994,7 +61994,7 @@
     "VS_L": 46,
     "VS_R": 58
    },
-   "fastballKmh": 145.7,
+   "fastballKmh": 145.6,
    "arsenal": [
     {
      "type": "FF",
@@ -62181,7 +62181,7 @@
    "pitching": {
     "STF": 50,
     "CTL": 58,
-    "CMD": 52,
+    "CMD": 51,
     "BRK": 50,
     "STA": 62,
     "REC": 51,
@@ -62506,7 +62506,7 @@
     "STL": 42,
     "BRS": 44,
     "BNT": 46,
-    "LAU": 46,
+    "LAU": 45,
     "PUL": 47,
     "FLD_RANGE": 42,
     "FLD_HANDS": 59,
@@ -62771,7 +62771,7 @@
    },
    "pitching": {
     "STF": 52,
-    "CTL": 53,
+    "CTL": 52,
     "CMD": 52,
     "BRK": 52,
     "STA": 35,
@@ -62783,7 +62783,7 @@
     "VS_L": 40,
     "VS_R": 55
    },
-   "fastballKmh": 145.5,
+   "fastballKmh": 145.4,
    "arsenal": [
     {
      "type": "FF",
@@ -62799,7 +62799,7 @@
     }
    ],
    "hidden": {
-    "POT": 56,
+    "POT": 55,
     "DUR": 59,
     "WRK": 45,
     "MEN": 50
@@ -62911,7 +62911,7 @@
    },
    "pitching": {
     "STF": 44,
-    "CTL": 41,
+    "CTL": 40,
     "CMD": 45,
     "BRK": 45,
     "STA": 40,
@@ -62923,7 +62923,7 @@
     "VS_L": 52,
     "VS_R": 43
    },
-   "fastballKmh": 141.8,
+   "fastballKmh": 141.7,
    "arsenal": [
     {
      "type": "FF",
@@ -62939,7 +62939,7 @@
     }
    ],
    "hidden": {
-    "POT": 38,
+    "POT": 37,
     "DUR": 40,
     "WRK": 35,
     "MEN": 32
@@ -62985,7 +62985,7 @@
     "BRS": 55,
     "BNT": 43,
     "LAU": 50,
-    "PUL": 47,
+    "PUL": 46,
     "FLD_RANGE": 57,
     "FLD_HANDS": 55,
     "FLD_REACT": 60,
@@ -63168,7 +63168,7 @@
    "pitching": {
     "STF": 51,
     "CTL": 31,
-    "CMD": 46,
+    "CMD": 45,
     "BRK": 52,
     "STA": 35,
     "REC": 61,
@@ -63179,7 +63179,7 @@
     "VS_L": 47,
     "VS_R": 52
    },
-   "fastballKmh": 142.0,
+   "fastballKmh": 141.9,
    "arsenal": [
     {
      "type": "FF",
@@ -63416,7 +63416,7 @@
    },
    "pitching": {
     "STF": 44,
-    "CTL": 40,
+    "CTL": 39,
     "CMD": 43,
     "BRK": 45,
     "STA": 41,
@@ -63499,7 +63499,7 @@
    },
    "pitching": {
     "STF": 58,
-    "CTL": 52,
+    "CTL": 51,
     "CMD": 55,
     "BRK": 58,
     "STA": 36,
@@ -63696,7 +63696,7 @@
    },
    "pitching": {
     "STF": 44,
-    "CTL": 48,
+    "CTL": 47,
     "CMD": 48,
     "BRK": 45,
     "STA": 33,
@@ -63902,7 +63902,7 @@
     "POW_L": 61,
     "POW_R": 59,
     "EYE": 53,
-    "DIS": 47,
+    "DIS": 48,
     "SPD": 46,
     "STL": 47,
     "BRS": 44,
@@ -63956,7 +63956,7 @@
    "batting": {
     "CON_L": 56,
     "CON_R": 61,
-    "POW_L": 39,
+    "POW_L": 38,
     "POW_R": 45,
     "EYE": 49,
     "DIS": 57,
@@ -64114,7 +64114,7 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 39,
+    "STF": 38,
     "CTL": 39,
     "CMD": 40,
     "BRK": 40,
@@ -64127,7 +64127,7 @@
     "VS_L": 45,
     "VS_R": 55
    },
-   "fastballKmh": 142.5,
+   "fastballKmh": 142.4,
    "arsenal": [
     {
      "type": "FF",
@@ -64199,7 +64199,7 @@
    "pitching": {
     "STF": 39,
     "CTL": 35,
-    "CMD": 41,
+    "CMD": 40,
     "BRK": 41,
     "STA": 53,
     "REC": 55,
@@ -64210,7 +64210,7 @@
     "VS_L": 45,
     "VS_R": 53
    },
-   "fastballKmh": 143.7,
+   "fastballKmh": 143.6,
    "arsenal": [
     {
      "type": "FF",
@@ -64338,10 +64338,10 @@
     "LED": 17
    },
    "pitching": {
-    "STF": 72,
+    "STF": 71,
     "CTL": 66,
     "CMD": 63,
-    "BRK": 68,
+    "BRK": 67,
     "STA": 69,
     "REC": 58,
     "CLU": 50,
@@ -64355,23 +64355,23 @@
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 52
+     "proficiency": 51
     },
     {
      "type": "CH",
-     "proficiency": 59
+     "proficiency": 58
     },
     {
      "type": "CU",
-     "proficiency": 61
+     "proficiency": 60
     },
     {
      "type": "SI",
-     "proficiency": 59
+     "proficiency": 58
     }
    ],
    "hidden": {
-    "POT": 65,
+    "POT": 64,
     "DUR": 69,
     "WRK": 43,
     "MEN": 63
@@ -64426,7 +64426,7 @@
    },
    "pitching": {
     "STF": 47,
-    "CTL": 47,
+    "CTL": 46,
     "CMD": 48,
     "BRK": 48,
     "STA": 32,
@@ -64438,7 +64438,7 @@
     "VS_L": 46,
     "VS_R": 53
    },
-   "fastballKmh": 141.7,
+   "fastballKmh": 141.6,
    "arsenal": [
     {
      "type": "FF",
@@ -64454,7 +64454,7 @@
     }
    ],
    "hidden": {
-    "POT": 54,
+    "POT": 53,
     "DUR": 63,
     "WRK": 63,
     "MEN": 65
@@ -64591,10 +64591,10 @@
     "LED": 29
    },
    "pitching": {
-    "STF": 39,
+    "STF": 38,
     "CTL": 36,
     "CMD": 39,
-    "BRK": 40,
+    "BRK": 39,
     "STA": 32,
     "REC": 55,
     "CLU": 37,
@@ -64612,15 +64612,15 @@
     },
     {
      "type": "CU",
-     "proficiency": 42
+     "proficiency": 41
     },
     {
      "type": "FS",
-     "proficiency": 39
+     "proficiency": 38
     }
    ],
    "hidden": {
-    "POT": 38,
+    "POT": 37,
     "DUR": 53,
     "WRK": 58,
     "MEN": 56
@@ -64654,7 +64654,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 41,
+    "CON_L": 42,
     "CON_R": 46,
     "POW_L": 30,
     "POW_R": 36,
@@ -64787,7 +64787,7 @@
    },
    "pitching": {
     "STF": 57,
-    "CTL": 53,
+    "CTL": 52,
     "CMD": 52,
     "BRK": 56,
     "STA": 59,
@@ -65193,7 +65193,7 @@
     "VS_L": 45,
     "VS_R": 55
    },
-   "fastballKmh": 143.4,
+   "fastballKmh": 143.3,
    "arsenal": [
     {
      "type": "FF",
@@ -65320,7 +65320,7 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 39,
+    "STF": 38,
     "CTL": 39,
     "CMD": 41,
     "BRK": 40,
@@ -65453,7 +65453,7 @@
     "BRS": 53,
     "BNT": 55,
     "LAU": 50,
-    "PUL": 41,
+    "PUL": 40,
     "FLD_RANGE": 54,
     "FLD_HANDS": 55,
     "FLD_REACT": 52,
@@ -65557,7 +65557,7 @@
    },
    "batting": {
     "CON_L": 58,
-    "CON_R": 52,
+    "CON_R": 53,
     "POW_L": 68,
     "POW_R": 64,
     "EYE": 48,
@@ -66145,7 +66145,7 @@
    "batting": {
     "CON_L": 52,
     "CON_R": 48,
-    "POW_L": 44,
+    "POW_L": 43,
     "POW_R": 40,
     "EYE": 46,
     "DIS": 48,
@@ -66290,7 +66290,7 @@
     "CON_L": 39,
     "CON_R": 45,
     "POW_L": 37,
-    "POW_R": 41,
+    "POW_R": 40,
     "EYE": 45,
     "DIS": 44,
     "SPD": 47,
@@ -66365,7 +66365,7 @@
    },
    "pitching": {
     "STF": 52,
-    "CTL": 45,
+    "CTL": 44,
     "CMD": 51,
     "BRK": 54,
     "STA": 39,
@@ -66377,7 +66377,7 @@
     "VS_L": 48,
     "VS_R": 51
    },
-   "fastballKmh": 144.0,
+   "fastballKmh": 143.9,
    "arsenal": [
     {
      "type": "FF",
@@ -66447,7 +66447,7 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 46,
+    "STF": 45,
     "CTL": 46,
     "CMD": 47,
     "BRK": 47,
@@ -66460,7 +66460,7 @@
     "VS_L": 49,
     "VS_R": 59
    },
-   "fastballKmh": 143.0,
+   "fastballKmh": 142.9,
    "arsenal": [
     {
      "type": "FF",
@@ -66476,7 +66476,7 @@
     }
    ],
    "hidden": {
-    "POT": 54,
+    "POT": 53,
     "DUR": 54,
     "WRK": 64,
     "MEN": 70
@@ -66514,7 +66514,7 @@
     "CON_R": 45,
     "POW_L": 35,
     "POW_R": 40,
-    "EYE": 56,
+    "EYE": 57,
     "DIS": 49,
     "SPD": 49,
     "STL": 46,
@@ -66740,7 +66740,7 @@
     "VS_L": 55,
     "VS_R": 43
    },
-   "fastballKmh": 140.1,
+   "fastballKmh": 140.0,
    "arsenal": [
     {
      "type": "FF",
@@ -66813,7 +66813,7 @@
     "STF": 43,
     "CTL": 53,
     "CMD": 48,
-    "BRK": 46,
+    "BRK": 45,
     "STA": 57,
     "REC": 47,
     "CLU": 39,
@@ -66823,7 +66823,7 @@
     "VS_L": 44,
     "VS_R": 53
    },
-   "fastballKmh": 139.9,
+   "fastballKmh": 139.8,
    "arsenal": [
     {
      "type": "FF",
@@ -66831,15 +66831,15 @@
     },
     {
      "type": "FS",
-     "proficiency": 40
+     "proficiency": 39
     },
     {
      "type": "CH",
-     "proficiency": 42
+     "proficiency": 41
     },
     {
      "type": "CU",
-     "proficiency": 39
+     "proficiency": 38
     }
    ],
    "hidden": {
@@ -67000,7 +67000,7 @@
     "STL": 47,
     "BRS": 41,
     "BNT": 49,
-    "LAU": 47,
+    "LAU": 46,
     "PUL": 43,
     "FLD_RANGE": 50,
     "FLD_HANDS": 49,
@@ -67080,7 +67080,7 @@
     "VS_L": 44,
     "VS_R": 57
    },
-   "fastballKmh": 142.2,
+   "fastballKmh": 142.1,
    "arsenal": [
     {
      "type": "FF",
@@ -67150,10 +67150,10 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 53,
+    "STF": 52,
     "CTL": 52,
     "CMD": 52,
-    "BRK": 54,
+    "BRK": 53,
     "STA": 33,
     "REC": 61,
     "CLU": 58,
@@ -67163,7 +67163,7 @@
     "VS_L": 43,
     "VS_R": 62
    },
-   "fastballKmh": 146.9,
+   "fastballKmh": 146.8,
    "arsenal": [
     {
      "type": "FF",
@@ -67171,11 +67171,11 @@
     },
     {
      "type": "SL",
-     "proficiency": 66
+     "proficiency": 65
     },
     {
      "type": "CU",
-     "proficiency": 49
+     "proficiency": 48
     }
    ],
    "hidden": {
@@ -67234,7 +67234,7 @@
    },
    "pitching": {
     "STF": 51,
-    "CTL": 67,
+    "CTL": 66,
     "CMD": 55,
     "BRK": 52,
     "STA": 69,
@@ -67246,7 +67246,7 @@
     "VS_L": 44,
     "VS_R": 60
    },
-   "fastballKmh": 142.2,
+   "fastballKmh": 142.1,
    "arsenal": [
     {
      "type": "FF",
@@ -67266,7 +67266,7 @@
     }
    ],
    "hidden": {
-    "POT": 59,
+    "POT": 58,
     "DUR": 64,
     "WRK": 42,
     "MEN": 68
@@ -67333,7 +67333,7 @@
     "VS_L": 53,
     "VS_R": 45
    },
-   "fastballKmh": 142.0,
+   "fastballKmh": 141.9,
    "arsenal": [
     {
      "type": "FF",
@@ -67416,7 +67416,7 @@
     "VS_L": 47,
     "VS_R": 46
    },
-   "fastballKmh": 141.5,
+   "fastballKmh": 141.4,
    "arsenal": [
     {
      "type": "FF",
@@ -67471,7 +67471,7 @@
     "CON_R": 36,
     "POW_L": 38,
     "POW_R": 34,
-    "EYE": 44,
+    "EYE": 45,
     "DIS": 40,
     "SPD": 59,
     "STL": 57,
@@ -67928,7 +67928,7 @@
     "VS_L": 43,
     "VS_R": 53
    },
-   "fastballKmh": 145.8,
+   "fastballKmh": 145.7,
    "arsenal": [
     {
      "type": "FF",
@@ -68094,7 +68094,7 @@
     "VS_L": 47,
     "VS_R": 53
    },
-   "fastballKmh": 143.1,
+   "fastballKmh": 143.0,
    "arsenal": [
     {
      "type": "FF",
@@ -68177,7 +68177,7 @@
     "VS_L": 45,
     "VS_R": 58
    },
-   "fastballKmh": 136.1,
+   "fastballKmh": 136.0,
    "arsenal": [
     {
      "type": "FF",
@@ -68430,7 +68430,7 @@
     "VS_L": 55,
     "VS_R": 52
    },
-   "fastballKmh": 138.9,
+   "fastballKmh": 138.8,
    "arsenal": [
     {
      "type": "FF",
@@ -68513,7 +68513,7 @@
     "VS_L": 48,
     "VS_R": 52
    },
-   "fastballKmh": 143.2,
+   "fastballKmh": 143.1,
    "arsenal": [
     {
      "type": "FF",
@@ -68567,7 +68567,7 @@
     "CON_R": 41,
     "POW_L": 46,
     "POW_R": 40,
-    "EYE": 41,
+    "EYE": 42,
     "DIS": 40,
     "SPD": 51,
     "STL": 51,
@@ -68641,7 +68641,7 @@
    },
    "pitching": {
     "STF": 40,
-    "CTL": 46,
+    "CTL": 45,
     "CMD": 44,
     "BRK": 42,
     "STA": 52,
@@ -68653,7 +68653,7 @@
     "VS_L": 44,
     "VS_R": 53
    },
-   "fastballKmh": 142.7,
+   "fastballKmh": 142.6,
    "arsenal": [
     {
      "type": "FF",
@@ -69138,7 +69138,7 @@
     "STL": 51,
     "BRS": 40,
     "BNT": 56,
-    "LAU": 48,
+    "LAU": 47,
     "PUL": 42,
     "FLD_RANGE": 47,
     "FLD_HANDS": 54,
@@ -69302,7 +69302,7 @@
    "batting": {
     "CON_L": 45,
     "CON_R": 39,
-    "POW_L": 44,
+    "POW_L": 43,
     "POW_R": 43,
     "EYE": 49,
     "DIS": 44,
@@ -69377,10 +69377,10 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 48,
-    "CTL": 61,
+    "STF": 47,
+    "CTL": 60,
     "CMD": 55,
-    "BRK": 49,
+    "BRK": 48,
     "STA": 65,
     "REC": 49,
     "CLU": 46,
@@ -69390,27 +69390,27 @@
     "VS_L": 46,
     "VS_R": 51
    },
-   "fastballKmh": 140.8,
+   "fastballKmh": 140.7,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 46
+     "proficiency": 45
     },
     {
      "type": "CH",
-     "proficiency": 43
+     "proficiency": 42
     },
     {
      "type": "SI",
-     "proficiency": 55
+     "proficiency": 54
     },
     {
      "type": "SL",
-     "proficiency": 30
+     "proficiency": 29
     }
    ],
    "hidden": {
-    "POT": 52,
+    "POT": 51,
     "DUR": 47,
     "WRK": 75,
     "MEN": 50
@@ -69535,7 +69535,7 @@
     "VS_L": 48,
     "VS_R": 52
    },
-   "fastballKmh": 142.6,
+   "fastballKmh": 142.5,
    "arsenal": [
     {
      "type": "FF",
@@ -69721,7 +69721,7 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 46,
+    "STF": 45,
     "CTL": 49,
     "CMD": 48,
     "BRK": 47,
@@ -69927,7 +69927,7 @@
    "batting": {
     "CON_L": 38,
     "CON_R": 40,
-    "POW_L": 52,
+    "POW_L": 51,
     "POW_R": 54,
     "EYE": 47,
     "DIS": 39,
@@ -70005,7 +70005,7 @@
     "STF": 47,
     "CTL": 45,
     "CMD": 47,
-    "BRK": 49,
+    "BRK": 48,
     "STA": 40,
     "REC": 63,
     "CLU": 51,
@@ -70023,15 +70023,15 @@
     },
     {
      "type": "CU",
-     "proficiency": 43
+     "proficiency": 42
     },
     {
      "type": "FS",
-     "proficiency": 53
+     "proficiency": 52
     }
    ],
    "hidden": {
-    "POT": 50,
+    "POT": 49,
     "DUR": 53,
     "WRK": 61,
     "MEN": 47
@@ -70316,7 +70316,7 @@
     "STF": 43,
     "CTL": 50,
     "CMD": 48,
-    "BRK": 45,
+    "BRK": 44,
     "STA": 61,
     "REC": 60,
     "CLU": 48,
@@ -70326,7 +70326,7 @@
     "VS_L": 46,
     "VS_R": 55
    },
-   "fastballKmh": 141.4,
+   "fastballKmh": 141.3,
    "arsenal": [
     {
      "type": "FF",
@@ -70334,15 +70334,15 @@
     },
     {
      "type": "CH",
-     "proficiency": 43
+     "proficiency": 42
     },
     {
      "type": "SL",
-     "proficiency": 41
+     "proficiency": 40
     },
     {
      "type": "FC",
-     "proficiency": 37
+     "proficiency": 36
     }
    ],
    "hidden": {
@@ -70384,7 +70384,7 @@
     "CON_R": 39,
     "POW_L": 40,
     "POW_R": 36,
-    "EYE": 44,
+    "EYE": 45,
     "DIS": 41,
     "SPD": 52,
     "STL": 52,
@@ -70524,7 +70524,7 @@
     "CON_L": 40,
     "CON_R": 34,
     "POW_L": 44,
-    "POW_R": 41,
+    "POW_R": 40,
     "EYE": 33,
     "DIS": 32,
     "SPD": 64,
@@ -70532,7 +70532,7 @@
     "BRS": 51,
     "BNT": 53,
     "LAU": 47,
-    "PUL": 52,
+    "PUL": 51,
     "FLD_RANGE": 57,
     "FLD_HANDS": 56,
     "FLD_REACT": 58,
@@ -70871,7 +70871,7 @@
     "STL": 51,
     "BRS": 44,
     "BNT": 52,
-    "LAU": 44,
+    "LAU": 43,
     "PUL": 47,
     "FLD_RANGE": 48,
     "FLD_HANDS": 53,
@@ -70939,7 +70939,7 @@
    },
    "pitching": {
     "STF": 46,
-    "CTL": 44,
+    "CTL": 43,
     "CMD": 43,
     "BRK": 46,
     "STA": 52,
@@ -71022,7 +71022,7 @@
    },
    "pitching": {
     "STF": 47,
-    "CTL": 42,
+    "CTL": 41,
     "CMD": 49,
     "BRK": 49,
     "STA": 38,
@@ -71244,7 +71244,7 @@
     "LED": 21
    },
    "pitching": {
-    "STF": 38,
+    "STF": 37,
     "CTL": 36,
     "CMD": 40,
     "BRK": 39,
@@ -71257,11 +71257,11 @@
     "VS_L": 47,
     "VS_R": 54
    },
-   "fastballKmh": 142.6,
+   "fastballKmh": 142.5,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 44
+     "proficiency": 43
     },
     {
      "type": "SI",
@@ -71398,7 +71398,7 @@
     "VS_L": 52,
     "VS_R": 46
    },
-   "fastballKmh": 140.0,
+   "fastballKmh": 139.9,
    "arsenal": [
     {
      "type": "FF",
@@ -71586,7 +71586,7 @@
     "STF": 31,
     "CTL": 40,
     "CMD": 43,
-    "BRK": 36,
+    "BRK": 35,
     "STA": 30,
     "REC": 67,
     "CLU": 42,
@@ -71596,7 +71596,7 @@
     "VS_L": 56,
     "VS_R": 47
    },
-   "fastballKmh": 135.0,
+   "fastballKmh": 134.9,
    "arsenal": [
     {
      "type": "FF",
@@ -71604,15 +71604,15 @@
     },
     {
      "type": "SL",
-     "proficiency": 41
+     "proficiency": 40
     },
     {
      "type": "CH",
-     "proficiency": 35
+     "proficiency": 34
     }
    ],
    "hidden": {
-    "POT": 42,
+    "POT": 41,
     "DUR": 45,
     "WRK": 61,
     "MEN": 40
@@ -71665,7 +71665,7 @@
     "LED": 16
    },
    "pitching": {
-    "STF": 36,
+    "STF": 35,
     "CTL": 58,
     "CMD": 54,
     "BRK": 41,
@@ -71678,7 +71678,7 @@
     "VS_L": 44,
     "VS_R": 60
    },
-   "fastballKmh": 125.8,
+   "fastballKmh": 125.7,
    "arsenal": [
     {
      "type": "FF",
@@ -71749,7 +71749,7 @@
    },
    "pitching": {
     "STF": 41,
-    "CTL": 55,
+    "CTL": 54,
     "CMD": 53,
     "BRK": 46,
     "STA": 36,
@@ -71761,7 +71761,7 @@
     "VS_L": 43,
     "VS_R": 53
    },
-   "fastballKmh": 138.9,
+   "fastballKmh": 138.8,
    "arsenal": [
     {
      "type": "FF",
@@ -72099,7 +72099,7 @@
     "VS_L": 42,
     "VS_R": 57
    },
-   "fastballKmh": 127.9,
+   "fastballKmh": 127.8,
    "arsenal": [
     {
      "type": "FF",
@@ -72293,14 +72293,14 @@
     "CON_L": 53,
     "CON_R": 58,
     "POW_L": 45,
-    "POW_R": 49,
+    "POW_R": 48,
     "EYE": 51,
     "DIS": 56,
     "SPD": 34,
     "STL": 45,
     "BRS": 38,
     "BNT": 43,
-    "LAU": 43,
+    "LAU": 42,
     "PUL": 41,
     "FLD_RANGE": 45,
     "FLD_HANDS": 55,
@@ -72351,7 +72351,7 @@
     "CON_R": 62,
     "POW_L": 49,
     "POW_R": 54,
-    "EYE": 49,
+    "EYE": 50,
     "DIS": 58,
     "SPD": 33,
     "STL": 45,
@@ -72482,7 +72482,7 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 36,
+    "STF": 35,
     "CTL": 44,
     "CMD": 44,
     "BRK": 39,
@@ -72499,7 +72499,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 47
+     "proficiency": 46
     },
     {
      "type": "FS",
@@ -72566,9 +72566,9 @@
    },
    "pitching": {
     "STF": 44,
-    "CTL": 65,
+    "CTL": 64,
     "CMD": 56,
-    "BRK": 47,
+    "BRK": 46,
     "STA": 63,
     "REC": 47,
     "CLU": 44,
@@ -72578,7 +72578,7 @@
     "VS_L": 58,
     "VS_R": 52
    },
-   "fastballKmh": 133.5,
+   "fastballKmh": 133.4,
    "arsenal": [
     {
      "type": "FF",
@@ -72586,19 +72586,19 @@
     },
     {
      "type": "SL",
-     "proficiency": 39
+     "proficiency": 38
     },
     {
      "type": "FS",
-     "proficiency": 33
+     "proficiency": 32
     },
     {
      "type": "CU",
-     "proficiency": 35
+     "proficiency": 34
     }
    ],
    "hidden": {
-    "POT": 51,
+    "POT": 50,
     "DUR": 38,
     "WRK": 53,
     "MEN": 57
@@ -72710,7 +72710,7 @@
    },
    "pitching": {
     "STF": 43,
-    "CTL": 51,
+    "CTL": 50,
     "CMD": 46,
     "BRK": 45,
     "STA": 38,
@@ -72722,7 +72722,7 @@
     "VS_L": 50,
     "VS_R": 52
    },
-   "fastballKmh": 141.7,
+   "fastballKmh": 141.6,
    "arsenal": [
     {
      "type": "FF",
@@ -72805,7 +72805,7 @@
     "VS_L": 48,
     "VS_R": 52
    },
-   "fastballKmh": 139.2,
+   "fastballKmh": 139.1,
    "arsenal": [
     {
      "type": "FF",
@@ -73079,7 +73079,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 48,
+    "CON_L": 49,
     "CON_R": 47,
     "POW_L": 46,
     "POW_R": 46,
@@ -73156,8 +73156,8 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 40,
-    "CTL": 51,
+    "STF": 39,
+    "CTL": 50,
     "CMD": 50,
     "BRK": 44,
     "STA": 60,
@@ -73173,7 +73173,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 37
+     "proficiency": 36
     },
     {
      "type": "CH",
@@ -73189,7 +73189,7 @@
     }
    ],
    "hidden": {
-    "POT": 42,
+    "POT": 41,
     "DUR": 56,
     "WRK": 53,
     "MEN": 50
@@ -73427,7 +73427,7 @@
    "batting": {
     "CON_L": 61,
     "CON_R": 64,
-    "POW_L": 41,
+    "POW_L": 40,
     "POW_R": 45,
     "EYE": 55,
     "DIS": 61,
@@ -73485,7 +73485,7 @@
     "CON_L": 38,
     "CON_R": 42,
     "POW_L": 53,
-    "POW_R": 58,
+    "POW_R": 57,
     "EYE": 62,
     "DIS": 47,
     "SPD": 29,
@@ -73550,7 +73550,7 @@
     "BRS": 39,
     "BNT": 67,
     "LAU": 46,
-    "PUL": 56,
+    "PUL": 55,
     "FLD_RANGE": 57,
     "FLD_HANDS": 52,
     "FLD_REACT": 51,
@@ -73838,7 +73838,7 @@
     "BRS": 47,
     "BNT": 48,
     "LAU": 52,
-    "PUL": 57,
+    "PUL": 56,
     "FLD_RANGE": 45,
     "FLD_HANDS": 53,
     "FLD_REACT": 47,
@@ -73917,7 +73917,7 @@
     "VS_L": 47,
     "VS_R": 58
    },
-   "fastballKmh": 138.8,
+   "fastballKmh": 138.7,
    "arsenal": [
     {
      "type": "FF",
@@ -74035,7 +74035,7 @@
     "STL": 49,
     "BRS": 47,
     "BNT": 50,
-    "LAU": 50,
+    "LAU": 49,
     "PUL": 46,
     "FLD_RANGE": 42,
     "FLD_HANDS": 59,
@@ -74141,16 +74141,16 @@
    },
    "batting": {
     "CON_L": 66,
-    "CON_R": 62,
-    "POW_L": 45,
-    "POW_R": 44,
+    "CON_R": 63,
+    "POW_L": 44,
+    "POW_R": 43,
     "EYE": 50,
     "DIS": 61,
     "SPD": 39,
     "STL": 40,
     "BRS": 51,
     "BNT": 53,
-    "LAU": 43,
+    "LAU": 42,
     "PUL": 44,
     "FLD_RANGE": 43,
     "FLD_HANDS": 55,
@@ -74505,11 +74505,11 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 53,
-    "CTL": 53,
+    "STF": 55,
+    "CTL": 57,
     "CMD": 54,
-    "BRK": 54,
-    "STA": 41,
+    "BRK": 55,
+    "STA": 64,
     "REC": 43,
     "CLU": 35,
     "HLD": 43,
@@ -74518,23 +74518,27 @@
     "VS_L": 46,
     "VS_R": 59
    },
-   "fastballKmh": 143.3,
+   "fastballKmh": 143.8,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 54
+     "proficiency": 55
     },
     {
      "type": "CH",
-     "proficiency": 54
+     "proficiency": 55
     },
     {
      "type": "SL",
-     "proficiency": 51
+     "proficiency": 52
+    },
+    {
+     "type": "SI",
+     "proficiency": 42
     }
    ],
    "hidden": {
-    "POT": 52,
+    "POT": 54,
     "DUR": 72,
     "WRK": 81,
     "MEN": 60
@@ -74588,11 +74592,11 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 53,
-    "CTL": 53,
-    "CMD": 54,
-    "BRK": 54,
-    "STA": 41,
+    "STF": 56,
+    "CTL": 56,
+    "CMD": 53,
+    "BRK": 55,
+    "STA": 64,
     "REC": 47,
     "CLU": 41,
     "HLD": 41,
@@ -74601,23 +74605,27 @@
     "VS_L": 56,
     "VS_R": 48
    },
-   "fastballKmh": 140.7,
+   "fastballKmh": 142.0,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 56
+     "proficiency": 57
     },
     {
      "type": "CH",
-     "proficiency": 51
+     "proficiency": 52
     },
     {
      "type": "CU",
-     "proficiency": 49
+     "proficiency": 50
+    },
+    {
+     "type": "FC",
+     "proficiency": 53
     }
    ],
    "hidden": {
-    "POT": 48,
+    "POT": 50,
     "DUR": 58,
     "WRK": 57,
     "MEN": 58
@@ -74635,14 +74643,14 @@
   {
    "id": "kbo:p990003",
    "nameKo": "리처드슨",
-   "birthDate": "1998-06-01",
+   "birthDate": "2000-01-18",
    "heightCm": 190,
    "weightKg": 95,
    "tendencies": {
     "tempo": 0.43
    },
    "throws": "R",
-   "bats": "R",
+   "bats": "S",
    "role": "pitcher",
    "primaryPosition": "P",
    "positions": {
@@ -74671,11 +74679,11 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 53,
-    "CTL": 53,
-    "CMD": 54,
-    "BRK": 54,
-    "STA": 38,
+    "STF": 54,
+    "CTL": 51,
+    "CMD": 53,
+    "BRK": 55,
+    "STA": 64,
     "REC": 50,
     "CLU": 51,
     "HLD": 50,
@@ -74684,7 +74692,7 @@
     "VS_L": 43,
     "VS_R": 58
    },
-   "fastballKmh": 142.3,
+   "fastballKmh": 142.8,
    "arsenal": [
     {
      "type": "FF",
@@ -74692,11 +74700,15 @@
     },
     {
      "type": "FC",
-     "proficiency": 50
+     "proficiency": 51
     },
     {
      "type": "SL",
-     "proficiency": 50
+     "proficiency": 51
+    },
+    {
+     "type": "SI",
+     "proficiency": 49
     }
    ],
    "hidden": {
@@ -74712,20 +74724,20 @@
     "serviceDays": 0,
     "military": "exempt",
     "developmental": false,
-    "uniformNumber": 11
+    "uniformNumber": 6
    }
   },
   {
    "id": "kbo:p990004",
    "nameKo": "하인즈",
-   "birthDate": "2000-06-01",
+   "birthDate": "2000-09-05",
    "heightCm": 188,
    "weightKg": 95,
    "tendencies": {
     "tempo": 0.38
    },
    "throws": "R",
-   "bats": "L",
+   "bats": "R",
    "role": "fielder",
    "primaryPosition": "RF",
    "positions": {
@@ -74734,18 +74746,18 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 53,
-    "CON_R": 54,
-    "POW_L": 54,
-    "POW_R": 57,
-    "EYE": 54,
-    "DIS": 54,
-    "SPD": 52,
-    "STL": 45,
-    "BRS": 57,
-    "BNT": 49,
-    "LAU": 47,
-    "PUL": 54,
+    "CON_L": 51,
+    "CON_R": 44,
+    "POW_L": 63,
+    "POW_R": 58,
+    "EYE": 43,
+    "DIS": 42,
+    "SPD": 51,
+    "STL": 44,
+    "BRS": 55,
+    "BNT": 48,
+    "LAU": 54,
+    "PUL": 61,
     "FLD_RANGE": 44,
     "FLD_HANDS": 46,
     "FLD_REACT": 50,
@@ -74757,7 +74769,7 @@
    },
    "pitching": null,
    "hidden": {
-    "POT": 48,
+    "POT": 43,
     "DUR": 56,
     "WRK": 50,
     "MEN": 42
@@ -74856,7 +74868,7 @@
     "serviceDays": 0,
     "military": "exempt",
     "developmental": false,
-    "uniformNumber": 6
+    "uniformNumber": 11
    }
   },
   {
@@ -74911,7 +74923,7 @@
     "VS_L": 51,
     "VS_R": 52
    },
-   "fastballKmh": 143.0,
+   "fastballKmh": 142.9,
    "arsenal": [
     {
      "type": "FF",
@@ -74945,7 +74957,7 @@
   {
    "id": "kbo:p990007",
    "nameKo": "왓슨",
-   "birthDate": "1997-06-01",
+   "birthDate": "1997-06-11",
    "heightCm": 193,
    "weightKg": 100,
    "tendencies": {
@@ -74981,11 +74993,11 @@
     "LED": 11
    },
    "pitching": {
-    "STF": 53,
-    "CTL": 53,
-    "CMD": 54,
-    "BRK": 54,
-    "STA": 60,
+    "STF": 52,
+    "CTL": 54,
+    "CMD": 52,
+    "BRK": 53,
+    "STA": 64,
     "REC": 62,
     "CLU": 61,
     "HLD": 61,
@@ -74994,23 +75006,23 @@
     "VS_L": 39,
     "VS_R": 53
    },
-   "fastballKmh": 141.2,
+   "fastballKmh": 142.6,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 51
+     "proficiency": 50
     },
     {
      "type": "SL",
-     "proficiency": 49
+     "proficiency": 48
     },
     {
      "type": "FS",
-     "proficiency": 47
+     "proficiency": 46
     },
     {
      "type": "CU",
-     "proficiency": 48
+     "proficiency": 47
     }
    ],
    "hidden": {
@@ -75026,13 +75038,13 @@
     "serviceDays": 0,
     "military": "exempt",
     "developmental": false,
-    "uniformNumber": 12
+    "uniformNumber": 14
    }
   },
   {
    "id": "kbo:p990008",
    "nameKo": "숄턴스",
-   "birthDate": "1994-04-21",
+   "birthDate": "1994-04-06",
    "heightCm": 193,
    "weightKg": 101,
    "tendencies": {
@@ -75068,11 +75080,11 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 53,
-    "CTL": 53,
+    "STF": 55,
+    "CTL": 58,
     "CMD": 54,
-    "BRK": 54,
-    "STA": 38,
+    "BRK": 55,
+    "STA": 64,
     "REC": 49,
     "CLU": 47,
     "HLD": 53,
@@ -75081,23 +75093,27 @@
     "VS_L": 41,
     "VS_R": 53
    },
-   "fastballKmh": 143.7,
+   "fastballKmh": 144.2,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 50
+     "proficiency": 51
     },
     {
      "type": "FS",
-     "proficiency": 56
+     "proficiency": 57
     },
     {
      "type": "SL",
-     "proficiency": 43
+     "proficiency": 44
+    },
+    {
+     "type": "FC",
+     "proficiency": 53
     }
    ],
    "hidden": {
-    "POT": 49,
+    "POT": 52,
     "DUR": 49,
     "WRK": 36,
     "MEN": 48
@@ -75109,7 +75125,7 @@
     "serviceDays": 0,
     "military": "exempt",
     "developmental": false,
-    "uniformNumber": 14
+    "uniformNumber": 12
    }
   },
   {
@@ -75122,7 +75138,7 @@
     "tempo": 0.57
    },
    "throws": "L",
-   "bats": "L",
+   "bats": "R",
    "role": "pitcher",
    "primaryPosition": "P",
    "positions": {
@@ -75152,11 +75168,11 @@
    },
    "pitching": {
     "STF": 49,
-    "CTL": 49,
-    "CMD": 50,
+    "CTL": 52,
+    "CMD": 51,
     "BRK": 50,
-    "STA": 35,
-    "REC": 55,
+    "STA": 33,
+    "REC": 62,
     "CLU": 59,
     "HLD": 42,
     "PFD": 50,
@@ -75164,7 +75180,7 @@
     "VS_L": 57,
     "VS_R": 44
    },
-   "fastballKmh": 140.7,
+   "fastballKmh": 141.3,
    "arsenal": [
     {
      "type": "FF",
@@ -75180,7 +75196,7 @@
     }
    ],
    "hidden": {
-    "POT": 58,
+    "POT": 59,
     "DUR": 58,
     "WRK": 41,
     "MEN": 54

@@ -97,4 +97,8 @@ public:
 PlayScript BuildPlayScript(const data::LoadedPack& pack, const PlateContext& ctx, const PlayResult& play,
                            const BattedBallData* ball, int buntDir, std::uint32_t anchorSeq);
 
+// 플레이가 없을 때 야수가 서 있는 곳과 베이스 위치 (cm, tSec·z 는 0). base: 1~3, 그 밖은 홈
+ScriptPoint FielderSpot(domain::Position pos, DefenseAlignment alignment = DefenseAlignment::Normal);
+ScriptPoint BasePoint(int base);
+
 } // namespace kbu::match

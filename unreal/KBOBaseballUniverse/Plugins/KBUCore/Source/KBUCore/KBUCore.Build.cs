@@ -1,0 +1,38 @@
+using System.IO;
+using UnrealBuildTool;
+
+// kbu_core(저장소 core/, CMake release 빌드)를 정적 링크한다 (docs/20 §3.2 A).
+// 코어를 고치면 unreal/build.ps1 이 CMake 빌드를 먼저 돌린다.
+public class KBUCore : ModuleRules
+{
+	public KBUCore(ReadOnlyTargetRules Target) : base(Target)
+	{
+		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
+		// 코어 헤더의 인라인 함수가 코어와 같은 부동소수점 규칙으로 컴파일되게 한다 (결정론, docs/13)
+		FPSemantics = FPSemanticsMode.Precise;
+
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine" });
+
+		string Repo = Path.GetFullPath(Path.Combine(ModuleDirectory, "../../../../../.."));
+		string Out = Path.Combine(Repo, "out/build/release");
+		PublicSystemIncludePaths.Add(Path.Combine(Repo, "core/include"));
+		foreach (string Lib in new string[] { "kbu_core.lib", "kbu_sqlite3.lib", "kbu_zstd.lib", "_deps/yyjson-build/yyjson.lib" })
+		{
+			string Full = Path.Combine(Out, Lib);
+			if (!File.Exists(Full))
+			{
+				throw new BuildException("코어 라이브러리가 없습니다: " + Full + " (먼저 cmake --build --preset release)");
+			}
+			PublicAdditionalLibraries.Add(Full);
+			ExternalDependencies.Add(Full);
+		}
+
+		// 실제 KBO 데이터 팩을 실행 파일 옆에 복사해 패키지에도 넣는다 (코어는 일반 파일로 읽으므로 NonUFS)
+		string Pack = Path.Combine(Repo, "data/packs/kbo_2026");
+		foreach (string Src in Directory.GetFiles(Pack, "*", SearchOption.AllDirectories))
+		{
+			RuntimeDependencies.Add("$(TargetOutputDir)/KbuData/kbo_2026/" + Path.GetRelativePath(Pack, Src).Replace('\\', '/'),
+				Src, StagedFileType.NonUFS);
+		}
+	}
+}

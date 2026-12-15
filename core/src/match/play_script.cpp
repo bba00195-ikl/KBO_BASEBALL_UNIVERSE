@@ -594,4 +594,15 @@ PlayScript BuildPlayScript(const data::LoadedPack& pack, const PlateContext& ctx
     return Builder(pack, ctx, play, ball, buntDir, anchorSeq).Build();
 }
 
+ScriptPoint FielderSpot(Position pos, DefenseAlignment alignment)
+{
+    const Pt p = StartSpot(pos, alignment);
+    return {0.0, p.x * 100.0, p.y * 100.0, 0.0};
+}
+
+ScriptPoint BasePoint(int base)
+{
+    const Pt p = BaseXY(base);
+    return {0.0, p.x * 100.0, p.y * 100.0, 0.0};
+}
 } // namespace kbu::match

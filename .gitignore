@@ -23,3 +23,12 @@ __pycache__/
 data/raw/kbo_2026/html/
 *.kbu
 *.kbu.bak*
+
+# Unreal (7단계)
+unreal/**/Binaries/
+unreal/**/Intermediate/
+unreal/**/Saved/
+unreal/**/DerivedDataCache/
+unreal/**/*.sln
+unreal/**/*.slnx
+unreal/package/

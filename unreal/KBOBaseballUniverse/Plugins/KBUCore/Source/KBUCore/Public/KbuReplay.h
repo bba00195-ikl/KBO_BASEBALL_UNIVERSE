@@ -1,0 +1,135 @@
+#pragma once
+
+#include "KbuCoreApi.h"
+
+#include <array>
+#include <deque>
+#include <optional>
+#include <vector>
+
+// 경기 재생 (docs/20 §3.5). 코어가 낸 이벤트·연출 자료를 장면으로 이어 붙여, 시각마다 선수와 공의 위치를 준다.
+// 화면(액터)과 분리돼 있어 GPU 없이 시험할 수 있다. 좌표는 코어 기준 cm — 화면에 놓을 때 KbuToUe 로 바꾼다.
+
+struct FKbuBoard
+{
+	int32 Inning = 1;
+	bool bTop = true;
+	int32 Outs = 0;
+	int32 Balls = 0;
+	int32 Strikes = 0;
+	int32 Score[2] = {0, 0}; // 원정, 홈
+	std::array<kbu::PlayerId, 3> Bases{};
+	kbu::PlayerId Batter;
+	kbu::PlayerId Pitcher;
+
+	int32 BattingTeam() const { return bTop ? 0 : 1; }
+};
+
+struct FKbuPawnView
+{
+	kbu::PlayerId Player;
+	FVector2D Pos = FVector2D::ZeroVector;
+	bool bVisible = false;
+};
+
+struct FKbuView
+{
+	FKbuPawnView Fielders[9]; // 수비 번호 - 1
+	FKbuPawnView Batter;
+	FKbuPawnView Runners[3]; // 출발 루 - 1
+	FVector Ball = FVector::ZeroVector;
+	bool bBall = false;
+};
+
+class KBUCORE_API FKbuReplay
+{
+public:
+	// Pack 은 이 객체보다 오래 살아 있어야 한다
+	explicit FKbuReplay(const kbu::data::LoadedPack& InPack);
+
+	// bNoMoreForNow: 코어가 사람 입력을 기다리거나 끝나서, 지금 넘긴 것 뒤로는 당분간 이벤트가 없다
+	void Append(const std::vector<kbu::match::GameEvent>& NewEvents, const std::vector<kbu::match::PlayScript>& NewScripts,
+		bool bNoMoreForNow);
+	void Advance(double DeltaSec);
+
+	const FKbuBoard& Board() const { return State; }
+	const FKbuView& View() const { return Shown; }
+	bool CaughtUp() const { return !Scene.has_value(); } // 받은 것을 모두 보여 줌
+	bool GameOver() const { return bGameOver; }
+	int32 SceneIndex() const { return Scenes; } // 장면이 바뀔 때마다 1씩 는다
+	bool SceneIsCut() const { return Scene && Scene->bCut; } // 이닝 교대: 선수 위치가 한 번에 바뀐다
+	const kbu::match::GameStartData& Start() const { return GameInfo; }
+
+	// 화면 상태와 코어 스냅샷이 어긋난 기록 (docs/20 §3.9). 어긋나면 스냅샷으로 맞추고 계속한다
+	const TArray<FString>& Mismatches() const { return Errors; }
+
+private:
+	enum class EScene : uint8
+	{
+		Hold,    // 공이 포수·투수에게 있는 사이
+		Pitch,   // 투구 동작 + 공
+		Result,  // 판정 뒤 공을 투수에게 돌려준다
+		Play,    // 연출 자료가 있는 플레이
+		Advance, // 볼넷 등 공 없이 진루
+	};
+	struct FWaypoint
+	{
+		double T = 0.0;
+		FVector2D Pos = FVector2D::ZeroVector;
+	};
+	struct FRunner
+	{
+		kbu::PlayerId Player;
+		int32 From = 0;
+		int32 To = 0;
+		bool bOut = false;
+		double Start = 0.0;
+		double Arrive = 0.0;
+		double MaxSpeed = 0.0; // 0 = 제한 없음. 뜬공 아웃 타자는 1루에 닿기 전에 멈춘다
+	};
+	struct FScene
+	{
+		EScene Kind = EScene::Hold;
+		double Duration = 0.0;
+		double PlayEnd = 0.0; // Play: 이 뒤로는 제자리로 돌아간다
+		double ReturnSec = 0.0; // Play: 공을 투수에게 돌려주는 시간
+		std::vector<kbu::match::GameEvent> Events; // 장면이 끝날 때 점수판에 반영
+		std::optional<kbu::match::PitchPath> Pitch;
+		std::optional<kbu::match::BallPath> Ball;
+		std::optional<kbu::match::PlayScript> Script;
+		std::vector<FWaypoint> Routes[9];
+		std::vector<FRunner> Runners;
+		bool bBall = true;
+		bool bCut = false;
+	};
+
+	bool BuildNext();
+	void BuildPlay(FScene& Out, const kbu::match::PlayScript& Script);
+	void BuildAdvance(FScene& Out);
+	std::size_t CountOutcomes(bool bAfterScript, bool& bComplete) const;
+	void TakeOutcomes(FScene& Out, std::size_t Count);
+	bool ScriptAnchoredAt(uint32 Seq) const;
+	void EndScene();
+	void Apply(const kbu::match::GameEvent& E);
+	void Check(const kbu::match::GameEvent& E);
+	void UpdateView(double DeltaSec);
+	FVector BallAt(double T) const;
+	FVector2D RoutePos(int32 Fielder, double T) const;
+	static FVector2D RunnerPos(const FRunner& R, double T);
+
+	const kbu::data::LoadedPack& Pack;
+	std::deque<kbu::match::GameEvent> Events;
+	std::deque<kbu::match::PlayScript> Scripts;
+	bool bFlushed = false;
+	std::optional<kbu::match::BattedBallData> LastBall; // 다음 Play 장면의 타구
+	std::optional<FScene> Scene;
+	double SceneTime = 0.0;
+	int32 Scenes = 0;
+
+	FKbuBoard State;
+	kbu::match::GameStartData GameInfo;
+	std::array<std::array<kbu::PlayerId, 9>, 2> Defense{}; // 팀별 수비 위치
+	bool bGameOver = false;
+	FKbuView Shown;
+	TArray<FString> Errors;
+};

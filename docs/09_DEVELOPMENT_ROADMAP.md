@@ -104,6 +104,8 @@
 
 > 5단계 상세 설계(측정 기준을 구체화한 완료 조건, 마일스톤 M1~M5): [15_STAGE5_DETAILED_DESIGN.md](15_STAGE5_DETAILED_DESIGN.md) — 승인 대기 (2026-12-14). 4단계 승인 완료.
 
+> 5단계 결과 (2026-12-15): M1~M5 완료, 완료 보고서 [17_STAGE5_COMPLETION_REPORT.md](17_STAGE5_COMPLETION_REPORT.md). 완료 조건 3(리그 득점 장기 상승)·4(50번째 시즌 처리 시간 +74%)는 미충족이나 사용자가 현 상태 수용 후 **5단계 완료 승인**. 태그 `stage5-complete`.
+
 ### 6단계 — 직접 플레이 구현
 
 | 세부 작업 | 내용 |

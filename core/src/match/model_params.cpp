@@ -143,7 +143,14 @@ namespace {
     X(inputContactSwingLogit)                                                                                        \
     X(inputContactSwingEvKmh)                                                                                        \
     X(inputPowerSwingLogit)                                                                                          \
-    X(inputPowerSwingEvKmh)
+    X(inputPowerSwingEvKmh)                                                                                          \
+    X(tacticSendOutCoef)                                                                                             \
+    X(tacticInfieldInHitLogit)                                                                                       \
+    X(tacticInfieldInScoreMult)                                                                                      \
+    X(tacticDpDepthMult)                                                                                             \
+    X(tacticDpDepthHitLogit)                                                                                         \
+    X(tacticNoDoublesXbMult)                                                                                         \
+    X(tacticNoDoublesSingleDistM)
 
 struct Binding
 {

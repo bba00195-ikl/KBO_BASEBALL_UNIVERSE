@@ -1646,8 +1646,8 @@
    "career": {
     "serviceDays": 113,
     "military": "completed",
-    "uniformNumber": 11,
-    "developmental": false
+    "developmental": false,
+    "uniformNumber": 5
    }
   },
   {
@@ -3038,7 +3038,7 @@
     "serviceDays": 92,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 5
+    "uniformNumber": 6
    }
   },
   {
@@ -3403,8 +3403,8 @@
    "career": {
     "serviceDays": 63,
     "military": "completed",
-    "uniformNumber": 65,
-    "developmental": false
+    "developmental": true,
+    "uniformNumber": 7
    }
   },
   {
@@ -4020,7 +4020,7 @@
     "serviceDays": 8,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 1
+    "uniformNumber": 6
    }
   },
   {
@@ -4276,7 +4276,7 @@
     "serviceDays": 14,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 6
+    "uniformNumber": 9
    }
   },
   {
@@ -8332,7 +8332,7 @@
     "serviceDays": 84,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 6
+    "uniformNumber": 16
    }
   },
   {
@@ -8593,7 +8593,7 @@
     "serviceDays": 53,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 7
+    "uniformNumber": 23
    }
   },
   {
@@ -15222,7 +15222,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 9
+    "uniformNumber": 10
    }
   },
   {
@@ -18666,7 +18666,7 @@
     "serviceDays": 0,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 16
+    "uniformNumber": 24
    }
   },
   {
@@ -20072,7 +20072,7 @@
     "serviceDays": 122,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 23
+    "uniformNumber": 29
    }
   },
   {
@@ -21316,7 +21316,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 10
+    "uniformNumber": 11
    }
   },
   {
@@ -21373,7 +21373,7 @@
     "serviceDays": 4,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 11
+    "uniformNumber": 17
    }
   },
   {
@@ -21597,7 +21597,7 @@
     "serviceDays": 8,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 17
+    "uniformNumber": 18
    }
   },
   {
@@ -22158,7 +22158,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 18
+    "uniformNumber": 20
    }
   },
   {
@@ -26371,7 +26371,7 @@
     "serviceDays": 60,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 24
+    "uniformNumber": 33
    }
   },
   {
@@ -26802,7 +26802,7 @@
     "serviceDays": 12,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 33
+    "uniformNumber": 48
    }
   },
   {
@@ -27686,7 +27686,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 20
+    "uniformNumber": 30
    }
   },
   {
@@ -27856,7 +27856,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 30
+    "uniformNumber": 37
    }
   },
   {
@@ -28028,7 +28028,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 37
+    "uniformNumber": 38
    }
   },
   {
@@ -32326,7 +32326,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 22
+    "uniformNumber": 11
    }
   },
   {
@@ -32409,7 +32409,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 24
+    "uniformNumber": 22
    }
   },
   {
@@ -32894,7 +32894,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 33
+    "uniformNumber": 24
    }
   },
   {
@@ -36225,7 +36225,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 38
+    "uniformNumber": 48
    }
   },
   {
@@ -36424,7 +36424,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 48
+    "uniformNumber": 61
    }
   },
   {
@@ -36679,7 +36679,7 @@
     "serviceDays": 4,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 61
+    "uniformNumber": 65
    }
   },
   {
@@ -41296,7 +41296,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 41
+    "uniformNumber": 33
    }
   },
   {
@@ -41467,7 +41467,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 51
+    "uniformNumber": 41
    }
   },
   {
@@ -56172,8 +56172,8 @@
    "career": {
     "serviceDays": 456,
     "military": "completed",
-    "uniformNumber": 29,
-    "developmental": false
+    "developmental": false,
+    "uniformNumber": 1
    }
   },
   {
@@ -56658,7 +56658,7 @@
     "serviceDays": 414,
     "military": "completed",
     "developmental": false,
-    "uniformNumber": 59
+    "uniformNumber": 51
    }
   },
   {
@@ -61773,7 +61773,7 @@
     "serviceDays": 106,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 48
+    "uniformNumber": 51
    }
   },
   {
@@ -68681,7 +68681,7 @@
     "serviceDays": 75,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 51
+    "uniformNumber": 52
    }
   },
   {
@@ -68878,7 +68878,7 @@
     "serviceDays": 6,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 52
+    "uniformNumber": 55
    }
   },
   {
@@ -73804,7 +73804,7 @@
     "serviceDays": 1925,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 55
+    "uniformNumber": 58
    }
   },
   {
@@ -74463,7 +74463,7 @@
     "serviceDays": 0,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 70
+    "uniformNumber": 59
    }
   },
   {

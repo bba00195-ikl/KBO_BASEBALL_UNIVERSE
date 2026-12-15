@@ -149,6 +149,13 @@
   "inputContactSwingLogit": 0.3,
   "inputContactSwingEvKmh": -6.0,
   "inputPowerSwingLogit": -0.35,
-  "inputPowerSwingEvKmh": 6.0
+  "inputPowerSwingEvKmh": 6.0,
+  "tacticSendOutCoef": 0.6,
+  "tacticInfieldInHitLogit": 0.4,
+  "tacticInfieldInScoreMult": 0.3,
+  "tacticDpDepthMult": 1.2,
+  "tacticDpDepthHitLogit": 0.15,
+  "tacticNoDoublesXbMult": 0.65,
+  "tacticNoDoublesSingleDistM": 55
  }
 }

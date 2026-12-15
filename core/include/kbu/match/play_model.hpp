@@ -82,6 +82,40 @@ struct SwingInput
     double cursorDzCm = 0.0; // 커서 - 공 (세로, + = 커서가 위)
 };
 
+// 수비 지시 (18 §3): 수비 대형. 자동 경기는 Normal (판정 그대로).
+enum class DefenseAlignment : std::uint8_t
+{
+    Normal,
+    InfieldIn,  // 내야 전진: 3루 주자 홈 승부, 땅볼 안타 증가
+    DoublePlay, // 병살 대형: 병살 증가, 땅볼 안타 조금 증가
+    NoDoubles,  // 외야 후진: 장타 감소, 짧은 안타 증가
+};
+
+// 주루 지시 (18 §3): 안타 때 추가 진루, 뜬공 때 태그업
+enum class AdvanceKind : std::uint8_t
+{
+    ExtraBaseOnHit,
+    TagUp,
+};
+
+struct AdvancePrompt
+{
+    const GameState* state = nullptr;
+    PlayerId runner;
+    int from = 1;
+    int target = 3;
+    AdvanceKind kind = AdvanceKind::ExtraBaseOnHit;
+    double safeProb = 0.0; // 시도하면 살 확률 (화면 표시용)
+    bool aiAttempt = false; // AI 판단 (추천)
+};
+
+class IAdvanceDecider
+{
+public:
+    virtual ~IAdvanceDecider() = default;
+    virtual bool ChooseAdvance(const AdvancePrompt& prompt) = 0;
+};
+
 // 한 투구를 판정할 때 필요한 정보. 포인터는 호출 동안만 유효.
 struct PlateContext
 {
@@ -98,6 +132,8 @@ struct PlateContext
     Weather weather;
     const PitchInput* pitchInput = nullptr; // 직접 투구 (ResolvePitch)
     const SwingInput* swingInput = nullptr; // 직접 타격 (ResolveSwing·ResolveBattedBall)
+    DefenseAlignment alignment = DefenseAlignment::Normal; // 수비 지시 (ResolveFielding)
+    IAdvanceDecider* advance = nullptr;     // 주루 지시 (ResolveFielding). nullptr = AI 판단
 };
 
 class IPlayModel

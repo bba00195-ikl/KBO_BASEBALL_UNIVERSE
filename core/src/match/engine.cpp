@@ -472,13 +472,17 @@ Status GameRun::OffensiveSubs()
     const GameState& gs = S();
     const int team = gs.BattingTeam();
     const int lead = gs.Lead(team);
-    if (gs.inning < 7 || lead > 3 || lead < -3) {
+    const bool human = setup.human != nullptr && setup.human->ControlsTactics(gs, team);
+    const bool window = !(gs.inning < 7 || lead > 3 || lead < -3); // AI 가 교체를 검토하는 상황
+    if (!window && !human) {
         return Status::Success();
     }
     random::Rng& ai = R(Stream::AI);
     const TeamState& t = gs.teams[static_cast<std::size_t>(team)];
     // 대주자: 1·2루의 느린 주자, 동점·1점 차 이내 추격 또는 리드
-    if (lead >= -2 && lead <= 1) {
+    int aiBase = 0;
+    PlayerId aiRunner;
+    if (window && lead >= -2 && lead <= 1) {
         for (int b = 2; b >= 1; --b) {
             const auto& runner = gs.bases[static_cast<std::size_t>(b - 1)];
             if (!runner) {
@@ -499,38 +503,84 @@ Status GameRun::OffensiveSubs()
                 }
             }
             if (best.IsValid() && ai.Bernoulli(p.pinchRunRate)) {
-                Status st = rm.Substitute(team, SubKind::PinchRunner, out, best, pos, false);
-                if (!st) {
-                    return st;
-                }
+                aiBase = b;
+                aiRunner = best;
             }
             break; // 한 타석에 대주자 1명까지
+        }
+    }
+    int runBase = aiBase;
+    PlayerId runIn = aiRunner;
+    if (human) {
+        SubPrompt q;
+        q.state = &gs;
+        q.team = team;
+        q.kind = SubKindPrompt::PinchRunner;
+        q.base = aiBase;
+        q.aiChoice = aiRunner;
+        q.bench = Bench(team);
+        const SubOrder o = setup.human->ChooseSub(q);
+        runBase = 0;
+        runIn = PlayerId{};
+        if (o.player.IsValid() && o.base >= 1 && o.base <= 3 && gs.bases[static_cast<std::size_t>(o.base - 1)] &&
+            std::find(q.bench.begin(), q.bench.end(), o.player) != q.bench.end()) {
+            const PlayerId out = gs.bases[static_cast<std::size_t>(o.base - 1)]->player;
+            if (t.SlotOf(out) >= 0 && out != t.pitcher) {
+                runBase = o.base;
+                runIn = o.player;
+            }
+        }
+    }
+    if (runIn.IsValid()) {
+        const PlayerId out = gs.bases[static_cast<std::size_t>(runBase - 1)]->player;
+        const Position pos = t.positions[static_cast<std::size_t>(t.SlotOf(out))];
+        Status st = rm.Substitute(team, SubKind::PinchRunner, out, runIn, pos, false);
+        if (!st) {
+            return st;
         }
     }
     // 대타: 약한 타자 대신 벤치의 강한 타자
     const PlayerId cur = gs.CurrentBatter();
     const int slot = t.SlotOf(cur);
-    if (slot < 0 || cur == t.pitcher) {
+    if (slot < 0 || (cur == t.pitcher && !human)) {
         return Status::Success();
     }
     const Position pos = t.positions[static_cast<std::size_t>(slot)];
-    PlayerId best;
-    // 좌우 상성 기준 (현재 투수의 손)
-    const domain::Hand hand = Pl(gs.CurrentPitcher()).throws;
-    double bestOff = OffenseVs(Pl(cur), hand) + p.pinchHitMinGap;
-    for (PlayerId id : Bench(team)) {
-        if (OffenseVs(Pl(id), hand) >= bestOff && BenchCovers(team, pos, id)) {
-            bestOff = OffenseVs(Pl(id), hand);
-            best = id;
+    PlayerId hitIn;
+    if (window && cur != t.pitcher) {
+        PlayerId best;
+        // 좌우 상성 기준 (현재 투수의 손)
+        const domain::Hand hand = Pl(gs.CurrentPitcher()).throws;
+        double bestOff = OffenseVs(Pl(cur), hand) + p.pinchHitMinGap;
+        for (PlayerId id : Bench(team)) {
+            if (OffenseVs(Pl(id), hand) >= bestOff && BenchCovers(team, pos, id)) {
+                bestOff = OffenseVs(Pl(id), hand);
+                best = id;
+            }
+        }
+        const double urgency = (gs.RunnersOn() > 0 ? 1.0 : 0.6) * (gs.inning >= 8 ? 1.0 : 0.7);
+        if (best.IsValid() && ai.Bernoulli(dm::Clamp(p.pinchHitRate * urgency, 0.0, 1.0))) {
+            hitIn = best;
         }
     }
-    const double urgency = (gs.RunnersOn() > 0 ? 1.0 : 0.6) * (gs.inning >= 8 ? 1.0 : 0.7);
-    if (best.IsValid() && ai.Bernoulli(dm::Clamp(p.pinchHitRate * urgency, 0.0, 1.0))) {
-        return rm.Substitute(team, SubKind::PinchHitter, cur, best, pos, false);
+    if (human) {
+        SubPrompt q;
+        q.state = &gs;
+        q.team = team;
+        q.kind = SubKindPrompt::PinchHitter;
+        q.current = cur;
+        q.aiChoice = hitIn;
+        q.bench = Bench(team);
+        const SubOrder o = setup.human->ChooseSub(q);
+        hitIn = (o.player.IsValid() && std::find(q.bench.begin(), q.bench.end(), o.player) != q.bench.end())
+                    ? o.player
+                    : PlayerId{};
+    }
+    if (hitIn.IsValid()) {
+        return rm.Substitute(team, SubKind::PinchHitter, cur, hitIn, pos, false);
     }
     return Status::Success();
 }
-
 Status GameRun::DefensiveSubs()
 {
     const GameState& gs = S();
@@ -603,7 +653,46 @@ Status GameRun::ManagePitching()
             change = true;
         }
     }
-    if (!change) {
+    // 직접 작전: AI 결정(같은 난수 소비)을 추천으로 묻고 사람 결정으로 덮어쓴다 (18 §3)
+    PlayerId humanNext;
+    if (setup.human != nullptr && setup.human->ControlsTactics(S(), def)) {
+        PitchingPrompt q;
+        q.state = &S();
+        q.team = def;
+        q.current = t.pitcher;
+        q.pitches = app.pitches;
+        q.fatigue = Fatigue(app);
+        q.runsAllowed = app.runsAllowed;
+        q.mustChange = mustChange;
+        q.aiChange = change;
+        q.aiReliever = change ? ChooseReliever(def) : PlayerId{};
+        q.moundVisitAllowed = app.visitsThisInning == 0 && app.battersFaced >= 1 && !mustChange;
+        if (!change) {
+            q.aiMoundVisit = S().RunnersOn() >= 2 && app.visitsThisInning == 0 && app.battersFaced >= 1 &&
+                             R(Stream::AI).Bernoulli(p.moundVisitRate);
+        }
+        const TeamSetup& ts = def == kAway ? setup.away : setup.home;
+        for (PlayerId id : RosterOf(ts)) {
+            if (Pl(id).role != domain::RegisteredRole::Fielder && Available(def, id) && !t.IsInGame(id)) {
+                q.options.push_back(id);
+            }
+        }
+        const PitchingOrder o = setup.human->ChoosePitching(q);
+        if (!o.change && !mustChange) {
+            if (o.moundVisit && q.moundVisitAllowed) {
+                auto v = rm.MoundVisit(def);
+                if (!v) {
+                    return v.GetError();
+                }
+                durationSec += p.moundVisitSec;
+            }
+            return Status::Success();
+        }
+        change = true;
+        if (o.reliever.IsValid() && std::find(q.options.begin(), q.options.end(), o.reliever) != q.options.end()) {
+            humanNext = o.reliever;
+        }
+    } else if (!change) {
         // 위기 상황 마운드 방문 (이닝당 1회)
         if (S().RunnersOn() >= 2 && app.visitsThisInning == 0 && app.battersFaced >= 1 &&
             R(Stream::AI).Bernoulli(p.moundVisitRate)) {
@@ -615,7 +704,7 @@ Status GameRun::ManagePitching()
         }
         return Status::Success();
     }
-    PlayerId next = ChooseReliever(def);
+    PlayerId next = humanNext.IsValid() ? humanNext : ChooseReliever(def);
     if (!next.IsValid() && mustChange) {
         // 투수 소진: 벤치 야수가 마운드에 오른다 (투구 능력이 가장 나은 선수)
         double best = -1e9;
@@ -699,6 +788,14 @@ PlateContext GameRun::Context() const
     const auto it = timesFaced.find({c.pitcher->id.value, c.batter->id.value});
     c.timesFaced = it == timesFaced.end() ? 1 : it->second;
     c.zone = rules::ComputeAbsZone(rs.abs, c.batter->heightCm);
+    if (setup.human != nullptr) {
+        if (setup.human->ControlsRunning(st, st.BattingTeam())) {
+            c.advance = setup.human;
+        }
+        if (setup.human->ControlsTactics(st, st.FieldingTeam())) {
+            c.alignment = setup.human->Alignment(st, st.FieldingTeam());
+        }
+    }
     return c;
 }
 
@@ -744,7 +841,11 @@ Status GameRun::PrePitchRunning(bool& consumed)
         const Player& r1 = Pl(st.bases[0]->player);
         const Player& pit = Pl(st.CurrentPitcher());
         const double attempt = p.pickoffAttemptRate * (1.0 + 0.5 * Dev(r1.Bat(BatAttr::Stl)));
-        if (R(Stream::AI).Bernoulli(dm::Clamp(attempt, 0.0, 0.5))) {
+        bool pickoff = R(Stream::AI).Bernoulli(dm::Clamp(attempt, 0.0, 0.5));
+        if (setup.human != nullptr && setup.human->ControlsTactics(st, st.FieldingTeam())) {
+            pickoff = setup.human->ChoosePickoff(st, st.FieldingTeam(), pickoff);
+        }
+        if (pickoff) {
             consumed = true;
             durationSec += p.pickoffSec;
             const double outProb =
@@ -779,7 +880,11 @@ Status GameRun::PrePitchRunning(bool& consumed)
     if (from == 2) {
         attempt *= 0.25;
     }
-    if (!R(Stream::AI).Bernoulli(dm::Clamp(attempt, 0.0, 0.5))) {
+    bool steal = R(Stream::AI).Bernoulli(dm::Clamp(attempt, 0.0, 0.5));
+    if (setup.human != nullptr && setup.human->ControlsTactics(st, st.BattingTeam())) {
+        steal = setup.human->ChooseSteal(st, st.BattingTeam(), from, steal);
+    }
+    if (!steal) {
         return Status::Success();
     }
     consumed = true;
@@ -1169,6 +1274,9 @@ Result<GameSummary> GameRun::Run()
                 if (!st) {
                     return st.GetError();
                 }
+                if (setup.human != nullptr) {
+                    setup.human->OnPlateAppearanceStart(S()); // 화면 동기화 (관전 속도·작전 지시 시점)
+                }
                 st = ManagePitching();
                 if (!st) {
                     return st.GetError();
@@ -1183,8 +1291,12 @@ Result<GameSummary> GameRun::Run()
                 const Player& batter = Pl(gs.CurrentBatter());
                 const int lead = gs.Lead(gs.BattingTeam());
                 // 고의4구: 7회 이후, 1루 비고 득점권 주자, 강타자, 접전
-                if (gs.inning >= 7 && !gs.bases[0] && (gs.bases[1] || gs.bases[2]) && Offense(batter) >= 62.0 &&
-                    std::abs(lead) <= 2 && R(Stream::AI).Bernoulli(0.3)) {
+                bool ibb = gs.inning >= 7 && !gs.bases[0] && (gs.bases[1] || gs.bases[2]) && Offense(batter) >= 62.0 &&
+                           std::abs(lead) <= 2 && R(Stream::AI).Bernoulli(0.3);
+                if (setup.human != nullptr && setup.human->ControlsTactics(gs, gs.FieldingTeam())) {
+                    ibb = setup.human->ChooseIntentionalWalk(gs, gs.FieldingTeam(), ibb);
+                }
+                if (ibb) {
                     st = rm.ApplyIntentionalWalk();
                     if (!st) {
                         return st.GetError();
@@ -1194,7 +1306,18 @@ Result<GameSummary> GameRun::Run()
                 // 희생번트: 무사(또는 1사) 1루·2루·1·2루, 3점 차 이내. 접전·경기 후반·약한 타자일수록 자주
                 const double buntTendency = pack.GetTeam(gs.Offense().team).manager.buntTendency;
                 const bool buntBases = (gs.bases[0] || gs.bases[1]) && !gs.bases[2];
-                if (buntBases && gs.outs <= 1 && std::abs(lead) <= 3) {
+                if (setup.human != nullptr && setup.human->ControlsTactics(gs, gs.BattingTeam())) {
+                    bool aiBunt = false;
+                    if (buntBases && gs.outs <= 1 && std::abs(lead) <= 3) {
+                        double pb = p.buntAttemptRate * buntTendency * 2.0;
+                        pb *= gs.outs == 0 ? 1.0 : 0.25;
+                        pb *= gs.inning >= 7 ? 1.6 : 1.0;
+                        pb *= std::abs(lead) <= 1 ? 1.4 : 0.6;
+                        pb *= dm::Clamp(1.0 + (52.0 - Offense(batter)) / 10.0, 0.2, 2.5);
+                        aiBunt = R(Stream::AI).Bernoulli(dm::Clamp(pb, 0.0, 0.9));
+                    }
+                    buntMode = setup.human->ChooseBunt(gs, gs.BattingTeam(), aiBunt, buntBases) && buntBases;
+                } else if (buntBases && gs.outs <= 1 && std::abs(lead) <= 3) {
                     double pb = p.buntAttemptRate * buntTendency * 2.0;
                     pb *= gs.outs == 0 ? 1.0 : 0.25;
                     pb *= gs.inning >= 7 ? 1.6 : 1.0;

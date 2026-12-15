@@ -150,6 +150,15 @@ struct ModelParams
     double inputPowerSwingLogit = 0.0;   // 파워 스윙
     double inputPowerSwingEvKmh = 0.0;
 
+    // --- 작전·수비·주루 지시 (18 §3, 6단계 M2) ---
+    double tacticSendOutCoef = 0.0;          // AI 가 보내지 않을 때 진루 시도: 송구 아웃 확률 += 계수 × (1 - AI 시도 확률)
+    double tacticInfieldInHitLogit = 0.0;    // 내야 전진: 땅볼 안타 로짓
+    double tacticInfieldInScoreMult = 0.0;   // 내야 전진: 땅볼 때 3루 주자 득점 확률 배율
+    double tacticDpDepthMult = 0.0;          // 병살 대형: 병살 확률 배율
+    double tacticDpDepthHitLogit = 0.0;      // 병살 대형: 땅볼 안타 로짓
+    double tacticNoDoublesXbMult = 0.0;      // 외야 후진: 장타 확률 배율
+    double tacticNoDoublesSingleDistM = 0.0; // 외야 후진: 이 거리 미만 안타는 단타
+
     // --- 시간 (피치클락) ---
     double pitchIntervalSec = 0.0;
     double pitchIntervalTempoSec = 0.0;

@@ -70,8 +70,40 @@ public:
     int pitchPrompts = 0;
     int swingPrompts = 0;
 
+    bool tactics = false;
+    bool runningCtl = false;
+    int tacticPrompts = 0;
+    int advancePrompts = 0;
+    // 작전 고정 응답 (기본: AI 추천 그대로)
+    int forceIbb = -1;        // 1 = 항상 고의4구
+    int forceAdvance = -1;    // 0 = 절대 추가 진루 안 함, 1 = 항상 시도
+    DefenseAlignment align = DefenseAlignment::Normal;
+
     bool ControlsPitching(const GameState&, int) override { return pitch; }
     bool ControlsBatting(const GameState&, int) override { return bat; }
+    bool ControlsTactics(const GameState&, int) override { return tactics; }
+    bool ControlsRunning(const GameState&, int) override { return runningCtl; }
+    PitchingOrder ChoosePitching(const PitchingPrompt& p) override
+    {
+        ++tacticPrompts;
+        return IHumanController::ChoosePitching(p);
+    }
+    SubOrder ChooseSub(const SubPrompt& p) override
+    {
+        ++tacticPrompts;
+        return IHumanController::ChooseSub(p);
+    }
+    bool ChooseIntentionalWalk(const GameState& s, int, bool ai) override
+    {
+        ++tacticPrompts;
+        return forceIbb == 1 ? !s.bases[0].has_value() : ai; // 1루가 비었을 때마다 고의4구
+    }
+    DefenseAlignment Alignment(const GameState&, int) override { return align; }
+    bool ChooseAdvance(const AdvancePrompt& p) override
+    {
+        ++advancePrompts;
+        return forceAdvance < 0 ? p.aiAttempt : forceAdvance == 1;
+    }
 
     HumanPitch ChoosePitch(const PitchPrompt& p) override
     {
@@ -150,6 +182,9 @@ Totals PlayGames(std::uint64_t seed, int games, IHumanController* human)
         s.human = human;
         EventLog log;
         auto r = engine.Play(s, &log);
+        if (!r) {
+            std::printf("game %d: %s\n", g, r.GetError().message.c_str());
+        }
         KBU_ASSERT_MSG(r.Ok(), "경기 실패");
         const auto issues = CheckConsistency(BuildBoxScore(log.events), log.events);
         KBU_ASSERT_MSG(issues.empty(), "정합성 오류");
@@ -308,6 +343,142 @@ TEST(Human_Play, InteractiveGameStepApi)
     }
 }
 
+// 작전·주루 통로 동일성: 양 팀 작전·주루를 사람이 맡고 AI 추천을 그대로 따르면 자동 경기와 같다
+TEST(Human_Play, TacticsAndRunningNeutralMatchesAuto)
+{
+    const auto& env = Env();
+    StatisticalModel model(TestPack(), env.params);
+    MatchEngine engine(TestPack(), env.rs, model, env.params);
+    int tactic = 0;
+    int advance = 0;
+    for (std::size_t g = 0; g < 40; ++g) {
+        EventLog autoLog;
+        ASSERT_TRUE(engine.Play(MakeSetup(57, g), &autoLog).Ok());
+        ScriptedHuman human(ScriptedHuman::Mode::Neutral);
+        human.tactics = true;
+        human.runningCtl = true;
+        GameSetup s = MakeSetup(57, g);
+        s.human = &human;
+        EventLog humanLog;
+        ASSERT_TRUE(engine.Play(s, &humanLog).Ok());
+        tactic += human.tacticPrompts;
+        advance += human.advancePrompts;
+        EXPECT_EQ(EventHash(humanLog.events), EventHash(autoLog.events)) << "game " << g;
+    }
+    EXPECT_GT(tactic, 40 * 50);
+    EXPECT_GT(advance, 20);
+}
+
+// 작전이 결과에 반영된다: 항상 고의4구 → 볼넷 증가, 내야 전진 → 타율 증가, 항상 추가 진루 → 주루사 증가
+TEST(Human_Play, TacticsChangeOutcomes)
+{
+    auto run = [](auto setupFn) {
+        ScriptedHuman human(ScriptedHuman::Mode::Neutral);
+        human.pitch = false;
+        human.bat = false;
+        human.tactics = true;
+        human.runningCtl = true;
+        setupFn(human);
+        return PlayGames(717, 150, &human);
+    };
+    const Totals base = run([](ScriptedHuman&) {});
+    const Totals ibb = run([](ScriptedHuman& h) { h.forceIbb = 1; });
+    const Totals inIn = run([](ScriptedHuman& h) { h.align = DefenseAlignment::InfieldIn; });
+    const Totals hold = run([](ScriptedHuman& h) { h.forceAdvance = 0; });
+    const Totals send = run([](ScriptedHuman& h) { h.forceAdvance = 1; });
+    EXPECT_GT(ibb.BbRate(), base.BbRate() + 0.05);
+    EXPECT_GT(inIn.Avg(), base.Avg() + 0.005);
+    EXPECT_LT(hold.RunsPerTeamGame(), base.RunsPerTeamGame());
+    EXPECT_NE(send.RunsPerTeamGame(), base.RunsPerTeamGame());
+}
+
+// 작전 요청: InteractiveGame 이 AI 가 움직이려 할 때만 묻고, 미리 내린 지시(대타·투수 교체)를 쓴다
+TEST(Human_Play, InteractiveTacticsAndOrders)
+{
+    const auto& env = Env();
+    StatisticalModel model(TestPack(), env.params);
+    MatchEngine engine(TestPack(), env.rs, model, env.params);
+    // 1) 작전·주루를 모두 맡고 매번 "AI 대로" 응답 → 자동 경기와 같다
+    for (std::size_t g = 0; g < 3; ++g) {
+        EventLog autoLog;
+        ASSERT_TRUE(engine.Play(MakeSetup(61, g), &autoLog).Ok());
+        InteractiveGame game(TestPack(), env.rs, model, env.params);
+        ControlConfig ctl;
+        ctl.tactics = {true, true};
+        ctl.running = {true, true};
+        ASSERT_TRUE(game.Start(MakeSetup(61, g), ctl).Ok());
+        std::vector<GameEvent> events;
+        int asked = 0;
+        while (!game.Finished()) {
+            const auto req = game.WaitPending(1000);
+            auto batch = game.TakeEvents();
+            events.insert(events.end(), batch.begin(), batch.end());
+            if (req) {
+                EXPECT_NE(req->kind, RequestKind::Pitch);
+                ASSERT_TRUE(game.SubmitAi(req->seq));
+                ++asked;
+            }
+        }
+        game.Wait();
+        auto rest = game.TakeEvents();
+        events.insert(events.end(), rest.begin(), rest.end());
+        EXPECT_GT(asked, 3);
+        EXPECT_LT(asked, 120); // 매 타석 묻지 않는다
+        EXPECT_EQ(EventHash(events), EventHash(autoLog.events)) << "game " << g;
+    }
+    // 2) 미리 내린 지시: 1회초 첫 투구(홈 직접 투구)에서 홈 팀 대타·원정 투수 교체를 지시 → 다음 결정 지점에서 쓰인다
+    InteractiveGame game(TestPack(), env.rs, model, env.params);
+    ControlConfig ctl;
+    ctl.pitching = {false, true};
+    ctl.tactics = {true, true};
+    const GameSetup s9 = MakeSetup(61, 9);
+    ASSERT_TRUE(game.Start(s9, ctl).Ok());
+    int pinchHits = 0;
+    int pitcherSubs = 0;
+    bool queued = false;
+    while (!game.Finished()) {
+        const auto req = game.WaitPending(1000);
+        for (const auto& e : game.TakeEvents()) {
+            if (e.type == EventType::Substitution) {
+                const auto& d = std::get<SubstitutionData>(e.data);
+                pinchHits += (d.kind == SubKind::PinchHitter && d.team == kHome) ? 1 : 0;
+                pitcherSubs += (d.kind == SubKind::Pitcher && d.team == kAway && req && req->state.inning == 1) ? 1 : 0;
+            }
+        }
+        if (!req) {
+            continue;
+        }
+        if (!queued && req->kind == RequestKind::Pitch) {
+            queued = true;
+            const TeamState& home = req->state.teams[kHome];
+            for (PlayerId id : TestPack().GetTeam(s9.home.team).roster) {
+                if (!home.IsInGame(id) && TestPack().GetPlayer(id).role == domain::RegisteredRole::Fielder) {
+                    game.QueueOrder(TacticOrder{OrderKind::PinchHit, kHome, id, 0});
+                    break;
+                }
+            }
+            const TeamState& away = req->state.teams[kAway];
+            for (PlayerId id : TestPack().GetTeam(s9.away.team).roster) {
+                if (!away.IsInGame(id) && TestPack().GetPlayer(id).role == domain::RegisteredRole::Pitcher) {
+                    game.QueueOrder(TacticOrder{OrderKind::ChangePitcher, kAway, id, 0});
+                    break;
+                }
+            }
+            EXPECT_EQ(game.Orders().size(), 2u);
+        }
+        if (req->kind == RequestKind::Pitch) {
+            HumanPitch p;
+            p.decision = req->pitch.suggestion;
+            ASSERT_TRUE(game.SubmitPitch(req->seq, p));
+        } else {
+            ASSERT_TRUE(game.SubmitAi(req->seq));
+        }
+    }
+    game.Wait();
+    ASSERT_TRUE(game.Summary().Ok());
+    EXPECT_GE(pinchHits, 1);
+    EXPECT_TRUE(game.Orders().empty());
+}
 // 위임: 대기 중에 전부 위임하면 경기가 AI 로 끝까지 진행된다 (중립 = 자동 경기와 같음)
 TEST(Human_Play, DelegateAllFinishesGame)
 {

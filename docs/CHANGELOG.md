@@ -1,5 +1,10 @@
 # CHANGELOG — 설계 문서 변경 이력
 
+## v0.17 — 2026-12-15 (6단계 M2 2D 경기 화면)
+- `kbu_play.exe` (Dear ImGui 1.91.8 + DirectX 11, WARP 대체): 경기 설정·관전·직접 투구·타격·작전·주루·박스스코어.
+- 엔진 작전·수비 대형·추가 진루 결정 훅, 타석 시작 동기화. 계수 7개(`tactic*`). 수비 지시는 대안(수비 대형)으로 구현 — 18 §3.
+- KBO 팩: 정철원(롯데→키움)·임지열(키움→롯데) 트레이드, 함덕주(LG→키움) 이적.
+
 ## v0.16 — 2026-12-15 (6단계 M1 직접 플레이 코어)
 - 18 6단계 상세 설계 문서 (2D 클라이언트 `kbu_play.exe` = Dear ImGui + DirectX 11, 구단 운영 화면 6단계 포함, GPU 확인은 마지막).
 - 결정 요청 API(`IHumanController`), 입력형 판정기(투구 미터·전력 투구·타이밍·커서·스윙 유형, 계수 21개 `calibration.json`), `InteractiveGame`(Step 방식), CLI `play`·`inputcheck`.

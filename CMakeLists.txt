@@ -86,6 +86,27 @@ set_target_properties(kbu_cli PROPERTIES OUTPUT_NAME kbu)
 target_link_libraries(kbu_cli PRIVATE kbu_core)
 kbu_set_warnings(kbu_cli)
 
+# 6단계 (18 §5): 2D 클라이언트 kbu_play.exe — Dear ImGui (MIT) + DirectX 11. 소스만 받아 정적 라이브러리로 빌드한다.
+FetchContent_Declare(imguisrc
+    URL https://github.com/ocornut/imgui/archive/refs/tags/v1.91.8.zip
+    URL_HASH SHA256=c17aa6abe51dda39b0ea503b855b4a819a30d3affa6d53fb887541c29d686b98
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+FetchContent_GetProperties(imguisrc)
+if(NOT imguisrc_POPULATED)
+    FetchContent_Populate(imguisrc)
+endif()
+add_library(kbu_imgui STATIC
+    ${imguisrc_SOURCE_DIR}/imgui.cpp ${imguisrc_SOURCE_DIR}/imgui_draw.cpp ${imguisrc_SOURCE_DIR}/imgui_tables.cpp
+    ${imguisrc_SOURCE_DIR}/imgui_widgets.cpp ${imguisrc_SOURCE_DIR}/imgui_demo.cpp
+    ${imguisrc_SOURCE_DIR}/backends/imgui_impl_win32.cpp ${imguisrc_SOURCE_DIR}/backends/imgui_impl_dx11.cpp)
+target_include_directories(kbu_imgui PUBLIC ${imguisrc_SOURCE_DIR} ${imguisrc_SOURCE_DIR}/backends)
+target_compile_options(kbu_imgui PRIVATE /W0)
+target_link_libraries(kbu_imgui PUBLIC d3d11 dxgi d3dcompiler)
+
+add_executable(kbu_play WIN32 tools/play/main.cpp tools/play/play_app.cpp)
+target_link_libraries(kbu_play PRIVATE kbu_core kbu_imgui)
+kbu_set_warnings(kbu_play)
+
 enable_testing()
 file(GLOB_RECURSE KBU_TEST_SOURCES CONFIGURE_DEPENDS tests/*.cpp)
 add_executable(kbu_tests ${KBU_TEST_SOURCES})

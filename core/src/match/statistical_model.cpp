@@ -448,6 +448,30 @@ PlayResult StatisticalModel::ResolveFielding(const PlateContext& c, const Batted
                (outs == 2 ? p.advanceTwoOutBonus : 0.0) - 0.4 * Dev(Attr(thrower, BatAttr::ArmStr));
     };
 
+    // 주루 지시: AI 판단(난수 소비 그대로)을 추천으로 묻고 사람 판단으로 덮어쓴다.
+    // AI 가 보내지 않을 상황에 보내면 송구 아웃 확률이 AI 판단 확률이 낮을수록 높아진다.
+    auto decideAdvance = [&](int from, int target, AdvanceKind kind, double attemptProb, bool aiTry, double aiOutProb,
+                             double& outProb) {
+        outProb = aiOutProb;
+        if (c.advance == nullptr) {
+            return aiTry;
+        }
+        const double forcedOut = dm::Clamp(aiOutProb + p.tacticSendOutCoef * (1.0 - attemptProb), 0.0, 0.95);
+        AdvancePrompt q;
+        q.state = &st;
+        q.runner = st.bases[static_cast<std::size_t>(from - 1)]->player;
+        q.from = from;
+        q.target = target;
+        q.kind = kind;
+        q.aiAttempt = aiTry;
+        q.safeProb = 1.0 - (aiTry ? aiOutProb : forcedOut);
+        const bool go = c.advance->ChooseAdvance(q);
+        if (go && !aiTry) {
+            outProb = forcedOut;
+        }
+        return go;
+    };
+
     // 안타 + 주자 진루
     auto hit = [&](int bases, Position fielderPos) {
         const domain::Player* fielder = fielderAt(fielderPos);
@@ -469,6 +493,7 @@ PlayResult StatisticalModel::ResolveFielding(const PlateContext& c, const Batted
             return;
         }
         int leadDest = 5; // 앞 주자 도착 루 (5 = 없음)
+        double sendOut = p.advanceThrownOutRate;
         if (on3) {
             r.moves.push_back(Adv(3, 4, 1500));
             leadDest = 4;
@@ -477,8 +502,15 @@ PlayResult StatisticalModel::ResolveFielding(const PlateContext& c, const Batted
             if (bases == 2) {
                 r.moves.push_back(Adv(2, 4, 2500));
                 leadDest = 4;
-            } else if (rr.Bernoulli(dm::Sigmoid(advanceLogit(p.advanceScoreFromSecondOnSingle, runner(2), fielder)))) {
-                if (rr.Bernoulli(p.advanceThrownOutRate)) {
+            } else if (const double a2 = dm::Sigmoid(advanceLogit(p.advanceScoreFromSecondOnSingle, runner(2), fielder));
+                       [&] {
+                           double out = 0.0;
+                           const bool go = decideAdvance(2, 4, AdvanceKind::ExtraBaseOnHit, a2, rr.Bernoulli(a2),
+                                                         p.advanceThrownOutRate, out);
+                           sendOut = out;
+                           return go;
+                       }()) {
+                if (rr.Bernoulli(sendOut)) {
                     thrownOut(2, 4, 4500);
                     leadDest = 5;
                 } else {
@@ -499,8 +531,11 @@ PlayResult StatisticalModel::ResolveFielding(const PlateContext& c, const Batted
                 logit += spray > 10.0 ? 0.5 : -0.3; // 우익수 쪽 안타면 3루 진루 쉬움
             }
             const bool canTryExtra = extra == 4 || leadDest >= 4;
-            if (canTryExtra && rr.Bernoulli(dm::Sigmoid(logit))) {
-                if (!someoneThrownOut && rr.Bernoulli(p.advanceThrownOutRate)) {
+            const double a1 = dm::Sigmoid(logit);
+            double out1 = p.advanceThrownOutRate;
+            if (canTryExtra && decideAdvance(1, extra, AdvanceKind::ExtraBaseOnHit, a1, rr.Bernoulli(a1),
+                                             p.advanceThrownOutRate, out1)) {
+                if (!someoneThrownOut && rr.Bernoulli(out1)) {
                     thrownOut(1, extra, 5500);
                 } else {
                     r.moves.push_back(Adv(1, extra, 4000));
@@ -569,8 +604,12 @@ PlayResult StatisticalModel::ResolveFielding(const PlateContext& c, const Batted
         }
         const auto* f = fielderAt(pos);
         const double range = Dev(Attr(f, BatAttr::FldRange)) + 0.5 * Dev(Attr(f, BatAttr::FldReact));
+        const double alignLogit = c.alignment == DefenseAlignment::InfieldIn    ? p.tacticInfieldInHitLogit
+                                  : c.alignment == DefenseAlignment::DoublePlay ? p.tacticDpDepthHitLogit
+                                                                                 : 0.0;
         const double hitLogit = p.gbHitLogit + p.gbEvCoef * (ball.exitVeloKmh - 130.0) / 10.0 +
-                                p.gbGapCoef * (gap - 7.0) - p.gbRangeCoef * range + p.gbSpeedCoef * batterSpd;
+                                p.gbGapCoef * (gap - 7.0) - p.gbRangeCoef * range + p.gbSpeedCoef * batterSpd +
+                                alignLogit;
         r.fieldable = true;
         r.responsibleFielder = pos;
         r.expectedOut = 1.0 - dm::Sigmoid(hitLogit + p.gbRangeCoef * range); // 평균 야수 기준
@@ -586,8 +625,12 @@ PlayResult StatisticalModel::ResolveFielding(const PlateContext& c, const Batted
         const Position pivot = spray > 0 ? Position::Shortstop : Position::SecondBase;
         const double dpProb =
             dm::Clamp(p.doublePlayRate * (1.0 - p.doublePlaySpeedCoef * batterSpd * 0.5) *
-                          (ball.exitVeloKmh > 120.0 ? 1.0 : 0.6),
+                          (ball.exitVeloKmh > 120.0 ? 1.0 : 0.6) *
+                          (c.alignment == DefenseAlignment::DoublePlay ? p.tacticDpDepthMult : 1.0),
                       0.0, 0.95);
+        // 내야 전진: 3루 주자가 땅볼에 홈으로 들어올 확률이 줄어든다 (홈 승부)
+        const double fromThirdScores =
+            p.gbRunnerFromThirdScores * (c.alignment == DefenseAlignment::InfieldIn ? p.tacticInfieldInScoreMult : 1.0);
         if (on1 && outs < 2 && rf.Bernoulli(dpProb)) {
             r.moves.push_back(OutRunner(1, 2, OutKind::Force, 1500));
             r.moves.push_back(OutRunner(kBatter, 1, OutKind::Force, 2500));
@@ -596,7 +639,7 @@ PlayResult StatisticalModel::ResolveFielding(const PlateContext& c, const Batted
             }
             if (on3) {
                 const bool forced = on2;
-                if (forced || rr.Bernoulli(p.gbRunnerFromThirdScores)) {
+                if (forced || rr.Bernoulli(fromThirdScores)) {
                     r.moves.push_back(Adv(3, 4, 1800));
                 }
             }
@@ -612,7 +655,7 @@ PlayResult StatisticalModel::ResolveFielding(const PlateContext& c, const Batted
             if (on2) {
                 r.moves.push_back(Adv(2, 3, 2000));
             }
-            if (on3 && (on2 || rr.Bernoulli(p.gbRunnerFromThirdScores))) {
+            if (on3 && (on2 || rr.Bernoulli(fromThirdScores))) {
                 r.moves.push_back(Adv(3, 4, 1800));
             }
             r.credits = {{pos, CreditKind::Assist}, {pivot, CreditKind::Putout}};
@@ -623,7 +666,7 @@ PlayResult StatisticalModel::ResolveFielding(const PlateContext& c, const Batted
         bool thirdFree = !on3;
         if (on3) {
             const bool forced = on1 && on2;
-            if (forced || (outs < 2 && rr.Bernoulli(p.gbRunnerFromThirdScores))) {
+            if (forced || (outs < 2 && rr.Bernoulli(fromThirdScores))) {
                 r.moves.push_back(Adv(3, 4, 1500));
                 thirdFree = true;
             }
@@ -684,10 +727,12 @@ PlayResult StatisticalModel::ResolveFielding(const PlateContext& c, const Batted
     r.responsibleFielder = best;
     r.expectedOut = dm::Sigmoid(avgCatchLogit);
     if (!rf.Bernoulli(dm::Sigmoid(catchLogit))) {
-        if (distM < 45.0) {
+        const bool deep = c.alignment == DefenseAlignment::NoDoubles;
+        if (distM < (deep ? p.tacticNoDoublesSingleDistM : 45.0)) {
             hit(1, best);
         } else {
-            const double xb = dm::Sigmoid((distM - p.extraBaseHitDistM) / 6.0 + 0.4 * batterSpd);
+            const double xb = dm::Sigmoid((distM - p.extraBaseHitDistM) / 6.0 + 0.4 * batterSpd) *
+                              (deep ? p.tacticNoDoublesXbMult : 1.0);
             if (rf.Bernoulli(xb)) {
                 const bool triple = distM > 95.0 && std::abs(spray) > 8.0 &&
                                     rf.Bernoulli(dm::Clamp(p.tripleShare * (1.0 + batterSpd), 0.0, 0.5));
@@ -711,8 +756,10 @@ PlayResult StatisticalModel::ResolveFielding(const PlateContext& c, const Batted
         bool thirdFree = !on3;
         if (on3 && !infielder) {
             const double need = p.sacFlyMinDistM - 8.0 * Dev(runner(3)->Bat(BatAttr::Spd));
-            if (distM >= need) {
-                if (rr.Bernoulli(p.advanceThrownOutRate * (1.0 + Dev(Attr(f, BatAttr::ArmStr))))) {
+            double tagOut = p.advanceThrownOutRate * (1.0 + Dev(Attr(f, BatAttr::ArmStr)));
+            if (decideAdvance(3, 4, AdvanceKind::TagUp, dm::Sigmoid((distM - need) / 8.0), distM >= need, tagOut,
+                              tagOut)) {
+                if (rr.Bernoulli(tagOut)) {
                     r.moves.push_back(OutRunner(3, 4, OutKind::Tag, catchMs + 3500));
                     r.credits.push_back({best, CreditKind::Assist});
                     r.credits.push_back({Position::Catcher, CreditKind::Putout});

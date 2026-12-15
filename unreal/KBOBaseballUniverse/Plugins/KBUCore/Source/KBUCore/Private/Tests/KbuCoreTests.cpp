@@ -137,7 +137,12 @@ bool FKbuReplayTest::RunTest(const FString&)
 				else if (Move > BallJump)
 				{
 					BallJump = Move;
-					BallJumpAt = FString::Printf(TEXT("경기 %u 장면 %d"), G, Replay.SceneIndex());
+					BallJumpAt = FString::Printf(TEXT("경기 %u 장면 %d, %s → %s, 종류 %d%s, 이벤트"), G, Replay.SceneIndex(), *Prev.Ball.ToString(), *V.Ball.ToString(), PrevScene, Replay.PlayRunning() ? TEXT(" 플레이") : TEXT(""));
+					const auto& Seen = Replay.ShownEvents();
+					for (std::size_t K = Seen.size() > 6 ? Seen.size() - 6 : 0; K < Log.events.size() && K < Seen.size() + 5; ++K)
+					{
+						BallJumpAt += FString::Printf(TEXT(" %s%d"), K == Seen.size() ? TEXT("| ") : TEXT(""), static_cast<int32>(Log.events[K].type));
+					}
 				}
 			}
 			Prev = V;

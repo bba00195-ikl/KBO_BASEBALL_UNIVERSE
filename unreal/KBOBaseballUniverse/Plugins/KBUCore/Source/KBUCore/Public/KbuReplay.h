@@ -110,6 +110,7 @@ private:
 		std::vector<FRunner> Runners;
 		bool bBall = true;
 		bool bCut = false;
+		bool bStay = false; // 바로 뒤에 폭투·포일 장면이 온다: 공을 투수에게 돌려주지 않는다
 	};
 
 	bool BuildNext();
@@ -118,6 +119,7 @@ private:
 	std::size_t CountOutcomes(bool bAfterScript, bool& bComplete) const;
 	void TakeOutcomes(FScene& Out, std::size_t Count);
 	bool ScriptAnchoredAt(uint32 Seq) const;
+	bool LooseBallNext() const; // 다음 투구 전에 폭투·포일 장면이 있다
 	void EndScene();
 	void Apply(const kbu::match::GameEvent& E);
 	void Check(const kbu::match::GameEvent& E);

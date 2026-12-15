@@ -141,14 +141,14 @@ void AKbuDirector::BeginPlay()
 		Number->SetWorldSize(26.0f);
 		Number->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Number->SetupAttachment(Pawn, TEXT("spine_04"));
-		// 등 한가운데, 뒤(-Y)를 보게. 뼈의 기본 자세를 기준으로 자리를 구한다
+		// 등 한가운데, 뒤(-Y)를 보게. 뼈의 기본 자세를 기준으로 자리를 구하고, 서 있는 동작에서 허리가 돌아간 24도를 뺀다
 		const FReferenceSkeleton& Bones = Body->GetRefSkeleton();
 		FTransform Back = FTransform::Identity;
 		for (int32 Bone = Bones.FindBoneIndex(TEXT("spine_04")); Bone != INDEX_NONE; Bone = Bones.GetParentIndex(Bone))
 		{
 			Back = Back * Bones.GetRefBonePose()[Bone];
 		}
-		Number->SetRelativeTransform(FTransform(FRotator(0.0, -90.0, 0.0), FVector(0.0, -17.0, 132.0)).GetRelativeTransform(Back));
+		Number->SetRelativeTransform(FTransform(FRotator(0.0, -114.0, 0.0), FVector(-9.0, -19.0, 131.0)).GetRelativeTransform(Back));
 		Number->RegisterComponent();
 		Numbers.Add(Number);
 	}
@@ -243,6 +243,11 @@ void AKbuDirector::BeginPlay()
 			Session->LiveMode = 2;
 			Session->Franchise()->Live = EKbuLive::Auto;
 		}
+		else if (FParse::Param(Cmd, TEXT("KbuWatch")))
+		{
+			Session->Franchise()->Live = EKbuLive::Watch;
+			Session->Advance(EKbuAdvance::NextGame);
+		}
 	}
 	else if (FParse::Value(Cmd, TEXT("KbuScreen="), Number))
 	{
@@ -259,7 +264,7 @@ void AKbuDirector::EndPlay(const EEndPlayReason::Type Reason)
 void AKbuDirector::TakeShots(float DeltaSeconds)
 {
 	const auto Club = GetGameInstance()->GetSubsystem<UKbuSession>()->Franchise();
-	Clock += Weeks > 0 || BotGames > 0 || (Club && Club->Advancing()) ? 0.0f : DeltaSeconds; // 시즌 진행이 끝난 뒤부터 잰다
+	Clock += Weeks > 0 || BotGames > 0 || (Club && Club->Advancing() && !Current) ? 0.0f : DeltaSeconds; // 시즌 진행이 끝난 뒤부터 잰다
 	if (ShotsTaken < Shots.Num() && Clock >= Shots[ShotsTaken])
 	{
 		FScreenshotRequest::RequestScreenshot(ShotDir / FString::Printf(TEXT("shot_%02d.png"), ShotsTaken + 1), true, false);

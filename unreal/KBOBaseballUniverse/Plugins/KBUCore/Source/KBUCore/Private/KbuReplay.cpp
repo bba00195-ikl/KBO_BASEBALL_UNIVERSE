@@ -189,9 +189,19 @@ bool FKbuReplay::BuildNext()
 		}
 
 	}
+	Next.bStay = (Next.Kind == EScene::Result || Next.Kind == EScene::Advance) && LooseBallNext();
 	Scene = std::move(Next);
 	++Scenes;
 	return true;
+}
+
+bool FKbuReplay::LooseBallNext() const
+{
+	if (Scripts.empty() || (Scripts.front().kind != PlayKind::WildPitch && Scripts.front().kind != PlayKind::PassedBall))
+	{
+		return false;
+	}
+	return std::none_of(Events.begin(), Events.end(), [this](const GameEvent& E) { return E.type == EventType::PitchThrown && E.seq <= Scripts.front().anchorSeq; });
 }
 
 // 앞쪽 결과 이벤트 중 한 플레이에 속하는 개수. bComplete = 어디서 끝나는지 확실한가
@@ -564,7 +574,7 @@ FVector FKbuReplay::BallAt(double T) const
 		return T < WindupSec ? FMath::Lerp(Mound, Release, FMath::Square(T / WindupSec)) : ToVec(Scene->Pitch->At(T - WindupSec));
 	}
 	case EScene::Result:
-		return T < 1.2 ? CatcherMitt : MoveTo(CatcherMitt, Mound, T - 1.2, 0.8);
+		return T < 1.2 || Scene->bStay ? CatcherMitt : MoveTo(CatcherMitt, Mound, T - 1.2, 0.8);
 	case EScene::Play:
 	{
 		const PlayScript& S = *Scene->Script;
@@ -630,7 +640,7 @@ FVector FKbuReplay::BallAt(double T) const
 		return T < Scene->PlayEnd || Holder == 0 ? Hand : MoveTo(InHand(RoutePos(Holder, Scene->PlayEnd)), Mound, T - Scene->PlayEnd, Scene->ReturnSec);
 	}
 	default:
-		return Mound;
+		return Scene->bStay ? CatcherMitt : Mound;
 	}
 }
 

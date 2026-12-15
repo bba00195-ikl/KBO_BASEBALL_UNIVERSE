@@ -75,6 +75,9 @@ public:
 	UPROPERTY(Config)
 	int32 FriendlyTime = 1; // 친선 경기: 0 낮, 1 밤
 	UPROPERTY(Config)
+	int32 Quality = 2; // 0 낮음, 1 보통, 2 높음 (엔진 확장성 단계 0·2·3)
+	void ApplyQuality() const;
+	UPROPERTY(Config)
 	int32 Volume = 2; // 0 끔, 1 작게, 2 보통
 	UPROPERTY(Config)
 	bool bPitch = true;

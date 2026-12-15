@@ -1,5 +1,6 @@
 #include "KbuSession.h"
 
+#include "Scalability.h"
 #include "Engine/GameInstance.h"
 #include "HAL/FileManager.h"
 #include "KbuCoreSubsystem.h"
@@ -234,6 +235,14 @@ void UKbuSession::LeaveMatch()
 	}
 	Go(bLive ? EKbuScreen::Franchise : EKbuScreen::Title);
 	bLive = false;
+}
+
+void UKbuSession::ApplyQuality() const
+{
+	Scalability::FQualityLevels Levels;
+	Levels.SetFromSingleQualityLevel(Quality <= 0 ? 0 : Quality + 1);
+	Levels.ResolutionQuality = Quality <= 0 ? 60.0f : Quality == 1 ? 75.0f : 100.0f;
+	Scalability::SetQualityLevels(Levels);
 }
 
 void UKbuSession::PlayClip(uint32 PitchSeq, const FString& Label)

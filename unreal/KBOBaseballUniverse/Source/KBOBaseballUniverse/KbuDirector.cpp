@@ -196,6 +196,10 @@ void AKbuDirector::BeginPlay()
 	}
 	FParse::Value(Cmd, TEXT("KbuBot="), BotGames);
 	auto* Session = GetGameInstance()->GetSubsystem<UKbuSession>();
+	if (Shots.IsEmpty())
+	{
+		Session->ApplyQuality(); // 화면 확인(소프트웨어 렌더러) 때는 건드리지 않는다
+	}
 	uint64 Seed = FPlatformTime::Cycles64() % 1000000 + 1;
 	uint32 Away = 0;
 	uint32 Home = 1;

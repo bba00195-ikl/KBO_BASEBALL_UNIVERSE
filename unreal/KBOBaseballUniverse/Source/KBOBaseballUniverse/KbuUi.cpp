@@ -306,6 +306,7 @@ TSharedRef<SWidget> SKbuUi::Settings()
 		+ SVerticalBox::Slot().AutoHeight()[Choice(TEXT("타격 때 공 속도"), {TEXT("실제 속도"), TEXT("1.5배 느리게"), TEXT("2배 느리게")}, S->SlowIndex,
 			[S](int32 I) { S->SlowIndex = I; S->SettingsChanged(); })]
 		+ SVerticalBox::Slot().AutoHeight()[Parts]
+		+ SVerticalBox::Slot().AutoHeight()[Choice(TEXT("화질"), {TEXT("낮음"), TEXT("보통"), TEXT("높음")}, S->Quality, [S](int32 I) { S->Quality = I; S->SettingsChanged(); S->ApplyQuality(); })]
 		+ SVerticalBox::Slot().AutoHeight()[Choice(TEXT("소리"), {TEXT("끔"), TEXT("작게"), TEXT("보통")}, S->Volume, [S](int32 I) { S->Volume = I; S->SettingsChanged(); })]
 		+ SVerticalBox::Slot().AutoHeight()[Choice(TEXT("화면 지연 보정"), {TEXT("없음"), TEXT("30ms"), TEXT("60ms"), TEXT("90ms"), TEXT("120ms")}, Delay,
 			[S, Delays](int32 I) { S->LatencyMs = Delays[I]; S->SettingsChanged(); })];

@@ -1,6 +1,7 @@
 #include "kbu/match/play_script.hpp"
 
 #include "kbu/detmath/detmath.hpp"
+#include "kbu/match/trajectory.hpp"
 
 #include <algorithm>
 #include <array>
@@ -227,8 +228,11 @@ private:
         }
         if (flyOut) {
             s.caught = true;
-            Path(hang, land, 1.5);
-            Assign(credited, land, hang);
+            // 코어는 높은 뜬공의 낙하 지점을 펜스로 자르지 않는다 → 펜스 바로 앞에서 잡는 것으로 보여 준다
+            const double far = Dist(land, {0.0, 0.0});
+            const Pt at = Polar(spray, std::min(far, FenceM(spray) - 0.5));
+            Path(hang, at, CatchHeightCm(*ball) / 100.0);
+            Assign(credited, at, hang);
             return;
         }
 

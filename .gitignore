@@ -32,3 +32,6 @@ unreal/**/DerivedDataCache/
 unreal/**/*.sln
 unreal/**/*.slnx
 unreal/package/
+# 엔진 템플릿에서 복사하는 모형 (build.ps1)
+unreal/**/Content/Characters/Mannequins/
+unreal/**/Build/Windows/FileOpenOrder/

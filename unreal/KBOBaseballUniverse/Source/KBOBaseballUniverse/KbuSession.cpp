@@ -1,0 +1,282 @@
+#include "KbuSession.h"
+
+#include "Engine/GameInstance.h"
+#include "HAL/FileManager.h"
+#include "KbuCoreSubsystem.h"
+#include "Misc/Paths.h"
+
+using namespace kbu::match;
+
+DEFINE_LOG_CATEGORY_STATIC(LogKbuSession, Log, All);
+
+void UKbuSession::Initialize(FSubsystemCollectionBase& Collection)
+{
+	Collection.InitializeDependency<UKbuCoreSubsystem>();
+	Super::Initialize(Collection);
+	LoadConfig();
+}
+
+void UKbuSession::Deinitialize()
+{
+	Hands.Reset();
+	Playing.Reset(); // 유니버스 팩을 참조하므로 구단보다 먼저
+	Club.Reset();
+	Super::Deinitialize();
+}
+
+TSharedPtr<FKbuCoreData> UKbuSession::Data() const
+{
+	return GetGameInstance()->GetSubsystem<UKbuCoreSubsystem>()->Data();
+}
+
+void UKbuSession::Go(EKbuScreen Next)
+{
+	Now = Next;
+	Touch();
+}
+
+ControlConfig UKbuSession::Control() const
+{
+	ControlConfig C;
+	C.pitching[0] = bPitch;
+	C.batting[0] = bBat;
+	C.tactics[0] = bTactics;
+	C.running[0] = bRunning;
+	C.clutchOnly = bClutchOnly;
+	return C;
+}
+
+FKbuPlaySettings UKbuSession::PlaySettings() const
+{
+	constexpr double Slow[] = {1.0, 1.5, 2.0};
+	FKbuPlaySettings S;
+	S.Pitch = static_cast<EKbuPitchKind>(FMath::Clamp(PitchKind, 0, 3));
+	S.Bat = static_cast<EKbuBatKind>(FMath::Clamp(BatKind, 0, 2));
+	S.Slow = Slow[FMath::Clamp(SlowIndex, 0, 2)];
+	S.LatencyMs = FMath::Clamp(LatencyMs, 0, 300);
+	return S;
+}
+
+void UKbuSession::SettingsChanged()
+{
+	SaveConfig();
+	if (Hands)
+	{
+		Hands->Settings = PlaySettings();
+	}
+	if (Playing && Human())
+	{
+		ControlConfig C = Playing->Game().Control();
+		C.pitching[Side] = bPitch;
+		C.batting[Side] = bBat;
+		C.tactics[Side] = bTactics;
+		C.running[Side] = bRunning;
+		C.clutchOnly = bClutchOnly;
+		Playing->Game().SetControl(C);
+	}
+	if (Club)
+	{
+		Club->Live = static_cast<EKbuLive>(FMath::Clamp(LiveMode, 0, 2));
+		if (!Club->Advancing())
+		{
+			Club->MyControl = Control();
+		}
+	}
+	Touch();
+}
+
+void UKbuSession::Enter(TSharedRef<FKbuMatch> Next, int32 InSide)
+{
+	Playing = Next;
+	Side = InSide;
+	Hands = Human() ? MakeShared<FKbuInput>(Next, PlaySettings()) : TSharedPtr<FKbuInput>();
+	bSkip = false;
+	Speed = 1.0f;
+	Go(EKbuScreen::Game);
+}
+
+bool UKbuSession::StartFriendly(kbu::TeamId Away, kbu::TeamId Home, int32 InSide, uint64 Seed)
+{
+	const TSharedPtr<FKbuCoreData> Core = Data();
+	if (!Core || Away == Home || Away.value >= Core->Pack.teams.size() || Home.value >= Core->Pack.teams.size())
+	{
+		Message = TEXT("경기를 시작할 수 없습니다 (데이터 팩 또는 팀 선택)");
+		Touch();
+		return false;
+	}
+	GameSetup Setup;
+	Setup.seed = Seed;
+	Setup.away.team = Away;
+	Setup.home.team = Home;
+	ControlConfig C;
+	if (InSide < 2)
+	{
+		C.pitching[InSide] = bPitch;
+		C.batting[InSide] = bBat;
+		C.tactics[InSide] = bTactics;
+		C.running[InSide] = bRunning;
+		C.clutchOnly = bClutchOnly;
+		C.pace = true;
+	}
+	const TSharedRef<FKbuMatch> Next = MakeShared<FKbuMatch>(Core.ToSharedRef());
+	if (!Next->Start(Setup, C, Message))
+	{
+		Touch();
+		return false;
+	}
+	UE_LOG(LogKbuSession, Display, TEXT("경기 시작: %s vs %s, 시드 %llu"), *KbuToFString(Core->Pack.GetTeam(Away).nameKo),
+		*KbuToFString(Core->Pack.GetTeam(Home).nameKo), Seed);
+	bLive = false;
+	Message.Reset();
+	Enter(Next, InSide);
+	return true;
+}
+
+FString UKbuSession::SaveDirectory()
+{
+	return FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("Franchise"));
+}
+
+TArray<FString> UKbuSession::SaveFiles() const
+{
+	TArray<FString> Out;
+	IFileManager::Get().FindFiles(Out, *(SaveDirectory() / TEXT("*.kbu")), true, false);
+	Out.Sort();
+	return Out;
+}
+
+bool UKbuSession::NewFranchise(kbu::TeamId Team, uint64 Seed)
+{
+	const TSharedPtr<FKbuCoreData> Core = Data();
+	if (!Core)
+	{
+		return false;
+	}
+	// 같은 구단의 예전 저장은 그대로 두고 빈 번호를 쓴다
+	const FString Name = KbuToFString(Core->Pack.GetTeam(Team).shortName);
+	FString File;
+	for (int32 I = 1; File.IsEmpty() || FPaths::FileExists(File); ++I)
+	{
+		File = SaveDirectory() / FString::Printf(TEXT("%s_%d.kbu"), *Name, I);
+	}
+	Club = FKbuFranchise::Create(Core.ToSharedRef(), Team, Seed, File, Message);
+	if (Club)
+	{
+		Message.Reset();
+		SettingsChanged();
+		Go(EKbuScreen::Franchise);
+	}
+	Touch();
+	return Club.IsValid();
+}
+
+bool UKbuSession::OpenFranchise(const FString& File)
+{
+	const TSharedPtr<FKbuCoreData> Core = Data();
+	Club = Core ? FKbuFranchise::Open(Core.ToSharedRef(), SaveDirectory() / File, Message) : nullptr;
+	if (Club)
+	{
+		Message.Reset();
+		SettingsChanged();
+		Go(EKbuScreen::Franchise);
+	}
+	Touch();
+	return Club.IsValid();
+}
+
+void UKbuSession::CloseFranchise()
+{
+	if (Club && Club->Save(Message))
+	{
+		Club.Reset();
+		Go(EKbuScreen::Title);
+	}
+	Touch();
+}
+
+void UKbuSession::Advance(EKbuAdvance Mode)
+{
+	if (Club && !Club->Advancing())
+	{
+		Club->MyControl = Control();
+		bWasAdvancing = Club->Advance(Mode);
+		Touch();
+	}
+}
+
+void UKbuSession::DelegateRest()
+{
+	if (Playing)
+	{
+		Playing->Game().DelegateAll();
+		Speed = 8.0f;
+	}
+}
+
+void UKbuSession::LeaveMatch()
+{
+	if (!Playing)
+	{
+		return;
+	}
+	if (!Playing->Done())
+	{
+		Playing->Game().DelegateAll(); // 중간에 나가면 남은 경기는 AI 가 치른다
+	}
+	Hands.Reset();
+	Playing.Reset();
+	if (bLive && Club)
+	{
+		Club->FinishLiveMatch();
+	}
+	Go(bLive ? EKbuScreen::Franchise : EKbuScreen::Title);
+	bLive = false;
+}
+
+void UKbuSession::Tick(double RealSec)
+{
+	if (Club)
+	{
+		if (TSharedPtr<FKbuMatch> Next = Club->TakeLiveMatch())
+		{
+			bLive = true;
+			UE_LOG(LogKbuSession, Display, TEXT("우리 경기 시작: %s"), *KbuToFString(Club->World().State().date.ToString()));
+			const bool bHome = Next->Game().CurrentSetup().home.team == Club->Team();
+			Enter(Next.ToSharedRef(), Club->Live == EKbuLive::Play ? (bHome ? kHome : kAway) : 2);
+		}
+		if (bWasAdvancing && !Club->Advancing())
+		{
+			bWasAdvancing = false;
+			Touch();
+		}
+	}
+	if (!Playing)
+	{
+		return;
+	}
+	const bool bPaused = Hands && Hands->Paused();
+	auto Asking = [this] { return Hands && (!Hands->Prompt().Title.IsEmpty() || !Hands->Prompt().Options.IsEmpty()); };
+	if (bSkip && !Asking()) // 다음 타석까지: 장면을 빨리 돌려 같은 순서로 끝까지 보여 준다
+	{
+		const std::size_t Before = Playing->Replay().ShownEvents().size();
+		for (int32 I = 0; I < 240 && bSkip; ++I)
+		{
+			Playing->Tick(0.25);
+			if (Hands)
+			{
+				Hands->Tick(0.0);
+			}
+			const auto& Log = Playing->Replay().ShownEvents();
+			bSkip = !Asking() && !Playing->Done() &&
+				std::none_of(Log.begin() + static_cast<std::ptrdiff_t>(Before), Log.end(), [](const GameEvent& E) { return E.type == EventType::PlateAppearanceEnd; });
+		}
+		return;
+	}
+	bSkip = false;
+	const double Rate = Asking() ? Hands->TimeScale() : FMath::Clamp(Speed, 0.1f, 100.0f);
+	Playing->Tick(bPaused && !Asking() ? 0.0 : RealSec * Rate);
+	if (Hands)
+	{
+		Hands->Tick(RealSec);
+	}
+}

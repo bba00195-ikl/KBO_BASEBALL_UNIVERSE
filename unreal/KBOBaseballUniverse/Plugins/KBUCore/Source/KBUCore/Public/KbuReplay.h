@@ -53,17 +53,20 @@ public:
 	void Advance(double DeltaSec);
 
 	const FKbuBoard& Board() const { return State; }
-	const FKbuView& View() const { return Shown; }
+	const FKbuView& View() const { return Picture; }
 	bool CaughtUp() const { return !Scene.has_value(); } // 받은 것을 모두 보여 줌
 	bool GameOver() const { return bGameOver; }
 	int32 SceneIndex() const { return Scenes; } // 장면이 바뀔 때마다 1씩 는다
 	// 화면에서 공이 홈플레이트에 닿은 뒤 지난 시간(초, 닿기 전은 음수). 타격 타이밍의 기준이다 (docs/20 §3.10)
 	double PlateClock() const { return SincePlate; }
+	double PitchClock() const { return SinceRelease; } // 투수가 공을 놓은 뒤 시간 (놓기 전은 음수)
+	double SwingClock() const { return SinceSwing; }   // 타자가 스윙을 시작한 뒤 시간. 맞는 순간은 0.17초
 	uint32 PitchSeq() const { return ShownPitch; } // 마지막으로 보여 준 투구 이벤트 번호
 	bool PitchInFlight() const { return Scene && Scene->Kind == EScene::Pitch && SceneTime >= Scene->Duration - Scene->Pitch->FlightSec(); }
 	bool PlayRunning() const { return Scene && Scene->Kind == EScene::Play; }
 	bool SceneIsCut() const { return Scene && Scene->bCut; } // 이닝 교대: 선수 위치가 한 번에 바뀐다
 	const kbu::match::GameStartData& Start() const { return GameInfo; }
+	const std::vector<kbu::match::GameEvent>& ShownEvents() const { return Log; } // 화면에 이미 나온 이벤트 (문자 중계·박스스코어용)
 
 	// 화면 상태와 코어 스냅샷이 어긋난 기록 (docs/20 §3.9). 어긋나면 스냅샷으로 맞추고 계속한다
 	const TArray<FString>& Mismatches() const { return Errors; }
@@ -118,9 +121,12 @@ private:
 	void Apply(const kbu::match::GameEvent& E);
 	void Check(const kbu::match::GameEvent& E);
 	void UpdateView(double DeltaSec);
+	void UpdateMotion(double DeltaSec);
+	void SetSwing(kbu::match::PitchCall Call);
+	double BoxX() const; // 타석의 좌우 위치: 우타자는 3루 쪽
 	FVector BallAt(double T) const;
 	FVector2D RoutePos(int32 Fielder, double T) const;
-	static FVector2D RunnerPos(const FRunner& R, double T);
+	static FVector2D RunnerPos(const FRunner& R, double T, double BoxX);
 
 	const kbu::data::LoadedPack& Pack;
 	std::deque<kbu::match::GameEvent> Events;
@@ -132,11 +138,15 @@ private:
 	int32 Scenes = 0;
 	double SincePlate = 1000.0;
 	uint32 ShownPitch = 0;
+	double SinceRelease = 1000.0;
+	double SinceSwing = 1000.0;
+	bool bSwingKnown = true; // 이번 공에 스윙했는지 안다
 
 	FKbuBoard State;
 	kbu::match::GameStartData GameInfo;
 	std::array<std::array<kbu::PlayerId, 9>, 2> Defense{}; // 팀별 수비 위치
 	bool bGameOver = false;
-	FKbuView Shown;
+	std::vector<kbu::match::GameEvent> Log;
+	FKbuView Picture;
 	TArray<FString> Errors;
 };

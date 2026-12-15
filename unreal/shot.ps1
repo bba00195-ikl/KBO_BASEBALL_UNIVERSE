@@ -1,6 +1,6 @@
 ﻿# GPU 없이 화면 확인: 소프트웨어 렌더러(WARP)로 그려 캡처한다. 예: .\unreal\shot.ps1 -Shots 5,12 -Extra '-KbuSeed=42'
 param([string]$Shots = '5', [string]$Extra = '', [string]$Out = (Join-Path $PSScriptRoot 'KBOBaseballUniverse\Saved\Shots'),
-      [int]$Width = 1280, [int]$Height = 720, [int]$Fps = 30, [int]$TimeoutSec = 560, [string]$Exe = '', [string]$Engine = $env:KBU_UE_ROOT)
+      [int]$Width = 1280, [int]$Height = 720, [int]$Fps = 20, [int]$TimeoutSec = 560, [string]$Exe = '', [string]$Engine = $env:KBU_UE_ROOT)
 $ErrorActionPreference = 'Stop'
 if (-not $Engine) { $Engine = "$env:USERPROFILE\Epic Games\UE_5.9" }
 $proj = Join-Path $PSScriptRoot 'KBOBaseballUniverse\KBOBaseballUniverse.uproject'

@@ -1,0 +1,43 @@
+#pragma once
+
+#include "GameFramework/PlayerController.h"
+
+#include "KbuPlayerController.generated.h"
+
+class ACameraActor;
+class SWidget;
+class UInputAction;
+class UInputMappingContext;
+enum class EKbuButton : uint8;
+
+// 키보드·마우스·게임패드 입력 (Enhanced Input), 카메라, 화면(Slate) 붙이기
+UCLASS()
+class AKbuPlayerController : public APlayerController
+{
+	GENERATED_BODY()
+
+public:
+	AKbuPlayerController();
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+	virtual void SetupInputComponent() override;
+	virtual void PlayerTick(float DeltaTime) override;
+
+private:
+	void OnButton(EKbuButton Button);
+	void OnView();
+	void UpdateCursor(float DeltaTime);
+	void UpdateCamera(float DeltaTime);
+
+	UPROPERTY()
+	TObjectPtr<UInputMappingContext> Mapping;
+	UPROPERTY()
+	TArray<TObjectPtr<UInputAction>> Actions;
+	UPROPERTY()
+	TObjectPtr<ACameraActor> Lens;
+	TSharedPtr<SWidget> Ui;
+	int32 ViewMode = 0;  // 0 자동, 1 중계석 고정, 2 타자 뒤 고정 (V)
+	int32 LastShot = -1; // 바뀌면 부드럽게 잇지 않고 화면을 자른다
+	FVector2D PadCursor = FVector2D(0.0, 75.0);
+	FVector2D LastMouse = FVector2D::ZeroVector;
+};

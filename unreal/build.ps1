@@ -25,6 +25,17 @@ if (-not $SkipCore) { # 코어 라이브러리 (release)
     if ($code -ne 0) { throw '코어 빌드 실패' }
 }
 
+# 선수 모형: 엔진 템플릿의 마네킹을 복사해 쓴다 (엔진 에셋이라 저장소에는 넣지 않는다)
+$mannequin = Join-Path $PSScriptRoot 'KBOBaseballUniverse\Content\Characters\Mannequins'
+$template = "$Engine\Templates\TemplateResources\High\Characters\Content\Mannequins"
+if (-not (Test-Path $mannequin) -and (Test-Path $template)) {
+    New-Item -ItemType Directory -Force $mannequin | Out-Null
+    foreach ($part in 'Meshes', 'Materials', 'Textures', 'Rigs', 'Anims\Unarmed') {
+        New-Item -ItemType Directory -Force (Split-Path "$mannequin\$part") | Out-Null
+        Copy-Item "$template\$part" "$mannequin\$part" -Recurse
+    }
+}
+
 # -NoUBA: 빌드 가속기가 빌드 중 모든 주소에 포트(1345)를 여는 것을 막는다
 $target = if ($Game) { 'KBOBaseballUniverse' } else { 'KBOBaseballUniverseEditor' }
 & "$Engine\Engine\Build\BatchFiles\Build.bat" $target Win64 Development "-Project=$proj" -WaitMutex -NoUBA

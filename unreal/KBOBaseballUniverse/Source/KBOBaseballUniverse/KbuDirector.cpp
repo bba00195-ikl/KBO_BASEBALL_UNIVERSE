@@ -1,13 +1,19 @@
 #include "KbuDirector.h"
 
+#include "Animation/AnimSingleNodeInstance.h"
+#include "Animation/BlendSpace.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Components/DirectionalLightComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/GameInstance.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
-#include "KbuCoreSubsystem.h"
-#include "KbuMatch.h"
+#include "Kismet/GameplayStatics.h"
+#include "KbuSession.h"
+#include "KbuStadium.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -20,9 +26,17 @@ namespace
 {
 constexpr double PlayerHeight = 183.0;
 
-FLinearColor TeamColor(const FKbuCoreData& Data, kbu::TeamId Team)
+struct BoxScoreLine
 {
-	const auto* Kit = Data.Pack.appearance.FindKit(Data.Pack.GetTeam(Team).sourceId);
+	int32 Inning;
+	int32 Away;
+	int32 Home;
+	explicit BoxScoreLine(const FKbuBoard& B) : Inning(B.Inning), Away(B.Score[0]), Home(B.Score[1]) {}
+};
+
+FLinearColor TeamColor(const kbu::data::LoadedPack& Pack, kbu::TeamId Team)
+{
+	const auto* Kit = Pack.appearance.FindKit(Pack.GetTeam(Team).sourceId);
 	const uint32 Rgb = Kit != nullptr ? Kit->primary : 0x1F3A5F;
 	return FLinearColor(FColor((Rgb >> 16) & 0xFF, (Rgb >> 8) & 0xFF, Rgb & 0xFF));
 }
@@ -33,20 +47,30 @@ AKbuDirector::AKbuDirector()
 	PrimaryActorTick.bCanEverTick = true;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderMesh(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Basic(TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
-	Cube = CubeMesh.Object;
 	Cylinder = CylinderMesh.Object;
 	Sphere = SphereMesh.Object;
 	Material = Basic.Object;
 
 	auto* Sun = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Sun"));
 	Sun->SetupAttachment(RootComponent);
-	Sun->SetRelativeRotation(FRotator(-50.0, 35.0, 0.0));
+	Sun->SetRelativeRotation(FRotator(-52.0, 110.0, 0.0)); // 3루 쪽에서 비춘다
 	Sun->SetIntensity(8.0f);
+	Sun->SetSpecularScale(0.15f);
 	Sun->bAtmosphereSunLight = true;
+	// 하늘빛만으로는 그늘이 너무 어두워 그림자 없는 약한 빛을 양쪽에서 더한다
+	for (const double Yaw : {0.0, 180.0})
+	{
+		auto* Fill = CreateDefaultSubobject<UDirectionalLightComponent>(Yaw == 0.0 ? TEXT("FillFront") : TEXT("FillBack"));
+		Fill->SetupAttachment(RootComponent);
+		Fill->SetRelativeRotation(FRotator(-25.0, Yaw, 0.0));
+		Fill->SetIntensity(1.6f);
+		Fill->SetCastShadows(false);
+		Fill->SetSpecularScale(0.0f); // 잔디가 번들거리지 않게
+		Fill->ForwardShadingPriority = -1;
+	}
 	CreateDefaultSubobject<USkyAtmosphereComponent>(TEXT("Atmosphere"))->SetupAttachment(RootComponent);
 	auto* Sky = CreateDefaultSubobject<USkyLightComponent>(TEXT("Sky"));
 	Sky->SetupAttachment(RootComponent);
@@ -56,16 +80,62 @@ AKbuDirector::AKbuDirector()
 void AKbuDirector::BeginPlay()
 {
 	Super::BeginPlay();
-	uint64 Seed = 1;
-	uint32 Away = 0;
-	uint32 Home = 1;
-	FParse::Value(FCommandLine::Get(), TEXT("KbuSeed="), Seed);
-	FParse::Value(FCommandLine::Get(), TEXT("KbuAway="), Away);
-	FParse::Value(FCommandLine::Get(), TEXT("KbuHome="), Home);
-	FParse::Value(FCommandLine::Get(), TEXT("KbuSpeed="), Speed);
+	// 마네킹은 엔진 템플릿에서 build.ps1 이 복사한다 (저장소에는 넣지 않는다)
+	Body = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	Moves = LoadObject<UBlendSpace>(nullptr, TEXT("/Game/Characters/Mannequins/Anims/Unarmed/BS_Idle_Walk_Run.BS_Idle_Walk_Run"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+
+	auto Solid = [this](UStaticMesh* Mesh, USceneComponent* Parent, FName Socket, const FVector& Scale, const FLinearColor& Color)
+	{
+		auto* Out = NewObject<UStaticMeshComponent>(this);
+		Out->SetStaticMesh(Mesh);
+		Out->SetMobility(EComponentMobility::Movable);
+		Out->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Out->SetupAttachment(Parent, Socket);
+		Out->SetRelativeScale3D(Scale);
+		auto* Dynamic = UMaterialInstanceDynamic::Create(Material, this);
+		Dynamic->SetVectorParameterValue(TEXT("Color"), Color);
+		Out->SetMaterial(0, Dynamic);
+		Out->RegisterComponent();
+		return Out;
+	};
+	for (int32 I = 0; I < 13; ++I)
+	{
+		if (!Body)
+		{
+			Pawns.Add(Solid(Cylinder, RootComponent, NAME_None, FVector(0.5, 0.5, PlayerHeight / 100.0), FLinearColor::White));
+			continue;
+		}
+		auto* Pawn = NewObject<USkeletalMeshComponent>(this);
+		Pawn->SetSkeletalMesh(Body);
+		Pawn->SetMobility(EComponentMobility::Movable);
+		Pawn->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Pawn->SetupAttachment(RootComponent);
+		Pawn->RegisterComponent();
+		if (Moves)
+		{
+			Pawn->SetAnimInstanceClass(UKbuAnim::StaticClass());
+			if (auto* Anim = Cast<UKbuAnim>(Pawn->GetAnimInstance()))
+			{
+				Anim->SetAnimationAsset(Moves, true);
+				Anim->SetPlaying(true);
+				Anim->SetPosition(0.07f * I, false); // 모두 똑같이 움직이지 않게
+			}
+		}
+		Pawns.Add(Pawn);
+		auto* Cap = Solid(Sphere, Pawn, TEXT("head"), FVector(0.25, 0.25, 0.21), FLinearColor::White);
+		Cap->SetRelativeLocation(FVector(12.0, 1.0, 0.0)); // head 뼈의 X 가 정수리 쪽
+		Caps.Add(Cap);
+	}
+	Ball = Solid(Sphere, RootComponent, NAME_None, FVector(0.11), FLinearColor(0.95f, 0.95f, 0.95f)); // 실제 지름 7.3cm 의 1.5배
+	if (Body)
+	{
+		Bat = Solid(Cylinder, Pawns[9], NAME_None, FVector(0.06, 0.06, 0.86), FLinearColor(0.45f, 0.26f, 0.10f));
+	}
+
+	const TCHAR* Cmd = FCommandLine::Get();
 	FString Times;
-	FParse::Value(FCommandLine::Get(), TEXT("KbuShotDir="), ShotDir);
-	if (FParse::Value(FCommandLine::Get(), TEXT("KbuShots="), Times, false))
+	FParse::Value(Cmd, TEXT("KbuShotDir="), ShotDir);
+	if (FParse::Value(Cmd, TEXT("KbuShots="), Times, false))
 	{
 		TArray<FString> Parts;
 		Times.ParseIntoArray(Parts, TEXT(","));
@@ -74,12 +144,67 @@ void AKbuDirector::BeginPlay()
 			Shots.Add(FCString::Atof(*P));
 		}
 	}
-	StartGame(Seed, Away, Home);
+	FParse::Value(Cmd, TEXT("KbuBot="), BotGames);
+	auto* Session = GetGameInstance()->GetSubsystem<UKbuSession>();
+	uint64 Seed = FPlatformTime::Cycles64() % 1000000 + 1;
+	uint32 Away = 0;
+	uint32 Home = 1;
+	int32 Number = 0;
+	FParse::Value(Cmd, TEXT("KbuSeed="), Seed);
+	if (FParse::Value(Cmd, TEXT("KbuAway="), Away))
+	{
+		int32 Side = 2;
+		FParse::Value(Cmd, TEXT("KbuHome="), Home);
+		FParse::Value(Cmd, TEXT("KbuSide="), Side);
+		if (Session->StartFriendly(kbu::TeamId(Away), kbu::TeamId(Home), Side, Seed))
+		{
+			if (FParse::Value(Cmd, TEXT("KbuShotPlay="), Number))
+			{
+				const FKbuReplay& Replay = Session->Match()->Replay();
+				bool bWas = false;
+				for (int32 I = 0; I < 2000000 && Number > 0 && !Session->Match()->Done(); ++I)
+				{
+					if (Replay.CaughtUp())
+					{
+						FPlatformProcess::Sleep(0.001f); // 코어가 따라올 시간
+					}
+					Session->Match()->Tick(1.0 / 60.0);
+					const bool bPlay = Replay.PlayRunning();
+					Number -= bPlay && !bWas ? 1 : 0;
+					bWas = bPlay;
+				}
+			}
+			FParse::Value(Cmd, TEXT("KbuSpeed="), Session->Speed);
+		}
+		else
+		{
+			UE_LOG(LogKbuDirector, Error, TEXT("%s"), *Session->Message);
+		}
+	}
+	else if (FParse::Value(Cmd, TEXT("KbuClub="), Number) && Session->NewFranchise(kbu::TeamId(static_cast<uint32>(Number)), Seed))
+	{
+		if (FParse::Value(Cmd, TEXT("KbuDays="), Weeks) && Weeks > 0)
+		{
+			Session->LiveMode = 2;
+			Session->Franchise()->Live = EKbuLive::Auto;
+		}
+	}
+	else if (FParse::Value(Cmd, TEXT("KbuScreen="), Number))
+	{
+		Session->Go(static_cast<EKbuScreen>(Number));
+	}
+}
+
+void AKbuDirector::EndPlay(const EEndPlayReason::Type Reason)
+{
+	Current.Reset();
+	Super::EndPlay(Reason);
 }
 
 void AKbuDirector::TakeShots(float DeltaSeconds)
 {
-	Clock += DeltaSeconds;
+	const auto Club = GetGameInstance()->GetSubsystem<UKbuSession>()->Franchise();
+	Clock += Weeks > 0 || BotGames > 0 || (Club && Club->Advancing()) ? 0.0f : DeltaSeconds; // 시즌 진행이 끝난 뒤부터 잰다
 	if (ShotsTaken < Shots.Num() && Clock >= Shots[ShotsTaken])
 	{
 		FScreenshotRequest::RequestScreenshot(ShotDir / FString::Printf(TEXT("shot_%02d.png"), ShotsTaken + 1), true, false);
@@ -91,160 +216,285 @@ void AKbuDirector::TakeShots(float DeltaSeconds)
 	}
 }
 
-void AKbuDirector::EndPlay(const EEndPlayReason::Type Reason)
+// 사람 대신 단추를 누른다: 투구·타격·작전은 AI 추천(R), 경기가 끝나면 나가서 다음 경기로
+void AKbuDirector::RunBot()
 {
-	Current.Reset(); // 코어 스레드를 먼저 끝낸다
-	Super::EndPlay(Reason);
+	auto* Session = GetGameInstance()->GetSubsystem<UKbuSession>();
+	if (BotGames <= 0 || (Session->Franchise() && Session->Franchise()->Advancing() && !Session->Match()))
+	{
+		return;
+	}
+	const auto Match = Session->Match();
+	if (!Match)
+	{
+		if (Session->Franchise())
+		{
+			Session->Franchise()->Live = EKbuLive::Play;
+			Session->Advance(EKbuAdvance::NextGame);
+		}
+		return;
+	}
+	if (Match->Done())
+	{
+		const BoxScoreLine Line(Match->Replay().Board());
+		UE_LOG(LogKbuDirector, Display, TEXT("점검 경기 끝: %d회, %d:%d, 어긋남 %d, 투구 %d, 타격 %d"), Line.Inning, Line.Away, Line.Home, Match->Replay().Mismatches().Num(),
+			Session->Input() ? Session->Input()->Submitted(kbu::match::RequestKind::Pitch) : 0, Session->Input() ? Session->Input()->Submitted(kbu::match::RequestKind::Swing) : 0);
+		if (--BotGames > 0 || Shots.IsEmpty())
+		{
+			Session->LeaveMatch();
+		}
+		if (BotGames == 0 && Shots.IsEmpty())
+		{
+			FPlatformMisc::RequestExit(false);
+		}
+		return;
+	}
+	if (const auto Hands = Session->Input(); Hands && !Hands->Prompt().Title.IsEmpty())
+	{
+		Hands->Press(Hands->Prompt().Options.IsEmpty() ? EKbuButton::Ai : EKbuButton::Confirm);
+	}
+	else
+	{
+		Session->Speed = 8.0f;
+	}
 }
 
-bool AKbuDirector::StartGame(uint64 Seed, uint32 Away, uint32 Home)
+void AKbuDirector::StartMatch()
 {
-	Current.Reset();
-	const auto* Core = GetGameInstance() ? GetGameInstance()->GetSubsystem<UKbuCoreSubsystem>() : nullptr;
-	const TSharedPtr<FKbuCoreData> Data = Core ? Core->Data() : nullptr;
-	if (!Data || Away >= Data->Pack.teams.size() || Home >= Data->Pack.teams.size() || Away == Home)
-	{
-		UE_LOG(LogKbuDirector, Error, TEXT("경기를 시작할 수 없습니다 (데이터 팩 또는 팀 번호 %u, %u)"), Away, Home);
-		return false;
-	}
-	kbu::match::GameSetup Setup;
-	Setup.seed = Seed;
-	Setup.away.team = kbu::TeamId(Away);
-	Setup.home.team = kbu::TeamId(Home);
-	TSharedPtr<FKbuMatch> Next = MakeShared<FKbuMatch>(Data.ToSharedRef());
-	FString Error;
-	if (!Next->Start(Setup, kbu::match::ControlConfig(), Error))
-	{
-		UE_LOG(LogKbuDirector, Error, TEXT("경기 시작 실패: %s"), *Error);
-		return false;
-	}
-	Current = MoveTemp(Next);
 	ShownTeam = -1;
 	Reported = 0;
-	UE_LOG(LogKbuDirector, Display, TEXT("경기 시작: %s vs %s, 시드 %llu"), *KbuToFString(Data->Pack.GetTeam(Setup.away.team).nameKo),
-		*KbuToFString(Data->Pack.GetTeam(Setup.home.team).nameKo), Seed);
-
-	BuildField();
-	if (Pawns.IsEmpty())
+	for (FMotion& M : Motions)
 	{
-		for (int32 I = 0; I < 13; ++I)
+		M = FMotion();
+	}
+	const auto& Pack = Current->Pack();
+	const auto Home = Current->Game().CurrentSetup().home.team;
+	if (!Stadium)
+	{
+		Stadium = GetWorld()->SpawnActor<AKbuStadium>();
+	}
+	Stadium->Build(Pack.GetStadium(Pack.GetTeam(Home).homeStadium), TeamColor(Pack, Home));
+}
+
+void AKbuDirector::DressTeams(int32 Batting)
+{
+	ShownTeam = Batting;
+	const auto Setup = Current->Game().CurrentSetup();
+	const FLinearColor Colors[2] = {TeamColor(Current->Pack(), Setup.away.team), TeamColor(Current->Pack(), Setup.home.team)};
+	for (int32 I = 0; I < Pawns.Num(); ++I)
+	{
+		const int32 Team = I < 9 ? 1 - Batting : Batting;
+		// 홈은 흰 유니폼, 원정은 구단 색 유니폼. 모자는 둘 다 구단 색
+		const FLinearColor Shirt = Team == 1 ? FLinearColor(0.80f, 0.80f, 0.78f) : Colors[0] * 0.8f + FLinearColor(0.02f, 0.02f, 0.02f);
+		auto* Mesh = Cast<UMeshComponent>(Pawns[I]);
+		for (int32 M = 0; M < Mesh->GetNumMaterials(); ++M)
 		{
-			Pawns.Add(AddMesh(Cylinder, FVector::ZeroVector, FVector(0.5, 0.5, PlayerHeight / 100.0), FLinearColor::White));
+			auto* Dynamic = Cast<UMaterialInstanceDynamic>(Mesh->GetMaterial(M));
+			if (!Dynamic)
+			{
+				Dynamic = Mesh->CreateDynamicMaterialInstance(M, Body ? Mesh->GetMaterial(M) : Material.Get());
+				if (I == 0)
+				{
+					TArray<FMaterialParameterInfo> Infos;
+					TArray<FGuid> Ids;
+					Dynamic->GetAllVectorParameterInfo(Infos, Ids);
+					for (const auto& P : Infos)
+					{
+						UE_LOG(LogKbuDirector, Verbose, TEXT("재질 %d 색 이름: %s"), M, *P.Name.ToString());
+					}
+				}
+			}
+			Dynamic->SetVectorParameterValue(TEXT("Color"), Shirt);
+			Dynamic->SetVectorParameterValue(TEXT("Paint Tint"), Shirt);
 		}
-		Ball = AddMesh(Sphere, FVector::ZeroVector, FVector(0.22), FLinearColor::White); // 잘 보이게 실제(지름 7.3cm)의 3배
-	}
-	return true;
-}
-
-UStaticMeshComponent* AKbuDirector::AddMesh(UStaticMesh* Mesh, const FVector& Location, const FVector& Scale, const FLinearColor& Color,
-	const FRotator& Rotation)
-{
-	auto* Out = NewObject<UStaticMeshComponent>(this);
-	Out->SetStaticMesh(Mesh);
-	Out->SetMobility(EComponentMobility::Movable);
-	Out->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	Out->SetupAttachment(RootComponent);
-	Out->SetRelativeLocationAndRotation(Location, Rotation);
-	Out->SetRelativeScale3D(Scale);
-	SetColor(Out, Color);
-	Out->RegisterComponent();
-	return Out;
-}
-
-void AKbuDirector::SetColor(UStaticMeshComponent* Mesh, const FLinearColor& Color)
-{
-	auto* Dynamic = Cast<UMaterialInstanceDynamic>(Mesh->GetMaterial(0));
-	if (Dynamic == nullptr)
-	{
-		Dynamic = UMaterialInstanceDynamic::Create(Material, this);
-		Mesh->SetMaterial(0, Dynamic);
-	}
-	Dynamic->SetVectorParameterValue(TEXT("Color"), Color);
-}
-
-// 임시 구장: 잔디·내야 흙·베이스·파울 라인과 실제 펜스 거리·높이 (docs/20 7-2)
-void AKbuDirector::BuildField()
-{
-	for (UStaticMeshComponent* Old : Field)
-	{
-		Old->DestroyComponent();
-	}
-	Field.Reset();
-	const FKbuCoreData& Data = Current->Data();
-	const auto& Stadium = Data.Pack.GetStadium(Data.Pack.GetTeam(Current->Game().CurrentSetup().home.team).homeStadium);
-	const FLinearColor Grass(0.05f, 0.22f, 0.04f);
-	const FLinearColor Dirt(0.30f, 0.14f, 0.06f);
-
-	Field.Add(AddMesh(Cube, FVector(5500, 0, -10), FVector(170, 220, 0.2), Grass));
-	const auto First = kbu::match::BasePoint(1);
-	const FVector Center = KbuToUe(0.0, First.y, 0.0);
-	Field.Add(AddMesh(Cube, Center + FVector(0, 0, -9), FVector(32, 32, 0.2), Dirt, FRotator(0, 45, 0)));
-	Field.Add(AddMesh(Cube, Center + FVector(0, 0, -8), FVector(23, 23, 0.2), Grass, FRotator(0, 45, 0)));
-	Field.Add(AddMesh(Cylinder, KbuToUe(0, 1840, 1), FVector(5.5, 5.5, 0.1), Dirt));
-	for (int32 B = 0; B < 4; ++B)
-	{
-		const auto P = kbu::match::BasePoint(B);
-		Field.Add(AddMesh(Cube, KbuToUe(P.x, P.y, 4), FVector(0.46, 0.46, 0.08), FLinearColor::White, FRotator(0, 45, 0)));
-	}
-	for (std::size_t I = 0; I + 1 < Stadium.fence.size(); ++I)
-	{
-		auto At = [](const kbu::domain::FencePoint& F)
+		if (Caps.IsValidIndex(I))
 		{
-			const double A = FMath::DegreesToRadians(F.angleDeg);
-			return KbuToUe(F.distanceCm * FMath::Sin(A), F.distanceCm * FMath::Cos(A), 0.0);
-		};
-		const auto& F0 = Stadium.fence[I];
-		const auto& F1 = Stadium.fence[I + 1];
-		const FVector A = At(F0);
-		const FVector B = At(F1);
-		const double Height = FMath::Max(F0.heightCm, F1.heightCm);
-		Field.Add(AddMesh(Cube, (A + B) * 0.5 + FVector(0, 0, Height * 0.5), FVector((B - A).Size() / 100.0, 0.2, Height / 100.0),
-			FLinearColor(0.02f, 0.08f, 0.20f), (B - A).Rotation()));
-	}
-	if (!Stadium.fence.empty())
-	{
-		for (const auto* F : {&Stadium.fence.front(), &Stadium.fence.back()})
-		{
-			const double Yaw = F->angleDeg; // UE: +X 중견수, +Y 1루 → 각도 부호가 같다
-			Field.Add(AddMesh(Cube, FRotator(0, Yaw, 0).Vector() * (F->distanceCm * 0.5) + FVector(0, 0, 1.5),
-				FVector(F->distanceCm / 100.0, 0.1, 0.03), FLinearColor::White, FRotator(0, Yaw, 0)));
+			Cast<UMaterialInstanceDynamic>(Caps[I]->GetMaterial(0))->SetVectorParameterValue(TEXT("Color"), Colors[Team]);
 		}
 	}
+}
+
+void AKbuDirector::ShowPawns(float DeltaSeconds)
+{
+	const FKbuView& View = Current->Replay().View();
+	const FVector Eye = UGameplayStatics::GetPlayerCameraManager(this, 0)->GetCameraLocation();
+	const bool bBehindPlate = Eye.X < 0.0 && Eye.Size() < 700.0; // 포수 뒤 화면에서는 포수가 공을 가린다
+	for (int32 I = 0; I < Pawns.Num(); ++I)
+	{
+		const FKbuPawnView& P = I < 9 ? View.Fielders[I] : I == 9 ? View.Batter : View.Runners[I - 10];
+		FMotion& M = Motions[I];
+		const bool bShow = P.bVisible && !(I == 1 && bBehindPlate);
+		Pawns[I]->SetVisibility(bShow, true);
+		const FVector At = KbuToUe(P.Pos.X, P.Pos.Y, Body ? 0.0 : PlayerHeight * 0.5);
+		Pawns[I]->SetRelativeLocation(At);
+		const FVector2D Now(At.X, At.Y);
+		const double Moved = (Now - M.Last).Size();
+		const bool bJump = !M.bShown || Moved > 300.0; // 처음 나타남, 이닝 교대
+		const double Speed = bJump || DeltaSeconds <= 0.0f ? 0.0 : Moved / DeltaSeconds;
+		M.Speed = bJump ? 0.0 : FMath::FInterpTo(M.Speed, Speed, DeltaSeconds, 10.0);
+		// 달릴 때는 가는 쪽, 서 있을 때는 공 쪽 (투수·야수는 홈, 타자는 투수)
+		FVector2D Face = M.Speed > 60.0 && Moved > 0.1 ? Now - M.Last : FVector2D(View.Ball.Y, View.Ball.X) - Now;
+		if (I == 9 && M.Speed <= 60.0)
+		{
+			Face = FVector2D(0.0, Now.Y > 0.0 ? -1.0 : 1.0); // 타석에서는 홈플레이트를 보고 선다
+		}
+		else if (M.Speed <= 60.0 && (!Current->Replay().PlayRunning() || Face.Size() < 150.0))
+		{
+			Face = I == 1 ? FVector2D(1.0, 0.0) : I < 9 ? -Now : FVector2D(-Now.Y, Now.X);
+		}
+		const double Yaw = FMath::RadiansToDegrees(FMath::Atan2(Face.Y, Face.X));
+		M.Yaw = bJump ? Yaw : M.Yaw + FMath::FindDeltaAngleDegrees(M.Yaw, Yaw) * FMath::Min(1.0, DeltaSeconds * 9.0);
+		M.Last = Now;
+		M.bShown = P.bVisible;
+		if (auto* Mesh = Cast<USkeletalMeshComponent>(Pawns[I]))
+		{
+			Mesh->SetRelativeRotation(FRotator(0.0, M.Yaw - 90.0, 0.0)); // 마네킹은 +Y 를 본다
+			if (auto* Anim = Cast<UKbuAnim>(Mesh->GetAnimInstance()))
+			{
+				Anim->SetBlendSpacePosition(FVector(M.Speed, 0.0, 0.0));
+				const FKbuPose Want = Act(I, M, Mesh->GetComponentTransform(), DeltaSeconds);
+				const bool bQuick = I == 0 || I == 9 || M.SinceThrow < 0.3;
+				M.Pose = bJump ? Want : FKbuPose::Mix(M.Pose, Want, 1.0 - FMath::Exp(-DeltaSeconds * (bQuick ? 45.0 : 9.0)));
+				Anim->Pose = M.Pose;
+			}
+		}
+	}
+	if (Bat)
+	{
+		const FKbuPose& Pose = Motions[9].Pose;
+		Bat->SetVisibility(View.Batter.bVisible && Motions[9].Speed < 120.0);
+		Bat->SetRelativeLocationAndRotation(Pose.Hand[1] + Pose.BatDir * 38.0, FRotationMatrix::MakeFromZ(Pose.BatDir).Rotator());
+	}
+	Ball->SetVisibility(View.bBall);
+	FVector At = KbuToUe(View.Ball.X, View.Ball.Y, View.Ball.Z);
+	for (int32 I = 0; I < 9 && Body; ++I) // 선수가 든 공은 손에 붙인다
+	{
+		const FKbuPose& Pose = Motions[I].Pose;
+		const FTransform Frame = Pawns[I]->GetComponentTransform();
+		const bool bWindup = I == 0 && Current->Replay().PitchClock() < 0.0;
+		if (bWindup || (Motions[I].bHolding && View.Fielders[I].bVisible))
+		{
+			const bool bLeft = View.Fielders[I].Player.IsValid() && Current->Pack().GetPlayer(View.Fielders[I].Player).throws == kbu::domain::Hand::Left;
+			const int32 Hand = bWindup == bLeft ? 1 : 0; // 던질 때는 던지는 손, 들고 있을 때는 글러브
+			At = Frame.TransformPosition(Pose.Hand[Hand] + FVector(0, 6, 0));
+		}
+	}
+	Ball->SetRelativeLocation(At);
+}
+
+FKbuPose AKbuDirector::Act(int32 I, FMotion& M, const FTransform& Frame, float DeltaSeconds) const
+{
+	const FKbuReplay& Replay = Current->Replay();
+	const FKbuView& View = Replay.View();
+	const auto& Pack = Current->Pack();
+	FKbuPose P;
+	M.SinceThrow += DeltaSeconds;
+	if (I >= 9)
+	{
+		return I == 9 && M.Speed < 120.0 ? FKbuPose::Batting(Replay.SwingClock() > 1.6 ? -1.0 : Replay.SwingClock(), View.Batter.Pos.X > 0.0) : P;
+	}
+	const auto Id = View.Fielders[I].Player;
+	const bool bLeft = Id.IsValid() && Pack.GetPlayer(Id).throws == kbu::domain::Hand::Left;
+	const int32 Glove = bLeft ? 0 : 1;
+	const double GloveX = bLeft ? -1.0 : 1.0;
+	const FVector Near = Frame.InverseTransformPosition(KbuToUe(View.Ball.X, View.Ball.Y, View.Ball.Z));
+	const bool bHold = View.bBall && Near.Size2D() < 25.0 && Near.Z > 100.0;
+	if (M.bHolding && !bHold && View.bBall)
+	{
+		M.SinceThrow = 0.0;
+	}
+	M.bHolding = bHold;
+	if (I == 0 && Replay.PitchClock() < 1.5)
+	{
+		const auto Look = Id.IsValid() ? kbu::domain::MakePlayerLook(Pack.GetPlayer(Id), Pack.appearance) : kbu::domain::PlayerLook();
+		return FKbuPose::Pitching(Replay.PitchClock(), bLeft, FVector((bLeft ? 1.0 : -1.0) * Look.releaseSideCm, 130.0, Look.releaseHeightCm));
+	}
+	if (M.SinceThrow < 0.6)
+	{
+		return FKbuPose::Throwing(M.SinceThrow, bLeft);
+	}
+	const bool bReady = !Replay.PlayRunning() && M.Speed < 60.0 && Replay.PitchClock() < 0.6;
+	if (I == 1 && !Replay.PlayRunning() && M.Speed < 60.0) // 포수: 쪼그려 앉아 공을 받는다
+	{
+		P.Pelvis = FVector(0, -14, -52);
+		P.Lean = 22.0;
+		P.Foot[0] = FVector(-16, 0, 0);
+		P.Foot[1] = FVector(16, 0, 0);
+		P.HandWeight[0] = P.HandWeight[1] = 1.0;
+		P.Hand[Glove] = FVector(GloveX * 8.0, 52, 62);
+		P.Hand[1 - Glove] = FVector(-GloveX * 16.0, 12, 48);
+		if (Replay.PitchClock() > 0.0 && View.bBall && Near.Y < 500.0)
+		{
+			P.Hand[Glove] = FVector(FMath::Clamp(Near.X, -55.0, 55.0), 52, FMath::Clamp(Near.Z, 15.0, 150.0));
+		}
+		return P;
+	}
+	if (bReady) // 수비 준비 자세
+	{
+		P.Pelvis = FVector(0, -8, -16);
+		P.Lean = 26.0;
+		P.Foot[0] = FVector(-12, 0, 0);
+		P.Foot[1] = FVector(12, 0, 0);
+		P.HandWeight[0] = P.HandWeight[1] = 1.0;
+		P.Hand[0] = FVector(-18, 46, 72);
+		P.Hand[1] = FVector(18, 46, 72);
+		return P;
+	}
+	if (bHold)
+	{
+		P.HandWeight[0] = P.HandWeight[1] = 1.0;
+		P.Hand[Glove] = FVector(GloveX * 5.0, 30, 122);
+		P.Hand[1 - Glove] = FVector(-GloveX * 5.0, 27, 122);
+	}
+	else if (Replay.PlayRunning() && View.bBall && Near.Size() < 320.0) // 공으로 글러브를 뻗는다
+	{
+		const FVector Reach(FMath::Clamp(Near.X, -60.0, 60.0), FMath::Clamp(Near.Y, 25.0, 65.0), FMath::Clamp(Near.Z, 5.0, 215.0));
+		P.Hand[Glove] = Reach;
+		P.HandWeight[Glove] = 1.0;
+		const double Low = FMath::Clamp((95.0 - Reach.Z) / 90.0, 0.0, 1.0);
+		P.Pelvis = FVector(0, -18, -42) * Low;
+		P.Lean = 48.0 * Low;
+	}
+	return P;
 }
 
 void AKbuDirector::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	TakeShots(DeltaSeconds);
+	auto* Session = GetGameInstance()->GetSubsystem<UKbuSession>();
+	if (Weeks > 0 && Session->Franchise() && !Session->Franchise()->Advancing())
+	{
+		--Weeks;
+		Session->Advance(EKbuAdvance::Week);
+	}
+	RunBot();
+	Session->Tick(DeltaSeconds);
+	if (Current != Session->Match())
+	{
+		Current = Session->Match();
+		if (Current)
+		{
+			StartMatch();
+		}
+		for (USceneComponent* P : Pawns)
+		{
+			P->SetVisibility(false, true);
+		}
+		Ball->SetVisibility(false);
+	}
 	if (!Current)
 	{
 		return;
 	}
-	Current->Tick(DeltaSeconds * FMath::Clamp(Speed, 0.0f, 100.0f));
 	const FKbuReplay& Replay = Current->Replay();
 	for (; Reported < Replay.Mismatches().Num(); ++Reported)
 	{
 		UE_LOG(LogKbuDirector, Warning, TEXT("화면과 코어가 어긋나 다시 맞춤: %s"), *Replay.Mismatches()[Reported]);
 	}
-
-	const int32 Batting = Replay.Board().BattingTeam();
-	if (Batting != ShownTeam)
+	if (const int32 Batting = Replay.Board().BattingTeam(); Batting != ShownTeam)
 	{
-		ShownTeam = Batting;
-		const auto Setup = Current->Game().CurrentSetup();
-		const FLinearColor Colors[2] = {TeamColor(Current->Data(), Setup.away.team), TeamColor(Current->Data(), Setup.home.team)};
-		for (int32 I = 0; I < Pawns.Num(); ++I)
-		{
-			SetColor(Pawns[I], Colors[I < 9 ? 1 - Batting : Batting]);
-		}
+		DressTeams(Batting);
 	}
-	const FKbuView& View = Replay.View();
-	for (int32 I = 0; I < Pawns.Num(); ++I)
-	{
-		const FKbuPawnView& P = I < 9 ? View.Fielders[I] : I == 9 ? View.Batter : View.Runners[I - 10];
-		Pawns[I]->SetVisibility(P.bVisible);
-		Pawns[I]->SetRelativeLocation(KbuToUe(P.Pos.X, P.Pos.Y, PlayerHeight * 0.5));
-	}
-	Ball->SetVisibility(View.bBall);
-	Ball->SetRelativeLocation(KbuToUe(View.Ball.X, View.Ball.Y, View.Ball.Z));
+	ShowPawns(DeltaSeconds);
 }

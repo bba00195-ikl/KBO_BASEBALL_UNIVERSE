@@ -14,7 +14,8 @@ constexpr double JogCmPerSec = 550.0;  // 볼넷 진루
 constexpr double ReturnCmPerSec = 800.0;
 constexpr double HandZ = 130.0;        // 야수가 든 공의 높이
 constexpr double GloveSec = 0.25;       // 공이 글러브에서 손 높이로 가는 시간
-const FVector2D BatterBox(-80.0, 0.0);
+constexpr double BoxCm = 80.0;
+constexpr double SwingSec = 0.17; // 스윙 시작부터 맞을 때까지
 const FVector CatcherMitt(0.0, -120.0, 70.0);
 
 FVector2D Flat(const ScriptPoint& P) { return FVector2D(P.x, P.y); }
@@ -42,9 +43,9 @@ FKbuReplay::FKbuReplay(const kbu::data::LoadedPack& InPack) : Pack(InPack)
 {
 	for (int32 I = 0; I < 9; ++I)
 	{
-		Shown.Fielders[I].Pos = Spot(I);
+		Picture.Fielders[I].Pos = Spot(I);
 	}
-	Shown.Batter.Pos = BatterBox;
+	Picture.Batter.Pos = FVector2D(-BoxCm, 0.0);
 }
 
 void FKbuReplay::Append(const std::vector<GameEvent>& NewEvents, const std::vector<PlayScript>& NewScripts, bool bNoMoreForNow)
@@ -67,6 +68,7 @@ void FKbuReplay::Advance(double DeltaSec)
 		SceneTime = 0.0;
 		if (!BuildNext())
 		{
+			UpdateMotion(DeltaSec);
 			UpdateView(DeltaSec);
 			return;
 		}
@@ -84,6 +86,7 @@ void FKbuReplay::Advance(double DeltaSec)
 		SceneTime = BuildNext() ? Left : 0.0;
 	}
 	SincePlate = Scene && Scene->Kind == EScene::Pitch ? SceneTime - Scene->Duration : SincePlate;
+	UpdateMotion(DeltaSec);
 	UpdateView(DeltaSec);
 }
 
@@ -147,6 +150,8 @@ bool FKbuReplay::BuildNext()
 			const auto& Pitcher = Pack.GetPlayer(D.pitcher);
 			Next.Kind = EScene::Pitch;
 			ShownPitch = E.seq;
+			bSwingKnown = false;
+			SinceSwing = 1000.0;
 			Next.Pitch = PitchPath::Make(D, Pack.pitchTypes[D.pitchType], Pitcher,
 				kbu::domain::MakePlayerLook(Pitcher, Pack.appearance));
 			Next.Duration = WindupSec + Next.Pitch->FlightSec();
@@ -156,6 +161,7 @@ bool FKbuReplay::BuildNext()
 		{
 			const PitchCall Call = std::get<PitchResultData>(E.data).call;
 			Next.Kind = EScene::Result;
+			SetSwing(Call);
 			Next.bBall = Call != PitchCall::Foul && Call != PitchCall::FoulBunt; // 파울 타구의 방향은 코어에 없다
 			Next.Duration = Call == PitchCall::InPlay || bPlayFollows ? 0.0 : ResultSec;
 			break;
@@ -236,7 +242,7 @@ void FKbuReplay::BuildPlay(FScene& Out, const PlayScript& S)
 	{
 		const int32 I = Idx(F.pos);
 		auto& Route = Out.Routes[I];
-		Route.push_back({0.0, Shown.Fielders[I].Pos}); // 지금 서 있는 곳에서 출발한다 (순간 이동 없음)
+		Route.push_back({0.0, Picture.Fielders[I].Pos}); // 지금 서 있는 곳에서 출발한다 (순간 이동 없음)
 		if (F.role != FielderRole::Idle)
 		{
 			Route.push_back({F.arriveSec, FVector2D(F.toX, F.toY)});
@@ -367,6 +373,7 @@ void FKbuReplay::EndScene()
 
 void FKbuReplay::Apply(const GameEvent& E)
 {
+	Log.push_back(E);
 	switch (E.type)
 	{
 	case EventType::GameStart:
@@ -514,13 +521,15 @@ FVector2D FKbuReplay::RoutePos(int32 Fielder, double T) const
 	return Route.empty() ? Spot(Fielder) : Route.back().Pos;
 }
 
-FVector2D FKbuReplay::RunnerPos(const FRunner& R, double T)
+FVector2D FKbuReplay::RunnerPos(const FRunner& R, double T, double BoxX)
 {
 	if (R.To <= R.From)
 	{
+		const FVector2D BatterBox(BoxX, 0.0);
 		return R.From == 0 ? BatterBox : Base(R.From);
 	}
-	auto Point = [&R](int32 B) { return B == 0 ? BatterBox : Base(B); };
+	const FVector2D BatterBox(BoxX, 0.0);
+	auto Point = [&BatterBox](int32 B) { return B == 0 ? BatterBox : Base(B); };
 	double Total = 0.0;
 	for (int32 B = R.From; B < R.To; ++B)
 	{
@@ -545,7 +554,7 @@ FVector2D FKbuReplay::RunnerPos(const FRunner& R, double T)
 
 FVector FKbuReplay::BallAt(double T) const
 {
-	const FVector Mound = InHand(Shown.Fielders[0].Pos);
+	const FVector Mound = InHand(Picture.Fielders[0].Pos);
 	switch (Scene->Kind)
 	{
 	case EScene::Pitch:
@@ -624,14 +633,54 @@ FVector FKbuReplay::BallAt(double T) const
 	}
 }
 
+double FKbuReplay::BoxX() const
+{
+	using kbu::domain::BatSide;
+	using kbu::domain::Hand;
+	if (!State.Batter.IsValid())
+	{
+		return -BoxCm;
+	}
+	const BatSide Side = Pack.GetPlayer(State.Batter).bats;
+	const bool bLefty = State.Pitcher.IsValid() && Pack.GetPlayer(State.Pitcher).throws == Hand::Left;
+	return Side == BatSide::Left || (Side == BatSide::Switch && !bLefty) ? BoxCm : -BoxCm;
+}
+
+void FKbuReplay::SetSwing(PitchCall Call)
+{
+	if (bSwingKnown)
+	{
+		return;
+	}
+	bSwingKnown = true;
+	if (Call == PitchCall::SwingingStrike || Call == PitchCall::Foul || Call == PitchCall::FoulTip || Call == PitchCall::InPlay)
+	{
+		// 사람의 타격 결과는 공이 닿은 뒤에야 온다. 그때는 맞기 직전부터 보여 준다
+		SinceSwing = FMath::Min(SincePlate + SwingSec, SwingSec * 0.6);
+	}
+}
+
+void FKbuReplay::UpdateMotion(double DeltaSec)
+{
+	SinceSwing += DeltaSec;
+	SinceRelease = Scene && Scene->Kind == EScene::Pitch ? SceneTime - WindupSec : SinceRelease + DeltaSec;
+	for (std::size_t I = 0; I < Events.size() && !bSwingKnown && Events[I].type != EventType::PitchThrown; ++I)
+	{
+		if (Events[I].type == EventType::PitchResult)
+		{
+			SetSwing(std::get<PitchResultData>(Events[I].data).call);
+		}
+	}
+}
+
 void FKbuReplay::UpdateView(double DeltaSec)
 {
 	if (!Scene)
 	{
-		Shown.bBall = Shown.bBall && !bGameOver;
+		Picture.bBall = Picture.bBall && !bGameOver;
 		if (SincePlate < 0.5) // 타자의 결정을 기다리는 동안 공은 포수 미트로 들어간다
 		{
-			Shown.Ball = FMath::Lerp(Shown.Ball, CatcherMitt, FMath::Clamp(DeltaSec / FMath::Max(0.05 - SincePlate, 0.001), 0.0, 1.0));
+			Picture.Ball = FMath::Lerp(Picture.Ball, CatcherMitt, FMath::Clamp(DeltaSec / FMath::Max(0.05 - SincePlate, 0.001), 0.0, 1.0));
 		}
 		return;
 	}
@@ -645,7 +694,7 @@ void FKbuReplay::UpdateView(double DeltaSec)
 	const auto& Team = Defense[1 - State.BattingTeam()];
 	for (int32 I = 0; I < 9; ++I)
 	{
-		FKbuPawnView& F = Shown.Fielders[I];
+		FKbuPawnView& F = Picture.Fielders[I];
 		F.Player = Team[I];
 		F.bVisible = F.Player.IsValid();
 		if (Scene->bCut)
@@ -664,17 +713,17 @@ void FKbuReplay::UpdateView(double DeltaSec)
 			F.Pos = To.Size() <= Step ? Target : F.Pos + To.GetSafeNormal() * Step;
 		}
 	}
-	Shown.Batter = {State.Batter, BatterBox, State.Batter.IsValid()};
+	Picture.Batter = {State.Batter, FVector2D(BoxX(), 0.0), State.Batter.IsValid()};
 	for (int32 B = 0; B < 3; ++B)
 	{
-		Shown.Runners[B] = {State.Bases[B], Base(B + 1), State.Bases[B].IsValid()};
+		Picture.Runners[B] = {State.Bases[B], Base(B + 1), State.Bases[B].IsValid()};
 	}
 	for (const FRunner& R : Scene->Runners)
 	{
-		FKbuPawnView& P = R.From == 0 ? Shown.Batter : Shown.Runners[R.From - 1];
+		FKbuPawnView& P = R.From == 0 ? Picture.Batter : Picture.Runners[R.From - 1];
 		const bool bGone = SceneTime > R.Arrive + 1.0 && (R.bOut || R.To == kHomePlate);
-		P = {R.Player, RunnerPos(R, SceneTime), !bGone};
+		P = {R.Player, RunnerPos(R, SceneTime, BoxX()), !bGone};
 	}
-	Shown.bBall = Scene->bBall && !(bPlay && Scene->Script->homeRun && SceneTime >= Scene->PlayEnd); // 홈런 공은 돌아오지 않는다
-	Shown.Ball = BallAt(SceneTime);
+	Picture.bBall = Scene->bBall && !(bPlay && Scene->Script->homeRun && SceneTime >= Scene->PlayEnd); // 홈런 공은 돌아오지 않는다
+	Picture.Ball = BallAt(SceneTime);
 }

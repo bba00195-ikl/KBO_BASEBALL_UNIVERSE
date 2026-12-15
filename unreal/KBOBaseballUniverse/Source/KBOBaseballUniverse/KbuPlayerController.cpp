@@ -1,0 +1,217 @@
+#include "KbuPlayerController.h"
+
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
+#include "Engine/GameInstance.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/LocalPlayer.h"
+#include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
+#include "InputAction.h"
+#include "InputMappingContext.h"
+#include "KbuSession.h"
+#include "KbuUi.h"
+
+AKbuPlayerController::AKbuPlayerController()
+{
+	bShowMouseCursor = true;
+	bAutoManageActiveCameraTarget = false;
+}
+
+void AKbuPlayerController::BeginPlay()
+{
+	Super::BeginPlay();
+	Lens = GetWorld()->SpawnActor<ACameraActor>();
+	Lens->GetCameraComponent()->bConstrainAspectRatio = false;
+	// 낮 경기 밝기로 고정 (자동 노출은 잔디를 하얗게 날린다)
+	FPostProcessSettings& Post = Lens->GetCameraComponent()->PostProcessSettings;
+	Post.bOverride_AutoExposureMethod = true;
+	Post.AutoExposureMethod = AEM_Manual;
+	Post.bOverride_AutoExposureApplyPhysicalCameraExposure = true;
+	Post.AutoExposureApplyPhysicalCameraExposure = false;
+	Post.bOverride_AutoExposureBias = true;
+	Post.AutoExposureBias = 0.0f;
+	SetViewTarget(Lens);
+	SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
+	if (const ULocalPlayer* Local = GetLocalPlayer())
+	{
+		Local->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>()->AddMappingContext(Mapping, 0);
+		if (Local->ViewportClient)
+		{
+			Ui = SNew(SKbuUi).Session(GetGameInstance()->GetSubsystem<UKbuSession>());
+			Local->ViewportClient->AddViewportWidgetContent(Ui.ToSharedRef());
+		}
+	}
+}
+
+void AKbuPlayerController::EndPlay(const EEndPlayReason::Type Reason)
+{
+	if (const ULocalPlayer* Local = GetLocalPlayer(); Local && Local->ViewportClient && Ui)
+	{
+		Local->ViewportClient->RemoveViewportWidgetContent(Ui.ToSharedRef());
+	}
+	Ui.Reset();
+	Super::EndPlay(Reason);
+}
+
+void AKbuPlayerController::SetupInputComponent()
+{
+	Super::SetupInputComponent();
+	auto* Input = Cast<UEnhancedInputComponent>(InputComponent);
+	Mapping = NewObject<UInputMappingContext>(this);
+	if (!Input)
+	{
+		return;
+	}
+	const TArray<TTuple<EKbuButton, FKey, FKey>> Keys = {
+		{EKbuButton::Action, EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom},
+		{EKbuButton::Slot1, EKeys::W, EKeys::Gamepad_FaceButton_Top},
+		{EKbuButton::Slot2, EKeys::A, EKeys::Gamepad_FaceButton_Left},
+		{EKbuButton::Slot3, EKeys::S, EKeys::Gamepad_FaceButton_Right},
+		{EKbuButton::Slot4, EKeys::D, EKeys::Gamepad_RightShoulder},
+		{EKbuButton::Slot5, EKeys::Z, EKeys::Gamepad_LeftShoulder},
+		{EKbuButton::Slot6, EKeys::X, EKeys::Gamepad_RightTrigger},
+		{EKbuButton::Slot7, EKeys::C, EKeys::Gamepad_LeftTrigger},
+		{EKbuButton::Modifier, EKeys::F, EKeys::Gamepad_LeftThumbstick},
+		{EKbuButton::Ai, EKeys::R, EKeys::Gamepad_RightThumbstick},
+		{EKbuButton::Type1, EKeys::One, EKeys::Invalid},
+		{EKbuButton::Type2, EKeys::Two, EKeys::Invalid},
+		{EKbuButton::Type3, EKeys::Three, EKeys::Invalid},
+		{EKbuButton::Left, EKeys::Left, EKeys::Gamepad_DPad_Left},
+		{EKbuButton::Up, EKeys::Up, EKeys::Gamepad_DPad_Up},
+		{EKbuButton::Right, EKeys::Right, EKeys::Gamepad_DPad_Right},
+		{EKbuButton::Down, EKeys::Down, EKeys::Gamepad_DPad_Down},
+		{EKbuButton::Confirm, EKeys::Enter, EKeys::Invalid},
+		{EKbuButton::Menu, EKeys::Tab, EKeys::Gamepad_Special_Left},
+		{EKbuButton::Pause, EKeys::P, EKeys::Gamepad_Special_Right},
+	};
+	for (const auto& [Button, Key, Pad] : Keys)
+	{
+		auto* Action = NewObject<UInputAction>(this);
+		Actions.Add(Action);
+		Mapping->MapKey(Action, Key);
+		if (Pad.IsValid())
+		{
+			Mapping->MapKey(Action, Pad);
+		}
+		Input->BindAction(Action, ETriggerEvent::Started, this, &AKbuPlayerController::OnButton, Button);
+	}
+	auto* View = NewObject<UInputAction>(this);
+	Actions.Add(View);
+	Mapping->MapKey(View, EKeys::V);
+	Input->BindAction(View, ETriggerEvent::Started, this, &AKbuPlayerController::OnView);
+}
+
+void AKbuPlayerController::OnButton(EKbuButton Button)
+{
+	auto* Session = GetGameInstance()->GetSubsystem<UKbuSession>();
+	if (const auto Hands = Session->Input(); Hands && Session->Screen() == EKbuScreen::Game)
+	{
+		Hands->Press(Button);
+	}
+	else if (Session->Match() && Button == EKbuButton::Action)
+	{
+		Session->SkipPlateAppearance();
+	}
+}
+
+void AKbuPlayerController::OnView()
+{
+	ViewMode = (ViewMode + 1) % 3;
+}
+
+void AKbuPlayerController::PlayerTick(float DeltaTime)
+{
+	Super::PlayerTick(DeltaTime);
+	UpdateCamera(DeltaTime);
+	UpdateCursor(DeltaTime);
+	if (const ULocalPlayer* Local = GetLocalPlayer(); Local && Local->ViewportClient)
+	{
+		// 메뉴가 화면을 다 덮는 동안은 3D 를 그리지 않는다
+		Local->ViewportClient->bDisableWorldRendering = GetGameInstance()->GetSubsystem<UKbuSession>()->Screen() != EKbuScreen::Game;
+	}
+}
+
+// 마우스가 가리키는 홈플레이트 평면의 위치를 조준점으로 쓴다
+void AKbuPlayerController::UpdateCursor(float DeltaTime)
+{
+	const auto Hands = GetGameInstance()->GetSubsystem<UKbuSession>()->Input();
+	if (!Hands)
+	{
+		return;
+	}
+	float PadX = 0.0f;
+	float PadY = 0.0f;
+	GetInputAnalogStickState(EControllerAnalogStick::CAS_LeftStick, PadX, PadY);
+	FVector2D Mouse;
+	if (FMath::Abs(PadX) + FMath::Abs(PadY) > 0.2f)
+	{
+		const double Side = Lens && Lens->GetActorForwardVector().X < 0.0 ? -1.0 : 1.0; // 투수 뒤에서는 좌우가 반대
+		PadCursor.X = FMath::Clamp(PadCursor.X + PadX * Side * 90.0 * DeltaTime, -70.0, 70.0);
+		PadCursor.Y = FMath::Clamp(PadCursor.Y + PadY * 90.0 * DeltaTime, 0.0, 180.0);
+		Hands->SetCursor(PadCursor);
+	}
+	else if (GetMousePosition(Mouse.X, Mouse.Y) && FVector2D::Distance(Mouse, LastMouse) > 0.5)
+	{
+		LastMouse = Mouse;
+		FVector From;
+		FVector Dir;
+		if (DeprojectScreenPositionToWorld(Mouse.X, Mouse.Y, From, Dir) && FMath::Abs(Dir.X) > 0.01)
+		{
+			const FVector At = From - Dir * (From.X / Dir.X); // UE X = 0 이 홈플레이트
+			PadCursor = FVector2D(FMath::Clamp(At.Y, -90.0, 90.0), FMath::Clamp(At.Z, 0.0, 190.0));
+			Hands->SetCursor(PadCursor);
+		}
+	}
+}
+
+void AKbuPlayerController::UpdateCamera(float DeltaTime)
+{
+	const auto* Session = GetGameInstance()->GetSubsystem<UKbuSession>();
+	const auto Match = Session->Match();
+	FVector From(-2600.0, 0.0, 1500.0);
+	FVector To(2500.0, 0.0, 0.0);
+	double Fov = 70.0;
+	int32 Shot = 0;
+	if (Match)
+	{
+		const FKbuReplay& Replay = Match->Replay();
+		const FKbuView& View = Replay.View();
+		const bool bBatting = Session->Human() && Replay.Board().BattingTeam() == Session->MySide();
+		if (ViewMode == 1 || (ViewMode == 0 && (Replay.PlayRunning() || Replay.SceneIsCut())))
+		{
+			// 중계석: 공을 따라간다
+			Shot = 1;
+			To = View.bBall ? KbuToUe(View.Ball.X, View.Ball.Y, FMath::Min(View.Ball.Z, 2500.0) * 0.6) : FVector(2500.0, 0.0, 0.0);
+			To = FMath::Lerp(FVector(2200.0, 0.0, 0.0), To, 0.75);
+			Fov = FMath::Clamp(62.0 - (To - From).Size() / 260.0, 24.0, 55.0);
+		}
+		else if (ViewMode == 2 || bBatting)
+		{
+			Shot = 2; // 포수 뒤: 타격
+			From = FVector(-540.0, 0.0, 172.0);
+			To = FVector(900.0, 0.0, 50.0);
+			Fov = 50.0;
+		}
+		else if (Session->Human())
+		{
+			Shot = 3; // 투수 뒤: 투구
+			From = FVector(2420.0, -120.0, 245.0);
+			To = FVector(0.0, 5.0, 85.0);
+			Fov = 36.0;
+		}
+		else
+		{
+			Shot = 4; // 외야에서 당겨 보는 중계 화면
+			From = FVector(11500.0, -900.0, 1150.0);
+			To = FVector(850.0, 0.0, 95.0);
+			Fov = 7.5;
+		}
+	}
+	auto* View = Lens->GetCameraComponent();
+	const FRotator Aim = (To - From).Rotation();
+	const bool bCut = Shot != LastShot;
+	LastShot = Shot;
+	Lens->SetActorLocationAndRotation(From, bCut ? Aim : FMath::RInterpTo(Lens->GetActorRotation(), Aim, DeltaTime, 5.0f));
+	View->SetFieldOfView(bCut ? Fov : FMath::FInterpTo(View->FieldOfView, Fov, DeltaTime, 4.0f));
+}

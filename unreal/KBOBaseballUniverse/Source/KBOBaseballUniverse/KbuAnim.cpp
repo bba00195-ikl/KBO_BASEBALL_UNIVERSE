@@ -1,0 +1,255 @@
+#include "KbuAnim.h"
+
+#include "Animation/AnimNodeBase.h"
+#include "BonePose.h"
+#include "TwoBoneIK.h"
+
+namespace
+{
+struct FPoseKey
+{
+	double T;
+	FKbuPose Pose;
+};
+
+FKbuPose Sample(TConstArrayView<FPoseKey> Keys, double T)
+{
+	if (T <= Keys[0].T)
+	{
+		return Keys[0].Pose;
+	}
+	for (int32 I = 1; I < Keys.Num(); ++I)
+	{
+		if (T < Keys[I].T)
+		{
+			const double K = (T - Keys[I - 1].T) / (Keys[I].T - Keys[I - 1].T);
+			return FKbuPose::Mix(Keys[I - 1].Pose, Keys[I].Pose, K * K * (3.0 - 2.0 * K));
+		}
+	}
+	return Keys.Last().Pose;
+}
+
+// 오른손 기준으로 만든 자세를 왼손잡이용으로 뒤집는다
+FKbuPose Mirror(const FKbuPose& P)
+{
+	const FVector M(-1, 1, 1);
+	FKbuPose Out = P;
+	Out.Pelvis *= M;
+	Out.Twist = -P.Twist;
+	Out.BatDir *= M;
+	for (int32 I = 0; I < 2; ++I)
+	{
+		Out.Hand[I] = P.Hand[1 - I] * M;
+		Out.HandWeight[I] = P.HandWeight[1 - I];
+		Out.Foot[I] = P.Foot[1 - I] * M;
+	}
+	return Out;
+}
+} // namespace
+
+FKbuPose FKbuPose::Mix(const FKbuPose& A, const FKbuPose& B, double K)
+{
+	FKbuPose Out;
+	Out.Pelvis = FMath::Lerp(A.Pelvis, B.Pelvis, K);
+	Out.Lean = FMath::Lerp(A.Lean, B.Lean, K);
+	Out.Twist = FMath::Lerp(A.Twist, B.Twist, K);
+	Out.BatDir = FMath::Lerp(A.BatDir, B.BatDir, K).GetSafeNormal(UE_SMALL_NUMBER, B.BatDir);
+	for (int32 I = 0; I < 2; ++I)
+	{
+		Out.Hand[I] = FMath::Lerp(A.Hand[I], B.Hand[I], K);
+		Out.HandWeight[I] = FMath::Lerp(A.HandWeight[I], B.HandWeight[I], K);
+		Out.Foot[I] = FMath::Lerp(A.Foot[I], B.Foot[I], K);
+	}
+	return Out;
+}
+
+FKbuPose FKbuPose::Pitching(double PitchClock, bool bLeftHanded, const FVector& Release)
+{
+	auto Make = [](const FVector& Throw, const FVector& Glove, const FVector& Pelvis, double Twist, double Lean, const FVector& LeadFoot, const FVector& RearFoot, double Weight = 1.0)
+	{
+		FKbuPose P;
+		P.Hand[0] = Throw;
+		P.Hand[1] = Glove;
+		P.HandWeight[0] = P.HandWeight[1] = Weight;
+		P.Pelvis = Pelvis;
+		P.Twist = Twist;
+		P.Lean = Lean;
+		P.Foot[0] = RearFoot;
+		P.Foot[1] = LeadFoot;
+		return P;
+	};
+	const FVector Point = bLeftHanded ? Release * FVector(-1, 1, 1) : Release;
+	const FVector Zero = FVector::ZeroVector;
+	const FPoseKey Keys[] = {
+		{-1.40, Make(FVector(-4, 27, 125), FVector(5, 30, 125), Zero, 0, 0, Zero, Zero)},
+		{-0.85, Make(FVector(-5, 25, 138), FVector(4, 29, 138), FVector(0, 0, -3), 38, 0, FVector(-12, 22, 75), Zero)},
+		{-0.38, Make(FVector(-58, -40, 125), FVector(18, 68, 138), FVector(0, 40, -14), 58, 5, FVector(0, 95, 12), Zero)},
+		{-0.10, Make(FVector(-48, 18, 182), FVector(22, 85, 130), FVector(0, 66, -22), 20, 8, FVector(0, 125, 0), Zero)},
+		{0.00, Make(Point, FVector(25, 70, 115), FVector(0, 76, -24), -14, 24, FVector(0, 125, 0), FVector(0, 25, 12))},
+		{0.22, Make(FVector(22, 125, 62), FVector(38, 60, 105), FVector(0, 88, -26), -48, 52, FVector(0, 125, 0), FVector(-10, 75, 30))},
+		{0.75, Make(FVector(-22, 110, 95), FVector(24, 112, 95), FVector(0, 75, -16), 0, 18, FVector(0, 85, 0), FVector(0, 70, 0))},
+		{1.50, Make(FVector(-25, 20, 90), FVector(25, 20, 90), Zero, 0, 0, Zero, Zero, 0.0)},
+	};
+	const FKbuPose P = Sample(Keys, PitchClock);
+	return bLeftHanded ? Mirror(P) : P;
+}
+
+FKbuPose FKbuPose::Throwing(double Clock, bool bLeftHanded)
+{
+	auto Make = [](const FVector& Throw, const FVector& Glove, double Twist, double Lean, const FVector& LeadFoot, double Weight = 1.0)
+	{
+		FKbuPose P;
+		P.Hand[0] = Throw;
+		P.Hand[1] = Glove;
+		P.HandWeight[0] = P.HandWeight[1] = Weight;
+		P.Twist = Twist;
+		P.Lean = Lean;
+		P.Foot[1] = LeadFoot;
+		P.Pelvis = FVector(0, LeadFoot.Y * 0.4, -LeadFoot.Y * 0.12);
+		return P;
+	};
+	const FPoseKey Keys[] = {
+		{0.00, Make(FVector(-35, 45, 178), FVector(22, 45, 125), -8, 12, FVector(0, 45, 0))},
+		{0.18, Make(FVector(15, 70, 85), FVector(32, 25, 110), -35, 28, FVector(0, 45, 0))},
+		{0.60, Make(FVector(-25, 20, 90), FVector(25, 20, 90), 0, 0, FVector::ZeroVector, 0.0)},
+	};
+	const FKbuPose P = Sample(Keys, Clock);
+	return bLeftHanded ? Mirror(P) : P;
+}
+
+FKbuPose FKbuPose::Batting(double SwingClock, bool bLeftHanded)
+{
+	// 오른손 타자: 홈플레이트(+Y)를 보고 서며 투수는 왼쪽(+X)
+	struct FSwing
+	{
+		double T;
+		FVector Grip;
+		double Azimuth; // 배트 방향: 0 = 포수 쪽, 90 = 홈플레이트 쪽, 180 = 투수 쪽
+		double Elevation;
+		double Twist; // + = 포수 쪽으로 감기
+		double Shift; // 투수 쪽으로 체중 이동
+		double Step;
+	};
+	const FSwing Load{0.0, FVector(-30, 14, 142), -35, 58, 24, -8, 0};
+	const FSwing Keys[] = {
+		{-0.35, FVector(-20, 20, 138), -20, 66, 10, 0, 0},
+		Load,
+		{0.09, FVector(-14, 38, 118), 25, 10, -10, 6, 22},
+		{ContactSec, FVector(14, 48, 100), 92, -8, -45, 14, 25},
+		{0.26, FVector(30, 40, 112), 185, 8, -68, 16, 25},
+		{0.42, FVector(34, 6, 145), 285, 25, -78, 16, 25},
+		{0.90, FVector(34, 6, 145), 285, 20, -78, 14, 25},
+		{1.60, FVector(-20, 20, 138), 340, 66, 10, 0, 0},
+	};
+	FSwing S = Keys[0];
+	for (int32 I = 1; I < UE_ARRAY_COUNT(Keys); ++I)
+	{
+		const FSwing& A = Keys[I - 1];
+		const FSwing& B = Keys[I];
+		if (SwingClock >= A.T)
+		{
+			const double K = FMath::Clamp((SwingClock - A.T) / (B.T - A.T), 0.0, 1.0);
+			S.Grip = FMath::Lerp(A.Grip, B.Grip, K);
+			S.Azimuth = FMath::Lerp(A.Azimuth, B.Azimuth, K);
+			S.Elevation = FMath::Lerp(A.Elevation, B.Elevation, K);
+			S.Twist = FMath::Lerp(A.Twist, B.Twist, K);
+			S.Shift = FMath::Lerp(A.Shift, B.Shift, K);
+			S.Step = FMath::Lerp(A.Step, B.Step, K);
+		}
+	}
+	const double Az = FMath::DegreesToRadians(S.Azimuth);
+	const double El = FMath::DegreesToRadians(S.Elevation);
+	FKbuPose P;
+	P.BatDir = FVector(-FMath::Cos(Az) * FMath::Cos(El), FMath::Sin(Az) * FMath::Cos(El), FMath::Sin(El));
+	P.Hand[1] = S.Grip;                   // 아래 손
+	P.Hand[0] = S.Grip + P.BatDir * 10.0; // 위 손
+	P.HandWeight[0] = P.HandWeight[1] = 1.0;
+	P.Twist = S.Twist;
+	P.Lean = 14.0;
+	P.Pelvis = FVector(S.Shift, -4, -13);
+	P.Foot[0] = FVector(-18, 0, 0);
+	P.Foot[1] = FVector(14 + S.Step, 0, 0);
+	return bLeftHanded ? Mirror(P) : P;
+}
+
+void FKbuAnimProxy::PreUpdate(UAnimInstance* Instance, float DeltaSeconds)
+{
+	FAnimSingleNodeInstanceProxy::PreUpdate(Instance, DeltaSeconds);
+	Pose = CastChecked<UKbuAnim>(Instance)->Pose;
+}
+
+bool FKbuAnimProxy::Evaluate(FPoseContext& Output)
+{
+	const bool bOk = FAnimSingleNodeInstanceProxy::Evaluate(Output);
+	const FBoneContainer& Bones = Output.Pose.GetBoneContainer();
+	auto Find = [&Bones](const TCHAR* Name)
+	{
+		const int32 Index = Bones.GetReferenceSkeleton().FindBoneIndex(Name);
+		return Index == INDEX_NONE ? FCompactPoseBoneIndex(INDEX_NONE) : Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(Index));
+	};
+	const FCompactPoseBoneIndex Pelvis = Find(TEXT("pelvis"));
+	const FCompactPoseBoneIndex Spine = Find(TEXT("spine_02"));
+	const TCHAR* Names[4][3] = {{TEXT("thigh_r"), TEXT("calf_r"), TEXT("foot_r")}, {TEXT("thigh_l"), TEXT("calf_l"), TEXT("foot_l")},
+		{TEXT("upperarm_r"), TEXT("lowerarm_r"), TEXT("hand_r")}, {TEXT("upperarm_l"), TEXT("lowerarm_l"), TEXT("hand_l")}};
+	FCompactPoseBoneIndex Limbs[4][3] = {{Pelvis, Pelvis, Pelvis}, {Pelvis, Pelvis, Pelvis}, {Pelvis, Pelvis, Pelvis}, {Pelvis, Pelvis, Pelvis}};
+	bool bAll = Pelvis.IsValid() && Spine.IsValid();
+	for (int32 L = 0; L < 4; ++L)
+	{
+		for (int32 B = 0; B < 3; ++B)
+		{
+			Limbs[L][B] = Find(Names[L][B]);
+			bAll = bAll && Limbs[L][B].IsValid();
+		}
+	}
+	if (!bAll)
+	{
+		return bOk;
+	}
+
+	FCSPose<FCompactPose> Space;
+	Space.InitPose(Output.Pose);
+	FTransform Feet[2] = {Space.GetComponentSpaceTransform(Limbs[0][2]), Space.GetComponentSpaceTransform(Limbs[1][2])};
+	auto Set = [&Space](FCompactPoseBoneIndex Bone, const FTransform& T)
+	{
+		const FBoneTransform One(Bone, T);
+		Space.SafeSetCSBoneTransforms(MakeArrayView(&One, 1));
+	};
+	const FVector Up(0, 0, 1);
+	const FVector Side(1, 0, 0);
+	FTransform Hip = Space.GetComponentSpaceTransform(Pelvis);
+	Hip.AddToTranslation(Pose.Pelvis);
+	Hip.SetRotation(FQuat(Up, FMath::DegreesToRadians(Pose.Twist * 0.4)) * Hip.GetRotation());
+	Set(Pelvis, Hip);
+	FTransform Back = Space.GetComponentSpaceTransform(Spine);
+	Back.SetRotation(FQuat(Side, -FMath::DegreesToRadians(Pose.Lean)) * FQuat(Up, FMath::DegreesToRadians(Pose.Twist * 0.6)) * Back.GetRotation());
+	Set(Spine, Back);
+
+	for (int32 L = 0; L < 4; ++L)
+	{
+		const bool bLeg = L < 2;
+		const int32 I = L % 2;
+		const double Out = I == 0 ? -1.0 : 1.0;
+		FTransform Root = Space.GetComponentSpaceTransform(Limbs[L][0]);
+		FTransform Joint = Space.GetComponentSpaceTransform(Limbs[L][1]);
+		FTransform End = Space.GetComponentSpaceTransform(Limbs[L][2]);
+		FVector Target = Feet[I].GetLocation() + Pose.Foot[I];
+		FVector Pole = (Root.GetLocation() + Target) * 0.5 + FVector(Out * 12.0, 80.0, 0.0);
+		if (!bLeg)
+		{
+			if (Pose.HandWeight[I] <= 0.01)
+			{
+				continue;
+			}
+			Target = FMath::Lerp(End.GetLocation(), Pose.Hand[I], FMath::Min(Pose.HandWeight[I], 1.0));
+			Pole = (Root.GetLocation() + Target) * 0.5 + FVector(Out * 55.0, -30.0, -35.0);
+		}
+		const FQuat Wrist = Joint.GetRotation().Inverse() * End.GetRotation(); // 손목은 팔뚝을 따라간다
+		AnimationCore::SolveTwoBoneIK(Root, Joint, End, Pole, Target, false, 1.0, 1.0);
+		End.SetRotation(bLeg ? Feet[I].GetRotation() : Joint.GetRotation() * Wrist);
+		Set(Limbs[L][0], Root);
+		Set(Limbs[L][1], Joint);
+		Set(Limbs[L][2], End);
+	}
+	FCSPose<FCompactPose>::ConvertComponentPosesToLocalPosesSafe(Space, Output.Pose);
+	return bOk;
+}

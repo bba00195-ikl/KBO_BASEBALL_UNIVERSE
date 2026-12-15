@@ -5,9 +5,7 @@
 
 #include "KbuGameMode.generated.h"
 
-class AKbuDirector;
-
-// 점수판 (임시: 글자만. 7-9 에서 UMG 로 바꾼다)
+// 3D 화면 위에 겹쳐 그리는 조작 표시: 스트라이크존, 조준점, 투구 미터 (글자·단추는 SKbuUi)
 UCLASS()
 class AKbuHud : public AHUD
 {
@@ -15,6 +13,10 @@ class AKbuHud : public AHUD
 
 public:
 	virtual void DrawHUD() override;
+
+private:
+	bool Plate(const FVector2D& Cm, FVector2D& Out) const; // 홈플레이트 평면 → 화면
+	void Ring(const FVector2D& Center, double Radius, const FLinearColor& Color, float Thick);
 };
 
 UCLASS()
@@ -25,10 +27,4 @@ class AKbuGameMode : public AGameModeBase
 public:
 	AKbuGameMode();
 	virtual void StartPlay() override;
-	virtual void RestartPlayer(AController* NewPlayer) override;
-	AKbuDirector* Director() const { return Current; }
-
-private:
-	UPROPERTY()
-	TObjectPtr<AKbuDirector> Current;
 };

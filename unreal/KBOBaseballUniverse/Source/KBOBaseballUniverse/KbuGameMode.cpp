@@ -1,51 +1,112 @@
 #include "KbuGameMode.h"
 
-#include "Engine/Engine.h"
+#include "Engine/Canvas.h"
+#include "Engine/GameInstance.h"
 #include "Engine/World.h"
-#include "GameFramework/DefaultPawn.h"
 #include "GameFramework/PlayerController.h"
 #include "KbuDirector.h"
-#include "KbuMatch.h"
+#include "KbuPlayerController.h"
+#include "KbuSession.h"
 
 AKbuGameMode::AKbuGameMode()
 {
-	DefaultPawnClass = ADefaultPawn::StaticClass(); // WASD·마우스로 날아다니는 카메라
+	DefaultPawnClass = nullptr;
+	PlayerControllerClass = AKbuPlayerController::StaticClass();
 	HUDClass = AKbuHud::StaticClass();
 }
 
 void AKbuGameMode::StartPlay()
 {
 	Super::StartPlay();
-	Current = GetWorld()->SpawnActor<AKbuDirector>();
+	GetWorld()->SpawnActor<AKbuDirector>();
 }
 
-void AKbuGameMode::RestartPlayer(AController* NewPlayer)
+bool AKbuHud::Plate(const FVector2D& Cm, FVector2D& Out) const
 {
-	// 홈플레이트 뒤 위쪽 (중계석)
-	const FTransform Seat(FRotator(-17.0, 0.0, 0.0), FVector(-2200.0, 0.0, 1100.0));
-	RestartPlayerAtTransform(NewPlayer, Seat);
-	if (NewPlayer)
+	return GetOwningPlayerController()->ProjectWorldLocationToScreen(FVector(0.0, Cm.X, Cm.Y), Out);
+}
+
+void AKbuHud::Ring(const FVector2D& Center, double Radius, const FLinearColor& Color, float Thick)
+{
+	constexpr int32 N = 32;
+	FVector2D Last = FVector2D::ZeroVector;
+	for (int32 I = 0; I <= N; ++I)
 	{
-		NewPlayer->SetControlRotation(Seat.Rotator());
+		const double A = UE_DOUBLE_TWO_PI * I / N;
+		FVector2D P;
+		if (!Plate(Center + FVector2D(FMath::Cos(A), FMath::Sin(A)) * Radius, P))
+		{
+			return;
+		}
+		if (I > 0)
+		{
+			DrawLine(Last.X, Last.Y, P.X, P.Y, Color, Thick);
+		}
+		Last = P;
 	}
 }
 
 void AKbuHud::DrawHUD()
 {
 	Super::DrawHUD();
-	const auto* Mode = GetWorld()->GetAuthGameMode<AKbuGameMode>();
-	FKbuMatch* Match = Mode && Mode->Director() ? Mode->Director()->Match() : nullptr;
-	if (!Match)
+	const auto Hands = GetGameInstance()->GetSubsystem<UKbuSession>()->Input();
+	if (!Hands)
 	{
 		return;
 	}
-	const FKbuBoard& B = Match->Replay().Board();
-	const auto Setup = Match->Game().CurrentSetup();
-	auto Name = [Match](kbu::TeamId Id) { return KbuToFString(Match->Data().Pack.GetTeam(Id).shortName); };
-	const FString Text = FString::Printf(TEXT("%s %d : %d %s   %d회%s   B%d S%d O%d   [%s%s%s]%s"), *Name(Setup.away.team), B.Score[0],
-		B.Score[1], *Name(Setup.home.team), B.Inning, B.bTop ? TEXT("초") : TEXT("말"), B.Balls, B.Strikes, B.Outs,
-		B.Bases[0].IsValid() ? TEXT("1") : TEXT("-"), B.Bases[1].IsValid() ? TEXT("2") : TEXT("-"),
-		B.Bases[2].IsValid() ? TEXT("3") : TEXT("-"), Match->Done() ? TEXT("   경기 종료") : TEXT(""));
-	DrawRect(FLinearColor(0, 0, 0, 0.6f), 20, 20, 760, 46);
-	DrawText(Text, FLinearColor::White, 32, 30, GEngine->GetLargeFont(), 1.2f);
+	const FKbuPrompt& P = Hands->Prompt();
+	const float U = Canvas->SizeY / 1080.0f;
+	if (P.bZone)
+	{
+		const FLinearColor Frame(1.0f, 1.0f, 1.0f, 0.75f);
+		const FLinearColor Inner(1.0f, 1.0f, 1.0f, 0.22f);
+		auto Line = [&](const FVector2D& A, const FVector2D& B, const FLinearColor& C, float Thick)
+		{
+			FVector2D From;
+			FVector2D To;
+			if (Plate(A, From) && Plate(B, To))
+			{
+				DrawLine(From.X, From.Y, To.X, To.Y, C, Thick);
+			}
+		};
+		for (int32 I = 0; I <= 3; ++I)
+		{
+			const double X = FMath::Lerp(-P.ZoneHalfWidth, P.ZoneHalfWidth, I / 3.0);
+			const double Z = FMath::Lerp(P.ZoneBottom, P.ZoneTop, I / 3.0);
+			const bool bEdge = I == 0 || I == 3;
+			Line(FVector2D(X, P.ZoneBottom), FVector2D(X, P.ZoneTop), bEdge ? Frame : Inner, (bEdge ? 2.5f : 1.0f) * U);
+			Line(FVector2D(-P.ZoneHalfWidth, Z), FVector2D(P.ZoneHalfWidth, Z), bEdge ? Frame : Inner, (bEdge ? 2.5f : 1.0f) * U);
+		}
+		const FLinearColor Mark(1.0f, 0.75f, 0.1f);
+		Ring(P.Target, 3.7, Mark, 2.5f * U); // 공 크기
+		Line(P.Target - FVector2D(8, 0), P.Target + FVector2D(8, 0), Mark, 1.5f * U);
+		Line(P.Target - FVector2D(0, 8), P.Target + FVector2D(0, 8), Mark, 1.5f * U);
+		if (P.bPitching)
+		{
+			Ring(P.AiTarget, 2.5, FLinearColor(0.4f, 0.75f, 1.0f, 0.8f), 1.5f * U); // 포수(AI) 사인
+		}
+		if (P.Ring >= 0.0)
+		{
+			Ring(P.Target, P.Ring, FLinearColor(0.3f, 1.0f, 0.4f), 3.0f * U);
+		}
+	}
+	if (P.Meter >= 0.0)
+	{
+		const float W = 520.0f * U;
+		const float H = 20.0f * U;
+		const float X = (Canvas->SizeX - W) * 0.5f;
+		const float Y = Canvas->SizeY - 46.0f * U;
+		DrawRect(FLinearColor(0.01f, 0.015f, 0.025f, 0.85f), X - 4 * U, Y - 4 * U, W + 8 * U, H + 8 * U);
+		if (P.SweetHalf > 0.0)
+		{
+			const float From = FMath::Clamp(P.Sweet - P.SweetHalf, 0.0, 1.0);
+			const float To = FMath::Clamp(P.Sweet + P.SweetHalf, 0.0, 1.0);
+			DrawRect(P.bAccuracy ? FLinearColor(0.1f, 0.35f, 0.9f) : FLinearColor(0.1f, 0.55f, 0.18f), X + From * W, Y, (To - From) * W, H);
+		}
+		if (P.MeterPower >= 0.0)
+		{
+			DrawRect(FLinearColor(1.0f, 0.75f, 0.1f), X + P.MeterPower * W - 2 * U, Y, 4 * U, H);
+		}
+		DrawRect(FLinearColor::White, X + P.Meter * W - 2 * U, Y - 4 * U, 4 * U, H + 8 * U);
+	}
 }

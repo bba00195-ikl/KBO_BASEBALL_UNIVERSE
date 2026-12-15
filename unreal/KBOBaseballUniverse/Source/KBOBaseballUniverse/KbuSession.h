@@ -1,0 +1,96 @@
+#pragma once
+
+#include "Subsystems/GameInstanceSubsystem.h"
+
+#include "KbuFranchise.h"
+#include "KbuInput.h"
+
+#include "KbuSession.generated.h"
+
+struct FKbuCoreData;
+
+enum class EKbuScreen : uint8
+{
+	Title,
+	NewFranchise,
+	Friendly, // 친선 경기 설정
+	Franchise,
+	Game,
+};
+
+// 게임 전체의 상태: 지금 화면, 구단, 진행 중인 경기, 조작 설정 (docs/20 §3.2 UniverseSubsystem + InputBridge).
+// 화면(Slate)·카메라·선수 액터는 이것만 보고 그린다.
+UCLASS(Config = GameUserSettings)
+class UKbuSession : public UGameInstanceSubsystem
+{
+	GENERATED_BODY()
+
+public:
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+	virtual void Deinitialize() override;
+	void Tick(double RealSec);
+
+	TSharedPtr<FKbuCoreData> Data() const;
+
+	// 친선 경기. Side: 0 원정, 1 홈, 2 관전
+	bool StartFriendly(kbu::TeamId Away, kbu::TeamId Home, int32 Side, uint64 Seed);
+	bool NewFranchise(kbu::TeamId Team, uint64 Seed);
+	bool OpenFranchise(const FString& File);
+	void CloseFranchise(); // 저장하고 첫 화면으로
+	TArray<FString> SaveFiles() const;
+	void Advance(EKbuAdvance Mode);
+	void LeaveMatch(); // 경기 화면을 닫는다. 구단 운영이면 시즌 진행이 이어진다
+	void SkipPlateAppearance() { bSkip = true; }
+	void DelegateRest(); // 남은 경기를 AI 에게 맡기고 빨리 넘긴다
+
+	void Go(EKbuScreen Next);
+	void Touch() { ++Revision; } // 화면 내용이 바뀌었다
+	uint32 GetRevision() const { return Revision; }
+	EKbuScreen Screen() const { return Now; }
+	TSharedPtr<FKbuMatch> Match() const { return Playing; }
+	TSharedPtr<FKbuInput> Input() const { return Hands; }
+	TSharedPtr<FKbuFranchise> Franchise() const { return Club; }
+	int32 MySide() const { return Side; }
+	bool Human() const { return Side < 2; }
+	FString Message;
+	float Speed = 1.0f;
+
+	// 조작 설정 (GameUserSettings.ini 에 저장)
+	UPROPERTY(Config)
+	int32 PitchKind = 0;
+	UPROPERTY(Config)
+	int32 BatKind = 0;
+	UPROPERTY(Config)
+	int32 SlowIndex = 0; // 1배, 1.5배, 2배 느리게
+	UPROPERTY(Config)
+	int32 LatencyMs = 0;
+	UPROPERTY(Config)
+	int32 LiveMode = 0; // 직접, 관전, 결과만
+	UPROPERTY(Config)
+	bool bPitch = true;
+	UPROPERTY(Config)
+	bool bBat = true;
+	UPROPERTY(Config)
+	bool bTactics = true;
+	UPROPERTY(Config)
+	bool bRunning = true;
+	UPROPERTY(Config)
+	bool bClutchOnly = false;
+	void SettingsChanged(); // 저장하고 진행 중인 경기에도 적용
+
+private:
+	void Enter(TSharedRef<FKbuMatch> Next, int32 InSide);
+	kbu::match::ControlConfig Control() const; // [0] 칸만
+	FKbuPlaySettings PlaySettings() const;
+	static FString SaveDirectory();
+
+	EKbuScreen Now = EKbuScreen::Title;
+	uint32 Revision = 1;
+	TSharedPtr<FKbuFranchise> Club;
+	TSharedPtr<FKbuMatch> Playing;
+	TSharedPtr<FKbuInput> Hands;
+	int32 Side = 2;
+	bool bLive = false; // 지금 경기가 구단 운영 경기
+	bool bSkip = false;
+	bool bWasAdvancing = false;
+};

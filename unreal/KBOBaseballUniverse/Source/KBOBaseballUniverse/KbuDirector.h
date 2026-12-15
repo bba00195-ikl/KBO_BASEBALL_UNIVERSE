@@ -3,15 +3,28 @@
 #include "GameFramework/Actor.h"
 #include "Templates/SharedPointer.h"
 
+#include "KbuAnim.h"
+
 #include "KbuDirector.generated.h"
 
+class AKbuStadium;
 class FKbuMatch;
+class UBlendSpace;
 class UMaterialInterface;
+class USkeletalMesh;
+class USkeletalMeshComponent;
 class UStaticMesh;
 class UStaticMeshComponent;
 
-// 재생 감독 (docs/20 §3.5 ADirector). 경기를 시작하고, 재생 상태를 캡슐 선수와 공으로 보여 준다.
-// 명령줄: -KbuSeed=42 -KbuAway=0 -KbuHome=2 -KbuSpeed=4 -KbuShots=5,12 -KbuShotDir=폴더
+// 재생 감독 (docs/20 §3.5 ADirector). UKbuSession 이 진행하는 경기의 재생 상태를 선수와 공으로 보여 준다.
+// 명령줄(화면 확인용):
+//   -KbuAway=0 -KbuHome=2 -KbuSide=2 -KbuSeed=42 -KbuSpeed=4   바로 친선 경기 (Side 0 원정, 1 홈, 2 관전)
+//   -KbuScreen=1                                               EKbuScreen 번호의 화면
+//   -KbuClub=3 -KbuDays=1                                      그 구단을 새로 맡고 일주일 진행 (우리 경기는 결과만)
+//   -KbuShots=5,12 -KbuShotDir=폴더                            그 시각(초)에 화면을 저장하고 끝낸다
+//   -KbuShotPlay=3                                             세 번째 타구·주루 장면까지 건너뛰고 거기서부터 시각을 잰다
+//   -KbuBot=3                                                  세 경기를 AI 추천대로 조작하며 스스로 진행 (점검용)
+//   -KbuTab=2                                                  구단 화면의 탭 (홈 0, 로스터 1, 라인업 2 …)
 UCLASS()
 class AKbuDirector : public AActor
 {
@@ -23,23 +36,26 @@ public:
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	virtual void Tick(float DeltaSeconds) override;
 
-	bool StartGame(uint64 Seed, uint32 Away, uint32 Home);
-	FKbuMatch* Match() const { return Current.Get(); }
-
-	UPROPERTY(EditAnywhere, Category = "KBU")
-	float Speed = 1.0f;
-
 private:
-	UStaticMeshComponent* AddMesh(UStaticMesh* Mesh, const FVector& Location, const FVector& Scale, const FLinearColor& Color,
-		const FRotator& Rotation = FRotator::ZeroRotator);
-	void BuildField();
+	struct FMotion // 화면의 선수가 움직이는 모습
+	{
+		FVector2D Last = FVector2D::ZeroVector;
+		double Speed = 0.0;
+		double Yaw = 0.0;
+		bool bShown = false;
+		double SinceThrow = 10.0;
+		bool bHolding = false;
+		FKbuPose Pose;
+	};
 	void TakeShots(float DeltaSeconds);
-	void SetColor(UStaticMeshComponent* Mesh, const FLinearColor& Color);
+	void StartMatch();
+	void DressTeams(int32 Batting);
+	void ShowPawns(float DeltaSeconds);
+	FKbuPose Act(int32 I, FMotion& M, const FTransform& Frame, float DeltaSeconds) const; // 지금 할 자세
 
 	TSharedPtr<FKbuMatch> Current;
-
 	UPROPERTY()
-	TObjectPtr<UStaticMesh> Cube;
+	TObjectPtr<AKbuStadium> Stadium;
 	UPROPERTY()
 	TObjectPtr<UStaticMesh> Cylinder;
 	UPROPERTY()
@@ -47,15 +63,25 @@ private:
 	UPROPERTY()
 	TObjectPtr<UMaterialInterface> Material;
 	UPROPERTY()
-	TArray<TObjectPtr<UStaticMeshComponent>> Field;
+	TObjectPtr<USkeletalMesh> Body; // 엔진 템플릿의 마네킹. 없으면 원기둥으로 보인다
 	UPROPERTY()
-	TArray<TObjectPtr<UStaticMeshComponent>> Pawns; // 수비 9, 타자, 주자 3
+	TObjectPtr<UBlendSpace> Moves;
+	UPROPERTY()
+	TArray<TObjectPtr<USceneComponent>> Pawns; // 수비 9, 타자, 주자 3
+	UPROPERTY()
+	TArray<TObjectPtr<UStaticMeshComponent>> Caps;
 	UPROPERTY()
 	TObjectPtr<UStaticMeshComponent> Ball;
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> Bat;
+	FMotion Motions[13];
 	int32 ShownTeam = -1;
 	int32 Reported = 0;
-	TArray<float> Shots; // 화면 확인용: 이 시각(초)마다 캡처하고 마지막에 끝낸다
+	TArray<float> Shots;
 	FString ShotDir;
 	float Clock = 0.0f;
 	int32 ShotsTaken = 0;
+	int32 Weeks = 0;
+	int32 BotGames = 0; // 남은 자동 점검 경기
+	void RunBot();
 };

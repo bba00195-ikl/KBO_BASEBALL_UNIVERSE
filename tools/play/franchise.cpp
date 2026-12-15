@@ -332,6 +332,17 @@ void PlayApp::StartAdvance(int mode)
                 break;
             }
         }
+        // 경기 도중 저장은 하지 않고 하루 단위로 저장한다 (사용자 결정 2026-12-15): 진행이 끝날 때마다 자동 저장
+        std::string saved;
+        if (st.Ok()) {
+            std::error_code ec;
+            const std::filesystem::path p(savePath);
+            if (p.has_parent_path()) {
+                std::filesystem::create_directories(p.parent_path(), ec);
+            }
+            const Status ss = persist::SaveUniverse(u, p);
+            saved = ss ? "자동 저장: " + savePath : "자동 저장 실패: " + ss.GetError().message;
+        }
         std::lock_guard<std::mutex> lock(liveMutex);
         for (auto& n : notes) {
             frNotices.push_back(std::move(n));
@@ -340,6 +351,7 @@ void PlayApp::StartAdvance(int mode)
             frNotices.erase(frNotices.begin(), frNotices.end() - 300);
         }
         advStatus = st ? (advCancel.load() ? "진행을 멈췄습니다" : "") : "진행 오류: " + st.GetError().message;
+        frMessage = saved;
         advancing.store(false);
     });
 }

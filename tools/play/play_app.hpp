@@ -8,6 +8,7 @@
 #include "kbu/stats/stats.hpp"
 #include "kbu/universe/universe.hpp"
 
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
@@ -80,6 +81,21 @@ enum class SwingPhase
     Done,
 };
 
+// 조작 방식 비교 기록 (18 M4, 완료 조건 5): 방식별 입력 품질과 결과. input_log.csv 에 쌓아 다음 실행에도 이어 본다.
+struct InputStats
+{
+    int pitches = 0;
+    double qualitySum = 0.0;
+    int balls = 0;
+    int strikes = 0; // 스트라이크·파울·인플레이 (볼·몸에 맞는 공 제외)
+    int swings = 0;
+    double absTimingSum = 0.0;
+    int whiffs = 0;
+    int contacts = 0;
+    double evSum = 0.0;
+    int evN = 0;
+};
+
 class PlayApp
 {
 public:
@@ -144,6 +160,10 @@ private:
     void FlagControls(const match::DecisionRequest& r);
     void EndOfGame();
     void ScenarioTick();
+    void InputStatsPanel();
+    void RecordInputResult(const match::GameEvent& e);
+    void LoadInputLog();
+    void AppendInputLog(const std::string& line);
 
     // 공통
     std::string PlayerName(PlayerId id) const;
@@ -243,6 +263,14 @@ private:
     int pickBench = 0;
     int pickRunBase = 1;
     int pickReq = 0;
+
+    // 조작 방식 비교 기록
+    std::array<InputStats, 2> pitchStats{}; // 0 = 2단계 미터, 1 = 3단계
+    std::array<InputStats, 2> batStats{};   // 0 = 타이밍만, 1 = 타이밍 + 커서
+    int pendingUserPitch = -1;              // 결과를 기다리는 사람 투구의 미터 방식
+    int pendingUserSwing = -1;              // 결과를 기다리는 사람 스윙의 타격 방식
+    double pendingQuality = 0.0;
+    double pendingTiming = 0.0;
 
     // ---- 구단 운영 (18 M3) ----
     std::unique_ptr<universe::Universe> uni;

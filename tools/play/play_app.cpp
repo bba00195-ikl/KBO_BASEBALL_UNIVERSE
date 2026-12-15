@@ -9,7 +9,9 @@
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
+#include <fstream>
 #include <random>
+#include <sstream>
 
 namespace kbu::play {
 
@@ -93,6 +95,7 @@ const double kSlowFactor[] = {1.0, 1.5, 2.0};
 PlayApp::PlayApp(const AppOptions& options) : opt(options), t0(Clock::now())
 {
     loaded = LoadWorld();
+    LoadInputLog();
     seed = static_cast<unsigned long long>(std::random_device{}()) % 1000000ULL + 1ULL;
     if (opt.scenario == "setup") {
         screen = Screen::Setup;
@@ -336,6 +339,10 @@ void PlayApp::SetupScreen()
     ImGui::BulletText("타격: 투구 동작 중 1 일반 / 2 컨택 / 3 파워, B = 번트 준비, 공이 홈플레이트에 올 때 스페이스 = 스윙, A = AI 대로");
     ImGui::BulletText("작전은 오른쪽 '작전' 창에서 미리 지시합니다. AI 가 교체·번트·고의4구를 하려 할 때는 화면이 물어봅니다.");
     ImGui::BulletText("P = 일시정지, 남은 경기 위임 버튼으로 언제든 AI 에게 넘길 수 있습니다.");
+    ImGui::Spacing();
+    ImGui::Separator();
+    ImGui::TextUnformatted("조작 방식 비교 기록 (직접 해 본 투구·스윙, 지난 실행 포함)");
+    InputStatsPanel();
     if (opt.scenario == "setup" && Now() > 0.5) {
         shotReady = true;
     }
@@ -465,6 +472,7 @@ double PlayApp::EventCost(const GameEvent& e) const
 void PlayApp::OnDisplayed(const GameEvent& e)
 {
     snap = e.snap;
+    RecordInputResult(e);
     switch (e.type) {
     case EventType::PitchThrown: {
         const auto& d = std::get<PitchThrownData>(e.data);
@@ -861,6 +869,16 @@ void PlayApp::ControlPanel()
         ImGui::TextDisabled("구단 운영 경기");
     }
     ImGui::Separator();
+    if (ImGui::CollapsingHeader("조작 방식 바꾸기·비교 기록")) {
+        ImGui::RadioButton("미터 2단계", &meterKind, 0);
+        ImGui::SameLine();
+        ImGui::RadioButton("미터 3단계", &meterKind, 1);
+        ImGui::SameLine();
+        ImGui::RadioButton("타이밍만", &batKind, 0);
+        ImGui::SameLine();
+        ImGui::RadioButton("타이밍+커서", &batKind, 1);
+        InputStatsPanel();
+    }
     if (!req || !CaughtUp()) {
         ImGui::TextDisabled(finished ? "경기 종료" : "진행 중…");
         return;
@@ -924,6 +942,8 @@ void PlayApp::PitchControls(const DecisionRequest& r)
         h.input.fullEffort = fullEffort;
         meterQuality = h.input.meterQuality;
         meter = MeterPhase::Done;
+        pendingUserPitch = meterKind;
+        pendingQuality = meterQuality;
         (void)game->SubmitPitch(r.seq, h);
     };
     const bool space = ImGui::IsKeyPressed(ImGuiKey_Space, false);
@@ -1028,6 +1048,10 @@ void PlayApp::SwingControls(const DecisionRequest& r)
         }
         lastTimingMs = timingMs;
         lastSwung = c == SwingChoice::Swing;
+        if (lastSwung) {
+            pendingUserSwing = batKind;
+            pendingTiming = timingMs;
+        }
         swing = SwingPhase::Done;
         (void)game->SubmitSwing(r.seq, h);
     };
@@ -1339,6 +1363,145 @@ void PlayApp::EndOfGame()
     ImGui::BeginChild("box", ImVec2(0, 0), ImGuiChildFlags_None, ImGuiWindowFlags_HorizontalScrollbar);
     ImGui::TextUnformatted(summaryText.c_str());
     ImGui::EndChild();
+}
+
+// ------------------------------------------------------------------ 조작 방식 비교 기록 (18 M4)
+
+void PlayApp::RecordInputResult(const GameEvent& e)
+{
+    if (e.type == EventType::PitchResult) {
+        const auto call = std::get<PitchResultData>(e.data).call;
+        const bool ball = call == PitchCall::Ball || call == PitchCall::HitByPitch;
+        if (pendingUserPitch >= 0) {
+            InputStats& s = pitchStats[static_cast<std::size_t>(pendingUserPitch)];
+            ++s.pitches;
+            s.qualitySum += pendingQuality;
+            (ball ? s.balls : s.strikes) += 1;
+            char line[96];
+            std::snprintf(line, sizeof(line), "pitch,%d,%.3f,%d", pendingUserPitch, pendingQuality, ball ? 1 : 0);
+            AppendInputLog(line);
+            pendingUserPitch = -1;
+        }
+        if (pendingUserSwing >= 0) {
+            InputStats& s = batStats[static_cast<std::size_t>(pendingUserSwing)];
+            const bool whiff = call == PitchCall::SwingingStrike;
+            ++s.swings;
+            s.absTimingSum += std::abs(pendingTiming);
+            (whiff ? s.whiffs : s.contacts) += 1;
+            if (call != PitchCall::InPlay) {
+                char line[96];
+                std::snprintf(line, sizeof(line), "swing,%d,%.1f,%d,0", pendingUserSwing, pendingTiming, whiff ? 1 : 0);
+                AppendInputLog(line);
+                pendingUserSwing = -1;
+            }
+        }
+    } else if (e.type == EventType::BattedBall && pendingUserSwing >= 0) {
+        InputStats& s = batStats[static_cast<std::size_t>(pendingUserSwing)];
+        const double ev = std::get<BattedBallData>(e.data).exitVeloKmh;
+        s.evSum += ev;
+        ++s.evN;
+        char line[96];
+        std::snprintf(line, sizeof(line), "swing,%d,%.1f,0,%.1f", pendingUserSwing, pendingTiming, ev);
+        AppendInputLog(line);
+        pendingUserSwing = -1;
+    }
+}
+
+void PlayApp::AppendInputLog(const std::string& line)
+{
+    if (!opt.scenario.empty()) {
+        return; // 자동 확인 실행은 기록하지 않는다
+    }
+    std::ofstream out("input_log.csv", std::ios::app | std::ios::binary);
+    out << line << '\n';
+}
+
+void PlayApp::LoadInputLog()
+{
+    std::ifstream in("input_log.csv", std::ios::binary);
+    std::string row;
+    while (std::getline(in, row)) {
+        std::istringstream ss(row);
+        std::string kind;
+        std::string field;
+        std::vector<double> v;
+        std::getline(ss, kind, ',');
+        while (std::getline(ss, field, ',')) {
+            v.push_back(std::atof(field.c_str()));
+        }
+        if (v.size() < 3 || (kind != "pitch" && kind != "swing")) {
+            continue;
+        }
+        const int method = static_cast<int>(v[0]);
+        const double a = v[1];
+        const int b = static_cast<int>(v[2]);
+        const double ev = v.size() > 3 ? v[3] : 0.0;
+        if (method < 0 || method > 1) {
+            continue;
+        }
+        if (kind == "pitch") {
+            InputStats& s = pitchStats[static_cast<std::size_t>(method)];
+            ++s.pitches;
+            s.qualitySum += a;
+            (b != 0 ? s.balls : s.strikes) += 1;
+        } else {
+            InputStats& s = batStats[static_cast<std::size_t>(method)];
+            ++s.swings;
+            s.absTimingSum += std::abs(a);
+            (b != 0 ? s.whiffs : s.contacts) += 1;
+            if (ev > 0.0) {
+                s.evSum += ev;
+                ++s.evN;
+            }
+        }
+    }
+}
+
+void PlayApp::InputStatsPanel()
+{
+    if (ImGui::BeginTable("inputstats", 4, ImGuiTableFlags_Borders | ImGuiTableFlags_SizingFixedFit)) {
+        for (const char* h : {"투구 방식", "투구 수", "평균 미터 품질", "볼 비율"}) {
+            ImGui::TableSetupColumn(h);
+        }
+        ImGui::TableHeadersRow();
+        const char* pn[] = {"2단계 미터", "3단계 미터"};
+        for (std::size_t i = 0; i < 2; ++i) {
+            const InputStats& s = pitchStats[i];
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            ImGui::TextUnformatted(pn[i]);
+            ImGui::TableNextColumn();
+            ImGui::Text("%d", s.pitches);
+            ImGui::TableNextColumn();
+            ImGui::Text(s.pitches > 0 ? "%.2f" : "-", s.pitches > 0 ? s.qualitySum / s.pitches : 0.0);
+            ImGui::TableNextColumn();
+            ImGui::Text(s.pitches > 0 ? "%.1f%%" : "-", s.pitches > 0 ? 100.0 * s.balls / s.pitches : 0.0);
+            ImGui::TableNextColumn();
+        }
+        ImGui::EndTable();
+    }
+    if (ImGui::BeginTable("inputstats2", 5, ImGuiTableFlags_Borders | ImGuiTableFlags_SizingFixedFit)) {
+        for (const char* h : {"타격 방식", "스윙 수", "평균 타이밍 오차", "헛스윙 비율", "평균 타구 속도"}) {
+            ImGui::TableSetupColumn(h);
+        }
+        ImGui::TableHeadersRow();
+        const char* bn[] = {"타이밍만", "타이밍 + 커서"};
+        for (std::size_t i = 0; i < 2; ++i) {
+            const InputStats& s = batStats[i];
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            ImGui::TextUnformatted(bn[i]);
+            ImGui::TableNextColumn();
+            ImGui::Text("%d", s.swings);
+            ImGui::TableNextColumn();
+            ImGui::Text(s.swings > 0 ? "%.0fms" : "-", s.swings > 0 ? s.absTimingSum / s.swings : 0.0);
+            ImGui::TableNextColumn();
+            ImGui::Text(s.swings > 0 ? "%.1f%%" : "-", s.swings > 0 ? 100.0 * s.whiffs / s.swings : 0.0);
+            ImGui::TableNextColumn();
+            ImGui::Text(s.evN > 0 ? "%.0fkm/h" : "-", s.evN > 0 ? s.evSum / s.evN : 0.0);
+        }
+        ImGui::EndTable();
+    }
 }
 
 // ------------------------------------------------------------------ 자동 확인 (화면 캡처용)

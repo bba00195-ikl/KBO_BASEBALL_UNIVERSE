@@ -482,8 +482,8 @@ bool FKbuMatchTest::RunTest(const FString&)
 		FString Error;
 		if (!TestTrue(*Error, Match.Start(Setup, Control, Error, &Log))) { return false; }
 		int32 Answers = 0;
-		int32 Idle = 0;
-		while (!Match.Done() && Idle < 20000)
+		const double Until = FPlatformTime::Seconds() + 300.0; // 반복 횟수로 끊으면 컴퓨터가 바쁠 때 먼저 포기한다
+		while (!Match.Done() && FPlatformTime::Seconds() < Until)
 		{
 			Match.Tick(1.0 / 30.0);
 			const auto Ask = Match.Game().Pending();
@@ -494,7 +494,6 @@ bool FKbuMatchTest::RunTest(const FString&)
 			if (Match.Replay().CaughtUp())
 			{
 				FPlatformProcess::Sleep(0.0005f);
-				++Idle;
 			}
 		}
 		TestTrue(TEXT("끝까지 진행"), Match.Done());
@@ -570,8 +569,8 @@ bool FKbuInputTest::RunTest(const FString&)
 		FKbuInput Input(Match, Settings);
 		FKbuBot Bot;
 		constexpr double Dt = 1.0 / 60.0;
-		int32 Idle = 0;
-		while (!Match->Done() && Idle < 40000)
+		const double Until = FPlatformTime::Seconds() + 300.0; // 반복 횟수로 끊으면 컴퓨터가 바쁠 때 먼저 포기한다
+		while (!Match->Done() && FPlatformTime::Seconds() < Until)
 		{
 			const bool bHurry = !Input.Prompt().bZone; // 사람 차례가 아니면 빨리 넘긴다
 			const double Step = bHurry ? 0.25 : Dt;
@@ -581,7 +580,6 @@ bool FKbuInputTest::RunTest(const FString&)
 			if (Match->Replay().CaughtUp() && Input.Prompt().Title.IsEmpty())
 			{
 				FPlatformProcess::Sleep(0.0002f);
-				++Idle;
 			}
 		}
 		TestTrue(TEXT("끝까지 진행"), Match->Done());
@@ -647,8 +645,8 @@ bool FKbuStage6InputTest::RunTest(const FString&)
 		int32 Plan = 0; // 타격: 0 스윙, 1 지켜보기, 2 번트
 		TMap<uint32, HumanPitch> WantPitch;
 		TMap<uint32, HumanSwing> WantSwing;
-		int32 Idle = 0;
-		while (!Match->Done() && Idle < 40000)
+		const double Until = FPlatformTime::Seconds() + 300.0; // 반복 횟수로 끊으면 컴퓨터가 바쁠 때 먼저 포기한다
+		while (!Match->Done() && FPlatformTime::Seconds() < Until)
 		{
 			const double Step = Input.Prompt().bZone ? Dt : 0.25;
 			Match->Tick(Step * Input.TimeScale());
@@ -787,7 +785,6 @@ bool FKbuStage6InputTest::RunTest(const FString&)
 			if (Match->Replay().CaughtUp() && P.Title.IsEmpty())
 			{
 				FPlatformProcess::Sleep(0.0002f);
-				++Idle;
 			}
 		}
 		if (!TestTrue(TEXT("끝까지 진행"), Match->Done())) { return false; }
@@ -839,6 +836,95 @@ bool FKbuStage6InputTest::RunTest(const FString&)
 	AddInfo(FString::Printf(TEXT("[KBU] 6단계와 비교한 투구 %d개, 타격 %d개, 최대 차이 %.2g"), Checked[0], Checked[1], Worst));
 	TestTrue(TEXT("비교한 투구"), Checked[0] > 1500);
 	TestTrue(TEXT("비교한 타격"), Checked[1] > 1000);
+	return true;
+}
+
+// 저장 파일 관리(되돌리기·지우기)와 선수 연도별 기록
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKbuSavesTest, "KBU.Franchise.SavesAndCareer", Flags)
+bool FKbuSavesTest::RunTest(const FString&)
+{
+	const auto Data = LoadForTest(*this);
+	if (!Data) { return false; }
+	const FString File = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("Tests/saves.kbu"));
+	FString Said;
+	FKbuFranchise::Remove(File, Said); // 지난 시험이 남긴 것
+	FString Error;
+	auto Club = FKbuFranchise::Create(Data.ToSharedRef(), Data->Pack.TopTeams()[7], 2026, File, Error);
+	if (!TestTrue(*Error, Club.IsValid())) { return false; }
+	Club->Live = EKbuLive::Auto;
+	TestTrue(TEXT("저장"), Club->Save(Said));
+	const FString First = FKbuFranchise::Peek(File).Date;
+	auto Go = [&](EKbuAdvance Mode)
+	{
+		Club->Advance(Mode);
+		const double Until = FPlatformTime::Seconds() + 300.0;
+		while (Club->Advancing() && FPlatformTime::Seconds() < Until)
+		{
+			FPlatformProcess::Sleep(0.005f);
+		}
+		TestFalse(TEXT("진행 끝"), Club->Advancing());
+	};
+	Go(EKbuAdvance::Week); // 자동 저장 → 앞의 저장은 전 저장 1 이 된다
+	const FString Later = FKbuFranchise::Peek(File).Date;
+	TestNotEqual(TEXT("날짜가 지남"), First, Later);
+	TestEqual(TEXT("전 저장의 날짜"), FKbuFranchise::Peek(File, 1).Date, First);
+	TestEqual(TEXT("구단 이름"), FKbuFranchise::Peek(File).Team, KbuToFString(Data->Pack.GetTeam(Club->Team()).nameKo));
+
+	Go(EKbuAdvance::RegularEnd);
+	int32 Seen = 0;
+	for (const auto& R : Club->Report().players)
+	{
+		if (R.bat.pa < 100 && R.pit.outs < 100)
+		{
+			continue;
+		}
+		const auto Lines = Club->Career(R.player);
+		const auto It = std::find_if(Lines.begin(), Lines.end(), [](const FKbuYearLine& L) { return L.League == 0; });
+		if (TestTrue(TEXT("올해 1군 줄"), It != Lines.end()))
+		{
+			TestEqual(TEXT("타석"), It->Bat.pa, R.bat.pa);
+			TestEqual(TEXT("아웃"), It->Pit.outs, R.pit.outs);
+		}
+		++Seen;
+	}
+	TestTrue(TEXT("뛴 선수"), Seen > 100);
+	const int32 Year = Club->World().State().year;
+	Go(EKbuAdvance::NextSeason);
+	for (int32 I = 0; I < 5 && Club->World().State().year == Year; ++I)
+	{
+		Go(EKbuAdvance::NextSeason);
+	}
+	TestEqual(TEXT("다음 해"), Club->World().State().year, Year + 1);
+	int32 Kept = 0;
+	int32 Graded = 0;
+	for (std::size_t I = 0; I < Club->World().State().people.size(); ++I)
+	{
+		const auto Lines = Club->Career(kbu::PlayerId(static_cast<uint32>(I)));
+		int32 Last = 0;
+		for (const auto& L : Lines)
+		{
+			Kept += L.Year == Year ? 1 : 0;
+			TestTrue(TEXT("해·리그가 겹치지 않음"), L.Year * 10 + L.League > Last);
+			Last = L.Year * 10 + L.League;
+		}
+		Graded += static_cast<int32>(Club->World().State().people[I].ovrHistory.size());
+	}
+	TestTrue(TEXT("지난해 기록이 남음"), Kept > 500);
+	TestTrue(TEXT("지난해 오버롤이 남음"), Graded > 600);
+
+	// 되돌리기: 자리를 바꾸므로 두 번 하면 원래대로
+	const FString Now = FKbuFranchise::Peek(File).Date;
+	const FString Old = FKbuFranchise::Peek(File, 1).Date;
+	Club.Reset();
+	TestTrue(TEXT("되돌림"), FKbuFranchise::SwapBackup(File, 1, Said));
+	TestEqual(TEXT("되돌린 날짜"), FKbuFranchise::Peek(File).Date, Old);
+	TestEqual(TEXT("지금 저장은 전 저장 자리로"), FKbuFranchise::Peek(File, 1).Date, Now);
+	TestTrue(TEXT("되돌린 저장을 엶"), FKbuFranchise::Open(Data.ToSharedRef(), File, Error).IsValid());
+	TestTrue(TEXT("다시 되돌림"), FKbuFranchise::SwapBackup(File, 1, Said));
+	TestEqual(TEXT("원래 날짜"), FKbuFranchise::Peek(File).Date, Now);
+	TestFalse(TEXT("없는 저장"), FKbuFranchise::SwapBackup(File, 9, Said));
+	TestTrue(TEXT("지움"), FKbuFranchise::Remove(File, Said));
+	TestFalse(TEXT("전 저장까지 지워짐"), FKbuFranchise::Peek(File).bGood || FKbuFranchise::Peek(File, 1).bGood || FKbuFranchise::Peek(File, 2).bGood);
 	return true;
 }
 

@@ -565,7 +565,8 @@ Result<std::string> Universe::UserCommandRun(TeamId team, const std::string& cmd
         }
         *f = arg(1) == "ai";
         RecordUserCommand(team, {}, "위임 " + arg(0) + " = " + arg(1));
-        return "위임 설정: " + arg(0) + " → " + (arg(1) == "ai" ? "AI" : "사용자");
+        const char* area = f == &u->aiRoster ? "로스터" : f == &u->aiContract ? "계약" : f == &u->aiDraft ? "드래프트" : "경기";
+        return std::string(area) + (arg(1) == "ai" ? " 업무를 AI 에게 맡겼습니다" : " 업무를 직접 맡았습니다");
     }
     auto player = [&]() -> Result<PlayerId> {
         auto r = ResolvePlayer(arg(0));
@@ -908,8 +909,10 @@ Status Universe::ExecuteTrade(TeamId a, TeamId b, const std::vector<PlayerId>& g
     const int maxContracted = TopRules().roster.contractedMax;
     const int na = static_cast<int>(giveA.size());
     const int nb = static_cast<int>(giveB.size());
-    if (ContractedCount(state, a, true) - na + nb > maxContracted || ContractedCount(state, b, true) - nb + na > maxContracted) {
-        return MakeError(ErrorCode::ValidationError, "소속선수 정원 초과");
+    for (const auto& [team, change] : {std::pair<TeamId, int>{a, nb - na}, std::pair<TeamId, int>{b, na - nb}}) {
+        if (ContractedCount(state, team, true) + change > maxContracted) {
+            return MakeError(ErrorCode::ValidationError, pack.teams[team.value].shortName + " 소속선수가 정원(" + std::to_string(maxContracted) + "명)을 넘음");
+        }
     }
     const std::uint32_t tradeId = state.nextTradeId;
     auto make = [&](PlayerId id, TeamId to, TeamId from) {

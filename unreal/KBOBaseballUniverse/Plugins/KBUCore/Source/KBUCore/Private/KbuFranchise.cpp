@@ -177,6 +177,7 @@ void FKbuFranchise::Run(EKbuAdvance Mode)
 	const int32 StartYear = U.State().year;
 	const std::size_t Before = OurGames();
 	kbu::Status Result = kbu::Status::Success();
+	bool bAsked = false;
 	for (int32 Day = 0; Day < 400 && Result.Ok() && !bCancel && !bStopping; ++Day)
 	{
 		const std::size_t Mark = U.State().games.size();
@@ -210,6 +211,13 @@ void FKbuFranchise::Run(EKbuAdvance Mode)
 		{
 			break;
 		}
+		// 답해야 할 제안이 새로 왔거나 내일이 기한이면 멈춘다 (그냥 지나가면 AI 판단대로 정해진다)
+		const auto& S = U.State();
+		bAsked = std::any_of(S.decisions.begin(), S.decisions.end(), [&](const auto& D) { return D.team == MyTeam && D.answer < 0 && (S.date - D.created <= 1 || D.deadline - S.date <= 1); });
+		if (bAsked)
+		{
+			break;
+		}
 	}
 	// 저장은 하루 단위 (사용자 결정 2026-12-15): 진행이 끝날 때마다 자동 저장
 	FString Saved;
@@ -224,7 +232,7 @@ void FKbuFranchise::Run(EKbuAdvance Mode)
 	{
 		News.RemoveAt(0, News.Num() - 300);
 	}
-	Message = Result.Ok() ? Saved : TEXT("진행 오류: ") + KbuToFString(Result.GetError().message);
+	Message = Result.Ok() ? (bAsked ? TEXT("답을 기다리는 제안이 있어 멈췄습니다. 홈에서 수락이나 거절을 골라 주세요") : Saved) : TEXT("진행 오류: ") + KbuToFString(Result.GetError().message);
 	bAdvancing = false;
 }
 
@@ -283,17 +291,121 @@ FString FKbuFranchise::Command(const std::string& Name, const std::vector<std::s
 	return Message;
 }
 
-const kbu::stats::SeasonReport& FKbuFranchise::Report()
+const kbu::stats::SeasonReport& FKbuFranchise::Report(int32 League)
 {
-	const LeagueSeason* Season = Uni->Season(0);
+	const LeagueSeason* Season = Uni->Season(League);
 	const std::size_t N = Uni->State().games.size();
-	if (!Cache || CacheGames != N || CacheYear != Uni->State().year)
+	if (!Cache[League] || CacheGames[League] != N || CacheYear[League] != Uni->State().year)
 	{
-		Cache = Season != nullptr ? kbu::stats::BuildSeasonReport(Season->regularBook, Uni->StatsParams()) : kbu::stats::SeasonReport{};
-		CacheGames = N;
-		CacheYear = Uni->State().year;
+		Cache[League] = Season != nullptr ? kbu::stats::BuildSeasonReport(Season->regularBook, Uni->StatsParams()) : kbu::stats::SeasonReport{};
+		CacheGames[League] = N;
+		CacheYear[League] = Uni->State().year;
 	}
-	return *Cache;
+	return *Cache[League];
+}
+
+std::vector<FKbuYearLine> FKbuFranchise::Career(kbu::PlayerId Id)
+{
+	auto Line = [](const kbu::stats::PlayerReport& R, int32 Year, int32 League)
+	{
+		return FKbuYearLine{Year, League, R.teams.empty() ? kbu::TeamId() : R.teams.back(), R.bat, R.pit, R.wrcPlus, R.fip, R.batterWar, R.pitcherWar};
+	};
+	const auto& Archives = Uni->State().archives;
+	for (; PastSeasons < Archives.size(); ++PastSeasons)
+	{
+		const auto& A = Archives[PastSeasons];
+		if (A.league > 1)
+		{
+			continue;
+		}
+		for (const auto& R : kbu::stats::BuildSeasonReport(A.regular, Uni->StatsParams()).players)
+		{
+			Past[R.player.value].push_back(Line(R, A.year, A.league));
+		}
+	}
+	std::vector<FKbuYearLine> Out;
+	if (const auto It = Past.find(Id.value); It != Past.end())
+	{
+		Out = It->second;
+	}
+	const int32 Year = Uni->State().year;
+	for (int32 League = 0; League < 2; ++League)
+	{
+		const bool bArchived = std::any_of(Archives.begin(), Archives.end(), [&](const auto& A) { return A.year == Year && A.league == League; });
+		const auto* R = bArchived ? nullptr : Report(League).Find(Id);
+		if (R && (R->bat.g > 0 || R->pit.g > 0))
+		{
+			Out.push_back(Line(*R, Year, League));
+		}
+	}
+	std::stable_sort(Out.begin(), Out.end(), [](const auto& A, const auto& B) { return A.Year != B.Year ? A.Year < B.Year : A.League < B.League; });
+	return Out;
+}
+
+namespace
+{
+FString BackupName(const FString& SaveFile, int32 Backup)
+{
+	return Backup > 0 ? SaveFile + FString::Printf(TEXT(".bak%d"), Backup) : SaveFile;
+}
+} // namespace
+
+FKbuSaveInfo FKbuFranchise::Peek(const FString& SaveFile, int32 Backup)
+{
+	FKbuSaveInfo Out;
+	const FString Name = BackupName(SaveFile, Backup);
+	if (const auto Info = kbu::persist::PeekSave(ToPath(Name)))
+	{
+		Out.bGood = true;
+		Out.Team = KbuToFString(Info.Value().team);
+		Out.Date = KbuToFString(Info.Value().date);
+		const FDateTime At = IFileManager::Get().GetTimeStamp(*Name) + (FDateTime::Now() - FDateTime::UtcNow());
+		Out.Saved = FString::Printf(TEXT("%d월 %d일 %02d:%02d"), At.GetMonth(), At.GetDay(), At.GetHour(), At.GetMinute());
+	}
+	return Out;
+}
+
+bool FKbuFranchise::SwapBackup(const FString& SaveFile, int32 Backup, FString& OutMessage)
+{
+	auto& Files = IFileManager::Get();
+	const FString Old = BackupName(SaveFile, Backup);
+	const FString Hold = SaveFile + TEXT(".swap");
+	const FKbuSaveInfo Info = Peek(SaveFile, Backup);
+	if (Backup < 1 || Backup > Backups || !Info.bGood)
+	{
+		OutMessage = TEXT("그 저장을 읽을 수 없습니다");
+		return false;
+	}
+	if (!Files.Move(*Hold, *SaveFile, false))
+	{
+		OutMessage = TEXT("되돌리지 못했습니다 (파일을 쓸 수 없음)");
+		return false;
+	}
+	if (!Files.Move(*SaveFile, *Old, false))
+	{
+		Files.Move(*SaveFile, *Hold, false); // 원래대로
+		OutMessage = TEXT("되돌리지 못했습니다 (파일을 쓸 수 없음)");
+		return false;
+	}
+	Files.Move(*Old, *Hold, false);
+	OutMessage = Info.Date + TEXT(" 저장으로 되돌렸습니다");
+	return true;
+}
+
+bool FKbuFranchise::Remove(const FString& SaveFile, FString& OutMessage)
+{
+	auto& Files = IFileManager::Get();
+	if (!Files.Delete(*SaveFile, true, false, true))
+	{
+		OutMessage = TEXT("지우지 못했습니다: ") + SaveFile;
+		return false;
+	}
+	for (int32 I = 1; I <= Backups; ++I)
+	{
+		Files.Delete(*BackupName(SaveFile, I), false, false, true);
+	}
+	OutMessage = TEXT("지웠습니다: ") + FPaths::GetCleanFilename(SaveFile);
+	return true;
 }
 
 TArray<FString> FKbuFranchise::Notices() const

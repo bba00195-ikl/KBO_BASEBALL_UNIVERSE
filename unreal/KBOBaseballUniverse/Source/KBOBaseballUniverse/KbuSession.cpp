@@ -93,6 +93,7 @@ void UKbuSession::Enter(TSharedRef<FKbuMatch> Next, int32 InSide)
 	Side = InSide;
 	Hands = Human() ? MakeShared<FKbuInput>(Next, PlaySettings()) : TSharedPtr<FKbuInput>();
 	bSkip = false;
+	bHold = false;
 	Speed = 1.0f;
 	Go(EKbuScreen::Game);
 }
@@ -277,7 +278,7 @@ void UKbuSession::Tick(double RealSec)
 			Touch();
 		}
 	}
-	if (!Playing)
+	if (!Playing || bHold)
 	{
 		return;
 	}

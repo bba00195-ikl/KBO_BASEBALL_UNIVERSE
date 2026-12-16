@@ -45,6 +45,8 @@ private:
 		Player,
 		Transactions,
 		Market,
+		Honors,
+		Office,
 	};
 
 	TSharedRef<SWidget> Build();
@@ -72,6 +74,13 @@ private:
 	FString PitchText() const;     // 마지막 공의 구종·구속·판정
 	FString PlayerLine(bool bPitcher) const; // 지금 투수·타자의 오늘 기록과 시즌 기록
 	TSharedRef<SWidget> Settings();
+	TSharedRef<SWidget> Help();    // 조작 안내와 설정
+	TSharedRef<SWidget> Career();  // 고른 선수의 연도별 기록
+	TSharedRef<SWidget> Honors();  // 역대 우승·순위·시상
+	TSharedRef<SWidget> Office();  // 구단 살림과 코치진
+	TSharedRef<SWidget> Saves();   // 첫 화면의 저장 목록
+	void ShowHelp(bool bOn);
+	void RunClicks(); // 화면 확인용: 파일에 적힌 단추를 차례로 누른다 (-KbuClicks=)
 
 	TSharedRef<SWidget> Table(const TArray<FColumn>& Columns, const TArray<FRow>& Rows, float ScrollToRow = -1.0f, const FString& Key = FString());
 	TSharedRef<SWidget> Teams(int32 Chosen, TFunction<void(int32)> Pick);
@@ -109,6 +118,13 @@ private:
 	int32 OfferYears = 2;
 	int32 OfferStep = 2;
 	bool bAskRelease = false;
+	bool bHelp = false;
+	int32 HonorYear = 0;
+	FString Managing;        // 관리 칸을 펼친 저장 파일
+	bool bAskDelete = false;
+	TArray<FString> Clicks;
+	int32 ClickWait = 0;
+	FString ClickSaid;
 	TMap<FString, float> Scrolls;    // 화면을 새로 만들어도 목록 위치를 지킨다
 	kbu::PlayerId Selected;
 	std::array<kbu::PlayerId, 9> Order{};

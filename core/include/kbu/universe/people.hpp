@@ -77,6 +77,13 @@ struct SeasonSummary
     double war = 0.0;
 };
 
+// 시즌이 끝났을 때의 오버롤 (선수 화면의 연도별 표). 기록이 없는 해도 남긴다
+struct SeasonOvr
+{
+    int year = 0;
+    int ovr = 0;
+};
+
 struct Person
 {
     PlayerStatus status = PlayerStatus::Active;
@@ -131,6 +138,7 @@ struct Person
     PlayerEconomy econ;    // 계약·FA·해외 진출 (5단계 M3)
 
     std::vector<SeasonSummary> history;
+    std::vector<SeasonOvr> ovrHistory;
 };
 
 // 거래 (15 §3 S6, 07 §3.8). 모든 로스터 상태 변경은 거래로 남는다.

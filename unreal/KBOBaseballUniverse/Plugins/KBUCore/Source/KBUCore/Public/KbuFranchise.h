@@ -3,6 +3,8 @@
 #include "KbuMatch.h"
 
 #include <atomic>
+#include <map>
+#include <optional>
 #include <condition_variable>
 #include <mutex>
 #include <thread>
@@ -26,6 +28,29 @@ enum class EKbuLive : uint8
 	Auto, // 결과만
 };
 
+// 선수 한 명의 한 시즌 (리그별)
+struct FKbuYearLine
+{
+	int32 Year = 0;
+	int32 League = 0; // 0 1군, 1 퓨처스
+	kbu::TeamId Team;
+	kbu::stats::BattingStats Bat;
+	kbu::stats::PitchingStats Pit;
+	double Wrc = 0.0;
+	double Fip = 0.0;
+	double BatWar = 0.0;
+	double PitWar = 0.0;
+};
+
+// 저장 파일 목록의 한 줄
+struct FKbuSaveInfo
+{
+	bool bGood = false;
+	FString Team;
+	FString Date;   // 게임 안 날짜
+	FString Saved;  // 저장한 시각
+};
+
 class KBUCORE_API FKbuFranchise
 {
 public:
@@ -33,6 +58,12 @@ public:
 
 	static TSharedPtr<FKbuFranchise> Create(TSharedRef<FKbuCoreData> Data, kbu::TeamId Team, uint64 Seed, const FString& SaveFile, FString& OutError);
 	static TSharedPtr<FKbuFranchise> Open(TSharedRef<FKbuCoreData> Data, const FString& SaveFile, FString& OutError);
+
+	// 저장 파일 관리. Backup 0 은 저장 파일 자체, 1~3 은 그 전 저장 (1 이 가장 최근)
+	static constexpr int32 Backups = 3;
+	static FKbuSaveInfo Peek(const FString& SaveFile, int32 Backup = 0);
+	static bool SwapBackup(const FString& SaveFile, int32 Backup, FString& OutMessage); // 지금 저장과 자리를 바꾼다 (되돌린 것을 다시 되돌릴 수 있다)
+	static bool Remove(const FString& SaveFile, FString& OutMessage); // 그 전 저장까지 모두 지운다
 
 	bool Save(FString& OutMessage); // 진행 중에는 실패한다
 	bool Advance(EKbuAdvance Mode);
@@ -51,7 +82,8 @@ public:
 	kbu::TeamId Team() const { return MyTeam; }
 	const FString& SaveFile() const { return File; }
 	FString Command(const std::string& Name, const std::vector<std::string>& Args); // 구단 명령. 결과 문장을 돌려준다
-	const kbu::stats::SeasonReport& Report(); // 올해 1군 기록 (경기 수가 바뀔 때만 다시 계산)
+	const kbu::stats::SeasonReport& Report(int32 League = 0); // 올해 기록 (경기 수가 바뀔 때만 다시 계산)
+	std::vector<FKbuYearLine> Career(kbu::PlayerId Id); // 지난 시즌과 올해, 1군과 퓨처스 (연도 순)
 	TArray<FString> Notices() const;
 	FString Status() const; // 마지막 진행·저장 결과
 
@@ -79,7 +111,9 @@ private:
 	TArray<FString> News;
 	FString Message;
 
-	std::optional<kbu::stats::SeasonReport> Cache;
-	std::size_t CacheGames = 0;
-	int32 CacheYear = 0;
+	std::optional<kbu::stats::SeasonReport> Cache[2];
+	std::size_t CacheGames[2] = {};
+	int32 CacheYear[2] = {};
+	std::map<uint32, std::vector<FKbuYearLine>> Past; // 선수 → 지난 시즌
+	std::size_t PastSeasons = 0;                      // Past 에 넣은 보관 시즌 수
 };

@@ -160,6 +160,26 @@ TEST(LeagueExt_Awards, SaveRoundTripKeepsAwards)
     }
     EXPECT_EQ(v.State().allStars.size(), u.State().allStars.size());
     EXPECT_EQ(v.State().tournaments.size(), u.State().tournaments.size());
+    // 연도별 오버롤: 시즌이 끝날 때 현역 전원에게 한 줄씩
+    std::size_t rows = 0;
+    for (std::size_t i = 0; i < u.State().people.size(); ++i) {
+        const auto& a = u.State().people[i].ovrHistory;
+        const auto& b = v.State().people[i].ovrHistory;
+        ASSERT_EQ(a.size(), b.size());
+        for (std::size_t k = 0; k < a.size(); ++k) {
+            EXPECT_EQ(a[k].year, 2026);
+            EXPECT_EQ(a[k].ovr, b[k].ovr);
+            EXPECT_GE(a[k].ovr, 40);
+            EXPECT_LE(a[k].ovr, 99);
+        }
+        EXPECT_LE(a.size(), 1u);
+        rows += a.size();
+    }
+    EXPECT_GT(rows, 600u);
+    const auto peek = persist::PeekSave(file);
+    ASSERT_TRUE(peek.Ok());
+    EXPECT_EQ(peek.Value().date, u.State().date.ToString());
+    EXPECT_FALSE(persist::PeekSave(file.parent_path() / "none.kbu").Ok());
 }
 
 // ---------- 국제대회 ----------

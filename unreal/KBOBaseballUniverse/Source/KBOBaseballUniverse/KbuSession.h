@@ -38,9 +38,10 @@ public:
 	bool OpenFranchise(const FString& File);
 	void CloseFranchise(); // 저장하고 첫 화면으로
 	TArray<FString> SaveFiles() const;
+	FString SavePath(const FString& File) const { return SaveDirectory() / File; }
 	void Advance(EKbuAdvance Mode);
 	void LeaveMatch(); // 경기 화면을 닫는다. 구단 운영이면 시즌 진행이 이어진다
-	void SkipPlateAppearance() { bSkip = true; }
+	void SkipPlateAppearance() { bSkip = !bHold; }
 	void DelegateRest(); // 남은 경기를 AI 에게 맡기고 빨리 넘긴다
 
 	void Go(EKbuScreen Next);
@@ -48,7 +49,8 @@ public:
 	uint32 GetRevision() const { return Revision; }
 	EKbuScreen Screen() const { return Now; }
 	TSharedPtr<FKbuMatch> Match() const { return Playing; }
-	TSharedPtr<FKbuInput> Input() const { return Hands; }
+	TSharedPtr<FKbuInput> Input() const { return bHold ? nullptr : Hands; }
+	void Hold(bool bOn) { bHold = bOn; } // 안내 창을 보는 동안 경기를 멈춘다 (입력도 받지 않는다)
 	TSharedPtr<FKbuFranchise> Franchise() const { return Club; }
 	const FKbuReplay* Stage() const { return Clip ? Clip.Get() : Playing ? &Playing->Replay() : nullptr; } // 지금 3D 로 보여 줄 재생
 	bool Replaying() const { return Clip.IsValid(); }
@@ -89,6 +91,8 @@ public:
 	bool bRunning = true;
 	UPROPERTY(Config)
 	bool bClutchOnly = false;
+	UPROPERTY(Config)
+	bool bSeenHelp = false; // 첫 경기에서 조작 안내를 한 번 보여 줬다
 	void SettingsChanged(); // 저장하고 진행 중인 경기에도 적용
 
 private:
@@ -106,5 +110,6 @@ private:
 	int32 Side = 2;
 	bool bLive = false; // 지금 경기가 구단 운영 경기
 	bool bSkip = false;
+	bool bHold = false;
 	bool bWasAdvancing = false;
 };

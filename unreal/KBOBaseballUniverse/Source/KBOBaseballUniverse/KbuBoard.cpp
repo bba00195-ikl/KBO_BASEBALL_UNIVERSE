@@ -84,7 +84,7 @@ TSharedRef<SWidget> MakeKbuBoard(UKbuSession* Session, bool bLineups)
 		{
 			return FString();
 		}
-		const auto Setup = Match->Game().CurrentSetup();
+		const auto Setup = Match->Setup();
 		return KbuToFString(Match->Pack().GetTeam(Team == 0 ? Setup.away.team : Setup.home.team).shortName);
 	};
 	auto Person = [Session](kbu::PlayerId Id) { return Session->Match() && Id.IsValid() ? KbuToFString(Session->Match()->Pack().GetPlayer(Id).nameKo) : FString(); };

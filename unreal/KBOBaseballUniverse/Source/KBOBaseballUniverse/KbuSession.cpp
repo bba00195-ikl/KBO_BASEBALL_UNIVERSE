@@ -272,6 +272,40 @@ void UKbuSession::Advance(EKbuAdvance Mode)
 	}
 }
 
+bool UKbuSession::NightOn(const kbu::calendar::Date& Day) // KBO: 주말은 낮, 평일은 밤 경기로 본다
+{
+	const auto Week = Day.GetWeekday();
+	return Week != kbu::calendar::Weekday::Sat && Week != kbu::calendar::Weekday::Sun;
+}
+
+bool UKbuSession::OpenPast(kbu::GameId Id)
+{
+	const TSharedPtr<FKbuCoreData> Core = Data();
+	if (!Core || !Club || Club->Advancing() || Playing)
+	{
+		return false;
+	}
+	const auto& Games = Club->World().State().games;
+	const auto It = std::find_if(Games.begin(), Games.end(), [Id](const auto& G) { return G.id == Id; });
+	Message = TEXT("이 경기의 자세한 기록이 남아 있지 않습니다");
+	if (It != Games.end() && !It->eventBlob.empty())
+	{
+		auto Events = Club->World().GameEvents(*It);
+		const TSharedRef<FKbuMatch> Next = MakeShared<FKbuMatch>(Core.ToSharedRef(), &Club->World().Pack());
+		if (Events && Next->Open(std::move(Events).Value(), It->date.Month(), Message))
+		{
+			Message.Reset();
+			bLive = false;
+			bNight = NightOn(It->date);
+			PastDay = KbuToFString(It->date.ToString());
+			Enter(Next, 2);
+			return true;
+		}
+	}
+	Touch();
+	return false;
+}
+
 void UKbuSession::DelegateRest()
 {
 	if (Playing)
@@ -287,7 +321,8 @@ void UKbuSession::LeaveMatch()
 	{
 		return;
 	}
-	if (!Playing->Done())
+	const bool bPast = Playing->Recorded();
+	if (!Playing->Done() && !bPast)
 	{
 		Playing->Game().DelegateAll(); // 중간에 나가면 남은 경기는 AI 가 치른다
 	}
@@ -298,7 +333,7 @@ void UKbuSession::LeaveMatch()
 	{
 		Club->FinishLiveMatch();
 	}
-	Go(bLive ? EKbuScreen::Franchise : Drill ? EKbuScreen::Practice : EKbuScreen::Title);
+	Go(bLive || bPast ? EKbuScreen::Franchise : Drill ? EKbuScreen::Practice : EKbuScreen::Title);
 	bLive = false;
 	Drill.Reset();
 }
@@ -332,9 +367,8 @@ void UKbuSession::Tick(double RealSec)
 		{
 			bLive = true;
 			UE_LOG(LogKbuSession, Display, TEXT("우리 경기 시작: %s"), *KbuToFString(Club->World().State().date.ToString()));
-			const auto Day = Club->World().State().date.GetWeekday(); // KBO: 주말은 낮, 평일은 밤 경기로 본다
-			bNight = Day != kbu::calendar::Weekday::Sat && Day != kbu::calendar::Weekday::Sun;
-			const bool bHome = Next->Game().CurrentSetup().home.team == Club->Team();
+			bNight = NightOn(Club->World().State().date);
+			const bool bHome = Next->Setup().home.team == Club->Team();
 			Enter(Next.ToSharedRef(), Club->Live == EKbuLive::Play ? (bHome ? kHome : kAway) : 2);
 		}
 		if (bWasAdvancing && !Club->Advancing())

@@ -29,6 +29,10 @@ public:
 
 	bool Start(const kbu::match::GameSetup& Setup, const kbu::match::ControlConfig& Control, FString& OutError,
 		kbu::match::IEventSink* ExtraSink = nullptr);
+	// 끝난 경기를 저장된 이벤트로 연다 (지난 경기 다시 보기). 처음부터 Done() 이고 다시보기·기록지만 쓴다
+	bool Open(std::vector<kbu::match::GameEvent> InEvents, int32 Month, FString& OutError);
+	bool Recorded() const { return Record.has_value(); }
+	kbu::match::GameSetup Setup() const { return Record ? *Record : Core.CurrentSetup(); }
 	void Tick(double DeltaSec);
 
 	FKbuReplay& Replay() { return Player; }
@@ -50,6 +54,7 @@ private:
 	FKbuReplay Player;
 	uint32 NewestPitch = 0;
 	bool bCoreDone = false;
+	std::optional<kbu::match::GameSetup> Record;
 	std::vector<kbu::match::GameEvent> Events;
 	std::vector<kbu::match::PlayScript> Scripts;
 	std::vector<kbu::match::PlayScript> AllScripts;

@@ -49,6 +49,7 @@ private:
 		Office,
 		Search,
 		Away,
+		Compare, // 탭 줄에는 없고 선수 화면에서 연다
 	};
 
 	TSharedRef<SWidget> Build();
@@ -88,6 +89,11 @@ private:
 	TSharedRef<SWidget> Settings();
 	TSharedRef<SWidget> Help();    // 조작 안내와 설정
 	TSharedRef<SWidget> Career();  // 고른 선수의 연도별 기록
+	TSharedRef<SWidget> Splits();  // 고른 선수의 상황별 기록
+	TSharedRef<SWidget> Fielding(); // 고른 선수의 수비 기록
+	TSharedRef<SWidget> Compare(); // 두 선수 비교
+	TSharedRef<SWidget> Bracket(const std::vector<kbu::league::SeriesState>& Series, const std::vector<kbu::league::StandingRow>& Rows, bool bNow); // 포스트시즌 대진표
+	TSharedRef<SWidget> Commentary(); // 경기 전체 문자 중계
 	TSharedRef<SWidget> Seasons(); // 역대 시즌과 시상
 	TSharedRef<SWidget> Honors();  // 역대 우승·순위·시상
 	TSharedRef<SWidget> Office();  // 구단 살림과 코치진
@@ -135,6 +141,12 @@ private:
 	int32 HonorYear = 0;
 	int32 HonorKind = 0; // 시즌·시상, 올스타전, 국제대회, 명예의 전당
 	int32 CupIndex = -1;
+	int32 PageKind = 0;   // 선수 화면 오른쪽: 연도별, 상황별, 수비
+	int32 ResultKind = 0; // 경기 결과: 기록지, 문자 중계
+	uint64 CommentaryGame = 0; // 중계 목록 위치를 기억한 경기 (시드)
+	int32 ScheduleTeam = -1; // 일정에서 보는 구단 (-1 = 우리)
+	std::array<kbu::PlayerId, 2> Duel{}; // 비교하는 두 선수
+	int32 DuelPick = -1;                 // 선수 찾기에서 고르는 중인 자리
 	int32 StatYear = 0;   // 기록·순위에서 보는 해 (0 = 올해)
 	int32 StatLeague = 0; // 0 1군, 1 퓨처스
 	FString Wanted;       // 찾는 이름

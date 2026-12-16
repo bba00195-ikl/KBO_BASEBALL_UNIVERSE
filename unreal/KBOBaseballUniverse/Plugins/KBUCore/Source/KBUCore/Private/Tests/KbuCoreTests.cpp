@@ -185,6 +185,40 @@ bool FKbuReplayTest::RunTest(const FString&)
 	return true;
 }
 
+// 지난 경기 다시 보기: 이벤트만으로 열어도 기록과 하이라이트가 같고, 하이라이트가 어긋남 없이 끝까지 재생된다
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKbuPastTest, "KBU.Replay.PastGame", Flags)
+bool FKbuPastTest::RunTest(const FString&)
+{
+	const auto Data = LoadForTest(*this);
+	if (!Data) { return false; }
+	int32 Moments = 0;
+	for (uint32 G = 0; G < 12; ++G)
+	{
+		EventLog Log;
+		FScriptLog Scripts;
+		if (!PlayGame(*this, *Data, MakeSetup(*Data, 900 + G), Log, Scripts)) { return false; }
+		FKbuMatch Past(Data.ToSharedRef());
+		FString Error;
+		TestTrue(TEXT("열기"), Past.Open(Log.events, 5, Error) && Past.Done());
+		TestEqual(TEXT("이벤트 수"), static_cast<int32>(Past.Replay().ShownEvents().size()), static_cast<int32>(Log.events.size()));
+		const auto& End = std::get<GameEndData>(Log.events.back().data);
+		TestEqual(TEXT("원정 점수"), Past.Replay().Board().Score[0], End.scoreAway);
+		TestEqual(TEXT("홈 점수"), Past.Replay().Board().Score[1], End.scoreHome);
+		for (const FString& M : Past.Replay().Mismatches()) { AddError(FString::Printf(TEXT("경기 %u %s"), G, *M)); }
+		for (const FKbuHighlight& H : Past.Highlights())
+		{
+			++Moments;
+			const auto Clip = Past.MakeClip(H.PitchSeq);
+			if (!TestTrue(*(TEXT("다시보기 ") + H.Label), Clip.IsValid())) { continue; }
+			for (int32 I = 0; I < 100000 && !Clip->CaughtUp(); ++I) { Clip->Advance(1.0 / 30.0); }
+			TestTrue(TEXT("끝까지"), Clip->CaughtUp() && Clip->Mismatches().IsEmpty());
+		}
+	}
+	TestTrue(TEXT("하이라이트가 있다"), Moments > 20);
+	AddInfo(FString::Printf(TEXT("[KBU] 지난 경기 12개, 하이라이트 %d개"), Moments));
+	return true;
+}
+
 // UE 좌표로 바꾼 궤적이 코어 값과 맞는다: 투구 통과 ±1cm, 타구 처리 지점 ±30cm·시간 ±0.05초 (1,000타구 이상)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKbuTrajectoryTest, "KBU.Replay.Trajectory", Flags)
 bool FKbuTrajectoryTest::RunTest(const FString&)

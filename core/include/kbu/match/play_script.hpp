@@ -97,6 +97,10 @@ public:
 PlayScript BuildPlayScript(const data::LoadedPack& pack, const PlateContext& ctx, const PlayResult& play,
                            const BattedBallData* ball, int buntDir, std::uint32_t anchorSeq);
 
+// 끝난 경기의 이벤트만으로 연출 자료를 다시 만든다 (지난 경기 다시 보기). 선수 능력치는 pack 의 지금 값을 쓴다.
+// 이벤트에 없는 것은 빠진다: 사람이 지시한 수비 대형, 득점으로 인정되지 않은 주자의 움직임.
+std::vector<PlayScript> RebuildPlayScripts(const data::LoadedPack& pack, const std::vector<GameEvent>& events);
+
 // 플레이가 없을 때 야수가 서 있는 곳과 베이스 위치 (cm, tSec·z 는 0). base: 1~3, 그 밖은 홈
 ScriptPoint FielderSpot(domain::Position pos, DefenseAlignment alignment = DefenseAlignment::Normal);
 ScriptPoint BasePoint(int base);

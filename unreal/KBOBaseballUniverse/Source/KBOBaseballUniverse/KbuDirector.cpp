@@ -541,7 +541,7 @@ void AKbuDirector::StartMatch()
 		M = FMotion();
 	}
 	const auto& Pack = Current->Pack();
-	const auto Home = Current->Game().CurrentSetup().home.team;
+	const auto Home = Current->Setup().home.team;
 	const bool bNightGame = GetGameInstance()->GetSubsystem<UKbuSession>()->bNight;
 	if (GetGameInstance()->GetSubsystem<UKbuSession>()->Practicing() && Stadium && BuiltHome == Home && bBuiltNight == bNightGame)
 	{
@@ -556,7 +556,7 @@ void AKbuDirector::StartMatch()
 	const auto& Park = Pack.GetStadium(Pack.GetTeam(Home).homeStadium);
 	Stadium->Build(Park, TeamColor(Pack, Home), GetGameInstance()->GetSubsystem<UKbuSession>()->bNight);
 	// 코어에는 경기 중 하늘 상태가 없다. 그 구장·그 달의 강수 확률에 맞춰 시드로 정하는 화면 장식이고 결과에는 영향이 없다
-	const auto Setup = Current->Game().CurrentSetup();
+	const auto Setup = Current->Setup();
 	const bool bDome = Park.roof == kbu::domain::Roof::Dome;
 	const double Wet = Park.monthlyRainProb[FMath::Clamp(Setup.month, 1, 12) - 1];
 	const double Pick = FRandomStream(static_cast<int32>(Setup.seed ^ (Setup.seed >> 32))).FRand();
@@ -749,7 +749,7 @@ void AKbuDirector::ShowUmpires(bool bBehindPlate)
 void AKbuDirector::DressTeams(int32 Batting)
 {
 	ShownTeam = Batting;
-	const auto Setup = Current->Game().CurrentSetup();
+	const auto Setup = Current->Setup();
 	const FLinearColor Colors[2] = {TeamColor(Current->Pack(), Setup.away.team), TeamColor(Current->Pack(), Setup.home.team)};
 	for (int32 I = 0; I < Pawns.Num(); ++I)
 	{

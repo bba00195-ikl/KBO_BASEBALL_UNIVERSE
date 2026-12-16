@@ -6,6 +6,7 @@
 #include "kbu/persist/event_codec.hpp"
 #include "kbu/random/rng.hpp"
 
+#include "kbu_sqlite_rename.h" // sqlite3.h 보다 먼저
 #include <sqlite3.h>
 
 #include <algorithm>
@@ -583,7 +584,8 @@ public:
         sqlite3_bind_blob(st, i, s.data(), static_cast<int>(s.size()), SQLITE_TRANSIENT);
     }
     void Null(int i) { sqlite3_bind_null(st, i); }
-    int Step() { return sqlite3_step(st); }
+    int Step() { return last = sqlite3_step(st); }
+    bool Done() const { return rc == SQLITE_OK && last == SQLITE_DONE; } // 끝까지 읽었는지 (중간 오류와 구분)
     void Reset()
     {
         sqlite3_reset(st);
@@ -606,6 +608,7 @@ public:
 private:
     sqlite3_stmt* st = nullptr;
     int rc = SQLITE_OK;
+    int last = SQLITE_OK;
 };
 
 Error DbError(sqlite3* db, const std::string& what)
@@ -1279,6 +1282,9 @@ Result<std::unique_ptr<Universe>> LoadUniverse(const std::filesystem::path& file
             }
             s.seasons.push_back(std::move(ls));
         }
+        if (!q.Done()) {
+            return DbError(h, "저장 파일 읽기 실패");
+        }
     }
     {
         Stmt q(h, (std::string("SELECT ") + kGameColumns + " FROM game WHERE year = ? ORDER BY id").c_str());
@@ -1290,6 +1296,9 @@ Result<std::unique_ptr<Universe>> LoadUniverse(const std::filesystem::path& file
             }
             s.games.push_back(std::move(g).Value());
         }
+        if (!q.Done()) {
+            return DbError(h, "저장 파일 읽기 실패");
+        }
     }
     {
         Stmt q(h, "SELECT data FROM season_archive ORDER BY year, league");
@@ -1299,6 +1308,9 @@ Result<std::unique_ptr<Universe>> LoadUniverse(const std::filesystem::path& file
                 return st.GetError();
             }
             s.archives.push_back(std::move(a));
+        }
+        if (!q.Done()) {
+            return DbError(h, "저장 파일 읽기 실패");
         }
     }
     // 선수 상태 (스키마 1 파일에는 없음 → 팩에서 만든다)
@@ -1316,6 +1328,9 @@ Result<std::unique_ptr<Universe>> LoadUniverse(const std::filesystem::path& file
             players.push_back(std::move(row.player));
             s.people.push_back(std::move(row.person));
         }
+        if (!q.Done()) {
+            return DbError(h, "저장 파일 읽기 실패");
+        }
     }
     {
         Stmt q(h, "SELECT data FROM staff ORDER BY id");
@@ -1325,6 +1340,9 @@ Result<std::unique_ptr<Universe>> LoadUniverse(const std::filesystem::path& file
                 return r.GetError();
             }
             s.staff.push_back(std::move(st));
+        }
+        if (!q.Done()) {
+            return DbError(h, "저장 파일 읽기 실패");
         }
     }
     // 이번 시즌 거래·부상
@@ -1358,6 +1376,9 @@ Result<std::unique_ptr<Universe>> LoadUniverse(const std::filesystem::path& file
             t.value = static_cast<int>(q.ColInt(7));
             s.txns.push_back(std::move(t));
         }
+        if (!q.Done()) {
+            return DbError(h, "저장 파일 읽기 실패");
+        }
         Stmt i(h, "SELECT player_id, team_id, injury, start, until, in_game FROM injury WHERE start >= ? ORDER BY seq");
         i.Text(1, Date::FromYmd(s.year, 1, 1).ToString());
         while (i.Ok() && i.Step() == SQLITE_ROW) {
@@ -1371,6 +1392,9 @@ Result<std::unique_ptr<Universe>> LoadUniverse(const std::filesystem::path& file
             r.until = Date::Parse(i.ColText(4)).value_or(Date());
             r.inGame = i.ColInt(5) != 0;
             s.injuryLog.push_back(std::move(r));
+        }
+        if (!i.Done()) {
+            return DbError(h, "저장 파일 읽기 실패");
         }
         s.savedInjuries = s.injuryLog.size();
         if (blobVersion < 2) {

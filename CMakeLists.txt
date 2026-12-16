@@ -56,7 +56,18 @@ add_library(kbu_sqlite3 STATIC ${sqlite3src_SOURCE_DIR}/sqlite3.c)
 target_include_directories(kbu_sqlite3 PUBLIC ${sqlite3src_SOURCE_DIR})
 target_compile_definitions(kbu_sqlite3 PRIVATE SQLITE_THREADSAFE=2 SQLITE_DEFAULT_FOREIGN_KEYS=1
     SQLITE_OMIT_LOAD_EXTENSION SQLITE_DQS=0)
-target_compile_options(kbu_sqlite3 PRIVATE /W0)
+# 언리얼 엔진도 SQLite 를 품고 있어, 패키지(한 덩어리 실행 파일)에서는 같은 이름끼리 엔진 것으로 묶인다.
+# 우리 함수 이름에 kbu_ 를 붙여 섞이지 않게 한다 (save.cpp 는 sqlite3.h 앞에 이 헤더를 넣는다).
+file(READ ${sqlite3src_SOURCE_DIR}/sqlite3.h KBU_SQLITE_HEADER)
+string(REGEX MATCHALL "sqlite3_[a-z0-9_]+" KBU_SQLITE_NAMES "${KBU_SQLITE_HEADER}")
+list(REMOVE_DUPLICATES KBU_SQLITE_NAMES)
+set(KBU_SQLITE_RENAME "#pragma once\n")
+foreach(name IN LISTS KBU_SQLITE_NAMES)
+    string(APPEND KBU_SQLITE_RENAME "#define ${name} kbu_${name}\n")
+endforeach()
+file(GENERATE OUTPUT ${CMAKE_BINARY_DIR}/kbu_sqlite/kbu_sqlite_rename.h CONTENT "${KBU_SQLITE_RENAME}")
+target_include_directories(kbu_sqlite3 PUBLIC ${CMAKE_BINARY_DIR}/kbu_sqlite)
+target_compile_options(kbu_sqlite3 PRIVATE /W0 /FIkbu_sqlite_rename.h)
 file(GLOB KBU_ZSTD_SOURCES ${zstdsrc_SOURCE_DIR}/lib/common/*.c ${zstdsrc_SOURCE_DIR}/lib/compress/*.c
     ${zstdsrc_SOURCE_DIR}/lib/decompress/*.c)
 add_library(kbu_zstd STATIC ${KBU_ZSTD_SOURCES})

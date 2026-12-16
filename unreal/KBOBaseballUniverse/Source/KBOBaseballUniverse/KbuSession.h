@@ -50,6 +50,9 @@ public:
 	TArray<FString> SaveFiles() const;
 	FString SavePath(const FString& File) const { return SaveDirectory() / File; }
 	void Advance(EKbuAdvance Mode);
+	bool OpenPast(kbu::GameId Id); // 올해 끝난 경기를 기록지·중계·다시보기로 연다
+	FString PastDay; // 보고 있는 지난 경기의 날짜
+	bool ViewingPast() const { return Playing && Playing->Recorded(); }
 	void LeaveMatch(); // 경기 화면을 닫는다. 구단 운영이면 시즌 진행이 이어진다
 	void SkipPlateAppearance() { bSkip = !bHold; }
 	void DelegateRest(); // 남은 경기를 AI 에게 맡기고 빨리 넘긴다
@@ -107,6 +110,7 @@ public:
 
 private:
 	void Enter(TSharedRef<FKbuMatch> Next, int32 InSide);
+	static bool NightOn(const kbu::calendar::Date& Day);
 	kbu::match::ControlConfig Control() const; // [0] 칸만
 	FKbuPlaySettings PlaySettings() const;
 	static FString SaveDirectory();

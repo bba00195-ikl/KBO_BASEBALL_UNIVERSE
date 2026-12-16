@@ -462,6 +462,19 @@ TEST(Persist_Save, LoadRejectsBadFiles)
         ASSERT_TRUE(db.Value()->Exec("CREATE TABLE x(a);").Ok());
     }
     EXPECT_FALSE(persist::LoadUniverse(junk).Ok());
+
+    // 경기 표를 읽지 못하면 "치른 경기 없음"으로 넘어가지 않고 실패해야 한다
+    const auto broken = TempFile("broken.kbu");
+    auto u = MakeUniverse(7);
+    ASSERT_TRUE(u->AdvanceTo(Date::FromYmd(2026, 4, 5)).Ok());
+    ASSERT_TRUE(persist::SaveUniverse(*u, broken).Ok());
+    ASSERT_TRUE(persist::LoadUniverse(broken).Ok());
+    {
+        auto db = persist::Database::Open(broken, false);
+        ASSERT_TRUE(db.Ok());
+        ASSERT_TRUE(db.Value()->Exec("DROP TABLE game;").Ok());
+    }
+    EXPECT_FALSE(persist::LoadUniverse(broken).Ok());
 }
 
 Status DummyMigration(persist::Database& db)

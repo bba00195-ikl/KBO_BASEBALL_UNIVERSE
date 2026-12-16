@@ -58,8 +58,37 @@ bool FKbuMatch::Start(const kbu::match::GameSetup& Setup, const kbu::match::Cont
 	return true;
 }
 
+bool FKbuMatch::Open(std::vector<kbu::match::GameEvent> InEvents, int32 Month, FString& OutError)
+{
+	using namespace kbu::match;
+	if (InEvents.empty() || InEvents.front().type != EventType::GameStart)
+	{
+		OutError = TEXT("이 경기의 자세한 기록이 남아 있지 않습니다");
+		return false;
+	}
+	const auto& Info = std::get<GameStartData>(InEvents.front().data);
+	GameSetup S;
+	S.away.team = Info.away;
+	S.home.team = Info.home;
+	S.seed = Info.seed;
+	S.month = Month;
+	Record = S;
+	AllScripts = RebuildPlayScripts(GamePack, InEvents);
+	Player.Append(InEvents, AllScripts, true);
+	for (int32 I = 0; I < 1000 && (I == 0 || !Player.CaughtUp()); ++I)
+	{
+		Player.Advance(100000.0);
+	}
+	bCoreDone = true;
+	return true;
+}
+
 void FKbuMatch::Tick(double DeltaSec)
 {
+	if (Record)
+	{
+		return; // 이미 끝까지 재생해 두었다
+	}
 	// 멈췄는지를 먼저 본다: 멈춘 뒤에 꺼낸 이벤트에는 그때까지의 것이 모두 들어 있다
 	const bool bFinished = Core.Finished();
 	const bool bStopped = bFinished || Core.Pending().has_value();

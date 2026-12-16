@@ -416,7 +416,8 @@ std::string RenderTextLog(const data::LoadedPack& pack, const std::vector<GameEv
         }
         case EventType::Run: {
             const auto& d = std::get<RunData>(e.data);
-            ++score[bat];
+            score[kAway] = s.scoreAway; // 득점이 반영된 값 (일부 이벤트만 넣어도 점수가 맞는다)
+            score[kHome] = s.scoreHome;
             pendingRuns += Printf("    ▶ %s 홈인 (%d:%d)\n", Name(pack, d.runner).c_str(), score[kAway], score[kHome]);
             break;
         }
@@ -463,6 +464,8 @@ std::string RenderTextLog(const data::LoadedPack& pack, const std::vector<GameEv
             break;
         }
         case EventType::InningEnd:
+            score[kAway] = s.scoreAway;
+            score[kHome] = s.scoreHome;
             out += Printf("  (%d회%s 종료  %d:%d)\n", s.inning, s.half == Half::Top ? "초" : "말", score[kAway],
                           score[kHome]);
             break;

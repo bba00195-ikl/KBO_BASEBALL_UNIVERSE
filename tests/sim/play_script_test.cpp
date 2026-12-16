@@ -87,6 +87,69 @@ TEST(Play_Script, EventsAreIdenticalWithScripts)
     }
 }
 
+// 이닝 하나만 넣어도 전체 중계와 같은 문장이 나온다 (화면은 이닝·타석 단위로 나눠 보여 준다)
+TEST(Play_Script, TextLogByInning)
+{
+    for (std::size_t g = 0; g < 20; ++g) {
+        const auto ev = PlayOne(g).log.events;
+        const std::string whole = RenderTextLog(TestPack(), ev);
+        for (std::size_t i = 1; i < ev.size(); ++i) {
+            if (ev[i].type != EventType::InningStart) {
+                continue;
+            }
+            std::vector<GameEvent> part{ev.front()};
+            std::size_t k = i;
+            do {
+                part.push_back(ev[k++]);
+            } while (k < ev.size() && ev[k - 1].type != EventType::InningEnd);
+            const std::string text = RenderTextLog(TestPack(), part);
+            const std::string body = text.substr(text.find("\n---") + 1);
+            ASSERT_NE(whole.find(body), std::string::npos) << "경기 " << g << "\n" << body;
+        }
+    }
+}
+
+// 이벤트만으로 다시 만든 연출 자료가 경기 중에 나온 것과 같다 (지난 경기 다시 보기)
+TEST(Play_Script, RebuiltFromEvents)
+{
+    int plays = 0;
+    int uncounted = 0; // 득점으로 인정되지 않은 주자가 있어 다른 것
+    for (std::size_t g = 0; g < 200; ++g) {
+        const Played p = PlayOne(g);
+        const auto again = RebuildPlayScripts(TestPack(), p.log.events);
+        ASSERT_EQ(again.size(), p.scripts.scripts.size()) << "경기 " << g;
+        for (std::size_t i = 0; i < again.size(); ++i) {
+            const PlayScript& a = p.scripts.scripts[i];
+            const PlayScript& b = again[i];
+            const std::string where = "경기 " + std::to_string(g) + " 이벤트 " + std::to_string(a.anchorSeq);
+            ++plays;
+            ASSERT_EQ(a.anchorSeq, b.anchorSeq) << where;
+            if (a.kind != b.kind) { // 폭투와 포일은 움직임이 같다
+                ASSERT_TRUE(a.kind == PlayKind::WildPitch || a.kind == PlayKind::PassedBall) << where;
+                ASSERT_TRUE(b.kind == PlayKind::WildPitch || b.kind == PlayKind::PassedBall) << where;
+            }
+            ASSERT_EQ(a.bunt, b.bunt) << where;
+            ASSERT_EQ(a.homeRun, b.homeRun) << where;
+            ASSERT_EQ(a.caught, b.caught) << where;
+            for (std::size_t f = 0; f < 9; ++f) {
+                ASSERT_EQ(a.fielders[f].player, b.fielders[f].player) << where;
+            }
+            if (a.runners.size() != b.runners.size()) {
+                ASSERT_GT(a.runners.size(), b.runners.size()) << where;
+                ++uncounted;
+                continue;
+            }
+            ASSERT_EQ(a.hasFielder, b.hasFielder) << where;
+            ASSERT_EQ(a.fieldedBy, b.fieldedBy) << where;
+            ASSERT_NEAR(a.fieldSec, b.fieldSec, 0.06) << where; // 저장된 타구는 0.001 단위로 맞춘 값이다
+            ASSERT_EQ(a.throws.size(), b.throws.size()) << where;
+            ASSERT_NEAR(a.durationSec, b.durationSec, 0.2) << where;
+        }
+    }
+    std::printf("플레이 %d, 인정되지 않은 주자 %d\n", plays, uncounted);
+    EXPECT_LT(uncounted * 20, plays);
+}
+
 TEST(Play_Script, TimesAgreeWithResults)
 {
     int plays = 0;

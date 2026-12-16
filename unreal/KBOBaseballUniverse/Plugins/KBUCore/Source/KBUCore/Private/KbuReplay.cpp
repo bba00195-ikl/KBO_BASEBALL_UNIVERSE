@@ -11,11 +11,14 @@ constexpr double ResultSec = 3.0;
 constexpr double ResetSec = 2.5;       // 플레이 뒤 제자리로
 constexpr double ReactSec = 0.35;      // 야수 반응 시간 (코어 연출 자료와 같은 값)
 constexpr double JogCmPerSec = 550.0;  // 볼넷 진루
-constexpr double ReturnCmPerSec = 800.0;
+constexpr double ReturnCmPerSec = 750.0;
+constexpr double BackAccel = 1100.0;   // 제자리로 돌아갈 때의 가속 (cm/s²)
 constexpr double HandZ = 130.0;        // 야수가 든 공의 높이
 constexpr double GloveSec = 0.25;       // 공이 글러브에서 손 높이로 가는 시간
 constexpr double BoxCm = 80.0;
 constexpr double SwingSec = 0.17; // 스윙 시작부터 맞을 때까지
+constexpr double LeadCm[3] = {330.0, 430.0, 280.0}; // 루별 리드 (코어의 주루 시간은 3.5m 리드를 전제로 한다)
+constexpr double SecondaryCm = 130.0;               // 투구와 함께 더 나가는 거리
 const FVector CatcherMitt(0.0, -120.0, 70.0);
 
 FVector2D Flat(const ScriptPoint& P) { return FVector2D(P.x, P.y); }
@@ -25,6 +28,23 @@ FVector InHand(const FVector2D& P) { return FVector(P.X, P.Y, HandZ); }
 int32 Idx(kbu::domain::Position P) { return static_cast<int32>(P) - 1; }
 FVector ToVec(const Vec3& V) { return FVector(V.x, V.y, V.z); }
 Vec3 ToCore(const FVector& V) { return {V.X, V.Y, V.Z}; }
+
+// Sec 초 동안 가는 거리의 비율. 처음 Up 초에 속도를 붙이고 마지막 Down 초에 줄인다
+double Ease(double T, double Sec, double Up, double Down)
+{
+	Up = FMath::Min(Up, Sec * 0.25);
+	Down = FMath::Min(Down, Sec * 0.25);
+	const double Top = 1.0 / FMath::Max(Sec - (Up + Down) * 0.5, 0.001);
+	if (T <= 0.0 || T >= Sec)
+	{
+		return T <= 0.0 ? 0.0 : 1.0;
+	}
+	if (T < Up)
+	{
+		return Top * T * T * 0.5 / Up;
+	}
+	return T < Sec - Down ? Top * (T - Up * 0.5) : 1.0 - Top * FMath::Square(Sec - T) * 0.5 / Down;
+}
 
 FVector MoveTo(const FVector& A, const FVector& B, double T, double Sec)
 {
@@ -151,6 +171,7 @@ bool FKbuReplay::BuildNext()
 			Next.Kind = EScene::Pitch;
 			ShownPitch = E.seq;
 			bSwingKnown = false;
+			bBunt = false;
 			PitchCalled.reset();
 			SinceSwing = 1000.0;
 			Next.Pitch = PitchPath::Make(D, Pack.pitchTypes[D.pitchType], Pitcher,
@@ -301,7 +322,13 @@ void FKbuReplay::BuildPlay(FScene& Out, const PlayScript& S)
 	for (const ScriptRunner& R : S.runners)
 	{
 		const bool bFly = R.out && (R.outKind == OutKind::Fly || R.outKind == OutKind::InfieldFly);
-		Out.Runners.push_back({R.player, R.from, R.to, R.out, R.startSec, R.arriveSec, bFly ? 650.0 : 0.0, !bFly && !S.homeRun && !R.slide && ((R.from == kBatter && R.to == 1) || R.to == kHomePlate)});
+		Out.Runners.push_back({R.player, R.from, R.to, R.out, R.startSec, R.arriveSec, bFly ? 650.0 : 0.0, !bFly && !R.slide && (R.to == kHomePlate || (!S.homeRun && R.from == kBatter && R.to == 1))});
+		Out.Runners.back().bSlide = R.slide;
+		if (R.from > 0 && LeadWho[R.from - 1] == R.player)
+		{
+			Out.Runners.back().Lead = Leads[R.from - 1];
+			Out.Runners.back().bTagUp = S.caught;
+		}
 	}
 	AddActs(Out, S);
 	// 마지막에 공을 가진 야수가 투수에게 돌려준다 (사람이 던질 수 있는 속도로)
@@ -312,14 +339,14 @@ void FKbuReplay::BuildPlay(FScene& Out, const PlayScript& S)
 	}
 	for (int32 I = 0; I < 9; ++I) // 모두 제자리로 돌아갈 때까지 기다린다
 	{
-		const double Back = FVector2D::Distance(Out.Routes[I].back().Pos, Spot(I)) / ReturnCmPerSec;
+		const double Back = FVector2D::Distance(Out.Routes[I].back().Pos, Spot(I)) / ReturnCmPerSec + 0.7;
 		Out.Duration = FMath::Max(Out.Duration, Out.PlayEnd + Back);
 	}
 	Out.Script = S;
 }
 
 // 슬라이딩·태그·다이빙·송구 동작의 시각을 코어 기록에서 뽑는다
-void FKbuReplay::AddActs(FScene& Out, const PlayScript& S)
+void FKbuReplay::AddActs(FScene& Out, const PlayScript& S) const
 {
 	auto HolderAt = [&S](double T)
 	{
@@ -333,10 +360,14 @@ void FKbuReplay::AddActs(FScene& Out, const PlayScript& S)
 	for (const ScriptRunner& R : S.runners)
 	{
 		const FVector2D To = Base(R.to);
-		const FVector2D Dir = (To - Base(R.to - 1)).GetSafeNormal();
+		const FVector2D Dir = (To - Base(R.to > R.from ? R.to - 1 : R.to + 1)).GetSafeNormal();
 		if (R.slide)
 		{
 			Out.Acts.push_back({9 + R.from, EKbuAct::Slide, R.arriveSec, 0.45, 0.9, To + Dir * 500.0});
+		}
+		if (S.kind == PlayKind::Pickoff && R.to == R.from) // 손부터 돌아간다
+		{
+			Out.Acts.push_back({9 + R.from, EKbuAct::Dive, R.arriveSec, 0.35, 0.9, To + Dir * 500.0});
 		}
 		const int32 Holder = HolderAt(R.arriveSec);
 		if (R.out && R.outKind == OutKind::Tag && Holder >= 0)
@@ -361,14 +392,35 @@ void FKbuReplay::AddActs(FScene& Out, const PlayScript& S)
 		Out.Acts.push_back({From, bTurn ? EKbuAct::Turn : EKbuAct::Throw, T.releaseSec, FMath::Clamp(T.releaseSec - Ready, 0.0, 0.4), 0.5, Target});
 		const bool bAgain = I + 1 < S.throws.size() && S.throws[I + 1].from == T.to;
 		const bool bTag = std::any_of(S.runners.begin(), S.runners.end(), [&T](const ScriptRunner& R) { return R.out && R.outKind == OutKind::Tag && R.to == T.base; });
+		for (auto& W : Out.Routes[To]) // 베이스 한가운데는 주자의 자리다. 공이 오는 쪽 베이스 끝에 선다
+		{
+			W.Pos += !bTag && FVector2D::Distance(W.Pos, Base(T.base)) < 1.0 ? (T.base == kHomePlate ? FVector2D(60.0, 15.0) : (Source - Base(T.base)).GetSafeNormal() * 48.0) : FVector2D::ZeroVector;
+		}
 		if (T.forOut && !bAgain && !bTag)
 		{
 			Out.Acts.push_back({To, EKbuAct::Stretch, T.arriveSec, 0.5, 0.25, Source});
 		}
 	}
+	if (S.kind == PlayKind::Pickoff && S.runners.empty() && LeadWho[0].IsValid() && Leads[0] > 200.0) // 살아 돌아간 견제
+	{
+		Out.Acts.push_back({10, EKbuAct::Dive, 0.95, 0.35, 0.9, Base(1) + (Base(1) - Base(2)).GetSafeNormal() * 500.0});
+	}
 	if (!S.hasFielder || !Out.Ball || S.homeRun)
 	{
 		return;
+	}
+	// 머리 위로 오는 공은 뛰어올라 잡는다. 담장 바로 앞에서는 조금 낮아도 뛴다
+	{
+		const ScriptFielder& J = S.fielders[Idx(S.fieldedBy)];
+		const FVector2D Spot2(J.toX, J.toY);
+		const double Height = Out.Ball->At(S.fieldSec).z;
+		const double Wall = kbu::match::StatisticalModel::FenceDistanceCm(Pack.GetStadium(GameInfo.stadium), FMath::RadiansToDegrees(FMath::Atan2(J.toX, J.toY))) - Spot2.Size();
+		if (S.caught && (Height > 195.0 || (Wall < 260.0 && Height > 100.0)))
+		{
+			Out.bJump = true;
+			Out.Acts.push_back({Idx(J.pos), EKbuAct::Jump, S.fieldSec, 0.32, 0.45, Wall < 260.0 ? Spot2 * 1.1 : FVector2D::ZeroVector});
+			return;
+		}
 	}
 	// 다이빙: 전력으로 달려 겨우 닿는 낮은 공이고, 바로 던질 필요가 없을 때
 	const ScriptFielder& F = S.fielders[Idx(S.fieldedBy)];
@@ -391,10 +443,11 @@ void FKbuReplay::BuildAdvance(FScene& Out)
 {
 	Out.Kind = EScene::Advance;
 	Out.Duration = 1.0;
-	auto Add = [&Out](kbu::PlayerId Player, int32 From, int32 To)
+	auto Add = [this, &Out](kbu::PlayerId Player, int32 From, int32 To)
 	{
 		const double Sec = 0.3 + FMath::Max(1, To - From) * FVector2D::Distance(Base(0), Base(1)) / JogCmPerSec;
 		Out.Runners.push_back({Player, From, To, false, 0.3, Sec, 0.0});
+		Out.Runners.back().Lead = From > 0 && LeadWho[From - 1] == Player ? Leads[From - 1] : 0.0;
 		Out.Duration = FMath::Max(Out.Duration, Sec + 0.5);
 	};
 	for (const GameEvent& E : Out.Events)
@@ -595,8 +648,7 @@ FVector2D FKbuReplay::Along(const std::vector<FWaypoint>& Route, int32 Fielder, 
 		if (T < Route[I].T)
 		{
 			const double Begin = I == 1 ? FMath::Min(ReactSec, Route[1].T * 0.5) : Route[I - 1].T;
-			const double K = FMath::Clamp((T - Begin) / FMath::Max(Route[I].T - Begin, 0.01), 0.0, 1.0);
-			return FMath::Lerp(Route[I - 1].Pos, Route[I].Pos, K);
+			return FMath::Lerp(Route[I - 1].Pos, Route[I].Pos, Ease(T - Begin, FMath::Max(Route[I].T - Begin, 0.01), 0.35, 0.3));
 		}
 	}
 	return Route.empty() ? Spot(Fielder) : Route.back().Pos;
@@ -604,10 +656,11 @@ FVector2D FKbuReplay::Along(const std::vector<FWaypoint>& Route, int32 Fielder, 
 
 FVector2D FKbuReplay::RunnerPos(const FRunner& R, double T, double BoxX)
 {
+	const double Part = Ease(T - R.Start, FMath::Max(R.Arrive - R.Start, 0.01), 0.5, R.bThrough || R.bOut || R.bSlide ? 0.0 : 0.4);
 	if (R.To <= R.From)
 	{
 		const FVector2D BatterBox(BoxX, 0.0);
-		return R.From == 0 ? BatterBox : Base(R.From);
+		return R.From == 0 ? BatterBox : FMath::Lerp(Base(R.From) + (Base(R.From + 1) - Base(R.From)).GetSafeNormal() * R.Lead, Base(R.From), Part);
 	}
 	const FVector2D BatterBox(BoxX, 0.0);
 	auto Point = [&BatterBox](int32 B) { return B == 0 ? BatterBox : Base(B); };
@@ -616,7 +669,8 @@ FVector2D FKbuReplay::RunnerPos(const FRunner& R, double T, double BoxX)
 	{
 		Total += FVector2D::Distance(Point(B), Point(B + 1));
 	}
-	double Run = Total * FMath::Clamp((T - R.Start) / FMath::Max(R.Arrive - R.Start, 0.01), 0.0, 1.0);
+	const double Lead = R.bTagUp ? FMath::Max(0.0, R.Lead - 450.0 * FMath::Clamp(T, 0.0, R.Start)) : R.Lead;
+	double Run = FMath::Lerp(Lead, Total, Part);
 	if (R.MaxSpeed > 0.0)
 	{
 		Run = FMath::Min(Run, R.MaxSpeed * FMath::Clamp(T - R.Start, 0.0, R.Arrive - R.Start));
@@ -626,14 +680,21 @@ FVector2D FKbuReplay::RunnerPos(const FRunner& R, double T, double BoxX)
 		const double Leg = FVector2D::Distance(Point(B), Point(B + 1));
 		if (Run <= Leg)
 		{
-			return FMath::Lerp(Point(B), Point(B + 1), Run / Leg);
+			// 1루로는 파울 쪽 길로 달린다 (공을 받는 1루수와 부딪치지 않게)
+			const double Lane = B == 0 ? 45.0 * FMath::SmoothStep(0.5, 0.9, Run / Leg) : 0.0;
+			return FMath::Lerp(Point(B), Point(B + 1), Run / Leg) + FVector2D(0.7071, -0.7071) * Lane;
 		}
 		Run -= Leg;
 	}
 	if (R.bThrough && T > R.Arrive)
 	{
 		const FVector2D Dir = (Base(R.To) - Base(R.To - 1)).GetSafeNormal();
-		return Base(R.To) + Dir * 400.0 * FMath::Sin(UE_DOUBLE_PI * FMath::Min((T - R.Arrive) / 2.2, 1.0));
+		if (R.To == kHomePlate) // 홈을 밟고 그대로 지나간다
+		{
+			return Base(R.To) + Dir * 420.0 * (1.0 - FMath::Square(1.0 - FMath::Min((T - R.Arrive) / 1.3, 1.0)));
+		}
+		const double K = FMath::Min((T - R.Arrive) / 2.2, 1.0);
+		return Base(R.To) + Dir * 400.0 * FMath::Sin(UE_DOUBLE_PI * K) + (R.To == 1 ? FVector2D(0.7071, -0.7071) * 45.0 * (1.0 - K) : FVector2D::ZeroVector);
 	}
 	return Base(R.To);
 }
@@ -665,7 +726,7 @@ FVector FKbuReplay::BallAt(double T) const
 			if (T < Held || S.homeRun)
 			{
 				FVector P = ToVec(Scene->Ball->At(T));
-				if (bInAir && !S.homeRun && !Scene->bDive) // 잡는 높이와 손 높이의 차이만 마지막 순간에 잇는다
+				if (bInAir && !S.homeRun && !Scene->bDive && !Scene->bJump) // 잡는 높이와 손 높이의 차이만 마지막 순간에 잇는다
 				{
 					const double K = FMath::Clamp(1.0 - (Held - T) / GloveSec, 0.0, 1.0);
 					P.Z += (HandZ - Scene->Ball->At(Held).z) * K;
@@ -708,10 +769,10 @@ FVector FKbuReplay::BallAt(double T) const
 			Holder = Idx(Throw.to);
 		}
 		FVector Hand = InHand(RoutePos(Holder, T));
-		const double Lift = Scene->bDive ? 1.0 : GloveSec;
-		if ((!bInAir || Scene->bDive) && S.hasFielder && Holder == Idx(S.fieldedBy) && T < Held + Lift) // 땅에서 주워 든다
+		const double Lift = Scene->bDive ? 1.0 : Scene->bJump ? 0.45 : GloveSec;
+		if ((!bInAir || Scene->bDive || Scene->bJump) && S.hasFielder && Holder == Idx(S.fieldedBy) && T < Held + Lift) // 땅에서 주워 든다
 		{
-			Hand.Z = FMath::Lerp(Scene->bDive ? Scene->Ball->At(Held).z : 4.0, HandZ, (T - Held) / Lift);
+			Hand.Z = FMath::Lerp(Scene->bDive || Scene->bJump ? Scene->Ball->At(Held).z : 4.0, HandZ, (T - Held) / Lift);
 		}
 		return T < Scene->PlayEnd || Holder == 0 ? Hand : MoveTo(InHand(RoutePos(Holder, Scene->PlayEnd)), Mound, T - Scene->PlayEnd, Scene->ReturnSec);
 	}
@@ -740,6 +801,7 @@ void FKbuReplay::SetSwing(PitchCall Call)
 		return;
 	}
 	bSwingKnown = true;
+	bBunt = Call == PitchCall::FoulBunt || (Call == PitchCall::InPlay && !Scripts.empty() && Scripts.front().bunt);
 	PitchCalled = Call;
 	if (Call == PitchCall::SwingingStrike || Call == PitchCall::Foul || Call == PitchCall::FoulTip || Call == PitchCall::InPlay)
 	{
@@ -758,6 +820,35 @@ void FKbuReplay::UpdateMotion(double DeltaSec)
 		{
 			SetSwing(std::get<PitchResultData>(Events[I].data).call);
 		}
+	}
+}
+
+// 투수가 공을 던질 때까지 리드하고, 공이 포수에게 가면 돌아온다
+void FKbuReplay::UpdateLeads(double DeltaSec)
+{
+	for (int32 B = 0; B < 3; ++B)
+	{
+		if (LeadWho[B] != State.Bases[B])
+		{
+			LeadWho[B] = State.Bases[B];
+			Leads[B] = 0.0;
+		}
+		if (!LeadWho[B].IsValid())
+		{
+			continue;
+		}
+		const bool bMoves = std::any_of(Scene->Runners.begin(), Scene->Runners.end(), [B](const FRunner& R) { return R.From == B + 1; });
+		double Target = 0.0;
+		double Speed = 260.0;
+		switch (Scene->Kind)
+		{
+		case EScene::Pitch: Target = LeadCm[B] + (SceneTime > WindupSec - 0.3 ? SecondaryCm : 0.0); break;
+		case EScene::Hold: Target = Scene->bCut || Scene->bBreak ? 0.0 : LeadCm[B]; break;
+		case EScene::Result: Target = SceneTime < 1.6 && Scene->Duration > 1.6 ? 60.0 : LeadCm[B]; break;
+		case EScene::Play: Speed = Scene->Script->kind == PlayKind::Pickoff && B == 0 ? (SceneTime > 0.25 ? 550.0 : 0.0) : 320.0; break;
+		default: break;
+		}
+		Leads[B] = bMoves ? 0.0 : FMath::FInterpConstantTo(Leads[B], Target, DeltaSec, Speed); // 뛰는 주자의 리드는 장면이 갖고 있다
 	}
 }
 
@@ -798,14 +889,24 @@ void FKbuReplay::UpdateView(double DeltaSec)
 		{
 			const FVector2D Target = Ahead ? FVector2D(Ahead->fielders[I].startX, Ahead->fielders[I].startY) : Spot(I);
 			const FVector2D To = Target - F.Pos;
-			const double Step = ReturnCmPerSec * DeltaSec;
-			F.Pos = To.Size() <= Step ? Target : F.Pos + To.GetSafeNormal() * Step;
+			const double Far = To.Size();
+			BackSpeed[I] = FMath::Min3(BackSpeed[I] + BackAccel * DeltaSec, ReturnCmPerSec, FMath::Sqrt(2.0 * BackAccel * Far) + 10.0); // 속도를 붙였다가 멈춘다
+			const double Step = BackSpeed[I] * DeltaSec;
+			F.Pos = Far <= Step ? Target : F.Pos + To.GetSafeNormal() * Step;
+			BackSpeed[I] = Far <= Step ? 0.0 : BackSpeed[I];
 		}
 	}
 	Picture.Batter = {State.Batter, FVector2D(BoxX(), 0.0), State.Batter.IsValid()};
+	UpdateLeads(DeltaSec);
 	for (int32 B = 0; B < 3; ++B)
 	{
-		Picture.Runners[B] = {State.Bases[B], Base(B + 1), State.Bases[B].IsValid()};
+		const FVector2D Way = (Base(B + 2) - Base(B + 1)).GetSafeNormal();
+		Picture.Runners[B] = {State.Bases[B], Base(B + 1) + Way * Leads[B], State.Bases[B].IsValid()};
+		if (Leads[B] > 1.0)
+		{
+			Picture.Runners[B].Act = EKbuAct::Lead;
+			Picture.Runners[B].Toward = Spot(0);
+		}
 	}
 	for (const FRunner& R : Scene->Runners)
 	{

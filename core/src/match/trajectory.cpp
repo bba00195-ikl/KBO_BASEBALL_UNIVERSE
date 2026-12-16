@@ -52,7 +52,9 @@ double CatchHeightCm(const BattedBallData& ball)
     // 최소 아래로 8m/s² 는 떨어지는 공이어야 한다 (위로 휘는 라이너 방지)
     const double t = ball.hangTimeSec;
     const double z = kContactZ + Vz(ball) * t - 4.0 * t * t;
-    return 100.0 * dm::Clamp(z, kBallZ, 1.5);
+    // 높은 직선타 열 개 중 하나는 머리 위에서 뛰어올라 잡는 것으로 그린다 (연출용, 판정과 무관)
+    const bool high = static_cast<long long>(ball.exitVeloKmh * 1000.0) % 10 == 0;
+    return 100.0 * dm::Clamp(z, kBallZ, high ? 2.4 : 1.5);
 }
 
 PitchPath PitchPath::Make(const PitchThrownData& pitch, const domain::PitchTypeDef& type, const domain::Player& pitcher,

@@ -236,7 +236,8 @@ bool FKbuActTest::RunTest(const FString&)
 {
 	const auto Data = LoadForTest(*this);
 	if (!Data) { return false; }
-	int32 Count[7] = {};
+	int32 Count[9] = {};
+	int32 Backs = 0; // 견제에 몸을 날려 돌아간 주자
 	double TagGap = 0.0;
 	double SlideGap = 0.0;
 	double DiveGap = 0.0;
@@ -257,7 +258,8 @@ bool FKbuActTest::RunTest(const FString&)
 			for (int32 I = 0; I < 13; ++I)
 			{
 				const FKbuPawnView& P = I < 9 ? V.Fielders[I] : I == 9 ? V.Batter : V.Runners[I - 10];
-				if (P.Act == EKbuAct::None || P.ActClock < 0.0 || P.ActClock >= Dt) { continue; } // 기준 시각의 프레임만
+				if (P.Act == EKbuAct::None || P.Act == EKbuAct::Lead || P.ActClock < 0.0 || P.ActClock >= Dt) { continue; } // 기준 시각의 프레임만
+				if (P.Act == EKbuAct::Dive && I >= 9) { ++Backs; continue; }
 				++Count[static_cast<int32>(P.Act)];
 				switch (P.Act)
 				{
@@ -291,13 +293,68 @@ bool FKbuActTest::RunTest(const FString&)
 			}
 		}
 	}
-	AddInfo(FString::Printf(TEXT("[KBU] 40경기 동작: 슬라이딩 %d (베이스와 %.0fcm), 다이빙 %d (공과 %.0fcm), 태그 %d (주자와 %.0fcm), 뻗어 받기 %d, 송구 %d, 병살 송구 %d (공과 %.0fcm)"),
-		Count[1], SlideGap, Count[2], DiveGap, Count[3], TagGap, Count[4], Count[5], Count[6], ThrowGap));
-	for (int32 I = 1; I < 7; ++I) { TestTrue(TEXT("모든 동작이 나온다"), Count[I] > 0); }
+	AddInfo(FString::Printf(TEXT("[KBU] 40경기 동작: 슬라이딩 %d (베이스와 %.0fcm), 다이빙 %d (공과 %.0fcm), 태그 %d (주자와 %.0fcm), 뻗어 받기 %d, 송구 %d, 병살 송구 %d (공과 %.0fcm), 점프 %d, 견제 귀루 %d"),
+		Count[1], SlideGap, Count[2], DiveGap, Count[3], TagGap, Count[4], Count[5], Count[6], ThrowGap, Count[7], Backs));
+	for (int32 I = 1; I < 8; ++I) { TestTrue(TEXT("모든 동작이 나온다"), Count[I] > 0); }
 	TestTrue(TEXT("슬라이딩은 베이스에서"), SlideGap < 20.0);
 	TestTrue(TEXT("다이빙은 공에서"), DiveGap < 70.0);
 	TestTrue(TEXT("태그는 주자 옆에서"), TagGap < 130.0);
 	TestTrue(TEXT("송구는 공에서"), ThrowGap < 80.0);
+	return true;
+}
+
+// 선수끼리 몸이 겹치는 일이 드물다. 태그는 닿는 것이 맞으므로 뺀다
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKbuOverlapTest, "KBU.Replay.Overlap", Flags)
+bool FKbuOverlapTest::RunTest(const FString&)
+{
+	const auto Data = LoadForTest(*this);
+	if (!Data) { return false; }
+	constexpr double Dt = 1.0 / 30.0;
+	constexpr int32 Games = 40;
+	TMap<FString, int32> Where;
+	int32 Total = 0;
+	for (uint32 G = 0; G < Games; ++G)
+	{
+		EventLog Log;
+		FScriptLog Scripts;
+		if (!PlayGame(*this, *Data, MakeSetup(*Data, 5000 + G), Log, Scripts)) { return false; }
+		FKbuReplay Replay(Data->Pack);
+		Replay.Append(Log.events, Scripts.Scripts, true);
+		double Close[13][13] = {};
+		for (int32 Guard = 0; Guard < 2000000 && !(Guard > 0 && Replay.CaughtUp()); ++Guard)
+		{
+			Replay.Advance(Dt);
+			const FKbuView& V = Replay.View();
+			auto Get = [&V](int32 I) -> const FKbuPawnView& { return I < 9 ? V.Fielders[I] : I == 9 ? V.Batter : V.Runners[I - 10]; };
+			for (int32 A = 0; A < 13; ++A)
+			{
+				for (int32 B = A + 1; B < 13; ++B)
+				{
+					const FKbuPawnView& P = Get(A);
+					const FKbuPawnView& Q = Get(B);
+					const bool bNear = P.bVisible && Q.bVisible && !Replay.SceneIsCut() && P.Act != EKbuAct::Tag && Q.Act != EKbuAct::Tag && FVector2D::Distance(P.Pos, Q.Pos) < 40.0;
+					const double Was = Close[A][B];
+					Close[A][B] = bNear ? Was + Dt : 0.0;
+					if (Was < 0.2 && Close[A][B] >= 0.2) // 스쳐 지나가는 것은 괜찮다
+					{
+						++Total;
+						const auto* S = Replay.Play();
+						++Where.FindOrAdd(FString::Printf(TEXT("%d-%d %s"), A + 1, B + 1, S ? *FString::Printf(TEXT("플레이%d%s"), static_cast<int32>(S->kind), Replay.SceneClock() > Replay.PlayEndSec() ? TEXT(" 뒤") : TEXT("")) : TEXT("사이")));
+					}
+				}
+			}
+		}
+	}
+	Where.ValueSort([](int32 A, int32 B) { return A > B; });
+	FString Text;
+	int32 N = 0;
+	for (const auto& W : Where)
+	{
+		if (++N > 12) { break; }
+		Text += FString::Printf(TEXT(" [%s: %d]"), *W.Key, W.Value);
+	}
+	AddInfo(FString::Printf(TEXT("[KBU] %d경기 겹침 %d회 (경기당 %.1f)%s"), Games, Total, static_cast<double>(Total) / Games, *Text));
+	TestTrue(TEXT("겹침은 경기당 1회 미만"), Total < Games);
 	return true;
 }
 

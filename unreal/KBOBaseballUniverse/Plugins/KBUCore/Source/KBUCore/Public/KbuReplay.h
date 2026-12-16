@@ -35,6 +35,8 @@ enum class EKbuAct : uint8
 	Stretch, // 한 발을 베이스에 두고 뻗어 송구 받기
 	Throw,   // 송구. 기준 시각 = 공이 손을 떠날 때
 	Turn,    // 병살: 받자마자 뛰면서 송구
+	Jump,    // 뛰어올라 잡기. 기준 시각 = 잡을 때
+	Lead,    // 주자 리드: 투수를 보며 옆걸음
 };
 
 struct FKbuPawnView
@@ -74,6 +76,7 @@ public:
 	int32 SceneIndex() const { return Scenes; } // 장면이 바뀔 때마다 1씩 는다
 	// 화면에서 공이 홈플레이트에 닿은 뒤 지난 시간(초, 닿기 전은 음수). 타격 타이밍의 기준이다 (docs/20 §3.10)
 	double PlateClock() const { return SincePlate; }
+	bool Bunting() const { return bBunt; } // 이번 공에 번트를 댄다
 	double PitchClock() const { return SinceRelease; } // 투수가 공을 놓은 뒤 시간 (놓기 전은 음수)
 	double SwingClock() const { return SinceSwing; }   // 타자가 스윙을 시작한 뒤 시간. 맞는 순간은 0.17초
 	std::optional<kbu::match::PitchCall> Call() const { return PitchCalled; } // 마지막으로 보여 준 투구의 판정 (공이 닿기 전에 알 수도 있다)
@@ -119,6 +122,9 @@ private:
 		double Arrive = 0.0;
 		double MaxSpeed = 0.0; // 0 = 제한 없음. 뜬공 아웃 타자는 1루에 닿기 전에 멈춘다
 		bool bThrough = false; // 베이스를 밟고 지나쳤다가 돌아온다
+		double Lead = 0.0;     // 출발할 때 베이스에서 떨어진 거리
+		bool bTagUp = false;   // 베이스로 돌아갔다가 뛴다
+		bool bSlide = false;
 	};
 	struct FAct
 	{
@@ -143,6 +149,7 @@ private:
 		std::vector<FRunner> Runners;
 		std::vector<FAct> Acts;
 		bool bDive = false; // 타구를 몸을 날려 잡는다
+		bool bJump = false; // 뛰어올라 잡는다
 		bool bBall = true;
 		bool bCut = false;
 		bool bBreak = false;
@@ -151,7 +158,7 @@ private:
 
 	bool BuildNext();
 	void BuildPlay(FScene& Out, const kbu::match::PlayScript& Script);
-	static void AddActs(FScene& Out, const kbu::match::PlayScript& Script);
+	void AddActs(FScene& Out, const kbu::match::PlayScript& Script) const;
 	void BuildAdvance(FScene& Out);
 	std::size_t CountOutcomes(bool bAfterScript, bool& bComplete) const;
 	void TakeOutcomes(FScene& Out, std::size_t Count);
@@ -162,6 +169,7 @@ private:
 	void Check(const kbu::match::GameEvent& E);
 	void UpdateView(double DeltaSec);
 	void UpdateMotion(double DeltaSec);
+	void UpdateLeads(double DeltaSec);
 	void SetSwing(kbu::match::PitchCall Call);
 	double BoxX() const; // 타석의 좌우 위치: 우타자는 3루 쪽
 	FVector BallAt(double T) const;
@@ -183,6 +191,9 @@ private:
 	double SinceSwing = 1000.0;
 	std::optional<kbu::match::PitchCall> PitchCalled;
 	bool bSwingKnown = true; // 이번 공에 스윙했는지 안다
+	bool bBunt = false;
+	double Leads[3] = {};       // 주자가 베이스에서 떨어진 거리
+	kbu::PlayerId LeadWho[3];
 
 	FKbuBoard State;
 	kbu::match::GameStartData GameInfo;
@@ -191,5 +202,6 @@ private:
 	std::vector<kbu::match::GameEvent> Log;
 	kbu::match::BoxScoreBuilder Boxes;
 	FKbuView Picture;
+	double BackSpeed[9] = {}; // 제자리로 돌아가는 야수의 속도
 	TArray<FString> Errors;
 };

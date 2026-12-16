@@ -316,6 +316,8 @@ Result<std::vector<ScheduledGame>> GenerateRegularSchedule(const std::vector<Tea
         }
         return s;
     };
+    // 짧은 시리즈(2연전)는 시즌 뒤로 모아 빈 날 없이 잇는다. 한 주 6일 = 3연전 2번 또는 2연전 3번
+    std::stable_partition(rounds.begin(), rounds.end(), [&](const std::vector<Series>& rs) { return roundSize(rs) >= L; });
     // 개막 주말처럼 첫 블록이 시리즈 길이보다 짧으면, 그 블록에 들어가는 짧은 라운드를 맨 앞으로 옮긴다.
     {
         const int first = BlockLength(opening, rules, asbStart, asbEnd, L);
@@ -360,7 +362,7 @@ Result<std::vector<ScheduledGame>> GenerateRegularSchedule(const std::vector<Tea
                         games.push_back(g);
                     }
                 }
-                d = d.AddDays(std::min(L, block));
+                d = d.AddDays(need);
                 break;
             }
             d = d.AddDays(block); // 블록이 짧으면 다음 블록으로

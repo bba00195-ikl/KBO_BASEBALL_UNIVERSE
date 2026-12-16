@@ -252,6 +252,13 @@ void AKbuDirector::BeginPlay()
 	}
 
 	TopSpeed = Moves ? Moves->GetBlendParameter(1).Max : 1.0;
+	if (Moves) // 자세가 속도보다 늦게 따라오면 멈춘 뒤에도 발이 움직인다
+	{
+		Moves->InterpolationParam[0].InterpolationTime = 0.0f;
+		Moves->InterpolationParam[1].InterpolationTime = 0.0f;
+		Moves->TargetWeightInterpolationSpeedPerSec = 0.0f;
+	}
+	UE_LOG(LogKbuDirector, Display, TEXT("달리기 동작의 최고 속도 %.0fcm/s"), TopSpeed);
 	Effects->Setup(Cube, Material);
 	const TCHAR* Cmd = FCommandLine::Get();
 	FString Times;
@@ -266,6 +273,7 @@ void AKbuDirector::BeginPlay()
 		}
 	}
 	FParse::Value(Cmd, TEXT("KbuBot="), BotGames);
+	FParse::Value(Cmd, TEXT("KbuFeet="), FeetLeft);
 	auto* Session = GetGameInstance()->GetSubsystem<UKbuSession>();
 	if (Shots.IsEmpty())
 	{
@@ -312,6 +320,20 @@ void AKbuDirector::BeginPlay()
 					}
 					Session->Match()->Tick(1.0 / 60.0);
 					const auto* Play = Replay.Play();
+					const double Pitch = Replay.PitchClock();
+					if (Moment == TEXT("side") || Moment == TEXT("over") || Moment == TEXT("bunt") || Moment == TEXT("strike") || Moment == TEXT("k") || Moment == TEXT("out"))
+					{
+						const auto Arm = Replay.Board().Pitcher.IsValid() ? kbu::domain::MakePlayerLook(Session->Match()->Pack().GetPlayer(Replay.Board().Pitcher), Session->Match()->Pack().appearance).armAngleDeg : 0.0;
+						const bool bStrike = Replay.Call() == kbu::match::PitchCall::CalledStrike || Replay.Call() == kbu::match::PitchCall::SwingingStrike;
+						const bool bRelease = Pitch > -0.06 && Pitch < 0.0;
+						const bool bOut = Play && std::any_of(Play->runners.begin(), Play->runners.end(), [&](const auto& R) { return R.out && R.to == 1 && !Play->caught && Replay.SceneClock() > R.arriveSec + 0.4; });
+						if ((Moment == TEXT("side") && bRelease && Arm < 20.0) || (Moment == TEXT("over") && bRelease && Arm > 58.0) || (Moment == TEXT("bunt") && Replay.Bunting() && Pitch > 0.2 && Pitch < 0.4) ||
+							(Moment == TEXT("strike") && bStrike && Replay.Board().Strikes < 2 && Replay.PlateClock() > 0.7) || (Moment == TEXT("k") && bStrike && Replay.Board().Strikes == 2 && Replay.PlateClock() > 0.9) || (Moment == TEXT("out") && bOut))
+						{
+							break;
+						}
+						continue;
+					}
 					if (Moment == TEXT("break") ? Replay.InningBreak() && Replay.Board().Inning > 1 : Play && Play->homeRun && Replay.SceneClock() > Replay.BallEndSec() - 1.0 && (Moment == TEXT("homer") || Replay.Board().BattingTeam() == 1))
 					{
 						break;
@@ -385,6 +407,56 @@ void AKbuDirector::TakeShots(float DeltaSeconds)
 	}
 	else if (!Shots.IsEmpty() && ShotsTaken == Shots.Num() && Clock > Shots.Last() + 1.0f)
 	{
+		FPlatformMisc::RequestExit(false);
+	}
+}
+
+// 두 발 중 느린 쪽이 디딘 발이다. 디딘 발은 땅에서 멈춰 있어야 한다
+void AKbuDirector::MeasureFeet(float DeltaSeconds)
+{
+	if (FeetLeft <= 0.0 || DeltaSeconds <= 0.0f)
+	{
+		return;
+	}
+	const FKbuView& View = Stage().View();
+	for (int32 I = 0; I < 13; ++I)
+	{
+		auto* Mesh = Cast<USkeletalMeshComponent>(Pawns[I]);
+		const FKbuPawnView& P = I < 9 ? View.Fielders[I] : I == 9 ? View.Batter : View.Runners[I - 10];
+		FFeet& F = Feet[I];
+		if (!Mesh || !P.bVisible || FMath::Abs(Motions[I].Pose.Tilt) > 1.0 || P.Act == EKbuAct::Jump)
+		{
+			F.bReady = false;
+			continue;
+		}
+		Mesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+		const FVector Now[2] = {Mesh->GetBoneLocation(TEXT("ball_r")), Mesh->GetBoneLocation(TEXT("ball_l"))};
+		double Slip = 1e9;
+		for (int32 K = 0; K < 2; ++K)
+		{
+			if (Now[K].Z < 5.0 && F.Last[K].Z < 5.0) // 땅에 닿아 있는 발만
+			{
+				Slip = FMath::Min(Slip, FVector::Dist2D(Now[K], F.Last[K]) / DeltaSeconds);
+			}
+			F.Last[K] = Now[K];
+		}
+		if (F.bReady && Slip < 2000.0) // 이닝 교대처럼 한 번에 옮겨진 때는 뺀다
+		{
+			const double V = Motions[I].Speed;
+			const int32 Bin = V < 20.0 ? 0 : V < 150.0 ? 1 : V < 350.0 ? 2 : V < 600.0 ? 3 : 4;
+			SlipSum[Bin] += Slip * DeltaSeconds;
+			SlipTime[Bin] += DeltaSeconds;
+		}
+		F.bReady = true;
+	}
+	FeetLeft -= DeltaSeconds;
+	if (FeetLeft <= 0.0)
+	{
+		const TCHAR* Names[] = {TEXT("서 있음"), TEXT("~1.5m/s"), TEXT("~3.5m/s"), TEXT("~6m/s"), TEXT("6m/s~")};
+		for (int32 B = 0; B < 5; ++B)
+		{
+			UE_LOG(LogKbuDirector, Display, TEXT("발 미끄러짐 %s: 평균 %.0fcm/s (%.0f초)"), Names[B], SlipSum[B] / FMath::Max(SlipTime[B], 0.001), SlipTime[B]);
+		}
 		FPlatformMisc::RequestExit(false);
 	}
 }
@@ -568,6 +640,65 @@ void AKbuDirector::SetNumber(int32 I, kbu::PlayerId Player)
 	Pawns[I]->SetRelativeScale3D(FVector(Wide, Wide, Tall));
 }
 
+bool AKbuDirector::Signal(int32 I, FKbuPose& P) const
+{
+	using kbu::match::PitchCall;
+	const FKbuReplay& Replay = Stage();
+	auto Arms = [&P](const FVector& Right, const FVector& Left, double LeftWeight, double Twist, double Lean)
+	{
+		P = FKbuPose();
+		P.Hand[0] = Right;
+		P.Hand[1] = Left;
+		P.HandWeight[0] = 1.0;
+		P.HandWeight[1] = LeftWeight;
+		P.Twist = Twist;
+		P.Lean = Lean;
+		P.Foot[0] = FVector(-10, 0, 0);
+		P.Foot[1] = FVector(10, 0, 0);
+		return true;
+	};
+	const FVector Rest(25, 20, 90);
+	if (const auto* S = Replay.Play())
+	{
+		const double T = Replay.SceneClock();
+		if (S->homeRun)
+		{
+			const double Since = T - Replay.BallEndSec();
+			const double Turn = Since * 9.0;
+			return I == 2 && Since > 0.2 && Since < 2.4 ? Arms(FVector(-22.0 + 14.0 * FMath::Cos(Turn), 14.0 + 14.0 * FMath::Sin(Turn), 208), Rest, 0.0, 0.0, 0.0) : false;
+		}
+		for (const auto& R : S->runners)
+		{
+			const double Since = T - R.arriveSec;
+			if (R.to % 4 != I || Since < 0.25 || Since > 1.6)
+			{
+				continue;
+			}
+			if (R.out && R.outKind != kbu::match::OutKind::Fly && R.outKind != kbu::match::OutKind::InfieldFly)
+			{
+				return Arms(FVector(-30, 26, Since < 0.5 ? 150.0 : 184.0), Rest, 0.0, 8.0, 4.0);
+			}
+			const bool bClose = std::any_of(S->throws.begin(), S->throws.end(), [&R](const auto& Throw) { return Throw.base == R.to && FMath::Abs(Throw.arriveSec - R.arriveSec) < 0.8; });
+			if (!R.out && bClose)
+			{
+				return Arms(FVector(-76, 18, 132), FVector(76, 18, 132), 1.0, 0.0, 12.0);
+			}
+		}
+		return false;
+	}
+	const double Since = Replay.PlateClock();
+	const auto Call = Replay.Call();
+	if (I != 0 || !Call || Since < 0.3 || Since > 1.6 || (*Call != PitchCall::CalledStrike && *Call != PitchCall::SwingingStrike))
+	{
+		return false;
+	}
+	if (Replay.Board().Strikes == 2) // 삼진: 주먹을 앞으로 뻗었다가 크게 당긴다
+	{
+		return Since < 0.65 ? Arms(FVector(-16, 68, 132), FVector(20, 50, 120), 1.0, -20.0, 10.0) : Arms(FVector(-52, -8, 128), FVector(26, 52, 128), 1.0, 42.0, 6.0);
+	}
+	return Arms(FVector(-40, 30, 168), Rest, 0.0, 12.0, 0.0);
+}
+
 void AKbuDirector::ShowUmpires(bool bBehindPlate)
 {
 	const FVector Spots[] = {FVector(-225.0, 22.0, 0.0), FVector(2450.0, 2560.0, 0.0), FVector(4750.0, 420.0, 0.0), FVector(2450.0, -2560.0, 0.0)};
@@ -590,7 +721,8 @@ void AKbuDirector::ShowUmpires(bool bBehindPlate)
 				P.Hand[0] = FVector(-20, 30, 62);
 				P.Hand[1] = FVector(20, 30, 62);
 			}
-			Anim->Pose = FKbuPose::Mix(Anim->Pose, P, 0.2);
+			const bool bCall = Signal(I, P);
+			Anim->Pose = FKbuPose::Mix(Anim->Pose, P, bCall ? 0.35 : 0.2);
 		}
 	}
 }
@@ -656,10 +788,11 @@ void AKbuDirector::ShowPawns(float DeltaSeconds)
 		const FVector At = KbuToUe(P.Pos.X, P.Pos.Y, Body ? 0.0 : PlayerHeight * 0.5);
 		Pawns[I]->SetRelativeLocation(At);
 		const FVector2D Now(At.X, At.Y);
-		const double Moved = (Now - M.Last).Size();
+		const FVector2D Step = Now - M.Last;
+		const double Moved = Step.Size();
 		const bool bJump = !M.bShown || Moved > 300.0; // 처음 나타남, 이닝 교대
 		const double Speed = bJump || DeltaSeconds <= 0.0f ? 0.0 : Moved / DeltaSeconds;
-		M.Speed = bJump ? 0.0 : FMath::FInterpTo(M.Speed, Speed, DeltaSeconds, 10.0);
+		M.Speed = bJump ? 0.0 : FMath::FInterpTo(M.Speed, Speed, DeltaSeconds, 18.0);
 		// 달릴 때는 가는 쪽, 서 있을 때는 공 쪽 (투수·야수는 홈, 타자는 투수)
 		FVector2D Face = M.Speed > 60.0 && Moved > 0.1 ? Now - M.Last : FVector2D(View.Ball.Y, View.Ball.X) - Now;
 		if (I == 9 && M.Speed <= 60.0)
@@ -684,7 +817,12 @@ void AKbuDirector::ShowPawns(float DeltaSeconds)
 			if (auto* Anim = Cast<UKbuAnim>(Mesh->GetAnimInstance()))
 			{
 				const double Upright = 1.0 - FMath::Min(FMath::Abs(M.Pose.Tilt) / 60.0, 1.0); // 누웠을 때는 다리를 놀리지 않는다
-				Anim->SetBlendSpacePosition(FVector(0.0, M.Speed * Upright, 0.0)); // X 방향(0 = 앞), Y 속도
+				// X 방향(0 = 앞, 도), Y 속도. 투수를 보며 옆걸음하는 주자는 가는 쪽과 보는 쪽이 다르다
+				if (Moved > 0.1 && !bJump)
+				{
+					M.Way = P.Act == EKbuAct::Lead ? FMath::FindDeltaAngleDegrees(M.Yaw, FMath::RadiansToDegrees(FMath::Atan2(Step.Y, Step.X))) : 0.0;
+				}
+				Anim->SetBlendSpacePosition(FVector(M.Way, M.Speed * Upright, 0.0));
 				Anim->SetPlayRate(FMath::Clamp(M.Speed / FMath::Max(TopSpeed, 1.0), 1.0, 1.5)); // 달리기 동작보다 빠르면 발도 빨리
 				const bool bHad = M.bHolding;
 				const FKbuPose Want = Act(I, M, Mesh->GetComponentTransform(), DeltaSeconds);
@@ -709,7 +847,7 @@ void AKbuDirector::ShowPawns(float DeltaSeconds)
 	if (Bat)
 	{
 		const FKbuPose& Pose = Motions[9].Pose;
-		Bat->SetVisibility(View.Batter.bVisible && Motions[9].Speed < 120.0);
+		Bat->SetVisibility(View.Batter.bVisible && Motions[9].Speed < 120.0 && View.Batter.Pos.Size() < 250.0);
 		Bat->SetRelativeLocationAndRotation(Pose.Hand[1] + Pose.BatDir * 38.0, FRotationMatrix::MakeFromZ(Pose.BatDir).Rotator());
 	}
 	Ball->SetVisibility(View.bBall);
@@ -745,8 +883,27 @@ FKbuPose AKbuDirector::Act(int32 I, FMotion& M, const FTransform& Frame, float D
 	}
 	if (I >= 9)
 	{
-		P = FKbuPose::Running(M.Speed);
-		return I == 9 && M.Speed < 120.0 ? FKbuPose::Batting(Replay.SwingClock() > 1.6 ? -1.0 : Replay.SwingClock(), View.Batter.Pos.X > 0.0) : P;
+		if (Me.Act == EKbuAct::Dive) // 견제에 손부터 돌아간다
+		{
+			return FKbuPose::Diving(Me.ActClock, false);
+		}
+		if (Me.Act == EKbuAct::Lead)
+		{
+			return FKbuPose::Leading();
+		}
+		if (I == 9 && M.Speed < 120.0 && Me.Pos.Size() < 250.0) // 1루에 멈춘 타자주자는 타격 자세를 하지 않는다
+		{
+			const bool bThird = View.Batter.Pos.X > 0.0;
+			const auto Look = Me.Player.IsValid() ? kbu::domain::MakePlayerLook(Pack.GetPlayer(Me.Player), Pack.appearance) : kbu::domain::PlayerLook();
+			const FKbuPose Stand = FKbuPose::Batting(Replay.SwingClock() > 1.6 || Replay.Bunting() ? -1.0 : Replay.SwingClock(), bThird, Look);
+			if (Replay.Bunting())
+			{
+				const double In = FMath::SmoothStep(-0.75, -0.35, Replay.PitchClock());
+				return FKbuPose::Mix(Stand, FKbuPose::Bunting(bThird), In * (1.0 - FMath::SmoothStep(0.35, 0.8, Replay.PlateClock())));
+			}
+			return Stand;
+		}
+		return FKbuPose::Running(M.Speed);
 	}
 	const auto Id = View.Fielders[I].Player;
 	const bool bLeft = Id.IsValid() && Pack.GetPlayer(Id).throws == kbu::domain::Hand::Left;
@@ -762,11 +919,12 @@ FKbuPose AKbuDirector::Act(int32 I, FMotion& M, const FTransform& Frame, float D
 	if (I == 0 && Replay.PitchClock() < 1.5)
 	{
 		const auto Look = Id.IsValid() ? kbu::domain::MakePlayerLook(Pack.GetPlayer(Id), Pack.appearance) : kbu::domain::PlayerLook();
-		return FKbuPose::Pitching(Replay.PitchClock(), bLeft, FVector((bLeft ? 1.0 : -1.0) * Look.releaseSideCm, 130.0, Look.releaseHeightCm));
+		return FKbuPose::Pitching(Replay.PitchClock(), bLeft, FVector((bLeft ? 1.0 : -1.0) * Look.releaseSideCm, 130.0, Look.releaseHeightCm), Look.armAngleDeg);
 	}
 	switch (Me.Act)
 	{
 	case EKbuAct::Dive: return FKbuPose::Diving(Me.ActClock, bLeft);
+	case EKbuAct::Jump: return FKbuPose::Jumping(Me.ActClock, bLeft, Near);
 	case EKbuAct::Tag: return FKbuPose::Tagging(Me.ActClock, bLeft, Frame.InverseTransformPosition(KbuToUe(Me.Toward.X, Me.Toward.Y, 30.0)));
 	case EKbuAct::Stretch: return FKbuPose::Stretching(Me.ActClock, bLeft, Near);
 	case EKbuAct::Throw:
@@ -882,4 +1040,5 @@ void AKbuDirector::Tick(float DeltaSeconds)
 	}
 	ShowPawns(DeltaSeconds);
 	ShowEffects(DeltaSeconds);
+	MeasureFeet(DeltaSeconds);
 }

@@ -29,7 +29,10 @@ class UStaticMeshComponent;
 //   -KbuShotPlay=3                                             세 번째 타구·주루 장면까지 건너뛰고 거기서부터 시각을 잰다
 //   -KbuAct=1 -KbuActAt=0                                     EKbuAct 번호의 동작이 나오는 순간(기준 시각 + 초)으로 가서 그 선수를 가까이 비춘다
 //   -KbuMoment=homer|homer2|break                              홈런(홈 팀 홈런)·이닝 교대까지 건너뛴다
+//   -KbuMoment=side|over|bunt|strike|k|out                     사이드암·오버핸드 투구, 번트, 심판의 스트라이크·삼진·1루 아웃 동작까지
 //   -KbuBot=3                                                  세 경기를 AI 추천대로 조작하며 스스로 진행 (점검용)
+//   -KbuFeet=600                                               그 시간(초) 동안 발 미끄러짐을 재고 끝낸다 (화면 없이도 된다)
+//   -KbuSave=파일 -KbuMarket=n -KbuPick                        저장 파일 열기, 영입·계약 화면의 갈래, 첫 항목 고르기
 //   -KbuTab=2                                                  구단 화면의 탭 (홈 0, 로스터 1, 라인업 2 …)
 UCLASS()
 class AKbuDirector : public AActor
@@ -48,11 +51,22 @@ private:
 		FVector2D Last = FVector2D::ZeroVector;
 		double Speed = 0.0;
 		double Yaw = 0.0;
+		double Way = 0.0; // 보는 쪽에서 본 가는 방향 (도)
 		bool bShown = false;
 		double SinceThrow = 10.0;
 		bool bHolding = false;
 		FKbuPose Pose;
 	};
+	struct FFeet // 발 미끄러짐 측정
+	{
+		FVector Last[2] = {FVector::ZeroVector, FVector::ZeroVector};
+		bool bReady = false;
+	};
+	FFeet Feet[13];
+	double SlipSum[5] = {};  // 걷는 속도 구간별 (디딘 발의 속도 × 시간)
+	double SlipTime[5] = {};
+	double FeetLeft = 0.0;
+	void MeasureFeet(float DeltaSeconds);
 	void TakeShots(float DeltaSeconds);
 	void StartMatch();
 	void DressTeams(int32 Batting);
@@ -99,6 +113,7 @@ private:
 	void ShowEffects(float DeltaSeconds);
 	void SetNumber(int32 I, kbu::PlayerId Player);
 	void ShowUmpires(bool bBehindPlate);
+	bool Signal(int32 I, FKbuPose& P) const; // 심판 동작: 스트라이크·삼진·아웃·세이프·홈런
 	const FKbuReplay* Shown = nullptr; // 경기 또는 다시보기. Tick 안에서만 쓴다
 	const FKbuReplay* LastShown = nullptr;
 	kbu::PlayerId Wearer[13];

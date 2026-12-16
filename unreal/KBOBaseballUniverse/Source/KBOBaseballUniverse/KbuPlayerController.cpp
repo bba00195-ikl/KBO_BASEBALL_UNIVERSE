@@ -11,6 +11,8 @@
 #include "InputMappingContext.h"
 #include "KbuSession.h"
 #include "KbuUi.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 AKbuPlayerController::AKbuPlayerController()
 {
@@ -182,7 +184,49 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 		const FKbuReplay& Replay = *Stage;
 		const FKbuView& View = Replay.View();
 		const bool bBatting = Session->Human() && !Session->Replaying() && Replay.Board().BattingTeam() == Session->MySide();
-		if (Session->Replaying() && Replay.PlayRunning())
+		const auto* Play = Replay.Play();
+		const double Clock = Replay.SceneClock();
+		const bool bAuto = ViewMode == 0 && !Session->Replaying();
+		const bool bTrot = bAuto && Play != nullptr && Play->homeRun && Clock > Replay.BallEndSec() + 0.6; // 홈런: 타구가 떨어지면 타자를 비춘다
+		BreakClock = Replay.InningBreak() ? BreakClock + DeltaTime : 0.0;
+		const int32 Pick = Replay.PitchSeq() % 4;
+		if (bTrot)
+		{
+			const FVector At = KbuToUe(View.Batter.Pos.X, View.Batter.Pos.Y, 0.0);
+			if (Replay.PlayEndSec() - Clock < 2.2 || !View.Batter.bVisible) // 홈으로 들어온다
+			{
+				Shot = 8;
+				From = FVector(900.0, 560.0, 190.0);
+				To = FVector(0.0, -60.0, 110.0);
+				Fov = 42.0;
+			}
+			else // 베이스를 도는 타자를 안쪽에서 따라간다
+			{
+				Shot = 7;
+				const FVector In = (FVector(1940.0, 0.0, 0.0) - At).GetSafeNormal2D();
+				From = At + In * 620.0 + FVector(0.0, 0.0, 165.0);
+				To = At + FVector(0.0, 0.0, 115.0);
+				Fov = 34.0;
+			}
+		}
+		else if (bAuto && Replay.InningBreak()) // 이닝 교대: 외야 하늘에서 구장을 돈다
+		{
+			Shot = 6;
+			const double Turn = FMath::DegreesToRadians(24.0 - BreakClock * 3.0);
+			From = FVector(1500.0 + 10500.0 * FMath::Cos(Turn), 10500.0 * FMath::Sin(Turn), 3600.0);
+			To = FVector(1500.0, 0.0, 0.0);
+			Fov = 58.0;
+		}
+		else if (bAuto && !Session->Human() && Replay.ShowingResult() && Clock > 0.9 && Clock < 2.6 && Pick < 2 && (Pick == 0 || View.Batter.bVisible)) // 투구 사이 클로즈업
+		{
+			Shot = 9 + Pick;
+			const FVector Man = Pick == 0 ? KbuToUe(View.Fielders[0].Pos.X, View.Fielders[0].Pos.Y, 140.0) : KbuToUe(View.Batter.Pos.X, View.Batter.Pos.Y, 135.0);
+			const double Side = Man.Y > 0.0 ? -1.0 : 1.0;
+			From = Pick == 0 ? Man + FVector(-520.0, 130.0, 20.0) : Man + FVector(330.0, Side * 390.0, 10.0);
+			To = Man;
+			Fov = Pick == 0 ? 27.0 : 28.0;
+		}
+		else if (Session->Replaying() && Replay.PlayRunning())
 		{
 			Shot = 5; // 다시보기: 1루 쪽 낮은 자리에서 공을 따라간다
 			From = FVector(500.0, 2300.0, 330.0);
@@ -219,10 +263,44 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			Fov = 7.5;
 		}
 	}
+	static const bool bTour = FParse::Param(FCommandLine::Get(), TEXT("KbuTour")); // 화면 확인용: 구장 전체
+	if (Stage && bTour)
+	{
+		Shot = 101;
+		From = FVector(-7500.0, 0.0, 5200.0);
+		To = FVector(6000.0, 0.0, 300.0);
+		Fov = 78.0;
+	}
+	static const int32 Who = [] { int32 N = 0; FParse::Value(FCommandLine::Get(), TEXT("KbuWho="), N); return N; }(); // 화면 확인용: 선수 하나 (1~9 수비, 10 타자, 음수면 앞에서)
+	if (Stage && Who != 0)
+	{
+		const int32 I = FMath::Abs(Who) - 1;
+		const FVector2D P = I < 9 ? Stage->View().Fielders[I].Pos : Stage->View().Batter.Pos;
+		Shot = 102;
+		To = KbuToUe(P.X, P.Y, 95.0);
+		const FVector Home = I == 1 || I == 9 ? FVector(1, 0, 0) : (-To).GetSafeNormal2D();
+		From = To + Home * (Who > 0 ? -300.0 : 300.0) + FVector(-Home.Y, Home.X, 0.0) * 130.0 + FVector(0, 0, 45);
+		Fov = 50.0;
+	}
+	static const int32 Focus = [] { int32 N = 0; FParse::Value(FCommandLine::Get(), TEXT("KbuAct="), N); return N; }(); // 화면 확인용
+	for (int32 I = 0; Stage && Focus > 0 && I < 13; ++I)
+	{
+		const FKbuView& V = Stage->View();
+		const FKbuPawnView& P = I < 9 ? V.Fielders[I] : I == 9 ? V.Batter : V.Runners[I - 10];
+		if (static_cast<int32>(P.Act) == Focus)
+		{
+			const FVector At = KbuToUe(P.Pos.X, P.Pos.Y, 70.0);
+			const FVector Ahead = (KbuToUe(P.Toward.X, P.Toward.Y, 70.0) - At).GetSafeNormal();
+			Shot = 100;
+			To = At;
+			From = At + FVector(Ahead.Y, -Ahead.X, 0.0) * 430.0 + Ahead * 250.0 + FVector(0.0, 0.0, 90.0);
+			Fov = 55.0;
+		}
+	}
 	auto* View = Lens->GetCameraComponent();
 	const FRotator Aim = (To - From).Rotation();
 	const bool bCut = Shot != LastShot;
 	LastShot = Shot;
-	Lens->SetActorLocationAndRotation(From, bCut ? Aim : FMath::RInterpTo(Lens->GetActorRotation(), Aim, DeltaTime, 5.0f));
+	Lens->SetActorLocationAndRotation(From, bCut || Shot == 6 || Shot == 7 ? Aim : FMath::RInterpTo(Lens->GetActorRotation(), Aim, DeltaTime, 5.0f));
 	View->SetFieldOfView(bCut ? Fov : FMath::FInterpTo(View->FieldOfView, Fov, DeltaTime, 4.0f));
 }

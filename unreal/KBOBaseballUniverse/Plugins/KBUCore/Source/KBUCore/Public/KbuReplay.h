@@ -25,11 +25,26 @@ struct FKbuBoard
 	int32 BattingTeam() const { return bTop ? 0 : 1; }
 };
 
+// 지금 하는 특별한 동작. 시각은 코어 기록(송구·포구·도착 시각)에서 나온다
+enum class EKbuAct : uint8
+{
+	None,
+	Slide,   // 슬라이딩. 기준 시각 = 베이스에 닿을 때
+	Dive,    // 몸을 날려 잡기. 기준 시각 = 잡을 때
+	Tag,     // 주자 태그
+	Stretch, // 한 발을 베이스에 두고 뻗어 송구 받기
+	Throw,   // 송구. 기준 시각 = 공이 손을 떠날 때
+	Turn,    // 병살: 받자마자 뛰면서 송구
+};
+
 struct FKbuPawnView
 {
 	kbu::PlayerId Player;
 	FVector2D Pos = FVector2D::ZeroVector;
 	bool bVisible = false;
+	EKbuAct Act = EKbuAct::None;
+	double ActClock = 0.0;                     // 기준 시각으로부터 지난 시간(초), 그 전은 음수
+	FVector2D Toward = FVector2D::ZeroVector; // 동작이 향하는 곳 (코어 좌표)
 };
 
 struct FKbuView
@@ -66,6 +81,13 @@ public:
 	bool PitchInFlight() const { return Scene && Scene->Kind == EScene::Pitch && SceneTime >= Scene->Duration - Scene->Pitch->FlightSec(); }
 	bool PlayRunning() const { return Scene && Scene->Kind == EScene::Play; }
 	bool SceneIsCut() const { return Scene && Scene->bCut; } // 이닝 교대: 선수 위치가 한 번에 바뀐다
+	// 중계 화면용: 지금 장면
+	double SceneClock() const { return SceneTime; }
+	bool InningBreak() const { return Scene && (Scene->bCut || Scene->bBreak); } // 이닝이 끝나고 다음 이닝이 시작될 때까지
+	bool ShowingResult() const { return Scene && Scene->Kind == EScene::Result; }
+	const kbu::match::PlayScript* Play() const { return PlayRunning() ? &*Scene->Script : nullptr; }
+	double PlayEndSec() const { return PlayRunning() ? Scene->PlayEnd : 0.0; }
+	double BallEndSec() const { return PlayRunning() && Scene->Ball ? Scene->Ball->EndSec() : 0.0; }
 	const kbu::match::GameStartData& Start() const { return GameInfo; }
 	const std::vector<kbu::match::GameEvent>& ShownEvents() const { return Log; } // 화면에 이미 나온 이벤트 (문자 중계·박스스코어용)
 
@@ -95,6 +117,16 @@ private:
 		double Start = 0.0;
 		double Arrive = 0.0;
 		double MaxSpeed = 0.0; // 0 = 제한 없음. 뜬공 아웃 타자는 1루에 닿기 전에 멈춘다
+		bool bThrough = false; // 베이스를 밟고 지나쳤다가 돌아온다
+	};
+	struct FAct
+	{
+		int32 Who = 0; // 수비 0~8, 타자 9, 주자 9 + 출발 루
+		EKbuAct Kind = EKbuAct::None;
+		double Key = 0.0;
+		double Before = 0.0;
+		double After = 0.0;
+		FVector2D Toward = FVector2D::ZeroVector;
 	};
 	struct FScene
 	{
@@ -108,13 +140,17 @@ private:
 		std::optional<kbu::match::PlayScript> Script;
 		std::vector<FWaypoint> Routes[9];
 		std::vector<FRunner> Runners;
+		std::vector<FAct> Acts;
+		bool bDive = false; // 타구를 몸을 날려 잡는다
 		bool bBall = true;
 		bool bCut = false;
+		bool bBreak = false;
 		bool bStay = false; // 바로 뒤에 폭투·포일 장면이 온다: 공을 투수에게 돌려주지 않는다
 	};
 
 	bool BuildNext();
 	void BuildPlay(FScene& Out, const kbu::match::PlayScript& Script);
+	static void AddActs(FScene& Out, const kbu::match::PlayScript& Script);
 	void BuildAdvance(FScene& Out);
 	std::size_t CountOutcomes(bool bAfterScript, bool& bComplete) const;
 	void TakeOutcomes(FScene& Out, std::size_t Count);
@@ -128,7 +164,8 @@ private:
 	void SetSwing(kbu::match::PitchCall Call);
 	double BoxX() const; // 타석의 좌우 위치: 우타자는 3루 쪽
 	FVector BallAt(double T) const;
-	FVector2D RoutePos(int32 Fielder, double T) const;
+	FVector2D RoutePos(int32 Fielder, double T) const { return Along(Scene->Routes[Fielder], Fielder, T); }
+	static FVector2D Along(const std::vector<FWaypoint>& Route, int32 Fielder, double T);
 	static FVector2D RunnerPos(const FRunner& R, double T, double BoxX);
 
 	const kbu::data::LoadedPack& Pack;

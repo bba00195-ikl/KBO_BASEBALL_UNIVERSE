@@ -996,8 +996,8 @@ TSharedRef<SWidget> SKbuUi::Transactions()
 	TArray<FRow> Rows;
 	for (auto It = List.rbegin(); It != List.rend() && Rows.Num() < 300; ++It)
 	{
-		if (TxnFilter == 0 && It->team != Team && It->team2 != Team)
-		{
+		if (It->type == kbu::universe::TxnType::UserCommand || (TxnFilter == 0 && It->team != Team && It->team2 != Team))
+		{ // 사용자 명령은 재현용 내부 기록이다
 			continue;
 		}
 		FRow R;
@@ -1092,7 +1092,46 @@ TSharedRef<SWidget> SKbuUi::Game()
 		+ SVerticalBox::Slot().AutoHeight()[Bug]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0, 4, 0, 0)[SNew(SBox).Visibility_Lambda([this] { return PitchText().IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })[Card(Live([this] { return PitchText(); }, 12), KbuGlass, FMargin(10, 4))]];
 	auto Prompt = [S] { return S->Input() ? S->Input()->Prompt() : FKbuPrompt(); };
+	// 이닝 교대와 홈런 자막: 큰 글, 작은 글
+	auto Banner = [S, Name](bool bBig) -> FString
+	{
+		const FKbuReplay* Stage = S->Stage();
+		if (!Stage || !S->Match())
+		{
+			return FString();
+		}
+		const FKbuBoard& B = Stage->Board();
+		const auto& Pack = S->Match()->Pack();
+		const auto Teams = S->Match()->Game().CurrentSetup();
+		auto Short = [&Pack](TeamId T) { return KbuToFString(Pack.GetTeam(T).shortName); };
+		if (Stage->InningBreak())
+		{
+			if (Stage->SceneIsCut())
+			{
+				return bBig ? FString::Printf(TEXT("%d회%s  %s 공격"), B.Inning, B.bTop ? TEXT("초") : TEXT("말"), *Short(B.bTop ? Teams.away.team : Teams.home.team))
+					: FString::Printf(TEXT("%s %d : %d %s"), *Short(Teams.away.team), B.Score[0], B.Score[1], *Short(Teams.home.team));
+			}
+			return bBig ? FString::Printf(TEXT("%d회%s 종료"), B.Inning, B.bTop ? TEXT("초") : TEXT("말")) : FString::Printf(TEXT("%s %d : %d %s"), *Short(Teams.away.team), B.Score[0], B.Score[1], *Short(Teams.home.team));
+		}
+		const auto* Play = Stage->Play();
+		const double Since = Stage->SceneClock() - Stage->BallEndSec();
+		if (Play && Play->homeRun && Since > -0.2 && Since < 5.0)
+		{
+			if (bBig)
+			{
+				return Play->runners.size() >= 4 ? TEXT("만루 홈런!") : TEXT("홈런!");
+			}
+			const auto& Log = Stage->ShownEvents();
+			const auto Hit = std::find_if(Log.rbegin(), Log.rend(), [](const GameEvent& E) { return E.type == EventType::BattedBall; });
+			const double Far = Hit == Log.rend() ? 0.0 : FMath::Sqrt(FMath::Square(std::get<BattedBallData>(Hit->data).landingX) + FMath::Square(std::get<BattedBallData>(Hit->data).landingY)) / 100.0;
+			return FString::Printf(TEXT("%s  %d점  비거리 %.0fm"), *Name(B.Batter), static_cast<int32>(Play->runners.size()), Far);
+		}
+		return FString();
+	};
 	return SNew(SOverlay)
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0, 130, 0, 0)[SNew(SBox).Visibility_Lambda([Banner] { return Banner(true).IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })[Card(SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Live([Banner] { return Banner(true); }, 34, KbuGold, true)]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 4, 0, 0)[Live([Banner] { return Banner(false); }, 17, KbuInk, true)], KbuGlass, FMargin(44, 14))]]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(20)[Left]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(20)[Tools]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(20)[SNew(SBox).WidthOverride(330)[Card(

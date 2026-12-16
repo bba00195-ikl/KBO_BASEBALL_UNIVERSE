@@ -175,6 +175,7 @@ bool FKbuReplay::BuildNext()
 			Next.Duration = 2.0;
 			break;
 		case EventType::InningEnd:
+			Next.bBreak = true;
 			Next.Duration = 2.0;
 			break;
 		case EventType::Substitution:
@@ -300,8 +301,9 @@ void FKbuReplay::BuildPlay(FScene& Out, const PlayScript& S)
 	for (const ScriptRunner& R : S.runners)
 	{
 		const bool bFly = R.out && (R.outKind == OutKind::Fly || R.outKind == OutKind::InfieldFly);
-		Out.Runners.push_back({R.player, R.from, R.to, R.out, R.startSec, R.arriveSec, bFly ? 650.0 : 0.0});
+		Out.Runners.push_back({R.player, R.from, R.to, R.out, R.startSec, R.arriveSec, bFly ? 650.0 : 0.0, !bFly && !S.homeRun && !R.slide && ((R.from == kBatter && R.to == 1) || R.to == kHomePlate)});
 	}
+	AddActs(Out, S);
 	// 마지막에 공을 가진 야수가 투수에게 돌려준다 (사람이 던질 수 있는 속도로)
 	if (Holder > 0)
 	{
@@ -314,6 +316,74 @@ void FKbuReplay::BuildPlay(FScene& Out, const PlayScript& S)
 		Out.Duration = FMath::Max(Out.Duration, Out.PlayEnd + Back);
 	}
 	Out.Script = S;
+}
+
+// 슬라이딩·태그·다이빙·송구 동작의 시각을 코어 기록에서 뽑는다
+void FKbuReplay::AddActs(FScene& Out, const PlayScript& S)
+{
+	auto HolderAt = [&S](double T)
+	{
+		int32 Who = S.hasFielder && S.fieldSec <= T ? Idx(S.fieldedBy) : -1;
+		for (const ScriptThrow& Throw : S.throws)
+		{
+			Who = Throw.arriveSec <= T + 0.02 ? Idx(Throw.to) : Who;
+		}
+		return Who;
+	};
+	for (const ScriptRunner& R : S.runners)
+	{
+		const FVector2D To = Base(R.to);
+		const FVector2D Dir = (To - Base(R.to - 1)).GetSafeNormal();
+		if (R.slide)
+		{
+			Out.Acts.push_back({9 + R.from, EKbuAct::Slide, R.arriveSec, 0.45, 0.9, To + Dir * 500.0});
+		}
+		const int32 Holder = HolderAt(R.arriveSec);
+		if (R.out && R.outKind == OutKind::Tag && Holder >= 0)
+		{
+			auto& Route = Out.Routes[Holder];
+			for (std::size_t I = 1; I < Route.size(); ++I) // 주자와 겹치지 않게 베이스 너머에서 기다린다
+			{
+				Route[I].Pos += FVector2D::Distance(Route[I].Pos, To) < 1.0 ? Dir * 55.0 : FVector2D::ZeroVector;
+			}
+			Out.Acts.push_back({Holder, EKbuAct::Tag, R.arriveSec, 0.35, 0.5, To - Dir * (R.slide ? 40.0 : 20.0)});
+		}
+	}
+	for (std::size_t I = 0; I < S.throws.size(); ++I)
+	{
+		const ScriptThrow& T = S.throws[I];
+		const int32 From = Idx(T.from);
+		const int32 To = Idx(T.to);
+		const FVector2D Source = Along(Out.Routes[From], From, T.releaseSec);
+		const FVector2D Target = Along(Out.Routes[To], To, T.arriveSec);
+		const bool bTurn = I > 0 && S.throws[I - 1].forOut && T.forOut && S.throws[I - 1].to == T.from && T.releaseSec - S.throws[I - 1].arriveSec < 1.5;
+		const double Ready = I > 0 ? S.throws[I - 1].arriveSec : S.hasFielder ? S.fieldSec + 0.15 : 0.0;
+		Out.Acts.push_back({From, bTurn ? EKbuAct::Turn : EKbuAct::Throw, T.releaseSec, FMath::Clamp(T.releaseSec - Ready, 0.0, 0.4), 0.5, Target});
+		const bool bAgain = I + 1 < S.throws.size() && S.throws[I + 1].from == T.to;
+		const bool bTag = std::any_of(S.runners.begin(), S.runners.end(), [&T](const ScriptRunner& R) { return R.out && R.outKind == OutKind::Tag && R.to == T.base; });
+		if (T.forOut && !bAgain && !bTag)
+		{
+			Out.Acts.push_back({To, EKbuAct::Stretch, T.arriveSec, 0.5, 0.25, Source});
+		}
+	}
+	if (!S.hasFielder || !Out.Ball || S.homeRun)
+	{
+		return;
+	}
+	// 다이빙: 전력으로 달려 겨우 닿는 낮은 공이고, 바로 던질 필요가 없을 때
+	const ScriptFielder& F = S.fielders[Idx(S.fieldedBy)];
+	const int32 Who = Idx(F.pos);
+	const FVector2D Start = Out.Routes[Who].front().Pos;
+	const FVector2D At(F.toX, F.toY);
+	const double Run = FVector2D::Distance(Start, At);
+	const double Speed = Run / FMath::Max(S.fieldSec - ReactSec, 0.1);
+	const bool bFree = std::none_of(S.throws.begin(), S.throws.end(), [&S](const ScriptThrow& T) { return T.from == S.fieldedBy && T.releaseSec < S.fieldSec + 1.1; });
+	const bool bPick = (S.anchorSeq * 2654435761u >> 16) % 100 < 20; // 조건이 맞아도 대부분은 달려가 잡는다 (경기당 3번 안팎)
+	if (bPick && F.role == FielderRole::Field && !S.offWall && Run > 250.0 && Speed > 560.0 && F.arriveSec > S.fieldSec - 0.15 && bFree && Out.Ball->At(S.fieldSec).z < 110.0)
+	{
+		Out.bDive = true;
+		Out.Acts.push_back({Who, EKbuAct::Dive, S.fieldSec, 0.35, 1.1, At + (At - Start).GetSafeNormal() * 500.0});
+	}
 }
 
 // 볼넷·사구·고의4구·보크·삼진처럼 연출 자료가 없는 결과
@@ -517,9 +587,8 @@ void FKbuReplay::Check(const GameEvent& E)
 	Defense[1 - State.BattingTeam()][0] = S.pitcher;
 }
 
-FVector2D FKbuReplay::RoutePos(int32 Fielder, double T) const
+FVector2D FKbuReplay::Along(const std::vector<FWaypoint>& Route, int32 Fielder, double T)
 {
-	const auto& Route = Scene->Routes[Fielder];
 	for (std::size_t I = 1; I < Route.size(); ++I)
 	{
 		if (T < Route[I].T)
@@ -560,6 +629,11 @@ FVector2D FKbuReplay::RunnerPos(const FRunner& R, double T, double BoxX)
 		}
 		Run -= Leg;
 	}
+	if (R.bThrough && T > R.Arrive)
+	{
+		const FVector2D Dir = (Base(R.To) - Base(R.To - 1)).GetSafeNormal();
+		return Base(R.To) + Dir * 400.0 * FMath::Sin(UE_DOUBLE_PI * FMath::Min((T - R.Arrive) / 2.2, 1.0));
+	}
 	return Base(R.To);
 }
 
@@ -590,7 +664,7 @@ FVector FKbuReplay::BallAt(double T) const
 			if (T < Held || S.homeRun)
 			{
 				FVector P = ToVec(Scene->Ball->At(T));
-				if (bInAir && !S.homeRun) // 잡는 높이와 손 높이의 차이만 마지막 순간에 잇는다
+				if (bInAir && !S.homeRun && !Scene->bDive) // 잡는 높이와 손 높이의 차이만 마지막 순간에 잇는다
 				{
 					const double K = FMath::Clamp(1.0 - (Held - T) / GloveSec, 0.0, 1.0);
 					P.Z += (HandZ - Scene->Ball->At(Held).z) * K;
@@ -633,9 +707,10 @@ FVector FKbuReplay::BallAt(double T) const
 			Holder = Idx(Throw.to);
 		}
 		FVector Hand = InHand(RoutePos(Holder, T));
-		if (!bInAir && S.hasFielder && Holder == Idx(S.fieldedBy) && T < Held + GloveSec) // 땅에서 주워 든다
+		const double Lift = Scene->bDive ? 1.0 : GloveSec;
+		if ((!bInAir || Scene->bDive) && S.hasFielder && Holder == Idx(S.fieldedBy) && T < Held + Lift) // 땅에서 주워 든다
 		{
-			Hand.Z = FMath::Lerp(4.0, HandZ, (T - Held) / GloveSec);
+			Hand.Z = FMath::Lerp(Scene->bDive ? Scene->Ball->At(Held).z : 4.0, HandZ, (T - Held) / Lift);
 		}
 		return T < Scene->PlayEnd || Holder == 0 ? Hand : MoveTo(InHand(RoutePos(Holder, Scene->PlayEnd)), Mound, T - Scene->PlayEnd, Scene->ReturnSec);
 	}
@@ -709,6 +784,7 @@ void FKbuReplay::UpdateView(double DeltaSec)
 		FKbuPawnView& F = Picture.Fielders[I];
 		F.Player = Team[I];
 		F.bVisible = F.Player.IsValid();
+		F.Act = EKbuAct::None;
 		if (Scene->bCut)
 		{
 			F.Pos = Spot(I);
@@ -735,6 +811,20 @@ void FKbuReplay::UpdateView(double DeltaSec)
 		FKbuPawnView& P = R.From == 0 ? Picture.Batter : Picture.Runners[R.From - 1];
 		const bool bGone = SceneTime > R.Arrive + 1.0 && (R.bOut || R.To == kHomePlate);
 		P = {R.Player, RunnerPos(R, SceneTime, BoxX()), !bGone};
+	}
+	double Nearest[13];
+	std::fill(std::begin(Nearest), std::end(Nearest), 1e9);
+	for (const FAct& A : Scene->Acts)
+	{
+		const double Clock = SceneTime - A.Key;
+		if (Clock >= -A.Before && Clock <= A.After && FMath::Abs(Clock) < Nearest[A.Who])
+		{
+			Nearest[A.Who] = FMath::Abs(Clock);
+			FKbuPawnView& P = A.Who < 9 ? Picture.Fielders[A.Who] : A.Who == 9 ? Picture.Batter : Picture.Runners[A.Who - 10];
+			P.Act = A.Kind;
+			P.ActClock = Clock;
+			P.Toward = A.Toward;
+		}
 	}
 	Picture.bBall = Scene->bBall && !(bPlay && Scene->Script->homeRun && SceneTime >= Scene->PlayEnd); // 홈런 공은 돌아오지 않는다
 	Picture.Ball = BallAt(SceneTime);

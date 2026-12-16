@@ -53,6 +53,7 @@ FKbuPose FKbuPose::Mix(const FKbuPose& A, const FKbuPose& B, double K)
 	Out.Pelvis = FMath::Lerp(A.Pelvis, B.Pelvis, K);
 	Out.Lean = FMath::Lerp(A.Lean, B.Lean, K);
 	Out.Twist = FMath::Lerp(A.Twist, B.Twist, K);
+	Out.Tilt = FMath::Lerp(A.Tilt, B.Tilt, K);
 	Out.BatDir = FMath::Lerp(A.BatDir, B.BatDir, K).GetSafeNormal(UE_SMALL_NUMBER, B.BatDir);
 	for (int32 I = 0; I < 2; ++I)
 	{
@@ -94,7 +95,7 @@ FKbuPose FKbuPose::Pitching(double PitchClock, bool bLeftHanded, const FVector& 
 	return bLeftHanded ? Mirror(P) : P;
 }
 
-FKbuPose FKbuPose::Throwing(double Clock, bool bLeftHanded)
+FKbuPose FKbuPose::Throwing(double Clock, bool bLeftHanded, bool bTurn)
 {
 	auto Make = [](const FVector& Throw, const FVector& Glove, double Twist, double Lean, const FVector& LeadFoot, double Weight = 1.0)
 	{
@@ -109,12 +110,95 @@ FKbuPose FKbuPose::Throwing(double Clock, bool bLeftHanded)
 		return P;
 	};
 	const FPoseKey Keys[] = {
+		{-0.40, Make(FVector(-8, 28, 118), FVector(6, 30, 118), 15, 4, FVector::ZeroVector)},
+		{-0.15, Make(FVector(-52, -30, 138), FVector(20, 62, 135), 48, 0, FVector(0, 32, 6))},
 		{0.00, Make(FVector(-35, 45, 178), FVector(22, 45, 125), -8, 12, FVector(0, 45, 0))},
 		{0.18, Make(FVector(15, 70, 85), FVector(32, 25, 110), -35, 28, FVector(0, 45, 0))},
 		{0.60, Make(FVector(-25, 20, 90), FVector(25, 20, 90), 0, 0, FVector::ZeroVector, 0.0)},
 	};
-	const FKbuPose P = Sample(Keys, Clock);
+	FKbuPose P = Sample(Keys, Clock);
+	if (bTurn) // 주자를 피해 뛰어오른다
+	{
+		const double Hop = 30.0 * FMath::Sin(UE_DOUBLE_PI * FMath::Clamp((Clock + 0.2) / 0.5, 0.0, 1.0));
+		P.Pelvis.Z += Hop;
+		P.Foot[0] += FVector(0, -10, Hop * 1.3);
+		P.Foot[1] += FVector(0, 0, Hop * 1.1);
+	}
 	return bLeftHanded ? Mirror(P) : P;
+}
+
+namespace
+{
+// 0 → 1 → 0: From 부터 In 까지 들어가고 Out 부터 To 까지 나온다
+double Envelope(double T, double From, double In, double Out, double To)
+{
+	const double K = FMath::Min(FMath::Clamp((T - From) / (In - From), 0.0, 1.0), FMath::Clamp((To - T) / (To - Out), 0.0, 1.0));
+	return K * K * (3.0 - 2.0 * K);
+}
+} // namespace
+
+FKbuPose FKbuPose::Sliding(double Clock)
+{
+	FKbuPose P;
+	P.Tilt = -78.0;
+	P.Lean = 42.0; // 윗몸은 세운다
+	P.Hand[0] = FVector(-62, -22, 118);
+	P.Hand[1] = FVector(58, 18, 142);
+	P.HandWeight[0] = P.HandWeight[1] = 1.0;
+	P.Foot[0] = FVector(14, 12, 34); // 접은 다리
+	P.Foot[1] = FVector(-4, 8, 0);   // 뻗은 다리
+	return Mix(FKbuPose(), P, Envelope(Clock, -0.45, -0.18, 0.35, 0.9));
+}
+
+FKbuPose FKbuPose::Diving(double Clock, bool bLeftHanded)
+{
+	FKbuPose P;
+	P.Tilt = 80.0;
+	P.Lean = -14.0; // 가슴을 든다
+	P.Hand[1] = FVector(12, 12, 212); // 글러브
+	P.Hand[0] = FVector(-26, 16, 182);
+	P.HandWeight[0] = P.HandWeight[1] = 1.0;
+	P.Foot[0] = FVector(-10, -18, 6);
+	P.Foot[1] = FVector(10, -6, 0);
+	const FKbuPose Out = Mix(FKbuPose(), P, Envelope(Clock, -0.35, -0.04, 0.5, 1.1));
+	return bLeftHanded ? Mirror(Out) : Out;
+}
+
+FKbuPose FKbuPose::Tagging(double Clock, bool bLeftHanded, const FVector& Runner)
+{
+	FKbuPose P;
+	const double X = bLeftHanded ? -Runner.X : Runner.X;
+	P.Hand[1] = FVector(FMath::Clamp(X, -30.0, 45.0), FMath::Clamp(Runner.Y, 35.0, 70.0), 38);
+	P.Hand[0] = P.Hand[1] + FVector(-14, -6, 12);
+	P.HandWeight[0] = P.HandWeight[1] = 1.0;
+	P.Pelvis = FVector(0, -16, -40);
+	P.Lean = 46.0;
+	P.Foot[0] = FVector(-20, -10, 0);
+	P.Foot[1] = FVector(16, 14, 0);
+	const FKbuPose Out = Mix(FKbuPose(), P, Envelope(Clock, -0.35, -0.08, 0.15, 0.5));
+	return bLeftHanded ? Mirror(Out) : Out;
+}
+
+FKbuPose FKbuPose::Stretching(double Clock, bool bLeftHanded, const FVector& Ball)
+{
+	FKbuPose P;
+	const double X = bLeftHanded ? -Ball.X : Ball.X;
+	P.Hand[1] = FVector(FMath::Clamp(X, -20.0, 35.0), 108, 118);
+	P.Hand[0] = FVector(-34, 30, 112);
+	P.HandWeight[0] = P.HandWeight[1] = 1.0;
+	P.Pelvis = FVector(0, 38, -32);
+	P.Lean = 22.0;
+	P.Foot[1] = FVector(0, 82, 0);
+	P.Foot[0] = FVector(0, -6, 4);
+	const FKbuPose Out = Mix(FKbuPose(), P, Envelope(Clock, -0.5, -0.12, 0.02, 0.25));
+	return bLeftHanded ? Mirror(Out) : Out;
+}
+
+FKbuPose FKbuPose::Running(double Speed)
+{
+	FKbuPose P;
+	P.Lean = 13.0 * FMath::Clamp((Speed - 250.0) / 450.0, 0.0, 1.0); // 빨리 달릴수록 숙인다
+	return P;
 }
 
 FKbuPose FKbuPose::Batting(double SwingClock, bool bLeftHanded)

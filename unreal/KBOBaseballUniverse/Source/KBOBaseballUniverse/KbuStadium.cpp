@@ -10,6 +10,68 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "UObject/ConstructorHelpers.h"
 
+namespace
+{
+enum class EExtra : uint8
+{
+	None,
+	Pool,   // 3루 쪽 위층 수영장 (대전)
+	Bridge, // 전광판 위 다리 모양 철골 (사직)
+};
+enum class EMow : uint8
+{
+	Across,
+	Along,
+	Checker,
+};
+
+// 구장별 겉모습. 담장 모양·높이는 데이터 팩에 있고, 여기서는 관중석·지붕·조명·전광판만 단순한 모형으로 구분한다.
+// 치수는 공개 자료로 확인한 것(대전·대구·사직 전광판 위치 등) 말고는 어림값이다 (docs/20 §5.0)
+struct FParkLook
+{
+	const char* Id;
+	int32 LeftRows;  // 외야 관중석 줄
+	int32 RightRows;
+	int32 InRows;    // 내야 관중석 줄
+	int32 DeckRow;   // 이 줄부터 위층
+	double DeckLift; // 위층이 떠 있는 높이 (cm)
+	int32 Lawn;      // 외야 잔디석: 1 왼쪽, 2 오른쪽
+	bool bCanopy;    // 내야 위층 지붕
+	bool bRoofLamps; // 내야 조명이 지붕 위에 있다 (없으면 조명탑)
+	double LampDeg;  // 외야 조명탑 각도 (0 = 없음)
+	double BoardDeg;
+	double BoardM;   // 전광판 너비 (m)
+	EMow Mow;
+	EExtra Extra;
+	FLinearColor Seat;
+	FLinearColor Wall;
+};
+const FParkLook Looks[] = {
+	{"kbo:stadium_jamsil", 12, 12, 19, 10, 380.0, 0, false, false, 30.0, 0.0, 34.0, EMow::Across, EExtra::None, FLinearColor(0.10f, 0.12f, 0.22f), FLinearColor(0.012f, 0.060f, 0.045f)},
+	{"kbo:stadium_incheon", 5, 8, 18, 10, 360.0, 1, true, false, 34.0, 0.0, 48.0, EMow::Checker, EExtra::None, FLinearColor(0.20f, 0.05f, 0.05f), FLinearColor(0.012f, 0.050f, 0.030f)},
+	{"kbo:stadium_gocheok", 7, 7, 21, 9, 420.0, 0, false, true, 0.0, 0.0, 30.0, EMow::Along, EExtra::None, FLinearColor(0.16f, 0.06f, 0.08f), FLinearColor(0.010f, 0.035f, 0.070f)},
+	{"kbo:stadium_daejeon", 7, 3, 16, 8, 420.0, 1, true, true, 38.0, -30.0, 42.0, EMow::Checker, EExtra::Pool, FLinearColor(0.22f, 0.10f, 0.03f), FLinearColor(0.015f, 0.018f, 0.024f)},
+	{"kbo:stadium_daegu", 8, 6, 16, 9, 380.0, 0, true, true, 36.0, 27.0, 36.0, EMow::Along, EExtra::None, FLinearColor(0.05f, 0.11f, 0.24f), FLinearColor(0.008f, 0.040f, 0.110f)},
+	{"kbo:stadium_gwangju", 6, 6, 16, 9, 360.0, 3, true, true, 32.0, 0.0, 34.0, EMow::Across, EExtra::None, FLinearColor(0.24f, 0.04f, 0.04f), FLinearColor(0.014f, 0.060f, 0.030f)},
+	{"kbo:stadium_sajik", 11, 11, 24, 99, 0.0, 0, false, false, 33.0, 0.0, 35.0, EMow::Along, EExtra::Bridge, FLinearColor(0.22f, 0.09f, 0.03f), FLinearColor(0.012f, 0.055f, 0.045f)},
+	{"kbo:stadium_changwon", 6, 6, 15, 8, 440.0, 2, true, true, 35.0, 0.0, 33.0, EMow::Checker, EExtra::None, FLinearColor(0.05f, 0.12f, 0.17f), FLinearColor(0.010f, 0.030f, 0.060f)},
+	{"kbo:stadium_suwon", 5, 5, 17, 11, 340.0, 0, true, false, 28.0, 0.0, 30.0, EMow::Across, EExtra::None, FLinearColor(0.12f, 0.12f, 0.13f), FLinearColor(0.020f, 0.020f, 0.022f)},
+};
+const FParkLook Minor{"", 0, 0, 5, 99, 0.0, 3, false, false, 30.0, 0.0, 14.0, EMow::Across, EExtra::None, FLinearColor(0.10f, 0.16f, 0.22f), FLinearColor(0.012f, 0.045f, 0.090f)}; // 퓨처스 구장
+
+const FParkLook& LookOf(const kbu::domain::Stadium& S)
+{
+	for (const FParkLook& L : Looks)
+	{
+		if (S.sourceId == L.Id)
+		{
+			return L;
+		}
+	}
+	return S.capacity < 5000 ? Minor : Looks[0];
+}
+} // namespace
+
 AKbuStadium::AKbuStadium()
 {
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
@@ -48,7 +110,7 @@ void AKbuStadium::Add(UStaticMesh* Mesh, const FVector& Location, const FVector&
 	Group->AddInstance(FTransform(FRotator(0.0, Yaw, 0.0), Location, Scale));
 }
 
-void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor& HomeColor)
+void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor& HomeColor, bool bNight)
 {
 	for (const auto& [Key, Group] : Groups)
 	{
@@ -61,15 +123,31 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 	const FLinearColor Dirt(0.240f, 0.115f, 0.055f);
 	const FLinearColor Chalk(0.85f, 0.85f, 0.85f);
 	const FLinearColor Concrete(0.16f, 0.17f, 0.18f);
-	const FLinearColor Wall(0.012f, 0.045f, 0.090f);
+	const FParkLook& Look = LookOf(Stadium);
+	const FLinearColor Wall = Look.Wall;
 
 	// 그라운드. 겹치는 면이 떨리지 않게 윗면 높이를 1cm씩 다르게 둔다
 	auto Slab = [this](UStaticMesh* Mesh, const FVector2D& At, double SizeX, double SizeY, double Top, const FLinearColor& C, double Yaw = 0.0)
 	{ Add(Mesh, FVector(At.X, At.Y, Top - 10.0), FVector(SizeX / 100.0, SizeY / 100.0, 0.2), C, Yaw); };
-	Slab(Cube, FVector2D(5000, 0), 60000, 60000, -20, Concrete);
-	for (int32 I = 0; I < 19; ++I) // 깎은 결
+	Add(Cube, FVector(5000.0, 0.0, -10020.0), FVector(20000.0, 20000.0, 200.0), FLinearColor(0.11f, 0.13f, 0.11f) * (bNight ? 0.06f : 1.0f)); // 지평선까지. 너무 납작하면 빛 계산이 깨져 두껍게 묻는다
+	for (int32 I = 0; I < 19; ++I) // 깎은 결: 구장마다 가로줄·세로줄·바둑판
 	{
-		Slab(Cube, FVector2D(-3000.0 + I * 900.0, 0), 900, 23000, 0, I % 2 == 0 ? Grass : Light);
+		const double X = -3000.0 + I * 900.0;
+		if (Look.Mow == EMow::Across)
+		{
+			Slab(Cube, FVector2D(X, 0), 900, 23000, 0, I % 2 == 0 ? Grass : Light);
+		}
+		else
+		{
+			for (int32 J = -13; J <= 13; ++J)
+			{
+				const bool bDark = (J + 14 + (Look.Mow == EMow::Checker ? I : 0)) % 2 == 0;
+				if (Look.Mow == EMow::Checker || I == 9) // 세로줄은 한 장으로 길게
+				{
+					Slab(Cube, FVector2D(Look.Mow == EMow::Checker ? X : 5100.0, J * 900.0), Look.Mow == EMow::Checker ? 900 : 17100, 900, 0, bDark ? Grass : Light);
+				}
+			}
+		}
 	}
 	constexpr double Root = UE_DOUBLE_INV_SQRT_2;
 	Slab(Cylinder, FVector2D(1844, 0), 5800, 5800, 1, Dirt); // 내야 흙 (반지름 95피트)
@@ -143,6 +221,7 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 		Outs.Add(N / FMath::Max(FVector2D::DotProduct(N, FVector2D(B.Y, -B.X)), 0.6));
 	}
 
+	const FLinearColor Lamp(0.9f, 0.9f, 0.85f);
 	FRandomStream Random(Stadium.fence.size() * 977 + static_cast<int32>(F[0].distanceCm));
 	const FLinearColor Crowd[] = {HomeColor, HomeColor * 0.6f, FLinearColor(0.7f, 0.7f, 0.72f), FLinearColor(0.10f, 0.10f, 0.12f), FLinearColor(0.35f, 0.08f, 0.07f), FLinearColor(0.42f, 0.26f, 0.17f)};
 	for (int32 I = 0; I < Line.Num(); ++I)
@@ -161,19 +240,27 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 		}
 		// 관중석: 85cm 깊이 계단을 두 줄씩 묶는다. 외야는 낮고 내야는 높다. 중견수 뒤는 타자 시야라 비운다
 		const bool bBackdrop = A.bOutfield && FMath::Abs(Mid.Y) < 1300.0;
-		const int32 Rows = A.bOutfield ? 9 : 17;
+		const int32 Rows = A.bOutfield ? (bBackdrop ? FMath::Max(Look.LeftRows, Look.RightRows) : Mid.Y < 0.0 ? Look.LeftRows : Look.RightRows) : Look.InRows;
+		const bool bLawn = A.bOutfield && !bBackdrop && (Look.Lawn & (Mid.Y < 0.0 ? 1 : 2)) != 0;
+		const double Rise = A.bOutfield ? (bLawn ? 48.0 : 75.0) : 92.0;
+		const double Floor = FMath::Min(A.Height, 350.0) * 0.6 + 60.0;
+		if (bLawn && Rows == 0) // 퓨처스 구장: 담장 뒤 잔디 언덕
+		{
+			const FVector2D Bank = Mid + Out * 700.0;
+			Add(Cube, FVector(Bank.X, Bank.Y, 60.0), FVector(Length / 100.0 + 3.0, 13.0, 1.2), Grass, Yaw);
+		}
 		for (int32 R = 0; R < Rows; ++R)
 		{
 			const double Deep = 300.0 + R * 170.0;
-			const double High = A.Height * 0.6 + 60.0 + R * (A.bOutfield ? 75.0 : 92.0) + (!A.bOutfield && R >= 9 ? 330.0 : 0.0); // 내야 2층
+			const double High = Floor + R * Rise + (!A.bOutfield && R >= Look.DeckRow ? Look.DeckLift : 0.0);
 			const FVector2D RowA = A.At + Outs[I] * Deep;
 			const FVector2D RowB = B.At + Outs[(I + 1) % Line.Num()] * Deep;
 			const FVector2D At = (RowA + RowB) * 0.5;
 			const double Wide = (RowB - RowA).Size() + 30.0;
-			Add(Cube, FVector(At.X, At.Y, High * 0.5), FVector(Wide / 100.0, 1.7, High / 100.0), bBackdrop ? FLinearColor(0.01f, 0.03f, 0.02f) : Concrete, Yaw);
+			Add(Cube, FVector(At.X, At.Y, High * 0.5), FVector(Wide / 100.0, 1.7, High / 100.0), bBackdrop ? FLinearColor(0.01f, 0.03f, 0.02f) : bLawn ? (R % 2 == 0 ? Grass : Light) : Look.Seat, Yaw);
 			for (double S = -Wide * 0.5 + 60.0; S < Wide * 0.5 - 40.0 && !bBackdrop; S += 62.0)
 			{
-				if (Random.FRand() < 0.72f)
+				if (Random.FRand() < (bLawn ? 0.30f : Look.LeftRows == 0 ? 0.15f : 0.72f))
 				{
 					const FVector2D Seat = At + Dir * (S + Random.FRandRange(-8.0f, 8.0f)) + Out * Random.FRandRange(-50.0f, 50.0f);
 					const float Pick = Random.FRand();
@@ -182,6 +269,26 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 					Add(Cube, FVector(Seat.X, Seat.Y, High + 86.0), FVector(0.2, 0.2, 0.25), Crowd[5], Yaw);
 				}
 			}
+		}
+		const double Top = Floor + Rows * Rise + (A.bOutfield ? 0.0 : Look.DeckLift);
+		const FVector2D RoofA = A.At + Outs[I] * (Rows * 170.0 - 350.0);
+		const FVector2D RoofB = B.At + Outs[(I + 1) % Line.Num()] * (Rows * 170.0 - 350.0);
+		const FVector2D RoofAt = (RoofA + RoofB) * 0.5;
+		if (Look.bCanopy && !A.bOutfield)
+		{
+			Add(Cube, FVector(RoofAt.X, RoofAt.Y, Top + 620.0), FVector((RoofB - RoofA).Size() / 100.0 + 1.0, 13.0, 0.35), FLinearColor(0.55f, 0.57f, 0.60f), Yaw);
+			const FVector2D Post = RoofAt + Out * 560.0;
+			Add(Cube, FVector(Post.X, Post.Y, Top + 300.0), FVector(0.5, 0.5, 6.4), Concrete, Yaw);
+		}
+		if (Look.bRoofLamps && !A.bOutfield && Stadium.roof != kbu::domain::Roof::Dome && I % 2 == 0)
+		{
+			Add(Cube, FVector(RoofAt.X, RoofAt.Y, Top + (Look.bCanopy ? 800.0 : 700.0)), FVector(16.0, 0.6, 2.6), Lamp, Yaw);
+		}
+		if (Look.Extra == EExtra::Pool && !A.bOutfield && Mid.Y < 0.0 && I == Line.Num() - 4) // 3루 쪽 위층 수영장 15m x 5m
+		{
+			const FVector2D Pool = Mid + Out * 1150.0;
+			Add(Cube, FVector(Pool.X, Pool.Y, Top - 500.0), FVector(17.0, 7.0, 4.0), FLinearColor(0.6f, 0.6f, 0.6f), Yaw);
+			Add(Cube, FVector(Pool.X, Pool.Y, Top - 290.0), FVector(15.0, 5.0, 0.4), FLinearColor(0.02f, 0.35f, 0.55f), Yaw);
 		}
 	}
 	if (Stadium.roof == kbu::domain::Roof::Dome)
@@ -206,15 +313,55 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 		Slab(Cube, End * 0.5 + End.GetSafeNormal() * 60.0, End.Size() - 120.0, 8, 6, Chalk, P->angleDeg);
 		Add(Cylinder, FVector(End.X, End.Y, 900.0), FVector(0.2, 0.2, 18.0), FLinearColor(0.85f, 0.60f, 0.02f));
 	}
-	for (const double Deg : {-128.0, -75.0, -30.0, 30.0, 75.0, 128.0})
+	for (const double Deg : {-128.0, -75.0, -Look.LampDeg, Look.LampDeg, 75.0, 128.0})
 	{
-		const FVector2D At = Polar(Deg, FMath::Abs(Deg) < 60.0 ? 15500.0 : FMath::Abs(Deg) < 100.0 ? 8200.0 : 5800.0);
-		Add(Cylinder, FVector(At.X, At.Y, 2100.0), FVector(1.2, 1.2, 42.0), Concrete);
-		Add(Cube, FVector(At.X, At.Y, 4300.0), FVector(0.6, 14.0, 8.0), FLinearColor(0.9f, 0.9f, 0.85f), Deg);
+		const bool bOut = FMath::Abs(Deg) < 60.0;
+		if (Stadium.roof == kbu::domain::Roof::Dome || (Look.bRoofLamps && !bOut))
+		{
+			continue;
+		}
+		const double Tall = Look.LeftRows == 0 ? 2600.0 : 4300.0;
+		const FVector2D At = Polar(Deg, bOut ? 15500.0 : FMath::Abs(Deg) < 100.0 ? 8200.0 : 5800.0);
+		Add(Cylinder, FVector(At.X, At.Y, Tall * 0.49), FVector(1.2, 1.2, Tall * 0.0098), Concrete);
+		Add(Cube, FVector(At.X, At.Y, Tall), FVector(0.6, 14.0, 8.0), Lamp, Deg);
 	}
-	// 전광판
-	Add(Cube, FVector(F[F.size() / 2].distanceCm + 2100.0, 0.0, 1500.0), FVector(2.0, 30.0, 11.0), FLinearColor(0.01f, 0.01f, 0.015f));
-	Screen->SetRelativeLocation(FVector(F[F.size() / 2].distanceCm + 1995.0, 0.0, 1500.0));
+	// 전광판: 외야 관중석 뒤, 홈을 본다
+	double Fence = F.back().distanceCm;
+	for (std::size_t I = 0; I + 1 < F.size(); ++I)
+	{
+		if (Look.BoardDeg >= F[I].angleDeg && Look.BoardDeg <= F[I + 1].angleDeg)
+		{
+			Fence = FMath::Lerp(double(F[I].distanceCm), double(F[I + 1].distanceCm), (Look.BoardDeg - F[I].angleDeg) / (F[I + 1].angleDeg - F[I].angleDeg));
+		}
+	}
+	const int32 Behind = FMath::Abs(Look.BoardDeg) < 6.0 ? FMath::Max(Look.LeftRows, Look.RightRows) : Look.BoardDeg < 0.0 ? Look.LeftRows : Look.RightRows;
+	const double Wide = Look.BoardM * 100.0;
+	const double High = Wide * 586.0 / 1600.0;
+	const double Base = 420.0 + Behind * 75.0;
+	const FVector2D Board = Polar(Look.BoardDeg, Fence + 600.0 + Behind * 175.0);
+	const FVector2D Front = Polar(Look.BoardDeg, 1.0);
+	const FVector2D Across(-Front.Y, Front.X);
+	Add(Cube, FVector(Board.X, Board.Y, Base + High * 0.5), FVector(2.0, Look.BoardM + 1.4, High / 100.0 + 1.4), FLinearColor(0.01f, 0.01f, 0.015f), Look.BoardDeg);
+	for (const double Side : {-0.35, 0.35})
+	{
+		const FVector2D Leg = Board + Across * Side * Wide;
+		Add(Cube, FVector(Leg.X, Leg.Y, Base * 0.5), FVector(1.2, 1.2, Base / 100.0), Concrete, Look.BoardDeg);
+	}
+	if (Look.Extra == EExtra::Bridge) // 주탑 둘과 늘어진 줄
+	{
+		for (int32 I = 0; I <= 28; ++I)
+		{
+			const double K = I / 14.0 - 1.0;
+			const double Off = FMath::Abs(K) < 0.6 ? FMath::Square(K / 0.6) : 1.0 - (FMath::Abs(K) - 0.6) / 0.4;
+			const FVector2D At = Board + Across * K * Wide * 0.5;
+			const double Z = Base + High + 100.0 + 480.0 * Off;
+			Add(Cube, FVector(At.X, At.Y, Z), FVector(0.5, 1.6, 0.4), FLinearColor(0.7f, 0.72f, 0.75f), Look.BoardDeg);
+			Add(Cube, FVector(At.X, At.Y, (Z + Base + High) * 0.5), FVector(0.2, 0.12, (Z - Base - High) / 100.0), FLinearColor(0.7f, 0.72f, 0.75f), Look.BoardDeg);
+		}
+	}
+	const FVector2D Face = Board - Front * 105.0;
+	Screen->SetRelativeLocationAndRotation(FVector(Face.X, Face.Y, Base + High * 0.5), FRotator(0.0, Look.BoardDeg + 180.0, 0.0));
+	Screen->SetRelativeScale3D(FVector(Wide / 1600.0));
 	if (!Screen->GetSlateWidget())
 	{
 		Screen->SetSlateWidget(MakeKbuBoard(GetGameInstance()->GetSubsystem<UKbuSession>()));

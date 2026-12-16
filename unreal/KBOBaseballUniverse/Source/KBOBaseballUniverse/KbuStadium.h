@@ -22,7 +22,7 @@ class AKbuStadium : public AActor
 
 public:
 	AKbuStadium();
-	void Build(const kbu::domain::Stadium& Stadium, const FLinearColor& HomeColor);
+	void Build(const kbu::domain::Stadium& Stadium, const FLinearColor& HomeColor, bool bNight);
 
 private:
 	void Add(UStaticMesh* Mesh, const FVector& Location, const FVector& Scale, const FLinearColor& Color, double Yaw = 0.0);

@@ -183,6 +183,106 @@ std::string Opt(const std::map<std::string, std::string>& o, const char* k, cons
     return it == o.end() ? def : it->second;
 }
 
+// --- kbu play --replay 파일: 3D 화면에서 사람이 치른 경기의 입력 기록을 그대로 넣어 같은 경기가 되는지 본다 (20 §5 7-3) ---
+// 첫 줄: KBUINPUT 1 시드 원정 홈 원정로테이션 홈로테이션 해시. 그 뒤 한 줄에 응답 하나 (없는 요청은 AI 추천).
+int ReplayInputs(const data::LoadedPack& pack, const rules::RuleSet& rs, const IPlayModel& model,
+                 const ModelParams& params, const std::string& path)
+{
+    FILE* f = nullptr;
+    if (fopen_s(&f, path.c_str(), "rb") != 0 || f == nullptr) {
+        std::fprintf(stderr, "입력 기록을 열 수 없습니다: %s\n", path.c_str());
+        return 1;
+    }
+    std::string text;
+    char buf[4096];
+    for (std::size_t n = 0; (n = std::fread(buf, 1, sizeof(buf), f)) > 0;) {
+        text.append(buf, n);
+    }
+    std::fclose(f);
+    std::istringstream in(text);
+    std::string magic;
+    std::string hash;
+    int version = 0;
+    GameSetup setup;
+    std::uint32_t away = 0;
+    std::uint32_t home = 0;
+    in >> magic >> version >> setup.seed >> away >> home >> setup.away.rotationSlot >> setup.home.rotationSlot >> hash;
+    if (!in || magic != "KBUINPUT" || version != 1) {
+        std::fprintf(stderr, "입력 기록 형식이 아닙니다\n");
+        return 2;
+    }
+    setup.away.team = TeamId(away);
+    setup.home.team = TeamId(home);
+    std::map<std::uint32_t, InputRecord> records;
+    for (;;) {
+        InputRecord r;
+        int kind = 0;
+        int intent = 0;
+        int choice = 0;
+        int type = 0;
+        std::uint32_t reliever = 0;
+        std::uint32_t sub = 0;
+        in >> r.seq >> kind >> r.pitch.decision.arsenalIndex >> intent >> r.pitch.decision.targetX >>
+            r.pitch.decision.targetZ >> r.pitch.input.meterQuality >> r.pitch.input.fullEffort >> choice >> type >>
+            r.swing.input.timingMs >> r.swing.input.hasCursor >> r.swing.input.cursorDxCm >> r.swing.input.cursorDzCm >>
+            r.swing.input.buntDir >> r.pitching.change >> reliever >> r.pitching.moundVisit >> r.sub.base >> sub >> r.flag;
+        if (!in) {
+            break;
+        }
+        r.kind = static_cast<RequestKind>(kind);
+        r.pitch.decision.intent = static_cast<PitchIntent>(intent);
+        r.swing.choice = static_cast<SwingChoice>(choice);
+        r.swing.input.type = static_cast<SwingType>(type);
+        r.pitching.reliever = PlayerId(reliever);
+        r.sub.player = PlayerId(sub);
+        records[r.seq] = r;
+    }
+
+    ControlConfig ctl;
+    ctl.pitching = ctl.batting = ctl.tactics = ctl.running = {true, true};
+    ctl.pace = true;
+    InteractiveGame game(pack, rs, model, params);
+    if (auto st = game.Start(setup, ctl); !st) {
+        std::fprintf(stderr, "%s\n", st.GetError().message.c_str());
+        return 3;
+    }
+    std::size_t used = 0;
+    bool kindOk = true;
+    while (!game.Finished()) {
+        const auto req = game.WaitPending(200);
+        if (!req) {
+            continue;
+        }
+        const auto it = records.find(req->seq);
+        if (it == records.end()) {
+            (void)game.SubmitAi(req->seq);
+            continue;
+        }
+        const InputRecord& r = it->second;
+        if (r.kind != req->kind) {
+            kindOk = false;
+            game.DelegateAll();
+            continue;
+        }
+        ++used;
+        switch (r.kind) {
+        case RequestKind::Pitch: (void)game.SubmitPitch(r.seq, r.pitch); break;
+        case RequestKind::Swing: (void)game.SubmitSwing(r.seq, r.swing); break;
+        case RequestKind::Pitching: (void)game.SubmitPitching(r.seq, r.pitching); break;
+        case RequestKind::Sub: (void)game.SubmitSub(r.seq, r.sub); break;
+        case RequestKind::PaStart: (void)game.SubmitAi(r.seq); break;
+        default: (void)game.SubmitFlag(r.seq, r.flag); break;
+        }
+    }
+    game.Wait();
+    char now[17];
+    std::snprintf(now, sizeof(now), "%016llx", static_cast<unsigned long long>(EventHash(game.TakeEvents())));
+    const bool same = kindOk && hash == now && used == records.size();
+    std::printf("입력 %zu / %zu, 3D 해시 %s, 다시 치른 해시 %s: %s\n", used, records.size(), hash.c_str(), now,
+                same ? "같음" : "다름");
+    return same ? 0 : 3;
+}
+
 } // namespace
 
 int CmdPlay(const std::map<std::string, std::string>& opts)
@@ -202,6 +302,9 @@ int CmdPlay(const std::map<std::string, std::string>& opts)
     }
     const ModelParams params = mp.Value();
     StatisticalModel model(pack, params);
+    if (opts.count("replay") != 0) {
+        return ReplayInputs(pack, rs.Value(), model, params, Opt(opts, "replay", ""));
+    }
 
     GameSetup setup;
     setup.seed = std::strtoull(Opt(opts, "seed", "1").c_str(), nullptr, 10);

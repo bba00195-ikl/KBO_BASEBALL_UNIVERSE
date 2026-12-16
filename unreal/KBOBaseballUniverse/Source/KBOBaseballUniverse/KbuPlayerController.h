@@ -38,6 +38,7 @@ private:
 	TSharedPtr<SWidget> Ui;
 	int32 ViewMode = 0;  // 0 자동, 1 중계석 고정, 2 타자 뒤 고정 (V)
 	int32 LastShot = -1; // 바뀌면 부드럽게 잇지 않고 화면을 자른다
+	double BreakClock = 0.0; // 이닝 교대 화면이 이어진 시간
 	FVector2D PadCursor = FVector2D(0.0, 75.0);
 	FVector2D LastMouse = FVector2D::ZeroVector;
 };

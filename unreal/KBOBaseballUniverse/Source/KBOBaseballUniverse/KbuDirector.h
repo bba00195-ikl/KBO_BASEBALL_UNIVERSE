@@ -23,9 +23,12 @@ class UStaticMeshComponent;
 //   -KbuScreen=1                                               EKbuScreen 번호의 화면
 //   -KbuClub=3 -KbuDays=1                                      그 구단을 새로 맡고 일주일 진행 (우리 경기는 결과만)
 //   -KbuClub=3 -KbuWatch                                       그 구단의 첫 경기를 바로 관전
+//   -KbuSky=0|1|2                                              맑음·흐림·비
 //   -KbuClip                                                   (친선) 직전 타석 다시보기부터, -KbuNight=0|1 낮/밤
 //   -KbuShots=5,12 -KbuShotDir=폴더                            그 시각(초)에 화면을 저장하고 끝낸다
 //   -KbuShotPlay=3                                             세 번째 타구·주루 장면까지 건너뛰고 거기서부터 시각을 잰다
+//   -KbuAct=1 -KbuActAt=0                                     EKbuAct 번호의 동작이 나오는 순간(기준 시각 + 초)으로 가서 그 선수를 가까이 비춘다
+//   -KbuMoment=homer|homer2|break                              홈런(홈 팀 홈런)·이닝 교대까지 건너뛴다
 //   -KbuBot=3                                                  세 경기를 AI 추천대로 조작하며 스스로 진행 (점검용)
 //   -KbuTab=2                                                  구단 화면의 탭 (홈 0, 로스터 1, 라인업 2 …)
 UCLASS()
@@ -72,12 +75,16 @@ private:
 	UPROPERTY()
 	TArray<TObjectPtr<USceneComponent>> Pawns; // 수비 9, 타자, 주자 3
 	UPROPERTY()
-	TArray<TObjectPtr<UStaticMeshComponent>> Caps;
+	TArray<TObjectPtr<UStaticMeshComponent>> Dyed; // 구단 색으로 칠하는 모자·헬멧·포수 장비
+	TArray<int32> DyedPawn;                         // 그 장비를 쓴 선수
+	UPROPERTY()
+	TArray<TObjectPtr<UStaticMeshComponent>> Gloves; // 수비 9명
 	UPROPERTY()
 	TObjectPtr<UStaticMeshComponent> Ball;
 	UPROPERTY()
 	TObjectPtr<UStaticMeshComponent> Bat;
 	FMotion Motions[13];
+	double TopSpeed = 1.0; // 달리기 동작이 맞는 속도 (cm/s)
 	int32 ShownTeam = -1;
 	int32 Reported = 0;
 	TArray<float> Shots;
@@ -88,14 +95,19 @@ private:
 	int32 BotGames = 0; // 남은 자동 점검 경기
 	void RunBot();
 	const FKbuReplay& Stage() const { return *Shown; }
-	void SetLight(bool bNight);
+	void SetLight(bool bNight, int32 Sky); // Sky: 0 맑음, 1 흐림, 2 비
+	void ShowEffects(float DeltaSeconds);
 	void SetNumber(int32 I, kbu::PlayerId Player);
 	void ShowUmpires(bool bBehindPlate);
 	const FKbuReplay* Shown = nullptr; // 경기 또는 다시보기. Tick 안에서만 쓴다
 	const FKbuReplay* LastShown = nullptr;
 	kbu::PlayerId Wearer[13];
 	UPROPERTY()
-	TArray<TObjectPtr<class UTextRenderComponent>> Numbers;
+	TArray<TObjectPtr<class UWidgetComponent>> Labels; // 등 이름·번호
+	TArray<TSharedPtr<class STextBlock>> NameTexts;
+	TArray<TSharedPtr<class STextBlock>> NumberTexts;
+	UPROPERTY()
+	TObjectPtr<UStaticMesh> Cube;
 	UPROPERTY()
 	TArray<TObjectPtr<USkeletalMeshComponent>> Umpires; // 주심, 1·2·3루심
 	UPROPERTY()
@@ -104,4 +116,13 @@ private:
 	TObjectPtr<class UDirectionalLightComponent> Flood; // 조명탑
 	UPROPERTY()
 	TObjectPtr<class UKbuSound> Sound;
+	UPROPERTY()
+	TObjectPtr<class UKbuEffects> Effects;
+	UPROPERTY()
+	TObjectPtr<class USkyAtmosphereComponent> Air;
+	UPROPERTY()
+	TArray<TObjectPtr<class UDirectionalLightComponent>> Fills;
+	FVector LastBall = FVector::ZeroVector;
+	double LastFall = 0.0;
+	double Rocket = 0.0; // 다음 축포까지
 };

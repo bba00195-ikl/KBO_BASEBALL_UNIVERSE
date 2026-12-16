@@ -87,6 +87,7 @@ void Usage()
                 "  respond: --seed N --games N(수준별 경기 수, 기본 600) --out 파일\n"
                 "  play:   --away 팀 --home 팀 [--seed N] [--pitch away|home|both|none] [--bat away|home|both|none]\n"
                 "          [--clutch(주요 상황만)] [--script 입력파일]   텍스트 모드 직접 플레이 (6단계)\n"
+                "          [--replay 입력기록]   3D 화면에서 친 경기를 같은 입력으로 다시 치러 비교\n"
                 "  inputcheck: --games N(기본 40000) --seed N   사람 통로 + AI 기준 입력 vs 자동 경기 분포 비교\n"
                 "  serve:   --port N(기본 7310) --away 팀 --home 팀 --seed N [--pitch|--bat|--tactics|--running away|home|both|none]\n"
                 "           [--pace] [--clutch]   3D 클라이언트용 경기 서버 (127.0.0.1 전용, 디버그)\n"

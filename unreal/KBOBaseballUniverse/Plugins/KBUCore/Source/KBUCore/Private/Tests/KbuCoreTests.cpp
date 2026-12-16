@@ -5,6 +5,7 @@
 
 #include "HAL/PlatformProcess.h"
 #include "Misc/AutomationTest.h"
+#include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -229,6 +230,181 @@ bool FKbuTrajectoryTest::RunTest(const FString&)
 	return true;
 }
 
+// 슬라이딩·태그·다이빙·송구 동작이 나오는 시각과 자리
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKbuActTest, "KBU.Replay.Acts", Flags)
+bool FKbuActTest::RunTest(const FString&)
+{
+	const auto Data = LoadForTest(*this);
+	if (!Data) { return false; }
+	int32 Count[7] = {};
+	double TagGap = 0.0;
+	double SlideGap = 0.0;
+	double DiveGap = 0.0;
+	double ThrowGap = 0.0;
+	constexpr double Dt = 1.0 / 60.0;
+	for (uint32 G = 0; G < 40; ++G)
+	{
+		EventLog Log;
+		FScriptLog Scripts;
+		if (!PlayGame(*this, *Data, MakeSetup(*Data, 3000 + G), Log, Scripts)) { return false; }
+		FKbuReplay Replay(Data->Pack);
+		Replay.Append(Log.events, Scripts.Scripts, true);
+		for (int32 Guard = 0; Guard < 2000000 && !(Guard > 0 && Replay.CaughtUp()); ++Guard)
+		{
+			Replay.Advance(Dt);
+			const FKbuView& V = Replay.View();
+			const FVector2D Ball(V.Ball.X, V.Ball.Y);
+			for (int32 I = 0; I < 13; ++I)
+			{
+				const FKbuPawnView& P = I < 9 ? V.Fielders[I] : I == 9 ? V.Batter : V.Runners[I - 10];
+				if (P.Act == EKbuAct::None || P.ActClock < 0.0 || P.ActClock >= Dt) { continue; } // 기준 시각의 프레임만
+				++Count[static_cast<int32>(P.Act)];
+				switch (P.Act)
+				{
+				case EKbuAct::Tag:
+				{
+					double Near = 1e9;
+					for (int32 K = 9; K < 13; ++K)
+					{
+						const FKbuPawnView& R = K == 9 ? V.Batter : V.Runners[K - 10];
+						Near = R.bVisible ? FMath::Min(Near, FVector2D::Distance(R.Pos, P.Pos)) : Near;
+					}
+					TagGap = FMath::Max(TagGap, Near);
+					break;
+				}
+				case EKbuAct::Slide:
+				{
+					double Near = 1e9;
+					for (int32 B = 0; B < 4; ++B)
+					{
+						const auto Base = BasePoint(B);
+						Near = FMath::Min(Near, FVector2D::Distance(P.Pos, FVector2D(Base.x, Base.y)));
+					}
+					SlideGap = FMath::Max(SlideGap, Near);
+					break;
+				}
+				case EKbuAct::Dive: DiveGap = FMath::Max(DiveGap, FVector2D::Distance(P.Pos, Ball)); break;
+				case EKbuAct::Throw:
+				case EKbuAct::Turn: ThrowGap = FMath::Max(ThrowGap, FVector2D::Distance(P.Pos, Ball)); break;
+				default: break;
+				}
+			}
+		}
+	}
+	AddInfo(FString::Printf(TEXT("[KBU] 40경기 동작: 슬라이딩 %d (베이스와 %.0fcm), 다이빙 %d (공과 %.0fcm), 태그 %d (주자와 %.0fcm), 뻗어 받기 %d, 송구 %d, 병살 송구 %d (공과 %.0fcm)"),
+		Count[1], SlideGap, Count[2], DiveGap, Count[3], TagGap, Count[4], Count[5], Count[6], ThrowGap));
+	for (int32 I = 1; I < 7; ++I) { TestTrue(TEXT("모든 동작이 나온다"), Count[I] > 0); }
+	TestTrue(TEXT("슬라이딩은 베이스에서"), SlideGap < 20.0);
+	TestTrue(TEXT("다이빙은 공에서"), DiveGap < 70.0);
+	TestTrue(TEXT("태그는 주자 옆에서"), TagGap < 130.0);
+	TestTrue(TEXT("송구는 공에서"), ThrowGap < 80.0);
+	return true;
+}
+
+// 화면에 나오는 공으로 본 1만 타구: 홈런은 모두 담장 위를 넘고, 나머지는 하나도 넘지 않으며, 잡은 야수에게 공이 간다 (20 §5 7-6)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKbuTenThousandTest, "KBU.Replay.TenThousandBalls", Flags)
+bool FKbuTenThousandTest::RunTest(const FString&)
+{
+	const auto Data = LoadForTest(*this);
+	if (!Data) { return false; }
+	int32 Balls = 0;
+	int32 Homers = 0;
+	int32 LowHomers = 0;
+	int32 NoCross = 0;
+	int32 Leaks = 0;
+	int32 Mismatch = 0;
+	double WorstPick = 0.0;
+	double LowestOver = 1e9;
+	FString Where;
+	for (uint32 G = 0; G < 215; ++G)
+	{
+		EventLog Log;
+		FScriptLog Scripts;
+		if (!PlayGame(*this, *Data, MakeSetup(*Data, 1000 + G), Log, Scripts)) { return false; }
+		FKbuReplay Replay(Data->Pack);
+		Replay.Append(Log.events, Scripts.Scripts, true);
+		const auto& Park = Data->Pack.GetStadium(std::get<GameStartData>(Log.events.front().data).stadium);
+		// 홈에서 공까지의 방향에 있는 담장까지 남은 거리 (음수 = 넘어갔다)
+		auto Inside = [&Park](const FVector& P) { return StatisticalModel::FenceDistanceCm(Park, FMath::RadiansToDegrees(FMath::Atan2(P.X, P.Y))) - FVector2D(P.X, P.Y).Size(); };
+		int32 Play = -1;
+		int32 Scene = -1;
+		bool bCrossed = false;
+		double Clock = 0.0;
+		double Pick = 1e9;
+		FVector Prev = FVector::ZeroVector;
+		const PlayScript* S = nullptr;
+		auto Finish = [&]
+		{
+			if (S == nullptr) { return; }
+			if (S->homeRun) { NoCross += bCrossed ? 0 : 1; }
+			else if (S->hasFielder) { WorstPick = FMath::Max(WorstPick, Pick); }
+			S = nullptr;
+		};
+		constexpr double Dt = 1.0 / 60.0;
+		for (int32 Guard = 0; Guard < 2000000 && !(Guard > 0 && Replay.CaughtUp()); ++Guard)
+		{
+			Replay.Advance(Dt);
+			const FKbuView& V = Replay.View();
+			if (Replay.SceneIndex() != Scene)
+			{
+				Finish();
+				Scene = Replay.SceneIndex();
+				if (Replay.PlayRunning())
+				{
+					const PlayScript& Next = Scripts.Scripts[++Play];
+					if (Next.kind == PlayKind::InPlay && !Next.bunt)
+					{
+						S = &Next;
+						++Balls;
+						Homers += Next.homeRun ? 1 : 0;
+						bCrossed = false;
+						Clock = 0.0;
+						Pick = 1e9;
+						Prev = FVector(0.0, 0.0, 90.0);
+					}
+				}
+			}
+			if (S == nullptr) { continue; }
+			Clock += Dt;
+			if (V.bBall && !bCrossed && Inside(V.Ball) < -1.0 && V.Ball.Y > 0.0 && FMath::Abs(V.Ball.X) <= V.Ball.Y * 1.001)
+			{
+				bCrossed = true;
+				if (!S->homeRun)
+				{
+					++Leaks;
+					Where = FString::Printf(TEXT("경기 %u 플레이 %d"), G, Play);
+				}
+				else
+				{
+					const double A = Inside(Prev);
+					const double B = Inside(V.Ball);
+					const double Z = FMath::Lerp(Prev.Z, V.Ball.Z, FMath::Clamp(A / FMath::Max(A - B, 0.01), 0.0, 1.0));
+					const double Over = Z - StatisticalModel::FenceHeightCm(Park, FMath::RadiansToDegrees(FMath::Atan2(V.Ball.X, V.Ball.Y)));
+					LowestOver = FMath::Min(LowestOver, Over);
+					LowHomers += Over < -5.0 ? 1 : 0; // 한 프레임 보간 오차
+				}
+			}
+			if (S->hasFielder && !S->homeRun && FMath::Abs(Clock - S->fieldSec) < 0.05)
+			{
+				const auto& F = S->fielders[static_cast<int32>(S->fieldedBy) - 1];
+				Pick = FMath::Min(Pick, FVector2D::Distance(FVector2D(V.Ball.X, V.Ball.Y), FVector2D(F.toX, F.toY)));
+			}
+			Prev = V.Ball;
+		}
+		Finish();
+		Mismatch += Replay.Mismatches().Num();
+	}
+	AddInfo(FString::Printf(TEXT("[KBU] 화면의 타구 %d개, 홈런 %d개 (담장 위로 가장 낮은 것 %.0fcm, 낮게 넘음 %d, 안 넘음 %d), 홈런이 아닌데 넘음 %d %s, 처리 지점 최대 오차 %.0fcm, 어긋남 %d"),
+		Balls, Homers, LowestOver, LowHomers, NoCross, Leaks, *Where, WorstPick, Mismatch));
+	TestTrue(TEXT("1만 타구"), Balls >= 10000);
+	TestEqual(TEXT("담장을 낮게 넘은 홈런"), LowHomers, 0);
+	TestEqual(TEXT("담장을 안 넘은 홈런"), NoCross, 0);
+	TestEqual(TEXT("홈런이 아닌데 담장을 넘은 공"), Leaks, 0);
+	TestEqual(TEXT("어긋남"), Mismatch, 0);
+	TestTrue(TEXT("처리 지점 30cm"), WorstPick <= 30.0 + 60.0); // 60cm: 화면 한 프레임 사이에 공이 가는 거리
+	return true;
+}
+
 // 실제 게임처럼 코어 스레드와 함께 돌린다: 사람 차례마다 멈췄다가 AI 추천으로 답해도 같은 경기, 화면도 일치
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKbuMatchTest, "KBU.Match.StopsForHuman", Flags)
 bool FKbuMatchTest::RunTest(const FString&)
@@ -370,6 +546,242 @@ bool FKbuInputTest::RunTest(const FString&)
 		TestTrue(TEXT("타이밍"), Bot.WorstMs <= Dt * 1000.0 + Settings.LatencyMs + 1.0);
 		TestEqual(TEXT("커서"), Cursors > 0, Settings.Bat != EKbuBatKind::Timing);
 	}
+	return true;
+}
+
+// 사람의 손짓(누른 시각·마우스·단추)이 6단계 2D 화면(tools/play/play_app.cpp)과 같은 입력값이 된다.
+// 경기마다 입력 기록을 Saved/Tests/stage6_input_N.txt 로 남긴다 → kbu play --replay 로 6단계 프로그램에서 같은 경기인지 본다.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKbuStage6InputTest, "KBU.Input.SameAsStage6", Flags)
+bool FKbuStage6InputTest::RunTest(const FString&)
+{
+	const auto Data = LoadForTest(*this);
+	if (!Data) { return false; }
+	int32 Checked[2] = {};
+	double Worst = 0.0;
+	for (uint32 G = 0; G < 12; ++G)
+	{
+		FRandomStream Rand(900 + G);
+		FKbuPlaySettings Settings;
+		Settings.Pitch = static_cast<EKbuPitchKind>(G % 4);
+		Settings.Bat = static_cast<EKbuBatKind>(G % 3);
+		Settings.Slow = G % 2 == 1 ? 1.5 : 1.0;
+		ControlConfig Control;
+		Control.pitching = Control.batting = Control.tactics = Control.running = {true, true};
+		Control.pace = true;
+		const GameSetup Setup = MakeSetup(*Data, 400 + G);
+		const TSharedRef<FKbuMatch> Match = MakeShared<FKbuMatch>(Data.ToSharedRef());
+		FString Error;
+		EventLog Log;
+		if (!TestTrue(*Error, Match->Start(Setup, Control, Error, &Log))) { return false; }
+		FKbuInput Input(Match, Settings);
+		constexpr double Dt = 1.0 / 60.0;
+
+		// 이번 요청에 대한 계획과 2D 화면식 계산
+		uint32 Seq = 0;
+		int32 Phase = 0;      // 미터: 0 시작 전, 1 파워, 2 정확도
+		double Clock = 0.0;   // 단계 시작 뒤 흐른 시간
+		double StopAt[2] = {};
+		double Power = 0.0;
+		bool bFull = false;
+		int32 SwingType = 0;
+		int32 Guess = 1;
+		FVector2D Mouse(0.0, 75.0);
+		double PressMs = 0.0;
+		int32 Plan = 0; // 타격: 0 스윙, 1 지켜보기, 2 번트
+		TMap<uint32, HumanPitch> WantPitch;
+		TMap<uint32, HumanSwing> WantSwing;
+		int32 Idle = 0;
+		while (!Match->Done() && Idle < 40000)
+		{
+			const double Step = Input.Prompt().bZone ? Dt : 0.25;
+			Match->Tick(Step * Input.TimeScale());
+			Input.Tick(Dt);
+			const FKbuPrompt P = Input.Prompt();
+			const auto Ask = Match->Game().Pending();
+			if (!P.Options.IsEmpty())
+			{
+				for (int32 I = Rand.RandRange(0, 2); I > 0; --I) { Input.Press(EKbuButton::Down); }
+				Input.Press(EKbuButton::Confirm);
+			}
+			else if (Ask && P.bZone)
+			{
+				const bool bPitch = Ask->kind == RequestKind::Pitch;
+				if (Ask->seq != Seq)
+				{
+					Seq = Ask->seq;
+					Phase = 0;
+					StopAt[0] = Rand.FRandRange(0.3, 1.1);
+					StopAt[1] = Rand.FRandRange(0.1, 0.9);
+					PressMs = Rand.FRandRange(-90.0, 90.0);
+					Plan = Rand.FRand() < 0.3 ? 1 : Rand.FRand() < 0.2 ? 2 : 0;
+					Mouse = FVector2D(Rand.FRandRange(-45.0, 45.0), Rand.FRandRange(30.0, 120.0));
+					Input.SetCursor(Mouse);
+					if (bPitch && Rand.FRand() < 0.15) { bFull = !bFull; Input.Press(EKbuButton::Modifier); }
+					if (!bPitch)
+					{
+						SwingType = Rand.RandRange(0, 2);
+						Input.Press(static_cast<EKbuButton>(static_cast<int32>(EKbuButton::Type1) + SwingType));
+						Guess = Rand.RandRange(0, 2);
+						Input.Press(Guess == 0 ? EKbuButton::Left : Guess == 1 ? EKbuButton::Up : EKbuButton::Right);
+					}
+				}
+				if (bPitch)
+				{
+					// 2D 화면의 계산: PitchControls
+					const bool bPin = Settings.Pitch == EKbuPitchKind::Pinpoint;
+					const double Period = bPin ? (bFull ? 0.85 : 1.15) : (bFull ? 0.8 : 1.05);
+					HumanPitch Want;
+					Want.decision = Ask->pitch.suggestion;
+					Want.decision.targetX = Mouse.X;
+					Want.decision.targetZ = Mouse.Y;
+					Want.input.fullEffort = bFull;
+					double Quality = -1.0;
+					if (Settings.Pitch == EKbuPitchKind::Classic)
+					{
+						const int32 Slot = Rand.RandRange(0, FMath::Min(7, static_cast<int32>(Ask->pitch.arsenal.size())) - 1);
+						Want.decision.arsenalIndex = static_cast<decltype(Want.decision.arsenalIndex)>(Slot);
+						Quality = Data->Params.inputMeterRefQuality;
+						Input.Press(static_cast<EKbuButton>(static_cast<int32>(EKbuButton::Slot1) + Slot));
+					}
+					else if (Phase == 0)
+					{
+						Input.Press(EKbuButton::Action);
+						Phase = 1;
+						Clock = 0.0;
+					}
+					else
+					{
+						Clock += Dt;
+						const double T = Clock / Period;
+						const double Pos = Phase == 1 ? FMath::Min(1.0, T) : FMath::Max(0.0, Power - T);
+						const bool bEnd = Phase == 1 ? T >= 1.0 : Pos <= 0.0; // 끝까지 간 것은 화면이 스스로 처리
+						const bool bSpace = !bEnd && Clock >= StopAt[Phase - 1] * Period;
+						if (bSpace || bEnd)
+						{
+							if (bSpace) { Input.Press(EKbuButton::Action); }
+							if (bPin)
+							{
+								Quality = bSpace ? FMath::Clamp(1.0 - FMath::Abs(FMath::Min(T, 1.0) - 0.5) / 0.3, 0.0, 1.0) : 0.0;
+							}
+							else if (Settings.Pitch == EKbuPitchKind::Meter2)
+							{
+								Quality = bSpace ? 1.0 - FMath::Abs(Pos - 0.85) / 0.35 : 0.05;
+							}
+							else if (Phase == 1)
+							{
+								Power = bSpace ? Pos : 1.0;
+								Phase = 2;
+								Clock = 0.0;
+							}
+							else
+							{
+								const double Acc = bSpace ? 1.0 - FMath::Abs(Pos - 0.08) / 0.2 : 0.0;
+								Quality = 0.5 * FMath::Clamp(1.0 - FMath::Abs(Power - 0.85) / 0.35, 0.0, 1.0) + 0.5 * FMath::Clamp(Acc, 0.0, 1.0);
+							}
+						}
+					}
+					if (Quality > -1.0)
+					{
+						Want.input.meterQuality = FMath::Clamp(Quality, 0.0, 1.0);
+						WantPitch.Add(Seq, Want);
+					}
+				}
+				else if (Match->Replay().PitchSeq() == Match->LastPitch())
+				{
+					// 2D 화면의 계산: SwingControls
+					const double Ms = Match->Replay().PlateClock() * 1000.0;
+					const SwingPrompt& S = Ask->swing;
+					HumanSwing Want;
+					Want.input.type = static_cast<kbu::match::SwingType>(SwingType);
+					const int32 Before = Input.Submitted(RequestKind::Swing);
+					if (Plan == 2 && S.buntAllowed && Ms >= PressMs)
+					{
+						Want.choice = SwingChoice::Bunt;
+						Want.input.buntDir = Mouse.X < -12.0 ? -1 : Mouse.X > 12.0 ? 1 : 0;
+						Input.Press(EKbuButton::Modifier);
+					}
+					else if (Plan != 1 && Ms >= PressMs && Ms <= 250.0)
+					{
+						Want.choice = SwingChoice::Swing;
+						Want.input.timingMs = Ms;
+						if (Settings.Bat == EKbuBatKind::Cursor)
+						{
+							static const int32 HitKey[] = {2, 0, 1}; // A 파워, S 일반, D 컨택
+							const int32 K = Rand.RandRange(0, 2);
+							Want.input.type = static_cast<kbu::match::SwingType>(HitKey[K]);
+							Want.input.hasCursor = true;
+							Want.input.cursorDxCm = FMath::Clamp(Mouse.X - S.pitch.plateX, -80.0, 80.0);
+							Want.input.cursorDzCm = FMath::Clamp(Mouse.Y - S.pitch.plateZ, -80.0, 80.0);
+							Input.Press(static_cast<EKbuButton>(static_cast<int32>(EKbuButton::Slot2) + K));
+						}
+						else
+						{
+							if (Settings.Bat == EKbuBatKind::Zone)
+							{
+								Want.input.hasCursor = true;
+								Want.input.cursorDxCm = FMath::Clamp((Guess - 1) * S.zone.halfWidthCm * 2.0 / 3.0 - S.pitch.plateX, -80.0, 80.0);
+							}
+							Input.Press(EKbuButton::Action);
+						}
+					}
+					if (Input.Submitted(RequestKind::Swing) > Before) { WantSwing.Add(Seq, Want); }
+				}
+			}
+			if (Match->Replay().CaughtUp() && P.Title.IsEmpty())
+			{
+				FPlatformProcess::Sleep(0.0002f);
+				++Idle;
+			}
+		}
+		if (!TestTrue(TEXT("끝까지 진행"), Match->Done())) { return false; }
+		TestEqual(TEXT("화면 불일치"), Match->Replay().Mismatches().Num(), 0);
+		Match->Game().Wait();
+
+		FString Out = FString::Printf(TEXT("KBUINPUT 1 %llu %u %u %d %d %s\n"), static_cast<unsigned long long>(Setup.seed), static_cast<uint32>(Setup.away.team.value),
+			static_cast<uint32>(Setup.home.team.value), Setup.away.rotationSlot, Setup.home.rotationSlot, *HashText(Log.events));
+		int32 Differ = 0;
+		auto Near = [&Worst](double A, double B)
+		{
+			Worst = FMath::Max(Worst, FMath::Abs(A - B));
+			return FMath::Abs(A - B) < 1e-6;
+		};
+		for (const InputRecord& R : Match->Game().Inputs())
+		{
+			const auto& D = R.pitch.decision;
+			const auto& S = R.swing.input;
+			Out += FString::Printf(TEXT("%u %d %d %d %.17g %.17g %.17g %d %d %d %.17g %d %.17g %.17g %d %d %u %d %d %u %d\n"), R.seq, static_cast<int32>(R.kind),
+				static_cast<int32>(D.arsenalIndex), static_cast<int32>(D.intent), D.targetX, D.targetZ, R.pitch.input.meterQuality, R.pitch.input.fullEffort ? 1 : 0,
+				static_cast<int32>(R.swing.choice), static_cast<int32>(S.type), S.timingMs, S.hasCursor ? 1 : 0, S.cursorDxCm, S.cursorDzCm, S.buntDir,
+				R.pitching.change ? 1 : 0, static_cast<uint32>(R.pitching.reliever.value), R.pitching.moundVisit ? 1 : 0, R.sub.base, static_cast<uint32>(R.sub.player.value), R.flag ? 1 : 0);
+			if (const HumanPitch* W = R.kind == RequestKind::Pitch ? WantPitch.Find(R.seq) : nullptr)
+			{
+				++Checked[0];
+				const bool bSame = W->decision.arsenalIndex == D.arsenalIndex && W->input.fullEffort == R.pitch.input.fullEffort && Near(W->decision.targetX, D.targetX) &&
+					Near(W->decision.targetZ, D.targetZ) && Near(W->input.meterQuality, R.pitch.input.meterQuality);
+				if (!bSame && Differ++ < 3)
+				{
+					AddError(FString::Printf(TEXT("경기 %u 투구 %u: 품질 %.4f / 6단계 %.4f, 구종 %d / %d, 전력 %d / %d"), G, R.seq, R.pitch.input.meterQuality, W->input.meterQuality,
+						static_cast<int32>(D.arsenalIndex), static_cast<int32>(W->decision.arsenalIndex), R.pitch.input.fullEffort, W->input.fullEffort));
+				}
+			}
+			else if (const HumanSwing* V = R.kind == RequestKind::Swing ? WantSwing.Find(R.seq) : nullptr)
+			{
+				++Checked[1];
+				const bool bSame = V->choice == R.swing.choice && V->input.type == S.type && V->input.hasCursor == S.hasCursor && V->input.buntDir == S.buntDir &&
+					Near(V->input.timingMs, S.timingMs) && Near(V->input.cursorDxCm, S.cursorDxCm) && Near(V->input.cursorDzCm, S.cursorDzCm);
+				if (!bSame && Differ++ < 3)
+				{
+					AddError(FString::Printf(TEXT("경기 %u 타격 %u: 타이밍 %.3f / 6단계 %.3f, 종류 %d / %d, 커서 %.2f %.2f / %.2f %.2f"), G, R.seq, S.timingMs, V->input.timingMs,
+						static_cast<int32>(S.type), static_cast<int32>(V->input.type), S.cursorDxCm, S.cursorDzCm, V->input.cursorDxCm, V->input.cursorDzCm));
+				}
+			}
+		}
+		TestEqual(TEXT("6단계와 다른 입력"), Differ, 0);
+		FFileHelper::SaveStringToFile(Out, *FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Tests"), FString::Printf(TEXT("stage6_input_%02u.txt"), G)), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+	}
+	AddInfo(FString::Printf(TEXT("[KBU] 6단계와 비교한 투구 %d개, 타격 %d개, 최대 차이 %.2g"), Checked[0], Checked[1], Worst));
+	TestTrue(TEXT("비교한 투구"), Checked[0] > 1500);
+	TestTrue(TEXT("비교한 타격"), Checked[1] > 1000);
 	return true;
 }
 

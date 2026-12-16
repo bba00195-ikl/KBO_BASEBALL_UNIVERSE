@@ -154,6 +154,19 @@ STADIUMS = {
     # 2027~2031 LG·두산 임시 홈. 좌우 95m·중앙 124m 는 보도, 사이 거리는 공사 사진 측정, 높이 4m 는 추정 (docs/22_NEW_JAMSIL_STADIUM.md)
     "new_jamsil": ("New잠실", (95, 107, 116, 122, 124, 122, 116, 107, 95), (4.0,) * 9, 18000, "open", 0.0, 1.25),
 }
+
+
+def daegu_fence():
+    """대구는 외야 담장이 곧은 팔각형이다: 폴 99.5m 에서 직각으로 나와 꼭짓점(약 124m)에서 45도 꺾이고, 가운데 벽은 홈에서 122.5m."""
+    corner = math.degrees(math.atan2(99.5 * 2 - 122.5 * math.sqrt(2), 122.5 * math.sqrt(2)))
+    right = [0, 4.25, round(corner, 2), 13, 17.5, 22.5, 27, 31.5, 36, 40.5, 45]
+    wall = lambda a: 122.5 / math.cos(math.radians(a)) if a <= corner + 0.01 else 99.5 / math.cos(math.radians(45 - a))
+    return [(a, round(wall(abs(a)), 2)) for a in [-k for k in right[:0:-1]] + right]
+
+
+# 담장을 다섯 점보다 자세히 적는 구장: (각도, 거리)
+FENCE_SHAPE = {"daegu": daegu_fence()}
+
 # 2026-12-07 상무 입대 (국군체육부대 2026-08-06 최종 합격 발표, 스타뉴스 2026-08-07 보도). (구단, 이름, 투타 조건)
 # 최준용은 합격했으나 아시안게임 금메달(2026-09-27)로 입대 취소, 롯데 잔류
 SANGMU_2026_DEC = [("HT", "정해영", None), ("HT", "한재승", None), ("HT", "윤도현", None),
@@ -700,8 +713,8 @@ def stadium(key):
         RAIN = rain_table() or {"_": []}
     name, dist, height, cap, roof, tadj, foul = STADIUMS[key]
     angles = [-45 + 90 * i / (len(dist) - 1) for i in range(len(dist))]
-    angles = [int(a) if a == int(a) else a for a in angles]
-    fence = [{"angleDeg": a, "distanceCm": int(d * 100), "heightCm": int(h * 100)} for a, d, h in zip(angles, dist, height)]
+    shape = [(a, d, height[0]) for a, d in FENCE_SHAPE[key]] if key in FENCE_SHAPE else zip(angles, dist, height)
+    fence = [{"angleDeg": int(a) if a == int(a) else a, "distanceCm": round(d * 100), "heightCm": round(h * 100)} for a, d, h in shape]
     dome = roof == "dome"
     return {"id": f"kbo:stadium_{key}", "nameKo": name, "foulTerritory": foul,
             "surface": "turf" if key in ("gocheok",) else "grass", "roof": roof, "capacity": cap, "fence": fence,

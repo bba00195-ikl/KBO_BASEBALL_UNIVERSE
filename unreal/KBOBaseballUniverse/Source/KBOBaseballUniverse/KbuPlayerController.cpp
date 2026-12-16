@@ -285,7 +285,7 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			FVector From;
 			FVector To;
 			double Fov;
-		} Seats[2][10] = {{
+		} Seats[3][10] = {{
 			{FVector(-7500.0, 0.0, 5200.0), FVector(6000.0, 0.0, 300.0), 78.0},
 			{FVector(27500.0, 0.0, 17500.0), FVector(5200.0, 0.0, 0.0), 50.0},   // 외야 위 항공
 			{FVector(-3900.0, 900.0, 2080.0), FVector(9000.0, -600.0, 500.0), 88.0}, // 홈 뒤 3층
@@ -307,9 +307,20 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			{FVector(800.0, 800.0, 800.0), FVector(3000.0, 6000.0, 400.0), 82.0},    // 1루 응원단상
 			{FVector(2200.0, 200.0, 450.0), FVector(-2000.0, 0.0, 500.0), 88.0},     // 더그아웃과 포수 뒤
 			{FVector(-2450.0, 0.0, 1300.0), FVector(-700.0, 0.0, 0.0), 70.0},        // 홈 뒤 잔디의 마크
+		}, { // 대구삼성라이온즈파크. 1·2·4·6 은 실제 사진과 비슷한 자리
+			{FVector(-5600.0, -700.0, 2760.0), FVector(6000.0, 300.0, 100.0), 84.0},   // 홈 뒤 5층
+			{FVector(28500.0, 4000.0, 13500.0), FVector(2800.0, 200.0, 400.0), 55.0},  // 외야 위 항공
+			{FVector(4000.0, 3000.0, 300.0), FVector(2800.0, -6000.0, 1100.0), 66.0},  // 3루 관중석: 우승 기록과 영구결번
+			{FVector(6200.0, -6800.0, 1500.0), FVector(11600.0, 6600.0, 2250.0), 46.0}, // 전광판
+			{FVector(8800.0, 5400.0, 1250.0), FVector(8320.0, 8750.0, 1350.0), 34.0},  // 이승엽 벽화
+			{FVector(-3000.0, -20000.0, 4200.0), FVector(1000.0, -6000.0, 1400.0), 62.0}, // 바깥
+			{FVector(-1500.0, -200.0, 170.0), FVector(9000.0, 300.0, 1200.0), 82.0},  // 홈 뒤 그라운드
+			{FVector(2300.0, 300.0, 750.0), FVector(1250.0, 4300.0, 500.0), 82.0},    // 1루 더그아웃·응원단상
+			{FVector(2600.0, 0.0, 420.0), FVector(-2000.0, 0.0, 750.0), 78.0},        // 포수 뒤
+			{FVector(4500.0, 2000.0, 400.0), FVector(9600.0, -4400.0, 1400.0), 52.0}, // 좌익수 쪽 루프탑
 		}};
 		const TActorIterator<AKbuStadium> Park(GetWorld());
-		const auto& Seat = Seats[Park && Park->IsNewJamsil() ? 1 : 0][FMath::Clamp(Tour, 1, 10) - 1];
+		const auto& Seat = Seats[Park && Park->IsNewJamsil() ? 1 : Park && Park->IsDaegu() ? 2 : 0][FMath::Clamp(Tour, 1, 10) - 1];
 		Shot = 101;
 		From = Seat.From;
 		To = Seat.To;

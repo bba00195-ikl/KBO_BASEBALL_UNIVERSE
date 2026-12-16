@@ -1,7 +1,8 @@
 ﻿# 잠실야구장 모형을 다시 만들어 언리얼로 가져온다 (docs/21). 예: .\tools\stadium\build.ps1    .\tools\stadium\build.ps1 -Materials ground
 # New잠실: 잠실 임시 야구장(올림픽주경기장, docs/22): .\tools\stadium\build.ps1 -Park NewJamsil   (잠실야구장 에셋이 먼저 있어야 한다: 의자와 재질을 함께 쓴다)
+# 대구삼성라이온즈파크(docs/25): .\tools\stadium\build.ps1 -Park Daegu   (이것도 잠실야구장 에셋이 먼저 있어야 한다)
 # 끝나면 unreal\build.ps1 로 게임을 다시 빌드한다 (의자 자리 KbuJamsilSeats.inl 이 바뀐다)
-param([ValidateSet('Jamsil', 'NewJamsil')][string]$Park = 'Jamsil',
+param([ValidateSet('Jamsil', 'NewJamsil', 'Daegu')][string]$Park = 'Jamsil',
       [ValidateSet('keep', 'ground', 'all')][string]$Materials = 'keep', # 바탕 재질: 그대로 / 바탕 재질만 새로 / 에셋 전부 새로
       [string]$Blender = 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe',
       [string]$Engine = $env:KBU_UE_ROOT,
@@ -32,7 +33,8 @@ $env:KBU_STADIUM_PARK = $Park
 $common = "`"$proj`" -EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities -unattended -nosplash"
 $script = "$PSScriptRoot\import_ue.py".Replace('\', '/')
 try {
-    if ($Materials -ne 'keep' -or -not (Test-Path "$repo\unreal\KBOBaseballUniverse\Content\Stadiums\Materials\M_KbuSurface.uasset")) {
+    $need = if ($Park -eq 'Daegu') { 'M_DaeguMural' } else { 'M_KbuSurface' }   # 대구는 벽화 사진 재질까지
+    if ($Materials -ne 'keep' -or -not (Test-Path "$repo\unreal\KBOBaseballUniverse\Content\Stadiums\Materials\$need.uasset")) {
         # 바탕 재질은 화면 장치가 있어야 만들 수 있다. GPU 가 없어도 되게 소프트웨어 렌더러로 한다
         $env:KBU_STADIUM_ALL = if ($Materials -eq 'all') { '1' } elseif ($Materials -eq 'ground') { 'ground' } else { '' }
         $env:KBU_STADIUM_STEP = 'materials'

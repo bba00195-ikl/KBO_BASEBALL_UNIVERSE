@@ -1,6 +1,6 @@
 """잠실 모형과 표면 무늬를 언리얼 에셋(/Game/Stadiums)으로 가져온다. tools/stadium/build.ps1 이 부른다.
 
-환경 변수 KBU_STADIUM_SRC: fbx 와 png 가 있는 폴더, KBU_STADIUM_PARK: Jamsil(기본), NewJamsil
+환경 변수 KBU_STADIUM_SRC: fbx 와 png 가 있는 폴더, KBU_STADIUM_PARK: Jamsil(기본), NewJamsil, Daegu
 NewJamsil 은 잠실야구장 쪽에서 만든 무늬·바탕 재질·의자를 함께 쓰고, 자기 재질(oly*)과 모형만 새로 만든다.
 바탕 재질(M_*)은 셰이더를 다시 만드는 데 오래 걸려, 이미 있으면 그대로 쓴다. 바꾸려면 KBU_STADIUM_ALL=1
 """
@@ -197,6 +197,32 @@ else:
     mel.recompile_material(glass)
     lib.save_loaded_asset(glass)
 
+def photo(name, path):
+    """사진 한 장을 그대로 입힌 재질. 셰이더를 만들어야 해서 처음 한 번은 materials 단계에서 부른다"""
+    t = unreal.AssetImportTask()
+    t.filename, t.destination_path, t.destination_name = path, ROOT + "/Textures", "T_" + name
+    t.automated, t.replace_existing, t.save = True, True, False
+    tools.import_asset_tasks([t])
+    image = tex["T_" + name] = lib.load_asset(f"{ROOT}/Textures/T_{name}")
+    image.set_editor_property("srgb", True)
+    image.set_editor_property("never_stream", True)
+    lib.save_loaded_asset(image)
+    if lib.does_asset_exist(f"{ROOT}/Materials/M_{name}"):
+        return lib.load_asset(f"{ROOT}/Materials/M_{name}")
+    m = new_material("M_" + name)
+    g = Graph(m)
+    s = g.tex("Photo", "T_" + name, g.node("TextureCoordinate"), unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
+    g.out(g.op("Multiply", s, g.const(0.85), "RGB"), P.MP_BASE_COLOR)
+    g.out(g.const(0.88), P.MP_ROUGHNESS)
+    g.out(g.const(0.2), P.MP_SPECULAR)
+    mel.recompile_material(m)
+    lib.save_loaded_asset(m)
+    return m
+
+
+if PARK == "Daegu":
+    mural = photo("DaeguMural", os.path.join(os.path.dirname(os.path.abspath(__file__)), "mural_lee.png"))   # 이승엽 벽화
+
 if os.environ.get("KBU_STADIUM_STEP") == "materials":   # 셰이더가 필요한 일은 여기까지. 나머지는 화면 없이 한다
     unreal.log("KBU materials done")
     raise SystemExit(0)
@@ -209,7 +235,10 @@ KIND = {
 }
 OF = dict(truss="metal", fascia="metal", kbo_red="paint", kbo_dark="paint", kbo_yellow="paint", kbo_amber="paint", kbo_blue="paint", kbo_sky="paint", wood="paint", booth="paint", sky="paint", concrete="concrete", step="concrete", white="concrete", roof="metal", steel="metal", rail="metal", tower="concrete", glass="glass", window="glass",
           dirt="dirt", track="dirt", turf="grass", tree="grass", hill="grass", road="road", seat="plastic", label="plastic", plate="plastic", bat="plastic",
-          bench="dirt", seam="metal", soft="paint", water="glass", glasswall="glass", lane="paint", lawn="grass", leaf="grass", olyroof="metal", olyunder="metal", olytruss="paint", olymark="paint", olywhite="concrete", olyconc="concrete", olystep="concrete", olyseam="concrete", olyplant="grass", olypave="road", olypaveb="concrete", olydeck="concrete", olyrim="metal", olydome="metal", olyrib="concrete", olywall="concrete", olyslab="concrete", olytrack="dirt", olycourt="dirt", olywarn="dirt", olygrid="metal", olyasphalt="road", olywood="grass", olyclub="cloth", olycity="road", olygap="paint", olycushion="cloth", olycarpet="cloth", olypipe="metal", olydesk="paint", olytable="paint", olyfence="cloth", olyfold="concrete", trunk="dirt", paving="concrete", curb="concrete", shirt="cloth", pants="cloth", skin="cloth", hair="cloth")
+          bench="dirt", seam="metal", soft="paint", water="glass", glasswall="glass", lane="paint", lawn="grass", leaf="grass", olyroof="metal", olyunder="metal", olytruss="paint", olymark="paint", olywhite="concrete", olyconc="concrete", olystep="concrete", olyseam="concrete", olyplant="grass", olypave="road", olypaveb="concrete", olydeck="concrete", olyrim="metal", olydome="metal", olyrib="concrete", olywall="concrete", olyslab="concrete", olytrack="dirt", olycourt="dirt", olywarn="dirt", olygrid="metal", olyasphalt="road", olywood="grass", olyclub="cloth", olycity="road", olygap="paint", olycushion="cloth", olycarpet="cloth", olypipe="metal", olydesk="paint", olytable="paint", olyfence="cloth", olyfold="concrete", trunk="dirt", paving="concrete", curb="concrete", shirt="cloth", pants="cloth", skin="cloth", hair="cloth",
+          dgblue="plastic", dgazure="plastic", dgteal="plastic", dgvip="plastic", dgdesk="plastic", dgdeskt="plastic", dgconc="concrete", dgstep="concrete", dgwhite="concrete", dgbeam="concrete", dgskin="metal", dgskinb="metal", dgroof="metal", dgunder="metal", dgtruss="metal", dgdark="paint",
+          dgpad="cloth", dgnavy="cloth", dgglass="glass", dgwin="glass", dgledge="metal", dgrail="metal", dgpipe="metal", dgstage="plastic", dglive="grass", dgtent="cloth", dgwall="concrete", dgfloor="concrete", dgrubber="concrete",
+          dgtrack="dirt", dgpave="concrete", dgroad="road", dgbike="road", dghill="grass", dgsoil="dirt", dglawn="grass", dgwater="glass", dgpark="concrete", dgcity="concrete", dgmount="grass")
 
 
 
@@ -221,13 +250,16 @@ def linear(rgb):
 made = {}
 
 
+OWN = re.compile({"NewJamsil": "oly", "Daegu": "dg"}.get(PARK, ""))   # 이 구장에만 있는 재질
+
+
 def instance(name, parent, color, kind=None, **over):
     path = f"{ROOT}/Materials/MI_{name}"
     if name in made:
         return made[name]
     mi = lib.load_asset(path) if lib.does_asset_exist(path) else tools.create_asset(f"MI_{name}", ROOT + "/Materials", unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
     made[name] = mi
-    if PARK != "Jamsil" and not name.startswith("oly") and mi.get_editor_property("parent"):   # 함께 쓰는 재질은 건드리지 않는다
+    if PARK != "Jamsil" and not OWN.match(name) and mi.get_editor_property("parent"):   # 함께 쓰는 재질은 건드리지 않는다
         return mi
     mel.set_material_instance_parent(mi, parent)
     mel.set_material_instance_vector_parameter_value(mi, "Color", color)
@@ -259,8 +291,42 @@ for name, rgb, kind, over in (
         lib.save_loaded_asset(mi)
 
 
+def daegu_material(key, color):
+    """대구삼성라이온즈파크에만 있는 표면. 값이 따로 없으면 종류의 기본값"""
+    if key == "dgtrack":   # 붉은 워닝트랙
+        return instance(key, base_world, color, "dirt", Specular=0.12, MacroAmount=0.22, FarAmount=0.25, MidAmount=0.22, DetailAmount=0.7)
+    if key in ("dgchalk", "dgsl"):   # 잔디에 칠한 페인트
+        return instance(key, base_world, color, "grass", Specular=0.15, MacroAmount=0.12, FarAmount=0.2, MidAmount=0.10, DetailAmount=0.7)
+    extra = {}
+    if key == "dgmural":   # 벽화 사진
+        return mural
+    if key in ("dgconc", "dgstep", "dgwhite", "dgbeam", "dgwall", "dgfloor"):   # 빗물이 세로로 흐른 자국과 기공이 남은 노출 콘크리트
+        extra.update(MacroU=0.11, MacroV=0.022, MacroAmount=0.20, FarAmount=0.14, DetailAmount=0.7, BumpAmount=1.0)
+    if key in ("dgskin", "dgskinb", "dgroof"):   # 무광 금속 패널
+        extra.update(Metallic=0.0, Specular=0.18, Roughness=0.7, MacroAmount=0.10, DetailAmount=0.35, MacroU=0.03, MacroV=0.02)
+    if key in ("dgunder", "dgtruss"):   # 지붕 밑면과 흰 철골: 좌석에서 되비친 빛
+        extra.update(Metallic=0.0, Specular=0.1, Glow=0.16, DetailAmount=0.3, MacroAmount=0.10)
+    if key in ("dgrail", "dgpipe", "dgledge"):
+        extra.update(Metallic=0.0, DetailAmount=0.3)
+    if key == "dgnavy":   # 불펜 벽 그림: 그늘에서도 남색이 남게
+        extra.update(Glow=0.12)
+    if key in ("dgpad", "dgnavy"):   # 담장의 비닐 쿠션
+        extra.update(Roughness=0.55, Specular=0.35, DetailAmount=0.4, MacroAmount=0.10)
+    if key in ("dgscreen", "dgled"):
+        extra.update(Glow=0.25, Specular=0.2, DetailAmount=0.1, MacroAmount=0.0)
+    if key in ("dgyellow", "dgpaint", "dgsoft", "dgsign", "dgband", "dgboard", "dgred", "dgmint", "dggreen"):
+        extra.update(DetailAmount=0.35, MacroAmount=0.12, Glow=0.05)
+    if key in ("dgpave", "dgroad", "dgbike", "dgpark", "dgcity", "dghill", "dglawn", "dgsoil", "dgmount"):
+        extra.update(MacroU=0.02, MacroV=0.02, MacroAmount=0.20, DetailAmount=0.6)
+    if key == "dgwater":
+        extra.update(Roughness=0.12, Specular=0.5)
+    return instance(key, base_mesh, color, OF.get(key, "paint"), **extra)
+
+
 def slot_material(slot):
     key, rgb = re.match(r"(.+)_([0-9A-F]{6})(?:_\d+)?$", slot).groups()
+    if key.startswith("dg"):
+        return daegu_material(key, linear(rgb))
     if key == "turf":
         return made["Field_Turf"]
     if key.startswith("olykbo"):   # 잔디에 칠한 페인트

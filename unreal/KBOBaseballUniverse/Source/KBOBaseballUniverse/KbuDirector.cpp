@@ -584,7 +584,7 @@ void AKbuDirector::SetLight(bool bNight, int32 Sky)
 	Effects->SetRain(Sky == 2);
 	if (auto* Ambient = FindComponentByClass<USkyLightComponent>()) // 지붕이 덮인 큰 구장: 그라운드와 관중석에서 되비친 빛으로 지붕 밑과 처마 밑이 검게 뭉치지 않게 한다
 	{
-		const float Bounce = !Stadium || !Stadium->IsNewJamsil() ? 0.0f : bNight ? 0.05f : Sky == 0 ? 0.20f : 0.12f;
+		const float Bounce = !Stadium || !(Stadium->IsNewJamsil() || Stadium->IsDaegu()) ? 0.0f : bNight ? 0.05f : Sky != 0 ? 0.12f : Stadium->IsDaegu() ? 0.45f : 0.20f;
 		Ambient->SetLowerHemisphereColor(FLinearColor(Bounce, Bounce * 1.04f, Bounce * 0.86f));
 	}
 }

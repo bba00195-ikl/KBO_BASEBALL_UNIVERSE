@@ -1,6 +1,7 @@
 """잠실 모형과 표면 무늬를 언리얼 에셋(/Game/Stadiums)으로 가져온다. tools/stadium/build.ps1 이 부른다.
 
-환경 변수 KBU_STADIUM_SRC: fbx 와 png 가 있는 폴더
+환경 변수 KBU_STADIUM_SRC: fbx 와 png 가 있는 폴더, KBU_STADIUM_PARK: Jamsil(기본), NewJamsil
+NewJamsil 은 잠실야구장 쪽에서 만든 무늬·바탕 재질·의자를 함께 쓰고, 자기 재질(oly*)과 모형만 새로 만든다.
 바탕 재질(M_*)은 셰이더를 다시 만드는 데 오래 걸려, 이미 있으면 그대로 쓴다. 바꾸려면 KBU_STADIUM_ALL=1
 """
 import os
@@ -10,14 +11,15 @@ import unreal
 
 SRC = os.environ["KBU_STADIUM_SRC"]
 ROOT = "/Game/Stadiums"
+PARK = os.environ.get("KBU_STADIUM_PARK") or "Jamsil"
 lib, mel, tools = unreal.EditorAssetLibrary, unreal.MaterialEditingLibrary, unreal.AssetToolsHelpers.get_asset_tools()
 if os.environ.get("KBU_STADIUM_ALL") == "1" and lib.does_directory_exist(ROOT):
     lib.delete_directory(ROOT)
 if os.environ.get("KBU_STADIUM_ALL") == "ground":   # 그라운드 재질만 새로
     lib.delete_asset(ROOT + "/Materials/M_KbuGround")
     lib.delete_asset(ROOT + "/Materials/M_KbuSurface")
-if lib.does_directory_exist(ROOT + "/Jamsil"):
-    lib.delete_directory(ROOT + "/Jamsil")
+if lib.does_directory_exist(f"{ROOT}/{PARK}"):
+    lib.delete_directory(f"{ROOT}/{PARK}")
 
 
 def bring(files, folder):
@@ -32,8 +34,14 @@ def bring(files, folder):
 
 # --- 표면 무늬 ---
 png = sorted(f for f in os.listdir(SRC) if f.endswith(".png"))
-bring(png, ROOT + "/Textures")
+if PARK == "Jamsil":
+    bring(png, ROOT + "/Textures")
 tex = {}
+if PARK != "Jamsil":
+    png = []
+    for path in lib.list_assets(ROOT + "/Textures", include_folder=False):
+        t = lib.load_asset(path)
+        tex[t.get_name()] = t
 for f in png:
     n = f[:-4]
     t = tex[n] = lib.load_asset(f"{ROOT}/Textures/{n}")
@@ -201,7 +209,8 @@ KIND = {
 }
 OF = dict(truss="metal", fascia="metal", kbo_red="paint", kbo_dark="paint", kbo_yellow="paint", kbo_amber="paint", kbo_blue="paint", kbo_sky="paint", wood="paint", booth="paint", sky="paint", concrete="concrete", step="concrete", white="concrete", roof="metal", steel="metal", rail="metal", tower="concrete", glass="glass", window="glass",
           dirt="dirt", track="dirt", turf="grass", tree="grass", hill="grass", road="road", seat="plastic", label="plastic", plate="plastic", bat="plastic",
-          bench="dirt", seam="metal", soft="paint", water="glass", glasswall="glass", lane="paint", lawn="grass", leaf="grass", trunk="dirt", paving="concrete", curb="concrete", shirt="cloth", pants="cloth", skin="cloth", hair="cloth")
+          bench="dirt", seam="metal", soft="paint", water="glass", glasswall="glass", lane="paint", lawn="grass", leaf="grass", olyroof="metal", olyunder="metal", olytruss="paint", olymark="paint", olywhite="concrete", olyconc="concrete", olystep="concrete", olyseam="concrete", olyplant="grass", olypave="road", olypaveb="concrete", olydeck="concrete", olyrim="metal", olydome="metal", olyrib="concrete", olywall="concrete", olyslab="concrete", olytrack="dirt", olycourt="dirt", olywarn="dirt", olygrid="metal", olyasphalt="road", olywood="grass", olyclub="cloth", olycity="road", olygap="paint", olycushion="cloth", olycarpet="cloth", olypipe="metal", olydesk="paint", olytable="paint", olyfence="cloth", olyfold="concrete", trunk="dirt", paving="concrete", curb="concrete", shirt="cloth", pants="cloth", skin="cloth", hair="cloth")
+
 
 
 def linear(rgb):
@@ -218,6 +227,8 @@ def instance(name, parent, color, kind=None, **over):
         return made[name]
     mi = lib.load_asset(path) if lib.does_asset_exist(path) else tools.create_asset(f"MI_{name}", ROOT + "/Materials", unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
     made[name] = mi
+    if PARK != "Jamsil" and not name.startswith("oly") and mi.get_editor_property("parent"):   # 함께 쓰는 재질은 건드리지 않는다
+        return mi
     mel.set_material_instance_parent(mi, parent)
     mel.set_material_instance_vector_parameter_value(mi, "Color", color)
     if kind:
@@ -252,25 +263,45 @@ def slot_material(slot):
     key, rgb = re.match(r"(.+)_([0-9A-F]{6})(?:_\d+)?$", slot).groups()
     if key == "turf":
         return made["Field_Turf"]
+    if key.startswith("olykbo"):   # 잔디에 칠한 페인트
+        return instance(key, base_world, linear(rgb), "grass", Specular=0.15, MacroAmount=0.12, FarAmount=0.2, MidAmount=0.10, DetailAmount=0.7)
+    if key == "olyclear":
+        return instance(key, glass, linear(rgb), Opacity=0.07)
     if key in ("clear", "net"):
         return instance(key, glass, linear(rgb), Opacity=0.20 if key == "clear" else 0.10)
     extra = {"InstanceAmount": 0.12} if key == "seat" else {"InstanceAmount": 0.35} if key in ("shirt", "skin", "pants", "hair") else {}
     if key in ("leaf", "tree"):
         extra.update(InstanceAmount=0.28, Specular=0.1)
-    if key == "roof":
+    if key in ("roof", "olyroof", "olyunder", "olyrim", "olydome"):
         extra.update(Metallic=0.0)
-    if key in ("road", "hill", "lawn", "turf", "paving", "curb"):
+    if key.startswith("olyflag"):   # 깃발 천: 햇빛이 조금 비쳐 나온다
+        return instance(key, base_mesh, linear(rgb), "cloth", Glow=0.12, DetailAmount=0.3, FarAmount=0.0, Specular=0.1)
+    if key == "olytruss":   # 지붕 밑 흰 철골: 좌석에서 되비친 빛
+        extra.update(Glow=0.10)
+    if key in ("olywhite", "olyconc", "olystep"):   # 빗물이 세로로 흐른 자국과 기공이 남은 콘크리트
+        extra.update(MacroU=0.11, MacroV=0.022, MacroAmount=0.20, FarAmount=0.14, DetailAmount=0.7, BumpAmount=1.0)
+    if key in ("olyclub", "olycushion"):   # 포수 뒤 쿠션 의자: 그늘에서도 천의 색이 남게
+        extra.update(Glow=0.06, Roughness=0.8, Specular=0.25, DetailAmount=0.5)
+    if key == "olyseam":   # 이음매: 그늘에서도 벽보다 조금만 짙게
+        extra.update(Glow=0.07, DetailAmount=0.2)
+    if key == "olygap":
+        extra.update(Glow=0.8)
+    if key == "olyunder":   # 지붕 패널을 지나온 햇빛
+        extra.update(Glow=0.10)
+    if key in ("olyroof", "olydome"):   # 반투명 패널: 하늘이 거울처럼 비치지 않는다
+        extra.update(Specular=0.03, Roughness=0.95)
+    if key in ("road", "olyasphalt", "olycity", "olypave", "olywood", "hill", "lawn", "turf", "paving", "curb"):
         extra.update(MacroU=0.02, MacroV=0.02, MacroAmount=0.15, DetailAmount=0.6)
-    if key in ("concrete", "step", "white"):
+    if key in ("concrete", "step", "white", "olyslab", "olyrib", "olywall", "olypaveb", "olydeck"):
         extra.update(MacroU=0.06, MacroV=0.035, MacroAmount=0.14, FarAmount=0.12, DetailAmount=0.55)
     return instance(key, base_mesh, linear(rgb), OF.get(key, "paint"), **extra)
 
 
 # --- 모형 ---
 fbx = sorted(f for f in os.listdir(SRC) if f.endswith(".fbx"))
-bring(fbx, ROOT + "/Jamsil")
+bring(fbx, f"{ROOT}/{PARK}")
 meshes = {}
-for path in lib.list_assets(ROOT + "/Jamsil", recursive=True, include_folder=False):
+for path in lib.list_assets(f"{ROOT}/{PARK}", recursive=True, include_folder=False):
     a = lib.load_asset(path)
     if isinstance(a, unreal.StaticMesh):
         meshes[a.get_name()] = a

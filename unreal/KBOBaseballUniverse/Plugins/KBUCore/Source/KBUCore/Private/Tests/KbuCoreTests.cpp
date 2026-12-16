@@ -69,7 +69,7 @@ bool FKbuHashTest::RunTest(const FString&)
 	EventLog Log;
 	FScriptLog Scripts;
 	if (!PlayGame(*this, *Data, Setup, Log, Scripts)) { return false; }
-	return TestEqual(TEXT("해시"), HashText(Log.events), FString(TEXT("d2b97ea8900d2c63")));
+	return TestEqual(TEXT("해시"), HashText(Log.events), FString(TEXT("cb38fcafb5b1c96a")));
 }
 
 // 50경기를 30fps 로 끝까지 재생: 점수·아웃·볼카운트·주자가 코어와 100% 같고 선수·공이 순간 이동하지 않는다

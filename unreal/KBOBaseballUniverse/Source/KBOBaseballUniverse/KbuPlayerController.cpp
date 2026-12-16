@@ -5,11 +5,13 @@
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
+#include "EngineUtils.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
 #include "KbuSession.h"
+#include "KbuStadium.h"
 #include "KbuUi.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -283,7 +285,7 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			FVector From;
 			FVector To;
 			double Fov;
-		} Seats[] = {
+		} Seats[2][10] = {{
 			{FVector(-7500.0, 0.0, 5200.0), FVector(6000.0, 0.0, 300.0), 78.0},
 			{FVector(27500.0, 0.0, 17500.0), FVector(5200.0, 0.0, 0.0), 50.0},   // 외야 위 항공
 			{FVector(-3900.0, 900.0, 2080.0), FVector(9000.0, -600.0, 500.0), 88.0}, // 홈 뒤 3층
@@ -294,12 +296,30 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			{FVector(2300.0, 300.0, 750.0), FVector(1150.0, 4300.0, 420.0), 78.0},   // 1루 더그아웃·불펜·응원단상
 			{FVector(1500.0, 250.0, 420.0), FVector(-2600.0, -60.0, 640.0), 72.0},   // 포수 뒤 관중석
 			{FVector(-2450.0, 0.0, 1300.0), FVector(-700.0, 0.0, 0.0), 70.0},        // 홈 뒤 잔디의 로고
-		};
-		const auto& Seat = Seats[FMath::Clamp(Tour, 1, 10) - 1];
+		}, { // New잠실(올림픽주경기장 임시 구장). 1·2·4 는 공사 사진과 비슷한 자리 (북쪽 하늘, 남쪽 멀리, 바로 위)
+			{FVector(-18000.0, 6500.0, 18500.0), FVector(14500.0, -4500.0, 0.0), 70.0},
+			{FVector(86000.0, 9000.0, 21000.0), FVector(5000.0, -1000.0, 0.0), 62.0},
+			{FVector(-3400.0, 800.0, 1500.0), FVector(11000.0, 0.0, 500.0), 88.0},
+			{FVector(10800.0, 10000.0, 2700.0), FVector(2500.0, -4500.0, 800.0), 88.0}, // 1루쪽 3층에서 본 안쪽
+			{FVector(0.0, 3000.0, 600.0), FVector(3000.0, 5600.0, 200.0), 88.0},      // 1루 이벤트석·불펜
+			{FVector(-19000.0, 6000.0, 4500.0), FVector(4000.0, 0.0, 1000.0), 64.0},
+			{FVector(-150.0, 650.0, 330.0), FVector(-1900.0, -250.0, 110.0), 80.0},         // 포수 뒤 프리미엄석과 KBO 마크
+			{FVector(800.0, 800.0, 800.0), FVector(3000.0, 6000.0, 400.0), 82.0},    // 1루 응원단상
+			{FVector(2200.0, 200.0, 450.0), FVector(-2000.0, 0.0, 500.0), 88.0},     // 더그아웃과 포수 뒤
+			{FVector(-2450.0, 0.0, 1300.0), FVector(-700.0, 0.0, 0.0), 70.0},        // 홈 뒤 잔디의 마크
+		}};
+		const TActorIterator<AKbuStadium> Park(GetWorld());
+		const auto& Seat = Seats[Park && Park->IsNewJamsil() ? 1 : 0][FMath::Clamp(Tour, 1, 10) - 1];
 		Shot = 101;
 		From = Seat.From;
 		To = Seat.To;
 		Fov = Seat.Fov;
+		static const float Zoom = [] { float Z = 1.0f; FParse::Value(FCommandLine::Get(), TEXT("KbuZoom="), Z); return FMath::Max(Z, 1.0f); }(); // 화면 확인용: 같은 자리에서 당겨 보기
+		if (Zoom > 1.0f)
+		{
+			To = FVector(14000.0, 0.0, 1500.0); // 전광판과 깃발
+			Fov /= Zoom;
+		}
 	}
 	static const int32 Who = [] { int32 N = 0; FParse::Value(FCommandLine::Get(), TEXT("KbuWho="), N); return N; }(); // 화면 확인용: 선수 하나 (1~9 수비, 10 타자, 음수면 앞에서)
 	if (Stage && Who != 0)

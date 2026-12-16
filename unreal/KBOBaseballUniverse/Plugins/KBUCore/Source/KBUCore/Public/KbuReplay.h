@@ -89,6 +89,7 @@ public:
 	double PlayEndSec() const { return PlayRunning() ? Scene->PlayEnd : 0.0; }
 	double BallEndSec() const { return PlayRunning() && Scene->Ball ? Scene->Ball->EndSec() : 0.0; }
 	const kbu::match::GameStartData& Start() const { return GameInfo; }
+	const kbu::match::BoxScore& Today() const { return Boxes.Box(); } // 화면에 나온 데까지의 오늘 기록
 	const std::vector<kbu::match::GameEvent>& ShownEvents() const { return Log; } // 화면에 이미 나온 이벤트 (문자 중계·박스스코어용)
 
 	// 화면 상태와 코어 스냅샷이 어긋난 기록 (docs/20 §3.9). 어긋나면 스냅샷으로 맞추고 계속한다
@@ -188,6 +189,7 @@ private:
 	std::array<std::array<kbu::PlayerId, 9>, 2> Defense{}; // 팀별 수비 위치
 	bool bGameOver = false;
 	std::vector<kbu::match::GameEvent> Log;
+	kbu::match::BoxScoreBuilder Boxes;
 	FKbuView Picture;
 	TArray<FString> Errors;
 };

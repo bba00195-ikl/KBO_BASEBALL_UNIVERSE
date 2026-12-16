@@ -349,7 +349,7 @@ void AKbuDirector::BeginPlay()
 			UE_LOG(LogKbuDirector, Error, TEXT("%s"), *Session->Message);
 		}
 	}
-	else if (FParse::Value(Cmd, TEXT("KbuClub="), Number) && Session->NewFranchise(kbu::TeamId(static_cast<uint32>(Number)), Seed))
+	else if (FString Name; (FParse::Value(Cmd, TEXT("KbuSave="), Name) && Session->OpenFranchise(Name)) || (FParse::Value(Cmd, TEXT("KbuClub="), Number) && Session->NewFranchise(kbu::TeamId(static_cast<uint32>(Number)), Seed)))
 	{
 		if (FParse::Value(Cmd, TEXT("KbuDays="), Weeks) && Weeks > 0)
 		{
@@ -547,7 +547,7 @@ void AKbuDirector::SetNumber(int32 I, kbu::PlayerId Player)
 		return;
 	}
 	const auto& P = Current->Pack().GetPlayer(Player);
-	int32 Number = 0; // 등번호는 구단 운영에만 있다 (팩에는 없다)
+	int32 Number = Player.value < Current->Pack().careers.size() ? Current->Pack().careers[Player.value].uniformNumber : 0; // 팩의 실제 번호
 	if (const auto Club = GetGameInstance()->GetSubsystem<UKbuSession>()->Franchise())
 	{
 		Number = Club->World().GetPerson(Player).uniform;

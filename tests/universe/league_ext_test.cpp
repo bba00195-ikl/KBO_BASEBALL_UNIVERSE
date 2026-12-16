@@ -300,6 +300,88 @@ TEST(LeagueExt_User, DelegationAndCommands)
     EXPECT_TRUE(u.CheckIntegrity(true).empty());
 }
 
+// 지명을 직접 맡으면 지원자가 미리 공개되고 희망 순서대로 뽑는다. 공개해도 지원자는 AI 세계와 같다.
+TEST(LeagueExt_User, DraftClassOpensEarlyForUser)
+{
+    auto a = Universe::Create(kPack, 21, 2026);
+    auto b = Universe::Create(kPack, 21, 2026);
+    ASSERT_TRUE(a.Ok() && b.Ok());
+    Universe& u = *a.Value();
+    Universe& v = *b.Value();
+    const TeamId team = u.Pack().TopTeams().front();
+    ASSERT_TRUE(u.UserCommandRun(team, "control", {"on"}).Ok());
+    ASSERT_TRUE(u.UserCommandRun(team, "delegate", {"draft", "user"}).Ok());
+    const Date day = u.NextDraftDay();
+    ASSERT_TRUE(u.AdvanceTo(day.AddDays(-5)).Ok());
+    ASSERT_TRUE(v.AdvanceTo(day.AddDays(-5)).Ok());
+    EXPECT_TRUE(v.DraftPool().empty());
+    const std::vector<PlayerId> pool = u.DraftPool();
+    ASSERT_FALSE(pool.empty());
+    EXPECT_TRUE(u.CheckIntegrity(true).empty());
+    const auto file = TempDir("draftclass") / "d.kbu"; // 공개된 뒤 저장·불러오기
+    ASSERT_TRUE(persist::SaveUniverse(u, file).Ok());
+    auto l = persist::LoadUniverse(file);
+    ASSERT_TRUE(l.Ok()) << (l.Ok() ? "" : l.GetError().message);
+    Universe& w = *l.Value();
+    EXPECT_EQ(w.DraftPool().size(), pool.size());
+    const PlayerId want = pool.back();
+    const std::string key = w.Pack().players[want.value].sourceId;
+    EXPECT_FALSE(w.UserCommandRun(team, "sign", {key}).Ok()); // 지명으로만
+    ASSERT_TRUE(w.UserCommandRun(team, "draftlist", {key}).Ok());
+    ASSERT_TRUE(w.AdvanceTo(day.AddDays(1)).Ok());
+    ASSERT_TRUE(v.AdvanceTo(day.AddDays(1)).Ok());
+    EXPECT_TRUE(w.DraftPool().empty());
+    const Person& p = w.State().people[want.value];
+    // 앞 순번 구단이 먼저 뽑았을 수 있다. 남아 있었다면 우리 1라운드 지명이다.
+    if (p.draftTeam == team) {
+        EXPECT_EQ(p.draftRound, 1);
+    } else {
+        EXPECT_TRUE(p.draftTeam.IsValid());
+    }
+    EXPECT_TRUE(std::as_const(w).User(team)->draftList.empty());
+    ASSERT_EQ(w.Pack().players.size(), v.Pack().players.size());
+    EXPECT_EQ(w.Pack().players[want.value].nameKo, v.Pack().players[want.value].nameKo);
+    EXPECT_EQ(w.State().people[want.value].baseBat, v.State().people[want.value].baseBat);
+    EXPECT_TRUE(w.CheckIntegrity(true).empty());
+}
+
+// 연봉 협상 중 제시, FA 는 제시로만 계약, 다음 해로 제시액이 넘어가지 않는다
+TEST(LeagueExt_User, SalaryOfferAndFreeAgentRules)
+{
+    auto a = Universe::Create(kPack, 33, 2026);
+    ASSERT_TRUE(a.Ok());
+    Universe& u = *a.Value();
+    const TeamId team = u.Pack().TopTeams().front();
+    ASSERT_TRUE(u.UserCommandRun(team, "control", {"on"}).Ok());
+    ASSERT_TRUE(u.UserCommandRun(team, "delegate", {"contract", "user"}).Ok());
+    ASSERT_TRUE(u.AdvanceTo(Date::FromYmd(2026, 11, 15)).Ok());
+    int filed = 0;
+    for (std::size_t i = 0; i < u.State().people.size(); ++i) {
+        const Person& p = u.State().people[i];
+        if (p.status == PlayerStatus::FreeAgent && p.econ.faFiled) {
+            ++filed;
+            EXPECT_FALSE(u.UserCommandRun(team, "sign", {u.Pack().players[i].sourceId}).Ok());
+        }
+    }
+    EXPECT_GT(filed, 0);
+    ASSERT_TRUE(u.AdvanceTo(Date::FromYmd(2026, 12, 2)).Ok());
+    PlayerId talk;
+    for (PlayerId id : u.OrgPlayers(team)) {
+        const Person& p = u.State().people[id.value];
+        if (p.econ.demand > p.econ.offer && !p.developmental && p.status == PlayerStatus::Active) {
+            talk = id;
+        }
+    }
+    ASSERT_TRUE(talk.IsValid());
+    const Money demand = u.State().people[talk.value].econ.demand;
+    ASSERT_TRUE(u.UserCommandRun(team, "offer", {u.Pack().players[talk.value].sourceId, std::to_string(demand)}).Ok());
+    EXPECT_EQ(u.State().people[talk.value].econ.offer, demand);
+    EXPECT_TRUE(std::as_const(u).User(team)->offers.empty());
+    ASSERT_TRUE(u.AdvanceDays(1).Ok());
+    EXPECT_EQ(u.State().people[talk.value].econ.contract.SalaryFor(2027), demand); // 요구액을 다 주면 다음 날 계약
+    EXPECT_TRUE(u.CheckIntegrity(true).empty());
+}
+
 // ---------- 양대 리그 (지구) ----------
 
 const char* kTwoDivisions = R"(  {

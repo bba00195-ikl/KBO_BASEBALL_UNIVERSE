@@ -184,13 +184,52 @@ domain::Player Universe::GenerateProspect(random::Rng& rng, int year, domain::En
     return pl;
 }
 
-void Universe::RunDraft(Date today)
+Date Universe::NextDraftDay() const
 {
-    const int year = today.Year();
-    const rules::DraftRules& D = TopRules().draft;
-    random::Rng rng = RngFor("draft-class", today, 0);
-    // 1. 지원자 생성 (가상 신인)
-    std::vector<PlayerId> pool;
+    const int mmdd = TopRules().draft.draftMmdd;
+    const Date d = Date::FromMmdd(state.date.Year(), mmdd);
+    return d >= state.date ? d : Date::FromMmdd(state.date.Year() + 1, mmdd);
+}
+
+std::vector<PlayerId> Universe::DraftPool() const
+{
+    std::vector<PlayerId> out;
+    for (std::size_t i = 0; i < state.people.size(); ++i) {
+        if (state.people[i].status == PlayerStatus::Drafted && !state.people[i].org.IsValid()) {
+            out.emplace_back(static_cast<std::uint32_t>(i));
+        }
+    }
+    return out;
+}
+
+// 구단별 스카우팅 평가: 현재 가치 + 잠재 여유분 일부 + 스카우트 능력에 따른 오차
+double Universe::DraftScout(TeamId team, PlayerId id, Date draftDay) const
+{
+    double evaluation = 50.0;
+    for (const Staff& s : state.staff) {
+        if (s.team == team && s.role == StaffRole::Scout && !s.retired) {
+            evaluation = s.evaluation;
+        }
+    }
+    const double sd = career.scoutNoiseSd * std::clamp(1.5 - evaluation / 100.0, 0.5, 1.5);
+    random::Rng r = RngFor("draft-scout", draftDay, static_cast<std::uint64_t>(team.value) * 1000003ULL + id.value);
+    const Person& p = state.people[id.value];
+    double future = PlayerValue(id);
+    double head = 0.0;
+    for (std::size_t k = 0; k < domain::kBatAttrCount; ++k) {
+        head += p.potBat[k] - p.baseBat[k];
+    }
+    for (std::size_t k = 0; k < domain::kPitAttrCount; ++k) {
+        head += p.potPit[k] - p.basePit[k];
+    }
+    future += 0.6 * head / (pack.players[id.value].role == domain::RegisteredRole::Pitcher ? 5.0 : 12.0);
+    return future + r.Normal(0.0, sd);
+}
+
+void Universe::OpenDraftClass(Date draftDay)
+{
+    const int year = draftDay.Year();
+    random::Rng rng = RngFor("draft-class", draftDay, 0);
     const int n = static_cast<int>(career.draftClassSize);
     const double shares[] = {career.draftShareHighSchool, career.draftShareCollege, career.draftShareOverseas,
                              std::max(0.0, 1.0 - career.draftShareHighSchool - career.draftShareCollege -
@@ -215,32 +254,24 @@ void Universe::RunDraft(Date today)
         const std::uint64_t key = 1000000ULL + state.generatedPlayers;
         InitPotentials(person, pl, year + 1, key);
         ++state.generatedPlayers;
-        pool.push_back(AddPlayer(std::move(pl), std::move(person)));
+        AddPlayer(std::move(pl), std::move(person));
     }
-    // 2. 구단별 스카우팅 평가 (스카우트 능력에 따라 오차)
+}
+
+void Universe::RunDraft(Date today)
+{
+    const int year = today.Year();
+    const rules::DraftRules& D = TopRules().draft;
+    // 1. 지원자 (가상 신인): 사용자가 지명을 맡으면 미리 공개되어 있다
+    if (DraftPool().empty()) {
+        OpenDraftClass(today);
+    }
+    const std::vector<PlayerId> pool = DraftPool();
+    // 2. 구단별 스카우팅 평가
     std::map<std::uint32_t, std::map<std::uint32_t, double>> scouted;
     for (TeamId t : pack.TopTeams()) {
-        double evaluation = 50.0;
-        for (const Staff& s : state.staff) {
-            if (s.team == t && s.role == StaffRole::Scout && !s.retired) {
-                evaluation = s.evaluation;
-            }
-        }
-        const double sd = career.scoutNoiseSd * std::clamp(1.5 - evaluation / 100.0, 0.5, 1.5);
         for (PlayerId id : pool) {
-            random::Rng r = RngFor("draft-scout", today, static_cast<std::uint64_t>(t.value) * 1000003ULL + id.value);
-            const Person& p = state.people[id.value];
-            // 미래 가치 추정 = 현재 가치 + 잠재 여유분 일부
-            double future = PlayerValue(id);
-            double head = 0.0;
-            for (std::size_t k = 0; k < domain::kBatAttrCount; ++k) {
-                head += p.potBat[k] - p.baseBat[k];
-            }
-            for (std::size_t k = 0; k < domain::kPitAttrCount; ++k) {
-                head += p.potPit[k] - p.basePit[k];
-            }
-            future += 0.6 * head / (pack.players[id.value].role == domain::RegisteredRole::Pitcher ? 5.0 : 12.0);
-            scouted[t.value][id.value] = future + r.Normal(0.0, sd);
+            scouted[t.value][id.value] = DraftScout(t, id, today);
         }
     }
     // 3. 지명: 라운드마다 같은 순서 (전년 순위 역순)
@@ -331,6 +362,9 @@ void Universe::RunDraft(Date today)
                 }
             }
         }
+    }
+    for (UserControl& u : state.users) {
+        u.draftList.clear(); // 올해 지원자 목록이므로 다음 해로 넘기지 않는다
     }
     // 5. 남은 지원자: 무소속 (독립 구단 영입 후보)
     for (PlayerId id : pool) {

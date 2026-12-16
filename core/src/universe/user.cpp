@@ -605,6 +605,16 @@ Result<std::string> Universe::UserCommandRun(TeamId team, const std::string& cmd
         if (!id) {
             return id.GetError();
         }
+        const Person& p = state.people[id.Value().value];
+        if (p.status == PlayerStatus::FreeAgent && p.econ.faFiled) {
+            return MakeError(ErrorCode::InvalidArgument, "FA 시장 선수는 FA 제시로만 계약할 수 있음");
+        }
+        if (p.status == PlayerStatus::Drafted) {
+            return MakeError(ErrorCode::InvalidArgument, "신인 드래프트 지원자는 지명으로만 데려올 수 있음");
+        }
+        if (pack.players[id.Value().value].origin != domain::Origin::Domestic) {
+            return MakeError(ErrorCode::InvalidArgument, "외국인 선수는 구단 프런트가 따로 계약함");
+        }
         return txn(TxnType::Sign, id.Value());
     }
     if (cmd == "draftlist") { // draftlist 선수1 선수2 ... (지명 희망 순서, 비우면 AI)
@@ -628,6 +638,18 @@ Result<std::string> Universe::UserCommandRun(TeamId team, const std::string& cmd
         const Money m = static_cast<Money>(v);
         if (m < MinSalary(state.year + (state.date.Month() >= 11 ? 1 : 0))) {
             return MakeError(ErrorCode::ValidationError, "최저 연봉 미만");
+        }
+        Person& p = state.people[id.Value().value];
+        if (p.org != team) {
+            return MakeError(ErrorCode::InvalidArgument, "우리 구단 선수가 아님");
+        }
+        if (p.econ.demand > 0) { // 협상 중: 바로 새 금액을 낸다
+            if (p.econ.arbitration) {
+                return MakeError(ErrorCode::InvalidArgument, "연봉 조정 신청 중에는 금액을 바꿀 수 없음");
+            }
+            p.econ.offer = std::min(m, p.econ.demand);
+            RecordUserCommand(team, id.Value(), "연봉 제시 " + MoneyKo(p.econ.offer));
+            return "연봉 제시: " + pack.players[id.Value().value].nameKo + " " + MoneyKo(p.econ.offer) + " (요구 " + MoneyKo(p.econ.demand) + ")";
         }
         auto it = std::find_if(u->offers.begin(), u->offers.end(), [&](const auto& o) { return o.first == id.Value(); });
         if (it == u->offers.end()) {
@@ -785,8 +807,8 @@ const league::ScheduledGame* Universe::NextGameOf(TeamId team) const
 }
 
 // 사용자 제안 트레이드: 상대 AI 구단이 스카우팅 평가로 판단 (TryTrade 와 같은 가치 기준)
-Result<std::string> Universe::ProposeTrade(TeamId team, TeamId other, const std::vector<PlayerId>& give,
-                                           const std::vector<PlayerId>& get)
+Result<Universe::TradeOpinion> Universe::JudgeTrade(TeamId team, TeamId other, const std::vector<PlayerId>& give,
+                                                    const std::vector<PlayerId>& get) const
 {
     if (give.empty() || get.empty() || other == team || pack.teams[other.value].level != domain::TeamLevel::First) {
         return MakeError(ErrorCode::InvalidArgument, "트레이드: 상대 1군 구단, 내줄 선수, 받을 선수 필요");
@@ -796,8 +818,8 @@ Result<std::string> Universe::ProposeTrade(TeamId team, TeamId other, const std:
         return MakeError(ErrorCode::InvalidArgument, "상대도 사용자 구단 (AI 판단 불가)");
     }
     // 상대 구단 판단: 받는 패키지 가치(다수 할인) ≥ 내주는 선수 가치 × 여유 (TryTrade 와 같은 기준)
+    TradeOpinion o;
     std::vector<double> recv;
-    double getV = 0.0;
     for (PlayerId id : give) {
         if (state.people[id.value].org != team) {
             return MakeError(ErrorCode::InvalidArgument, pack.players[id.value].nameKo + ": 우리 구단 선수가 아님");
@@ -808,20 +830,28 @@ Result<std::string> Universe::ProposeTrade(TeamId team, TeamId other, const std:
         if (state.people[id.value].org != other) {
             return MakeError(ErrorCode::InvalidArgument, pack.players[id.value].nameKo + ": 상대 구단 선수가 아님");
         }
-        getV += TradeValue(other, id, year);
+        o.gives += TradeValue(other, id, year);
     }
     std::sort(recv.begin(), recv.end(), std::greater<>());
-    double giveV = 0.0;
     double w = 1.0;
     for (double x : recv) {
-        giveV += x * w;
+        o.gets += x * w;
         w *= econ.tradeManyDiscount;
     }
-    getV *= econ.tradeMargin;
-    const bool accept = giveV >= getV;
-    std::string text = pack.teams[other.value].shortName + " 평가: 받는 가치 " + Num(static_cast<double>(static_cast<int>(giveV * 10)) / 10) +
-                       " / 내주는 가치 " + Num(static_cast<double>(static_cast<int>(getV * 10)) / 10);
-    if (!accept) {
+    o.gives *= econ.tradeMargin;
+    return o;
+}
+
+Result<std::string> Universe::ProposeTrade(TeamId team, TeamId other, const std::vector<PlayerId>& give,
+                                           const std::vector<PlayerId>& get)
+{
+    const auto o = JudgeTrade(team, other, give, get);
+    if (!o) {
+        return o.GetError();
+    }
+    const std::string text = pack.teams[other.value].shortName + " 평가: 받는 가치 " + Num(static_cast<double>(static_cast<int>(o.Value().gets * 10)) / 10) +
+                             " / 내주는 가치 " + Num(static_cast<double>(static_cast<int>(o.Value().gives * 10)) / 10);
+    if (!o.Value().Accepts()) {
         RecordUserCommand(team, {}, "트레이드 제안 거절: " + pack.teams[other.value].shortName);
         return "거절 — " + text;
     }

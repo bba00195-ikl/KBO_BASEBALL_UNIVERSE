@@ -662,6 +662,9 @@ void Universe::SalaryNegotiationStart(Date today)
             p.econ.demand = p.econ.offer = p.developmental ? MinSalary(next) : p.econ.offer;
         }
     }
+    for (UserControl& u : state.users) {
+        u.offers.clear(); // 이번 협상에 반영했으므로 다음 해로 넘기지 않는다
+    }
 }
 
 void Universe::SalaryNegotiationDay(Date today)

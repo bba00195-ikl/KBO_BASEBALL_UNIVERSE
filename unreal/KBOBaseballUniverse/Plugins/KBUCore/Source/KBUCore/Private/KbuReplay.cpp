@@ -455,6 +455,7 @@ void FKbuReplay::EndScene()
 void FKbuReplay::Apply(const GameEvent& E)
 {
 	Log.push_back(E);
+	Boxes.OnEvent(E);
 	switch (E.type)
 	{
 	case EventType::GameStart:

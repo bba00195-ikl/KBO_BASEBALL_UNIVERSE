@@ -124,7 +124,8 @@ void SKbuUi::Construct(const FArguments& Args)
 	Side = 1;
 	int32 First = 0;
 	FParse::Value(FCommandLine::Get(), TEXT("KbuTab="), First);
-	Tab = static_cast<ETab>(FMath::Clamp(First, 0, 7));
+	Tab = static_cast<ETab>(FMath::Clamp(First, 0, 8));
+	FParse::Value(FCommandLine::Get(), TEXT("KbuMarket="), MarketKind); // 화면 확인용
 	SetVisibility(EVisibility::SelfHitTestInvisible);
 	ChildSlot[SAssignNew(Body, SBox).Visibility(EVisibility::SelfHitTestInvisible)];
 }
@@ -182,6 +183,7 @@ void SKbuUi::Say(const FString& Result)
 void SKbuUi::OpenPlayer(PlayerId Id)
 {
 	Selected = Id;
+	bAskRelease = false;
 	Tab = ETab::Player;
 	Session->Touch();
 }
@@ -200,7 +202,7 @@ TSharedRef<SWidget> SKbuUi::Build()
 
 // ---------------------------------------------------------------- 공통 조각
 
-TSharedRef<SWidget> SKbuUi::Table(const TArray<FColumn>& Columns, const TArray<FRow>& Rows, float ScrollToRow)
+TSharedRef<SWidget> SKbuUi::Table(const TArray<FColumn>& Columns, const TArray<FRow>& Rows, float ScrollToRow, const FString& Key)
 {
 	auto Line = [&Columns](const TArray<FString>& Cells, const FLinearColor& Color, bool bBold)
 	{
@@ -220,8 +222,8 @@ TSharedRef<SWidget> SKbuUi::Table(const TArray<FColumn>& Columns, const TArray<F
 	{
 		Names.Add(C.Name);
 	}
-	TSharedRef<SScrollBox> List = SNew(SScrollBox);
-	TSharedPtr<SWidget> Target;
+	TSharedRef<SScrollBox> List = SNew(SScrollBox).OnUserScrolled_Lambda([this, Key](float Offset) { if (!Key.IsEmpty()) { Scrolls.Add(Key, Offset); } });
+	TSharedPtr<SWidget> Focus;
 	for (int32 I = 0; I < Rows.Num(); ++I)
 	{
 		const FRow& R = Rows[I];
@@ -243,13 +245,17 @@ TSharedRef<SWidget> SKbuUi::Table(const TArray<FColumn>& Columns, const TArray<F
 		}
 		if (I == static_cast<int32>(ScrollToRow))
 		{
-			Target = Row;
+			Focus = Row;
 		}
 		List->AddSlot()[Row];
 	}
-	if (Target)
+	if (Focus)
 	{
-		List->ScrollDescendantIntoView(Target, false, EDescendantScrollDestination::Center);
+		List->ScrollDescendantIntoView(Focus, false, EDescendantScrollDestination::Center);
+	}
+	else if (const float* Kept = Scrolls.Find(Key))
+	{
+		List->SetScrollOffset(*Kept);
 	}
 	return SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 4)[Line(Names, KbuDim, true)]
@@ -393,8 +399,8 @@ TSharedRef<SWidget> SKbuUi::Franchise()
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)[Press(TEXT("오늘까지만 하고 멈추기"), [F] { F->CancelAdvance(); })]);
 	}
 	TSharedRef<SHorizontalBox> Tabs = SNew(SHorizontalBox);
-	const TCHAR* Names[] = {TEXT("홈"), TEXT("로스터"), TEXT("라인업"), TEXT("일정"), TEXT("순위"), TEXT("기록"), TEXT("선수"), TEXT("거래")};
-	for (int32 I = 0; I < 8; ++I)
+	const TCHAR* Names[] = {TEXT("홈"), TEXT("로스터"), TEXT("라인업"), TEXT("일정"), TEXT("순위"), TEXT("기록"), TEXT("선수"), TEXT("거래 기록"), TEXT("영입·계약")};
+	for (int32 I : {0, 1, 2, 8, 3, 4, 5, 6, 7})
 	{
 		Tabs->AddSlot().AutoWidth().Padding(0, 0, 4, 0)[Press(Names[I], [this, I] { Tab = static_cast<ETab>(I); Session->Touch(); }, static_cast<int32>(Tab) == I)];
 	}
@@ -408,6 +414,7 @@ TSharedRef<SWidget> SKbuUi::Franchise()
 	case ETab::Records: Page = Records(); break;
 	case ETab::Player: Page = PlayerPage(); break;
 	case ETab::Transactions: Page = Transactions(); break;
+	case ETab::Market: Page = Market(); break;
 	default: Page = Home(); break;
 	}
 	return Full(SNew(SVerticalBox)
@@ -475,7 +482,17 @@ TSharedRef<SWidget> SKbuUi::Home()
 			continue;
 		}
 		auto Answer = [this, F, Id = D.id](const char* A) { Say(F->Command("answer", {std::to_string(Id), A})); };
+		auto Detail = [&W](const std::vector<PlayerId>& List)
+		{
+			TArray<FString> Out;
+			for (const PlayerId Id : List)
+			{
+				Out.Add(FString::Printf(TEXT("%s (%d세, OVR %d)"), *KbuToFString(W.Pack().GetPlayer(Id).nameKo), W.Age(Id, W.State().date.Year()), W.Overall(Id)));
+			}
+			return FString::Join(Out, TEXT(", "));
+		};
 		Add(Card(SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 4)[Text(D.kind == "trade_offer" ? TEXT("내주는 선수: ") + Detail(D.give) + TEXT("\n받는 선수: ") + Detail(D.get) : FString(), 12)]
 				+ SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(FText::FromString(KbuToFString(D.text))).Font(Font(12)).ColorAndOpacity(KbuGold).AutoWrapText(true)]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0, 6, 0, 0)[SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().AutoWidth()[Press(TEXT("수락"), [Answer] { Answer("yes"); }, true, 11)]
@@ -985,6 +1002,27 @@ TSharedRef<SWidget> SKbuUi::PlayerPage()
 	{
 		Box->AddSlot().AutoHeight().HAlign(HAlign_Left).Padding(0, 18)[Press(P.registered ? TEXT("1군 말소") : TEXT("1군 등록"), [this, F, Key = Pl.sourceId, bOff = P.registered] { Say(F->Command(bOff ? "deregister" : "register", {Key})); }, true)];
 	}
+	const auto& Deal = P.econ.contract;
+	if (Deal.type != kbu::universe::ContractType::None)
+	{
+		Add(FString::Printf(TEXT("계약: %s  %d~%d년  연봉 %s"), *KbuToFString(std::string(kbu::universe::ContractTypeKo(Deal.type))), Deal.startYear, Deal.endYear,
+				*KbuToFString(kbu::universe::MoneyKo(Deal.SalaryFor(FMath::Clamp(St.year, Deal.startYear, Deal.endYear))))), 13, KbuDim, 16);
+	}
+	if (P.org == F->Team() && P.status == kbu::universe::PlayerStatus::Active && Pl.origin == Origin::Domestic)
+	{
+		TSharedRef<SHorizontalBox> Out = SNew(SHorizontalBox);
+		if (!bAskRelease)
+		{
+			Out->AddSlot().AutoWidth()[Press(TEXT("방출"), [this] { bAskRelease = true; Session->Touch(); }, false, 11)];
+		}
+		else
+		{
+			Out->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 10, 0)[Text(TEXT("정말 방출할까요? 되돌릴 수 없고, 다른 구단이 데려갈 수 있습니다"), 12, KbuBad)];
+			Out->AddSlot().AutoWidth()[Press(TEXT("방출한다"), [this, F, Key = Pl.sourceId] { bAskRelease = false; Say(F->Command("release", {Key})); }, true, 11)];
+			Out->AddSlot().AutoWidth().Padding(6, 0)[Press(TEXT("취소"), [this] { bAskRelease = false; Session->Touch(); }, false, 11)];
+		}
+		Box->AddSlot().AutoHeight().HAlign(HAlign_Left).Padding(0, 12)[Out];
+	}
 	return Card(Box);
 }
 
@@ -1014,8 +1052,477 @@ TSharedRef<SWidget> SKbuUi::Transactions()
 		+ SVerticalBox::Slot().FillHeight(1.0f)[Card(Table({{TEXT("날짜"), 110}, {TEXT("구분"), 130}, {TEXT("선수"), 110}, {TEXT("구단"), 240}, {TEXT("내용"), 420}}, Rows))];
 }
 
-// ---------------------------------------------------------------- 경기
+// ---------------------------------------------------------------- 영입·계약
 
+namespace
+{
+using kbu::universe::Money;
+using kbu::universe::PlayerStatus;
+
+FString MoneyText(Money M)
+{
+	return KbuToFString(kbu::universe::MoneyKo(M));
+}
+
+FString PosText(const kbu::domain::Player& Pl)
+{
+	return Pl.CanPitch() ? (Pl.Pit(kbu::domain::PitAttr::Sta) >= 55 ? TEXT("선발") : TEXT("불펜")) : PosKo[kbu::domain::PositionIndex(Pl.primaryPosition)];
+}
+
+Money RoundTo(double V)
+{
+	return static_cast<Money>(FMath::RoundToDouble(V / 100.0)) * 100; // 100만 원 단위
+}
+
+bool Toggle(std::vector<PlayerId>& List, PlayerId Id, std::size_t Max)
+{
+	const auto It = std::find(List.begin(), List.end(), Id);
+	if (It != List.end())
+	{
+		List.erase(It);
+		return true;
+	}
+	if (List.size() < Max)
+	{
+		List.push_back(Id);
+		return true;
+	}
+	return false;
+}
+} // namespace
+
+TSharedRef<SWidget> SKbuUi::Market()
+{
+	const auto F = Session->Franchise();
+	const auto& W = World();
+	const int32 Area = MarketKind == 3 ? 2 : 1;
+	const int32 Season = W.State().date.Month() >= 10 ? W.State().date.Year() + 1 : W.State().date.Year();
+	const auto* Purse = W.Finance(F->Team());
+	if (FParse::Param(FCommandLine::Get(), TEXT("KbuPick")) && Give.empty() && !Target.IsValid())
+	{ // 화면 확인용: 고른 상태로 시작
+		for (std::size_t I = 0; I < W.State().people.size(); ++I)
+		{
+			const auto& P = W.State().people[I];
+			const PlayerId Id(static_cast<uint32>(I));
+			const bool bMine = P.org == F->Team() && P.status == PlayerStatus::Active && W.Pack().GetPlayer(Id).origin == kbu::domain::Origin::Domestic;
+			if (bMine && W.Overall(Id) > 70 && Give.size() < 2)
+			{
+				Give.push_back(Id);
+			}
+			if (P.org == W.Pack().TopTeams()[0] && P.status == PlayerStatus::Active && W.Overall(Id) > 75 && Get.empty())
+			{
+				Get.push_back(Id);
+			}
+			if (!Target.IsValid() && (MarketKind == 1 ? P.econ.faFiled && P.status == PlayerStatus::FreeAgent : bMine && P.econ.demand > 0))
+			{
+				Target = Id;
+			}
+		}
+	}
+	TSharedRef<SVerticalBox> Top = SNew(SVerticalBox);
+	Top->AddSlot().AutoHeight()[Choice(TEXT("업무"), {TEXT("트레이드"), TEXT("FA·무소속"), TEXT("연봉"), TEXT("신인 드래프트")}, MarketKind, [this](int32 I) { MarketKind = I; Target = PlayerId(); Session->Touch(); })];
+	Top->AddSlot().AutoHeight().Padding(0, 6)[Text(FString::Printf(TEXT("소속선수 %d / %d명     %d년 연봉 %s / 예산 %s"), kbu::universe::ContractedCount(W.State(), F->Team(), true), W.TopRules().roster.contractedMax,
+		Season, *MoneyText(W.Payroll(F->Team(), Season)), Purse ? *MoneyText(Purse->budget) : TEXT("-")), 12, KbuDim)];
+	if (W.AiHandles(F->Team(), Area))
+	{
+		Top->AddSlot().AutoHeight().HAlign(HAlign_Left)[SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 12, 0)[Text(Area == 2 ? TEXT("드래프트는 AI 가 맡고 있습니다") : TEXT("계약과 트레이드는 AI 가 맡고 있습니다"), 12, KbuGold)]
+			+ SHorizontalBox::Slot().AutoWidth()[Press(TEXT("내가 맡기"), [this, F, Area] { Say(F->Command("delegate", {Area == 2 ? "draft" : "contract", "user"})); }, true, 11)]];
+		return SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight()[Top];
+	}
+	return SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 8)[Top]
+		+ SVerticalBox::Slot().FillHeight(1.0f)[MarketKind == 1 ? FreeAgents() : MarketKind == 2 ? Salaries() : MarketKind == 3 ? DraftRoom() : TradeDesk()];
+}
+
+TSharedRef<SWidget> SKbuUi::TradeDesk()
+{
+	const auto F = Session->Franchise();
+	const auto& W = World();
+	const auto& St = W.State();
+	std::vector<TeamId> Others = W.Pack().TopTeams();
+	Others.erase(std::remove(Others.begin(), Others.end(), F->Team()), Others.end());
+	Partner = FMath::Clamp(Partner, 0, static_cast<int32>(Others.size()) - 1);
+	const TeamId Other = Others[Partner];
+	const int32 Season = St.date.Month() >= 11 ? St.date.Year() + 1 : St.date.Year();
+	// 그사이 팀을 옮긴 선수는 뺀다
+	auto Clean = [&St](std::vector<PlayerId>& List, TeamId Org) { List.erase(std::remove_if(List.begin(), List.end(), [&](PlayerId Id) { return St.people[Id.value].org != Org; }), List.end()); };
+	Clean(Give, F->Team());
+	Clean(Get, Other);
+	auto Pile = [&](TeamId Org, std::vector<PlayerId>& Chosen, const FString& Key)
+	{
+		std::vector<PlayerId> List;
+		for (const PlayerId Id : W.OrgPlayers(Org))
+		{
+			if (St.people[Id.value].status == PlayerStatus::Active && W.Pack().GetPlayer(Id).origin == kbu::domain::Origin::Domestic)
+			{
+				List.push_back(Id);
+			}
+		}
+		std::sort(List.begin(), List.end(), [&W](PlayerId A, PlayerId B) { return W.Overall(A) > W.Overall(B); });
+		TArray<FRow> Rows;
+		for (const PlayerId Id : List)
+		{
+			const auto& Pl = W.Pack().GetPlayer(Id);
+			const auto& P = St.people[Id.value];
+			FRow Row;
+			Row.Cells = {KbuToFString(Pl.nameKo), PosText(Pl), FString::FromInt(W.Age(Id, Season)), FString::FromInt(W.Overall(Id)), P.registered ? TEXT("1군") : P.developmental ? TEXT("육성") : TEXT("퓨처스"), MoneyText(P.econ.contract.SalaryFor(Season))};
+			Row.bMark = std::find(Chosen.begin(), Chosen.end(), Id) != Chosen.end();
+			Row.Click = [this, &Chosen, Id] { Toggle(Chosen, Id, 3); Session->Touch(); };
+			Row.Button = TEXT("정보");
+			Row.Run = [this, Id] { OpenPlayer(Id); };
+			Rows.Add(MoveTemp(Row));
+		}
+		return Table({{TEXT("이름"), 90}, {TEXT("자리"), 50}, {TEXT("나이"), 45}, {TEXT("OVR"), 45}, {TEXT("소속"), 60}, {TEXT("연봉"), 110}}, Rows, -1.0f, Key);
+	};
+	auto Names = [&W](const std::vector<PlayerId>& List)
+	{
+		TArray<FString> Out;
+		for (const PlayerId Id : List)
+		{
+			Out.Add(KbuToFString(W.Pack().GetPlayer(Id).nameKo));
+		}
+		return Out.IsEmpty() ? FString(TEXT("(선수를 누르세요)")) : FString::Join(Out, TEXT(", "));
+	};
+	FString Verdict = TEXT("한쪽에 세 명까지 고를 수 있습니다");
+	FLinearColor Color = KbuDim;
+	const bool bReady = !Give.empty() && !Get.empty();
+	if (bReady)
+	{
+		if (const auto O = W.JudgeTrade(F->Team(), Other, Give, Get); O)
+		{
+			Verdict = FString::Printf(TEXT("%s 평가: 받는 가치 %.1f, 내주는 가치 %.1f  →  %s"), *TeamName(Other), O.Value().gets, O.Value().gives, O.Value().Accepts() ? TEXT("받아들일 듯합니다") : TEXT("거절할 듯합니다"));
+			Color = O.Value().Accepts() ? KbuGood : KbuBad;
+		}
+		else
+		{
+			Verdict = KbuToFString(O.GetError().message);
+		}
+	}
+	TArray<FString> TeamNames;
+	for (const TeamId T : Others)
+	{
+		TeamNames.Add(KbuToFString(W.Pack().GetTeam(T).shortName));
+	}
+	TSharedRef<SHorizontalBox> Deal = SNew(SHorizontalBox);
+	Deal->AddSlot().AutoWidth().VAlign(VAlign_Center)[Text(Names(Give) + TEXT("   ↔   ") + Names(Get), 14, KbuInk, true)];
+	if (bReady)
+	{
+		Deal->AddSlot().AutoWidth().Padding(16, 0, 0, 0)[Press(TEXT("제안하기"), [this, F, Other]
+			{
+				auto Join = [this](const std::vector<PlayerId>& List)
+				{
+					std::string Out;
+					for (const PlayerId Id : List)
+					{
+						Out += (Out.empty() ? "" : ",") + World().Pack().GetPlayer(Id).sourceId;
+					}
+					return Out;
+				};
+				Say(F->Command("trade", {World().Pack().GetTeam(Other).sourceId, Join(Give), Join(Get)}));
+			}, true, 12)];
+		Deal->AddSlot().AutoWidth().Padding(6, 0)[Press(TEXT("비우기"), [this] { Give.clear(); Get.clear(); Session->Touch(); }, false, 12)];
+	}
+	return SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()[Choice(TEXT("상대 구단"), TeamNames, Partner, [this](int32 I) { Partner = I; Get.clear(); Scrolls.Remove(TEXT("get")); Session->Touch(); })]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 8, 0, 2)[Deal]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 8)[Text(Verdict, 12, Color)]
+		+ SVerticalBox::Slot().FillHeight(1.0f)[SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(0, 0, 10, 0)[Card(SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 6)[Text(TEXT("내줄 선수"), 12, KbuGold)]
+				+ SVerticalBox::Slot().FillHeight(1.0f)[Pile(F->Team(), Give, TEXT("give"))])]
+			+ SHorizontalBox::Slot().FillWidth(0.5f)[Card(SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 6)[Text(TEXT("받을 선수"), 12, KbuGold)]
+				+ SVerticalBox::Slot().FillHeight(1.0f)[Pile(Other, Get, TEXT("get"))])]];
+}
+
+TSharedRef<SWidget> SKbuUi::FreeAgents()
+{
+	const auto F = Session->Franchise();
+	const auto& W = World();
+	const auto& St = W.State();
+	const auto* U = W.User(F->Team());
+	const int32 Season = St.date.Month() >= 7 ? St.date.Year() + 1 : St.date.Year();
+	std::vector<PlayerId> Filed;
+	std::vector<PlayerId> Free;
+	for (std::size_t I = 0; I < St.people.size(); ++I)
+	{
+		const PlayerId Id(static_cast<uint32>(I));
+		if (St.people[I].status == PlayerStatus::FreeAgent && W.Pack().GetPlayer(Id).origin == kbu::domain::Origin::Domestic)
+		{
+			(St.people[I].econ.faFiled ? Filed : Free).push_back(Id);
+		}
+	}
+	auto Better = [&W](PlayerId A, PlayerId B) { return W.Overall(A) > W.Overall(B); };
+	std::sort(Filed.begin(), Filed.end(), Better);
+	std::sort(Free.begin(), Free.end(), Better);
+	if (Free.size() > 150)
+	{
+		Free.resize(150);
+	}
+	TArray<FRow> Rows;
+	for (const PlayerId Id : Filed)
+	{
+		const auto& Pl = W.Pack().GetPlayer(Id);
+		const auto& E = St.people[Id.value].econ;
+		FString Mine = TEXT("-");
+		for (const auto& O : U->faOffers)
+		{
+			Mine = O.player == Id ? FString::Printf(TEXT("%d년 연 %s"), O.years, *MoneyText(O.annual)) : Mine;
+		}
+		FRow Row;
+		Row.Cells = {KbuToFString(Pl.nameKo), PosText(Pl), FString::FromInt(W.Age(Id, Season)), FString::FromInt(W.Overall(Id)), KbuToFString(std::string(kbu::universe::FaGradeKo(E.faGrade))),
+			E.faFrom.IsValid() ? KbuToFString(W.Pack().GetTeam(E.faFrom).shortName) : TEXT("-"), MoneyText(W.FaAnnualValue(Id, Season)), Mine};
+		Row.bMark = Id == Target;
+		Row.Click = [this, Id] { OpenPlayer(Id); };
+		Row.Button = TEXT("제시");
+		Row.Run = [this, Id] { Target = Id; OfferStep = 2; OfferYears = 2; Session->Touch(); };
+		Rows.Add(MoveTemp(Row));
+	}
+	TArray<FRow> Others;
+	for (const PlayerId Id : Free)
+	{
+		const auto& Pl = W.Pack().GetPlayer(Id);
+		FRow Row;
+		Row.Cells = {KbuToFString(Pl.nameKo), PosText(Pl), FString::FromInt(W.Age(Id, Season)), FString::FromInt(W.Overall(Id))};
+		Row.Click = [this, Id] { OpenPlayer(Id); };
+		Row.Button = TEXT("계약");
+		Row.Run = [this, F, Key = Pl.sourceId] { Say(F->Command("sign", {Key})); };
+		Others.Add(MoveTemp(Row));
+	}
+	TSharedRef<SVerticalBox> Left = SNew(SVerticalBox);
+	Left->AddSlot().AutoHeight().Padding(0, 0, 0, 6)[Text(FString::Printf(TEXT("FA 시장 %d명"), Rows.Num()), 12, KbuGold)];
+	if (Rows.IsEmpty())
+	{
+		Left->AddSlot().AutoHeight()[Text(FString::Printf(TEXT("지금은 열려 있지 않습니다. %d월 %d일에 공시됩니다"), W.TopRules().economy.faOpenMmdd / 100, W.TopRules().economy.faOpenMmdd % 100), 12, KbuDim)];
+	}
+	else
+	{
+		if (Target.IsValid() && std::find(Filed.begin(), Filed.end(), Target) != Filed.end())
+		{
+			const int32 MaxYears = static_cast<int32>(W.Economy().faMaxYears);
+			TArray<FString> Years;
+			for (int32 Y = 1; Y <= MaxYears; ++Y)
+			{
+				Years.Add(FString::Printf(TEXT("%d년"), Y));
+			}
+			OfferYears = FMath::Clamp(OfferYears, 1, MaxYears);
+			const double Rates[] = {0.8, 0.9, 1.0, 1.1, 1.25, 1.5};
+			const Money Worth = W.FaAnnualValue(Target, Season);
+			TArray<FString> Prices;
+			for (const double R : Rates)
+			{
+				Prices.Add(MoneyText(RoundTo(Worth * R)));
+			}
+			OfferStep = FMath::Clamp(OfferStep, 0, 5);
+			const Money Annual = RoundTo(Worth * Rates[OfferStep]);
+			Left->AddSlot().AutoHeight().Padding(0, 0, 0, 8)[SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[Choice(PlayerName(Target), Years, OfferYears - 1, [this](int32 I) { OfferYears = I + 1; Session->Touch(); })]
+				+ SVerticalBox::Slot().AutoHeight()[Choice(TEXT("연 금액"), Prices, OfferStep, [this](int32 I) { OfferStep = I; Session->Touch(); })]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(130, 4, 0, 0)[Press(FString::Printf(TEXT("%d년 총액 %s 제시"), OfferYears, *MoneyText(Annual * OfferYears)), [this, F, Annual]
+					{
+						const std::string Key = World().Pack().GetPlayer(Target).sourceId;
+						const int32 Years = OfferYears;
+						Target = PlayerId();
+						Say(F->Command("faoffer", {Key, std::to_string(Years), std::to_string(Annual)}));
+					}, true, 12)]];
+		}
+		Left->AddSlot().AutoHeight().Padding(0, 0, 0, 6)[Text(TEXT("선수는 며칠 뒤 여러 구단 제시 중에서 고릅니다. 연봉 예산을 넘는 제시는 무효입니다"), 11, KbuDim)];
+		Left->AddSlot().FillHeight(1.0f)[Table({{TEXT("이름"), 80}, {TEXT("자리"), 48}, {TEXT("나이"), 42}, {TEXT("OVR"), 42}, {TEXT("등급"), 42}, {TEXT("원소속"), 60}, {TEXT("시장 가치(연)"), 120}, {TEXT("우리 제시"), 140}}, Rows, -1.0f, TEXT("fa"))];
+	}
+	return SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().FillWidth(0.64f).Padding(0, 0, 10, 0)[Card(Left)]
+		+ SHorizontalBox::Slot().FillWidth(0.36f)[Card(SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 6)[Text(FString::Printf(TEXT("무소속 선수  (최저 연봉 %s)"), *MoneyText(W.MinSalary(St.date.Month() >= 10 ? St.date.Year() + 1 : St.date.Year()))), 12, KbuGold)]
+			+ SVerticalBox::Slot().FillHeight(1.0f)[Table({{TEXT("이름"), 90}, {TEXT("자리"), 50}, {TEXT("나이"), 50}, {TEXT("OVR"), 50}}, Others, -1.0f, TEXT("free"))])];
+}
+
+TSharedRef<SWidget> SKbuUi::Salaries()
+{
+	const auto F = Session->Franchise();
+	const auto& W = World();
+	const auto& St = W.State();
+	const auto* U = W.User(F->Team());
+	std::vector<PlayerId> List;
+	bool bTalks = false;
+	for (const PlayerId Id : W.OrgPlayers(F->Team()))
+	{
+		bTalks |= St.people[Id.value].econ.demand > 0;
+	}
+	const int32 Next = bTalks && St.date.Month() == 1 ? St.date.Year() : St.date.Year() + 1;
+	for (const PlayerId Id : W.OrgPlayers(F->Team()))
+	{
+		const auto& P = St.people[Id.value];
+		if (P.status != PlayerStatus::Active || P.developmental || W.Pack().GetPlayer(Id).origin != kbu::domain::Origin::Domestic)
+		{
+			continue;
+		}
+		if (bTalks ? P.econ.demand > 0 : !P.econ.contract.Active(Next))
+		{
+			List.push_back(Id);
+		}
+	}
+	std::sort(List.begin(), List.end(), [&W](PlayerId A, PlayerId B) { return W.Overall(A) > W.Overall(B); });
+	TArray<FRow> Rows;
+	for (const PlayerId Id : List)
+	{
+		const auto& Pl = W.Pack().GetPlayer(Id);
+		const auto& E = St.people[Id.value].econ;
+		FString Ours = E.offer > 0 ? MoneyText(E.offer) : FString(TEXT("-"));
+		for (const auto& [Who, M] : U->offers)
+		{
+			Ours = Who == Id ? MoneyText(M) : Ours;
+		}
+		FRow Row;
+		Row.Cells = {KbuToFString(Pl.nameKo), PosText(Pl), FString::FromInt(W.Age(Id, Next)), FString::FromInt(W.Overall(Id)), MoneyText(E.contract.SalaryFor(E.contract.endYear)), MoneyText(W.FairSalary(Id, Next)),
+			E.demand > 0 ? MoneyText(E.demand) : FString(TEXT("-")), Ours, E.arbitration ? TEXT("조정 신청") : W.FaEligible(Id) ? TEXT("FA 자격") : TEXT("")};
+		Row.bMark = Id == Target;
+		Row.Click = [this, Id] { OpenPlayer(Id); };
+		if (!E.arbitration)
+		{
+			Row.Button = TEXT("제시");
+			Row.Run = [this, Id] { Target = Id; OfferStep = 2; Session->Touch(); };
+		}
+		Rows.Add(MoveTemp(Row));
+	}
+	TSharedRef<SVerticalBox> Box = SNew(SVerticalBox);
+	Box->AddSlot().AutoHeight().Padding(0, 0, 0, 8)[Text(bTalks ? TEXT("협상 중입니다. 요구액에 가까울수록 빨리 끝나고, 마감일까지 못 정하면 구단 제시액으로 계약합니다")
+		: TEXT("협상은 12월 1일에 시작합니다. 미리 정한 금액이 첫 제시액이 됩니다. 정하지 않은 선수는 프런트가 정합니다"), 12, KbuDim)];
+	if (Target.IsValid() && std::find(List.begin(), List.end(), Target) != List.end())
+	{
+		const auto& E = St.people[Target.value].econ;
+		TArray<Money> Values;
+		for (int32 K = 0; K < 5; ++K)
+		{
+			const double V = bTalks ? FMath::Lerp(static_cast<double>(E.offer), static_cast<double>(E.demand), K / 4.0) : static_cast<double>(W.FairSalary(Target, Next)) * (0.8 + 0.1 * K);
+			Values.Add(bTalks && K == 4 ? E.demand : FMath::Max(RoundTo(V), W.MinSalary(Next)));
+		}
+		TArray<FString> Names;
+		for (const Money V : Values)
+		{
+			Names.Add(MoneyText(V));
+		}
+		Box->AddSlot().AutoHeight().Padding(0, 0, 0, 8)[Choice(PlayerName(Target), Names, -1, [this, F, Values](int32 I)
+			{
+				const std::string Key = World().Pack().GetPlayer(Target).sourceId;
+				Target = PlayerId();
+				Say(F->Command("offer", {Key, std::to_string(Values[I])}));
+			})];
+	}
+	Box->AddSlot().FillHeight(1.0f)[Table({{TEXT("이름"), 100}, {TEXT("자리"), 55}, {TEXT("나이"), 50}, {TEXT("OVR"), 50}, {TEXT("지금 연봉"), 130}, {TEXT("적정 연봉"), 130}, {TEXT("선수 요구"), 130}, {TEXT("구단 제시"), 130}, {TEXT("비고"), 90}}, Rows, -1.0f, TEXT("salary"))];
+	return Card(Box);
+}
+
+TSharedRef<SWidget> SKbuUi::DraftRoom()
+{
+	const auto F = Session->Franchise();
+	const auto& W = World();
+	const auto& St = W.State();
+	const auto* U = W.User(F->Team());
+	const kbu::calendar::Date Day = W.NextDraftDay();
+	std::vector<PlayerId> Pool = W.DraftPool();
+	auto Send = [this, F](const std::vector<PlayerId>& Wish)
+	{
+		std::vector<std::string> Keys;
+		for (const PlayerId Id : Wish)
+		{
+			Keys.push_back(World().Pack().GetPlayer(Id).sourceId);
+		}
+		Say(F->Command("draftlist", Keys));
+	};
+	if (Pool.empty())
+	{
+		TArray<FRow> Rows;
+		std::vector<PlayerId> Ours;
+		int32 Last = 0;
+		for (const PlayerId Id : W.OrgPlayers(F->Team()))
+		{
+			Last = St.people[Id.value].draftTeam == F->Team() && St.people[Id.value].draftPick > 0 ? FMath::Max(Last, St.people[Id.value].draftYear) : Last;
+		}
+		for (const PlayerId Id : W.OrgPlayers(F->Team()))
+		{
+			if (Last > 0 && St.people[Id.value].draftYear == Last && St.people[Id.value].draftTeam == F->Team())
+			{
+				Ours.push_back(Id);
+			}
+		}
+		std::sort(Ours.begin(), Ours.end(), [&St](PlayerId A, PlayerId B) { return St.people[A.value].draftPick < St.people[B.value].draftPick; });
+		for (const PlayerId Id : Ours)
+		{
+			const auto& Pl = W.Pack().GetPlayer(Id);
+			FRow Row;
+			Row.Cells = {FString::Printf(TEXT("%d라운드 전체 %d번"), St.people[Id.value].draftRound, St.people[Id.value].draftPick), KbuToFString(Pl.nameKo), PosText(Pl), FString::FromInt(W.Age(Id, St.date.Year())), FString::FromInt(W.Overall(Id))};
+			Row.Click = [this, Id] { OpenPlayer(Id); };
+			Rows.Add(MoveTemp(Row));
+		}
+		return Card(SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 12)[Text(FString::Printf(TEXT("다음 드래프트는 %s 입니다. 지원자는 30일 전에 공개됩니다"), *KbuToFString(Day.ToString())), 13, KbuDim)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 6)[Text(Rows.IsEmpty() ? FString() : FString::Printf(TEXT("%d년 우리 지명"), Last), 12, KbuGold)]
+			+ SVerticalBox::Slot().FillHeight(1.0f)[Table({{TEXT("순번"), 150}, {TEXT("이름"), 110}, {TEXT("자리"), 60}, {TEXT("나이"), 50}, {TEXT("OVR"), 50}}, Rows)]);
+	}
+	// 스카우트 순위: 지금 실력과 장래성을 함께 본 우리 구단의 평가 (오차가 있다)
+	std::map<uint32, double> Grade;
+	for (const PlayerId Id : Pool)
+	{
+		Grade[Id.value] = W.DraftScout(F->Team(), Id, Day);
+	}
+	std::sort(Pool.begin(), Pool.end(), [&Grade](PlayerId A, PlayerId B) { return Grade[A.value] != Grade[B.value] ? Grade[A.value] > Grade[B.value] : A < B; });
+	std::map<uint32, int32> Scout;
+	for (std::size_t K = 0; K < Pool.size(); ++K)
+	{
+		Scout[Pool[K].value] = static_cast<int32>(K) + 1;
+	}
+	const std::vector<PlayerId> Wish = U->draftList;
+	TArray<FRow> Rows;
+	for (const PlayerId Id : Pool)
+	{
+		const auto& Pl = W.Pack().GetPlayer(Id);
+		using kbu::domain::EntryPath;
+		FRow Row;
+		Row.Cells = {KbuToFString(Pl.nameKo), PosText(Pl), FString::FromInt(W.Age(Id, Day.Year())), Pl.entryPath == EntryPath::HighSchool ? TEXT("고졸") : Pl.entryPath == EntryPath::College ? TEXT("대졸") : Pl.entryPath == EntryPath::Overseas ? TEXT("해외") : TEXT("독립"),
+			FString::Printf(TEXT("%.0fcm %.0fkg"), static_cast<double>(Pl.heightCm), static_cast<double>(Pl.weightKg)), FString::FromInt(W.Overall(Id)), FString::FromInt(Scout[Id.value])};
+		const bool bIn = std::find(Wish.begin(), Wish.end(), Id) != Wish.end();
+		Row.bMark = bIn;
+		Row.Click = [this, Id] { OpenPlayer(Id); };
+		Row.Button = bIn ? TEXT("빼기") : TEXT("고르기");
+		Row.Run = [Send, Wish, Id]
+		{
+			std::vector<PlayerId> Next = Wish;
+			Toggle(Next, Id, 200);
+			Send(Next);
+		};
+		Rows.Add(MoveTemp(Row));
+	}
+	TArray<FRow> Mine;
+	for (std::size_t K = 0; K < Wish.size(); ++K)
+	{
+		const auto& Pl = W.Pack().GetPlayer(Wish[K]);
+		FRow Row;
+		Row.Cells = {FString::FromInt(static_cast<int32>(K) + 1), KbuToFString(Pl.nameKo), PosText(Pl), FString::FromInt(Scout.count(Wish[K].value) ? Scout[Wish[K].value] : 0)};
+		Row.Click = [this, Id = Wish[K]] { OpenPlayer(Id); };
+		if (K > 0)
+		{
+			Row.Button = TEXT("위로");
+			Row.Run = [Send, Wish, K]
+			{
+				std::vector<PlayerId> Next = Wish;
+				std::swap(Next[K], Next[K - 1]);
+				Send(Next);
+			};
+		}
+		Mine.Add(MoveTemp(Row));
+	}
+	return SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().FillWidth(0.64f).Padding(0, 0, 10, 0)[Card(SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 6)[Text(FString::Printf(TEXT("지원자 %d명  (지명일 %s)"), Rows.Num(), *KbuToFString(Day.ToString())), 12, KbuGold)]
+			+ SVerticalBox::Slot().FillHeight(1.0f)[Table({{TEXT("이름"), 90}, {TEXT("자리"), 50}, {TEXT("나이"), 45}, {TEXT("출신"), 50}, {TEXT("체격"), 110}, {TEXT("지금 OVR"), 75}, {TEXT("스카우트 순위"), 110}}, Rows, -1.0f, TEXT("pool"))])]
+		+ SHorizontalBox::Slot().FillWidth(0.36f)[Card(SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 6)[Text(TEXT("희망 순서"), 12, KbuGold)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 6)[Text(TEXT("우리 차례에 남아 있는 첫 선수를 지명합니다.\n목록이 끝나면 스카우트 순위대로 지명합니다"), 11, KbuDim)]
+			+ SVerticalBox::Slot().FillHeight(1.0f)[Table({{TEXT("순서"), 45}, {TEXT("이름"), 90}, {TEXT("자리"), 50}, {TEXT("순위"), 50}}, Mine, -1.0f, TEXT("wish"))])];
+}
+
+// ---------------------------------------------------------------- 경기
 TSharedRef<SWidget> SKbuUi::Game()
 {
 	UKbuSession* S = Session;
@@ -1090,6 +1597,9 @@ TSharedRef<SWidget> SKbuUi::Game()
 
 	TSharedRef<SWidget> Left = SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[Bug]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0, 4, 0, 0)[SNew(SBox).Visibility_Lambda([this] { return PlayerLine(true).IsEmpty() && PlayerLine(false).IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })[Card(SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()[Live([this] { return PlayerLine(true); }, 11)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 3, 0, 0)[Live([this] { return PlayerLine(false); }, 11)], KbuGlass, FMargin(10, 5))]]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0, 4, 0, 0)[SNew(SBox).Visibility_Lambda([this] { return PitchText().IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })[Card(Live([this] { return PitchText(); }, 12), KbuGlass, FMargin(10, 4))]];
 	auto Prompt = [S] { return S->Input() ? S->Input()->Prompt() : FKbuPrompt(); };
 	// 이닝 교대와 홈런 자막: 큰 글, 작은 글
@@ -1145,6 +1655,58 @@ TSharedRef<SWidget> SKbuUi::Game()
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(20)[SNew(SBox).WidthOverride(380).MaxDesiredHeight(430)
 			.Visibility_Lambda([Prompt] { return Prompt().Options.IsEmpty() ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible; })[Card(
 				SNew(SScrollBox) + SScrollBox::Slot()[SAssignNew(OptionBox, SVerticalBox)], KbuGlass, FMargin(8))]];
+}
+
+FString SKbuUi::PlayerLine(bool bPitcher) const
+{
+	using namespace kbu::domain;
+	const FKbuReplay* Stage = Session->Stage();
+	if (!Stage || !Session->Match())
+	{
+		return FString();
+	}
+	const PlayerId Id = bPitcher ? Stage->Board().Pitcher : Stage->Board().Batter;
+	if (!Id.IsValid())
+	{
+		return FString();
+	}
+	const auto& Pl = Session->Match()->Pack().GetPlayer(Id);
+	const auto& Rival = bPitcher ? Stage->Board().Batter : Stage->Board().Pitcher;
+	// 시즌 기록은 구단 운영에만 있다 (어제까지의 기록)
+	const auto Mine = Session->Franchise();
+	const auto* Year = Mine ? Mine->Report().Find(Id) : nullptr;
+	auto Rate = [](double V) { return V >= 1.0 ? FString::Printf(TEXT("%.3f"), V) : FString::Printf(TEXT("%.3f"), V).RightChop(1); };
+	if (bPitcher)
+	{
+		FString Out = FString::Printf(TEXT("%s  %s투"), *KbuToFString(Pl.nameKo), Pl.throws == Hand::Left ? TEXT("좌") : TEXT("우"));
+		if (const auto* L = Stage->Today().FindPitcher(Id))
+		{
+			Out += FString::Printf(TEXT("   오늘 %d구 %d%s이닝 %d피안타 %d탈삼진 %d실점"), L->pitches, L->outs / 3, L->outs % 3 == 0 ? TEXT("") : L->outs % 3 == 1 ? TEXT("⅓") : TEXT("⅔"), L->h, L->so, L->r);
+		}
+		if (Year && Year->pit.bf > 0)
+		{
+			Out += FString::Printf(TEXT("   시즌 %d승 %d패 %d세이브 평균자책 %.2f"), Year->pit.w, Year->pit.l, Year->pit.sv, Year->pit.Era());
+		}
+		return Out;
+	}
+	const bool bLefty = Rival.IsValid() && Session->Match()->Pack().GetPlayer(Rival).throws == Hand::Left;
+	FString Out = FString::Printf(TEXT("%s  %s타"), *KbuToFString(Pl.nameKo), Pl.bats == BatSide::Left ? TEXT("좌") : Pl.bats == BatSide::Switch ? TEXT("양") : TEXT("우"));
+	if (const auto* L = Stage->Today().FindBatter(Id); L && L->pa > 0)
+	{
+		Out += FString::Printf(TEXT("   오늘 %d타수 %d안타"), L->ab, L->h);
+		Out += L->hr > 0 ? FString::Printf(TEXT(" %d홈런"), L->hr) : FString();
+		Out += L->bb + L->hbp > 0 ? FString::Printf(TEXT(" %d사사구"), L->bb + L->hbp) : FString();
+	}
+	if (Year && Year->bat.pa > 0)
+	{
+		Out += FString::Printf(TEXT("   시즌 %s %d홈런 %d타점"), *Rate(Year->bat.Avg()), Year->bat.hr, Year->bat.rbi);
+		const auto& Split = Year->batSplits[static_cast<std::size_t>(bLefty ? kbu::stats::Split::VsLeft : kbu::stats::Split::VsRight)];
+		const auto& Clutch = Year->batSplits[static_cast<std::size_t>(kbu::stats::Split::RunnersInScoringPosition)];
+		Out += Split.ab > 0 ? FString::Printf(TEXT("   %s투수 상대 %s"), bLefty ? TEXT("좌") : TEXT("우"), *Rate(Split.Avg())) : FString();
+		const bool bChance = Stage->Board().Bases[1].IsValid() || Stage->Board().Bases[2].IsValid();
+		Out += bChance && Clutch.ab > 0 ? FString::Printf(TEXT("   득점권 %s"), *Rate(Clutch.Avg())) : FString();
+	}
+	return Out;
 }
 
 FString SKbuUi::PitchText() const

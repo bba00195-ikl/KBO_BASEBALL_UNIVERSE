@@ -1015,6 +1015,12 @@ Status Universe::AdvanceDay(const AdvanceOptions& opt)
     }
     if (const LeagueSeason* top = Season(0); top != nullptr) {
         const rules::RuleSet& rs = TopRules();
+        // 사용자가 지명을 맡은 구단이 있으면 지명일 30일 전부터 지원자를 공개한다 (희망 순서를 정할 수 있게)
+        const bool userDraft = std::any_of(state.users.begin(), state.users.end(), [](const UserControl& u) { return !u.aiDraft; });
+        if (const Date day = NextDraftDay(); userDraft && day > today && day - today <= 30 && DraftPool().empty()) {
+            OpenDraftClass(day);
+            notices.push_back(std::to_string(day.Year()) + " 신인 드래프트 지원자 공개: " + std::to_string(DraftPool().size()) + "명 (지명일 " + day.ToString() + ")");
+        }
         if (mmdd == rs.draft.draftMmdd) {
             RunDraft(today);
         }
@@ -1254,7 +1260,8 @@ std::vector<std::string> Universe::CheckIntegrity(bool full) const
         if (p.status == PlayerStatus::Military && p.discharge < state.date) {
             out.push_back("전역일 지난 복무 선수: " + pl.nameKo);
         }
-        if ((p.status == PlayerStatus::Active || p.status == PlayerStatus::Drafted) && !p.org.IsValid()) {
+        const bool applicant = p.status == PlayerStatus::Drafted && NextDraftDay() - state.date <= 31; // 지명 전 공개된 지원자
+        if ((p.status == PlayerStatus::Active || p.status == PlayerStatus::Drafted) && !p.org.IsValid() && !applicant) {
             out.push_back("소속 없는 현역 선수: " + pl.nameKo);
         }
         if ((p.status == PlayerStatus::Retired || p.status == PlayerStatus::FreeAgent) && (p.org.IsValid() || p.registered)) {

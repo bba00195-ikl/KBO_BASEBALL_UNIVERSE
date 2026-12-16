@@ -89,6 +89,18 @@ public:
     Money FaAnnualValue(PlayerId id, int year) const; // FA 시장 연평균 가치
     double ScoutedOverall(TeamId team, PlayerId id, int year) const; // 구단 스카우팅 추정 OVR (Q13)
     double TradeValue(TeamId team, PlayerId id, int year) const;     // 트레이드 평가 가치
+    // 트레이드 상대 구단의 판단 (실행하지 않는다): 받는 가치가 내주는 가치(여유 포함) 이상이면 수락
+    struct TradeOpinion
+    {
+        double gives = 0.0; // 상대가 내주는 가치 (여유 포함)
+        double gets = 0.0;  // 상대가 받는 가치
+        bool Accepts() const { return gets >= gives; }
+    };
+    Result<TradeOpinion> JudgeTrade(TeamId team, TeamId other, const std::vector<PlayerId>& give, const std::vector<PlayerId>& get) const;
+    // 신인 드래프트 (지명일 전 공개): 다음 지명일, 지명 전 지원자, 우리 스카우트의 평가 (지명 AI 와 같은 값)
+    calendar::Date NextDraftDay() const;
+    std::vector<PlayerId> DraftPool() const;
+    double DraftScout(TeamId team, PlayerId id, calendar::Date draftDay) const;
     TeamId PickOwner(int year, int round, TeamId original) const;
     const TeamFinance* Finance(TeamId team) const;
     const LeagueSeason* Season(int league) const;
@@ -208,6 +220,7 @@ private:
     Staff MakeStaff(random::Rng& rng, StaffRole role, int year) const;
 
     // ---- 드래프트 (draft.cpp) ----
+    void OpenDraftClass(calendar::Date draftDay); // 지원자 생성 (지명일 기준 난수라 공개 시점과 무관하게 같은 선수)
     void RunDraft(calendar::Date today);
     void RunSecondDraft(calendar::Date today);
     void SettleDraftDuties(calendar::Date today);

@@ -44,6 +44,7 @@ private:
 		Records,
 		Player,
 		Transactions,
+		Market,
 	};
 
 	TSharedRef<SWidget> Build();
@@ -60,13 +61,19 @@ private:
 	TSharedRef<SWidget> Records();
 	TSharedRef<SWidget> PlayerPage();
 	TSharedRef<SWidget> Transactions();
+	TSharedRef<SWidget> Market(); // 트레이드·FA·연봉·드래프트
+	TSharedRef<SWidget> TradeDesk();
+	TSharedRef<SWidget> FreeAgents();
+	TSharedRef<SWidget> Salaries();
+	TSharedRef<SWidget> DraftRoom();
 	TSharedRef<SWidget> Game();
 	TSharedRef<SWidget> GameResult();
 	TSharedRef<SWidget> ClipBar(); // 다시보기 중
 	FString PitchText() const;     // 마지막 공의 구종·구속·판정
+	FString PlayerLine(bool bPitcher) const; // 지금 투수·타자의 오늘 기록과 시즌 기록
 	TSharedRef<SWidget> Settings();
 
-	TSharedRef<SWidget> Table(const TArray<FColumn>& Columns, const TArray<FRow>& Rows, float ScrollToRow = -1.0f);
+	TSharedRef<SWidget> Table(const TArray<FColumn>& Columns, const TArray<FRow>& Rows, float ScrollToRow = -1.0f, const FString& Key = FString());
 	TSharedRef<SWidget> Teams(int32 Chosen, TFunction<void(int32)> Pick);
 	TSharedRef<SWidget> Choice(const FString& Label, const TArray<FString>& Names, int32 Chosen, TFunction<void(int32)> Pick);
 	void Say(const FString& Result); // 명령 결과를 보여 주고 화면을 새로 만든다
@@ -94,6 +101,15 @@ private:
 	int32 RosterFilter = 0;
 	int32 RecordsKind = 0;
 	int32 TxnFilter = 0;
+	int32 MarketKind = 0;
+	int32 Partner = 0;              // 트레이드 상대 (1군 구단 목록의 번호)
+	std::vector<kbu::PlayerId> Give; // 트레이드에 올린 선수
+	std::vector<kbu::PlayerId> Get;
+	kbu::PlayerId Target;            // 금액을 정하는 중인 선수
+	int32 OfferYears = 2;
+	int32 OfferStep = 2;
+	bool bAskRelease = false;
+	TMap<FString, float> Scrolls;    // 화면을 새로 만들어도 목록 위치를 지킨다
 	kbu::PlayerId Selected;
 	std::array<kbu::PlayerId, 9> Order{};
 	std::array<int32, 9> Positions{};

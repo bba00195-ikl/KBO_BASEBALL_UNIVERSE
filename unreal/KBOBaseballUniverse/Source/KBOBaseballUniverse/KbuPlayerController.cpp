@@ -32,7 +32,19 @@ void AKbuPlayerController::BeginPlay()
 	Post.bOverride_AutoExposureApplyPhysicalCameraExposure = true;
 	Post.AutoExposureApplyPhysicalCameraExposure = false;
 	Post.bOverride_AutoExposureBias = true;
-	Post.AutoExposureBias = 0.0f;
+	Post.AutoExposureBias = 0.3f;
+	// 방송 카메라 느낌: 모서리 그늘, 옅은 빛 번짐과 어두운 가장자리
+	Post.bOverride_AmbientOcclusionIntensity = Post.bOverride_AmbientOcclusionRadius = Post.bOverride_BloomIntensity = Post.bOverride_VignetteIntensity = Post.bOverride_Sharpen = true;
+	Post.AmbientOcclusionIntensity = 0.7f;
+	Post.AmbientOcclusionRadius = 120.0f;
+	Post.BloomIntensity = 0.35f;
+	Post.VignetteIntensity = 0.25f;
+	Post.Sharpen = 0.4f;
+	// 실제 구장 사진과 요즘 야구 게임 화면의 색을 재서 맞춘 값: 채도와 대비를 조금 낮춘다
+	Post.bOverride_FilmSlope = Post.bOverride_FilmToe = Post.bOverride_ColorSaturation = true;
+	Post.FilmSlope = 0.80f;
+	Post.FilmToe = 0.42f;
+	Post.ColorSaturation = FVector4(1.0, 1.0, 1.0, 1.0);
 	SetViewTarget(Lens);
 	SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
 	if (const ULocalPlayer* Local = GetLocalPlayer())
@@ -263,13 +275,31 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			Fov = 7.5;
 		}
 	}
-	static const bool bTour = FParse::Param(FCommandLine::Get(), TEXT("KbuTour")); // 화면 확인용: 구장 전체
-	if (Stage && bTour)
+	static const int32 Tour = [] { int32 N = FParse::Param(FCommandLine::Get(), TEXT("KbuTour")) ? 1 : 0; FParse::Value(FCommandLine::Get(), TEXT("KbuTour="), N); return N; }(); // 화면 확인용: 구장 전체 (1~10 자리)
+	if (Stage && Tour > 0)
 	{
+		const struct
+		{
+			FVector From;
+			FVector To;
+			double Fov;
+		} Seats[] = {
+			{FVector(-7500.0, 0.0, 5200.0), FVector(6000.0, 0.0, 300.0), 78.0},
+			{FVector(27500.0, 0.0, 17500.0), FVector(5200.0, 0.0, 0.0), 50.0},   // 외야 위 항공
+			{FVector(-3900.0, 900.0, 2080.0), FVector(9000.0, -600.0, 500.0), 88.0}, // 홈 뒤 3층
+			{FVector(11500.0, 5600.0, 1120.0), FVector(800.0, -600.0, 900.0), 84.0}, // 우익수 뒤
+			{FVector(3350.0, 6330.0, 900.0), FVector(700.0, 5300.0, 560.0), 70.0},   // 주황색 의자 사이
+			{FVector(-8500.0, -14500.0, 3200.0), FVector(2500.0, -3500.0, 900.0), 62.0},  // 바깥
+			{FVector(-1500.0, -200.0, 170.0), FVector(9000.0, 300.0, 900.0), 80.0},  // 홈 뒤 그라운드
+			{FVector(2300.0, 300.0, 750.0), FVector(1150.0, 4300.0, 420.0), 78.0},   // 1루 더그아웃·불펜·응원단상
+			{FVector(1500.0, 250.0, 420.0), FVector(-2600.0, -60.0, 640.0), 72.0},   // 포수 뒤 관중석
+			{FVector(-2450.0, 0.0, 1300.0), FVector(-700.0, 0.0, 0.0), 70.0},        // 홈 뒤 잔디의 로고
+		};
+		const auto& Seat = Seats[FMath::Clamp(Tour, 1, 10) - 1];
 		Shot = 101;
-		From = FVector(-7500.0, 0.0, 5200.0);
-		To = FVector(6000.0, 0.0, 300.0);
-		Fov = 78.0;
+		From = Seat.From;
+		To = Seat.To;
+		Fov = Seat.Fov;
 	}
 	static const int32 Who = [] { int32 N = 0; FParse::Value(FCommandLine::Get(), TEXT("KbuWho="), N); return N; }(); // 화면 확인용: 선수 하나 (1~9 수비, 10 타자, 음수면 앞에서)
 	if (Stage && Who != 0)

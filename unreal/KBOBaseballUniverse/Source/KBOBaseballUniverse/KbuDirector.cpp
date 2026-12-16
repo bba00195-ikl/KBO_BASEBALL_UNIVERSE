@@ -8,6 +8,7 @@
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/VolumetricCloudComponent.h"
 #include "Components/WidgetComponent.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/SBoxPanel.h"
@@ -70,12 +71,15 @@ AKbuDirector::AKbuDirector()
 	Flood->SetSpecularScale(0.15f);
 	Flood->SetIntensity(0.0f);
 	Flood->ForwardShadingPriority = -1;
+	Flood->SetAtmosphereSunLight(false); // 켜 두면 엔진이 가장 밝은 방향광을 해로 골라 밤하늘이 낮이 된다
 	Sun = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Sun"));
 	Sun->SetupAttachment(RootComponent);
-	Sun->SetRelativeRotation(FRotator(-52.0, 110.0, 0.0)); // 3루 쪽에서 비춘다
-	Sun->SetIntensity(8.0f);
-	Sun->SetSpecularScale(0.15f);
+	Sun->SetLightColor(FLinearColor(1.0f, 0.975f, 0.94f));
+	Sun->SetLightSourceAngle(0.6f);
+	Sun->SetShadowAmount(0.82f);
+	Sun->SetSpecularScale(0.7f);
 	Sun->bAtmosphereSunLight = true;
+	Sun->LightingChannels.bChannel1 = true; // 1번 채널은 구장 밖 (밤에는 조명탑 빛이 닿지 않는다)
 	// 하늘빛만으로는 그늘이 너무 어두워 그림자 없는 약한 빛을 양쪽에서 더한다
 	for (const double Yaw : {0.0, 180.0})
 	{
@@ -87,14 +91,20 @@ AKbuDirector::AKbuDirector()
 		Fill->SetCastShadows(false);
 		Fill->SetSpecularScale(0.0f); // 잔디가 번들거리지 않게
 		Fill->ForwardShadingPriority = -1;
+		Fill->SetAtmosphereSunLight(false);
 	}
 	Air = CreateDefaultSubobject<USkyAtmosphereComponent>(TEXT("Atmosphere"));
 	Air->SetupAttachment(RootComponent);
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> CloudLook(TEXT("/Engine/EngineSky/VolumetricClouds/m_SimpleVolumetricCloud_Inst.m_SimpleVolumetricCloud_Inst"));
+	auto* Cloud = CreateDefaultSubobject<UVolumetricCloudComponent>(TEXT("Cloud"));
+	Cloud->SetupAttachment(RootComponent);
+	Cloud->SetMaterial(CloudLook.Object);
 	Effects = CreateDefaultSubobject<UKbuEffects>(TEXT("Effects"));
 	Effects->SetupAttachment(RootComponent);
 	auto* Sky = CreateDefaultSubobject<USkyLightComponent>(TEXT("Sky"));
 	Sky->SetupAttachment(RootComponent);
 	Sky->bRealTimeCapture = true;
+	Sky->SetIntensity(2.8f);
 }
 
 void AKbuDirector::BeginPlay()
@@ -479,16 +489,18 @@ void AKbuDirector::StartMatch()
 void AKbuDirector::SetLight(bool bNight, int32 Sky)
 {
 	// 밤에는 해를 지평선 아래로 내려 하늘을 어둡게 하고 조명탑 빛으로 바꾼다. 흐리면 해를 약하게, 하늘은 뿌옇게
-	Sun->SetRelativeRotation(bNight ? FRotator(7.0, 110.0, 0.0) : FRotator(-52.0, 110.0, 0.0));
-	Sun->SetIntensity(Sky == 0 ? 8.0f : Sky == 1 ? 4.5f : 3.2f);
+	Sun->SetRelativeRotation(bNight ? FRotator(7.0, 110.0, 0.0) : FRotator(-54.0, 125.0, 0.0)); // 낮 경기: 남서쪽 해
+	Sun->SetIntensity(Sky == 0 ? 5.0f : Sky == 1 ? 4.5f : 3.2f);
 	Sun->SetCastShadows(!bNight && Sky == 0);
 	Flood->SetIntensity(bNight ? 6.5f : Sky == 2 ? 1.5f : 0.0f);
 	Flood->SetCastShadows(bNight);
+	Flood->SetLightingChannels(true, !bNight, false);
 	Air->SetMieScatteringScale(Sky == 0 || bNight ? 0.003996f : Sky == 1 ? 0.05f : 0.09f);
 	Air->SetRayleighScatteringScale(Sky == 0 || bNight ? 0.0331f : 0.012f);
 	for (auto& Fill : Fills)
 	{
-		Fill->SetIntensity(Sky == 0 ? 1.6f : 1.9f);
+		Fill->SetIntensity(Sky != 0 ? 1.9f : bNight ? 1.4f : 1.0f); // 맑은 낮은 그늘을 살려 입체감을 낸다
+		Fill->SetLightingChannels(true, !bNight, false);
 	}
 	Effects->SetRain(Sky == 2);
 }

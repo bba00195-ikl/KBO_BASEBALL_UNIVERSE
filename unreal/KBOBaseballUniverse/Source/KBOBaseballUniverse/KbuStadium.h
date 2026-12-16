@@ -25,7 +25,8 @@ public:
 	void Build(const kbu::domain::Stadium& Stadium, const FLinearColor& HomeColor, bool bNight);
 
 private:
-	void Add(UStaticMesh* Mesh, const FVector& Location, const FVector& Scale, const FLinearColor& Color, double Yaw = 0.0);
+	void Add(UStaticMesh* Mesh, const FVector& Location, const FVector& Scale, const FLinearColor& Color, double Yaw = 0.0, UMaterialInterface* Look = nullptr);
+	void BuildJamsil(const FLinearColor& HomeColor, bool bNight); // Blender 로 만든 잠실 모형 (tools/stadium)
 
 	UPROPERTY()
 	TObjectPtr<UStaticMesh> Cube;
@@ -35,6 +36,8 @@ private:
 	TObjectPtr<UMaterialInterface> Material;
 	UPROPERTY()
 	TMap<FString, TObjectPtr<UInstancedStaticMeshComponent>> Groups; // 모양·색마다 한 묶음
+	UPROPERTY()
+	TArray<TObjectPtr<class UStaticMeshComponent>> Model; // 잠실 모형: 본체, 의자, 관중
 	UPROPERTY()
 	TObjectPtr<UWidgetComponent> Screen; // 전광판
 };

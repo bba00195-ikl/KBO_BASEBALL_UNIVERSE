@@ -1,0 +1,307 @@
+"""잠실 모형과 표면 무늬를 언리얼 에셋(/Game/Stadiums)으로 가져온다. tools/stadium/build.ps1 이 부른다.
+
+환경 변수 KBU_STADIUM_SRC: fbx 와 png 가 있는 폴더
+바탕 재질(M_*)은 셰이더를 다시 만드는 데 오래 걸려, 이미 있으면 그대로 쓴다. 바꾸려면 KBU_STADIUM_ALL=1
+"""
+import os
+import re
+
+import unreal
+
+SRC = os.environ["KBU_STADIUM_SRC"]
+ROOT = "/Game/Stadiums"
+lib, mel, tools = unreal.EditorAssetLibrary, unreal.MaterialEditingLibrary, unreal.AssetToolsHelpers.get_asset_tools()
+if os.environ.get("KBU_STADIUM_ALL") == "1" and lib.does_directory_exist(ROOT):
+    lib.delete_directory(ROOT)
+if os.environ.get("KBU_STADIUM_ALL") == "ground":   # 그라운드 재질만 새로
+    lib.delete_asset(ROOT + "/Materials/M_KbuGround")
+    lib.delete_asset(ROOT + "/Materials/M_KbuSurface")
+if lib.does_directory_exist(ROOT + "/Jamsil"):
+    lib.delete_directory(ROOT + "/Jamsil")
+
+
+def bring(files, folder):
+    tasks = []
+    for f in files:
+        t = unreal.AssetImportTask()
+        t.filename, t.destination_path = os.path.join(SRC, f), folder
+        t.automated, t.replace_existing, t.save = True, True, False
+        tasks.append(t)
+    tools.import_asset_tasks(tasks)
+
+
+# --- 표면 무늬 ---
+png = sorted(f for f in os.listdir(SRC) if f.endswith(".png"))
+bring(png, ROOT + "/Textures")
+tex = {}
+for f in png:
+    n = f[:-4]
+    t = tex[n] = lib.load_asset(f"{ROOT}/Textures/{n}")
+    t.set_editor_property("srgb", False)
+    t.set_editor_property("never_stream", True)   # 첫 화면부터 또렷하게. 다섯 장뿐이라 메모리 부담이 없다
+    t.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_NORMALMAP if n.endswith("_N") else unreal.TextureCompressionSettings.TC_MASKS)
+    lib.save_loaded_asset(t)
+
+# --- 바탕 재질 ---
+P = unreal.MaterialProperty
+
+
+def new_material(name):
+    m = tools.create_asset(name, ROOT + "/Materials", unreal.Material, unreal.MaterialFactoryNew())
+    m.set_editor_property("used_with_instanced_static_meshes", True)
+    return m
+
+
+class Graph:
+    def __init__(self, m):
+        self.m, self.x = m, -200
+
+    def node(self, cls, **props):
+        self.x -= 60
+        e = mel.create_material_expression(self.m, getattr(unreal, "MaterialExpression" + cls), self.x, (-self.x * 3) % 900)
+        for k, v in props.items():
+            e.set_editor_property(k, v)
+        return e
+
+    def link(self, a, b, pin="", out=""):
+        assert mel.connect_material_expressions(a, out, b, pin), (a, b, pin)
+        return b
+
+    def op(self, cls, a, b, ao="", bo=""):
+        n = self.node(cls)
+        self.link(a, n, "A", ao)
+        self.link(b, n, "B", bo)
+        return n
+
+    def scalar(self, name, v):
+        return self.node("ScalarParameter", parameter_name=name, default_value=v)
+
+    def const(self, v):
+        return self.node("Constant", r=v)
+
+    def mix(self, amount, sample, pin):
+        """1 + (무늬 - 0.5) * 2 * amount"""
+        return self.op("Add", self.op("Multiply", self.op("Subtract", sample, self.const(0.5), pin), self.op("Multiply", amount, self.const(2.0))), self.const(1.0))
+
+    def tex(self, name, t, uv, kind):
+        n = self.node("TextureSampleParameter2D", parameter_name=name, texture=tex[t], sampler_type=kind)
+        self.link(uv, n, "UVs")
+        return n
+
+    def out(self, a, prop, pin=""):
+        assert mel.connect_material_property(a, pin, prop), prop
+
+
+MASKS, NORMAL = unreal.MaterialSamplerType.SAMPLERTYPE_MASKS, unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL
+
+
+def surface(name, world):
+    if lib.does_asset_exist(f"{ROOT}/Materials/{name}"):
+        return lib.load_asset(f"{ROOT}/Materials/{name}")
+    return make_surface(name, world)
+
+
+def make_surface(name, world):
+    """미터 단위 좌표에 잔무늬와 큰 얼룩을 겹친 재질. world 면 위에서 내려다본 세계 좌표를 쓴다."""
+    m = new_material(name)
+    g = Graph(m)
+    if world:
+        mask = g.node("ComponentMask", r=True, g=True, b=False, a=False)
+        g.link(g.node("WorldPosition"), mask)
+        uv = g.op("Multiply", mask, g.const(0.01))
+    else:
+        uv = g.node("TextureCoordinate")
+    fine = g.op("Multiply", uv, g.scalar("Tiling", 0.25))
+    wide = g.node("AppendVector")
+    g.link(g.scalar("MacroU", 0.07), wide, "A")
+    g.link(g.scalar("MacroV", 0.02 if not world else 0.07), wide, "B")
+    d = g.tex("Detail", "T_Concrete_D", fine, MASKS)
+    far = g.tex("DetailFar", "T_Concrete_D", g.op("Multiply", fine, g.const(0.23)), MASKS)   # 되풀이가 눈에 띄지 않게 다른 크기로 한 번 더
+    macro = g.tex("Macro", "T_Macro_D", g.op("Multiply", uv, wide), MASKS)
+    n = g.tex("Bump", "T_Concrete_N", fine, NORMAL)
+    shade = g.op("Multiply", g.mix(g.scalar("DetailAmount", 1.0), d, "R"), g.mix(g.scalar("FarAmount", 0.6), far, "R"))
+    shade = g.op("Multiply", shade, g.mix(g.scalar("MacroAmount", 0.8), macro, "R"))
+    if world:   # 손질 자국과 생육 차이: 얼룩보다 작은 몇 미터짜리 변화
+        mid = g.tex("Mid", "T_Macro_D", g.op("Multiply", uv, g.scalar("MidTiling", 0.31)), MASKS)
+        shade = g.op("Multiply", shade, g.mix(g.scalar("MidAmount", 0.35), mid, "R"))
+    else:       # 꼭짓점에 구워 둔 그늘
+        shade = g.op("Multiply", shade, g.node("VertexColor"), "", "R")
+    shade = g.op("Multiply", shade, g.mix(g.scalar("InstanceAmount", 0.0), g.node("PerInstanceRandom"), ""))
+    if world:   # 깎은 결: 가운데는 고르고 경계만 부드럽게 바뀌는 줄무늬
+        lane = g.node("DotProduct")
+        g.link(uv, lane, "A")
+        way = g.node("VectorParameter", parameter_name="StripeWay", default_value=unreal.LinearColor(0, 1, 0, 0))
+        mask2 = g.node("ComponentMask", r=True, g=True, b=False, a=False)
+        g.link(way, mask2)
+        g.link(mask2, lane, "B")
+        wave = g.node("Sine", period=1.0)
+        g.link(g.op("Multiply", lane, g.scalar("StripeFreq", 1 / 12)), wave)
+        edge = g.node("Saturate")
+        g.link(g.op("Add", g.op("Multiply", wave, g.const(6.0)), g.const(0.5)), edge)
+        shade = g.op("Multiply", shade, g.mix(g.scalar("StripeAmount", 0.0), edge, ""))
+        flip = g.node("AppendVector")           # 직각으로 한 번 더 깎아 생기는 바둑판
+        g.link(way, flip, "A", "G")
+        g.link(g.op("Multiply", way, g.const(-1.0), "R"), flip, "B")
+        lane2 = g.op("DotProduct", uv, flip)
+        wave2 = g.node("Sine", period=1.0)
+        g.link(g.op("Multiply", lane2, g.scalar("StripeFreq", 1 / 12)), wave2)
+        edge2 = g.node("Saturate")
+        g.link(g.op("Add", g.op("Multiply", wave2, g.const(6.0)), g.const(0.5)), edge2)
+        shade = g.op("Multiply", shade, g.mix(g.scalar("CrossAmount", 0.0), edge2, ""))
+    color = g.node("VectorParameter", parameter_name="Color", default_value=unreal.LinearColor(0.5, 0.5, 0.5, 1))
+    warm = g.node("VectorParameter", parameter_name="Warm", default_value=unreal.LinearColor(1, 1, 1, 1))   # 색조가 치우칠 때 섞는 색
+    tone = g.node("LinearInterpolate")
+    g.link(g.node("Constant3Vector", constant=unreal.LinearColor(1, 1, 1, 1)), tone, "A")
+    g.link(warm, tone, "B")
+    sat = g.node("Saturate")
+    hue = g.op("Add", g.op("Multiply", g.op("Subtract", macro, g.const(0.5), "B"), g.scalar("PatchAmount", 1.0)), g.const(0.5))
+    g.link(g.op("Multiply", g.op("Add", d, hue, "B"), g.const(0.5)), sat)
+    g.link(sat, tone, "Alpha")
+    base = g.op("Multiply", g.op("Multiply", color, shade), tone)
+    g.out(base, P.MP_BASE_COLOR)
+    rough = g.node("Saturate")
+    g.link(g.op("Multiply", g.scalar("Roughness", 0.85), g.op("Multiply", g.mix(g.const(0.8), d, "G"), g.mix(g.const(0.6), macro, "G"))), rough)
+    g.out(rough, P.MP_ROUGHNESS)
+    g.out(g.scalar("Metallic", 0.0), P.MP_METALLIC)
+    g.out(g.scalar("Specular", 0.4), P.MP_SPECULAR)
+    flat = g.node("LinearInterpolate")
+    g.link(g.node("Constant3Vector", constant=unreal.LinearColor(0, 0, 1, 1)), flat, "A")
+    g.link(n, flat, "B")
+    g.link(g.scalar("BumpAmount", 1.0), flat, "Alpha")
+    g.out(flat, P.MP_NORMAL)
+    g.out(g.op("Multiply", color, g.scalar("Glow", 0.0)), P.MP_EMISSIVE_COLOR)
+    mel.recompile_material(m)
+    lib.save_loaded_asset(m)
+    return m
+
+
+base_mesh, base_world = surface("M_KbuSurface", False), surface("M_KbuGround", True)
+if lib.does_asset_exist(f"{ROOT}/Materials/M_KbuGlass"):
+    glass = lib.load_asset(f"{ROOT}/Materials/M_KbuGlass")
+else:
+    glass = new_material("M_KbuGlass")
+    glass.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    glass.set_editor_property("two_sided", True)
+    g = Graph(glass)
+    g.out(g.node("VectorParameter", parameter_name="Color", default_value=unreal.LinearColor(0.5, 0.6, 0.65, 1)), P.MP_BASE_COLOR)
+    g.out(g.scalar("Opacity", 0.18), P.MP_OPACITY)
+    g.out(g.const(0.1), P.MP_ROUGHNESS)
+    mel.recompile_material(glass)
+    lib.save_loaded_asset(glass)
+
+if os.environ.get("KBU_STADIUM_STEP") == "materials":   # 셰이더가 필요한 일은 여기까지. 나머지는 화면 없이 한다
+    unreal.log("KBU materials done")
+    raise SystemExit(0)
+
+# --- 표면별 값: (무늬, 한 장 크기 m, 거칠기, 금속, 잔무늬, 얼룩, 요철) ---
+KIND = {
+    "concrete": ("Concrete", 4, 0.88, 0, 0.75, 0.5, 0.8), "metal": ("Paint", 2, 0.50, 0.25, 1.0, 0.5, 1.0), "paint": ("Paint", 2, 0.55, 0, 1.0, 0.45, 1.0),
+    "plastic": ("Paint", 0.7, 0.38, 0, 0.8, 0.0, 0.6), "cloth": ("Paint", 0.5, 0.92, 0, 1.0, 0.0, 0.0), "glass": ("Paint", 3, 0.10, 0.2, 0.5, 0.2, 0.2),
+    "dirt": ("Dirt", 3, 0.95, 0, 1.0, 0.7, 1.0), "grass": ("Grass", 2, 0.85, 0, 0.8, 0.7, 0.8), "road": ("Dirt", 4, 0.93, 0, 0.7, 0.9, 0.5),
+}
+OF = dict(truss="metal", fascia="metal", kbo_red="paint", kbo_dark="paint", kbo_yellow="paint", kbo_amber="paint", kbo_blue="paint", kbo_sky="paint", wood="paint", booth="paint", sky="paint", concrete="concrete", step="concrete", white="concrete", roof="metal", steel="metal", rail="metal", tower="concrete", glass="glass", window="glass",
+          dirt="dirt", track="dirt", turf="grass", tree="grass", hill="grass", road="road", seat="plastic", label="plastic", plate="plastic", bat="plastic",
+          bench="dirt", seam="metal", soft="paint", water="glass", glasswall="glass", lane="paint", lawn="grass", leaf="grass", trunk="dirt", paving="concrete", curb="concrete", shirt="cloth", pants="cloth", skin="cloth", hair="cloth")
+
+
+def linear(rgb):
+    v = [int(rgb[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return unreal.LinearColor(*[c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in v], 1)
+
+
+made = {}
+
+
+def instance(name, parent, color, kind=None, **over):
+    path = f"{ROOT}/Materials/MI_{name}"
+    if name in made:
+        return made[name]
+    mi = lib.load_asset(path) if lib.does_asset_exist(path) else tools.create_asset(f"MI_{name}", ROOT + "/Materials", unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    made[name] = mi
+    mel.set_material_instance_parent(mi, parent)
+    mel.set_material_instance_vector_parameter_value(mi, "Color", color)
+    if kind:
+        t, size, rough, metal, fine, macro, bump = KIND[kind]
+        for pin, suffix in (("Detail", "D"), ("DetailFar", "D"), ("Bump", "N")):
+            mel.set_material_instance_texture_parameter_value(mi, pin, tex[f"T_{t}_{suffix}"])
+        over = {"Tiling": 1 / size, "Roughness": rough, "Metallic": metal, "DetailAmount": fine, "FarAmount": fine * 0.6, "MacroAmount": macro, "BumpAmount": bump, **over}
+    for k, v in over.items():
+        mel.set_material_instance_scalar_parameter_value(mi, k, v)
+    mel.update_material_instance(mi)
+    lib.save_loaded_asset(mi)
+    return mi
+
+
+# 깎은 잔디는 밝은 줄과 어두운 줄이 또렷하다. Field_Jamsil 은 홈에서 중견수 쪽으로 6m 폭 줄무늬
+for name, rgb, kind, over in (
+        ("Field_Grass", "41602F", "grass", {}), ("Field_GrassLight", "4D7038", "grass", {}), ("Field_Jamsil", "4A6A35", "grass", {"StripeAmount": 0.085, "CrossAmount": 0.085, "StripeFreq": 1 / 11}),
+        ("Field_Turf", "43612F", "grass", {"StripeAmount": 0.085, "CrossAmount": 0.085, "StripeFreq": 1 / 11}),   # 홈 뒤 인조잔디: 잔디와 이어지고 조금만 짙다
+        ("Field_Infield", "4A6A35", "grass", {"StripeAmount": 0.085, "CrossAmount": 0.085, "StripeFreq": 1 / 4.5}),
+        ("Field_Dirt", "AB7353", "dirt", {"MacroAmount": 0.25, "MidAmount": 0.30, "MidTiling": 0.17}), ("Field_Chalk", "E9E7E0", "dirt", {"DetailAmount": 0.9, "MacroAmount": 0.2})):
+    mi = instance(name, base_world, linear(rgb), kind, **{"Specular": 0.15, "MacroAmount": 0.16, "FarAmount": 0.25, "MidAmount": 0.16, **over})
+    if kind == "grass":
+        mel.set_material_instance_vector_parameter_value(mi, "Warm", unreal.LinearColor(1.22, 1.06, 0.80, 1))
+        mel.set_material_instance_scalar_parameter_value(mi, "PatchAmount", 1.3)
+        if "Stripe" in "".join(over):   # 파울 라인과 나란하게 깎는다
+            mel.set_material_instance_vector_parameter_value(mi, "StripeWay", unreal.LinearColor(0.7071, 0.7071, 0, 0))
+        mel.update_material_instance(mi)
+        lib.save_loaded_asset(mi)
+
+
+def slot_material(slot):
+    key, rgb = re.match(r"(.+)_([0-9A-F]{6})(?:_\d+)?$", slot).groups()
+    if key == "turf":
+        return made["Field_Turf"]
+    if key in ("clear", "net"):
+        return instance(key, glass, linear(rgb), Opacity=0.20 if key == "clear" else 0.10)
+    extra = {"InstanceAmount": 0.12} if key == "seat" else {"InstanceAmount": 0.35} if key in ("shirt", "skin", "pants", "hair") else {}
+    if key in ("leaf", "tree"):
+        extra.update(InstanceAmount=0.28, Specular=0.1)
+    if key == "roof":
+        extra.update(Metallic=0.0)
+    if key in ("road", "hill", "lawn", "turf", "paving", "curb"):
+        extra.update(MacroU=0.02, MacroV=0.02, MacroAmount=0.15, DetailAmount=0.6)
+    if key in ("concrete", "step", "white"):
+        extra.update(MacroU=0.06, MacroV=0.035, MacroAmount=0.14, FarAmount=0.12, DetailAmount=0.55)
+    return instance(key, base_mesh, linear(rgb), OF.get(key, "paint"), **extra)
+
+
+# --- 모형 ---
+fbx = sorted(f for f in os.listdir(SRC) if f.endswith(".fbx"))
+bring(fbx, ROOT + "/Jamsil")
+meshes = {}
+for path in lib.list_assets(ROOT + "/Jamsil", recursive=True, include_folder=False):
+    a = lib.load_asset(path)
+    if isinstance(a, unreal.StaticMesh):
+        meshes[a.get_name()] = a
+    else:
+        unreal.log(f"KBU other {path} {type(a).__name__}")
+sub = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+for n, m in meshes.items():
+    sub.remove_collisions(m)
+    nanite = m.get_editor_property("nanite_settings")   # 켜 두면 Nanite 를 못 쓰는 기기에서 벽과 기둥이 뭉개진다
+    nanite.set_editor_property("enabled", False)
+    m.set_editor_property("nanite_settings", nanite)
+    slots = []
+    for s in m.static_materials:   # 하나씩 바꾸면 그때마다 모형을 다시 만들어 오래 걸린다. 한 번에 바꾼다
+        t = unreal.StaticMaterial()
+        t.set_editor_property("material_interface", slot_material(str(s.material_slot_name)))
+        t.set_editor_property("material_slot_name", s.material_slot_name)
+        slots.append(t)
+    m.set_editor_property("static_materials", slots)
+    b = m.get_bounding_box()
+    unreal.log(f"KBU mesh {n} slots {[str(s.material_slot_name) for s in m.static_materials]} min {b.min} max {b.max}")
+for n, m in meshes.items():
+    if "_LOD" in n:
+        continue
+    lods = [k for k in (f"{n}_LOD1", f"{n}_LOD2") if k in meshes]
+    for i, k in enumerate(lods):
+        assert sub.set_lod_from_static_mesh(m, i + 1, meshes[k], 0, True) >= 0
+    if lods:
+        sub.set_lod_screen_sizes(m, [1.0, 0.055, 0.016][:len(lods) + 1])
+    lib.save_loaded_asset(m)
+    unreal.log(f"KBU lods {n} {sub.get_lod_count(m)} slots {len(m.static_materials)}")
+for n, m in meshes.items():
+    if "_LOD" in n:
+        lib.delete_asset(m.get_path_name())
+unreal.log("KBU import done")

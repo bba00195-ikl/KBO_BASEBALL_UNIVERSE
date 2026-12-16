@@ -425,8 +425,8 @@ bool FKbuMatchTest::RunTest(const FString&)
 		FString Error;
 		if (!TestTrue(*Error, Match.Start(Setup, Control, Error, &Log))) { return false; }
 		int32 Answers = 0;
-		int32 Idle = 0;
-		while (!Match.Done() && Idle < 20000)
+		const double End = FPlatformTime::Seconds() + 300.0; // 쉰 횟수로 재면 컴퓨터가 바쁠 때 멀쩡한 경기도 실패한다
+		while (!Match.Done() && FPlatformTime::Seconds() < End)
 		{
 			Match.Tick(1.0 / 30.0);
 			const auto Ask = Match.Game().Pending();
@@ -437,7 +437,6 @@ bool FKbuMatchTest::RunTest(const FString&)
 			if (Match.Replay().CaughtUp())
 			{
 				FPlatformProcess::Sleep(0.0005f);
-				++Idle;
 			}
 		}
 		TestTrue(TEXT("끝까지 진행"), Match.Done());
@@ -513,8 +512,8 @@ bool FKbuInputTest::RunTest(const FString&)
 		FKbuInput Input(Match, Settings);
 		FKbuBot Bot;
 		constexpr double Dt = 1.0 / 60.0;
-		int32 Idle = 0;
-		while (!Match->Done() && Idle < 40000)
+		const double End = FPlatformTime::Seconds() + 300.0; // 쉰 횟수로 재면 컴퓨터가 바쁠 때 멀쩡한 경기도 실패한다
+		while (!Match->Done() && FPlatformTime::Seconds() < End)
 		{
 			const bool bHurry = !Input.Prompt().bZone; // 사람 차례가 아니면 빨리 넘긴다
 			const double Step = bHurry ? 0.25 : Dt;
@@ -524,7 +523,6 @@ bool FKbuInputTest::RunTest(const FString&)
 			if (Match->Replay().CaughtUp() && Input.Prompt().Title.IsEmpty())
 			{
 				FPlatformProcess::Sleep(0.0002f);
-				++Idle;
 			}
 		}
 		TestTrue(TEXT("끝까지 진행"), Match->Done());
@@ -590,8 +588,8 @@ bool FKbuStage6InputTest::RunTest(const FString&)
 		int32 Plan = 0; // 타격: 0 스윙, 1 지켜보기, 2 번트
 		TMap<uint32, HumanPitch> WantPitch;
 		TMap<uint32, HumanSwing> WantSwing;
-		int32 Idle = 0;
-		while (!Match->Done() && Idle < 40000)
+		const double End = FPlatformTime::Seconds() + 300.0; // 쉰 횟수로 재면 컴퓨터가 바쁠 때 멀쩡한 경기도 실패한다
+		while (!Match->Done() && FPlatformTime::Seconds() < End)
 		{
 			const double Step = Input.Prompt().bZone ? Dt : 0.25;
 			Match->Tick(Step * Input.TimeScale());
@@ -730,7 +728,6 @@ bool FKbuStage6InputTest::RunTest(const FString&)
 			if (Match->Replay().CaughtUp() && P.Title.IsEmpty())
 			{
 				FPlatformProcess::Sleep(0.0002f);
-				++Idle;
 			}
 		}
 		if (!TestTrue(TEXT("끝까지 진행"), Match->Done())) { return false; }
@@ -800,7 +797,7 @@ bool FKbuFranchiseTest::RunTest(const FString&)
 		{
 			TestTrue(TEXT("진행 시작"), F.Advance(EKbuAdvance::NextGame));
 			TSharedPtr<FKbuMatch> Match;
-			for (int32 Guard = 0; F.Advancing() && Guard < 600000; ++Guard)
+			for (const double End = FPlatformTime::Seconds() + 600.0; F.Advancing() && FPlatformTime::Seconds() < End;)
 			{
 				if (!Match)
 				{

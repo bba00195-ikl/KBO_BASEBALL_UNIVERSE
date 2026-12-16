@@ -100,6 +100,8 @@ private:
 	FMotion Motions[13];
 	double TopSpeed = 1.0; // 달리기 동작이 맞는 속도 (cm/s)
 	int32 ShownTeam = -1;
+	kbu::TeamId BuiltHome; // 지금 서 있는 구장
+	bool bBuiltNight = false;
 	int32 Reported = 0;
 	TArray<float> Shots;
 	FString ShotDir;

@@ -304,6 +304,22 @@ const kbu::stats::SeasonReport& FKbuFranchise::Report(int32 League)
 	return *Cache[League];
 }
 
+const kbu::stats::SeasonReport& FKbuFranchise::Report(int32 Year, int32 League)
+{
+	if (const auto It = PastReports.find({Year, League}); It != PastReports.end())
+	{
+		return It->second;
+	}
+	for (const auto& A : Uni->State().archives)
+	{
+		if (A.year == Year && A.league == League)
+		{
+			return PastReports[{Year, League}] = kbu::stats::BuildSeasonReport(A.regular, Uni->StatsParams());
+		}
+	}
+	return Report(League);
+}
+
 std::vector<FKbuYearLine> FKbuFranchise::Career(kbu::PlayerId Id)
 {
 	auto Line = [](const kbu::stats::PlayerReport& R, int32 Year, int32 League)

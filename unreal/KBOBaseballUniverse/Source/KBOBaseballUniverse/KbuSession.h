@@ -4,6 +4,7 @@
 
 #include "KbuFranchise.h"
 #include "KbuInput.h"
+#include "KbuPractice.h"
 
 #include "KbuSession.generated.h"
 
@@ -14,6 +15,7 @@ enum class EKbuScreen : uint8
 	Title,
 	NewFranchise,
 	Friendly, // 친선 경기 설정
+	Practice, // 연습 설정
 	Franchise,
 	Game,
 };
@@ -34,6 +36,14 @@ public:
 
 	// 친선 경기. Side: 0 원정, 1 홈, 2 관전
 	bool StartFriendly(kbu::TeamId Away, kbu::TeamId Home, int32 Side, uint64 Seed);
+	// 연습: 1회초(또는 한 타석)가 끝나면 새로 시작하고 기록은 이어서 쌓는다
+	bool StartPractice(const FKbuPractice& Plan);
+	bool Practicing() const { return Drill.IsSet(); }
+	const FKbuPractice* Practice() const { return Drill.GetPtrOrNull(); }
+	FKbuPracticeScore PracticeScore() const;
+	FKbuSkill PracticeSkill() const;
+	int32 PracticeRound() const { return DrillRound; } // 몇 번째로 되풀이하는 중인지
+	void ResetPractice(); // 지금까지 기록을 지운다
 	bool NewFranchise(kbu::TeamId Team, uint64 Seed);
 	bool OpenFranchise(const FString& File);
 	void CloseFranchise(); // 저장하고 첫 화면으로
@@ -112,4 +122,10 @@ private:
 	bool bSkip = false;
 	bool bHold = false;
 	bool bWasAdvancing = false;
+	bool NextDrill(FString& OutError);
+	TOptional<FKbuPractice> Drill;
+	FKbuPracticeScore DrillScore; // 끝난 묶음까지의 합
+	FKbuSkill DrillSkill;
+	double DrillWait = 0.0;
+	int32 DrillRound = 0;
 };

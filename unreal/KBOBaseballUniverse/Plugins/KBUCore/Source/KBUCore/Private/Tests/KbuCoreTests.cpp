@@ -1,6 +1,7 @@
 // 화면 없이 도는 시험 (docs/20 7-3 완료 조건). 실행: unreal\build.ps1 -Test
 #include "KbuFranchise.h"
 #include "KbuInput.h"
+#include "KbuPractice.h"
 #include "KbuMatch.h"
 
 #include "HAL/PlatformProcess.h"
@@ -600,6 +601,65 @@ bool FKbuInputTest::RunTest(const FString&)
 		// 누른 프레임과 기준 시각의 차이는 한 프레임 + 지연 보정을 넘지 않는다
 		TestTrue(TEXT("타이밍"), Bot.WorstMs <= Dt * 1000.0 + Settings.LatencyMs + 1.0);
 		TestEqual(TEXT("커서"), Cursors > 0, Settings.Bat != EKbuBatKind::Timing);
+	}
+	return true;
+}
+
+// 연습 모드: 고른 선수가 바로 나오고, 1회초(타자 한 명이면 한 타석)만 치른다
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKbuPracticeTest, "KBU.Input.Practice", Flags)
+bool FKbuPracticeTest::RunTest(const FString&)
+{
+	const auto Data = LoadForTest(*this);
+	if (!Data) { return false; }
+	const auto Teams = Data->Pack.TopTeams();
+	for (int32 Case = 0; Case < 3; ++Case)
+	{
+		FKbuPractice Plan;
+		Plan.bBatting = Case > 0;
+		Plan.Mine = Teams[Case];
+		Plan.Rival = Teams[Case + 1];
+		// 선발이 아닌 투수와 벤치 선수도 고를 수 있어야 한다
+		const auto& Mine = Data->Pack.GetTeam(Plan.Mine).roster;
+		const auto& Theirs = Data->Pack.GetTeam(Plan.Rival).roster;
+		auto Pitches = [&](kbu::PlayerId Id) { return Data->Pack.GetPlayer(Id).CanPitch(); };
+		const auto Arm = std::find_if(Mine.rbegin(), Mine.rend(), Pitches);
+		const auto Bat = std::find_if(Mine.rbegin(), Mine.rend(), [&](kbu::PlayerId Id) { return Data->Pack.GetPlayer(Id).role != kbu::domain::RegisteredRole::Pitcher; });
+		const auto Foe = std::find_if(Theirs.rbegin(), Theirs.rend(), Pitches);
+		Plan.Who = Case == 0 ? *Arm : Case == 1 ? *Bat : kbu::PlayerId();
+		Plan.Against = Case == 1 ? *Foe : kbu::PlayerId();
+		for (uint64 Seed = 1; Seed <= 5; ++Seed)
+		{
+			const TSharedRef<FKbuMatch> Match = MakeShared<FKbuMatch>(Data.ToSharedRef());
+			FString Error;
+			if (!TestTrue(*Error, Match->Start(Plan.Setup(*Data, Seed), Plan.Control(), Error))) { return false; }
+			FKbuInput Input(Match, FKbuPlaySettings());
+			FKbuBot Bot;
+			bool bFirst = true;
+			const double Until = FPlatformTime::Seconds() + 120.0;
+			while (!Plan.Over(*Match) && FPlatformTime::Seconds() < Until)
+			{
+				Match->Tick(Input.Prompt().bZone ? 1.0 / 60.0 : 0.25);
+				Input.Tick(1.0 / 60.0);
+				Bot.Play(Input, *Match);
+				const FKbuBoard& B = Match->Replay().Board();
+				if (bFirst && Input.Prompt().bZone)
+				{
+					bFirst = false;
+					TestTrue(TEXT("고른 선수"), !Plan.Who.IsValid() || (Case == 0 ? B.Pitcher : B.Batter) == Plan.Who);
+					TestTrue(TEXT("고른 상대 투수"), !Plan.Against.IsValid() || B.Pitcher == Plan.Against);
+				}
+				if (Match->Replay().CaughtUp() && Input.Prompt().Title.IsEmpty())
+				{
+					FPlatformProcess::Sleep(0.0002f);
+				}
+			}
+			const FKbuPracticeScore S = Plan.Count(*Match);
+			TestTrue(TEXT("묶음이 끝남"), Plan.Over(*Match) && !bFirst);
+			TestTrue(TEXT("1회초"), Match->Replay().Board().Inning == 1);
+			TestTrue(TEXT("타자 수"), Case == 1 ? S.Batters == 1 : S.Batters >= 3);
+			TestTrue(TEXT("볼과 스트라이크"), S.Strikes >= S.Misses + S.Contacts && S.Pitches >= S.Strikes);
+			TestTrue(TEXT("솜씨 집계"), Case == 0 ? Input.Skill().Pitches > 0 && Input.Skill().Quality / Input.Skill().Pitches > 0.7 : Input.Skill().Pitches == 0);
+		}
 	}
 	return true;
 }

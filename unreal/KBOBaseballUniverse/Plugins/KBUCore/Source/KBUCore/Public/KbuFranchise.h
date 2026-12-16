@@ -83,6 +83,7 @@ public:
 	const FString& SaveFile() const { return File; }
 	FString Command(const std::string& Name, const std::vector<std::string>& Args); // 구단 명령. 결과 문장을 돌려준다
 	const kbu::stats::SeasonReport& Report(int32 League = 0); // 올해 기록 (경기 수가 바뀔 때만 다시 계산)
+	const kbu::stats::SeasonReport& Report(int32 Year, int32 League); // 그해 기록 (보관된 시즌이면 한 번만 계산해 둔다)
 	std::vector<FKbuYearLine> Career(kbu::PlayerId Id); // 지난 시즌과 올해, 1군과 퓨처스 (연도 순)
 	TArray<FString> Notices() const;
 	FString Status() const; // 마지막 진행·저장 결과
@@ -115,5 +116,6 @@ private:
 	std::size_t CacheGames[2] = {};
 	int32 CacheYear[2] = {};
 	std::map<uint32, std::vector<FKbuYearLine>> Past; // 선수 → 지난 시즌
+	std::map<std::pair<int32, int32>, kbu::stats::SeasonReport> PastReports; // 연도·리그
 	std::size_t PastSeasons = 0;                      // Past 에 넣은 보관 시즌 수
 };

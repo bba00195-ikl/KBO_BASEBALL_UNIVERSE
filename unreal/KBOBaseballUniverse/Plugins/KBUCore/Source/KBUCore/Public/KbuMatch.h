@@ -32,6 +32,7 @@ public:
 	void Tick(double DeltaSec);
 
 	FKbuReplay& Replay() { return Player; }
+	const FKbuReplay& Replay() const { return Player; }
 	kbu::match::InteractiveGame& Game() { return Core; }
 	const FKbuCoreData& Data() const { return *CoreData; }
 	const kbu::data::LoadedPack& Pack() const { return GamePack; }

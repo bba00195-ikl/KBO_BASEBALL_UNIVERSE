@@ -532,6 +532,13 @@ void AKbuDirector::StartMatch()
 	}
 	const auto& Pack = Current->Pack();
 	const auto Home = Current->Game().CurrentSetup().home.team;
+	const bool bNightGame = GetGameInstance()->GetSubsystem<UKbuSession>()->bNight;
+	if (GetGameInstance()->GetSubsystem<UKbuSession>()->Practicing() && Stadium && BuiltHome == Home && bBuiltNight == bNightGame)
+	{
+		return; // 연습을 되풀이할 때는 구장과 하늘을 그대로 둔다
+	}
+	BuiltHome = Home;
+	bBuiltNight = bNightGame;
 	if (!Stadium)
 	{
 		Stadium = GetWorld()->SpawnActor<AKbuStadium>();

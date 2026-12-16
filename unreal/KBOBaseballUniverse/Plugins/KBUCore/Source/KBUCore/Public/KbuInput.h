@@ -53,6 +53,29 @@ struct FKbuPlaySettings
 	double LatencyMs = 0.0; // 화면 지연 보정: 원격 화면으로 할 때 그만큼 일찍 친 것으로 본다
 };
 
+// 사람이 직접 한 투구·스윙의 솜씨 (연습 화면)
+struct FKbuSkill
+{
+	int32 Pitches = 0;
+	double Quality = 0.0;  // 미터 정확도 합 (0~1)
+	double LastQuality = 0.0;
+	int32 Swings = 0;
+	int32 OnTime = 0;      // 12ms 안
+	double OffMs = 0.0;    // 어긋난 크기 합
+	double SignedMs = 0.0; // 양수 = 늦은 편
+
+	void Add(const FKbuSkill& O)
+	{
+		Pitches += O.Pitches;
+		Quality += O.Quality;
+		LastQuality = O.Pitches > 0 ? O.LastQuality : LastQuality;
+		Swings += O.Swings;
+		OnTime += O.OnTime;
+		OffMs += O.OffMs;
+		SignedMs += O.SignedMs;
+	}
+};
+
 // 화면이 그릴 내용
 struct FKbuPrompt
 {
@@ -91,6 +114,7 @@ public:
 	FKbuPlaySettings Settings;
 	bool Paused() const { return bPaused; }
 	double LastTimingMs() const { return LastTiming; } // 직전 스윙. 스윙한 적이 없으면 NaN
+	const FKbuSkill& Skill() const { return Done; }
 	int32 Submitted(kbu::match::RequestKind Kind) const { return Counts[static_cast<int32>(Kind)]; }
 
 private:
@@ -133,6 +157,7 @@ private:
 	bool bPaused = false;
 	FKbuPrompt Shown;
 	int32 Counts[8] = {};
+	FKbuSkill Done;
 
 	FVector2D Cursor = FVector2D(0.0, 75.0);
 	int32 Arsenal = 0;

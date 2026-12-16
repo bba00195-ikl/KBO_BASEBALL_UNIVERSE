@@ -45,12 +45,26 @@ private:
 		Player,
 		Transactions,
 		Market,
+		Honors,
+		Office,
+		Search,
+		Away,
 	};
 
 	TSharedRef<SWidget> Build();
 	TSharedRef<SWidget> Title();
 	TSharedRef<SWidget> NewFranchise();
 	TSharedRef<SWidget> Friendly();
+	TSharedRef<SWidget> PracticeRoom(); // 연습 설정
+	TSharedRef<SWidget> PracticeCard(); // 연습 중 기록과 방식 바꾸기
+	TSharedRef<SWidget> Search();       // 선수 찾기, 다른 구단 선수단
+	TSharedRef<SWidget> SearchResult();
+	TSharedRef<SWidget> Absent();       // 부상·군 복무 현황
+	TSharedRef<SWidget> AllStars();
+	TSharedRef<SWidget> Tournaments();
+	TSharedRef<SWidget> HallOfFame();   // 명예의 전당과 영구결번
+	TSharedRef<SWidget> YearBar();      // 기록·순위 화면의 리그와 연도
+	bool Ours(kbu::TeamId T) const;     // 우리 구단 또는 우리 퓨처스 팀
 	TSharedRef<SWidget> Franchise();
 	TSharedRef<SWidget> Header();
 	TSharedRef<SWidget> Home();
@@ -72,6 +86,14 @@ private:
 	FString PitchText() const;     // 마지막 공의 구종·구속·판정
 	FString PlayerLine(bool bPitcher) const; // 지금 투수·타자의 오늘 기록과 시즌 기록
 	TSharedRef<SWidget> Settings();
+	TSharedRef<SWidget> Help();    // 조작 안내와 설정
+	TSharedRef<SWidget> Career();  // 고른 선수의 연도별 기록
+	TSharedRef<SWidget> Seasons(); // 역대 시즌과 시상
+	TSharedRef<SWidget> Honors();  // 역대 우승·순위·시상
+	TSharedRef<SWidget> Office();  // 구단 살림과 코치진
+	TSharedRef<SWidget> Saves();   // 첫 화면의 저장 목록
+	void ShowHelp(bool bOn);
+	void RunClicks(); // 화면 확인용: 파일에 적힌 단추를 차례로 누른다 (-KbuClicks=)
 
 	TSharedRef<SWidget> Table(const TArray<FColumn>& Columns, const TArray<FRow>& Rows, float ScrollToRow = -1.0f, const FString& Key = FString());
 	TSharedRef<SWidget> Teams(int32 Chosen, TFunction<void(int32)> Pick);
@@ -109,6 +131,29 @@ private:
 	int32 OfferYears = 2;
 	int32 OfferStep = 2;
 	bool bAskRelease = false;
+	bool bHelp = false;
+	int32 HonorYear = 0;
+	int32 HonorKind = 0; // 시즌·시상, 올스타전, 국제대회, 명예의 전당
+	int32 CupIndex = -1;
+	int32 StatYear = 0;   // 기록·순위에서 보는 해 (0 = 올해)
+	int32 StatLeague = 0; // 0 1군, 1 퓨처스
+	FString Wanted;       // 찾는 이름
+	int32 WantTeam = 0;   // 0 전체, 1~ 구단, 그다음 무소속·은퇴
+	int32 WantPos = 0;
+	int32 WantSort = 0;
+	TSharedPtr<class SEditableTextBox> WantBox;
+	TSharedPtr<SBox> WantList;
+	bool bAllAbsent = false;
+	int32 AbsentLeft = 0;
+	int32 AbsentRight = 0;
+	FKbuPractice Plan;
+	int32 PracticeTeam = 0;
+	int32 PracticeRival = 1;
+	FString Managing;        // 관리 칸을 펼친 저장 파일
+	bool bAskDelete = false;
+	TArray<FString> Clicks;
+	int32 ClickWait = 0;
+	FString ClickSaid;
 	TMap<FString, float> Scrolls;    // 화면을 새로 만들어도 목록 위치를 지킨다
 	kbu::PlayerId Selected;
 	std::array<kbu::PlayerId, 9> Order{};

@@ -1,6 +1,7 @@
 // 화면 없이 도는 시험 (docs/20 7-3 완료 조건). 실행: unreal\build.ps1 -Test
 #include "KbuFranchise.h"
 #include "KbuInput.h"
+#include "KbuPractice.h"
 #include "KbuMatch.h"
 
 #include "HAL/PlatformProcess.h"
@@ -236,7 +237,8 @@ bool FKbuActTest::RunTest(const FString&)
 {
 	const auto Data = LoadForTest(*this);
 	if (!Data) { return false; }
-	int32 Count[7] = {};
+	int32 Count[9] = {};
+	int32 Backs = 0; // 견제에 몸을 날려 돌아간 주자
 	double TagGap = 0.0;
 	double SlideGap = 0.0;
 	double DiveGap = 0.0;
@@ -257,7 +259,8 @@ bool FKbuActTest::RunTest(const FString&)
 			for (int32 I = 0; I < 13; ++I)
 			{
 				const FKbuPawnView& P = I < 9 ? V.Fielders[I] : I == 9 ? V.Batter : V.Runners[I - 10];
-				if (P.Act == EKbuAct::None || P.ActClock < 0.0 || P.ActClock >= Dt) { continue; } // 기준 시각의 프레임만
+				if (P.Act == EKbuAct::None || P.Act == EKbuAct::Lead || P.ActClock < 0.0 || P.ActClock >= Dt) { continue; } // 기준 시각의 프레임만
+				if (P.Act == EKbuAct::Dive && I >= 9) { ++Backs; continue; }
 				++Count[static_cast<int32>(P.Act)];
 				switch (P.Act)
 				{
@@ -291,13 +294,68 @@ bool FKbuActTest::RunTest(const FString&)
 			}
 		}
 	}
-	AddInfo(FString::Printf(TEXT("[KBU] 40경기 동작: 슬라이딩 %d (베이스와 %.0fcm), 다이빙 %d (공과 %.0fcm), 태그 %d (주자와 %.0fcm), 뻗어 받기 %d, 송구 %d, 병살 송구 %d (공과 %.0fcm)"),
-		Count[1], SlideGap, Count[2], DiveGap, Count[3], TagGap, Count[4], Count[5], Count[6], ThrowGap));
-	for (int32 I = 1; I < 7; ++I) { TestTrue(TEXT("모든 동작이 나온다"), Count[I] > 0); }
+	AddInfo(FString::Printf(TEXT("[KBU] 40경기 동작: 슬라이딩 %d (베이스와 %.0fcm), 다이빙 %d (공과 %.0fcm), 태그 %d (주자와 %.0fcm), 뻗어 받기 %d, 송구 %d, 병살 송구 %d (공과 %.0fcm), 점프 %d, 견제 귀루 %d"),
+		Count[1], SlideGap, Count[2], DiveGap, Count[3], TagGap, Count[4], Count[5], Count[6], ThrowGap, Count[7], Backs));
+	for (int32 I = 1; I < 8; ++I) { TestTrue(TEXT("모든 동작이 나온다"), Count[I] > 0); }
 	TestTrue(TEXT("슬라이딩은 베이스에서"), SlideGap < 20.0);
 	TestTrue(TEXT("다이빙은 공에서"), DiveGap < 70.0);
 	TestTrue(TEXT("태그는 주자 옆에서"), TagGap < 130.0);
 	TestTrue(TEXT("송구는 공에서"), ThrowGap < 80.0);
+	return true;
+}
+
+// 선수끼리 몸이 겹치는 일이 드물다. 태그는 닿는 것이 맞으므로 뺀다
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKbuOverlapTest, "KBU.Replay.Overlap", Flags)
+bool FKbuOverlapTest::RunTest(const FString&)
+{
+	const auto Data = LoadForTest(*this);
+	if (!Data) { return false; }
+	constexpr double Dt = 1.0 / 30.0;
+	constexpr int32 Games = 40;
+	TMap<FString, int32> Where;
+	int32 Total = 0;
+	for (uint32 G = 0; G < Games; ++G)
+	{
+		EventLog Log;
+		FScriptLog Scripts;
+		if (!PlayGame(*this, *Data, MakeSetup(*Data, 5000 + G), Log, Scripts)) { return false; }
+		FKbuReplay Replay(Data->Pack);
+		Replay.Append(Log.events, Scripts.Scripts, true);
+		double Close[13][13] = {};
+		for (int32 Guard = 0; Guard < 2000000 && !(Guard > 0 && Replay.CaughtUp()); ++Guard)
+		{
+			Replay.Advance(Dt);
+			const FKbuView& V = Replay.View();
+			auto Get = [&V](int32 I) -> const FKbuPawnView& { return I < 9 ? V.Fielders[I] : I == 9 ? V.Batter : V.Runners[I - 10]; };
+			for (int32 A = 0; A < 13; ++A)
+			{
+				for (int32 B = A + 1; B < 13; ++B)
+				{
+					const FKbuPawnView& P = Get(A);
+					const FKbuPawnView& Q = Get(B);
+					const bool bNear = P.bVisible && Q.bVisible && !Replay.SceneIsCut() && P.Act != EKbuAct::Tag && Q.Act != EKbuAct::Tag && FVector2D::Distance(P.Pos, Q.Pos) < 40.0;
+					const double Was = Close[A][B];
+					Close[A][B] = bNear ? Was + Dt : 0.0;
+					if (Was < 0.2 && Close[A][B] >= 0.2) // 스쳐 지나가는 것은 괜찮다
+					{
+						++Total;
+						const auto* S = Replay.Play();
+						++Where.FindOrAdd(FString::Printf(TEXT("%d-%d %s"), A + 1, B + 1, S ? *FString::Printf(TEXT("플레이%d%s"), static_cast<int32>(S->kind), Replay.SceneClock() > Replay.PlayEndSec() ? TEXT(" 뒤") : TEXT("")) : TEXT("사이")));
+					}
+				}
+			}
+		}
+	}
+	Where.ValueSort([](int32 A, int32 B) { return A > B; });
+	FString Text;
+	int32 N = 0;
+	for (const auto& W : Where)
+	{
+		if (++N > 12) { break; }
+		Text += FString::Printf(TEXT(" [%s: %d]"), *W.Key, W.Value);
+	}
+	AddInfo(FString::Printf(TEXT("[KBU] %d경기 겹침 %d회 (경기당 %.1f)%s"), Games, Total, static_cast<double>(Total) / Games, *Text));
+	TestTrue(TEXT("겹침은 경기당 1회 미만"), Total < Games);
 	return true;
 }
 
@@ -425,8 +483,8 @@ bool FKbuMatchTest::RunTest(const FString&)
 		FString Error;
 		if (!TestTrue(*Error, Match.Start(Setup, Control, Error, &Log))) { return false; }
 		int32 Answers = 0;
-		const double End = FPlatformTime::Seconds() + 300.0; // 쉰 횟수로 재면 컴퓨터가 바쁠 때 멀쩡한 경기도 실패한다
-		while (!Match.Done() && FPlatformTime::Seconds() < End)
+		const double Until = FPlatformTime::Seconds() + 300.0; // 반복 횟수로 끊으면 컴퓨터가 바쁠 때 먼저 포기한다
+		while (!Match.Done() && FPlatformTime::Seconds() < Until)
 		{
 			Match.Tick(1.0 / 30.0);
 			const auto Ask = Match.Game().Pending();
@@ -512,8 +570,8 @@ bool FKbuInputTest::RunTest(const FString&)
 		FKbuInput Input(Match, Settings);
 		FKbuBot Bot;
 		constexpr double Dt = 1.0 / 60.0;
-		const double End = FPlatformTime::Seconds() + 300.0; // 쉰 횟수로 재면 컴퓨터가 바쁠 때 멀쩡한 경기도 실패한다
-		while (!Match->Done() && FPlatformTime::Seconds() < End)
+		const double Until = FPlatformTime::Seconds() + 300.0; // 반복 횟수로 끊으면 컴퓨터가 바쁠 때 먼저 포기한다
+		while (!Match->Done() && FPlatformTime::Seconds() < Until)
 		{
 			const bool bHurry = !Input.Prompt().bZone; // 사람 차례가 아니면 빨리 넘긴다
 			const double Step = bHurry ? 0.25 : Dt;
@@ -543,6 +601,65 @@ bool FKbuInputTest::RunTest(const FString&)
 		// 누른 프레임과 기준 시각의 차이는 한 프레임 + 지연 보정을 넘지 않는다
 		TestTrue(TEXT("타이밍"), Bot.WorstMs <= Dt * 1000.0 + Settings.LatencyMs + 1.0);
 		TestEqual(TEXT("커서"), Cursors > 0, Settings.Bat != EKbuBatKind::Timing);
+	}
+	return true;
+}
+
+// 연습 모드: 고른 선수가 바로 나오고, 1회초(타자 한 명이면 한 타석)만 치른다
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKbuPracticeTest, "KBU.Input.Practice", Flags)
+bool FKbuPracticeTest::RunTest(const FString&)
+{
+	const auto Data = LoadForTest(*this);
+	if (!Data) { return false; }
+	const auto Teams = Data->Pack.TopTeams();
+	for (int32 Case = 0; Case < 3; ++Case)
+	{
+		FKbuPractice Plan;
+		Plan.bBatting = Case > 0;
+		Plan.Mine = Teams[Case];
+		Plan.Rival = Teams[Case + 1];
+		// 선발이 아닌 투수와 벤치 선수도 고를 수 있어야 한다
+		const auto& Mine = Data->Pack.GetTeam(Plan.Mine).roster;
+		const auto& Theirs = Data->Pack.GetTeam(Plan.Rival).roster;
+		auto Pitches = [&](kbu::PlayerId Id) { return Data->Pack.GetPlayer(Id).CanPitch(); };
+		const auto Arm = std::find_if(Mine.rbegin(), Mine.rend(), Pitches);
+		const auto Bat = std::find_if(Mine.rbegin(), Mine.rend(), [&](kbu::PlayerId Id) { return Data->Pack.GetPlayer(Id).role != kbu::domain::RegisteredRole::Pitcher; });
+		const auto Foe = std::find_if(Theirs.rbegin(), Theirs.rend(), Pitches);
+		Plan.Who = Case == 0 ? *Arm : Case == 1 ? *Bat : kbu::PlayerId();
+		Plan.Against = Case == 1 ? *Foe : kbu::PlayerId();
+		for (uint64 Seed = 1; Seed <= 5; ++Seed)
+		{
+			const TSharedRef<FKbuMatch> Match = MakeShared<FKbuMatch>(Data.ToSharedRef());
+			FString Error;
+			if (!TestTrue(*Error, Match->Start(Plan.Setup(*Data, Seed), Plan.Control(), Error))) { return false; }
+			FKbuInput Input(Match, FKbuPlaySettings());
+			FKbuBot Bot;
+			bool bFirst = true;
+			const double Until = FPlatformTime::Seconds() + 120.0;
+			while (!Plan.Over(*Match) && FPlatformTime::Seconds() < Until)
+			{
+				Match->Tick(Input.Prompt().bZone ? 1.0 / 60.0 : 0.25);
+				Input.Tick(1.0 / 60.0);
+				Bot.Play(Input, *Match);
+				const FKbuBoard& B = Match->Replay().Board();
+				if (bFirst && Input.Prompt().bZone)
+				{
+					bFirst = false;
+					TestTrue(TEXT("고른 선수"), !Plan.Who.IsValid() || (Case == 0 ? B.Pitcher : B.Batter) == Plan.Who);
+					TestTrue(TEXT("고른 상대 투수"), !Plan.Against.IsValid() || B.Pitcher == Plan.Against);
+				}
+				if (Match->Replay().CaughtUp() && Input.Prompt().Title.IsEmpty())
+				{
+					FPlatformProcess::Sleep(0.0002f);
+				}
+			}
+			const FKbuPracticeScore S = Plan.Count(*Match);
+			TestTrue(TEXT("묶음이 끝남"), Plan.Over(*Match) && !bFirst);
+			TestTrue(TEXT("1회초"), Match->Replay().Board().Inning == 1);
+			TestTrue(TEXT("타자 수"), Case == 1 ? S.Batters == 1 : S.Batters >= 3);
+			TestTrue(TEXT("볼과 스트라이크"), S.Strikes >= S.Misses + S.Contacts && S.Pitches >= S.Strikes);
+			TestTrue(TEXT("솜씨 집계"), Case == 0 ? Input.Skill().Pitches > 0 && Input.Skill().Quality / Input.Skill().Pitches > 0.7 : Input.Skill().Pitches == 0);
+		}
 	}
 	return true;
 }
@@ -588,8 +705,8 @@ bool FKbuStage6InputTest::RunTest(const FString&)
 		int32 Plan = 0; // 타격: 0 스윙, 1 지켜보기, 2 번트
 		TMap<uint32, HumanPitch> WantPitch;
 		TMap<uint32, HumanSwing> WantSwing;
-		const double End = FPlatformTime::Seconds() + 300.0; // 쉰 횟수로 재면 컴퓨터가 바쁠 때 멀쩡한 경기도 실패한다
-		while (!Match->Done() && FPlatformTime::Seconds() < End)
+		const double Until = FPlatformTime::Seconds() + 300.0; // 반복 횟수로 끊으면 컴퓨터가 바쁠 때 먼저 포기한다
+		while (!Match->Done() && FPlatformTime::Seconds() < Until)
 		{
 			const double Step = Input.Prompt().bZone ? Dt : 0.25;
 			Match->Tick(Step * Input.TimeScale());
@@ -782,6 +899,95 @@ bool FKbuStage6InputTest::RunTest(const FString&)
 	return true;
 }
 
+// 저장 파일 관리(되돌리기·지우기)와 선수 연도별 기록
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKbuSavesTest, "KBU.Franchise.SavesAndCareer", Flags)
+bool FKbuSavesTest::RunTest(const FString&)
+{
+	const auto Data = LoadForTest(*this);
+	if (!Data) { return false; }
+	const FString File = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("Tests/saves.kbu"));
+	FString Said;
+	FKbuFranchise::Remove(File, Said); // 지난 시험이 남긴 것
+	FString Error;
+	auto Club = FKbuFranchise::Create(Data.ToSharedRef(), Data->Pack.TopTeams()[7], 2026, File, Error);
+	if (!TestTrue(*Error, Club.IsValid())) { return false; }
+	Club->Live = EKbuLive::Auto;
+	TestTrue(TEXT("저장"), Club->Save(Said));
+	const FString First = FKbuFranchise::Peek(File).Date;
+	auto Go = [&](EKbuAdvance Mode)
+	{
+		Club->Advance(Mode);
+		const double Until = FPlatformTime::Seconds() + 300.0;
+		while (Club->Advancing() && FPlatformTime::Seconds() < Until)
+		{
+			FPlatformProcess::Sleep(0.005f);
+		}
+		TestFalse(TEXT("진행 끝"), Club->Advancing());
+	};
+	Go(EKbuAdvance::Week); // 자동 저장 → 앞의 저장은 전 저장 1 이 된다
+	const FString Later = FKbuFranchise::Peek(File).Date;
+	TestNotEqual(TEXT("날짜가 지남"), First, Later);
+	TestEqual(TEXT("전 저장의 날짜"), FKbuFranchise::Peek(File, 1).Date, First);
+	TestEqual(TEXT("구단 이름"), FKbuFranchise::Peek(File).Team, KbuToFString(Data->Pack.GetTeam(Club->Team()).nameKo));
+
+	Go(EKbuAdvance::RegularEnd);
+	int32 Seen = 0;
+	for (const auto& R : Club->Report().players)
+	{
+		if (R.bat.pa < 100 && R.pit.outs < 100)
+		{
+			continue;
+		}
+		const auto Lines = Club->Career(R.player);
+		const auto It = std::find_if(Lines.begin(), Lines.end(), [](const FKbuYearLine& L) { return L.League == 0; });
+		if (TestTrue(TEXT("올해 1군 줄"), It != Lines.end()))
+		{
+			TestEqual(TEXT("타석"), It->Bat.pa, R.bat.pa);
+			TestEqual(TEXT("아웃"), It->Pit.outs, R.pit.outs);
+		}
+		++Seen;
+	}
+	TestTrue(TEXT("뛴 선수"), Seen > 100);
+	const int32 Year = Club->World().State().year;
+	Go(EKbuAdvance::NextSeason);
+	for (int32 I = 0; I < 5 && Club->World().State().year == Year; ++I)
+	{
+		Go(EKbuAdvance::NextSeason);
+	}
+	TestEqual(TEXT("다음 해"), Club->World().State().year, Year + 1);
+	int32 Kept = 0;
+	int32 Graded = 0;
+	for (std::size_t I = 0; I < Club->World().State().people.size(); ++I)
+	{
+		const auto Lines = Club->Career(kbu::PlayerId(static_cast<uint32>(I)));
+		int32 Last = 0;
+		for (const auto& L : Lines)
+		{
+			Kept += L.Year == Year ? 1 : 0;
+			TestTrue(TEXT("해·리그가 겹치지 않음"), L.Year * 10 + L.League > Last);
+			Last = L.Year * 10 + L.League;
+		}
+		Graded += static_cast<int32>(Club->World().State().people[I].ovrHistory.size());
+	}
+	TestTrue(TEXT("지난해 기록이 남음"), Kept > 500);
+	TestTrue(TEXT("지난해 오버롤이 남음"), Graded > 600);
+
+	// 되돌리기: 자리를 바꾸므로 두 번 하면 원래대로
+	const FString Now = FKbuFranchise::Peek(File).Date;
+	const FString Old = FKbuFranchise::Peek(File, 1).Date;
+	Club.Reset();
+	TestTrue(TEXT("되돌림"), FKbuFranchise::SwapBackup(File, 1, Said));
+	TestEqual(TEXT("되돌린 날짜"), FKbuFranchise::Peek(File).Date, Old);
+	TestEqual(TEXT("지금 저장은 전 저장 자리로"), FKbuFranchise::Peek(File, 1).Date, Now);
+	TestTrue(TEXT("되돌린 저장을 엶"), FKbuFranchise::Open(Data.ToSharedRef(), File, Error).IsValid());
+	TestTrue(TEXT("다시 되돌림"), FKbuFranchise::SwapBackup(File, 1, Said));
+	TestEqual(TEXT("원래 날짜"), FKbuFranchise::Peek(File).Date, Now);
+	TestFalse(TEXT("없는 저장"), FKbuFranchise::SwapBackup(File, 9, Said));
+	TestTrue(TEXT("지움"), FKbuFranchise::Remove(File, Said));
+	TestFalse(TEXT("전 저장까지 지워짐"), FKbuFranchise::Peek(File).bGood || FKbuFranchise::Peek(File, 1).bGood || FKbuFranchise::Peek(File, 2).bGood);
+	return true;
+}
+
 // 시즌 진행: 우리 경기를 화면으로 보며 AI 대로 진행해도 화면 없이 진행한 것과 같다. 저장·불러오기·이어서 진행도 같다
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKbuFranchiseTest, "KBU.Franchise.LiveSeason", Flags)
 bool FKbuFranchiseTest::RunTest(const FString&)
@@ -797,7 +1003,9 @@ bool FKbuFranchiseTest::RunTest(const FString&)
 		{
 			TestTrue(TEXT("진행 시작"), F.Advance(EKbuAdvance::NextGame));
 			TSharedPtr<FKbuMatch> Match;
-			for (const double End = FPlatformTime::Seconds() + 600.0; F.Advancing() && FPlatformTime::Seconds() < End;)
+			// 반복 횟수로 끊으면 컴퓨터가 바쁠 때 코어보다 먼저 포기한다. 실제 시간으로 기다린다
+			const double Until = FPlatformTime::Seconds() + 180.0;
+			while (F.Advancing() && FPlatformTime::Seconds() < Until)
 			{
 				if (!Match)
 				{
@@ -819,6 +1027,10 @@ bool FKbuFranchiseTest::RunTest(const FString&)
 					++Shown;
 					Match.Reset();
 					F.FinishLiveMatch();
+				}
+				else if (Match->Replay().CaughtUp())
+				{
+					FPlatformProcess::Sleep(0.0002f); // 코어가 다음 공을 계산할 시간
 				}
 			}
 			TestFalse(TEXT("진행 끝"), F.Advancing());

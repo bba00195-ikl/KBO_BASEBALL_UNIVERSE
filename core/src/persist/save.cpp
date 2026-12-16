@@ -29,7 +29,7 @@ namespace {
 // 불러오기 중에만 바뀐다 (단일 스레드).
 // 2 = M2 (선수 상태·스태프·서스펜디드), 3 = 일정 경기에 서스펜디드 재개 표시, 4 = 오버롤 변환표,
 // 5 = M3 (계약·FA·재정·지명권 양도).
-constexpr int kBlobVersion = 7; // 7 = 6단계 M3: 사용자 라인업·로테이션 (UserControl, 서스펜디드 경기 구성)
+constexpr int kBlobVersion = 8; // 8 = 선수 연도별 오버롤, 7 = 6단계 M3: 사용자 라인업·로테이션 (UserControl, 서스펜디드 경기 구성)
 int g_blobVersion = kBlobVersion;
 
 template <class A> void IoDate(A& a, Date& d)
@@ -512,6 +512,9 @@ template <class A> void Io(A& a, Person& p)
     if (g_blobVersion >= 5) {
         Io(a, p.econ);
     }
+    if (g_blobVersion >= 8) {
+        IoVector(a, p.ovrHistory, [](A& ar, SeasonOvr& o) { ar(o.year), ar(o.ovr); });
+    }
 }
 
 struct PlayerRow
@@ -815,7 +818,7 @@ Status RunMigrations(Database& db, int targetVersion, const std::vector<Migratio
     return db.Exec("COMMIT;");
 }
 
-std::uint64_t PackContentHash(const std::filesystem::path& packDir)
+static std::uint64_t HashPack(const std::filesystem::path& packDir, bool keepCr)
 {
     std::vector<std::filesystem::path> files;
     std::error_code ec;
@@ -832,9 +835,19 @@ std::uint64_t PackContentHash(const std::filesystem::path& packDir)
         ss << in.rdbuf();
         const std::string name = f.filename().string();
         h = random::Mix64(h ^ random::Fnv1a64(name));
-        h = random::Mix64(h ^ random::Fnv1a64(ss.str()));
+        std::string text = ss.str();
+        // 줄바꿈 형식만 다른 사본(git 체크아웃)은 같은 자료로 본다
+        if (!keepCr) {
+            text.erase(std::remove(text.begin(), text.end(), static_cast<char>(13)), text.end());
+        }
+        h = random::Mix64(h ^ random::Fnv1a64(text));
     }
     return h;
+}
+
+std::uint64_t PackContentHash(const std::filesystem::path& packDir)
+{
+    return HashPack(packDir, false);
 }
 
 // ---------- 저장 ----------
@@ -915,6 +928,7 @@ Status SaveUniverse(Universe& u, const std::filesystem::path& file, const SaveOp
             {"phase", std::string(PhaseName(s.phase))},
             {"year", std::to_string(s.year)},
             {"blob_version", std::to_string(kBlobVersion)},
+            {"user_team", s.users.empty() ? std::string() : pack.GetTeam(s.users.front().team).nameKo},
         };
         for (const auto& [k, v] : kv) {
             q.Text(1, k);
@@ -1175,6 +1189,28 @@ static Result<std::string> MetaValue(sqlite3* h, const char* key)
     return q.ColText(0);
 }
 
+Result<SaveInfo> PeekSave(const std::filesystem::path& file)
+{
+    if (!std::filesystem::exists(file)) {
+        return MakeError(ErrorCode::NotFound, "저장 파일 없음");
+    }
+    auto dbr = Database::Open(file, false);
+    if (!dbr) {
+        return dbr.GetError();
+    }
+    sqlite3* h = dbr.Value()->Handle();
+    auto date = MetaValue(h, "date");
+    if (!date) {
+        return date.GetError();
+    }
+    SaveInfo out;
+    out.date = date.Value();
+    if (auto team = MetaValue(h, "user_team"); team) { // 예전 저장에는 없다
+        out.team = team.Value();
+    }
+    return out;
+}
+
 Result<std::unique_ptr<Universe>> LoadUniverse(const std::filesystem::path& file, const LoadOptions& opt)
 {
     if (!std::filesystem::exists(file)) {
@@ -1195,7 +1231,8 @@ Result<std::unique_ptr<Universe>> LoadUniverse(const std::filesystem::path& file
         return MakeError(ErrorCode::ValidationError, "저장 파일 meta 손상");
     }
     const std::filesystem::path packDir = opt.packDir.empty() ? std::filesystem::path(packDirText.Value()) : opt.packDir;
-    if (!opt.allowPackChange && std::to_string(PackContentHash(packDir)) != packHashText.Value()) {
+    if (!opt.allowPackChange && std::to_string(PackContentHash(packDir)) != packHashText.Value() &&
+        std::to_string(HashPack(packDir, true)) != packHashText.Value()) { // 예전 저장은 줄바꿈까지 셌다
         return MakeError(ErrorCode::ValidationError,
                          "데이터 팩 내용이 저장 당시와 다름 (" + packDir.string() + "). 결과 재현이 깨질 수 있음");
     }

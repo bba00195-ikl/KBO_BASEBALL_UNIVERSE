@@ -160,6 +160,26 @@ TEST(LeagueExt_Awards, SaveRoundTripKeepsAwards)
     }
     EXPECT_EQ(v.State().allStars.size(), u.State().allStars.size());
     EXPECT_EQ(v.State().tournaments.size(), u.State().tournaments.size());
+    // 연도별 오버롤: 시즌이 끝날 때 현역 전원에게 한 줄씩
+    std::size_t rows = 0;
+    for (std::size_t i = 0; i < u.State().people.size(); ++i) {
+        const auto& a = u.State().people[i].ovrHistory;
+        const auto& b = v.State().people[i].ovrHistory;
+        ASSERT_EQ(a.size(), b.size());
+        for (std::size_t k = 0; k < a.size(); ++k) {
+            EXPECT_EQ(a[k].year, 2026);
+            EXPECT_EQ(a[k].ovr, b[k].ovr);
+            EXPECT_GE(a[k].ovr, 40);
+            EXPECT_LE(a[k].ovr, 99);
+        }
+        EXPECT_LE(a.size(), 1u);
+        rows += a.size();
+    }
+    EXPECT_GT(rows, 600u);
+    const auto peek = persist::PeekSave(file);
+    ASSERT_TRUE(peek.Ok());
+    EXPECT_EQ(peek.Value().date, u.State().date.ToString());
+    EXPECT_FALSE(persist::PeekSave(file.parent_path() / "none.kbu").Ok());
 }
 
 // ---------- 국제대회 ----------
@@ -343,6 +363,43 @@ TEST(LeagueExt_User, DraftClassOpensEarlyForUser)
     EXPECT_EQ(w.Pack().players[want.value].nameKo, v.Pack().players[want.value].nameKo);
     EXPECT_EQ(w.State().people[want.value].baseBat, v.State().people[want.value].baseBat);
     EXPECT_TRUE(w.CheckIntegrity(true).empty());
+}
+
+// 신인은 OVR 80 까지, 10년에 한 번꼴로 특급 신인 한 명
+TEST(LeagueExt_Draft, OverallCapAndGenerationalProspect)
+{
+    int years = 0;
+    int last = 0;
+    for (int y = 2030; y < 2430; ++y) {
+        if (Universe::GenerationalYear(7, y)) {
+            EXPECT_TRUE(last == 0 || (y - last >= 5 && y - last <= 15)) << last << " " << y;
+            last = y;
+            ++years;
+        }
+    }
+    EXPECT_EQ(years, 40);
+    for (const bool special : {false, true}) {
+        std::uint64_t seed = 1;
+        while (Universe::GenerationalYear(seed, 2026) != special) {
+            ++seed;
+        }
+        auto r = Universe::Create(kPack, seed, 2026);
+        ASSERT_TRUE(r.Ok());
+        Universe& u = *r.Value();
+        const TeamId team = u.Pack().TopTeams().front();
+        ASSERT_TRUE(u.UserCommandRun(team, "control", {"on"}).Ok());
+        ASSERT_TRUE(u.UserCommandRun(team, "delegate", {"draft", "user"}).Ok());
+        ASSERT_TRUE(u.AdvanceTo(u.NextDraftDay().AddDays(-5)).Ok());
+        int high = 0;
+        int best = 0;
+        for (const PlayerId id : u.DraftPool()) {
+            best = std::max(best, u.Overall(id));
+            high += u.Overall(id) > 80 ? 1 : 0;
+        }
+        EXPECT_EQ(high, special ? 1 : 0);
+        EXPECT_TRUE(special ? best >= 88 : best <= 80) << best;
+        EXPECT_TRUE(u.CheckIntegrity(true).empty());
+    }
 }
 
 // 연봉 협상 중 제시, FA 는 제시로만 계약, 다음 해로 제시액이 넘어가지 않는다

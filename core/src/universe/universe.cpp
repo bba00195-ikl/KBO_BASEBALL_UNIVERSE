@@ -843,6 +843,13 @@ void Universe::FinishSeason(LeagueSeason& ls)
         }
     }
     AppendHistory(a);
+    if (ls.league == 0) {
+        for (std::size_t i = 0; i < state.people.size(); ++i) {
+            if (state.people[i].status != PlayerStatus::Retired) {
+                state.people[i].ovrHistory.push_back({ls.year, Overall(PlayerId(static_cast<std::uint32_t>(i)))});
+            }
+        }
+    }
     SeasonAwards(ls); // 시상 (5단계 M4)
     state.archives.push_back(std::move(a));
     ls.phase = Phase::Offseason;

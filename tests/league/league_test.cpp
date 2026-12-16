@@ -105,6 +105,16 @@ TEST(League_Schedule, Futures121GamesWithDivisions)
 }
 
 // 홈이나 원정이 한 팀에 계속 몰리지 않는다: 연속 3시리즈(최대 9경기)까지
+// 2연전을 3일 칸에 넣지 않는다: 비 예비일을 뺀 편성은 9월 안에 끝난다 (포스트시즌이 10월 초에 시작)
+TEST(League_Schedule, EndsInSeptember)
+{
+    for (int year = 2026; year <= 2032; ++year) {
+        std::uint32_t next = 1;
+        const auto games = GenerateRegularSchedule(Teams(10), Season2026(), year, 0, 7, next).Value();
+        EXPECT_LE(games.back().date, kbu::calendar::Date::FromMmdd(year, 922)) << year << " " << games.back().date.ToString();
+    }
+}
+
 TEST(League_Schedule, HomeAndAwayStreaksAreShort)
 {
     auto longest = [](const std::vector<ScheduledGame>& games, TeamId team) {

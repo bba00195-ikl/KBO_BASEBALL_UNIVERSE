@@ -66,7 +66,7 @@ void UKbuSession::SettingsChanged()
 	{
 		Hands->Settings = PlaySettings();
 	}
-	if (Playing && Human())
+	if (Playing && Human() && !Drill)
 	{
 		ControlConfig C = Playing->Game().Control();
 		C.pitching[Side] = bPitch;
@@ -93,6 +93,7 @@ void UKbuSession::Enter(TSharedRef<FKbuMatch> Next, int32 InSide)
 	Side = InSide;
 	Hands = Human() ? MakeShared<FKbuInput>(Next, PlaySettings()) : TSharedPtr<FKbuInput>();
 	bSkip = false;
+	bHold = false;
 	Speed = 1.0f;
 	Go(EKbuScreen::Game);
 }
@@ -133,6 +134,70 @@ bool UKbuSession::StartFriendly(kbu::TeamId Away, kbu::TeamId Home, int32 InSide
 	bNight = FriendlyTime != 0;
 	Enter(Next, InSide);
 	return true;
+}
+
+bool UKbuSession::NextDrill(FString& OutError)
+{
+	const TSharedPtr<FKbuCoreData> Core = Data();
+	const TSharedRef<FKbuMatch> Next = MakeShared<FKbuMatch>(Core.ToSharedRef());
+	if (!Next->Start(Drill->Setup(*Core, FPlatformTime::Cycles64() % 1000000 + 1), Drill->Control(), OutError))
+	{
+		return false;
+	}
+	const float Keep = Playing ? Speed : 1.0f;
+	DrillWait = 0.0;
+	++DrillRound;
+	bNight = FriendlyTime != 0;
+	bLive = false;
+	Clip.Reset();
+	Enter(Next, Drill->Side());
+	Speed = Keep;
+	return true;
+}
+
+bool UKbuSession::StartPractice(const FKbuPractice& Plan)
+{
+	Message = !Data() || Plan.Mine == Plan.Rival ? TEXT("서로 다른 두 팀을 고르세요") : TEXT("");
+	DrillScore = FKbuPracticeScore();
+	DrillSkill = FKbuSkill();
+	DrillRound = 0;
+	Drill = Plan;
+	if (!Message.IsEmpty() || !NextDrill(Message))
+	{
+		Drill.Reset();
+		Touch();
+		return false;
+	}
+	return true;
+}
+
+FKbuPracticeScore UKbuSession::PracticeScore() const
+{
+	FKbuPracticeScore Out = DrillScore;
+	if (Playing && Drill)
+	{
+		Out.Add(Drill->Count(*Playing));
+	}
+	return Out;
+}
+
+FKbuSkill UKbuSession::PracticeSkill() const
+{
+	FKbuSkill Out = DrillSkill;
+	if (Hands)
+	{
+		Out.Add(Hands->Skill());
+	}
+	return Out;
+}
+
+void UKbuSession::ResetPractice()
+{
+	if (Drill && NextDrill(Message)) // 새 묶음부터 다시 센다
+	{
+		DrillScore = FKbuPracticeScore();
+		DrillSkill = FKbuSkill();
+	}
 }
 
 FString UKbuSession::SaveDirectory()
@@ -233,8 +298,9 @@ void UKbuSession::LeaveMatch()
 	{
 		Club->FinishLiveMatch();
 	}
-	Go(bLive ? EKbuScreen::Franchise : EKbuScreen::Title);
+	Go(bLive ? EKbuScreen::Franchise : Drill ? EKbuScreen::Practice : EKbuScreen::Title);
 	bLive = false;
+	Drill.Reset();
 }
 
 void UKbuSession::ApplyQuality() const
@@ -277,7 +343,7 @@ void UKbuSession::Tick(double RealSec)
 			Touch();
 		}
 	}
-	if (!Playing)
+	if (!Playing || bHold)
 	{
 		return;
 	}
@@ -289,6 +355,17 @@ void UKbuSession::Tick(double RealSec)
 			StopClip();
 		}
 		return;
+	}
+	if (Drill && Drill->Over(*Playing))
+	{
+		DrillWait += RealSec;
+		if (DrillWait > 1.2) // 결과를 보고 나서 다시 시작
+		{
+			DrillScore = PracticeScore();
+			DrillSkill = PracticeSkill();
+			NextDrill(Message);
+			return;
+		}
 	}
 	const bool bPaused = Hands && Hands->Paused();
 	auto Asking = [this] { return Hands && (!Hands->Prompt().Title.IsEmpty() || !Hands->Prompt().Options.IsEmpty()); };

@@ -58,6 +58,14 @@ struct SaveOptions
 // 저장 후 이미 저장된 지난 시즌 경기는 메모리에서 내린다 (그래서 Universe& 를 받는다).
 Status SaveUniverse(universe::Universe& u, const std::filesystem::path& file, const SaveOptions& opt = {});
 
+// 저장 목록에 보여 줄 내용만 빨리 읽는다
+struct SaveInfo
+{
+    std::string date;
+    std::string team; // 사용자 구단 (예전 저장이면 빈 값)
+};
+Result<SaveInfo> PeekSave(const std::filesystem::path& file);
+
 struct LoadOptions
 {
     std::filesystem::path packDir; // 비우면 저장된 경로

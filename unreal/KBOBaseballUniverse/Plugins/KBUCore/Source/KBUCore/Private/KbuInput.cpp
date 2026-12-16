@@ -472,6 +472,9 @@ void FKbuInput::SubmitPitch(double Quality)
 	H.input.meterQuality = FMath::Clamp(Quality, 0.0, 1.0);
 	H.input.fullEffort = bFullEffort;
 	Meter = EMeter::Done;
+	++Done.Pitches;
+	Done.Quality += H.input.meterQuality;
+	Done.LastQuality = H.input.meterQuality;
 	Answered(Match->Game().SubmitPitch(Request->seq, H));
 }
 
@@ -574,6 +577,10 @@ void FKbuInput::SubmitSwing(SwingChoice Choice, double TimingMs)
 	if (Choice == SwingChoice::Swing)
 	{
 		LastTiming = TimingMs;
+		++Done.Swings;
+		Done.OnTime += FMath::Abs(TimingMs) < 12.0 ? 1 : 0;
+		Done.OffMs += FMath::Abs(TimingMs);
+		Done.SignedMs += TimingMs;
 		if (Settings.Bat != EKbuBatKind::Timing)
 		{
 			const bool bZone = Settings.Bat == EKbuBatKind::Zone;

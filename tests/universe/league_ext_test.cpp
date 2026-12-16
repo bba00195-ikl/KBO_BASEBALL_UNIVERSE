@@ -345,6 +345,43 @@ TEST(LeagueExt_User, DraftClassOpensEarlyForUser)
     EXPECT_TRUE(w.CheckIntegrity(true).empty());
 }
 
+// 신인은 OVR 80 까지, 10년에 한 번꼴로 특급 신인 한 명
+TEST(LeagueExt_Draft, OverallCapAndGenerationalProspect)
+{
+    int years = 0;
+    int last = 0;
+    for (int y = 2030; y < 2430; ++y) {
+        if (Universe::GenerationalYear(7, y)) {
+            EXPECT_TRUE(last == 0 || (y - last >= 5 && y - last <= 15)) << last << " " << y;
+            last = y;
+            ++years;
+        }
+    }
+    EXPECT_EQ(years, 40);
+    for (const bool special : {false, true}) {
+        std::uint64_t seed = 1;
+        while (Universe::GenerationalYear(seed, 2026) != special) {
+            ++seed;
+        }
+        auto r = Universe::Create(kPack, seed, 2026);
+        ASSERT_TRUE(r.Ok());
+        Universe& u = *r.Value();
+        const TeamId team = u.Pack().TopTeams().front();
+        ASSERT_TRUE(u.UserCommandRun(team, "control", {"on"}).Ok());
+        ASSERT_TRUE(u.UserCommandRun(team, "delegate", {"draft", "user"}).Ok());
+        ASSERT_TRUE(u.AdvanceTo(u.NextDraftDay().AddDays(-5)).Ok());
+        int high = 0;
+        int best = 0;
+        for (const PlayerId id : u.DraftPool()) {
+            best = std::max(best, u.Overall(id));
+            high += u.Overall(id) > 80 ? 1 : 0;
+        }
+        EXPECT_EQ(high, special ? 1 : 0);
+        EXPECT_TRUE(special ? best >= 88 : best <= 80) << best;
+        EXPECT_TRUE(u.CheckIntegrity(true).empty());
+    }
+}
+
 // 연봉 협상 중 제시, FA 는 제시로만 계약, 다음 해로 제시액이 넘어가지 않는다
 TEST(LeagueExt_User, SalaryOfferAndFreeAgentRules)
 {

@@ -857,7 +857,9 @@ bool FKbuFranchiseTest::RunTest(const FString&)
 		{
 			TestTrue(TEXT("진행 시작"), F.Advance(EKbuAdvance::NextGame));
 			TSharedPtr<FKbuMatch> Match;
-			for (int32 Guard = 0; F.Advancing() && Guard < 600000; ++Guard)
+			// 반복 횟수로 끊으면 컴퓨터가 바쁠 때 코어보다 먼저 포기한다. 실제 시간으로 기다린다
+			const double Until = FPlatformTime::Seconds() + 180.0;
+			while (F.Advancing() && FPlatformTime::Seconds() < Until)
 			{
 				if (!Match)
 				{
@@ -879,6 +881,10 @@ bool FKbuFranchiseTest::RunTest(const FString&)
 					++Shown;
 					Match.Reset();
 					F.FinishLiveMatch();
+				}
+				else if (Match->Replay().CaughtUp())
+				{
+					FPlatformProcess::Sleep(0.0002f); // 코어가 다음 공을 계산할 시간
 				}
 			}
 			TestFalse(TEXT("진행 끝"), F.Advancing());

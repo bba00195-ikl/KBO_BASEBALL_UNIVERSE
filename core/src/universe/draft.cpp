@@ -226,8 +226,40 @@ double Universe::DraftScout(TeamId team, PlayerId id, Date draftDay) const
     return future + r.Normal(0.0, sd);
 }
 
+bool Universe::GenerationalYear(std::uint64_t seed, int year)
+{
+    random::Rng rng(random::DeriveSeed(random::DeriveSeed(seed, "generational"), static_cast<std::uint64_t>(year / 10)));
+    return year % 10 == 2 + static_cast<int>(rng.NextBelow(6));
+}
+
+void Universe::ShiftProspect(PlayerId id, int by)
+{
+    domain::Player& pl = pack.players[id.value];
+    Person& p = state.people[id.value];
+    auto move = [by](std::uint8_t& v) { v = static_cast<std::uint8_t>(std::clamp(static_cast<int>(v) + by, 1, 99)); };
+    if (pl.role == domain::RegisteredRole::Pitcher) {
+        for (const PitAttr a : {PitAttr::Stf, PitAttr::Ctl, PitAttr::Brk, PitAttr::Cmd}) {
+            const auto k = static_cast<std::size_t>(a);
+            move(p.basePit[k]);
+            pl.pit[k] = p.basePit[k];
+            p.potPit[k] = std::max(p.potPit[k], p.basePit[k]);
+        }
+        p.baseVelo = std::clamp(p.baseVelo + 0.15 * by, 125.0, 158.0);
+        pl.fastballKmh = p.baseVelo;
+        p.potVelo = std::max(p.potVelo, p.baseVelo);
+        return;
+    }
+    for (const BatAttr a : {BatAttr::ConL, BatAttr::ConR, BatAttr::PowL, BatAttr::PowR, BatAttr::Eye}) {
+        const auto k = static_cast<std::size_t>(a);
+        move(p.baseBat[k]);
+        pl.bat[k] = p.baseBat[k];
+        p.potBat[k] = std::max(p.potBat[k], p.baseBat[k]);
+    }
+}
+
 void Universe::OpenDraftClass(Date draftDay)
 {
+    const std::size_t first = pack.players.size();
     const int year = draftDay.Year();
     random::Rng rng = RngFor("draft-class", draftDay, 0);
     const int n = static_cast<int>(career.draftClassSize);
@@ -255,6 +287,31 @@ void Universe::OpenDraftClass(Date draftDay)
         InitPotentials(person, pl, year + 1, key);
         ++state.generatedPlayers;
         AddPlayer(std::move(pl), std::move(person));
+    }
+    // 신인은 입단 때 OVR 80 까지 (사용자 지정 2026-12-16). 잠재력은 남겨 두어 커서 스타가 될 수 있다.
+    // 예외로 10년에 한 번꼴로 첫해부터 리그를 휩쓸 신인이 한 명 나온다.
+    random::Rng pick = RngFor("draft-top", draftDay, 0);
+    PlayerId star;
+    if (GenerationalYear(state.seed, year)) {
+        for (std::size_t i = first; i < pack.players.size(); ++i) {
+            const PlayerId id(static_cast<std::uint32_t>(i));
+            star = !star.IsValid() || OverallKey(id) > OverallKey(star) ? id : star;
+        }
+        const int goal = 88 + static_cast<int>(pick.NextBelow(5));
+        for (int k = 0; k < 99 && Overall(star) < goal; ++k) {
+            ShiftProspect(star, 1);
+        }
+        notices.push_back(std::to_string(year) + " 신인 드래프트에 10년에 한 번 나올 선수: " + pack.players[star.value].nameKo);
+    }
+    for (std::size_t i = first; i < pack.players.size(); ++i) {
+        const PlayerId id(static_cast<std::uint32_t>(i));
+        if (id == star || Overall(id) <= 80) {
+            continue;
+        }
+        const int cap = 76 + static_cast<int>(pick.NextBelow(5)); // 모두 80 에 몰리지 않게
+        for (int k = 0; k < 99 && Overall(id) > cap; ++k) {
+            ShiftProspect(id, -1);
+        }
     }
 }
 

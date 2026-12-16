@@ -100,6 +100,8 @@ public:
     // 신인 드래프트 (지명일 전 공개): 다음 지명일, 지명 전 지원자, 우리 스카우트의 평가 (지명 AI 와 같은 값)
     calendar::Date NextDraftDay() const;
     std::vector<PlayerId> DraftPool() const;
+    // 10년에 한 번꼴인 특급 신인이 나오는 해인가. 10년 묶음마다 한 해, 간격 5~15년
+    static bool GenerationalYear(std::uint64_t seed, int year);
     double DraftScout(TeamId team, PlayerId id, calendar::Date draftDay) const;
     TeamId PickOwner(int year, int round, TeamId original) const;
     const TeamFinance* Finance(TeamId team) const;
@@ -220,6 +222,7 @@ private:
     Staff MakeStaff(random::Rng& rng, StaffRole role, int year) const;
 
     // ---- 드래프트 (draft.cpp) ----
+    void ShiftProspect(PlayerId id, int by); // 신인의 현재 능력치를 고르게 올리거나 내린다 (잠재력은 그대로 이상)
     void OpenDraftClass(calendar::Date draftDay); // 지원자 생성 (지명일 기준 난수라 공개 시점과 무관하게 같은 선수)
     void RunDraft(calendar::Date today);
     void RunSecondDraft(calendar::Date today);

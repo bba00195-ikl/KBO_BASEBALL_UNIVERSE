@@ -2580,9 +2580,9 @@ TSharedRef<SWidget> SKbuUi::Ready()
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Text(TEXT("올 시즌 상대 전적"), 13, Soft)]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Text(Wins + Losses + Ties == 0 ? FString(TEXT("첫 만남")) : FString::Printf(TEXT("%d승 %d패"), Wins, Losses) + (Ties > 0 ? FString::Printf(TEXT(" %d무"), Ties) : FString()), 22, KbuInk, true)]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Text(TEXT("타순은 지난 경기 기준입니다"), 13, Soft)]]);
-	Put(496, 84, SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight()[Text(DayKo(G->date, false), 17, KbuInk, true)]
-		+ SVerticalBox::Slot().AutoHeight()[Text(KbuToFString(W.Pack().GetStadium(W.Pack().GetTeam(G->home).homeStadium).nameKo), 14, Soft)]);
+	Put(534, 728, SNew(SVerticalBox) // 구장 이름이 길어도 잔디 그림에 닿지 않는 자리
+		+ SVerticalBox::Slot().AutoHeight()[Text(DayKo(G->date, false), 13, Soft)]
+		+ SVerticalBox::Slot().AutoHeight()[Text(KbuToFString(W.Pack().GetStadium(W.Pack().GetTeam(G->home).homeStadium).nameKo), 18, KbuInk, true)]);
 
 	// 경기 방식 넷. 고르면 바로 시작한다
 	const TPair<const TCHAR*, const TCHAR*> Modes[] = {{TEXT("직접 플레이"), TEXT("처음부터 끝까지 직접")}, {TEXT("승부처만 플레이"), TEXT("중요한 순간에만 직접")}, {TEXT("관전"), TEXT("3D 중계로 보기")}, {TEXT("결과만 보기"), TEXT("바로 경기 결과로")}};

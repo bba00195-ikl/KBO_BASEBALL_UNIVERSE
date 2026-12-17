@@ -1,6 +1,6 @@
 """잠실 모형과 표면 무늬를 언리얼 에셋(/Game/Stadiums)으로 가져온다. tools/stadium/build.ps1 이 부른다.
 
-환경 변수 KBU_STADIUM_SRC: fbx 와 png 가 있는 폴더, KBU_STADIUM_PARK: Jamsil(기본), NewJamsil, Daegu
+환경 변수 KBU_STADIUM_SRC: fbx 와 png 가 있는 폴더, KBU_STADIUM_PARK: Jamsil(기본), NewJamsil, Daegu, Landers
 NewJamsil 은 잠실야구장 쪽에서 만든 무늬·바탕 재질·의자를 함께 쓰고, 자기 재질(oly*)과 모형만 새로 만든다.
 바탕 재질(M_*)은 셰이더를 다시 만드는 데 오래 걸려, 이미 있으면 그대로 쓴다. 바꾸려면 KBU_STADIUM_ALL=1
 """
@@ -38,7 +38,7 @@ if PARK == "Jamsil":
     bring(png, ROOT + "/Textures")
 tex = {}
 if PARK != "Jamsil":
-    png = [f for f in png if f.startswith("T_DaeguCard")]   # 대구 나무의 잎 그림 (trees.py)
+    png = [f for f in png if f.startswith({"Daegu": "T_DaeguCard", "Landers": "T_Card"}.get(PARK, "-"))]   # 나무의 잎 그림 (trees.py)
     bring(png, ROOT + "/Textures")
     for path in lib.list_assets(ROOT + "/Textures", include_folder=False):
         t = lib.load_asset(path)
@@ -46,7 +46,7 @@ if PARK != "Jamsil":
 for f in png:
     n = f[:-4]
     t = tex[n] = lib.load_asset(f"{ROOT}/Textures/{n}")
-    if n.startswith("T_DaeguCard") and n.endswith("_C"):   # 잎: 멀어져도 성겨지지 않게 투명한 넓이를 지킨다
+    if n.startswith(("T_Card", "T_DaeguCard")) and n.endswith("_C"):   # 잎: 멀어져도 성겨지지 않게 투명한 넓이를 지킨다
         t.set_editor_property("srgb", True)
         t.set_editor_property("never_stream", True)
         t.set_editor_property("do_scale_mips_for_alpha_coverage", True)
@@ -205,6 +205,35 @@ else:
     mel.recompile_material(glass)
     lib.save_loaded_asset(glass)
 
+leaf = None
+if PARK == "Landers" and os.environ.get("KBU_STADIUM_ALL") == "ground":
+    lib.delete_asset(f"{ROOT}/Materials/M_KbuLeaf")
+if lib.does_asset_exist(f"{ROOT}/Materials/M_KbuLeaf"):
+    leaf = lib.load_asset(f"{ROOT}/Materials/M_KbuLeaf")
+elif PARK == "Landers":                          # 잎: 오려 낸 그림, 앞뒤 모두 보이고 햇빛이 지나온다
+    leaf = new_material("M_KbuLeaf")
+    leaf.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
+    leaf.set_editor_property("opacity_mask_clip_value", 0.4)
+    leaf.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
+    leaf.set_editor_property("two_sided", True)
+    g = Graph(leaf)
+    uv = g.node("TextureCoordinate")
+    card = g.tex("Card", "T_CardBroad_C", uv, unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
+    turn = g.node("LinearInterpolate")           # 나무마다 조금씩 다른 색
+    g.link(g.node("VectorParameter", parameter_name="Color", default_value=unreal.LinearColor(1, 1, 1, 1)), turn, "A")
+    g.link(g.node("VectorParameter", parameter_name="Other", default_value=unreal.LinearColor(1, 1, 1, 1)), turn, "B")
+    g.link(g.node("PerInstanceRandom"), turn, "Alpha")
+    base = g.op("Multiply", g.op("Multiply", card, turn, "RGB"), g.node("VertexColor"), "", "R")
+    g.out(base, P.MP_BASE_COLOR)
+    g.out(g.op("Multiply", base, g.node("VectorParameter", parameter_name="Through", default_value=unreal.LinearColor(0.95, 1.05, 0.40, 1))), P.MP_SUBSURFACE_COLOR)
+    g.out(card, P.MP_OPACITY_MASK, "A")
+    g.out(g.op("Multiply", g.tex("CardN", "T_CardBroad_N", uv, NORMAL), g.node("TwoSidedSign")), P.MP_NORMAL)   # 뒷면도 나무 둘레의 법선을 그대로 쓴다
+    g.out(g.scalar("Roughness", 0.72), P.MP_ROUGHNESS)
+    g.out(g.scalar("Specular", 0.22), P.MP_SPECULAR)
+    mel.recompile_material(leaf)
+    lib.save_loaded_asset(leaf)
+
+
 def photo(name, path):
     """사진 한 장을 그대로 입힌 재질. 셰이더를 만들어야 해서 처음 한 번은 materials 단계에서 부른다"""
     t = unreal.AssetImportTask()
@@ -268,6 +297,13 @@ KIND = {
 OF = dict(truss="metal", fascia="metal", kbo_red="paint", kbo_dark="paint", kbo_yellow="paint", kbo_amber="paint", kbo_blue="paint", kbo_sky="paint", wood="paint", booth="paint", sky="paint", concrete="concrete", step="concrete", white="concrete", roof="metal", steel="metal", rail="metal", tower="concrete", glass="glass", window="glass",
           dirt="dirt", track="dirt", turf="grass", tree="grass", hill="grass", road="road", seat="plastic", label="plastic", plate="plastic", bat="plastic",
           bench="dirt", seam="metal", soft="paint", water="glass", glasswall="glass", lane="paint", lawn="grass", leaf="grass", olyroof="metal", olyunder="metal", olytruss="paint", olymark="paint", olywhite="concrete", olyconc="concrete", olystep="concrete", olyseam="concrete", olyplant="grass", olypave="road", olypaveb="concrete", olydeck="concrete", olyrim="metal", olydome="metal", olyrib="concrete", olywall="concrete", olyslab="concrete", olytrack="dirt", olycourt="dirt", olywarn="dirt", olygrid="metal", olyasphalt="road", olywood="grass", olyclub="cloth", olycity="road", olygap="paint", olycushion="cloth", olycarpet="cloth", olypipe="metal", olydesk="paint", olytable="paint", olyfence="cloth", olyfold="concrete", trunk="dirt", paving="concrete", curb="concrete", shirt="cloth", pants="cloth", skin="cloth", hair="cloth",
+          lanconc="concrete", lanstep="concrete", lanwall="concrete", lanbeige="concrete", lanpink="concrete", lanpave="concrete", lancurb="concrete", lanstad="concrete", lanstadb="concrete", landrum="concrete", lanpier="paint", langlassb="paint", lanmemb="cloth", lanmastb="metal", lanhousing="paint", lanapt="concrete", lanaptb="concrete", lanaptc="concrete",
+          lanrail="metal", lantruss="metal", lanmast="metal", lanframer="metal", lanframeb="metal", landome="metal", lanledge="paint", langlass="paint",
+          langreen="paint", lanred="paint", lanyellow="paint", lanorange="paint", lansky="paint", lannavy="paint", lanlime="paint", lanpurple="paint", lanwood="paint", lanredfloor="paint", lanmark="paint", lanlogo="paint", lanmarka="paint", lanmarkb="paint", lanmarkc="paint", lanmarkd="paint", lanline="paint",
+          lanpad="cloth", lanpadb="cloth", lanroof="cloth", lanunder="cloth", lanmem="cloth", lanthatch="cloth",
+          langrassa="grass", langrassb="grass", lanturf="grass", lanturfr="grass", lanlawn="grass", lanolive="paint", lanbush="grass", lanwood2="grass", lanhill="grass",
+          lantrack="dirt", landrag="dirt", landry="dirt", lanwet="dirt", lanrake="dirt", lantrackb="dirt", langrime="cloth", langrimeb="dirt",
+          lanasphalt="road", lancity="road", lanroad="road",
           dgblue="plastic", dgazure="plastic", dgteal="plastic", dgvip="plastic", dgdesk="plastic", dgdeskt="plastic", dgconc="concrete", dgstep="concrete", dgwhite="concrete", dgbeam="concrete", dgskin="metal", dgskinb="metal", dgroof="metal", dgunder="metal", dgtruss="metal", dgdark="paint",
           dgpad="cloth", dgnavy="cloth", dgglass="glass", dgwin="glass", dgledge="metal", dgrail="metal", dgpipe="metal", dgstage="plastic", dglive="grass", dgtent="cloth", dgwall="concrete", dgfloor="concrete", dgrubber="concrete",
           dgtrack="dirt", dgpave="concrete", dgroad="road", dgbike="road", dghill="grass", dgsoil="dirt", dglawn="grass", dgwater="glass", dgpark="concrete", dgcity="concrete", dgmount="grass")
@@ -282,7 +318,7 @@ def linear(rgb):
 made = {}
 
 
-OWN = re.compile({"NewJamsil": "oly", "Daegu": "dg"}.get(PARK, ""))   # 이 구장에만 있는 재질
+OWN = re.compile({"NewJamsil": "oly", "Daegu": "dg", "Landers": "lan(?!e$)"}.get(PARK, ""))   # 이 구장에만 있는 재질
 
 
 def instance(name, parent, color, kind=None, **over):
@@ -312,7 +348,7 @@ for name, rgb, kind, over in (
         ("Field_Grass", "41602F", "grass", {}), ("Field_GrassLight", "4D7038", "grass", {}), ("Field_Jamsil", "4A6A35", "grass", {"StripeAmount": 0.085, "CrossAmount": 0.085, "StripeFreq": 1 / 11}),
         ("Field_Turf", "43612F", "grass", {"StripeAmount": 0.085, "CrossAmount": 0.085, "StripeFreq": 1 / 11}),   # 홈 뒤 인조잔디: 잔디와 이어지고 조금만 짙다
         ("Field_Infield", "4A6A35", "grass", {"StripeAmount": 0.085, "CrossAmount": 0.085, "StripeFreq": 1 / 4.5}),
-        ("Field_Dirt", "AB7353", "dirt", {"MacroAmount": 0.25, "MidAmount": 0.30, "MidTiling": 0.17}), ("Field_Chalk", "E9E7E0", "dirt", {"DetailAmount": 0.9, "MacroAmount": 0.2})):
+        ("Field_Dirt", "AB7353", "dirt", {"MacroAmount": 0.32, "MidAmount": 0.42, "MidTiling": 0.21}), ("Field_Chalk", "E9E7E0", "dirt", {"DetailAmount": 0.9, "MacroAmount": 0.2})):
     mi = instance(name, base_world, linear(rgb), kind, **{"Specular": 0.15, "MacroAmount": 0.16, "FarAmount": 0.25, "MidAmount": 0.16, **over})
     if kind == "grass":
         mel.set_material_instance_vector_parameter_value(mi, "Warm", unreal.LinearColor(1.22, 1.06, 0.80, 1))
@@ -321,6 +357,90 @@ for name, rgb, kind, over in (
             mel.set_material_instance_vector_parameter_value(mi, "StripeWay", unreal.LinearColor(0.7071, 0.7071, 0, 0))
         mel.update_material_instance(mi)
         lib.save_loaded_asset(mi)
+
+
+if PARK == "Landers":   # 게임이 까는 판: 내야 잔디, 짙은 적갈색 흙, 마운드
+    for name, rgb, kind, over in (("lanfieldgrass", "547434", "grass", {}), ("lanfieldin", "50722F", "grass", {"StripeAmount": 0.05, "CrossAmount": 0.03, "DetailAmount": 1.5, "BumpAmount": 1.4, "StripeFreq": 1 / 4.5}),
+                                  ("lanfielddirt", "744A33", "dirt", {"DetailAmount": 1.5, "BumpAmount": 1.5, "MacroAmount": 0.30, "MidAmount": 0.36, "MidTiling": 0.21}), ("lanfieldmound", "94694F", "dirt", {"MacroAmount": 0.25, "MidAmount": 0.25})):
+        mi = instance(name, base_world, linear(rgb), kind, **{"Specular": 0.15, "MacroAmount": 0.20, "FarAmount": 0.10, "MidAmount": 0.12, **over})
+        if kind == "grass":
+            mel.set_material_instance_vector_parameter_value(mi, "Warm", unreal.LinearColor(1.22, 1.06, 0.80, 1))
+            mel.set_material_instance_scalar_parameter_value(mi, "PatchAmount", 1.3)
+            mel.set_material_instance_vector_parameter_value(mi, "StripeWay", unreal.LinearColor(0.7071, 0.7071, 0, 0))
+            mel.update_material_instance(mi)
+            lib.save_loaded_asset(mi)
+
+
+def landers_material(key, color):
+    """랜더스필드에만 있는 표면. 값이 따로 없으면 종류의 기본값"""
+    ground = dict(Specular=0.15, MacroAmount=0.20, FarAmount=0.10, MidAmount=0.12)
+    if key == "lanclear":
+        return instance(key, glass, color, Opacity=0.10)
+    if key in ("langrassa", "langrassb", "lantrack", "landrag", "landry", "lanwet", "lanrake", "lantrackb"):
+        mi = instance(key, base_world, color, OF[key], **({"DetailAmount": 1.5, "BumpAmount": 1.4} if key.startswith("langrass") else {}), **ground)
+        if key.startswith("langrass"):
+            mel.set_material_instance_vector_parameter_value(mi, "Warm", unreal.LinearColor(1.12, 1.03, 0.82, 1))
+            mel.set_material_instance_scalar_parameter_value(mi, "PatchAmount", 1.3)
+            mel.update_material_instance(mi)
+            lib.save_loaded_asset(mi)
+        return mi
+    if key.startswith("lancard"):   # 나뭇잎
+        kind = key[7:]
+        a, b = {"Broad": ((0.46, 0.52, 0.54), (0.76, 0.75, 0.66)), "Pine": ((0.60, 0.64, 0.68), (0.92, 0.90, 0.80)), "Meta": ((1.00, 1.04, 0.74), (1.36, 1.28, 0.82)), "Bloom": ((0.85, 0.85, 0.85), (1.15, 1.10, 1.10))}[kind]
+        mi = instance(key, leaf, unreal.LinearColor(*a, 1))
+        mel.set_material_instance_vector_parameter_value(mi, "Other", unreal.LinearColor(*b, 1))
+        mel.set_material_instance_vector_parameter_value(mi, "Through", unreal.LinearColor(0.60, 0.70, 0.26, 1))
+        for pin, suffix in (("Card", "C"), ("CardN", "N")):
+            mel.set_material_instance_texture_parameter_value(mi, pin, tex[f"T_Card{kind}_{suffix}"])
+        mel.update_material_instance(mi)
+        lib.save_loaded_asset(mi)
+        return mi
+    if key.startswith("lanrd"):      # 칠한 강관
+        return instance(key, base_mesh, color, "paint", Metallic=0.0, Roughness=0.5)
+    if key.startswith("lantent") or key == "lanparasol":   # 천: 햇빛이 조금 비쳐 나온다
+        return instance(key, base_mesh, color, "cloth", Glow=0.06, Roughness=0.8, Specular=0.2, DetailAmount=0.4)
+    if key.startswith("lanmat"):     # 돗자리
+        return instance(key, base_mesh, color, "cloth", Tiling=1.5, Specular=0.2, DetailAmount=0.8)
+    if key in ("lanstraw", "lanlog"):   # 결이 있는 짚과 나무
+        return instance(key, base_mesh, color, "grass", Tiling=1.4, MacroU=0.8, MacroV=0.2, MacroAmount=0.4, DetailAmount=1.3, BumpAmount=1.6, Specular=0.1)
+    if key.startswith("lanbark"):
+        return instance(key, base_mesh, color, "dirt", Tiling=1.6, MacroU=0.9, MacroV=0.12, MacroAmount=0.5, BumpAmount=1.6, Specular=0.1)
+    if key == "lanturf":   # 파울 지역: 무늬 없는 청록색 인조잔디 [사진]
+        mi = instance(key, base_world, color, "grass", Specular=0.12, MacroAmount=0.16, FarAmount=0.10, MidAmount=0.12, DetailAmount=0.9, BumpAmount=0.8)
+        mel.set_material_instance_vector_parameter_value(mi, "Warm", unreal.LinearColor(1.04, 1.02, 0.97, 1))
+        mel.update_material_instance(mi)
+        lib.save_loaded_asset(mi)
+        return mi
+    if key in ("lanturfr", "lanlogo", "lanline", "lanmarka", "lanmarkb", "lanmarkc", "lanmarkd"):   # 인조잔디와 그 위의 칠
+        return instance(key, base_world, color, "grass", Specular=0.12, MacroAmount=0.14, FarAmount=0.2, MidAmount=0.14, DetailAmount=0.6, BumpAmount=0.6)
+    if key == "lanbronze":   # 영구결번 테: 손때가 탄 청동
+        return instance(key, base_mesh, color, "metal", Metallic=0.75, Roughness=0.42, Specular=0.5, MacroAmount=0.3, DetailAmount=0.8)
+    if key in ("lanplate", "lannumber"):   # 매끈하게 칠한 판과 숫자
+        return instance(key, base_mesh, color, "paint", Roughness=0.38, MacroAmount=0.04, FarAmount=0.0, DetailAmount=0.15, BumpAmount=0.1)
+    extra = {}
+    if key in ("lanconc", "lanstep", "lanbeige", "lanstad", "lanstadb", "lanpink"):   # 빗물 자국과 기공이 남은 콘크리트
+        extra.update(MacroU=0.11, MacroV=0.022, MacroAmount=0.62, FarAmount=0.34, DetailAmount=1.3, BumpAmount=1.7)
+    if key in ("lanstad", "lanstadb", "landrum"):   # 멀리 있는 벽은 얼룩이 크게 보이지 않게
+        extra.update(MacroAmount=0.24, FarAmount=0.05, DetailAmount=0.45, BumpAmount=0.5)
+    if key in ("lanroof", "lanmem", "lanmemb"):   # 막: 하늘이 거울처럼 비치지 않는다
+        extra.update(Specular=0.1, Roughness=0.8, DetailAmount=0.3, BumpAmount=0.2)
+    if key == "lanunder":   # 막을 지나온 햇빛
+        extra.update(Glow=0.30, Specular=0.05, DetailAmount=0.3)
+    if key in ("lanwall", "lanapt", "lanaptb", "lanaptc", "lancurb"):
+        extra.update(MacroU=0.06, MacroV=0.03, MacroAmount=0.14, FarAmount=0.1, DetailAmount=0.5)
+    if key in ("lanasphalt", "lancity", "lanroad", "lanpave", "lanwood2", "lanhill", "lanlawn"):
+        extra.update(MacroU=0.02, MacroV=0.02, MacroAmount=0.2, DetailAmount=0.6)
+    if key in ("lanconc", "lanbeige", "lanmem", "lanmemb"):   # 그늘에서 되비친 빛
+        extra.update(Glow=0.05)
+    if key in ("langlass", "langlassb"):   # 하늘이 어렴풋이 비치는 유리
+        extra.update(Roughness=0.95, Specular=0.08, Glow=0.05, MacroU=0.002, MacroV=0.002, MacroAmount=0.0, DetailAmount=0.0, FarAmount=0.0, BumpAmount=0.0)
+    if key in ("lanblack", "landark", "lanhousing"):   # 얼룩진 반사 없이 고르게 어두운 판
+        extra.update(Roughness=0.8, Specular=0.2, MacroU=0.002, MacroV=0.002, MacroAmount=0.05, FarAmount=0.05, DetailAmount=0.2, BumpAmount=0.2)
+    if key == "landome":
+        extra.update(Metallic=0.0, Roughness=0.45)
+    if key in ("lanrail", "lanmast", "lantruss", "lanframer", "lanframeb"):
+        extra.update(Metallic=0.0)
+    return instance(key, base_mesh, color, OF.get(key, "paint"), **extra)
 
 
 def daegu_material(key, color):
@@ -370,6 +490,8 @@ def daegu_material(key, color):
 
 def slot_material(slot):
     key, rgb = re.match(r"(.+)_([0-9A-F]{6})(?:_\d+)?$", slot).groups()
+    if re.match("lan(?!e$)", key):
+        return landers_material(key, linear(rgb))
     if key.startswith("dg"):
         return daegu_material(key, linear(rgb))
     if key == "turf":
@@ -440,7 +562,7 @@ for n, m in meshes.items():
     for i, k in enumerate(lods):
         assert sub.set_lod_from_static_mesh(m, i + 1, meshes[k], 0, True) >= 0
     if lods:
-        sub.set_lod_screen_sizes(m, ([1.0, 0.16, 0.06, 0.028] if PARK == "Daegu" else [1.0, 0.055, 0.016])[:len(lods) + 1])
+        sub.set_lod_screen_sizes(m, ([1.0, 0.16, 0.06, 0.028] if PARK in ("Landers", "Daegu") else [1.0, 0.055, 0.016])[:len(lods) + 1])
     lib.save_loaded_asset(m)
     unreal.log(f"KBU lods {n} {sub.get_lod_count(m)} slots {len(m.static_materials)}")
 for n, m in meshes.items():

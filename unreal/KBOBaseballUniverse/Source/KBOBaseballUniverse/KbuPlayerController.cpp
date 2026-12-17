@@ -10,6 +10,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
+#include "KbuDirector.h"
 #include "KbuSession.h"
 #include "KbuStadium.h"
 #include "KbuUi.h"
@@ -356,7 +357,27 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			Fov = 7.5;
 		}
 	}
-	static const int32 Tour = [] { int32 N = FParse::Param(FCommandLine::Get(), TEXT("KbuTour")) ? 1 : 0; FParse::Value(FCommandLine::Get(), TEXT("KbuTour="), N); return N; }(); // 화면 확인용: 구장 전체 (1~11 자리)
+	static const TArray<int32> Tours = [] // 화면 확인용: 구장 전체 (1~11 자리). 여러 개면 -KbuShots 의 차례대로 (예: -KbuTour=1,4,9)
+	{
+		TArray<int32> Out;
+		FString Text;
+		if (FParse::Value(FCommandLine::Get(), TEXT("KbuTour="), Text, false))
+		{
+			TArray<FString> Parts;
+			Text.ParseIntoArray(Parts, TEXT(","));
+			for (const FString& Part : Parts)
+			{
+				Out.Add(FCString::Atoi(*Part));
+			}
+		}
+		else if (FParse::Param(FCommandLine::Get(), TEXT("KbuTour")))
+		{
+			Out.Add(1);
+		}
+		return Out;
+	}();
+	const TActorIterator<AKbuDirector> Director(GetWorld());
+	const int32 Tour = Tours.IsEmpty() ? 0 : Tours[Director ? FMath::Min(Director->ShotIndex(), Tours.Num() - 1) : 0];
 	if (Stage && Tour > 0)
 	{
 		const struct
@@ -364,7 +385,7 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			FVector From;
 			FVector To;
 			double Fov;
-		} Seats[3][11] = {{
+		} Seats[4][11] = {{
 			{FVector(-7500.0, 0.0, 5200.0), FVector(6000.0, 0.0, 300.0), 78.0},
 			{FVector(27500.0, 0.0, 17500.0), FVector(5200.0, 0.0, 0.0), 50.0},   // 외야 위 항공
 			{FVector(-3900.0, 900.0, 2080.0), FVector(9000.0, -600.0, 500.0), 88.0}, // 홈 뒤 3층
@@ -386,6 +407,17 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			{FVector(800.0, 800.0, 800.0), FVector(3000.0, 6000.0, 400.0), 82.0},    // 1루 응원단상
 			{FVector(2200.0, 200.0, 450.0), FVector(-2000.0, 0.0, 500.0), 88.0},     // 더그아웃과 포수 뒤
 			{FVector(-2450.0, 0.0, 1300.0), FVector(-700.0, 0.0, 0.0), 70.0},        // 홈 뒤 잔디의 마크
+		}, { // SSG랜더스필드. 1 은 2024-05-04 전경 사진을 찍은 자리
+			{FVector(-4795.0, -660.0, 2262.0), FVector(5205.0, -190.0, 1662.0), 73.9},
+			{FVector(-17000.0, 9000.0, 17000.0), FVector(6000.0, 0.0, 0.0), 58.0},   // 항공
+			{FVector(-5950.0, -60.0, 3080.0), FVector(7000.0, 0.0, 1300.0), 96.0},    // 홈 뒤 4층 위쪽: 지붕 밑면
+			{FVector(12300.0, 6900.0, 1320.0), FVector(800.0, -1500.0, 1100.0), 84.0}, // 바비큐존에서 본 내야
+			{FVector(3200.0, -600.0, 450.0), FVector(8600.0, -7000.0, 700.0), 76.0},   // 좌익 관중석과 그린존
+			{FVector(4000.0, 19000.0, 900.0), FVector(-1000.0, 6000.0, 2000.0), 70.0}, // 1루 쪽 바깥
+			{FVector(-1500.0, -200.0, 170.0), FVector(9000.0, 300.0, 1300.0), 84.0}, // 홈 뒤 그라운드
+			{FVector(1400.0, -700.0, 520.0), FVector(2300.0, 4500.0, 560.0), 88.0},   // 1루 더그아웃과 응원단상
+			{FVector(3200.0, 0.0, 600.0), FVector(-2600.0, 0.0, 1150.0), 92.0},      // 마운드 뒤에서 본 홈 뒤 관중석과 지붕
+			{FVector(3000.0, 600.0, 400.0), FVector(13900.0, 0.0, 2100.0), 64.0},    // 빅보드
 		}, { // 대구삼성라이온즈파크. 1·2·4·6 은 실제 사진과 비슷한 자리
 			{FVector(-5600.0, -700.0, 2760.0), FVector(6000.0, 300.0, 100.0), 84.0},   // 홈 뒤 5층
 			{FVector(28500.0, 4000.0, 13500.0), FVector(2800.0, 200.0, 400.0), 55.0},  // 외야 위 항공
@@ -400,7 +432,8 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			{FVector(2800.0, -6650.0, 1560.0), FVector(3360.0, -7760.0, 1710.0), 46.0}, // 영구결번판
 		}};
 		const TActorIterator<AKbuStadium> Park(GetWorld());
-		const auto& Seat = Seats[Park && Park->IsNewJamsil() ? 1 : Park && Park->IsDaegu() ? 2 : 0][FMath::Clamp(Tour, 1, Park && Park->IsDaegu() ? 11 : 10) - 1];
+		const int32 Kind = Park ? Park->ModelKind() : 0;
+		const auto& Seat = Seats[FMath::Max(Kind, 1) - 1][FMath::Clamp(Tour, 1, Kind == 4 ? 11 : 10) - 1];
 		Shot = 101;
 		From = Seat.From;
 		To = Seat.To;

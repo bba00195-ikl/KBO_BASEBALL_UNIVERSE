@@ -1930,7 +1930,7 @@ for f in me.polygons:
 chairs = [p.build() for p in parts.all_parts()]
 os.makedirs(OUT, exist_ok=True)
 tree_kit.cards(PREVIEW or OUT)                              # 잎 그림. 나무 모형은 trees.py, 이름만 대구 것으로 바꾼다 (다른 구장이 따로 가져와도 겹치지 않게)
-woods = [o for o in tree_kit.all_trees(PREVIEW) if "Pine" not in o.name]   # 메타세쿼이아는 쓰지 않는다
+woods = [o for o in tree_kit.all_trees(PREVIEW) if not any(k in o.name for k in ("Pine", "Shrub", "Bloom"))]   # 메타세쿼이아와 떨기나무는 쓰지 않는다
 for ob in woods:
     ob.name = ob.name.replace("SM_", "SM_Daegu")
 for mat in bpy.data.materials:

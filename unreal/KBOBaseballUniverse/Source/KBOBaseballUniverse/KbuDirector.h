@@ -68,6 +68,17 @@ private:
 	double FeetLeft = 0.0;
 	void MeasureFeet(float DeltaSeconds);
 	void TakeShots(float DeltaSeconds);
+public:
+	int32 ShotIndex() const // 이번에 찍을 화면의 차례. 찍은 다음 프레임부터 넘어간다
+	{
+		int32 N = 0;
+		for (const float At : Shots)
+		{
+			N += Clock > At + 0.4f ? 1 : 0;
+		}
+		return N;
+	}
+private:
 	void StartMatch();
 	void DressTeams(int32 Batting);
 	void ShowPawns(float DeltaSeconds);

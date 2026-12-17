@@ -4,7 +4,7 @@
    "id": "kbo:team_lg",
    "nameKo": "LG 트윈스",
    "shortName": "LG",
-   "homeStadium": "kbo:stadium_jamsil",
+   "homeStadium": "kbo:stadium_new_jamsil",
    "level": "first",
    "manager": {
     "aggression": 0.63,
@@ -131,7 +131,7 @@
    "id": "kbo:team_doosan",
    "nameKo": "두산 베어스",
    "shortName": "두산",
-   "homeStadium": "kbo:stadium_jamsil",
+   "homeStadium": "kbo:stadium_new_jamsil",
    "level": "first",
    "manager": {
     "aggression": 0.5,

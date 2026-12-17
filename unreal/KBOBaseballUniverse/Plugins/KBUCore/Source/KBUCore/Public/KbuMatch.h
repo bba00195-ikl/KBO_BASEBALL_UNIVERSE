@@ -40,6 +40,8 @@ public:
 	kbu::match::InteractiveGame& Game() { return Core; }
 	const FKbuCoreData& Data() const { return *CoreData; }
 	const kbu::data::LoadedPack& Pack() const { return GamePack; }
+	// 이 요청 앞의 이벤트를 화면이 모두 받았다. 코어는 다른 스레드라 Tick 직후에 멈추면 요청이 이벤트보다 먼저 보인다
+	bool Received(uint64 RequestSeq) const { return AskedSeq == RequestSeq; }
 	uint32 LastPitch() const { return NewestPitch; } // 코어가 마지막으로 던진 투구의 이벤트 번호
 	// 다시보기: 화면에 나온 이벤트만으로 새 재생을 만들어 그 투구 직전으로 돌려 놓는다. 끝나면 CaughtUp()
 	TSharedPtr<FKbuReplay> MakeClip(uint32 PitchSeq) const;
@@ -53,6 +55,7 @@ private:
 	kbu::match::InteractiveGame Core;
 	FKbuReplay Player;
 	uint32 NewestPitch = 0;
+	std::optional<uint64> AskedSeq; // 마지막 Tick 이 이벤트를 꺼내기 전에 본 요청
 	bool bCoreDone = false;
 	std::optional<kbu::match::GameSetup> Record;
 	std::vector<kbu::match::GameEvent> Events;

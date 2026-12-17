@@ -1,9 +1,12 @@
 ﻿# 잠실야구장 모형을 다시 만들어 언리얼로 가져온다 (docs/21). 예: .\tools\stadium\build.ps1    .\tools\stadium\build.ps1 -Materials ground
+# New잠실: 잠실 임시 야구장(올림픽주경기장, docs/22): .\tools\stadium\build.ps1 -Park NewJamsil   (잠실야구장 에셋이 먼저 있어야 한다: 의자와 재질을 함께 쓴다)
+# 대구삼성라이온즈파크(docs/25): .\tools\stadium\build.ps1 -Park Daegu   (이것도 잠실야구장 에셋이 먼저 있어야 한다)
 # 끝나면 unreal\build.ps1 로 게임을 다시 빌드한다 (의자 자리 KbuJamsilSeats.inl 이 바뀐다)
-param([ValidateSet('keep', 'ground', 'all')][string]$Materials = 'keep', # 바탕 재질: 그대로 / 바탕 재질만 새로 / 에셋 전부 새로
+param([ValidateSet('Jamsil', 'NewJamsil', 'Daegu')][string]$Park = 'Jamsil',
+      [ValidateSet('keep', 'ground', 'all')][string]$Materials = 'keep', # 바탕 재질: 그대로 / 바탕 재질만 새로 / 에셋 전부 새로
       [string]$Blender = 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe',
       [string]$Engine = $env:KBU_UE_ROOT,
-      [string]$Work = (Join-Path $env:TEMP 'kbu_stadium'))
+      [string]$Work = (Join-Path $env:TEMP $(if ($Park -eq 'Jamsil') { 'kbu_stadium' } else { "kbu_stadium_$($Park.ToLower())" })))
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path (Split-Path $PSScriptRoot)
 if (-not $Engine) { $Engine = "$env:USERPROFILE\Epic Games\UE_5.9" }
@@ -21,14 +24,17 @@ function Invoke-Tool([string]$Exe, [string]$Arguments, [string]$What) {
 }
 
 $head = '-b --factory-startup --python-exit-code 1 --python'
-if (-not (Test-Path "$Work\T_Macro_D.png")) { Invoke-Tool $Blender "$head `"$PSScriptRoot\textures.py`" -- `"$Work`"" '표면 무늬' }
-Invoke-Tool $Blender "$head `"$PSScriptRoot\jamsil.py`" -- `"$repo`" `"$Work`"" '모형'
+if ($Park -ne 'Jamsil' -and -not (Test-Path "$repo\unreal\KBOBaseballUniverse\Content\Stadiums\Jamsil\SM_ChairUp.uasset")) { throw '잠실야구장 에셋이 없습니다. -Park Jamsil 을 먼저 실행하세요' }
+if ($Park -eq 'Jamsil' -and -not (Test-Path "$Work\T_Macro_D.png")) { Invoke-Tool $Blender "$head `"$PSScriptRoot\textures.py`" -- `"$Work`"" '표면 무늬' }
+Invoke-Tool $Blender "$head `"$PSScriptRoot\$($Park.ToLower()).py`" -- `"$repo`" `"$Work`"" '모형'
 
 $env:KBU_STADIUM_SRC = $Work
+$env:KBU_STADIUM_PARK = $Park
 $common = "`"$proj`" -EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities -unattended -nosplash"
 $script = "$PSScriptRoot\import_ue.py".Replace('\', '/')
 try {
-    if ($Materials -ne 'keep' -or -not (Test-Path "$repo\unreal\KBOBaseballUniverse\Content\Stadiums\Materials\M_KbuSurface.uasset")) {
+    $need = if ($Park -eq 'Daegu') { 'M_DaeguMural' } else { 'M_KbuSurface' }   # 대구는 벽화 사진 재질까지
+    if ($Materials -ne 'keep' -or -not (Test-Path "$repo\unreal\KBOBaseballUniverse\Content\Stadiums\Materials\$need.uasset")) {
         # 바탕 재질은 화면 장치가 있어야 만들 수 있다. GPU 가 없어도 되게 소프트웨어 렌더러로 한다
         $env:KBU_STADIUM_ALL = if ($Materials -eq 'all') { '1' } elseif ($Materials -eq 'ground') { 'ground' } else { '' }
         $env:KBU_STADIUM_STEP = 'materials'
@@ -39,5 +45,5 @@ try {
     Invoke-Tool $ue "$common -ExecutePythonScript=`"$script`" -nullrhi -abslog=`"$Work\import.log`"" '가져오기'
     if (-not (Select-String -Path "$Work\import.log" -Pattern 'KBU import done' -Quiet)) { throw "가져오기가 끝까지 가지 못했습니다: $Work\import.log" }
 } finally {
-    $env:KBU_STADIUM_SRC = $env:KBU_STADIUM_ALL = $env:KBU_STADIUM_STEP = $null
+    $env:KBU_STADIUM_SRC = $env:KBU_STADIUM_PARK = $env:KBU_STADIUM_ALL = $env:KBU_STADIUM_STEP = $null
 }

@@ -37,6 +37,7 @@ private:
 	UPROPERTY()
 	TObjectPtr<ACameraActor> Lens;
 	TSharedPtr<SKbuUi> Ui;
+	uint64 MenuFrame = 0; // 경기 메뉴를 연 프레임. 같은 단추로 바로 닫히지 않게 한다
 	int32 HeldWay = -1; // 메뉴에서 누르고 있는 방향
 	double HeldFor = 0.0;
 	int32 ViewMode = 0;  // 0 자동, 1 중계석 고정, 2 타자 뒤 고정 (V)

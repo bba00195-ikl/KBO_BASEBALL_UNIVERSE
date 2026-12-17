@@ -38,6 +38,9 @@ public:
 	void Construct(const FArguments& Args);
 	virtual void Tick(const FGeometry& Geometry, const double Time, const float Delta) override;
 
+	void ShowMenu(bool bOn); // 경기 중의 메뉴. 여는 동안 경기가 멈춘다
+	bool InMatchMenu() const { return bMatchMenu && !bHelp; }
+	bool CanOpenMenu() const;
 	bool MenuOpen() const; // 패드로 메뉴를 고르는 화면인가 (경기 중 조작이 아니라)
 	void Pad(EKbuPad Key, bool bGamepad);
 
@@ -149,8 +152,8 @@ private:
 	TSharedRef<SWidget> NextGame(); // 다음 경기 판의 내용
 	TSharedRef<SWidget> Full(TSharedRef<SWidget> Inside, const TArray<TPair<EKbuPad, FString>>& More = {}); // 안쪽 화면의 바탕
 	TSharedRef<SWidget> Stage(TSharedRef<SWidget> Head, TSharedRef<SWidget> Menu, TSharedRef<SWidget> Side_, TSharedRef<SWidget> Bar); // 구장 그림과 세로 메뉴
-	TSharedRef<SWidget> Hints(const TArray<TPair<EKbuPad, FString>>& Left, const TArray<TPair<EKbuPad, FString>>& Right, float Side_, const FString& Middle = FString());
-	TSharedRef<SWidget> Cap(EKbuPad Key) const;
+	TSharedRef<SWidget> Hints(const TArray<TPair<EKbuPad, FString>>& Left, const TArray<TPair<EKbuPad, FString>>& Right, float Side_, const FString& Middle = FString(), bool bLight = false);
+	TSharedRef<SWidget> Cap(EKbuPad Key, bool bLight = false) const;
 	FString Glyph(EKbuPad Key) const;
 	static TArray<TPair<ETab, FString>> GroupPages(int32 Group);
 	static int32 GroupOf(ETab T);
@@ -196,7 +199,28 @@ private:
 	TSharedRef<SWidget> GameResult();
 	TSharedRef<SWidget> ClipBar(); // 다시보기 중
 	FString PitchText() const;     // 마지막 공의 구종·구속·판정
-	FString PlayerLine(bool bPitcher) const; // 지금 투수·타자의 오늘 기록과 시즌 기록
+	FString PlateText(bool bPitcher, int32 Line) const; // 지금 투수·타자의 이름과 기록
+	kbu::PlayerId AtBat() const; // 지금 타자. 첫 공 전에는 코어가 물어본 타자
+	TSharedRef<SWidget> Plates();
+	TSharedRef<SWidget> ScoreBand(float Tall, bool bCount); // 두 팀 점수, 이닝, 아웃, 주자 (bCount: 볼카운트도)
+	TSharedRef<SWidget> LineScore();
+	TSharedRef<SWidget> Clutch();    // 승부처: 어떻게 할지 고른다
+	TSharedRef<SWidget> DuelBand();  // 투수와 타자
+	TSharedRef<SWidget> Reliefs();   // 불펜, 대타 명단
+	TSharedRef<SWidget> DuelSheet(); // 두 선수의 기록
+	TSharedRef<SWidget> Breather();  // 일시 정지
+	TSharedRef<SWidget> PassBy();    // 승부처 사이를 빨리 넘기는 중
+	TSharedRef<SWidget> Backdrop(TSharedRef<SWidget> Inside, float Veil, const TArray<TPair<EKbuPad, FString>>& Left, const TArray<TPair<EKbuPad, FString>>& Right);
+	FString MomentName() const;
+	FString ArmLeft(kbu::PlayerId Id, int32 Pitches) const;
+	std::vector<kbu::PlayerId> Reserves(bool bArms) const;
+	const kbu::match::TeamSetup& MyBench(const kbu::match::GameSetup& Setup) const;
+	bool CanSwap() const;
+	void TurnClutch(int32 Page);
+	TSharedRef<SWidget> MatchMenu(); // 경기 메뉴
+	TArray<FString> Said(int32 Keep, int32 Innings) const; // 문자 중계의 마지막 몇 줄
+	void UpdateCaption();
+	bool Caption(FString& Big, FString& Sub, int32& Team) const;
 	TSharedRef<SWidget> Settings(int32 Kind);
 	TSharedRef<SWidget> Help();    // 조작 안내와 설정
 	TSharedRef<SWidget> Career();  // 고른 선수의 연도별 기록
@@ -277,6 +301,7 @@ private:
 	int32 OfferStep = 2;
 	bool bAskRelease = false;
 	bool bHelp = false;
+	bool bMatchMenu = false;
 	int32 HonorYear = 0;
 	int32 HonorKind = 0; // 시즌·시상, 올스타전, 국제대회, 명예의 전당
 	int32 CupIndex = -1;
@@ -340,6 +365,23 @@ private:
 	int32 TradeSide = -1; // 선수를 고르는 중인 쪽 (0 내줄, 1 받을)
 	int32 TradeSlot = 0;
 
+	int32 ClutchPage = 0; // 승부처: 0 고르기, 1 불펜·대타, 2 기록, 3 일시 정지
+	int32 ClutchSeen = 0;
+	TWeakPtr<FKbuMatch> CaptionOf;
+	std::size_t CaptionSeen = 0;
+	FString CaptionBig;
+	FString CaptionSub;
+	int32 CaptionTeam = -1;
+	double CaptionUntil = 0.0;
+	double Clock = 0.0; // 화면이 그려진 만큼만 흐르는 시계. 느린 컴퓨터에서도 자막을 읽을 수 있다
+
+	TSharedRef<SWidget> KeyLine(const FString& Line) const; // "[F] 전력 투구" 를 단추 그림과 글로
+	FString KeyName(const FString& Key) const; // 패드를 쓰면 같은 자리의 패드 단추 이름
+	TSharedPtr<class SWrapBox> PitchBox;
+	TSharedPtr<class SVerticalBox> KeyBox;
+	TArray<FString> ShownLines;
+	TArray<FKbuPitchChip> ShownTypes;
+	TSharedPtr<SScrollBox> OptionList;
 	TSharedPtr<SVerticalBox> OptionBox;
 	TArray<FString> ShownOptions;
 	int32 ShownSelected = -1;

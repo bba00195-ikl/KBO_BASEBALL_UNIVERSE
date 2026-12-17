@@ -113,6 +113,7 @@ void AKbuPlayerController::SetupInputComponent()
 		}
 		Input->BindAction(Action, ETriggerEvent::Started, this, &AKbuPlayerController::OnButton, Button);
 	}
+	Mapping->MapKey(Actions.Last(), EKeys::Escape); // 마지막은 경기 메뉴
 	auto* View = NewObject<UInputAction>(this);
 	Actions.Add(View);
 	Mapping->MapKey(View, EKeys::V);
@@ -121,6 +122,12 @@ void AKbuPlayerController::SetupInputComponent()
 
 void AKbuPlayerController::OnButton(EKbuButton Button)
 {
+	if (Ui && Button == EKbuButton::Pause && (Ui->InMatchMenu() || Ui->CanOpenMenu()))
+	{
+		Ui->ShowMenu(!Ui->InMatchMenu());
+		MenuFrame = GFrameCounter;
+		return;
+	}
 	if (Ui && Ui->MenuOpen())
 	{
 		return; // 메뉴 조작은 MenuInput 이 한다
@@ -155,14 +162,14 @@ void AKbuPlayerController::PlayerTick(float DeltaTime)
 	{
 		// 메뉴가 화면을 다 덮는 동안은 3D 를 그리지 않는다
 		const auto* Session = GetGameInstance()->GetSubsystem<UKbuSession>();
-		Local->ViewportClient->bDisableWorldRendering = Session->Screen() != EKbuScreen::Game || Session->Introducing();
+		Local->ViewportClient->bDisableWorldRendering = Session->Screen() != EKbuScreen::Game || Session->Introducing() || Session->AtClutch() || Session->Passing();
 	}
 }
 
 // 메뉴 조작: 패드와 자판. 방향은 누르고 있으면 이어진다
 void AKbuPlayerController::MenuInput(float DeltaTime)
 {
-	if (!Ui || !Ui->MenuOpen())
+	if (!Ui || !Ui->MenuOpen() || MenuFrame == GFrameCounter)
 	{
 		HeldWay = -1;
 		return;

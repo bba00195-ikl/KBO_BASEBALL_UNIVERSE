@@ -20,6 +20,13 @@ enum class EKbuScreen : uint8
 	Game,
 };
 
+enum class EKbuClutch : uint8 // 승부처를 어떻게 할지
+{
+	Play,
+	Watch, // AI 가 치르고 3D 로 본다
+	Skip,  // AI 가 치르고 빨리 넘긴다
+};
+
 // 게임 전체의 상태: 지금 화면, 구단, 진행 중인 경기, 조작 설정 (docs/20 §3.2 UniverseSubsystem + InputBridge).
 // 화면(Slate)·카메라·선수 액터는 이것만 보고 그린다.
 UCLASS(Config = GameUserSettings)
@@ -64,7 +71,7 @@ public:
 	uint32 GetRevision() const { return Revision; }
 	EKbuScreen Screen() const { return Now; }
 	TSharedPtr<FKbuMatch> Match() const { return Playing; }
-	TSharedPtr<FKbuInput> Input() const { return bHold || bIntro ? nullptr : Hands; }
+	TSharedPtr<FKbuInput> Input() const { return bHold || bIntro || bClutch ? nullptr : Hands; }
 	void Hold(bool bOn) { bHold = bOn; } // 안내 창을 보는 동안 경기를 멈춘다 (입력도 받지 않는다)
 	TSharedPtr<FKbuFranchise> Franchise() const { return Club; }
 	const FKbuReplay* Stage() const { return Clip ? Clip.Get() : Playing ? &Playing->Replay() : nullptr; } // 지금 3D 로 보여 줄 재생
@@ -74,6 +81,16 @@ public:
 	FString ClipLabel;
 	bool Introducing() const { return bIntro && Playing; } // 경기 전 소개를 보여 주는 중 (경기는 첫 공 앞에서 멈춰 있다)
 	void EndIntro();
+	// 승부처만 플레이: 중요한 타석 앞에서 멈춰 묻고, 그 사이의 타석은 AI 가 치르며 빨리 넘어간다
+	bool AtClutch() const { return bClutch && Playing; }
+	bool Passing() const { return bPass && !bClutch && Playing && !Playing->Done() && !Clip; }
+	const kbu::match::GameState& ClutchState() const { return Moment; }
+	int32 ClutchCount() const { return Clutches; } // 몇 번째 승부처인지
+	int32 ClutchBig() const { return Seen; }       // KbuClutchLevel
+	void Answer(EKbuClutch How, const TOptional<kbu::match::TacticOrder>& Order = {});
+	void WatchOn(bool bOn); // 넘기는 중에 3D 로 보기(true), 다시 빨리 넘기기(false)
+	void Hurry() { PassWait = 10.0; }
+	bool AiTurn() const { return bClutchOnly && Human() && !Drill && !bMine; } // 승부처가 아니라 AI 가 치르는 중
 	bool bNight = false; // 지금 경기가 야간 경기
 	int32 MySide() const { return Side; }
 	bool Human() const { return Side < 2; }
@@ -111,6 +128,8 @@ public:
 	UPROPERTY(Config)
 	bool bClutchOnly = false;
 	UPROPERTY(Config)
+	bool bClutchWatch = false; // 승부처 사이의 타석도 3D 로 본다
+	UPROPERTY(Config)
 	bool bShowIntro = true; // 경기 전 소개를 보여 준다
 	UPROPERTY(Config)
 	bool bSeenHelp = false; // 첫 경기에서 조작 안내를 한 번 보여 줬다
@@ -134,6 +153,19 @@ private:
 	bool bSkip = false;
 	bool bHold = false;
 	bool bIntro = false;
+	bool AtPlate(const kbu::match::DecisionRequest& R); // 타석 시작. 여기서 멈추면 true
+	void GiveControl(); // 지금 타석을 내가 치르는지에 맞춰 코어에 알린다
+	kbu::match::GameState Moment;
+	EKbuClutch Choice = EKbuClutch::Watch;
+	bool bClutch = false;
+	bool bPass = false;
+	bool bMine = true;    // 이 타석을 내가 치른다 (승부처만 플레이가 아니면 늘 참)
+	bool bLook = false;   // 넘기지 않고 3D 로 보기로 했다 (다음 승부처까지)
+	uint32 PlateSeq = 0;
+	int32 SeenHalf = -1;
+	int32 Seen = 0;       // 이 이닝에서 이미 물어본 크기
+	int32 Clutches = 0;
+	double PassWait = 0.0;
 	bool bWasAdvancing = false;
 	kbu::GameId LastGame; // 진행을 시작하기 전 우리 구단의 마지막 경기
 	bool NextDrill(FString& OutError);

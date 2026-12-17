@@ -63,10 +63,11 @@ void FKbuInput::Tick(double RealSec)
 		if (bShown && Match->Received(Pending->seq))
 		{
 			Begin(*Pending);
+			FollowOrder();
 		}
 	}
 
-	if (Request && Request->kind == RequestKind::PaStart && !bPaused && !bMenu)
+	if (Request && Request->kind == RequestKind::PaStart && !bPaused && !bMenu && !(Gate && Gate(*Request)))
 	{
 		Answered(Game.SubmitAi(Request->seq));
 	}
@@ -102,7 +103,7 @@ void FKbuInput::Tick(double RealSec)
 	if (bMenu)
 	{
 		Shown.Title = TEXT("작전");
-		Shown.Lines.Add(TEXT("위아래로 고르고 Enter, Tab 으로 닫기. 다음 타석·다음 투구에 적용됩니다"));
+		Shown.Lines.Add(TEXT("[Enter] 선택  [Tab] 닫기  다음 투구와 타석부터 적용됩니다"));
 		static const TCHAR* Kinds[] = {TEXT("투수 교체"), TEXT("마운드 방문"), TEXT("대타"), TEXT("대주자"), TEXT("고의4구"), TEXT("번트"), TEXT("도루"), TEXT("견제")};
 		for (const TacticOrder& O : Game.Orders())
 		{
@@ -176,6 +177,36 @@ void FKbuInput::Begin(const DecisionRequest& R)
 	{
 		BuildOptions();
 	}
+}
+
+bool FKbuInput::FollowOrder()
+{
+	if (!Request || (Request->kind != RequestKind::Pitching && Request->kind != RequestKind::Sub))
+	{
+		return false;
+	}
+	InteractiveGame& Game = Match->Game();
+	const bool bArm = Request->kind == RequestKind::Pitching;
+	const bool bRun = !bArm && Request->sub.kind == SubKindPrompt::PinchRunner;
+	const OrderKind Want = bArm ? OrderKind::ChangePitcher : bRun ? OrderKind::PinchRun : OrderKind::PinchHit;
+	const auto& Can = bArm ? Request->pitching.options : Request->sub.bench;
+	const std::vector<TacticOrder> Orders = Game.Orders();
+	const auto It = std::find_if(Orders.begin(), Orders.end(), [&](const TacticOrder& O) { return O.kind == Want && O.team == Request->team; });
+	if (It == Orders.end() || std::find(Can.begin(), Can.end(), It->player) == Can.end())
+	{
+		return false;
+	}
+	Game.ClearOrders(Request->team);
+	for (const TacticOrder& O : Orders)
+	{
+		if (O.team == Request->team && O.kind != Want)
+		{
+			Game.QueueOrder(O);
+		}
+	}
+	const uint32 Seq = Request->seq;
+	Answered(bArm ? Game.SubmitPitching(Seq, PitchingOrder{true, It->player, false}) : Game.SubmitSub(Seq, SubOrder{It->base, It->player}));
+	return true;
 }
 
 void FKbuInput::Answered(bool bOk)
@@ -481,18 +512,14 @@ void FKbuInput::SubmitPitch(double Quality)
 void FKbuInput::ShowPitch()
 {
 	const PitchPrompt& P = Request->pitch;
-	Shown.Title = FString::Printf(TEXT("투구: %s 상대  (피로 %.0f%%)"), *Name(P.batter), P.fatigue * 100.0);
-	FString Types;
+	Shown.Title = FString::Printf(TEXT("%s 상대,  피로 %.0f%%"), *Name(P.batter), P.fatigue * 100.0);
 	for (int32 I = 0; I < FMath::Min(7, static_cast<int32>(P.arsenal.size())); ++I)
 	{
 		const auto& Def = Match->Pack().pitchTypes[P.arsenal[I].typeIndex];
-		Types += FString::Printf(TEXT("%s%s %s %.0f%s%s   "), I == Arsenal ? TEXT("[") : TEXT(""), SlotKeys[I], *KbuToFString(Def.nameKo),
-			P.fastballKmh * Def.veloRatio, I == static_cast<int32>(P.suggestion.arsenalIndex) ? TEXT("*") : TEXT(""), I == Arsenal ? TEXT("]") : TEXT(""));
+		Shown.Types.Add({SlotKeys[I], KbuToFString(Def.nameKo), P.fastballKmh * Def.veloRatio, I == Arsenal, I == static_cast<int32>(P.suggestion.arsenalIndex)});
 	}
-	Shown.Lines.Add(Types);
-	static const TCHAR* Help[] = {TEXT("스페이스: 시작, 초록 칸에서 멈춤"), TEXT("스페이스: 시작, 초록 칸(파워), 파란 칸(정확도)"),
-		TEXT("스페이스: 시작, 조준 원이 가장 작을 때 멈춤"), TEXT("마우스로 목표를 옮기고 구종 키를 누르면 바로 던집니다")};
-	Shown.Lines.Add(FString(Help[static_cast<int32>(Settings.Pitch)]) + (bFullEffort ? TEXT("   F 전력 투구: 켜짐") : TEXT("   F 전력 투구")) + TEXT("   R AI 추천대로"));
+	static const TCHAR* Help[] = {TEXT("[스페이스] 시작, 초록 칸에서 멈춤"), TEXT("[스페이스] 시작, 초록 칸, 파란 칸"), TEXT("[스페이스] 시작, 원이 작을 때 멈춤"), TEXT("구종 키를 누르면 바로 던집니다")};
+	Shown.Lines.Add(FString(Help[static_cast<int32>(Settings.Pitch)]) + (bFullEffort ? TEXT("  [F*] 전력 투구") : TEXT("  [F] 전력 투구")) + TEXT("  [R] AI 추천"));
 	Shown.bZone = true;
 	Shown.bPitching = true;
 	Shown.Target = Cursor;
@@ -597,21 +624,20 @@ void FKbuInput::SubmitSwing(SwingChoice Choice, double TimingMs)
 void FKbuInput::ShowSwing()
 {
 	const SwingPrompt& P = Request->swing;
-	Shown.Title = FString::Printf(TEXT("타격: %s 상대"), *Name(P.pitcher));
+	Shown.Title = FString::Printf(TEXT("%s 상대"), *Name(P.pitcher));
 	if (Settings.Bat == EKbuBatKind::Cursor)
 	{
-		Shown.Lines.Add(TEXT("마우스로 공을 따라가며  A 파워   S 일반   D 컨택"));
+		Shown.Lines.Add(TEXT("마우스로 공을 따라가며  [A] 파워  [S] 일반  [D] 컨택"));
 	}
 	else
 	{
-		static const TCHAR* Types[] = {TEXT("일반"), TEXT("컨택"), TEXT("파워")};
-		Shown.Lines.Add(FString::Printf(TEXT("스페이스: 스윙   1 일반  2 컨택  3 파워   (지금 %s)%s"), Types[SwingType],
-			Settings.Bat == EKbuBatKind::Zone ? TEXT("   방향키: 노리는 칸") : TEXT("")));
+		Shown.Lines.Add(FString::Printf(TEXT("[스페이스] 스윙  [1%s] 일반  [2%s] 컨택  [3%s] 파워%s"), SwingType == 0 ? TEXT("*") : TEXT(""), SwingType == 1 ? TEXT("*") : TEXT(""), SwingType == 2 ? TEXT("*") : TEXT(""),
+			Settings.Bat == EKbuBatKind::Zone ? TEXT("  [방향키] 노리는 칸") : TEXT("")));
 	}
 	if (P.buntAllowed)
 	{
 		static const TCHAR* Dirs[] = {TEXT("3루 쪽"), TEXT("투수 앞"), TEXT("1루 쪽")};
-		Shown.Lines.Add(FString::Printf(TEXT("F 번트 (%s, 마우스 위치로 방향)"), Dirs[BuntDir() + 1]));
+		Shown.Lines.Add(FString::Printf(TEXT("[F] 번트 (%s, 마우스 위치로 방향)"), Dirs[BuntDir() + 1]));
 	}
 	if (!std::isnan(LastTiming))
 	{

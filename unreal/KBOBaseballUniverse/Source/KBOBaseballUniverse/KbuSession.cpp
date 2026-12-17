@@ -4,6 +4,7 @@
 #include "Engine/GameInstance.h"
 #include "HAL/FileManager.h"
 #include "KbuCoreSubsystem.h"
+#include "KbuOdds.h"
 #include "Misc/Paths.h"
 
 using namespace kbu::match;
@@ -68,13 +69,8 @@ void UKbuSession::SettingsChanged()
 	}
 	if (Playing && Human() && !Drill)
 	{
-		ControlConfig C = Playing->Game().Control();
-		C.pitching[Side] = bPitch;
-		C.batting[Side] = bBat;
-		C.tactics[Side] = bTactics;
-		C.running[Side] = bRunning;
-		C.clutchOnly = bClutchOnly;
-		Playing->Game().SetControl(C);
+		bMine = bMine || !bClutchOnly;
+		GiveControl();
 	}
 	if (Club)
 	{
@@ -95,8 +91,106 @@ void UKbuSession::Enter(TSharedRef<FKbuMatch> Next, int32 InSide)
 	bSkip = false;
 	bHold = false;
 	bIntro = false;
+	bClutch = bPass = bLook = false;
+	bMine = true;
+	PlateSeq = 0;
+	SeenHalf = -1;
+	Seen = 0;
+	if (Hands && !Drill)
+	{
+		Hands->Gate = [this](const DecisionRequest& R) { return AtPlate(R); };
+	}
 	Speed = 1.0f;
 	Go(EKbuScreen::Game);
+}
+
+void UKbuSession::GiveControl()
+{
+	ControlConfig C = Playing->Game().Control();
+	C.pitching[Side] = bPitch && bMine;
+	C.batting[Side] = bBat && bMine;
+	C.tactics[Side] = bTactics && bMine;
+	C.running[Side] = bRunning && bMine;
+	C.clutchOnly = false; // 승부처는 타석이 시작될 때 화면이 가린다 (AtPlate)
+	Playing->Game().SetControl(C);
+}
+
+// 한 이닝 안에서 승부처가 이어지면 다시 묻지 않는다. 접전 → 득점권 → 만루로 커질 때만 새로 묻는다
+bool UKbuSession::AtPlate(const DecisionRequest& R)
+{
+	if (bClutch || R.seq == PlateSeq)
+	{
+		return bClutch;
+	}
+	PlateSeq = R.seq;
+	if (!bClutchOnly)
+	{
+		bPass = false;
+		if (!bMine)
+		{
+			bMine = true;
+			GiveControl();
+		}
+		return false;
+	}
+	const int32 Level = KbuClutchLevel(R.state);
+	if (R.state.halfIndex != SeenHalf || Level == 0)
+	{
+		SeenHalf = R.state.halfIndex;
+		Seen = 0;
+	}
+	if (Level > Seen && (R.state.BattingTeam() == Side ? bBat : bPitch))
+	{
+		Seen = Level;
+		Moment = R.state;
+		bClutch = true;
+		bPass = bLook = false;
+		Speed = 1.0f;
+		++Clutches;
+		Touch();
+		return true;
+	}
+	const bool bWas = bPass;
+	bMine = Seen > 0 && Choice == EKbuClutch::Play;
+	bPass = !bMine && !bLook && (Seen > 0 ? Choice == EKbuClutch::Skip : !bClutchWatch);
+	GiveControl();
+	if (bPass != bWas)
+	{
+		PassWait = 0.0;
+		Touch();
+	}
+	return false;
+}
+
+void UKbuSession::Answer(EKbuClutch How, const TOptional<TacticOrder>& Order)
+{
+	if (!AtClutch())
+	{
+		return;
+	}
+	Choice = How;
+	bClutch = false;
+	bMine = How == EKbuClutch::Play;
+	bPass = How == EKbuClutch::Skip;
+	PassWait = 0.0;
+	GiveControl();
+	if (Order)
+	{
+		ControlConfig C = Playing->Game().Control();
+		C.tactics[Side] = true; // 작전을 AI 에게 맡겨 두었어도 이 교체는 한다
+		Playing->Game().SetControl(C);
+		Playing->Game().QueueOrder(*Order);
+	}
+	Touch();
+}
+
+void UKbuSession::WatchOn(bool bOn)
+{
+	bLook = bOn;
+	bPass = !bOn && AiTurn();
+	bSkip = false;
+	PassWait = 0.0;
+	Touch();
 }
 
 bool UKbuSession::StartFriendly(kbu::TeamId Away, kbu::TeamId Home, int32 InSide, uint64 Seed)
@@ -326,7 +420,9 @@ void UKbuSession::DelegateRest()
 	if (Playing)
 	{
 		Playing->Game().DelegateAll();
+		bClutch = bPass = false;
 		Speed = 8.0f;
+		Touch();
 	}
 }
 
@@ -337,7 +433,7 @@ void UKbuSession::LeaveMatch()
 		return;
 	}
 	const bool bPast = Playing->Recorded();
-	bIntro = false;
+	bIntro = bClutch = bPass = false;
 	if (!Playing->Done() && !bPast)
 	{
 		Playing->Game().DelegateAll(); // 중간에 나가면 남은 경기는 AI 가 치른다
@@ -417,7 +513,7 @@ void UKbuSession::Tick(double RealSec)
 		}
 		return;
 	}
-	if (!Playing || bHold)
+	if (!Playing || bHold || bClutch)
 	{
 		return;
 	}
@@ -442,7 +538,17 @@ void UKbuSession::Tick(double RealSec)
 		}
 	}
 	const bool bPaused = Hands && Hands->Paused();
-	auto Asking = [this] { return Hands && (!Hands->Prompt().Title.IsEmpty() || !Hands->Prompt().Options.IsEmpty()); };
+	if (Passing() && !bSkip) // 한 타석씩 결과를 보여 주며 넘긴다
+	{
+		PassWait += RealSec;
+		if (PassWait < 0.55)
+		{
+			return;
+		}
+		PassWait = 0.0;
+		bSkip = true;
+	}
+	auto Asking = [this] { return bClutch || (Hands && (!Hands->Prompt().Title.IsEmpty() || !Hands->Prompt().Options.IsEmpty())); };
 	if (bSkip && !Asking()) // 다음 타석까지: 장면을 빨리 돌려 같은 순서로 끝까지 보여 준다
 	{
 		const std::size_t Before = Playing->Replay().ShownEvents().size();
@@ -457,10 +563,14 @@ void UKbuSession::Tick(double RealSec)
 			bSkip = !Asking() && !Playing->Done() &&
 				std::none_of(Log.begin() + static_cast<std::ptrdiff_t>(Before), Log.end(), [](const GameEvent& E) { return E.type == EventType::PlateAppearanceEnd; });
 		}
+		if (bPass && !bSkip)
+		{
+			Touch();
+		}
 		return;
 	}
 	bSkip = false;
-	const double Rate = Asking() ? Hands->TimeScale() : FMath::Clamp(Speed, 0.1f, 100.0f);
+	const double Rate = Hands && Asking() ? Hands->TimeScale() : FMath::Clamp(Speed, 0.1f, 100.0f);
 	Playing->Tick(bPaused && !Asking() ? 0.0 : RealSec * Rate);
 	if (Hands)
 	{

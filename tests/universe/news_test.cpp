@@ -78,6 +78,47 @@ TEST(News, RealHistoryFile)
     EXPECT_EQ(RecordText(RecordStat::Outs, 3000), "1000이닝");
 }
 
+// 구장을 새로 만들거나 홈구장을 바꿔도 예전 저장은 열리고, 선수 자료가 바뀌면 막는다
+TEST(Save, StadiumChangeKeepsOldSaves)
+{
+    namespace fs = std::filesystem;
+    const fs::path root = fs::temp_directory_path() / "kbu_stadium_change";
+    fs::remove_all(root);
+    fs::create_directories(root);
+    fs::copy(kData / "packs/kbo_2026", root / "old", fs::copy_options::recursive);
+    auto edit = [&](const char* dir, const char* name, const std::string& from, const std::string& to) {
+        std::ifstream in(root / dir / name, std::ios::binary);
+        std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        in.close();
+        const auto at = text.find(from);
+        ASSERT_NE(at, std::string::npos);
+        text.replace(at, from.size(), to);
+        std::ofstream(root / dir / name, std::ios::binary) << text;
+    };
+    edit("old", "teams.json", "\"homeStadium\": \"kbo:stadium_new_jamsil\"", "\"homeStadium\": \"kbo:stadium_jamsil\"");
+    fs::copy(root / "old", root / "new", fs::copy_options::recursive);
+    edit("new", "teams.json", "\"homeStadium\": \"kbo:stadium_jamsil\"", "\"homeStadium\": \"kbo:stadium_new_jamsil\"");
+    edit("new", "stadiums.json", "{", "{ ");
+    EXPECT_NE(persist::PackContentHash(root / "old"), persist::PackContentHash(root / "new"));
+    EXPECT_EQ(persist::PackWorldHash(root / "old"), persist::PackWorldHash(root / "new"));
+
+    const fs::path file = root / "a.kbu";
+    auto made = Universe::Create(root / "old", 7, 0);
+    ASSERT_TRUE(made.Ok());
+    ASSERT_TRUE(persist::SaveUniverse(*made.Value(), file).Ok());
+    persist::LoadOptions opt;
+    opt.packDir = root / "new";
+    {
+        const auto moved = persist::LoadUniverse(file, opt);
+        ASSERT_TRUE(moved.Ok()) << moved.GetError().message;
+        const TeamId lg = moved.Value()->Pack().TopTeams()[0];
+        EXPECT_EQ(moved.Value()->Pack().GetStadium(moved.Value()->Pack().GetTeam(lg).homeStadium).sourceId, "kbo:stadium_new_jamsil");
+    }
+    edit("new", "players.json", "{", "{ ");
+    EXPECT_FALSE(persist::LoadUniverse(file, opt).Ok());
+    fs::remove_all(root);
+}
+
 TEST(News, RealSeasonsFile)
 {
     const auto pack = data::LoadPack(kData / "packs/kbo_2026");

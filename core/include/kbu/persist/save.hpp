@@ -86,5 +86,7 @@ std::vector<std::string> CheckDatabase(const std::filesystem::path& file, bool f
 
 // 데이터 팩 내용 해시 (JSON 파일 이름·바이트, 이름 순)
 std::uint64_t PackContentHash(const std::filesystem::path& packDir);
+// 구장 자료(stadiums.json 과 구단의 홈구장)를 뺀 해시. 이것이 같으면 구장이 바뀐 뒤에도 예전 저장을 연다
+std::uint64_t PackWorldHash(const std::filesystem::path& packDir);
 
 } // namespace kbu::persist

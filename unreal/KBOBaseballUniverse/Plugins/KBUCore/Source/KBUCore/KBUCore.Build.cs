@@ -34,6 +34,15 @@ public class KBUCore : ModuleRules
 			RuntimeDependencies.Add("$(TargetOutputDir)/KbuData/kbo_2026/" + Path.GetRelativePath(Pack, Src).Replace('\\', '/'),
 				Src, StagedFileType.NonUFS);
 		}
+		// 구단 로고 (저장소에는 없다. tools/datapack/fetch_logos.py 로 받은 것이 있으면 넣는다)
+		string Logos = Path.Combine(Repo, "data/logos");
+		if (Directory.Exists(Logos))
+		{
+			foreach (string Src in Directory.GetFiles(Logos, "*.png"))
+			{
+				RuntimeDependencies.Add("$(TargetOutputDir)/KbuData/logos/" + Path.GetFileName(Src), Src, StagedFileType.NonUFS);
+			}
+		}
 		// 구단 운영을 시작하기 전의 실제 통산 기록 (팩 밖: 팩 내용이 바뀌면 예전 저장을 못 연다)
 		foreach (string Name in new string[] { "kbo_history.json", "kbo_years.json" })
 		{

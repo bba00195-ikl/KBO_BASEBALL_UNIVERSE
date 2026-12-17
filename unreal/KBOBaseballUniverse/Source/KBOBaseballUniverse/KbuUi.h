@@ -121,6 +121,9 @@ private:
 	FString TeamName(kbu::TeamId T) const;
 	FString PlayerName(kbu::PlayerId Id) const;
 	FLinearColor TeamColor(kbu::TeamId T) const;
+	const FSlateBrush* Logo(kbu::TeamId T, bool bBig = false) const; // 구단 로고 (퓨처스는 1군 구단의 것). 없으면 nullptr
+	TSharedRef<SWidget> Badge(kbu::TeamId T, float Height) const;    // 로고 한 칸. 로고가 없으면 자리를 차지하지 않는다
+	kbu::TeamId TeamByName(const FString& Name) const;               // 구단 이름이나 약칭으로. 없으면 빈 값
 
 	UKbuSession* Session = nullptr;
 	TSharedPtr<SBox> Body;
@@ -184,6 +187,7 @@ private:
 	TArray<FString> Clicks;
 	int32 ClickWait = 0;
 	FString ClickSaid;
+	mutable TMap<FString, kbu::TeamId> NameTeams;
 	TMap<FString, float> Scrolls;    // 화면을 새로 만들어도 목록 위치를 지킨다
 	kbu::PlayerId Selected;
 	std::array<kbu::PlayerId, 9> Order{};

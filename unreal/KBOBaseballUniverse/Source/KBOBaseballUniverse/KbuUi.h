@@ -99,6 +99,14 @@ private:
 		Desk,    // 주요 현안, 맡길 일, 진행 기록
 		Ready,   // 다음 경기 준비
 		Options, // 설정과 저장
+		Modes,   // 경기 방식 자세히
+	};
+	struct FCrew // 한 팀의 선발 명단
+	{
+		kbu::TeamId Team;
+		std::array<kbu::PlayerId, 9> Who{};
+		std::array<int32, 9> Where{}; // 수비 번호 1~10
+		kbu::PlayerId Arm;
 	};
 	struct FPlace // 고르고 있던 것
 	{
@@ -124,6 +132,18 @@ private:
 	TSharedRef<SWidget> Header();
 	TSharedRef<SWidget> Home();
 	TSharedRef<SWidget> Ready();
+	TSharedRef<SWidget> Modes();
+	TSharedRef<SWidget> Intro();      // 경기 전 소개: 두 팀, 선발투수, 선발 명단
+	TSharedRef<SWidget> IntroTeams(const std::array<FCrew, 2>& Crews);
+	TSharedRef<SWidget> IntroArms(const std::array<FCrew, 2>& Crews);
+	TSharedRef<SWidget> IntroOrder(const std::array<FCrew, 2>& Crews);
+	FString IntroName() const;        // 정규시즌, 한국시리즈 3차전, 친선 경기
+	FString IntroPlace() const;       // 날짜, 구장, 낮·밤
+	void TurnIntro(int32 By);
+	TSharedRef<class SOverlay> Tactics(const FCrew& Left, const FCrew& Right, int32 Field); // 작전판: 두 타순과 Field 쪽의 수비 자리
+	int32 ModeNow() const;
+	void PickMode(int32 Mode);
+	void StartNext();
 	TSharedRef<SWidget> Calendar();
 	TSharedRef<SWidget> Desk();
 	TSharedRef<SWidget> NextGame(); // 다음 경기 판의 내용
@@ -308,6 +328,9 @@ private:
 	FString NoticeSaid; // 아래 줄에 잠깐 보여 준 결과와 그때
 	double NoticeAt = 0.0;
 	int32 SetKind = 0;
+	int32 IntroPage = 0;
+	float IntroTime = 0.0f;
+	TWeakPtr<FKbuMatch> IntroOf;
 	int32 CompareKind = 0;
 	int32 LeaderKind = 0;
 	int32 BoardStat = 0;

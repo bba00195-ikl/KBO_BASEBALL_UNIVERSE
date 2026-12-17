@@ -95,6 +95,23 @@ TEST(User_Game, LiveGameEchoKeepsWorldIdentical)
     EXPECT_TRUE(ub.CheckIntegrity(true).empty());
 }
 
+// 라인업을 AI 에게 맡긴 구단도 경기는 화면으로 직접 하거나 볼 수 있다
+TEST(User_Game, LiveGameStartsEvenWhenAiPicksLineup)
+{
+    auto a = Universe::Create(kPack, 77, 2026);
+    ASSERT_TRUE(a.Ok());
+    Universe& u = *a.Value();
+    const TeamId team = u.Pack().TopTeams()[2];
+    ASSERT_TRUE(u.UserCommandRun(team, "control", {"on"}).Ok());
+    ASSERT_TRUE(std::as_const(u).User(team)->aiGame);
+    EchoLive live;
+    live.team = team;
+    u.SetLiveGame(&live);
+    ASSERT_TRUE(u.AdvanceTo(Date::FromYmd(2026, 4, 5)).Ok());
+    EXPECT_GT(live.begun, 0);
+    EXPECT_EQ(live.begun, live.ended);
+}
+
 // 라인업·로테이션 지정이 경기에 쓰이고, 저장·불러오기 뒤에도 남는다
 TEST(User_Game, LineupAndRotationApplyAndPersist)
 {

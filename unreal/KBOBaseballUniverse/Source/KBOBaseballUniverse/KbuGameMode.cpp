@@ -122,7 +122,7 @@ void AKbuHud::DrawHUD()
 {
 	Super::DrawHUD();
 	const auto* Session = GetGameInstance()->GetSubsystem<UKbuSession>();
-	if (Session->Screen() != EKbuScreen::Game || !Session->Stage() || (Session->Match()->Done() && !Session->Replaying()))
+	if (Session->Screen() != EKbuScreen::Game || Session->Introducing() || !Session->Stage() || (Session->Match()->Done() && !Session->Replaying()))
 	{
 		return;
 	}

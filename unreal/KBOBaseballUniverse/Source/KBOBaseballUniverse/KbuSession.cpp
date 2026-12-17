@@ -94,6 +94,7 @@ void UKbuSession::Enter(TSharedRef<FKbuMatch> Next, int32 InSide)
 	Hands = Human() ? MakeShared<FKbuInput>(Next, PlaySettings()) : TSharedPtr<FKbuInput>();
 	bSkip = false;
 	bHold = false;
+	bIntro = false;
 	Speed = 1.0f;
 	Go(EKbuScreen::Game);
 }
@@ -133,7 +134,14 @@ bool UKbuSession::StartFriendly(kbu::TeamId Away, kbu::TeamId Home, int32 InSide
 	Message.Reset();
 	bNight = FriendlyTime != 0;
 	Enter(Next, InSide);
+	bIntro = bShowIntro;
 	return true;
+}
+
+void UKbuSession::EndIntro()
+{
+	bIntro = false;
+	Touch();
 }
 
 bool UKbuSession::NextDrill(FString& OutError)
@@ -329,6 +337,7 @@ void UKbuSession::LeaveMatch()
 		return;
 	}
 	const bool bPast = Playing->Recorded();
+	bIntro = false;
 	if (!Playing->Done() && !bPast)
 	{
 		Playing->Game().DelegateAll(); // 중간에 나가면 남은 경기는 AI 가 치른다
@@ -377,6 +386,7 @@ void UKbuSession::Tick(double RealSec)
 			bNight = NightOn(Club->World().State().date);
 			const bool bHome = Next->Setup().home.team == Club->Team();
 			Enter(Next.ToSharedRef(), Club->Live == EKbuLive::Play ? (bHome ? kHome : kAway) : 2);
+			bIntro = bShowIntro;
 		}
 		if (bWasAdvancing && !Club->Advancing())
 		{
@@ -396,6 +406,16 @@ void UKbuSession::Tick(double RealSec)
 				}
 			}
 		}
+	}
+	if (Introducing()) // 시간은 멈춘 채 선발 명단까지만 받는다
+	{
+		const std::size_t Before = Playing->Replay().ShownEvents().size();
+		Playing->Tick(0.0);
+		if (Playing->Replay().ShownEvents().size() != Before)
+		{
+			Touch();
+		}
+		return;
 	}
 	if (!Playing || bHold)
 	{

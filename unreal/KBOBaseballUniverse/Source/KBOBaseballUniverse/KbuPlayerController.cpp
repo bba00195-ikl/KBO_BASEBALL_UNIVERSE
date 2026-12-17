@@ -153,7 +153,8 @@ void AKbuPlayerController::PlayerTick(float DeltaTime)
 	if (const ULocalPlayer* Local = GetLocalPlayer(); Local && Local->ViewportClient)
 	{
 		// 메뉴가 화면을 다 덮는 동안은 3D 를 그리지 않는다
-		Local->ViewportClient->bDisableWorldRendering = GetGameInstance()->GetSubsystem<UKbuSession>()->Screen() != EKbuScreen::Game;
+		const auto* Session = GetGameInstance()->GetSubsystem<UKbuSession>();
+		Local->ViewportClient->bDisableWorldRendering = Session->Screen() != EKbuScreen::Game || Session->Introducing();
 	}
 }
 

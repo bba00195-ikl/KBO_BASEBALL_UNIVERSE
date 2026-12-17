@@ -64,7 +64,7 @@ public:
 	uint32 GetRevision() const { return Revision; }
 	EKbuScreen Screen() const { return Now; }
 	TSharedPtr<FKbuMatch> Match() const { return Playing; }
-	TSharedPtr<FKbuInput> Input() const { return bHold ? nullptr : Hands; }
+	TSharedPtr<FKbuInput> Input() const { return bHold || bIntro ? nullptr : Hands; }
 	void Hold(bool bOn) { bHold = bOn; } // 안내 창을 보는 동안 경기를 멈춘다 (입력도 받지 않는다)
 	TSharedPtr<FKbuFranchise> Franchise() const { return Club; }
 	const FKbuReplay* Stage() const { return Clip ? Clip.Get() : Playing ? &Playing->Replay() : nullptr; } // 지금 3D 로 보여 줄 재생
@@ -72,6 +72,8 @@ public:
 	void PlayClip(uint32 PitchSeq, const FString& Label);
 	void StopClip();
 	FString ClipLabel;
+	bool Introducing() const { return bIntro && Playing; } // 경기 전 소개를 보여 주는 중 (경기는 첫 공 앞에서 멈춰 있다)
+	void EndIntro();
 	bool bNight = false; // 지금 경기가 야간 경기
 	int32 MySide() const { return Side; }
 	bool Human() const { return Side < 2; }
@@ -109,6 +111,8 @@ public:
 	UPROPERTY(Config)
 	bool bClutchOnly = false;
 	UPROPERTY(Config)
+	bool bShowIntro = true; // 경기 전 소개를 보여 준다
+	UPROPERTY(Config)
 	bool bSeenHelp = false; // 첫 경기에서 조작 안내를 한 번 보여 줬다
 	void SettingsChanged(); // 저장하고 진행 중인 경기에도 적용
 
@@ -129,6 +133,7 @@ private:
 	bool bLive = false; // 지금 경기가 구단 운영 경기
 	bool bSkip = false;
 	bool bHold = false;
+	bool bIntro = false;
 	bool bWasAdvancing = false;
 	kbu::GameId LastGame; // 진행을 시작하기 전 우리 구단의 마지막 경기
 	bool NextDrill(FString& OutError);

@@ -5,8 +5,10 @@
 #include "Camera/PlayerCameraManager.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Camera/CameraComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
+#include "GameFramework/PlayerController.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/VolumetricCloudComponent.h"
 #include "Components/WidgetComponent.h"
@@ -568,9 +570,18 @@ void AKbuDirector::StartMatch()
 void AKbuDirector::SetLight(bool bNight, int32 Sky)
 {
 	// 밤에는 해를 지평선 아래로 내려 하늘을 어둡게 하고 조명탑 빛으로 바꾼다. 흐리면 해를 약하게, 하늘은 뿌옇게
-	Sun->SetRelativeRotation(bNight ? FRotator(7.0, 110.0, 0.0) : FRotator(-54.0, 125.0, 0.0)); // 낮 경기: 남서쪽 해
-	Sun->SetIntensity(Sky == 0 ? 5.0f : Sky == 1 ? 4.5f : 3.2f);
+	Sun->SetRelativeRotation(bNight ? FRotator(7.0, 110.0, 0.0) : Stadium && Stadium->ModelKind() == 3 ? FRotator(-28.0, -78.0, 0.0) : FRotator(-54.0, 125.0, 0.0)); // 낮 경기: 남서쪽 해
+	const bool bClear = Stadium && Stadium->ModelKind() == 3 && Sky == 0; // 기준 사진처럼 구름 없이 맑은 늦은 오후
+	if (auto* Cloud = FindComponentByClass<UVolumetricCloudComponent>())
+	{
+		Cloud->SetVisibility(!bClear);
+	}
+	Air->SetSkyLuminanceFactor(bClear ? FLinearColor(2.15f, 1.95f, 2.45f) : FLinearColor::White);
+	Sun->SetIntensity(bClear ? 10.5f : Sky == 0 ? 5.0f : Sky == 1 ? 4.5f : 3.2f);
+	Sun->SetShadowAmount(bClear ? 0.90f : 0.82f);
 	Sun->SetCastShadows(!bNight && Sky == 0);
+	Sun->ContactShadowLength = bClear ? 0.03f : 0.0f; // 의자 다리, 계단 모서리처럼 작은 것의 그림자
+	Sun->MarkRenderStateDirty();
 	Flood->SetIntensity(bNight ? 6.5f : Sky == 2 ? 1.5f : 0.0f);
 	Flood->SetCastShadows(bNight);
 	Flood->SetLightingChannels(true, !bNight, false);
@@ -578,7 +589,7 @@ void AKbuDirector::SetLight(bool bNight, int32 Sky)
 	Air->SetRayleighScatteringScale(Sky == 0 || bNight ? 0.0331f : 0.012f);
 	for (auto& Fill : Fills)
 	{
-		Fill->SetIntensity(Sky != 0 ? 1.9f : bNight ? 1.4f : 1.0f); // 맑은 낮은 그늘을 살려 입체감을 낸다
+		Fill->SetIntensity(Sky != 0 ? 1.9f : bNight ? 1.4f : bClear ? 0.55f : 1.0f); // 맑은 낮은 그늘을 살려 입체감을 낸다
 		Fill->SetLightingChannels(true, !bNight, false);
 	}
 	if (Fills.Num() == 2) // 대구 3루 끝의 벽은 정확히 옆을 봐서 앞뒤 보조 빛이 닿지 않고 흙에서 되비친 빛만 받아 나무판처럼 갈색이 된다. 해 반대쪽으로 돌려 비춘다
@@ -591,9 +602,22 @@ void AKbuDirector::SetLight(bool bNight, int32 Sky)
 		}
 	}
 	Effects->SetRain(Sky == 2);
+	const APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
+	if (auto* Camera = Viewer && Viewer->GetViewTarget() ? Viewer->GetViewTarget()->FindComponentByClass<UCameraComponent>() : nullptr) // 맑은 늦은 오후: 그늘과 양지의 차이를 살린다
+	{
+		Camera->PostProcessSettings.FilmSlope = bClear ? 0.88f : 0.80f;
+		Camera->PostProcessSettings.bOverride_AmbientOcclusionIntensity = bClear; // 좌석 밑과 난간 아래의 그늘
+		Camera->PostProcessSettings.AmbientOcclusionIntensity = 0.95f;
+		Camera->PostProcessSettings.bOverride_AmbientOcclusionRadius = bClear;
+		Camera->PostProcessSettings.AmbientOcclusionRadius = 120.0f;
+		Camera->PostProcessSettings.FilmToe = bClear ? 0.45f : 0.42f;
+		Camera->PostProcessSettings.ColorSaturation = bClear ? FVector4(1.04, 1.04, 1.04, 1.0) : FVector4(1.0, 1.0, 1.0, 1.0);
+	}
 	if (auto* Ambient = FindComponentByClass<USkyLightComponent>()) // 지붕이 덮인 큰 구장: 그라운드와 관중석에서 되비친 빛으로 지붕 밑과 처마 밑이 검게 뭉치지 않게 한다
 	{
-		const float Bounce = !Stadium || !(Stadium->IsNewJamsil() || Stadium->IsDaegu()) ? 0.0f : bNight ? 0.05f : Sky != 0 ? 0.12f : Stadium->IsDaegu() ? 0.45f : 0.20f;
+		const bool bDaegu = Stadium && Stadium->IsDaegu();
+		const float Bounce = !Stadium || Stadium->ModelKind() < 2 ? 0.0f : bNight ? 0.05f : Sky != 0 ? 0.12f : bDaegu ? 0.45f : bClear ? 0.28f : 0.20f;
+		Ambient->SetLightColor(bClear ? FLinearColor(1.0f, 0.94f, 0.86f) : FLinearColor::White); // 좌석과 흙에서 되비친 따뜻한 빛이 섞여 그늘이 파랗게 치우치지 않는다
 		Ambient->SetLowerHemisphereColor(FLinearColor(Bounce, Bounce * 1.04f, Bounce * 0.86f));
 	}
 }

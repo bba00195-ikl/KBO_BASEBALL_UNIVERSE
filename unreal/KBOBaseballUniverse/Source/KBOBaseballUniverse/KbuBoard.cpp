@@ -75,7 +75,7 @@ kbu::PlayerId InOrder(const UKbuSession* Session, int32 Team, int32 Slot)
 }
 } // namespace
 
-TSharedRef<SWidget> MakeKbuBoard(UKbuSession* Session, bool bLineups)
+TSharedRef<SWidget> MakeKbuBoard(UKbuSession* Session, bool bLineups, bool bCard)
 {
 	auto Name = [Session](int32 Team)
 	{
@@ -111,7 +111,25 @@ TSharedRef<SWidget> MakeKbuBoard(UKbuSession* Session, bool bLineups)
 			return Out;
 		};
 	};
-	const TSharedRef<SWidget> Middle = SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(0.004f, 0.006f, 0.010f)).Padding(FMargin(20, 24))[SNew(SVerticalBox)
+	auto Lines = [&]
+	{
+		return SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()[Row([] { return FString(); }, [](int32 I) { return I < 12 ? FString::FromInt(I + 1) : FString(I == 12 ? TEXT("R") : TEXT("H")); }, FLinearColor(0.55f, 0.58f, 0.62f))]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4)[Row([Name] { return Name(0); }, [Session](int32 I) { return Score(Session, 0, I); }, Lit)]
+			+ SVerticalBox::Slot().AutoHeight()[Row([Name] { return Name(1); }, [Session](int32 I) { return Score(Session, 1, I); }, Lit)];
+	};
+	const TSharedRef<SWidget> Middle = bCard ? SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(0.020f, 0.021f, 0.024f)).Padding(FMargin(20, 14))[SNew(SVerticalBox)
+		+ SVerticalBox::Slot().FillHeight(1.0f)[SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[Cell([Board, Name] { return Name(Board().bTop ? 0 : 1) + TEXT("  타자"); }, 720.0f, 34, FLinearColor(1.0f, 0.22f, 0.20f))]
+				+ SVerticalBox::Slot().AutoHeight()[Cell([Board, Person] { return Person(Board().Batter); }, 720.0f, 100, FLinearColor::White)]]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[Cell([Board, Person] { return TEXT("투수 ") + Person(Board().Pitcher); }, 520.0f, 40)]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[Cell(Dots(TEXT("B"), &FKbuBoard::Balls, 3), 520.0f, 38, FLinearColor(0.3f, 1.0f, 0.4f))]
+				+ SVerticalBox::Slot().AutoHeight()[Cell(Dots(TEXT("S"), &FKbuBoard::Strikes, 2), 520.0f, 38, Gold)]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[Cell(Dots(TEXT("O"), &FKbuBoard::Outs, 2), 520.0f, 38, FLinearColor(1.0f, 0.25f, 0.2f))]]]
+		+ SVerticalBox::Slot().AutoHeight()[Lines()]]
+		: SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(0.004f, 0.006f, 0.010f)).Padding(FMargin(20, 24))[SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[Row([] { return FString(); }, [](int32 I) { return I < 12 ? FString::FromInt(I + 1) : FString(I == 12 ? TEXT("R") : TEXT("H")); }, FLinearColor(0.45f, 0.55f, 0.65f))]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 14)[Row([Name] { return Name(0); }, [Session](int32 I) { return Score(Session, 0, I); }, Lit)]
 		+ SVerticalBox::Slot().AutoHeight()[Row([Name] { return Name(1); }, [Session](int32 I) { return Score(Session, 1, I); }, Lit)]
@@ -136,9 +154,9 @@ TSharedRef<SWidget> MakeKbuBoard(UKbuSession* Session, bool bLineups)
 		return SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Back).Padding(0)[Out];
 	};
 	return SNew(SHorizontalBox)
-		+ SHorizontalBox::Slot().AutoWidth()[Order(0, FLinearColor(0.006f, 0.016f, 0.040f))]
+		+ SHorizontalBox::Slot().AutoWidth()[Order(0, bCard ? FLinearColor(0.016f, 0.018f, 0.024f) : FLinearColor(0.006f, 0.016f, 0.040f))]
 		+ SHorizontalBox::Slot().FillWidth(1.0f)[Middle]
-		+ SHorizontalBox::Slot().AutoWidth()[Order(1, FLinearColor(0.040f, 0.008f, 0.012f))];
+		+ SHorizontalBox::Slot().AutoWidth()[Order(1, bCard ? FLinearColor(0.060f, 0.012f, 0.016f) : FLinearColor(0.040f, 0.008f, 0.012f))];
 }
 
 TSharedRef<SWidget> MakeKbuTallBoard(UKbuSession* Session)

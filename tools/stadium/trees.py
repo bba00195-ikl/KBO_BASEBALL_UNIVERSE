@@ -14,7 +14,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 CELL, SS = 512, 2                                     # 그림 한 칸의 크기, 칸은 2 x 2
-BARK = dict(Broad="62564A", Pine="7C5A45", Meta="6B4E3D")
+BARK = dict(Broad="62564A", Pine="7C5A45", Meta="6B4E3D", Bloom="62564A")
 
 
 # --- 잎 그림 ---
@@ -85,7 +85,7 @@ def twig(s, r, p, ang, length, bend, w, color, draw=True):
     return pts
 
 
-def broad(seed):
+def broad(seed, flowers=0):
     """느티나무·벚나무 같은 활엽수의 잔가지: 어긋나게 달린 잎이 여러 겹"""
     r, base = random.Random(seed), (0.33, 0.44, 0.16)
     s = Sheet([v * 0.6 for v in base])
@@ -111,7 +111,17 @@ def broad(seed):
                     s.leaf(x + r.uniform(-0.008, 0.008), y + r.uniform(-0.008, 0.008), a + side * r.uniform(0.5, 1.25), ln, ln * r.uniform(0.42, 0.58), c, (r.gauss(0, 0.45), r.gauss(0, 0.45)), 0.28)
             x, y, a, _ = pts[-1]
             s.leaf(x, y, a, 0.085, 0.042, shade(base, r, 0.1, dark * 1.15, 0.08), (r.gauss(0, 0.4), r.gauss(0, 0.4)))
+    for _ in range(flowers):                          # 철쭉: 다섯 잎 꽃
+        x, y, a = 0.5 + r.gauss(0, 0.17), r.uniform(0.28, 0.9), r.uniform(0, 6)
+        tint = r.uniform(0.85, 1.1)
+        for k in range(5):
+            s.leaf(x, y, a + math.tau * k / 5, 0.045, 0.038, (0.80 * tint, 0.34 * tint, 0.50 * tint), (r.gauss(0, 0.3), r.gauss(0, 0.3)), 0.1, rib=0.08)
+        s.leaf(x - 0.006, y, a, 0.012, 0.012, (0.85, 0.65, 0.40), rib=0.0)
     return s.done()
+
+
+def bloom(seed):
+    return broad(seed, 42)
 
 
 def needles(seed):
@@ -163,7 +173,7 @@ def feather(seed):
 
 def cards(folder):
     os.makedirs(folder, exist_ok=True)
-    for name, draw in (("Broad", broad), ("Pine", needles), ("Meta", feather)):
+    for name, draw in (("Broad", broad), ("Pine", needles), ("Meta", feather), ("Bloom", bloom)):
         n = CELL * 2
         c, m = np.ones((n, n, 4), np.float32), np.ones((n, n, 4), np.float32)
         for k in range(4):
@@ -392,10 +402,27 @@ def metasequoia(name, lod, seed):
     return t
 
 
+def shrub(name, kind, lod, seed):
+    """손질한 낮은 떨기나무. 키 1m, 지름 2m"""
+    t = Tree(name, kind, lod, seed)
+    count, size = ((170, 0.52), (70, 0.80), (26, 1.2), (10, 1.7))[lod]
+    soft = lambda p: Vector((p.x, p.y, p.z + 0.25))
+    dark = lambda p: max(0.30, min(1.0, 0.30 + 0.75 * math.sqrt((p.x * p.x + p.y * p.y) * 0.8 + p.z * p.z)))
+    for _ in range(count):
+        d = ball(t.r)
+        d.z = abs(d.z)
+        root = Vector((d.x * 0.80, d.y * 0.80, d.z * 0.62)) * t.r.uniform(0.45, 0.95)
+        s = size * t.r.uniform(0.7, 1.15)
+        way = d + ball(t.r) * 0.5 + Vector((0, 0, 0.35))
+        t.card(root - way.normalized() * s * 0.2, way, ball(t.r), s, s * 0.9, soft, dark, 0.08)
+    return t
+
+
 def all_trees(folder=None):
     out = []
     for lod in range(4):
         tail = f"_LOD{lod}" if lod else ""
         out += [broadleaf("SM_Leafy" + tail, lod, 11).object(folder), broadleaf("SM_LeafyB" + tail, lod, 29).object(folder),
-                redpine("SM_Redpine" + tail, lod, 5).object(folder), metasequoia("SM_Pine" + tail, lod, 7).object(folder)]
+                redpine("SM_Redpine" + tail, lod, 5).object(folder), metasequoia("SM_Pine" + tail, lod, 7).object(folder),
+                shrub("SM_Shrub" + tail, "Broad", lod, 3).object(folder), shrub("SM_Bloom" + tail, "Bloom", lod, 4).object(folder)]
     return out

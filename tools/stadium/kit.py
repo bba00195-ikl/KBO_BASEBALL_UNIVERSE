@@ -84,7 +84,7 @@ class Mesh:
         """모서리와 계단 밑의 그늘을 꼭짓점에 굽는다. 그래픽 기능과 상관없이 늘 보인다."""
         from mathutils import Vector
         from mathutils.bvhtree import BVHTree
-        clear = [i for i, s in enumerate(self.slots) if s in ("clear", "net", "olyclear", "olyseam") or s.startswith("olyflag")]   # 그늘을 드리우지 않는 것: 유리, 그물, 얇은 이음매, 깃발
+        clear = [i for i, s in enumerate(self.slots) if s in ("clear", "net", "olyclear", "olyseam", "lanclear", "lanroof", "lanunder") or s.startswith("olyflag")]   # 그늘을 드리우지 않는 것: 유리, 그물, 얇은 이음매, 깃발
         co, polys = [v.co for v in me.vertices], [tuple(f.vertices) for f in me.polygons if f.material_index not in clear]
         for q in getattr(self, "shade_by", ()):               # 그늘만 드리우는 판 (따로 놓이는 의자)
             polys.append(tuple(range(len(co), len(co) + 4)))
@@ -142,7 +142,33 @@ class Mesh:
                 uv[li].uv = (p.x, p.y) if abs(n.z) > 0.7 else (p.x * tx + p.y * ty, p.z)
         me.update()
         if self.name.endswith("Shell"):
-            self.shade(me)
+            self.shade(me, rays=getattr(self, "rays", 20))
+        if getattr(self, "soft", None):                       # 나무: 잎마다 튀지 않게 법선을 나무 둘레로 눕히고, 속과 밑을 어둡게
+            center, inner = self.soft
+            from mathutils import Vector
+            out, ns = me.color_attributes.new("AO", "FLOAT_COLOR", "CORNER").data, [None] * len(me.loops)
+            for f in me.polygons:
+                for li in f.loop_indices:
+                    p = me.vertices[me.loops[li].vertex_index].co
+                    away, k = center(p.x, p.y, p.z)
+                    ns[li] = (f.normal * inner + Vector(away).normalized() * (1 - inner)).normalized()
+                    out[li].color = (k, k, k, 1)
+            me.normals_split_custom_set(ns)
+        smooth = [i for i, s in enumerate(self.slots) if s in getattr(self, "smooth", ())]
+        if smooth:                                            # 천막: 같은 자리의 면끼리 법선을 고르게 섞는다
+            from mathutils import Vector
+            total, key = {}, lambda c: (round(c.x * 500), round(c.y * 500), round(c.z * 500))
+            for f in me.polygons:
+                if f.material_index in smooth:
+                    for li in f.loop_indices:
+                        k = key(me.vertices[me.loops[li].vertex_index].co)
+                        total[k] = total.get(k, Vector((0, 0, 0))) + f.normal * f.area
+            ns = [None] * len(me.loops)
+            for f in me.polygons:
+                for li in f.loop_indices:
+                    n = total[key(me.vertices[me.loops[li].vertex_index].co)].normalized() if f.material_index in smooth else f.normal
+                    ns[li] = n if n.dot(f.normal) > 0.3 else f.normal
+            me.normals_split_custom_set(ns)
         ob = bpy.data.objects.new(self.name, me)
         bpy.context.collection.objects.link(ob)
         return ob

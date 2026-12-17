@@ -581,6 +581,15 @@ void AKbuDirector::SetLight(bool bNight, int32 Sky)
 		Fill->SetIntensity(Sky != 0 ? 1.9f : bNight ? 1.4f : 1.0f); // 맑은 낮은 그늘을 살려 입체감을 낸다
 		Fill->SetLightingChannels(true, !bNight, false);
 	}
+	if (Fills.Num() == 2) // 대구 3루 끝의 벽은 정확히 옆을 봐서 앞뒤 보조 빛이 닿지 않고 흙에서 되비친 빛만 받아 나무판처럼 갈색이 된다. 해 반대쪽으로 돌려 비춘다
+	{
+		const bool bTurn = Stadium && Stadium->IsDaegu() && !bNight;
+		Fills[1]->SetRelativeRotation(FRotator(-25.0, bTurn ? 218.0 : 180.0, 0.0));
+		if (bTurn && Sky == 0)
+		{
+			Fills[1]->SetIntensity(1.4f);
+		}
+	}
 	Effects->SetRain(Sky == 2);
 	if (auto* Ambient = FindComponentByClass<USkyLightComponent>()) // 지붕이 덮인 큰 구장: 그라운드와 관중석에서 되비친 빛으로 지붕 밑과 처마 밑이 검게 뭉치지 않게 한다
 	{

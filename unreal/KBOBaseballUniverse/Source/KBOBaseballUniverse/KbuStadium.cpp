@@ -532,9 +532,9 @@ void AKbuStadium::BuildModel(bool bNewJamsil, const FLinearColor& HomeColor, boo
 			}
 		}
 	};
-	const auto AddTree = [&](const int16* T, double Z = 0.0)
+	const auto AddTree = [&](const int16* T, double Z = 0.0, const TCHAR* Name = TEXT("SM_Tree 0"))
 	{
-		Spots.FindOrAdd(TEXT("SM_Tree 0")).Add(FTransform(FRotator(0.0, Random.FRandRange(0.0f, 360.0f), 0.0), FVector(T[0] * 100.0, T[1] * 100.0, Z), FVector(T[2] / 100.0)));
+		Spots.FindOrAdd(Name).Add(FTransform(FRotator(0.0, Random.FRandRange(0.0f, 360.0f), 0.0), FVector(T[0] * 100.0, T[1] * 100.0, Z), FVector(T[2] / 100.0)));
 	};
 	if (bDaegu)
 	{
@@ -545,7 +545,8 @@ void AKbuStadium::BuildModel(bool bNewJamsil, const FLinearColor& HomeColor, boo
 		for (const auto& T : DaeguTrees)
 		{
 			const int16 Flat[] = {T[0], T[1], T[3]};
-			AddTree(Flat, T[2] * 100.0);
+			const uint32 Pick = (T[0] * 73856093u ^ T[1] * 19349663u) >> 8; // 활엽수 두 가지와 소나무가 섞인 산
+			AddTree(Flat, T[2] * 100.0, Pick % 10 < 3 ? TEXT("SM_DaeguRedpine 0") : Pick % 2 ? TEXT("SM_DaeguLeafy 0") : TEXT("SM_DaeguLeafyB 0"));
 		}
 	}
 	else if (bNewJamsil)
@@ -577,7 +578,8 @@ void AKbuStadium::BuildModel(bool bNewJamsil, const FLinearColor& HomeColor, boo
 		FString Name;
 		FString Index;
 		Key.Split(TEXT(" "), &Name, &Index);
-		UStaticMesh* Mesh = Asset<UStaticMesh>(TEXT("Jamsil/") + Name);
+		UStaticMesh* Mesh = Asset<UStaticMesh>((Name.StartsWith(TEXT("SM_Daegu")) ? TEXT("Daegu/") : TEXT("Jamsil/")) + Name);
+		const bool bPlant = Name == TEXT("SM_Tree") || Name.StartsWith(TEXT("SM_Daegu"));
 		if (!Mesh)
 		{
 			continue;
@@ -585,8 +587,8 @@ void AKbuStadium::BuildModel(bool bNewJamsil, const FLinearColor& HomeColor, boo
 		const int32 C = FCString::Atoi(*Index);
 		auto* Part = NewObject<UHierarchicalInstancedStaticMeshComponent>(this);
 		Place(Part, Mesh, true);
-		Part->SetLightingChannels(Name != TEXT("SM_Tree"), Name == TEXT("SM_Tree"), false);
-		if (Name != TEXT("SM_Tree"))
+		Part->SetLightingChannels(!bPlant, bPlant, false);
+		if (!bPlant)
 		{
 			Part->CreateDynamicMaterialInstance(0)->SetVectorParameterValue(TEXT("Color"), Name.Contains(TEXT("Fan")) ? Shirts[C] : FLinearColor(FColor::FromHex(bDaegu ? DaeguPaint[C] : bNewJamsil ? NewJamsilPaint[C] : JamsilPaint[C])));
 		}

@@ -38,13 +38,21 @@ if PARK == "Jamsil":
     bring(png, ROOT + "/Textures")
 tex = {}
 if PARK != "Jamsil":
-    png = []
+    png = [f for f in png if f.startswith("T_DaeguCard")]   # 대구 나무의 잎 그림 (trees.py)
+    bring(png, ROOT + "/Textures")
     for path in lib.list_assets(ROOT + "/Textures", include_folder=False):
         t = lib.load_asset(path)
         tex[t.get_name()] = t
 for f in png:
     n = f[:-4]
     t = tex[n] = lib.load_asset(f"{ROOT}/Textures/{n}")
+    if n.startswith("T_DaeguCard") and n.endswith("_C"):   # 잎: 멀어져도 성겨지지 않게 투명한 넓이를 지킨다
+        t.set_editor_property("srgb", True)
+        t.set_editor_property("never_stream", True)
+        t.set_editor_property("do_scale_mips_for_alpha_coverage", True)
+        t.set_editor_property("alpha_coverage_thresholds", unreal.Vector4(0, 0, 0, 0.4))
+        lib.save_loaded_asset(t)
+        continue
     t.set_editor_property("srgb", False)
     t.set_editor_property("never_stream", True)   # 첫 화면부터 또렷하게. 다섯 장뿐이라 메모리 부담이 없다
     t.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_NORMALMAP if n.endswith("_N") else unreal.TextureCompressionSettings.TC_MASKS)
@@ -222,6 +230,30 @@ def photo(name, path):
 
 if PARK == "Daegu":
     mural = photo("DaeguMural", os.path.join(os.path.dirname(os.path.abspath(__file__)), "mural_lee.png"))   # 이승엽 벽화
+    if lib.does_asset_exist(f"{ROOT}/Materials/M_DaeguLeaf"):
+        leaf = lib.load_asset(f"{ROOT}/Materials/M_DaeguLeaf")
+    else:                                         # 잎: 오려 낸 그림, 앞뒤 모두 보이고 햇빛이 지나온다
+        leaf = new_material("M_DaeguLeaf")
+        leaf.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
+        leaf.set_editor_property("opacity_mask_clip_value", 0.4)
+        leaf.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
+        leaf.set_editor_property("two_sided", True)
+        g = Graph(leaf)
+        uv = g.node("TextureCoordinate")
+        card = g.tex("Card", "T_DaeguCardBroad_C", uv, unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
+        turn = g.node("LinearInterpolate")        # 나무마다 조금씩 다른 색
+        g.link(g.node("VectorParameter", parameter_name="Color", default_value=unreal.LinearColor(1, 1, 1, 1)), turn, "A")
+        g.link(g.node("VectorParameter", parameter_name="Other", default_value=unreal.LinearColor(1, 1, 1, 1)), turn, "B")
+        g.link(g.node("PerInstanceRandom"), turn, "Alpha")
+        base = g.op("Multiply", g.op("Multiply", card, turn, "RGB"), g.node("VertexColor"), "", "R")
+        g.out(base, P.MP_BASE_COLOR)
+        g.out(g.op("Multiply", base, g.node("VectorParameter", parameter_name="Through", default_value=unreal.LinearColor(0.95, 1.05, 0.40, 1))), P.MP_SUBSURFACE_COLOR)
+        g.out(card, P.MP_OPACITY_MASK, "A")
+        g.out(g.op("Multiply", g.tex("CardN", "T_DaeguCardBroad_N", uv, NORMAL), g.node("TwoSidedSign")), P.MP_NORMAL)   # 뒷면도 나무 둘레의 법선을 그대로 쓴다
+        g.out(g.scalar("Roughness", 0.72), P.MP_ROUGHNESS)
+        g.out(g.scalar("Specular", 0.22), P.MP_SPECULAR)
+        mel.recompile_material(leaf)
+        lib.save_loaded_asset(leaf)
 
 if os.environ.get("KBU_STADIUM_STEP") == "materials":   # 셰이더가 필요한 일은 여기까지. 나머지는 화면 없이 한다
     unreal.log("KBU materials done")
@@ -295,9 +327,22 @@ def daegu_material(key, color):
     """대구삼성라이온즈파크에만 있는 표면. 값이 따로 없으면 종류의 기본값"""
     if key == "dgtrack":   # 붉은 워닝트랙
         return instance(key, base_world, color, "dirt", Specular=0.12, MacroAmount=0.22, FarAmount=0.25, MidAmount=0.22, DetailAmount=0.7)
-    if key in ("dgchalk", "dgsl"):   # 잔디에 칠한 페인트
+    if key in ("dgchalk", "dgsl", "dgslblue", "dgslgray"):   # 잔디에 칠한 페인트
         return instance(key, base_world, color, "grass", Specular=0.15, MacroAmount=0.12, FarAmount=0.2, MidAmount=0.10, DetailAmount=0.7)
     extra = {}
+    if key.startswith("dgcard"):   # 나뭇잎
+        kind = key[6:]
+        a, b = {"Broad": ((0.52, 0.58, 0.62), (0.84, 0.82, 0.74)), "Pine": ((0.60, 0.64, 0.68), (0.92, 0.90, 0.80))}[kind]
+        mi = instance(key, leaf, unreal.LinearColor(*a, 1))
+        mel.set_material_instance_vector_parameter_value(mi, "Other", unreal.LinearColor(*b, 1))
+        mel.set_material_instance_vector_parameter_value(mi, "Through", unreal.LinearColor(0.60, 0.70, 0.26, 1))
+        for pin, suffix in (("Card", "C"), ("CardN", "N")):
+            mel.set_material_instance_texture_parameter_value(mi, pin, tex[f"T_DaeguCard{kind}_{suffix}"])
+        mel.update_material_instance(mi)
+        lib.save_loaded_asset(mi)
+        return mi
+    if key.startswith("dgbark"):
+        return instance(key, base_mesh, color, "dirt", Tiling=1.6, MacroU=0.9, MacroV=0.12, MacroAmount=0.5, BumpAmount=1.6, Specular=0.1)
     if key == "dgmural":   # 벽화 사진
         return mural
     if key in ("dgconc", "dgstep", "dgwhite", "dgbeam", "dgwall", "dgfloor"):   # 빗물이 세로로 흐른 자국과 기공이 남은 노출 콘크리트
@@ -314,7 +359,7 @@ def daegu_material(key, color):
         extra.update(Roughness=0.55, Specular=0.35, DetailAmount=0.4, MacroAmount=0.10)
     if key in ("dgscreen", "dgled"):
         extra.update(Glow=0.25, Specular=0.2, DetailAmount=0.1, MacroAmount=0.0)
-    if key in ("dgyellow", "dgpaint", "dgsoft", "dgsign", "dgband", "dgboard", "dgred", "dgmint", "dggreen"):
+    if key in ("dgyellow", "dgpaint", "dgsoft", "dgsign", "dgsignd", "dgband", "dgboard", "dgred", "dgmint", "dggreen"):
         extra.update(DetailAmount=0.35, MacroAmount=0.12, Glow=0.05)
     if key in ("dgpave", "dgroad", "dgbike", "dgpark", "dgcity", "dghill", "dglawn", "dgsoil", "dgmount"):
         extra.update(MacroU=0.02, MacroV=0.02, MacroAmount=0.20, DetailAmount=0.6)
@@ -391,11 +436,11 @@ for n, m in meshes.items():
 for n, m in meshes.items():
     if "_LOD" in n:
         continue
-    lods = [k for k in (f"{n}_LOD1", f"{n}_LOD2") if k in meshes]
+    lods = [k for k in (f"{n}_LOD1", f"{n}_LOD2", f"{n}_LOD3") if k in meshes]
     for i, k in enumerate(lods):
         assert sub.set_lod_from_static_mesh(m, i + 1, meshes[k], 0, True) >= 0
     if lods:
-        sub.set_lod_screen_sizes(m, [1.0, 0.055, 0.016][:len(lods) + 1])
+        sub.set_lod_screen_sizes(m, ([1.0, 0.16, 0.06, 0.028] if PARK == "Daegu" else [1.0, 0.055, 0.016])[:len(lods) + 1])
     lib.save_loaded_asset(m)
     unreal.log(f"KBU lods {n} {sub.get_lod_count(m)} slots {len(m.static_materials)}")
 for n, m in meshes.items():

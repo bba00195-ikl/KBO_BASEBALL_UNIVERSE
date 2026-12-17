@@ -34,6 +34,8 @@ SHOTS = {                                  # 이름: (눈, 보는 곳, 렌즈 mm
     "excite": ((25.53, 38.96, 3.2), (36.06, 43.13, 0.4), 24),
     "m_up": ((-45.0, 0, 26.5), (45, 0, 1.0), 22),
     "ball": ((74.2, 78.5, 10.8), (81.7, 86.0, 9.9), 60),
+    "mark": ((-24.0, 0.0, 9.0), (-6.5, 0.0, 0.0), 35),
+    "plate": ((28.0, -66.5, 15.6), (33.6, -77.6, 17.1), 42),
     "gate3": ((-7.50, -110.73, 1.8), (-23.05, -93.76, 5.6), 25),
     "dugin": ((-0.64, -30.05, 1.6), (-6.22, -27.44, 1.2), 24),
     "gate": ((-21.5, -36.0, 22.6), (-27.4, -45.4, 19.4), 24),
@@ -105,10 +107,10 @@ def render(folder, names, made, chairs, runs, trees, paint, fence):
             ob.location = (p[0] + (q[0] - p[0]) * f, -(p[1] + (q[1] - p[1]) * f), p[2])
             ob.rotation_euler = (0, 0, -yaw)
             link(ob)
-    tree = next((o for k, o in parts_.items() if "Tree" in k and "LOD" not in k), None)
-    if tree:
+    kinds = [parts_[k + "_LOD1"] for k in ("SM_DaeguLeafy", "SM_DaeguLeafyB", "SM_DaeguRedpine")]
+    if kinds:
         for i, (x, y, z, s) in enumerate(trees):
-            ob = bpy.data.objects.new("t", tree.data)
+            ob = bpy.data.objects.new("t", kinds[i % 3].data)
             ob.location, ob.scale, ob.rotation_euler = (x, -y, z), (s, s, s), (0, 0, i * 2.4)
             link(ob)
     for m in bpy.data.materials:

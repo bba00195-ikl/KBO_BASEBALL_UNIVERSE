@@ -355,7 +355,7 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			Fov = 7.5;
 		}
 	}
-	static const int32 Tour = [] { int32 N = FParse::Param(FCommandLine::Get(), TEXT("KbuTour")) ? 1 : 0; FParse::Value(FCommandLine::Get(), TEXT("KbuTour="), N); return N; }(); // 화면 확인용: 구장 전체 (1~10 자리)
+	static const int32 Tour = [] { int32 N = FParse::Param(FCommandLine::Get(), TEXT("KbuTour")) ? 1 : 0; FParse::Value(FCommandLine::Get(), TEXT("KbuTour="), N); return N; }(); // 화면 확인용: 구장 전체 (1~11 자리)
 	if (Stage && Tour > 0)
 	{
 		const struct
@@ -363,7 +363,7 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			FVector From;
 			FVector To;
 			double Fov;
-		} Seats[3][10] = {{
+		} Seats[3][11] = {{
 			{FVector(-7500.0, 0.0, 5200.0), FVector(6000.0, 0.0, 300.0), 78.0},
 			{FVector(27500.0, 0.0, 17500.0), FVector(5200.0, 0.0, 0.0), 50.0},   // 외야 위 항공
 			{FVector(-3900.0, 900.0, 2080.0), FVector(9000.0, -600.0, 500.0), 88.0}, // 홈 뒤 3층
@@ -396,9 +396,10 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			{FVector(2300.0, 300.0, 750.0), FVector(1250.0, 4300.0, 500.0), 82.0},    // 1루 더그아웃·응원단상
 			{FVector(2600.0, 0.0, 420.0), FVector(-2000.0, 0.0, 750.0), 78.0},        // 포수 뒤
 			{FVector(4500.0, 2000.0, 400.0), FVector(9600.0, -4400.0, 1400.0), 52.0}, // 좌익수 쪽 루프탑
+			{FVector(2800.0, -6650.0, 1560.0), FVector(3360.0, -7760.0, 1710.0), 46.0}, // 영구결번판
 		}};
 		const TActorIterator<AKbuStadium> Park(GetWorld());
-		const auto& Seat = Seats[Park && Park->IsNewJamsil() ? 1 : Park && Park->IsDaegu() ? 2 : 0][FMath::Clamp(Tour, 1, 10) - 1];
+		const auto& Seat = Seats[Park && Park->IsNewJamsil() ? 1 : Park && Park->IsDaegu() ? 2 : 0][FMath::Clamp(Tour, 1, Park && Park->IsDaegu() ? 11 : 10) - 1];
 		Shot = 101;
 		From = Seat.From;
 		To = Seat.To;

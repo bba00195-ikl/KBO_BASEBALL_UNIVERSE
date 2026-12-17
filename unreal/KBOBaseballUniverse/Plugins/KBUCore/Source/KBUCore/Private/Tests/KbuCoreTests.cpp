@@ -543,6 +543,27 @@ bool FKbuMatchTest::RunTest(const FString&)
 // 사람처럼 단추를 누르는 시험용 선수: 미터는 초록 칸에서, 스윙은 공이 닿는 프레임에
 struct FKbuBot
 {
+	// 한 번에 흘릴 시간. 사람 차례가 아니면 빨리 넘긴다.
+	// 공이 날아가는 중인데 코어가 아직 타격 요청을 내놓지 않았으면 시간을 세운다: 컴퓨터가 바쁠 때 0.25초를 건너뛰면 칠 순간을 놓친다
+	static double Step(FKbuInput& Input, FKbuMatch& Match, double Dt)
+	{
+		if (Input.Prompt().bZone)
+		{
+			return Dt;
+		}
+		const FKbuReplay& Replay = Match.Replay();
+		if (Replay.PitchSeq() != 0 && Replay.PitchSeq() == Match.LastPitch() && Replay.PlateClock() < 0.0 && !Match.Game().Finished())
+		{
+			const auto Pending = Match.Game().Pending();
+			if (!Pending || Pending->kind == RequestKind::Swing)
+			{
+				FPlatformProcess::Sleep(0.0002f);
+				return 0.0;
+			}
+		}
+		return 0.25;
+	}
+
 	double PressAtMs = 0.0;
 	int32 Swings = 0;
 	double WorstMs = 0.0;
@@ -607,8 +628,7 @@ bool FKbuInputTest::RunTest(const FString&)
 		const double Until = FPlatformTime::Seconds() + 300.0; // 반복 횟수로 끊으면 컴퓨터가 바쁠 때 먼저 포기한다
 		while (!Match->Done() && FPlatformTime::Seconds() < Until)
 		{
-			const bool bHurry = !Input.Prompt().bZone; // 사람 차례가 아니면 빨리 넘긴다
-			const double Step = bHurry ? 0.25 : Dt;
+			const double Step = FKbuBot::Step(Input, *Match, Dt);
 			Match->Tick(Step * Input.TimeScale());
 			Input.Tick(Dt);
 			Bot.Play(Input, *Match);
@@ -672,7 +692,7 @@ bool FKbuPracticeTest::RunTest(const FString&)
 			const double Until = FPlatformTime::Seconds() + 120.0;
 			while (!Plan.Over(*Match) && FPlatformTime::Seconds() < Until)
 			{
-				Match->Tick(Input.Prompt().bZone ? 1.0 / 60.0 : 0.25);
+				Match->Tick(FKbuBot::Step(Input, *Match, 1.0 / 60.0));
 				Input.Tick(1.0 / 60.0);
 				Bot.Play(Input, *Match);
 				const FKbuBoard& B = Match->Replay().Board();
@@ -742,7 +762,7 @@ bool FKbuStage6InputTest::RunTest(const FString&)
 		const double Until = FPlatformTime::Seconds() + 300.0; // 반복 횟수로 끊으면 컴퓨터가 바쁠 때 먼저 포기한다
 		while (!Match->Done() && FPlatformTime::Seconds() < Until)
 		{
-			const double Step = Input.Prompt().bZone ? Dt : 0.25;
+			const double Step = FKbuBot::Step(Input, *Match, Dt);
 			Match->Tick(Step * Input.TimeScale());
 			Input.Tick(Dt);
 			const FKbuPrompt P = Input.Prompt();

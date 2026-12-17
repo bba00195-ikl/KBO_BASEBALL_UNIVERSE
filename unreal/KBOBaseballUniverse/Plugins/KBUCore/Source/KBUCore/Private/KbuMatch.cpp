@@ -91,7 +91,9 @@ void FKbuMatch::Tick(double DeltaSec)
 	}
 	// 멈췄는지를 먼저 본다: 멈춘 뒤에 꺼낸 이벤트에는 그때까지의 것이 모두 들어 있다
 	const bool bFinished = Core.Finished();
-	const bool bStopped = bFinished || Core.Pending().has_value();
+	const auto Pending = Core.Pending();
+	const bool bStopped = bFinished || Pending.has_value();
+	AskedSeq = Pending ? std::optional<uint64>(Pending->seq) : std::nullopt;
 	Core.TakeStream(Events, Scripts);
 	for (const kbu::match::GameEvent& E : Events)
 	{

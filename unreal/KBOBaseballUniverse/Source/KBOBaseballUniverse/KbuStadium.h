@@ -23,10 +23,14 @@ class AKbuStadium : public AActor
 public:
 	AKbuStadium();
 	void Build(const kbu::domain::Stadium& Stadium, const FLinearColor& HomeColor, bool bNight);
+	bool IsNewJamsil() const { return bNewJamsilModel; }
+	bool IsDaegu() const { return bDaeguModel; }
 
 private:
 	void Add(UStaticMesh* Mesh, const FVector& Location, const FVector& Scale, const FLinearColor& Color, double Yaw = 0.0, UMaterialInterface* Look = nullptr);
-	void BuildJamsil(const FLinearColor& HomeColor, bool bNight); // Blender 로 만든 잠실 모형 (tools/stadium)
+	bool bNewJamsilModel = false; // New잠실 모형을 세웠다
+	bool bDaeguModel = false;     // 대구삼성라이온즈파크 모형을 세웠다
+	void BuildModel(bool bNewJamsil, const FLinearColor& HomeColor, bool bNight); // Blender 로 만든 모형: 잠실야구장, New잠실, 대구 (tools/stadium)
 
 	UPROPERTY()
 	TObjectPtr<UStaticMesh> Cube;

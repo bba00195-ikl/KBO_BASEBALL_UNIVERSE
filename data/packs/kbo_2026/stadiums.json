@@ -266,8 +266,48 @@
      "heightCm": 360
     },
     {
+     "angleDeg": -40.5,
+     "distanceCm": 9981,
+     "heightCm": 360
+    },
+    {
+     "angleDeg": -36,
+     "distanceCm": 10074,
+     "heightCm": 360
+    },
+    {
+     "angleDeg": -31.5,
+     "distanceCm": 10233,
+     "heightCm": 360
+    },
+    {
+     "angleDeg": -27,
+     "distanceCm": 10462,
+     "heightCm": 360
+    },
+    {
      "angleDeg": -22.5,
-     "distanceCm": 10700,
+     "distanceCm": 10770,
+     "heightCm": 360
+    },
+    {
+     "angleDeg": -17.5,
+     "distanceCm": 11217,
+     "heightCm": 360
+    },
+    {
+     "angleDeg": -13,
+     "distanceCm": 11733,
+     "heightCm": 360
+    },
+    {
+     "angleDeg": -8.46,
+     "distanceCm": 12385,
+     "heightCm": 360
+    },
+    {
+     "angleDeg": -4.25,
+     "distanceCm": 12284,
      "heightCm": 360
     },
     {
@@ -276,8 +316,48 @@
      "heightCm": 360
     },
     {
+     "angleDeg": 4.25,
+     "distanceCm": 12284,
+     "heightCm": 360
+    },
+    {
+     "angleDeg": 8.46,
+     "distanceCm": 12385,
+     "heightCm": 360
+    },
+    {
+     "angleDeg": 13,
+     "distanceCm": 11733,
+     "heightCm": 360
+    },
+    {
+     "angleDeg": 17.5,
+     "distanceCm": 11217,
+     "heightCm": 360
+    },
+    {
      "angleDeg": 22.5,
-     "distanceCm": 10700,
+     "distanceCm": 10770,
+     "heightCm": 360
+    },
+    {
+     "angleDeg": 27,
+     "distanceCm": 10462,
+     "heightCm": 360
+    },
+    {
+     "angleDeg": 31.5,
+     "distanceCm": 10233,
+     "heightCm": 360
+    },
+    {
+     "angleDeg": 36,
+     "distanceCm": 10074,
+     "heightCm": 360
+    },
+    {
+     "angleDeg": 40.5,
+     "distanceCm": 9981,
      "heightCm": 360
     },
     {
@@ -1320,6 +1400,89 @@
     0.232,
     0.087,
     0.087,
+    0.0
+   ]
+  },
+  {
+   "id": "kbo:stadium_new_jamsil",
+   "nameKo": "New잠실",
+   "foulTerritory": 1.25,
+   "surface": "grass",
+   "roof": "open",
+   "capacity": 18000,
+   "fence": [
+    {
+     "angleDeg": -45,
+     "distanceCm": 9500,
+     "heightCm": 400
+    },
+    {
+     "angleDeg": -33.75,
+     "distanceCm": 10700,
+     "heightCm": 400
+    },
+    {
+     "angleDeg": -22.5,
+     "distanceCm": 11600,
+     "heightCm": 400
+    },
+    {
+     "angleDeg": -11.25,
+     "distanceCm": 12200,
+     "heightCm": 400
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12400,
+     "heightCm": 400
+    },
+    {
+     "angleDeg": 11.25,
+     "distanceCm": 12200,
+     "heightCm": 400
+    },
+    {
+     "angleDeg": 22.5,
+     "distanceCm": 11600,
+     "heightCm": 400
+    },
+    {
+     "angleDeg": 33.75,
+     "distanceCm": 10700,
+     "heightCm": 400
+    },
+    {
+     "angleDeg": 45,
+     "distanceCm": 9500,
+     "heightCm": 400
+    }
+   ],
+   "monthlyTempC": [
+    -2.0,
+    1.0,
+    7.0,
+    13.0,
+    18.0,
+    23.0,
+    26.0,
+    26.0,
+    21.0,
+    15.0,
+    8.0,
+    1.0
+   ],
+   "monthlyRainProb": [
+    0.0,
+    0.0,
+    0.053,
+    0.151,
+    0.19,
+    0.198,
+    0.324,
+    0.275,
+    0.224,
+    0.084,
+    0.084,
     0.0
    ]
   }

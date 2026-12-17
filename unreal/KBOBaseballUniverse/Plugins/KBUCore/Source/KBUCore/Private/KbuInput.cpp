@@ -60,7 +60,7 @@ void FKbuInput::Tick(double RealSec)
 		// 앞 장면을 다 보여 준 뒤에 묻는다. 타격은 투구가 화면에 나오는 순간부터
 		const bool bShown = Pending->kind == RequestKind::Swing ? Match->Replay().PitchSeq() == Match->LastPitch() : Match->Replay().CaughtUp();
 		Request.reset();
-		if (bShown)
+		if (bShown && Match->Received(Pending->seq))
 		{
 			Begin(*Pending);
 		}

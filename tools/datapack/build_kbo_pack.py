@@ -151,7 +151,22 @@ STADIUMS = {
     "iksan": ("익산야구장", (98, 112, 121, 112, 98), (3.0,) * 5, 2000, "open", 0.8, 1.0),
     "mungyeong": ("문경상무야구장", (98, 112, 122, 112, 98), (3.0,) * 5, 2000, "open", -0.5, 1.0),
     "ulsan": ("울산문수야구장", (101, 114, 122, 114, 101), (3.0,) * 5, 12000, "open", 1.5, 1.0),
+    # 2027~2031 LG·두산 임시 홈. 좌우 95m·중앙 124m 는 보도, 사이 거리는 공사 사진 측정, 높이 4m 는 추정 (docs/22_NEW_JAMSIL_STADIUM.md)
+    "new_jamsil": ("New잠실", (95, 107, 116, 122, 124, 122, 116, 107, 95), (4.0,) * 9, 18000, "open", 0.0, 1.25),
 }
+
+
+def daegu_fence():
+    """대구는 외야 담장이 곧은 팔각형이다: 폴 99.5m 에서 직각으로 나와 꼭짓점(약 124m)에서 45도 꺾이고, 가운데 벽은 홈에서 122.5m."""
+    corner = math.degrees(math.atan2(99.5 * 2 - 122.5 * math.sqrt(2), 122.5 * math.sqrt(2)))
+    right = [0, 4.25, round(corner, 2), 13, 17.5, 22.5, 27, 31.5, 36, 40.5, 45]
+    wall = lambda a: 122.5 / math.cos(math.radians(a)) if a <= corner + 0.01 else 99.5 / math.cos(math.radians(45 - a))
+    return [(a, round(wall(abs(a)), 2)) for a in [-k for k in right[:0:-1]] + right]
+
+
+# 담장을 다섯 점보다 자세히 적는 구장: (각도, 거리)
+FENCE_SHAPE = {"daegu": daegu_fence()}
+
 # 2026-12-07 상무 입대 (국군체육부대 2026-08-06 최종 합격 발표, 스타뉴스 2026-08-07 보도). (구단, 이름, 투타 조건)
 # 최준용은 합격했으나 아시안게임 금메달(2026-09-27)로 입대 취소, 롯데 잔류
 SANGMU_2026_DEC = [("HT", "정해영", None), ("HT", "한재승", None), ("HT", "윤도현", None),
@@ -167,8 +182,9 @@ BASE_RAIN = [0.05, 0.06, 0.10, 0.12, 0.13, 0.20, 0.33, 0.28, 0.16, 0.09, 0.08, 0
 RAINOUT_SHARE = 0.4
 # 시뮬 일정 보정: 8시즌 평균 53.6 → 실제 10시즌 평균 59.7 (올스타 휴식·더블헤더 2차전 제외 등 일정 차이)
 RAIN_SCALE = 1.11
+HOME_2027 = {"jamsil": "new_jamsil"}  # 기록 보정은 2026 구장, 새 시즌 홈은 2027 구장
 PARK_RAIN_NAME = {  # 팩 구장 → KBO 일정 구장명 (퓨처스 구장은 가까운 1군 구장 기후)
-    "jamsil": ["잠실"], "incheon": ["문학"], "daejeon": ["한밭", "대전"], "daegu": ["대구"], "gwangju": ["광주"],
+    "jamsil": ["잠실"], "new_jamsil": ["잠실"], "incheon": ["문학"], "daejeon": ["한밭", "대전"], "daegu": ["대구"], "gwangju": ["광주"],
     "sajik": ["사직"], "changwon": ["창원", "마산"], "suwon": ["수원"], "ulsan": ["울산"],
     "icheon_lg": ["잠실", "수원"], "icheon_doosan": ["잠실", "수원"], "ganghwa": ["문학"], "goyang": ["잠실"],
     "seosan": ["한밭", "대전"], "gyeongsan": ["대구"], "hampyeong": ["광주"], "sangdong": ["사직"],
@@ -696,8 +712,9 @@ def stadium(key):
     if not RAIN:
         RAIN = rain_table() or {"_": []}
     name, dist, height, cap, roof, tadj, foul = STADIUMS[key]
-    angles = (-45, -22.5, 0, 22.5, 45)
-    fence = [{"angleDeg": a, "distanceCm": int(d * 100), "heightCm": int(h * 100)} for a, d, h in zip(angles, dist, height)]
+    angles = [-45 + 90 * i / (len(dist) - 1) for i in range(len(dist))]
+    shape = [(a, d, height[0]) for a, d in FENCE_SHAPE[key]] if key in FENCE_SHAPE else zip(angles, dist, height)
+    fence = [{"angleDeg": int(a) if a == int(a) else a, "distanceCm": round(d * 100), "heightCm": round(h * 100)} for a, d, h in shape]
     dome = roof == "dome"
     return {"id": f"kbo:stadium_{key}", "nameKo": name, "foulTerritory": foul,
             "surface": "turf" if key in ("gocheok",) else "grass", "roof": roof, "capacity": cap, "fence": fence,
@@ -752,8 +769,10 @@ def assign(players):
         first = sp + rp + cs + rest
         if code not in stadiums:
             pass
-        sid = f"kbo:stadium_{st}"
+        home = HOME_2027.get(st, st)
+        sid = f"kbo:stadium_{home}"
         used_stadiums.add(st)
+        used_stadiums.add(home)
         used_stadiums.add(fst)
         tid = f"kbo:team_{key}"
         first_ids[code] = tid

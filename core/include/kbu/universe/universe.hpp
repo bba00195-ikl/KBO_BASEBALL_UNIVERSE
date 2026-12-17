@@ -97,6 +97,17 @@ public:
         bool Accepts() const { return gets >= gives; }
     };
     Result<TradeOpinion> JudgeTrade(TeamId team, TeamId other, const std::vector<PlayerId>& give, const std::vector<PlayerId>& get) const;
+    // 영입 화면용 조회: 상태도 난수도 바꾸지 않는다
+    static int PositionGroup(const domain::Player& pl);           // 0 포수, 1 내야, 2 외야·지명, 3 선발, 4 불펜
+    std::vector<int> TeamNeeds(TeamId team, std::size_t max) const; // 리그 평균보다 약한 포지션 그룹 (약한 차례)
+    Money ExpectedPayroll(TeamId team, int year) const;           // 끝나는 계약을 고과 연봉으로 다시 맺는다고 본 연봉 총액
+    struct FaView
+    {
+        std::vector<TeamId> suitors; // 이 선수를 영입할 만한 다른 구단 (필요·예산·정원)
+        Money floor = 0;             // 선수가 받아들이는 최저 연평균 금액
+        double rival = 0.0;          // 다른 구단이 낼 만한 제시의 크기 (연봉 × 연수, 원소속 할인 포함)
+    };
+    FaView FaOutlook(PlayerId id) const;
     // 신인 드래프트 (지명일 전 공개): 다음 지명일, 지명 전 지원자, 우리 스카우트의 평가 (지명 AI 와 같은 값)
     calendar::Date NextDraftDay() const;
     std::vector<PlayerId> DraftPool() const;

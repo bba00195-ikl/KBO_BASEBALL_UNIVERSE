@@ -132,6 +132,8 @@ public:
 	UPROPERTY(Config)
 	bool bShowIntro = true; // 경기 전 소개를 보여 준다
 	UPROPERTY(Config)
+	TArray<FString> Watched; // 관심 선수: 저장 파일 이름|선수
+	UPROPERTY(Config)
 	bool bSeenHelp = false; // 첫 경기에서 조작 안내를 한 번 보여 줬다
 	void SettingsChanged(); // 저장하고 진행 중인 경기에도 적용
 

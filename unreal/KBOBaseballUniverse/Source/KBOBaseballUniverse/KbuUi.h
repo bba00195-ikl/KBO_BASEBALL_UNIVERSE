@@ -65,11 +65,15 @@ private:
 	};
 	struct FBand // 띠 하나로 된 줄
 	{
+		FString Above; // 줄 위에 얹는 작은 묶음 제목
 		FString Lead; // 맨 앞의 번호나 날짜
 		kbu::TeamId Club;
 		FString Name;
 		FString Sub;
 		FString Note;
+		FString Tag; // 이름 옆의 짧은 표시
+		FString Guess; // 오른쪽 글 앞의 판단
+		TOptional<FLinearColor> GuessInk;
 		FString Num; // 오른쪽의 큰 숫자
 		FString Button;
 		TFunction<void()> Run;   // 단추를 누르면
@@ -192,6 +196,16 @@ private:
 	TSharedRef<SWidget> Transactions();
 	TSharedRef<SWidget> Market(); // 트레이드·FA·연봉·드래프트
 	TSharedRef<SWidget> TradeDesk();
+	bool CanTrade() const; // 트레이드 기간인가
+	void TurnPartner(int32 To);
+	void SendTrade();
+	void AnswerTrade(bool bYes);
+	void EndTrade(const FString& Said);
+	int32 KindOf(kbu::PlayerId Id) const; // 포지션 묶음 0~4
+	TSharedRef<SWidget> PosSpin();
+	FString NeedText(kbu::TeamId T) const;
+	FString WatchKey(kbu::PlayerId Id) const;
+	void ToggleWatch(kbu::PlayerId Id);
 	TSharedRef<SWidget> FreeAgents();
 	TSharedRef<SWidget> Salaries();
 	TSharedRef<SWidget> DraftRoom();
@@ -237,7 +251,7 @@ private:
 	void RunClicks(); // 화면 확인용: 파일에 적힌 단추를 차례로 누른다 (-KbuClicks=)
 
 	TSharedRef<SWidget> Table(const TArray<FColumn>& Columns, const TArray<FRow>& Rows, float ScrollToRow = -1.0f, const FString& Key = FString(), float Tall = 44.0f);
-	TSharedRef<SWidget> Listed(const TArray<TSharedRef<SWidget>>& Rows, const FString& Key, int32 Focus = -1, TSharedPtr<SWidget> Head = nullptr);
+	TSharedRef<SWidget> Listed(const TArray<TSharedRef<SWidget>>& Rows, const FString& Key, int32 Focus = -1, TSharedPtr<SWidget> Head = nullptr, float Step = 0.0f);
 	TSharedRef<SWidget> Band(TSharedRef<SWidget> Inside, float Tall, int32 Tone, TFunction<void()> Run, const FString& Name, TFunction<TSharedRef<SWidget>()> Look = nullptr, bool bStart = false);
 	TSharedRef<SWidget> Bands(const TArray<FBand>& Items, const FString& Key, float Tall = 64.0f, int32 Focus = -1);
 	TSharedRef<SWidget> Split(TSharedRef<SWidget> Left, TSharedRef<SWidget> Right, float Wide);
@@ -364,6 +378,16 @@ private:
 	int32 CalendarDay = 0;
 	int32 TradeSide = -1; // 선수를 고르는 중인 쪽 (0 내줄, 1 받을)
 	int32 TradeSlot = 0;
+	int32 TradeStep = 0;  // 0 고르기, 1 보내기 전 확인, 2 이루어짐, 3 거절됨
+	uint32 OfferId = 0;   // 보고 있는 받은 제안
+	std::vector<kbu::PlayerId> DoneGive; // 방금 보낸 거래
+	std::vector<kbu::PlayerId> DoneGet;
+	FString TradeLine;    // 할 수 없는 까닭
+	int32 PosFilter = 0;
+	int32 FreeSort = 0;
+	bool bAnew = false;   // 목록이 바뀌어 첫 줄부터 다시 고른다
+	kbu::PlayerId Looked; // 옆에 자세히 보고 있는 선수
+	TArray<TPair<EKbuPad, FString>> LeftMore; // 아래 안내에 더할 단추. Full 이 쓰고 비운다
 
 	int32 ClutchPage = 0; // 승부처: 0 고르기, 1 불펜·대타, 2 기록, 3 일시 정지
 	int32 ClutchSeen = 0;

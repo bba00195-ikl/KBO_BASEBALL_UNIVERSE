@@ -2,7 +2,9 @@
 #include "kbu/universe/universe.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <functional>
 #include <map>
 #include <set>
 
@@ -425,6 +427,102 @@ void Universe::FaCompensate(PlayerId id, TeamId newTeam, TeamId oldTeam, Date to
     }
     Book(newTeam, LedgerCat::CompensationOut, -money);
     Book(oldTeam, LedgerCat::CompensationIn, money);
+}
+
+int Universe::PositionGroup(const domain::Player& pl)
+{
+    return Group(pl);
+}
+
+std::vector<int> Universe::TeamNeeds(TeamId team, std::size_t max) const
+{
+    // 그룹마다 주전 깊이의 마지막 선수를 리그 평균과 견준다 (TryTrade 의 필요 판단과 같은 기준, 흔들림 없이)
+    const auto top = pack.TopTeams();
+    std::array<double, 5> league{};
+    std::array<double, 5> mine{};
+    for (TeamId t : top) {
+        std::array<std::vector<double>, 5> groups;
+        for (PlayerId id : OrgPlayers(t)) {
+            if (state.people[id.value].status == PlayerStatus::Active) {
+                groups[static_cast<std::size_t>(Group(pack.players[id.value]))].push_back(Overall(id));
+            }
+        }
+        for (std::size_t g = 0; g < groups.size(); ++g) {
+            auto& v = groups[g];
+            std::sort(v.begin(), v.end(), std::greater<>());
+            const std::size_t k = static_cast<std::size_t>(kGroupDepth[g]);
+            const double last = v.size() >= k ? v[k - 1] : 40.0;
+            league[g] += last / static_cast<double>(top.size());
+            if (t == team) {
+                mine[g] = last;
+            }
+        }
+    }
+    std::vector<int> out;
+    for (int g = 0; g < 5; ++g) {
+        if (league[static_cast<std::size_t>(g)] - mine[static_cast<std::size_t>(g)] > 0.5) {
+            out.push_back(g);
+        }
+    }
+    std::stable_sort(out.begin(), out.end(), [&](int a, int b) {
+        const auto x = static_cast<std::size_t>(a);
+        const auto y = static_cast<std::size_t>(b);
+        return league[x] - mine[x] > league[y] - mine[y];
+    });
+    if (out.size() > max) {
+        out.resize(max);
+    }
+    return out;
+}
+
+Money Universe::ExpectedPayroll(TeamId team, int year) const
+{
+    Money total = Payroll(team, year);
+    for (PlayerId id : OrgPlayers(team)) {
+        const Person& p = state.people[id.value];
+        const Contract& c = p.econ.contract;
+        if (p.status != PlayerStatus::Active || p.developmental || c.Active(year)) {
+            continue;
+        }
+        total += IsForeign(pack.players[id.value]) ? c.SalaryFor(c.endYear) : FairSalary(id, year);
+    }
+    return total;
+}
+
+Universe::FaView Universe::FaOutlook(PlayerId id) const
+{
+    // FaMarketDay 와 같은 기준이지만 난수 없이: 누가 제시할 만한지, 얼마면 받아들이는지
+    const Person& p = state.people[id.value];
+    const domain::Player& pl = pack.players[id.value];
+    const int season = state.date.Month() >= 7 ? state.date.Year() + 1 : state.date.Year();
+    const Money base = FaAnnualValue(id, season);
+    const int age = Age(id, season);
+    const double years = age <= 29 ? 5.0 : (age <= 32 ? 3.5 : 1.5);
+    FaView view;
+    view.floor = RoundMoney(static_cast<double>(base) * 0.8 * std::max(0.6, 1.0 - 0.01 * std::max(0, p.econ.faDays - 20)));
+    for (TeamId t : pack.TopTeams()) {
+        const TeamFinance& f = state.finance[t.value];
+        const bool home = t == p.econ.faFrom;
+        if (!AiHandles(t, 1) || (!home && f.faSignedThisWinter >= TopRules().economy.faIntakeMax) ||
+            ContractedCount(state, t, true) + 1 > TopRules().roster.contractedMax || Payroll(t, season) + base > f.budget) {
+            continue;
+        }
+        if (!home) {
+            const double est = ScoutedOverall(t, id, season);
+            int better = 0;
+            for (PlayerId o : OrgPlayers(t)) {
+                if (state.people[o.value].status == PlayerStatus::Active && Group(pack.players[o.value]) == Group(pl) && Overall(o) >= est) {
+                    ++better;
+                }
+            }
+            if (better >= kGroupDepth[Group(pl)]) {
+                continue;
+            }
+        }
+        view.suitors.push_back(t);
+        view.rival = std::max(view.rival, static_cast<double>(base) * years * (home ? 1.0 + econ.faHomeDiscount : 1.0));
+    }
+    return view;
 }
 
 void Universe::FaClose(Date today)

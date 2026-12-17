@@ -10,6 +10,7 @@ import json
 import math
 import os
 import random
+import re
 import sys
 
 import bpy
@@ -19,6 +20,7 @@ from mathutils.geometry import tessellate_polygon
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit  # noqa: E402
 import parts  # noqa: E402
+import trees as tree_kit  # noqa: E402
 
 REPO, OUT, *REST = sys.argv[sys.argv.index("--") + 1:]
 PREVIEW = REST[0] if REST else None
@@ -31,7 +33,7 @@ kit.COL.update(
     dgblue="2766B4", dgazure="2F86CB", dgteal="2FA0AE", dgvip="20242C", dgdesk="2C62AE", dgdeskt="2E8F98",
     # 구조
     dgconc="B4B1A8", dgstep="C9C5BA", dgwhite="D6D4CC", dgbeam="C3C0B6", dgskin="C6C8C8", dgskinb="B3B5B4", dgroof="E1E3E3", dgunder="E1E3E3", dgtruss="E6E7E5", dgdark="15181D",
-    dgpad="16264A", dgnavy="1A2F62", dgband="1F4FA8", dgsign="1D55AE", dgboard="2492D6", dgglass="2B3642", dgledge="3A4048", dgrail="20252B", dgpipe="B9BDBF",
+    dgpad="16264A", dgnavy="1A2F62", dgband="1F4FA8", dgsign="1D55AE", dgsignd="1B3F86", dgboard="2492D6", dgglass="2B3642", dgledge="3A4048", dgrail="20252B", dgpipe="B9BDBF",
     dgscreen="07090C", dgled="0C1A3E", dgyellow="F0B323", dgpaint="ECECE6", dgsoft="DDE6F2", dgstage="1E5FC4", dggold="D9A23A", dgred="C8383B", dgmint="3FB7AE", dggreen="2F8C4E",
     dglamp="F6F4E8", dglive="5B8F3A", dgtent="F2F2EE", dgwood="9A7650", dgwall="A9A69C", dgfloor="A8A59B", dgrubber="2E5B45",
     # 그라운드
@@ -781,8 +783,51 @@ def disc(f, s, o, z, r, color, text, ink, size):
     shell.text(text, f(s, o - 0.03, z), f.yaw + math.pi, size, ink)
 
 
+# 유니폼 글꼴처럼 각진 숫자: 가로 6, 세로 10 칸. 첫째가 겉, 둘째는 구멍
+DIGIT = {
+    "0": (((1, 0), (5, 0), (6, 1), (6, 9), (5, 10), (1, 10), (0, 9), (0, 1)), ((2, 2), (4, 2), (4, 8), (2, 8))),
+    "1": (((1, 0), (5, 0), (5, 1.6), (4, 1.6), (4, 10), (2.6, 10), (1, 8.6), (1, 7.2), (2, 7.2), (2, 1.6), (1, 1.6)),),
+    "2": (((0, 0), (6, 0), (6, 2), (2.7, 2), (6, 5.5), (6, 9), (5, 10), (1, 10), (0, 9), (0, 7), (2, 7), (2, 8), (4, 8), (4, 6.2), (0, 2.1)),),
+    "3": (((1, 0), (5, 0), (6, 1), (6, 4.3), (5.3, 5), (6, 5.7), (6, 9), (5, 10), (1, 10), (0, 9), (0, 7.1), (2, 7.1), (2, 8), (4, 8), (4, 6), (2.4, 6), (2.4, 4.1), (4, 4.1), (4, 2), (2, 2), (2, 2.9), (0, 2.9), (0, 1)),),
+    "6": (((1, 0), (5, 0), (6, 1), (6, 5), (5, 6), (2, 6), (2, 8), (4, 8), (4, 7.1), (6, 7.1), (6, 9), (5, 10), (1, 10), (0, 9), (0, 1)), ((2, 2), (4, 2), (4, 4), (2, 4))),
+}
+
+
+def plate(f, s, z, r, number, n=48):
+    """벽에서 띄운 원판. 둥근 은색 테두리가 솟고, 얼굴은 우묵하고, 숫자는 12cm 두께로 튀어나온다. o 가 작을수록 그라운드 쪽"""
+    ring = lambda q, o: [f(s + q * math.cos(math.tau * i / n), o, z + q * math.sin(math.tau * i / n)) for i in range(n)]
+    t = [b - a for a, b in zip(f(0, 0), f(1, 0))]
+    side = lambda ds, dz: (t[0] * ds, t[1] * ds, dz)
+
+    def band(q0, o0, q1, o1, color, out, face):            # 두 원을 잇는 띠. out 은 바깥쪽, face 는 그라운드 쪽으로 향한 정도
+        a, b = ring(q0, o0), ring(q1, o1)
+        for i in range(n):
+            w, j = math.tau * (i + 0.5) / n, (i + 1) % n
+            e = side(out * math.cos(w), out * math.sin(w))
+            shell.poly([a[i], a[j], b[j], b[i]], color, tuple(e[k] + f.I[k] * face for k in range(3)))
+
+    for k in range(4):                                       # 벽에 붙는 받침 넷
+        w = math.tau * (k + 0.5) / 4
+        shell.beam(f(s + 0.6 * r * math.cos(w), -0.55, z + 0.6 * r * math.sin(w)), f(s + 0.6 * r * math.cos(w), -0.80, z + 0.6 * r * math.sin(w)), 0.10, "dgpipe")
+    band(r, -0.76, r, -0.98, "dgpipe", 1, 0)                   # 옆면
+    for (q0, o0), (q1, o1), out, face in (((1.0, -0.98), (0.975, -1.04), 1, 0.4), ((0.975, -1.04), (0.93, -1.06), 0.4, 1), ((0.93, -1.06), (0.895, -1.03), -0.6, 1), ((0.895, -1.03), (0.88, -0.95), -1, 0.3)):
+        band(r * q0, o0, r * q1, o1, "dgpipe", out, face)
+    shell.poly(ring(r * 0.88, -0.95), "dgpaint", f.I)
+    shell.poly(ring(r, -0.76), "dgpipe", tuple(-k for k in f.I))
+    u = r * 0.94 / 10                                        # 숫자 한 칸
+    wide = len(number) * 6 * u + (len(number) - 1) * 1.1 * u
+    for k, ch in enumerate(number):
+        x0, z0 = s - wide / 2 + k * 7.1 * u, z - 5 * u
+        loops = [[(x0 + x * u, z0 + y * u) for x, y in loop] for loop in DIGIT[ch]]
+        shell.poly([[f(x, -1.07, y) for x, y in loop] for loop in loops], "dgsignd", f.I)
+        for h, loop in enumerate(loops):
+            for a, b in zip(loop, loop[1:] + loop[:1]):      # 겉은 반시계, 구멍은 안쪽이 보인다
+                sign = -1 if h else 1
+                shell.poly([f(a[0], -1.07, a[1]), f(b[0], -1.07, b[1]), f(b[0], -0.95, b[1]), f(a[0], -0.95, a[1])], "dgsignd", side(sign * (b[1] - a[1]), -sign * (b[0] - a[0])))
+
+
 for i, n in enumerate((21, 36, 10, 22)):                   # 영구결번: 오승환 21, 이승엽 36, 양준혁 10, 이만수 22 [사진, 보도]
-    disc(U3D, 16.4 + 2.7 * i, -0.80, 17.15, 1.08, "dgpaint", str(n), "dgsign", 1.15)
+    plate(U3D, 16.4 + 2.7 * i, 17.15, 1.12, str(n))
 for i in range(8):                                         # 한국시리즈 우승 표시 여덟 개 [사진]
     s = 8.0 + 2.9 * i
     disc(U3S, s, -0.80, 17.15, 0.92, "dgsign", ("1985", "2002", "2005", "2006", "2011", "2012", "2013", "2014")[i], "dggold", 0.62)
@@ -1876,8 +1921,19 @@ for f in me.polygons:
             me.uv_layers["UVMap"].data[li].uv = min(MURAL, key=lambda q: math.dist(q[0], (co.x, -co.y, co.z)))[1]
 chairs = [p.build() for p in parts.all_parts()]
 os.makedirs(OUT, exist_ok=True)
+tree_kit.cards(PREVIEW or OUT)                              # 잎 그림. 나무 모형은 trees.py, 이름만 대구 것으로 바꾼다 (다른 구장이 따로 가져와도 겹치지 않게)
+woods = [o for o in tree_kit.all_trees(PREVIEW) if "Pine" not in o.name]   # 메타세쿼이아는 쓰지 않는다
+for ob in woods:
+    ob.name = ob.name.replace("SM_", "SM_Daegu")
+for mat in bpy.data.materials:
+    mat.name = re.sub("^lan(card|bark)", r"dg\1", mat.name)
 if not SHOTS:
-    for ob in made:
+    for n in os.listdir(OUT):
+        if "CardMeta" in n:
+            os.remove(os.path.join(OUT, n))
+        elif n.startswith("T_Card"):
+            os.replace(os.path.join(OUT, n), os.path.join(OUT, n.replace("T_Card", "T_DaeguCard")))
+    for ob in made + woods:
         bpy.ops.object.select_all(action="DESELECT")
         ob.select_set(True)
         bpy.context.view_layer.objects.active = ob
@@ -1909,4 +1965,4 @@ if PREVIEW:
     photo = mat.node_tree.nodes.new("ShaderNodeTexImage")
     photo.image = bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "mural_lee.png"))
     mat.node_tree.links.new(photo.outputs["Color"], mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
-    daegu_preview.render(PREVIEW, SHOTS, made, chairs, runs, trees, [COL[c] for c in PAINT], FENCE)
+    daegu_preview.render(PREVIEW, SHOTS, made, chairs + woods, runs, trees, [COL[c] for c in PAINT], FENCE)

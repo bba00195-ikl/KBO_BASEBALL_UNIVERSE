@@ -33,7 +33,7 @@ $env:KBU_STADIUM_PARK = $Park
 $common = "`"$proj`" -EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities -unattended -nosplash"
 $script = "$PSScriptRoot\import_ue.py".Replace('\', '/')
 try {
-    $need = if ($Park -eq 'Daegu') { 'M_DaeguMural' } else { 'M_KbuSurface' }   # 대구는 벽화 사진 재질까지
+    $need = if ($Park -eq 'Daegu') { 'M_DaeguLeaf' } else { 'M_KbuSurface' }   # 대구는 벽화와 잎 재질까지
     if ($Materials -ne 'keep' -or -not (Test-Path "$repo\unreal\KBOBaseballUniverse\Content\Stadiums\Materials\$need.uasset")) {
         # 바탕 재질은 화면 장치가 있어야 만들 수 있다. GPU 가 없어도 되게 소프트웨어 렌더러로 한다
         $env:KBU_STADIUM_ALL = if ($Materials -eq 'all') { '1' } elseif ($Materials -eq 'ground') { 'ground' } else { '' }

@@ -1,6 +1,6 @@
 """잠실 모형과 표면 무늬를 언리얼 에셋(/Game/Stadiums)으로 가져온다. tools/stadium/build.ps1 이 부른다.
 
-환경 변수 KBU_STADIUM_SRC: fbx 와 png 가 있는 폴더, KBU_STADIUM_PARK: Jamsil(기본), NewJamsil, Daegu, Landers
+환경 변수 KBU_STADIUM_SRC: fbx 와 png 가 있는 폴더, KBU_STADIUM_PARK: Jamsil(기본), NewJamsil, Daegu, Landers, Gocheok
 NewJamsil 은 잠실야구장 쪽에서 만든 무늬·바탕 재질·의자를 함께 쓰고, 자기 재질(oly*)과 모형만 새로 만든다.
 바탕 재질(M_*)은 셰이더를 다시 만드는 데 오래 걸려, 이미 있으면 그대로 쓴다. 바꾸려면 KBU_STADIUM_ALL=1
 """
@@ -318,7 +318,7 @@ def linear(rgb):
 made = {}
 
 
-OWN = re.compile({"NewJamsil": "oly", "Daegu": "dg", "Landers": "lan(?!e$)"}.get(PARK, ""))   # 이 구장에만 있는 재질
+OWN = re.compile({"NewJamsil": "oly", "Daegu": "dg", "Landers": "lan(?!e$)", "Gocheok": "gc"}.get(PARK, ""))   # 이 구장에만 있는 재질
 
 
 def instance(name, parent, color, kind=None, **over):
@@ -369,6 +369,59 @@ if PARK == "Landers":   # 게임이 까는 판: 내야 잔디, 짙은 적갈색 
             mel.set_material_instance_vector_parameter_value(mi, "StripeWay", unreal.LinearColor(0.7071, 0.7071, 0, 0))
             mel.update_material_instance(mi)
             lib.save_loaded_asset(mi)
+
+
+if PARK == "Gocheok":   # 게임이 까는 판: 인조잔디, 붉은 갈색 흙, 마운드
+    for name, rgb, kind, over in (("gcfieldgrass", "4D6A34", "grass", {}), ("gcfieldin", "557338", "grass", {"StripeAmount": 0.04, "StripeFreq": 1 / 4.5}),
+                                  ("gcfielddirt", "884A2E", "dirt", {"Specular": 0.12, "Roughness": 0.9, "Tiling": 0.5, "DetailAmount": 2.0, "BumpAmount": 2.4, "MacroAmount": 0.24, "MidAmount": 0.34, "MidTiling": 0.21}), ("gcfieldmound", "8C4F33", "dirt", {"Specular": 0.12, "Roughness": 0.9, "Tiling": 0.5, "DetailAmount": 1.8, "BumpAmount": 2.2, "MacroAmount": 0.18, "MidAmount": 0.24})):
+        mi = instance(name, base_world, linear(rgb), kind, **{"Specular": 0.42, "Roughness": 0.52, "MacroAmount": 0.18, "FarAmount": 0.28, "MidAmount": 0.14, "DetailAmount": 0.95, "BumpAmount": 1.5, "Tiling": 0.73, **over})
+        if kind == "grass":
+            mel.set_material_instance_scalar_parameter_value(mi, "PatchAmount", 0.35)   # 인조잔디는 구름 같은 얼룩이 없다
+            mel.set_material_instance_vector_parameter_value(mi, "Warm", unreal.LinearColor(1.08, 1.02, 0.88, 1))
+            mel.set_material_instance_vector_parameter_value(mi, "StripeWay", unreal.LinearColor(0, 1, 0, 0))
+            mel.update_material_instance(mi)
+            lib.save_loaded_asset(mi)
+
+
+def gocheok_material(key, color):
+    """고척스카이돔에만 있는 표면. 값이 따로 없으면 매끈한 페인트"""
+    if key in ("gcgrassa", "gcgrassb", "gcgrassm"):
+        mi = instance(key, base_world, color, "grass", Specular=0.42, Roughness=0.52, MacroAmount=0.18, FarAmount=0.28, MidAmount=0.14, DetailAmount=0.95, BumpAmount=1.5, Tiling=0.73)
+        mel.set_material_instance_scalar_parameter_value(mi, "PatchAmount", 0.35)
+        mel.set_material_instance_vector_parameter_value(mi, "Warm", unreal.LinearColor(1.08, 1.02, 0.88, 1))
+        mel.update_material_instance(mi)
+        lib.save_loaded_asset(mi)
+        return mi
+    if key in ("gcrake", "gcwear", "gcdry"):   # 갈퀴 자국과 닳은 흙
+        return instance(key, base_world, color, "dirt", Specular=0.12, Roughness=0.9, DetailAmount=2.0, BumpAmount=2.4, MacroAmount=0.18, MidAmount=0.30, MidTiling=0.21)
+    if key == "gctrack":                  # 고무 알갱이가 섞인 버건디 띠
+        return instance(key, base_world, color, "grass", Specular=0.16, Roughness=0.8, MacroAmount=0.20, FarAmount=0.25, MidAmount=0.22, DetailAmount=1.3, BumpAmount=1.6, Tiling=0.6)
+    if key in ("gctrack", "gcline") or key.startswith("gcmark") and key != "gcmark":   # 인조잔디와 그 위의 칠
+        return instance(key, base_world, color, "grass", Specular=0.12, MacroAmount=0.14, FarAmount=0.2, MidAmount=0.12, DetailAmount=0.7, BumpAmount=0.8)
+    if key.startswith("gcmem"):       # 햇빛이 지나오는 천막
+        return instance(key, base_mesh, color, "cloth", Glow=0.38, Specular=0.05, Roughness=0.9, DetailAmount=0.8, MacroAmount=0.12, MacroU=0.02, MacroV=0.02)
+    if key == "gclamp":      # 지붕의 조명: 화면에서 번질 만큼 밝다
+        return instance(key, base_mesh, color, "cloth", Glow=60.0, DetailAmount=0.0, MacroAmount=0.0, FarAmount=0.0)
+    if key.startswith("gcboard"):   # 켜진 전광판
+        return instance(key, base_mesh, color, "cloth", Glow=1.25, Specular=0.1, DetailAmount=0.08, MacroAmount=0.0, FarAmount=0.0, BumpAmount=0.0)
+    if key in ("gcgap", "gcslit"):
+        return instance(key, base_mesh, color, "cloth", Glow=0.9 if key == "gcslit" else 0.45, Specular=0.05, DetailAmount=0.1, MacroAmount=0.0)
+    if key == "gcseam":
+        return instance(key, base_mesh, color, "cloth", Glow=0.30, Specular=0.05, DetailAmount=0.1)
+    if key in ("gcpad", "gcpadb"):   # 담장의 비닐 쿠션
+        return instance(key, base_mesh, color, "cloth", Roughness=0.55, Specular=0.35, DetailAmount=0.5, MacroAmount=0.12)
+    if key in ("gcconc", "gcstep", "gcbeige", "gcwall", "gcstair"):   # 기공과 흐린 얼룩이 남은 콘크리트
+        soft = 0.5 if key == "gcwall" else 1.0
+        return instance(key, base_mesh, color, "concrete", MacroU=0.11, MacroV=0.03, MacroAmount=0.42 * soft, FarAmount=0.30 * soft, DetailAmount=1.1 * soft, BumpAmount=1.5 * soft, Glow=0.02)
+    if key in ("gclouver", "gclouverb", "gcslat", "gcroof", "gcroofb", "gcskin"):   # 지붕과 벽의 골판
+        return instance(key, base_mesh, color, "metal", Metallic=0.0, Roughness=0.72, Specular=0.2, MacroU=0.05, MacroV=0.02, MacroAmount=0.30, DetailAmount=0.6, Glow=0.08)
+    if key.startswith("gcrd") or key in ("gctruss", "gctrussb", "gcplate", "gcrail"):   # 칠한 강관
+        return instance(key, base_mesh, color, "paint", Metallic=0.0, Roughness=0.48, MacroAmount=0.18, DetailAmount=0.5)
+    if key in ("gcglass", "gcscreen", "gcblack", "gcdark", "gcwin"):
+        return instance(key, base_mesh, color, "paint", Roughness=0.55 if key == "gcglass" else 0.8, Specular=0.2, MacroAmount=0.05, FarAmount=0.05, DetailAmount=0.25, BumpAmount=0.2)
+    if key in ("gcburg", "gcmark", "gcred", "gcnavy", "gcblue", "gcyellow", "gcled"):   # 간판과 글자: 조명이 들어온 만큼만 밝다
+        return instance(key, base_mesh, color, "paint", Roughness=0.55, MacroAmount=0.10, DetailAmount=0.35, Glow=1.2 if key == "gcled" else 0.06)
+    return instance(key, base_mesh, color, "paint")
 
 
 def landers_material(key, color):
@@ -494,6 +547,8 @@ def slot_material(slot):
         return landers_material(key, linear(rgb))
     if key.startswith("dg"):
         return daegu_material(key, linear(rgb))
+    if key.startswith("gc"):
+        return gocheok_material(key, linear(rgb))
     if key == "turf":
         return made["Field_Turf"]
     if key.startswith("olykbo"):   # 잔디에 칠한 페인트

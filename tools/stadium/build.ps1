@@ -2,8 +2,9 @@
 # New잠실: 잠실 임시 야구장(올림픽주경기장, docs/22): .\tools\stadium\build.ps1 -Park NewJamsil   (잠실야구장 에셋이 먼저 있어야 한다: 의자와 재질을 함께 쓴다)
 # SSG랜더스필드(docs/24): .\tools\stadium\build.ps1 -Park Landers   (역시 잠실야구장 에셋이 먼저)
 # 대구삼성라이온즈파크(docs/25): .\tools\stadium\build.ps1 -Park Daegu   (이것도 잠실야구장 에셋이 먼저 있어야 한다)
+# 고척스카이돔(docs/26): .\tools\stadium\build.ps1 -Park Gocheok   (역시 잠실야구장 에셋이 먼저)
 # 끝나면 unreal\build.ps1 로 게임을 다시 빌드한다 (의자 자리 KbuJamsilSeats.inl 이 바뀐다)
-param([ValidateSet('Jamsil', 'NewJamsil', 'Daegu', 'Landers')][string]$Park = 'Jamsil',
+param([ValidateSet('Jamsil', 'NewJamsil', 'Daegu', 'Landers', 'Gocheok')][string]$Park = 'Jamsil',
       [ValidateSet('keep', 'ground', 'all')][string]$Materials = 'keep', # 바탕 재질: 그대로 / 바탕 재질만 새로 / 에셋 전부 새로
       [string]$Blender = 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe',
       [string]$Engine = $env:KBU_UE_ROOT,

@@ -14,6 +14,34 @@ std::filesystem::path ToPath(const FString& S)
 {
 	return std::filesystem::path(*S);
 }
+
+// 실제 기록 파일. 개발: 저장소 data/records, 패키지: 실행 파일 옆 KbuData/records. 없으면 빈 이름
+FString RecordFile(const TCHAR* Name)
+{
+	const FString Directory = FKbuCoreData::FindPackDirectory();
+	for (const TCHAR* Up : {TEXT("../../records"), TEXT("../records")})
+	{
+		const FString Full = FPaths::ConvertRelativePathToFull(Directory / Up / Name);
+		if (FPaths::FileExists(Full))
+		{
+			return Full;
+		}
+	}
+	return FString();
+}
+
+// 없거나 읽지 못하면 게임 안 기록만 센다
+std::shared_ptr<const kbu::universe::RealHistory> LoadRecords(const kbu::data::LoadedPack& Pack)
+{
+	auto Real = kbu::universe::LoadRealHistory(ToPath(RecordFile(TEXT("kbo_history.json"))), Pack);
+	return Real ? std::make_shared<const kbu::universe::RealHistory>(std::move(Real).Value()) : nullptr;
+}
+
+kbu::universe::RealSeasons LoadYears(const kbu::data::LoadedPack& Pack)
+{
+	auto Real = kbu::universe::LoadRealSeasons(ToPath(RecordFile(TEXT("kbo_years.json"))), Pack);
+	return Real ? std::move(Real).Value() : kbu::universe::RealSeasons();
+}
 } // namespace
 
 // 진행 스레드 ↔ 화면. BeginLiveGame·LiveSink·EndLiveGame 은 진행 스레드에서 불린다
@@ -75,7 +103,7 @@ private:
 };
 
 FKbuFranchise::FKbuFranchise(TSharedRef<FKbuCoreData> Data, std::unique_ptr<Universe> World, const FString& SaveFile)
-	: CoreData(Data), Uni(std::move(World)), File(SaveFile), Bridge(MakeUnique<FBridge>(*this))
+	: CoreData(Data), Uni(std::move(World)), Reporter(LoadRecords(Uni->Pack())), Old(LoadYears(Uni->Pack())), File(SaveFile), Bridge(MakeUnique<FBridge>(*this))
 {
 	MyControl.pitching[0] = MyControl.batting[0] = MyControl.tactics[0] = MyControl.running[0] = true;
 	Uni->SetLiveGame(Bridge.Get());
@@ -106,6 +134,7 @@ TSharedPtr<FKbuFranchise> FKbuFranchise::Create(TSharedRef<FKbuCoreData> Data, k
 	}
 	Out->News.Add(KbuToFString(Out->Uni->Pack().GetTeam(Team).nameKo) + TEXT(" 감독으로 부임했습니다."));
 	IFileManager::Get().Delete(*SaveFile, false, false, true); // 새 세계는 같은 이름의 예전 저장을 덮어쓴다 (예비본은 남는다)
+	Out->Reporter.Update(*Out->Uni);
 	return Out->Save(OutError) ? Out : nullptr;
 }
 
@@ -126,6 +155,18 @@ TSharedPtr<FKbuFranchise> FKbuFranchise::Open(TSharedRef<FKbuCoreData> Data, con
 		{
 			Out->MyTeam = T;
 			Out->Message = TEXT("불러왔습니다: ") + SaveFile;
+			const int32 Year = Out->World().State().year;
+			Out->Reporter.Update(*Out->Uni);
+			if (Out->World().State().date < kbu::calendar::Date::FromYmd(Year, 4, 1))
+			{
+				// 지난겨울 이적 소식은 저장소에만 있다
+				if (auto Deals = kbu::persist::LoadDeals(ToPath(SaveFile), kbu::calendar::Date::FromYmd(Year - 1, 11, 1)))
+				{
+					auto List = std::move(Deals).Value();
+					List.erase(std::remove_if(List.begin(), List.end(), [Year](const auto& D) { return D.date.Year() >= Year; }), List.end());
+					Out->Reporter.AddPastDeals(*Out->Uni, List);
+				}
+			}
 			return Out;
 		}
 	}
@@ -202,6 +243,15 @@ void FKbuFranchise::Run(EKbuAdvance Mode)
 			Notes.Add(FString::Printf(TEXT("%s %s %s %d:%d %s"), *KbuToFString(G.date.ToString()), bHome ? TEXT("홈") : TEXT("원정"),
 				*KbuToFString(U.Pack().GetTeam(bHome ? G.away : G.home).nameKo), Mine, Theirs,
 				G.tie ? TEXT("무") : Mine > Theirs ? TEXT("승") : TEXT("패")));
+		}
+		Reporter.Update(U);
+		for (const auto& N : Reporter.Fresh())
+		{
+			const bool bMine = std::find(N.teams.begin(), N.teams.end(), MyTeam) != N.teams.end();
+			if (N.kind == kbu::universe::NewsKind::Record && (bMine ? N.achievement || N.weight >= 2 : N.weight >= 3))
+			{
+				Notes.Add(KbuToFString(N.date.ToString()) + TEXT(" ★ ") + KbuToFString(N.title));
+			}
 		}
 		const LeagueSeason* Season = U.Season(0);
 		const Phase Now = Season != nullptr ? Season->phase : Phase::Offseason;
@@ -422,6 +472,42 @@ bool FKbuFranchise::Remove(const FString& SaveFile, FString& OutMessage)
 	}
 	OutMessage = TEXT("지웠습니다: ") + FPaths::GetCleanFilename(SaveFile);
 	return true;
+}
+
+std::vector<kbu::universe::NewsItem> FKbuFranchise::GameNews(kbu::GameId Id, const FKbuMatch& Match) const
+{
+	std::vector<kbu::universe::NewsItem> Out;
+	if (Id.IsValid())
+	{
+		for (const auto& N : Reporter.Items())
+		{
+			if (N.game == Id)
+			{
+				Out.push_back(N);
+			}
+		}
+		return Out;
+	}
+	// 방금 끝난 우리 경기: 진행 스레드는 화면이 닫힐 때까지 멈춰 있어 읽어도 된다
+	const auto& Events = Match.Replay().ShownEvents();
+	const BoxScore Box = BuildBoxScore(Events);
+	const LeagueSeason* Season = Uni->Season(0);
+	if (!Box.finished || Season == nullptr)
+	{
+		return Out;
+	}
+	const auto Setup = Match.Setup();
+	kbu::universe::GameRecord G;
+	G.year = Uni->State().year;
+	G.date = Uni->State().date;
+	G.away = Setup.away.team;
+	G.home = Setup.home.team;
+	G.type = Season->phase == Phase::Postseason ? kbu::league::GameType::Postseason : Season->phase == Phase::Tiebreak ? kbu::league::GameType::Tiebreak : kbu::league::GameType::Regular;
+	G.awayRuns = Box.teams[0].runs;
+	G.homeRuns = Box.teams[1].runs;
+	G.tie = Box.tie;
+	G.innings = Box.innings;
+	return Reporter.Preview(*Uni, G, Events);
 }
 
 TArray<FString> FKbuFranchise::Notices() const

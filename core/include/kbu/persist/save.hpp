@@ -78,10 +78,15 @@ Result<std::unique_ptr<universe::Universe>> LoadUniverse(const std::filesystem::
 // 저장소에서 경기 한 개 (지난 시즌 포함)
 Result<universe::GameRecord> LoadGame(const std::filesystem::path& file, GameId id);
 
+// 저장소에서 어느 날부터의 거래 (지난해 것도 있다)
+Result<std::vector<universe::Transaction>> LoadDeals(const std::filesystem::path& file, calendar::Date from);
+
 // 저장소 무결성: SQLite integrity_check + foreign_key_check + 경기 이벤트 해시(full)
 std::vector<std::string> CheckDatabase(const std::filesystem::path& file, bool full);
 
 // 데이터 팩 내용 해시 (JSON 파일 이름·바이트, 이름 순)
 std::uint64_t PackContentHash(const std::filesystem::path& packDir);
+// 구장 자료(stadiums.json 과 구단의 홈구장)를 뺀 해시. 이것이 같으면 구장이 바뀐 뒤에도 예전 저장을 연다
+std::uint64_t PackWorldHash(const std::filesystem::path& packDir);
 
 } // namespace kbu::persist

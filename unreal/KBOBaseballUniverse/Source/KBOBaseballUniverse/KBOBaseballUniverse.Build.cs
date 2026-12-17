@@ -6,6 +6,6 @@ public class KBOBaseballUniverse : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "KBUCore" });
-		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore", "AnimationCore", "UMG" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore", "AnimationCore", "UMG", "ImageCore" });
 	}
 }

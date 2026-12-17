@@ -686,6 +686,43 @@ Result<std::vector<match::PitcherUsage>> DecodeUsage(const std::string& s)
     return v;
 }
 
+Status ReadDeals(sqlite3* h, Date from, std::vector<Transaction>& out)
+{
+    Stmt q(h, "SELECT id, date, type, content, player_id, team_id, team2_id, value FROM txn WHERE date >= ? ORDER BY id");
+    q.Text(1, from.ToString());
+    while (q.Ok() && q.Step() == SQLITE_ROW) {
+        Transaction t;
+        t.id = static_cast<std::uint32_t>(q.ColInt(0));
+        t.date = Date::Parse(q.ColText(1)).value_or(Date());
+        const std::string type = q.ColText(2);
+        for (int k = 0; k < static_cast<int>(TxnType::Count); ++k) {
+            if (TxnTypeName(static_cast<TxnType>(k)) == type) {
+                t.type = static_cast<TxnType>(k);
+            }
+        }
+        t.note = q.ColText(3);
+
+        const std::string pc = q.ColText(4);
+        const std::string tc = q.ColText(5);
+        const std::string t2c = q.ColText(6);
+        if (!pc.empty()) {
+            t.player = PlayerId(static_cast<std::uint32_t>(q.ColInt(4)));
+        }
+        if (!tc.empty()) {
+            t.team = TeamId(static_cast<std::uint32_t>(q.ColInt(5)));
+        }
+        if (!t2c.empty()) {
+            t.team2 = TeamId(static_cast<std::uint32_t>(q.ColInt(6)));
+        }
+        t.value = static_cast<int>(q.ColInt(7));
+        out.push_back(std::move(t));
+    }
+    if (!q.Done()) {
+        return DbError(h, "저장 파일 읽기 실패");
+    }
+    return Status();
+}
+
 Result<GameRecord> ReadGameRow(Stmt& q)
 {
     GameRecord g;
@@ -821,7 +858,9 @@ Status RunMigrations(Database& db, int targetVersion, const std::vector<Migratio
     return db.Exec("COMMIT;");
 }
 
-static std::uint64_t HashPack(const std::filesystem::path& packDir, bool keepCr)
+// 구장만 바꾼 자료는 같은 세계로 본다 (world): 구장 파일과 구단의 홈구장 줄을 빼고 센다.
+// 새 구장은 stadiums.json 끝에만 덧붙여야 한다 (저장된 경기는 구장을 순서 번호로 적는다)
+static std::uint64_t HashPack(const std::filesystem::path& packDir, bool keepCr, bool world = false)
 {
     std::vector<std::filesystem::path> files;
     std::error_code ec;
@@ -837,15 +876,47 @@ static std::uint64_t HashPack(const std::filesystem::path& packDir, bool keepCr)
         std::stringstream ss;
         ss << in.rdbuf();
         const std::string name = f.filename().string();
+        if (world && name == "stadiums.json") {
+            continue;
+        }
         h = random::Mix64(h ^ random::Fnv1a64(name));
         std::string text = ss.str();
         // 줄바꿈 형식만 다른 사본(git 체크아웃)은 같은 자료로 본다
         if (!keepCr) {
             text.erase(std::remove(text.begin(), text.end(), static_cast<char>(13)), text.end());
         }
+        if (world && name == "teams.json") {
+            std::string kept;
+            for (std::size_t at = 0; at < text.size();) {
+                const std::size_t end = std::min(text.find(static_cast<char>(10), at), text.size() - 1) + 1;
+                const std::string_view line = std::string_view(text).substr(at, end - at);
+                if (line.find("\"homeStadium\"") == std::string_view::npos) {
+                    kept += line;
+                }
+                at = end;
+            }
+            text = std::move(kept);
+        }
         h = random::Mix64(h ^ random::Fnv1a64(text));
     }
     return h;
+}
+
+std::uint64_t PackWorldHash(const std::filesystem::path& packDir)
+{
+    return HashPack(packDir, false, true);
+}
+
+// 구장만 다른 팩으로 만든 저장인가. pack_world_hash 를 적기 전(2026-12-17 이전)의 저장은 그때 팩의 해시로 알아본다
+static bool SameWorld(const std::filesystem::path& packDir, const std::string& packHash, const std::string& worldHash)
+{
+    const std::uint64_t now = PackWorldHash(packDir);
+    if (!worldHash.empty()) {
+        return worldHash == std::to_string(now);
+    }
+    constexpr std::uint64_t kWorld2026 = 4639666410815364214ULL;
+    static const char* const kPacks2026[] = {"17865505170180781364", "11368258677656655927", "9281583874334045361", "498205563823014619", "11266650647349759394"};
+    return now == kWorld2026 && std::find(std::begin(kPacks2026), std::end(kPacks2026), packHash) != std::end(kPacks2026);
 }
 
 std::uint64_t PackContentHash(const std::filesystem::path& packDir)
@@ -926,6 +997,7 @@ Status SaveUniverse(Universe& u, const std::filesystem::path& file, const SaveOp
             {"pack_id", pack.manifest.packId},
             {"pack_version", pack.manifest.version},
             {"pack_hash", std::to_string(PackContentHash(u.PackDir()))},
+            {"pack_world_hash", std::to_string(PackWorldHash(u.PackDir()))},
             {"seed", std::to_string(s.seed)},
             {"date", s.date.ToString()},
             {"phase", std::string(PhaseName(s.phase))},
@@ -1235,7 +1307,8 @@ Result<std::unique_ptr<Universe>> LoadUniverse(const std::filesystem::path& file
     }
     const std::filesystem::path packDir = opt.packDir.empty() ? std::filesystem::path(packDirText.Value()) : opt.packDir;
     if (!opt.allowPackChange && std::to_string(PackContentHash(packDir)) != packHashText.Value() &&
-        std::to_string(HashPack(packDir, true)) != packHashText.Value()) { // 예전 저장은 줄바꿈까지 셌다
+        std::to_string(HashPack(packDir, true)) != packHashText.Value() && // 예전 저장은 줄바꿈까지 셌다
+        !SameWorld(packDir, packHashText.Value(), [&] { auto v = MetaValue(h, "pack_world_hash"); return v ? v.Value() : std::string(); }())) {
         return MakeError(ErrorCode::ValidationError,
                          "데이터 팩 내용이 저장 당시와 다름 (" + packDir.string() + "). 결과 재현이 깨질 수 있음");
     }
@@ -1347,37 +1420,8 @@ Result<std::unique_ptr<Universe>> LoadUniverse(const std::filesystem::path& file
     }
     // 이번 시즌 거래·부상
     {
-        Stmt q(h, "SELECT id, date, type, content, player_id, team_id, team2_id, value FROM txn WHERE date >= ? ORDER BY id");
-        q.Text(1, Date::FromYmd(s.year, 1, 1).ToString());
-        while (q.Ok() && q.Step() == SQLITE_ROW) {
-            Transaction t;
-            t.id = static_cast<std::uint32_t>(q.ColInt(0));
-            t.date = Date::Parse(q.ColText(1)).value_or(Date());
-            const std::string type = q.ColText(2);
-            for (int k = 0; k < static_cast<int>(TxnType::Count); ++k) {
-                if (TxnTypeName(static_cast<TxnType>(k)) == type) {
-                    t.type = static_cast<TxnType>(k);
-                }
-            }
-            t.note = q.ColText(3);
-
-            const std::string pc = q.ColText(4);
-            const std::string tc = q.ColText(5);
-            const std::string t2c = q.ColText(6);
-            if (!pc.empty()) {
-                t.player = PlayerId(static_cast<std::uint32_t>(q.ColInt(4)));
-            }
-            if (!tc.empty()) {
-                t.team = TeamId(static_cast<std::uint32_t>(q.ColInt(5)));
-            }
-            if (!t2c.empty()) {
-                t.team2 = TeamId(static_cast<std::uint32_t>(q.ColInt(6)));
-            }
-            t.value = static_cast<int>(q.ColInt(7));
-            s.txns.push_back(std::move(t));
-        }
-        if (!q.Done()) {
-            return DbError(h, "저장 파일 읽기 실패");
+        if (const Status st = ReadDeals(h, Date::FromYmd(s.year, 1, 1), s.txns); !st) {
+            return st.GetError();
         }
         Stmt i(h, "SELECT player_id, team_id, injury, start, until, in_game FROM injury WHERE start >= ? ORDER BY seq");
         i.Text(1, Date::FromYmd(s.year, 1, 1).ToString());
@@ -1420,6 +1464,19 @@ Result<GameRecord> LoadGame(const std::filesystem::path& file, GameId id)
         return MakeError(ErrorCode::NotFound, "경기 없음: " + std::to_string(id.value));
     }
     return ReadGameRow(q);
+}
+
+Result<std::vector<Transaction>> LoadDeals(const std::filesystem::path& file, Date from)
+{
+    auto dbr = Database::Open(file, false);
+    if (!dbr) {
+        return dbr.GetError();
+    }
+    std::vector<Transaction> out;
+    if (const Status st = ReadDeals(dbr.Value()->Handle(), from, out); !st) {
+        return st.GetError();
+    }
+    return out;
 }
 
 std::vector<std::string> CheckDatabase(const std::filesystem::path& file, bool full)

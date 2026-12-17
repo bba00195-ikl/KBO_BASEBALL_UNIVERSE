@@ -50,6 +50,7 @@ private:
 		Search,
 		Away,
 		Compare, // 탭 줄에는 없고 선수 화면에서 연다
+		News,
 	};
 
 	TSharedRef<SWidget> Build();
@@ -74,6 +75,12 @@ private:
 	TSharedRef<SWidget> Schedule();
 	TSharedRef<SWidget> Standings();
 	TSharedRef<SWidget> Records();
+	TSharedRef<SWidget> RankBoards(bool bSeason); // 통산 순위, 한 시즌 최고 기록 (실제 기록 포함)
+	TSharedRef<SWidget> Milestones();             // 기록을 달성한 선수 목록
+	TSharedRef<SWidget> YearRoom();               // 과거 기록실: 1982년부터 해마다 1군 전원
+	TSharedRef<SWidget> OldPerson();              // 기록실에서 고른 옛 선수의 연도별 기록
+	TSharedRef<SWidget> NewsPage();
+	TSharedRef<SWidget> NewsLine(const kbu::universe::NewsItem& N, bool bFull);
 	TSharedRef<SWidget> PlayerPage();
 	TSharedRef<SWidget> Transactions();
 	TSharedRef<SWidget> Market(); // 트레이드·FA·연봉·드래프트
@@ -114,6 +121,9 @@ private:
 	FString TeamName(kbu::TeamId T) const;
 	FString PlayerName(kbu::PlayerId Id) const;
 	FLinearColor TeamColor(kbu::TeamId T) const;
+	const FSlateBrush* Logo(kbu::TeamId T, bool bBig = false) const; // 구단 로고 (퓨처스는 1군 구단의 것). 없으면 nullptr
+	TSharedRef<SWidget> Badge(kbu::TeamId T, float Height) const;    // 로고 한 칸. 로고가 없으면 자리를 차지하지 않는다
+	kbu::TeamId TeamByName(const FString& Name) const;               // 구단 이름이나 약칭으로. 없으면 빈 값
 
 	UKbuSession* Session = nullptr;
 	TSharedPtr<SBox> Body;
@@ -128,6 +138,17 @@ private:
 	ETab Tab = ETab::Home;
 	int32 RosterFilter = 0;
 	int32 RecordsKind = 0;
+	int32 RecordsBoard = 0;   // 통산·시즌 최고: 타자, 투수
+	bool bAllMilestones = false;
+	int32 RoomYear = 0;       // 과거 기록실에서 보는 해 (0 = 운영 직전 해)
+	int32 RoomSort = 0;
+	bool bRoomArms = false;
+	FString RoomTeam;         // 빈 값 = 전체
+	FString RoomName;         // 찾는 이름. 있으면 연도 대신 찾은 선수
+	int32 RoomPerson = -1;    // RealSeasons::people 번호
+	int32 NewsScope = 0;      // 우리 구단, 주요 소식, 리그 전체
+	int32 NewsTopic = 0;      // 0 전체, 1~ 종류
+	int32 NewsCount = 60;     // 보여 주는 개수
 	int32 TxnFilter = 0;
 	int32 MarketKind = 0;
 	int32 Partner = 0;              // 트레이드 상대 (1군 구단 목록의 번호)
@@ -166,6 +187,7 @@ private:
 	TArray<FString> Clicks;
 	int32 ClickWait = 0;
 	FString ClickSaid;
+	mutable TMap<FString, kbu::TeamId> NameTeams;
 	TMap<FString, float> Scrolls;    // 화면을 새로 만들어도 목록 위치를 지킨다
 	kbu::PlayerId Selected;
 	std::array<kbu::PlayerId, 9> Order{};

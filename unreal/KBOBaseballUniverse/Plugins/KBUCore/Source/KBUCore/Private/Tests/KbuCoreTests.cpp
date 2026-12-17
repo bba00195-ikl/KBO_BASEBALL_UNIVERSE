@@ -1031,7 +1031,8 @@ bool FKbuFranchiseTest::RunTest(const FString&)
 	const kbu::TeamId Team = Data->Pack.TopTeams()[7];
 	const FString Dir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("Tests"));
 	int32 Shown = 0;
-	auto Play = [this, &Shown](FKbuFranchise& F, int32 Games)
+	TArray<FString> Said; // 경기 결과 화면에서 미리 보여 준 소식
+	auto Play = [this, &Shown, &Said](FKbuFranchise& F, int32 Games)
 	{
 		for (int32 I = 0; I < Games; ++I)
 		{
@@ -1059,6 +1060,10 @@ bool FKbuFranchiseTest::RunTest(const FString&)
 				{
 					TestEqual(TEXT("화면 불일치"), Match->Replay().Mismatches().Num(), 0);
 					++Shown;
+					for (const auto& N : F.GameNews(kbu::GameId(), *Match))
+					{
+						Said.Add(KbuToFString(N.title));
+					}
 					Match.Reset();
 					F.FinishLiveMatch();
 				}
@@ -1076,11 +1081,24 @@ bool FKbuFranchiseTest::RunTest(const FString&)
 	if (!TestTrue(*Error, Screen.IsValid() && Plain.IsValid())) { return false; }
 	Plain->Live = EKbuLive::Auto;
 	Play(*Screen, 3);
+	for (const FString& Title : Said)
+	{
+		const auto& Items = Screen->Desk().Items();
+		TestTrue(TEXT("미리 보여 준 소식: ") + Title, std::any_of(Items.begin(), Items.end(), [&Title](const auto& N) { return KbuToFString(N.title) == Title; }));
+	}
 	Play(*Plain, 5);
 	TestTrue(TEXT("우리 경기가 화면에 나옴"), Shown >= 3);
 	const auto Again = FKbuFranchise::Open(Data.ToSharedRef(), Screen->SaveFile(), Error); // 자동 저장에서 이어서
 	if (!TestTrue(*Error, Again.IsValid())) { return false; }
 	TestEqual(TEXT("구단"), Again->Team().value, Team.value);
+	// 통산 순위는 실제 기록에서 시작하고, 이어서 하던 쪽과 불러온 쪽의 소식이 같다
+	const auto Homers = Again->Desk().CareerTop(Again->World(), kbu::universe::RecordStat::HomeRuns, 10);
+	TestTrue(TEXT("통산 홈런 1위"), Homers.size() == 10 && Homers.front().value >= 538 && Homers.front().player.IsValid());
+	TestEqual(TEXT("소식 수"), static_cast<int32>(Again->Desk().Items().size()), static_cast<int32>(Screen->Desk().Items().size()));
+	for (std::size_t I = 0; I < Again->Desk().Items().size() && I < Screen->Desk().Items().size(); ++I)
+	{
+		TestEqual(TEXT("소식"), KbuToFString(Again->Desk().Items()[I].title), KbuToFString(Screen->Desk().Items()[I].title));
+	}
 	Again->Live = EKbuLive::Watch;
 	Play(*Again, 2);
 	const auto& A = Again->World().State();

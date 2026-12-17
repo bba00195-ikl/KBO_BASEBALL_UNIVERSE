@@ -35,3 +35,7 @@ unreal/package/
 # 엔진 템플릿에서 복사하는 모형 (build.ps1)
 unreal/**/Content/Characters/Mannequins/
 unreal/**/Build/Windows/FileOpenOrder/
+data/raw/kbo_history/html/
+
+# 구단 로고: 상표라 저장소에 넣지 않는다 (tools/datapack/fetch_logos.py 로 받는다)
+data/logos/

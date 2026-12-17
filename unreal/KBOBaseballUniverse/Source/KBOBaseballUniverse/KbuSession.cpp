@@ -298,6 +298,7 @@ bool UKbuSession::OpenPast(kbu::GameId Id)
 			bLive = false;
 			bNight = NightOn(It->date);
 			PastDay = KbuToFString(It->date.ToString());
+			PastGame = Id;
 			Enter(Next, 2);
 			return true;
 		}

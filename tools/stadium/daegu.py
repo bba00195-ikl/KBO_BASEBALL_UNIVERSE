@@ -37,7 +37,7 @@ kit.COL.update(
     dgscreen="07090C", dgled="0C1A3E", dgyellow="F0B323", dgpaint="ECECE6", dgsoft="DDE6F2", dgstage="1E5FC4", dggold="D9A23A", dgred="C8383B", dgmint="3FB7AE", dggreen="2F8C4E",
     dglamp="F6F4E8", dglive="5B8F3A", dgtent="F2F2EE", dgwood="9A7650", dgwall="A9A69C", dgfloor="A8A59B", dgrubber="2E5B45",
     # 그라운드
-    dgtrack="8E4436", turf="35603C", dgchalk="E9E7E0", dgsl="EDEDEA",
+    dgtrack="8E4436", turf="35603C", dgchalk="E9E7E0", dgsl="EDEDEA", dgslblue="0065B3", dgslgray="A0A2A6",
     # 주변
     dgpave="B7B2A6", dgroad="55575A", dglane="D8D6CC", dgbike="A2554A", dghill="4C6338", dgsoil="8E7B58", dglawn="5A7A3C", dgwater="4F7E82", dgpark="C9C8C2", dgcity="B9BBB9", dgwin="55636F", dgmount="5E7568",
     clear="C8D8DC", net="20242A")
@@ -1610,8 +1610,16 @@ kit.FONT = bpy.data.fonts.load(os.path.join(os.environ["WINDIR"], "Fonts", "time
 Y_READ = math.pi / 2                                       # 관중석(홈 뒤)에서 읽힌다: 글자 위가 중견수 쪽
 field.poly([(-15.0, -13.2, 0.010), (-15.0, 13.2, 0.010), (-18.6, 13.2, 0.010), (-18.6, -13.2, 0.010)], "dgtrack", (0, 0, 1))   # 포수 뒤 벽 앞
 shell.box((-22.6, 0.0, 0.97), (2.9, 25.6, 1.94), 0.0, "dgfloor")                          # 포수 뒤 앞줄과 뒷줄 사이 통로
-field.flat("S", (-7.35, -0.62, 0.022), Y_READ, 3.6, "dgsl")
-field.flat("L", (-8.25, 0.85, 0.023), Y_READ, 3.6, "dgsl")
+MARK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sl_mark.json")   # 구단 마크의 윤곽 (높이 1). 회색 테두리, 흰 줄, 파란 글자
+if os.path.exists(MARK):
+    with open(MARK, encoding="utf-8") as fh:
+        mark = json.load(fh)
+    for key, color, z in (("edge", "dgslgray", 0.016), ("line", "dgsl", 0.022), ("fill", "dgslblue", 0.028)):
+        for loops in mark[key]:
+            field.poly([[(-8.1 + 5.0 * y, 5.0 * x, z) for x, y in loop] for loop in loops], color, (0, 0, 1))
+else:                                                      # 마크 파일이 없으면 글자로
+    field.flat("S", (-7.35, -0.62, 0.022), Y_READ, 3.6, "dgsl")
+    field.flat("L", (-8.25, 0.85, 0.023), Y_READ, 3.6, "dgsl")
 kit.FONT = FONT_SAVE
 for flip, word in ((False, "DAEGU"), (True, "LIONS")):
     P = mirror(flip)

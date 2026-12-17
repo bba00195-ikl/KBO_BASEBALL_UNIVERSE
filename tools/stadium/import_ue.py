@@ -327,7 +327,7 @@ def daegu_material(key, color):
     """대구삼성라이온즈파크에만 있는 표면. 값이 따로 없으면 종류의 기본값"""
     if key == "dgtrack":   # 붉은 워닝트랙
         return instance(key, base_world, color, "dirt", Specular=0.12, MacroAmount=0.22, FarAmount=0.25, MidAmount=0.22, DetailAmount=0.7)
-    if key in ("dgchalk", "dgsl"):   # 잔디에 칠한 페인트
+    if key in ("dgchalk", "dgsl", "dgslblue", "dgslgray"):   # 잔디에 칠한 페인트
         return instance(key, base_world, color, "grass", Specular=0.15, MacroAmount=0.12, FarAmount=0.2, MidAmount=0.10, DetailAmount=0.7)
     extra = {}
     if key.startswith("dgcard"):   # 나뭇잎

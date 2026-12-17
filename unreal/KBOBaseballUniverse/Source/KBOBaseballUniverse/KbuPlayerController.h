@@ -5,7 +5,7 @@
 #include "KbuPlayerController.generated.h"
 
 class ACameraActor;
-class SWidget;
+class SKbuUi;
 class UInputAction;
 class UInputMappingContext;
 enum class EKbuButton : uint8;
@@ -26,6 +26,7 @@ public:
 private:
 	void OnButton(EKbuButton Button);
 	void OnView();
+	void MenuInput(float DeltaTime);
 	void UpdateCursor(float DeltaTime);
 	void UpdateCamera(float DeltaTime);
 
@@ -35,7 +36,9 @@ private:
 	TArray<TObjectPtr<UInputAction>> Actions;
 	UPROPERTY()
 	TObjectPtr<ACameraActor> Lens;
-	TSharedPtr<SWidget> Ui;
+	TSharedPtr<SKbuUi> Ui;
+	int32 HeldWay = -1; // 메뉴에서 누르고 있는 방향
+	double HeldFor = 0.0;
 	int32 ViewMode = 0;  // 0 자동, 1 중계석 고정, 2 타자 뒤 고정 (V)
 	int32 LastShot = -1; // 바뀌면 부드럽게 잇지 않고 화면을 자른다
 	double BreakClock = 0.0; // 이닝 교대 화면이 이어진 시간

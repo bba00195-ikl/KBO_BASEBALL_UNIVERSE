@@ -267,6 +267,12 @@ void UKbuSession::Advance(EKbuAdvance Mode)
 	if (Club && !Club->Advancing())
 	{
 		Club->MyControl = Control();
+		const auto& Games = Club->World().State().games;
+		LastGame = kbu::GameId();
+		for (const auto& G : Games)
+		{
+			LastGame = G.home == Club->Team() || G.away == Club->Team() ? G.id : LastGame;
+		}
 		bWasAdvancing = Club->Advance(Mode);
 		Touch();
 	}
@@ -376,6 +382,19 @@ void UKbuSession::Tick(double RealSec)
 		{
 			bWasAdvancing = false;
 			Touch();
+			if (bShowResult)
+			{
+				bShowResult = false;
+				kbu::GameId New;
+				for (const auto& G : Club->World().State().games)
+				{
+					New = G.home == Club->Team() || G.away == Club->Team() ? G.id : New;
+				}
+				if (New.IsValid() && !(New == LastGame))
+				{
+					OpenPast(New);
+				}
+			}
 		}
 	}
 	if (!Playing || bHold)

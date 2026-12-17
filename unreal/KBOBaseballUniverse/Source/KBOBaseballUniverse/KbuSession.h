@@ -51,6 +51,7 @@ public:
 	FString SavePath(const FString& File) const { return SaveDirectory() / File; }
 	void Advance(EKbuAdvance Mode);
 	bool OpenPast(kbu::GameId Id); // 올해 끝난 경기를 기록지·중계·다시보기로 연다
+	bool bShowResult = false; // 이번 진행이 끝나면 방금 치른 우리 경기의 결과를 연다
 	FString PastDay; // 보고 있는 지난 경기의 날짜
 	kbu::GameId PastGame; // 그 경기
 	bool ViewingPast() const { return Playing && Playing->Recorded(); }
@@ -96,6 +97,8 @@ public:
 	UPROPERTY(Config)
 	int32 Volume = 2; // 0 끔, 1 작게, 2 보통
 	UPROPERTY(Config)
+	int32 PadLook = 0; // 단추 안내 모양: 0 자동, 1 Xbox, 2 PlayStation, 3 Switch, 4 키보드
+	UPROPERTY(Config)
 	bool bPitch = true;
 	UPROPERTY(Config)
 	bool bBat = true;
@@ -127,6 +130,7 @@ private:
 	bool bSkip = false;
 	bool bHold = false;
 	bool bWasAdvancing = false;
+	kbu::GameId LastGame; // 진행을 시작하기 전 우리 구단의 마지막 경기
 	bool NextDrill(FString& OutError);
 	TOptional<FKbuPractice> Drill;
 	FKbuPracticeScore DrillScore; // 끝난 묶음까지의 합

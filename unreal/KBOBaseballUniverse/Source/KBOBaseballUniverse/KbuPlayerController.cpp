@@ -120,6 +120,10 @@ void AKbuPlayerController::SetupInputComponent()
 
 void AKbuPlayerController::OnButton(EKbuButton Button)
 {
+	if (Ui && Ui->MenuOpen())
+	{
+		return; // 메뉴 조작은 MenuInput 이 한다
+	}
 	auto* Session = GetGameInstance()->GetSubsystem<UKbuSession>();
 	if (Session->Replaying())
 	{
@@ -143,12 +147,86 @@ void AKbuPlayerController::OnView()
 void AKbuPlayerController::PlayerTick(float DeltaTime)
 {
 	Super::PlayerTick(DeltaTime);
+	MenuInput(DeltaTime);
 	UpdateCamera(DeltaTime);
 	UpdateCursor(DeltaTime);
 	if (const ULocalPlayer* Local = GetLocalPlayer(); Local && Local->ViewportClient)
 	{
 		// 메뉴가 화면을 다 덮는 동안은 3D 를 그리지 않는다
 		Local->ViewportClient->bDisableWorldRendering = GetGameInstance()->GetSubsystem<UKbuSession>()->Screen() != EKbuScreen::Game;
+	}
+}
+
+// 메뉴 조작: 패드와 자판. 방향은 누르고 있으면 이어진다
+void AKbuPlayerController::MenuInput(float DeltaTime)
+{
+	if (!Ui || !Ui->MenuOpen())
+	{
+		HeldWay = -1;
+		return;
+	}
+	const bool bSwitch = GetGameInstance()->GetSubsystem<UKbuSession>()->PadLook == 3; // 스위치는 선택이 오른쪽 단추
+	const TArray<TTuple<EKbuPad, FKey, bool>> Keys = {
+		{EKbuPad::Ok, EKeys::Enter, false},
+		{EKbuPad::Ok, EKeys::SpaceBar, false},
+		{EKbuPad::Ok, bSwitch ? EKeys::Gamepad_FaceButton_Right : EKeys::Gamepad_FaceButton_Bottom, true},
+		{EKbuPad::Back, EKeys::Escape, false},
+		{EKbuPad::Back, EKeys::BackSpace, false},
+		{EKbuPad::Back, bSwitch ? EKeys::Gamepad_FaceButton_Bottom : EKeys::Gamepad_FaceButton_Right, true},
+		{EKbuPad::X, EKeys::X, false},
+		{EKbuPad::X, EKeys::Gamepad_FaceButton_Left, true},
+		{EKbuPad::Y, EKeys::Y, false},
+		{EKbuPad::Y, EKeys::Gamepad_FaceButton_Top, true},
+		{EKbuPad::Prev, EKeys::Q, false},
+		{EKbuPad::Prev, EKeys::Gamepad_LeftShoulder, true},
+		{EKbuPad::Next, EKeys::E, false},
+		{EKbuPad::Next, EKeys::Gamepad_RightShoulder, true},
+		{EKbuPad::Menu, EKeys::Tab, false},
+		{EKbuPad::Menu, EKeys::Gamepad_Special_Right, true},
+		{EKbuPad::RollUp, EKeys::PageUp, false},
+		{EKbuPad::RollDown, EKeys::PageDown, false},
+	};
+	for (const auto& [Way, Key, bGamepad] : Keys)
+	{
+		if (WasInputKeyJustPressed(Key))
+		{
+			Ui->Pad(Way, bGamepad);
+			return;
+		}
+	}
+	float X = 0.0f;
+	float Y = 0.0f;
+	GetInputAnalogStickState(EControllerAnalogStick::CAS_LeftStick, X, Y);
+	const bool bStick = FMath::Max(FMath::Abs(X), FMath::Abs(Y)) > 0.55f;
+	const bool bTall = FMath::Abs(Y) >= FMath::Abs(X);
+	const bool bPadWay[4] = {IsInputKeyDown(EKeys::Gamepad_DPad_Up) || (bStick && bTall && Y > 0.0f), IsInputKeyDown(EKeys::Gamepad_DPad_Down) || (bStick && bTall && Y < 0.0f),
+		IsInputKeyDown(EKeys::Gamepad_DPad_Left) || (bStick && !bTall && X < 0.0f), IsInputKeyDown(EKeys::Gamepad_DPad_Right) || (bStick && !bTall && X > 0.0f)};
+	const FKey Arrows[4] = {EKeys::Up, EKeys::Down, EKeys::Left, EKeys::Right};
+	int32 Way = -1;
+	for (int32 I = 0; I < 4; ++I)
+	{
+		Way = bPadWay[I] || IsInputKeyDown(Arrows[I]) ? I : Way;
+	}
+	if (Way != HeldWay)
+	{
+		HeldWay = Way;
+		HeldFor = -0.38;
+		if (Way >= 0)
+		{
+			Ui->Pad(static_cast<EKbuPad>(Way), bPadWay[Way]);
+		}
+	}
+	else if (Way >= 0 && (HeldFor += DeltaTime) > 0.09)
+	{
+		HeldFor = 0.0;
+		Ui->Pad(static_cast<EKbuPad>(Way), bPadWay[Way]);
+	}
+	float RollX = 0.0f;
+	float RollY = 0.0f;
+	GetInputAnalogStickState(EControllerAnalogStick::CAS_RightStick, RollX, RollY);
+	if (FMath::Abs(RollY) > 0.3f)
+	{
+		Ui->Pad(RollY > 0.0f ? EKbuPad::RollUp : EKbuPad::RollDown, true);
 	}
 }
 

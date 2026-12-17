@@ -1,6 +1,6 @@
 """잠실 모형과 표면 무늬를 언리얼 에셋(/Game/Stadiums)으로 가져온다. tools/stadium/build.ps1 이 부른다.
 
-환경 변수 KBU_STADIUM_SRC: fbx 와 png 가 있는 폴더, KBU_STADIUM_PARK: Jamsil(기본), NewJamsil, Daegu, Landers
+환경 변수 KBU_STADIUM_SRC: fbx 와 png 가 있는 폴더, KBU_STADIUM_PARK: Jamsil(기본), NewJamsil, Daegu, Landers, Sajik
 NewJamsil 은 잠실야구장 쪽에서 만든 무늬·바탕 재질·의자를 함께 쓰고, 자기 재질(oly*)과 모형만 새로 만든다.
 바탕 재질(M_*)은 셰이더를 다시 만드는 데 오래 걸려, 이미 있으면 그대로 쓴다. 바꾸려면 KBU_STADIUM_ALL=1
 """
@@ -284,6 +284,36 @@ if PARK == "Daegu":
         mel.recompile_material(leaf)
         lib.save_loaded_asset(leaf)
 
+leafy = None
+if PARK == "Sajik":   # 잎이 그려진 판: 잎 모양대로 오려 내고, 빛이 조금 비쳐 나온다
+    if not lib.does_asset_exist(f"{ROOT}/Textures/T_SajLeaf") or os.environ.get("KBU_STADIUM_STEP") != "materials":
+        bring(["T_SajLeaf.png"], ROOT + "/Textures")
+    t = tex["T_SajLeaf"] = lib.load_asset(f"{ROOT}/Textures/T_SajLeaf")
+    t.set_editor_property("srgb", True)
+    t.set_editor_property("never_stream", True)
+    t.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_DEFAULT)
+    t.set_editor_property("alpha_coverage_thresholds", unreal.Vector4(0, 0, 0, 0.33))   # 멀어져도 잎이 성겨지지 않는다
+    lib.save_loaded_asset(t)
+    if lib.does_asset_exist(f"{ROOT}/Materials/M_SajLeaf"):
+        leafy = lib.load_asset(f"{ROOT}/Materials/M_SajLeaf")
+    else:
+        leafy = new_material("M_SajLeaf")
+        leafy.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
+        leafy.set_editor_property("opacity_mask_clip_value", 0.33)
+        leafy.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
+        g = Graph(leafy)
+        leaf = g.tex("Leaf", "T_SajLeaf", g.node("TextureCoordinate"), unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
+        tint = g.op("Multiply", g.node("VectorParameter", parameter_name="Color", default_value=unreal.LinearColor(0.08, 0.12, 0.04, 1)), g.scalar("Bright", 2.2))
+        one = g.op("Multiply", g.op("Multiply", leaf, tint), g.mix(g.scalar("InstanceAmount", 0.30), g.node("PerInstanceRandom"), ""))
+        one = g.op("Multiply", one, g.node("VertexColor"), "", "R")
+        g.out(one, P.MP_BASE_COLOR)
+        g.out(leaf, P.MP_OPACITY_MASK, "A")
+        g.out(g.op("Multiply", one, g.scalar("Through", 0.45)), P.MP_SUBSURFACE_COLOR)
+        g.out(g.const(0.78), P.MP_ROUGHNESS)
+        g.out(g.const(0.18), P.MP_SPECULAR)
+        mel.recompile_material(leafy)
+        lib.save_loaded_asset(leafy)
+
 if os.environ.get("KBU_STADIUM_STEP") == "materials":   # 셰이더가 필요한 일은 여기까지. 나머지는 화면 없이 한다
     unreal.log("KBU materials done")
     raise SystemExit(0)
@@ -309,6 +339,11 @@ OF = dict(truss="metal", fascia="metal", kbo_red="paint", kbo_dark="paint", kbo_
           dgtrack="dirt", dgpave="concrete", dgroad="road", dgbike="road", dghill="grass", dgsoil="dirt", dglawn="grass", dgwater="glass", dgpark="concrete", dgcity="concrete", dgmount="grass")
 
 
+OF.update({"sajcar" + k: "plastic" for k in ("white", "silver", "gray", "black", "navy", "blue", "red", "yellow", "green", "tyre", "lamp", "tail", "plate")}, sajcarglass="glass", sajcarhub="metal")
+OF.update({"saj" + k: v for k, v in dict(trunk="dirt", truss="paint", gold="paint", mint="paint", orange="cloth", violet="paint", maroon="paint", pad="cloth", green="paint", track="dirt", wall="concrete", navy="paint", red="paint", rubber="paint", rim="concrete", stage="concrete", plush="cloth", pool="metal", gym="metal", gymroof="metal", shell="cloth", deck="concrete",
+                                         asphalt="road", wood="grass", far="grass", city="road", clay="dirt", apt="concrete", aptb="concrete", aptc="concrete", rooftop="concrete", roofgray="concrete", brick="concrete", glass="glass",
+                                         lime="concrete", soffit="concrete", soffit2="concrete", fin="concrete", cream="concrete", creamwall="concrete", stone="concrete", brickpave="concrete", sky="paint", bronze="metal", blue="paint", woodbrown="paint", tarp="cloth", conc="concrete", step="concrete", cedar="grass", tan="concrete", dug="metal", gap="concrete", aisle="concrete", table="paint", board="paint", dirt="dirt", grassl="grass", grassr="grass", frame="paint", clock="paint").items()})
+
 
 def linear(rgb):
     v = [int(rgb[i:i + 2], 16) / 255 for i in (0, 2, 4)]
@@ -318,7 +353,7 @@ def linear(rgb):
 made = {}
 
 
-OWN = re.compile({"NewJamsil": "oly", "Daegu": "dg", "Landers": "lan(?!e$)"}.get(PARK, ""))   # 이 구장에만 있는 재질
+OWN = re.compile({"NewJamsil": "oly", "Daegu": "dg", "Landers": "lan(?!e$)", "Sajik": "saj"}.get(PARK, ""))   # 이 구장에만 있는 재질
 
 
 def instance(name, parent, color, kind=None, **over):
@@ -357,6 +392,17 @@ for name, rgb, kind, over in (
             mel.set_material_instance_vector_parameter_value(mi, "StripeWay", unreal.LinearColor(0.7071, 0.7071, 0, 0))
         mel.update_material_instance(mi)
         lib.save_loaded_asset(mi)
+
+
+if PARK == "Sajik":   # 가운데는 홈에서 중견수 쪽으로 곧게, 좌우는 엇갈리게 깎는다
+    for name, freq, cut, way in (("sajgrass", 1 / 6, 0.13, (0, 1)), ("sajinfield", 1 / 4, 0.12, (0, 1)), ("sajgrassl", 1 / 7, 0.11, (0.883, -0.469)), ("sajgrassr", 1 / 7, 0.11, (0.883, 0.469))):
+        mi = instance(name, base_world, linear("374F2E"), "grass", Specular=0.15, MacroAmount=0.24, FarAmount=0.25, MidAmount=0.18, StripeAmount=cut, CrossAmount=0.0, StripeFreq=freq)
+        mel.set_material_instance_vector_parameter_value(mi, "Warm", unreal.LinearColor(1.14, 1.05, 0.86, 1))
+        mel.set_material_instance_scalar_parameter_value(mi, "PatchAmount", 1.3)
+        mel.set_material_instance_vector_parameter_value(mi, "StripeWay", unreal.LinearColor(*way, 0, 0))
+        mel.update_material_instance(mi)
+        lib.save_loaded_asset(mi)
+    instance("sajdirt", base_world, linear("523A31"), "dirt", Specular=0.15, MacroAmount=0.25, FarAmount=0.25, MidAmount=0.28, MidTiling=0.17)   # 붉은 기가 도는 짙은 흙
 
 
 if PARK == "Landers":   # 게임이 까는 판: 내야 잔디, 짙은 적갈색 흙, 마운드
@@ -488,10 +534,34 @@ def daegu_material(key, color):
     return instance(key, base_mesh, color, OF.get(key, "paint"), **extra)
 
 
+def sajik_material(key, color):
+    """사직야구장에만 있는 표면. 값이 따로 없으면 종류의 기본값"""
+    if key == "sajlogo":   # 잔디에 칠한 페인트
+        return instance(key, base_world, color, "grass", Specular=0.15, MacroAmount=0.12, FarAmount=0.2, MidAmount=0.10, DetailAmount=0.7)
+    if key.startswith("sajleaf"):
+        return instance(key, leafy, color)
+    if key == "sajturf":   # 파울 지역 인조잔디: 푸른 기가 돈다
+        return instance(key, base_world, color, "grass", Specular=0.2, MacroAmount=0.20, FarAmount=0.28, MidAmount=0.24, DetailAmount=0.9)
+    if key == "sajwarn":   # 외야와 폴대 옆의 갈색 흙 띠
+        return instance(key, base_world, color, "dirt", Specular=0.15, MacroAmount=0.25, FarAmount=0.25, MidAmount=0.28, MidTiling=0.17)
+    if key == "sajworn":   # 마운드 둘레의 닳은 잔디
+        return instance(key, base_world, color, "grass", Specular=0.15, MacroAmount=0.3, FarAmount=0.3, MidAmount=0.4, DetailAmount=1.0)
+    extra = {}
+    if key in ("sajpool", "sajgym", "sajgymroof", "sajshell", "sajseam"):   # 큰 지붕과 벽: 하늘이 거울처럼 비치지 않는다
+        extra.update(Metallic=0.0, Specular=0.2, Roughness=0.75, MacroAmount=0.12)
+    if key in ("sajasphalt", "sajcity", "sajwood", "sajfar", "sajclay"):
+        extra.update(MacroU=0.02, MacroV=0.02, MacroAmount=0.18, DetailAmount=0.6)
+    if key in ("sajwall", "sajrim", "sajdeck", "sajconc", "sajaisle", "sajstep", "sajlime", "sajsoffit", "sajsoffit2", "sajtan", "sajfin", "sajcream", "sajcreamwall", "sajstone", "sajapt", "sajaptb", "sajaptc", "sajcore", "sajbrick"):   # 바닷바람과 빗물 자국이 세로로 남은 벽
+        extra.update(MacroU=0.09, MacroV=0.025, MacroAmount=0.22, FarAmount=0.12, DetailAmount=0.55)
+    return instance(key, base_mesh, color, OF.get(key, "paint"), **extra)
+
+
 def slot_material(slot):
     key, rgb = re.match(r"(.+)_([0-9A-F]{6})(?:_\d+)?$", slot).groups()
     if re.match("lan(?!e$)", key):
         return landers_material(key, linear(rgb))
+    if key.startswith("saj"):
+        return sajik_material(key, linear(rgb))
     if key.startswith("dg"):
         return daegu_material(key, linear(rgb))
     if key == "turf":
@@ -562,7 +632,7 @@ for n, m in meshes.items():
     for i, k in enumerate(lods):
         assert sub.set_lod_from_static_mesh(m, i + 1, meshes[k], 0, True) >= 0
     if lods:
-        sub.set_lod_screen_sizes(m, ([1.0, 0.16, 0.06, 0.028] if PARK in ("Landers", "Daegu") else [1.0, 0.055, 0.016])[:len(lods) + 1])
+        sub.set_lod_screen_sizes(m, ([1.0, 0.16, 0.06, 0.028] if PARK in ("Landers", "Daegu") else [1.0, 0.10, 0.035] if n.startswith("SM_SajTree") else [1.0, 0.025] if n.startswith("SM_SajCar") else [1.0, 0.055, 0.016])[:len(lods) + 1])
     lib.save_loaded_asset(m)
     unreal.log(f"KBU lods {n} {sub.get_lod_count(m)} slots {len(m.static_materials)}")
 for n, m in meshes.items():

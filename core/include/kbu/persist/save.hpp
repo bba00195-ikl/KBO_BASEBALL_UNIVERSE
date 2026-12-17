@@ -78,6 +78,9 @@ Result<std::unique_ptr<universe::Universe>> LoadUniverse(const std::filesystem::
 // 저장소에서 경기 한 개 (지난 시즌 포함)
 Result<universe::GameRecord> LoadGame(const std::filesystem::path& file, GameId id);
 
+// 저장소에서 어느 날부터의 거래 (지난해 것도 있다)
+Result<std::vector<universe::Transaction>> LoadDeals(const std::filesystem::path& file, calendar::Date from);
+
 // 저장소 무결성: SQLite integrity_check + foreign_key_check + 경기 이벤트 해시(full)
 std::vector<std::string> CheckDatabase(const std::filesystem::path& file, bool full);
 

@@ -2,6 +2,8 @@
 
 #include "KbuMatch.h"
 
+#include "kbu/universe/news.hpp"
+
 #include <atomic>
 #include <map>
 #include <optional>
@@ -85,6 +87,9 @@ public:
 	const kbu::stats::SeasonReport& Report(int32 League = 0); // 올해 기록 (경기 수가 바뀔 때만 다시 계산)
 	const kbu::stats::SeasonReport& Report(int32 Year, int32 League); // 그해 기록 (보관된 시즌이면 한 번만 계산해 둔다)
 	std::vector<FKbuYearLine> Career(kbu::PlayerId Id); // 지난 시즌과 올해, 1군과 퓨처스 (연도 순)
+	const kbu::universe::NewsDesk& Desk() const { return Reporter; } // 새 소식, 통산 순위 (실제 기록 포함)
+	const kbu::universe::RealSeasons& RealYears() const { return Old; } // 1982년부터 운영 전까지의 실제 연도별 기록
+	std::vector<kbu::universe::NewsItem> GameNews(kbu::GameId Id, const FKbuMatch& Match) const; // 한 경기의 소식. 아직 진행 중인 날의 경기는 미리 계산한다
 	TArray<FString> Notices() const;
 	FString Status() const; // 마지막 진행·저장 결과
 
@@ -97,6 +102,8 @@ private:
 
 	TSharedRef<FKbuCoreData> CoreData;
 	std::unique_ptr<kbu::universe::Universe> Uni;
+	kbu::universe::NewsDesk Reporter;
+	kbu::universe::RealSeasons Old;
 	kbu::TeamId MyTeam;
 	FString File;
 	TUniquePtr<FBridge> Bridge;

@@ -279,6 +279,7 @@ public:
     bool AiHandles(TeamId t, int area) const; // area 0 로스터, 1 계약, 2 드래프트, 3 경기
     int LeagueOf(TeamId t) const;             // 현재 소속 리그 (없으면 -1)
     int LeagueIndex(std::string_view sourceId) const;
+    const domain::PostseasonFormat& PostseasonFor(const LeagueSeason& ls) const;
 
 private:
     UserControl* User(TeamId t);
@@ -296,7 +297,6 @@ private:
     const SeasonArchive* Archive(int year, int league) const;
     void ApplyPromotion(int year);
     double BroadcastWeight(TeamId t) const;
-    const domain::PostseasonFormat& PostseasonFor(const LeagueSeason& ls) const;
 
     // ---- 시상·올스타·국제대회 (awards.cpp, events_special.cpp) ----
     void GiveAward(AwardRecord a);

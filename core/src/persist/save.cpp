@@ -686,6 +686,43 @@ Result<std::vector<match::PitcherUsage>> DecodeUsage(const std::string& s)
     return v;
 }
 
+Status ReadDeals(sqlite3* h, Date from, std::vector<Transaction>& out)
+{
+    Stmt q(h, "SELECT id, date, type, content, player_id, team_id, team2_id, value FROM txn WHERE date >= ? ORDER BY id");
+    q.Text(1, from.ToString());
+    while (q.Ok() && q.Step() == SQLITE_ROW) {
+        Transaction t;
+        t.id = static_cast<std::uint32_t>(q.ColInt(0));
+        t.date = Date::Parse(q.ColText(1)).value_or(Date());
+        const std::string type = q.ColText(2);
+        for (int k = 0; k < static_cast<int>(TxnType::Count); ++k) {
+            if (TxnTypeName(static_cast<TxnType>(k)) == type) {
+                t.type = static_cast<TxnType>(k);
+            }
+        }
+        t.note = q.ColText(3);
+
+        const std::string pc = q.ColText(4);
+        const std::string tc = q.ColText(5);
+        const std::string t2c = q.ColText(6);
+        if (!pc.empty()) {
+            t.player = PlayerId(static_cast<std::uint32_t>(q.ColInt(4)));
+        }
+        if (!tc.empty()) {
+            t.team = TeamId(static_cast<std::uint32_t>(q.ColInt(5)));
+        }
+        if (!t2c.empty()) {
+            t.team2 = TeamId(static_cast<std::uint32_t>(q.ColInt(6)));
+        }
+        t.value = static_cast<int>(q.ColInt(7));
+        out.push_back(std::move(t));
+    }
+    if (!q.Done()) {
+        return DbError(h, "저장 파일 읽기 실패");
+    }
+    return Status();
+}
+
 Result<GameRecord> ReadGameRow(Stmt& q)
 {
     GameRecord g;
@@ -1347,37 +1384,8 @@ Result<std::unique_ptr<Universe>> LoadUniverse(const std::filesystem::path& file
     }
     // 이번 시즌 거래·부상
     {
-        Stmt q(h, "SELECT id, date, type, content, player_id, team_id, team2_id, value FROM txn WHERE date >= ? ORDER BY id");
-        q.Text(1, Date::FromYmd(s.year, 1, 1).ToString());
-        while (q.Ok() && q.Step() == SQLITE_ROW) {
-            Transaction t;
-            t.id = static_cast<std::uint32_t>(q.ColInt(0));
-            t.date = Date::Parse(q.ColText(1)).value_or(Date());
-            const std::string type = q.ColText(2);
-            for (int k = 0; k < static_cast<int>(TxnType::Count); ++k) {
-                if (TxnTypeName(static_cast<TxnType>(k)) == type) {
-                    t.type = static_cast<TxnType>(k);
-                }
-            }
-            t.note = q.ColText(3);
-
-            const std::string pc = q.ColText(4);
-            const std::string tc = q.ColText(5);
-            const std::string t2c = q.ColText(6);
-            if (!pc.empty()) {
-                t.player = PlayerId(static_cast<std::uint32_t>(q.ColInt(4)));
-            }
-            if (!tc.empty()) {
-                t.team = TeamId(static_cast<std::uint32_t>(q.ColInt(5)));
-            }
-            if (!t2c.empty()) {
-                t.team2 = TeamId(static_cast<std::uint32_t>(q.ColInt(6)));
-            }
-            t.value = static_cast<int>(q.ColInt(7));
-            s.txns.push_back(std::move(t));
-        }
-        if (!q.Done()) {
-            return DbError(h, "저장 파일 읽기 실패");
+        if (const Status st = ReadDeals(h, Date::FromYmd(s.year, 1, 1), s.txns); !st) {
+            return st.GetError();
         }
         Stmt i(h, "SELECT player_id, team_id, injury, start, until, in_game FROM injury WHERE start >= ? ORDER BY seq");
         i.Text(1, Date::FromYmd(s.year, 1, 1).ToString());
@@ -1420,6 +1428,19 @@ Result<GameRecord> LoadGame(const std::filesystem::path& file, GameId id)
         return MakeError(ErrorCode::NotFound, "경기 없음: " + std::to_string(id.value));
     }
     return ReadGameRow(q);
+}
+
+Result<std::vector<Transaction>> LoadDeals(const std::filesystem::path& file, Date from)
+{
+    auto dbr = Database::Open(file, false);
+    if (!dbr) {
+        return dbr.GetError();
+    }
+    std::vector<Transaction> out;
+    if (const Status st = ReadDeals(dbr.Value()->Handle(), from, out); !st) {
+        return st.GetError();
+    }
+    return out;
 }
 
 std::vector<std::string> CheckDatabase(const std::filesystem::path& file, bool full)

@@ -34,5 +34,10 @@ public class KBUCore : ModuleRules
 			RuntimeDependencies.Add("$(TargetOutputDir)/KbuData/kbo_2026/" + Path.GetRelativePath(Pack, Src).Replace('\\', '/'),
 				Src, StagedFileType.NonUFS);
 		}
+		// 구단 운영을 시작하기 전의 실제 통산 기록 (팩 밖: 팩 내용이 바뀌면 예전 저장을 못 연다)
+		foreach (string Name in new string[] { "kbo_history.json", "kbo_years.json" })
+		{
+			RuntimeDependencies.Add("$(TargetOutputDir)/KbuData/records/" + Name, Path.Combine(Repo, "data/records", Name), StagedFileType.NonUFS);
+		}
 	}
 }

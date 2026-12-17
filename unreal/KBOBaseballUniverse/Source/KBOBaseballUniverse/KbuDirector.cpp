@@ -609,6 +609,16 @@ void AKbuDirector::SetLight(bool bNight, int32 Sky)
 			Fills[1]->SetIntensity(1.4f);
 		}
 	}
+	const bool bSajikDay = Stadium && Stadium->IsSajik() && !bNight;
+	if (bSajikDay) // 사직: 실제 사진의 밝기에 맞춘다. 홈 뒤쪽 하늘에서 비쳐 외야와 시내가 밝게 보인다
+	{
+		Sun->SetRelativeRotation(FRotator(-42.0, 35.0, 0.0));
+		Sun->SetIntensity(Sun->Intensity * 1.5f);
+		for (auto& Fill : Fills)
+		{
+			Fill->SetIntensity(Fill->Intensity * 1.6f);
+		}
+	}
 	Effects->SetRain(Sky == 2);
 	const APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
 	if (auto* Camera = Viewer && Viewer->GetViewTarget() ? Viewer->GetViewTarget()->FindComponentByClass<UCameraComponent>() : nullptr) // 맑은 늦은 오후: 그늘과 양지의 차이를 살린다
@@ -625,7 +635,8 @@ void AKbuDirector::SetLight(bool bNight, int32 Sky)
 	if (auto* Ambient = FindComponentByClass<USkyLightComponent>()) // 지붕이 덮인 큰 구장: 그라운드와 관중석에서 되비친 빛으로 지붕 밑과 처마 밑이 검게 뭉치지 않게 한다
 	{
 		const bool bDaegu = Stadium && Stadium->IsDaegu();
-		const float Bounce = !Stadium || Stadium->ModelKind() < 2 ? 0.0f : bHall ? 0.34f : bNight ? 0.05f : Sky != 0 ? 0.12f : bDaegu ? 0.45f : bClear ? 0.28f : 0.20f;
+		const float Bounce = !Stadium || Stadium->ModelKind() < 2 || Stadium->IsSajik() ? 0.0f : bHall ? 0.34f : bNight ? 0.05f : Sky != 0 ? 0.12f : bDaegu ? 0.45f : bClear ? 0.28f : 0.20f;
+		Ambient->SetIntensity(bSajikDay ? 5.0f : 2.8f);
 		Ambient->SetLightColor(bClear ? FLinearColor(1.0f, 0.94f, 0.86f) : FLinearColor::White); // 좌석과 흙에서 되비친 따뜻한 빛이 섞여 그늘이 파랗게 치우치지 않는다
 		Ambient->SetLowerHemisphereColor(FLinearColor(Bounce, Bounce * 1.04f, Bounce * 0.86f));
 	}

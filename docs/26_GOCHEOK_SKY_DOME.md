@@ -7,7 +7,7 @@
 ```
 
 - 모형: `tools/stadium/gocheok.py` → `Content/Stadiums/Gocheok/` (Shell 관중석, Field 바닥, City 지붕과 바깥벽)
-- 게임: `KbuStadium.cpp` 의 구장 종류 5, 의자 자리는 `KbuGocheokSeats.inl`
+- 게임: `KbuStadium.cpp` 의 구장 종류 6, 의자 자리는 `KbuGocheokSeats.inl`
 - 둘러보기: `-KbuHome=6 -KbuTour=1..10`
 
 ## 근거

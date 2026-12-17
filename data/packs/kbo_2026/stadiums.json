@@ -509,27 +509,27 @@
     {
      "angleDeg": -45,
      "distanceCm": 9580,
-     "heightCm": 600
+     "heightCm": 480
     },
     {
      "angleDeg": -22.5,
-     "distanceCm": 11000,
-     "heightCm": 600
+     "distanceCm": 11300,
+     "heightCm": 480
     },
     {
      "angleDeg": 0,
-     "distanceCm": 11800,
-     "heightCm": 600
+     "distanceCm": 12100,
+     "heightCm": 480
     },
     {
      "angleDeg": 22.5,
-     "distanceCm": 11000,
-     "heightCm": 600
+     "distanceCm": 11300,
+     "heightCm": 480
     },
     {
      "angleDeg": 45,
      "distanceCm": 9580,
-     "heightCm": 600
+     "heightCm": 480
     }
    ],
    "monthlyTempC": [

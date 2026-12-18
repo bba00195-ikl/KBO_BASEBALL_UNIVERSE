@@ -989,8 +989,18 @@ def home_mark(x, y, high, z):
             face(field, [a, b, c, tuple((u + w) / 2 for u, w in zip(a, c))], color, UP)
 
 
-if os.path.exists(MARK):                              # [사진] 포수 뒤 잔디의 구단 글자: 홈 뒤 관중석에서 바로 읽힌다
-    for body, color, size, x, y, *rest in json.load(open(MARK, encoding="utf-8")):
+MARKS = json.load(open(MARK, encoding="utf-8")) if os.path.exists(MARK) else []
+if isinstance(MARKS, dict):                           # [사진] 포수 뒤 잔디의 구단 마크: 그림의 화소 줄(가로 구간)을 바닥 판으로 깐다
+    k = MARKS["size"] / MARKS["span"]
+    for n, (color, strips) in enumerate(MARKS["layers"]):
+        z = 0.0128 + 0.0007 * n
+        for row, c0, c1 in strips:
+            X0, X1 = MARKS["x"] - (row - MARKS["cy"]) * k, MARKS["x"] - (row + 1 - MARKS["cy"]) * k
+            Y0, Y1 = MARKS["y"] + (c0 - MARKS["cx"]) * k, MARKS["y"] + (c1 - MARKS["cx"]) * k
+            face(field, [(X0, Y0, z), (X1, Y0, z), (X1, Y1, z), (X0, Y1, z)], color, UP)
+    MARKS = []
+if MARKS:                                             # [사진] 포수 뒤 잔디의 구단 글자: 홈 뒤 관중석에서 바로 읽힌다
+    for body, color, size, x, y, *rest in MARKS:
         if rest:                                      # 글꼴과 테두리: [글꼴 파일, 테두리 색, 테두리 굵기(m)]
             kit.FONT = bpy.data.fonts.load(os.path.join(os.environ["WINDIR"], "Fonts", rest[0]))
             if len(rest) > 2:

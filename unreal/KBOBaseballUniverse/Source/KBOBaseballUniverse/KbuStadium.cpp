@@ -82,6 +82,7 @@ const FParkLook& LookOf(const kbu::domain::Stadium& S)
 #include "KbuLandersSeats.inl"
 #include "KbuDaeguSeats.inl"
 #include "KbuSajikSeats.inl"
+#include "KbuChangwonSeats.inl"
 
 template <typename T>
 T* Asset(const FString& Path) // 없으면 nullptr: 그때는 기본 도형으로 그린다
@@ -170,7 +171,8 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 	const bool bLanders = Fits(Stadium, "kbo:stadium_incheon", LandersFence) && Asset<UStaticMesh>(TEXT("Landers/SM_Landers_Shell")) != nullptr;
 	const bool bDaegu = Fits(Stadium, "kbo:stadium_daegu", DaeguFence) && Asset<UStaticMesh>(TEXT("Daegu/SM_Daegu_Shell")) != nullptr;
 	const bool bSajik = Fits(Stadium, "kbo:stadium_sajik", SajikFence) && Asset<UStaticMesh>(TEXT("Sajik/SM_Sajik_Shell")) != nullptr;
-	Kind = bJamsil ? 1 : bNewJamsil ? 2 : bLanders ? 3 : bDaegu ? 4 : bSajik ? 5 : 0;
+	const bool bChangwon = Fits(Stadium, "kbo:stadium_changwon", ChangwonFence) && Asset<UStaticMesh>(TEXT("Changwon/SM_Changwon_Shell")) != nullptr;
+	Kind = bJamsil ? 1 : bNewJamsil ? 2 : bLanders ? 3 : bDaegu ? 4 : bSajik ? 5 : bChangwon ? 6 : 0;
 	const bool bModel = Kind != 0;
 
 	const FLinearColor Grass(0.035f, 0.150f, 0.030f);
@@ -203,17 +205,24 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 		InLook = Asset<UMaterialInterface>(TEXT("Materials/MI_sajinfield"));
 		DirtLook = Asset<UMaterialInterface>(TEXT("Materials/MI_sajdirt"));
 	}
+	if (bChangwon) // 세로줄에 가로줄을 엷게 겹친 잔디와 밝은 모랫빛 흙
+	{
+		GrassLook = LightLook = Asset<UMaterialInterface>(TEXT("Materials/MI_cwgrass"));
+		InLook = Asset<UMaterialInterface>(TEXT("Materials/MI_cwinfield"));
+		DirtLook = Asset<UMaterialInterface>(TEXT("Materials/MI_cwdirt"));
+	}
 	auto Slab = [&, this](UStaticMesh* Mesh, const FVector2D& At, double SizeX, double SizeY, double Level, const FLinearColor& C, double Yaw = 0.0, UMaterialInterface* Own = nullptr)
 	{
 		UMaterialInterface* Real = Own ? Own : C == Grass ? GrassLook : C == Light ? LightLook : C == Dirt ? DirtLook : C == Chalk ? ChalkLook : nullptr;
 		Add(Mesh, FVector(At.X, At.Y, Level * 0.4 - 10.0), FVector(SizeX / 100.0, SizeY / 100.0, 0.2), C, Yaw, Real);
 	};
 	Add(Cube, FVector(5000.0, 0.0, -10020.0), FVector(20000.0, 20000.0, 200.0), FLinearColor(0.11f, 0.13f, 0.11f) * (bNight ? 0.06f : 1.0f)); // 지평선까지. 너무 납작하면 빛 계산이 깨져 두껍게 묻는다
-	if (bDaegu) // 안쪽만 덮는다: 파울 라인과 나란한 132m 네모
+	const bool bSquare = bDaegu || bChangwon;
+	if (bSquare) // 안쪽만 덮는다: 파울 라인과 나란한 132m 네모
 	{
 		Slab(Cube, FVector2D(6520.0, 0.0), 13200, 13200, 0, Grass, 45.0);
 	}
-	for (int32 I = 0; I < 19 && !bDaegu; ++I) // 깎은 결: 구장마다 가로줄·세로줄·바둑판
+	for (int32 I = 0; I < 19 && !bSquare; ++I) // 깎은 결: 구장마다 가로줄·세로줄·바둑판
 	{
 		const double X = -3000.0 + I * 900.0;
 		if (Look.Mow == EMow::Across)
@@ -250,15 +259,22 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 	{
 		const auto P = kbu::match::BasePoint(B);
 		Slab(Cube, FVector2D(P.y, P.x), 46, 46, 9, Chalk, 45.0);
-		if (bJamsil || bDaegu)
+		if (bJamsil || bSquare)
 		{
 			if (B != 2) // 1루·3루: 파울 쪽 흙은 베이스에서 홈 쪽으로만 나 있고, 안쪽은 둥글다 (2026 개막전 사진)
 			{
 				const double Side = B == 1 ? 1.0 : -1.0;
-				Slab(Cube, FVector2D(P.y, P.x) + FVector2D(Root, Side * Root) * -270.0 + FVector2D(-Root, Side * Root) * 125.0, 620, 250, 3, Dirt, Side * 45.0);
+				if (bChangwon) // 창원은 파울 쪽도 둥글다
+				{
+					Slab(Cylinder, FVector2D(P.y, P.x) + FVector2D(Root, Side * Root) * -60.0, 620, 620, 3, Dirt);
+				}
+				else
+				{
+					Slab(Cube, FVector2D(P.y, P.x) + FVector2D(Root, Side * Root) * -270.0 + FVector2D(-Root, Side * Root) * 125.0, 620, 250, 3, Dirt, Side * 45.0);
+				}
 				Slab(Cylinder, FVector2D(P.y, P.x) + FVector2D(Root, -Side * Root) * 230.0, 640, 640, 3, Dirt);
 			}
-			else if (bDaegu) // 2루 앞 잔디 모서리도 둥글게 파였다 (2025 항공사진)
+			else if (bSquare) // 2루 앞 잔디 모서리도 둥글게 파였다 (2025 항공사진)
 			{
 				Slab(Cylinder, FVector2D(P.y, P.x), 620, 620, 3, Dirt);
 			}
@@ -267,6 +283,24 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 		{
 			const double Side = B == 1 ? 1.0 : -1.0;
 			Slab(Cube, FVector2D(P.y, P.x) + FVector2D(-Root, Side * Root) * 130.0, 640, 460, 3, Dirt, Side * 45.0);
+		}
+	}
+	if (bChangwon) // 밟힌 흙: 타석과 포수 자리, 베이스 둘레, 투수판 앞이 조금 짙고 거칠다 (33차 채점)
+	{
+		UMaterialInterface* Wear = Asset<UMaterialInterface>(TEXT("Materials/MI_cwdirtwear"));
+		if (Wear)
+		{
+			for (const double Side : {-1.0, 1.0})
+			{
+				Slab(Cylinder, FVector2D(10.0, Side * 100.0), 190, 150, 4, Dirt, 0.0, Wear);
+			}
+			Slab(Cylinder, FVector2D(-150.0, 0.0), 170, 130, 4, Dirt, 0.0, Wear);
+			for (int32 B = 1; B < 4; ++B)
+			{
+				const auto P = kbu::match::BasePoint(B);
+				Slab(Cylinder, FVector2D(P.y, P.x), 260, 260, 4, Dirt, 0.0, Wear);
+			}
+			Slab(Cylinder, FVector2D(1780.0, 0.0), 200, 160, 6, Dirt, 0.0, Wear);
 		}
 	}
 	Slab(Cube, FVector2D(0, 0), 43, 43, 5, Chalk);
@@ -289,7 +323,7 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 		{
 			const FVector2D End(P->distanceCm * FMath::Cos(FMath::DegreesToRadians(double(P->angleDeg))), P->distanceCm * FMath::Sin(FMath::DegreesToRadians(double(P->angleDeg))));
 			Slab(Cube, End * 0.5 + End.GetSafeNormal() * 60.0, End.Size() - 120.0, 12, 6, Chalk, P->angleDeg);
-			if (!bDaegu) // 모형에 25m 폴대가 들어 있다
+			if (!bSquare) // 모형에 25m 폴대가 들어 있다
 			{
 				Add(Cylinder, FVector(End.X, End.Y, 900.0), FVector(0.2, 0.2, 18.0), FLinearColor(0.85f, 0.60f, 0.02f));
 			}
@@ -498,9 +532,10 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 	};
 	const bool bDaegu = IsDaegu();
 	const bool bSajik = IsSajik();
+	const bool bChangwon = IsChangwon();
 	for (const TCHAR* Name : {TEXT("Shell"), TEXT("Field"), TEXT("City")})
 	{
-		if (UStaticMesh* Mesh = Asset<UStaticMesh>(FString(bSajik ? TEXT("Sajik/SM_Sajik_") : bLanders ? TEXT("Landers/SM_Landers_") : bDaegu ? TEXT("Daegu/SM_Daegu_") : bNewJamsil ? TEXT("NewJamsil/SM_NewJamsil_") : TEXT("Jamsil/SM_Jamsil_")) + Name))
+		if (UStaticMesh* Mesh = Asset<UStaticMesh>(FString(bChangwon ? TEXT("Changwon/SM_Changwon_") : bSajik ? TEXT("Sajik/SM_Sajik_") : bLanders ? TEXT("Landers/SM_Landers_") : bDaegu ? TEXT("Daegu/SM_Daegu_") : bNewJamsil ? TEXT("NewJamsil/SM_NewJamsil_") : TEXT("Jamsil/SM_Jamsil_")) + Name))
 		{
 			auto* Part = NewObject<UStaticMeshComponent>(this);
 			Place(Part, Mesh, FCString::Strcmp(Name, TEXT("Field")) != 0);
@@ -519,7 +554,7 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 				{
 					Part->CreateDynamicMaterialInstance(Index)->SetScalarParameterValue(TEXT("Glow"), G.Value);
 				}
-				else if (bSajik && Index != INDEX_NONE && G.Value > 1.0f) // 낮에도 켜 두는 조명탑
+				else if ((bSajik || bChangwon) && Index != INDEX_NONE && G.Value > 1.0f) // 낮에도 켜 두는 조명탑
 				{
 					Part->CreateDynamicMaterialInstance(Index)->SetScalarParameterValue(TEXT("Glow"), 1.2f);
 				}
@@ -553,7 +588,7 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 	const FLinearColor Shirts[] = {HomeColor, FColor(236, 236, 232), FColor(44, 46, 54), FColor(128, 134, 142), FColor(60, 84, 128), FColor(176, 60, 56), FColor(196, 176, 140)};
 	FRandomStream Random(2026);
 	static const bool bCrowd = FParse::Param(FCommandLine::Get(), TEXT("KbuCrowd")); // 지금은 빈 구장이 기본이다
-	const double MiddleX = bNewJamsil ? 6600.0 : bLanders ? 4500.0 : bSajik ? 4000.0 : 4360.0;
+	const double MiddleX = bNewJamsil ? 6600.0 : bLanders ? 4500.0 : bSajik || bChangwon ? 4000.0 : 4360.0;
 	FRandomStream Mix(2027);
 	const auto AddRow = [&](const int16* R, int32 Paint, bool bMixed) // bMixed: Paint 는 붉은 의자의 비율(%)
 	{
@@ -565,7 +600,7 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		const double Yaw = FMath::RadiansToDegrees(FMath::Atan2(Face.Y, Face.X));
 		for (int32 I = 0; I < R[6]; ++I)
 		{
-			const FTransform At(FRotator(0.0, Yaw, 0.0), FMath::Lerp(A, B, R[6] > 1 ? double(I) / (R[6] - 1) : 0.0), bSajik ? FVector(1.35, 1.15, 1.15) : FVector(bLanders ? 1.08 : 1.0)); // 사직 의자는 등받이가 넓다
+			const FTransform At(FRotator(0.0, Yaw, 0.0), FMath::Lerp(A, B, R[6] > 1 ? double(I) / (R[6] - 1) : 0.0), bSajik ? FVector(1.35, 1.15, 1.15) : FVector(bLanders || bChangwon ? 1.08 : 1.0)); // 사직 의자는 등받이가 넓다
 			const bool bTaken = bCrowd && Random.FRand() < 0.86f;
 			Spots.FindOrAdd(FString::Printf(TEXT("SM_Chair%s %d"), bTaken || bLanders ? TEXT("Down") : TEXT("Up"), !bMixed ? Paint : Paint > 100 ? 2 : Mix.FRand() * 100.0f < Paint ? 1 : 0)).Add(At);
 			if (bTaken)
@@ -622,6 +657,21 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 			Spots.FindOrAdd(FString::Printf(TEXT("SM_SajCar%d 0"), T[4])).Add(FTransform(FRotator(0.0, T[3], 0.0), FVector(T[0] * 10.0, T[1] * 10.0, T[2] * 10.0)));
 		}
 	}
+	else if (bChangwon)
+	{
+		for (const auto& R : ChangwonRows)
+		{
+			AddRow(R, R[7], false);
+		}
+		for (const auto& T : ChangwonTrees) // 나무와 차는 사직의 모형을 함께 쓴다
+		{
+			AddTree(T, T[3] * 10.0, *FString::Printf(TEXT("SM_SajTree%d 0"), T[4]));
+		}
+		for (const auto& T : ChangwonCars)
+		{
+			Spots.FindOrAdd(FString::Printf(TEXT("SM_SajCar%d 0"), T[4])).Add(FTransform(FRotator(0.0, T[3], 0.0), FVector(T[0] * 10.0, T[1] * 10.0, T[2] * 10.0)));
+		}
+	}
 	else if (bNewJamsil)
 	{
 		for (const auto& R : NewJamsilRows)
@@ -647,6 +697,7 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 	const TCHAR* NewJamsilPaint[] = {TEXT("DCD8D6"), TEXT("B02A3C"), TEXT("24406E")}; // 흰 의자, 붉은 의자, 테이블석
 	const TCHAR* LandersPaint[] = {TEXT("2B8F6E"), TEXT("646B71"), TEXT("E3B23C"), TEXT("1D5A45"), TEXT("5A656E")}; // 밝은 녹색, 회색, 노랑, 짙은 녹색, 짙은 청회색
 	const TCHAR* SajikPaint[] = {TEXT("3D5658"), TEXT("BFB096"), TEXT("2F6B5A"), TEXT("2456A6"), TEXT("6FA593")}; // 녹색, 중앙 상단 (2026-08 사진의 바랜 모랫빛), 탁자석, 외야 단체석, 옅은 녹색
+	const TCHAR* ChangwonPaint[] = {TEXT("1C2A47"), TEXT("262F40")}; // 남색, 포수 뒤 가죽 의자
 
 	for (const auto& [Key, At] : Spots)
 	{
@@ -668,7 +719,7 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		Part->SetLightingChannels(!bPlant || C == 1, bPlant && C == 0, false);
 		if (!bPlant)
 		{
-			Part->CreateDynamicMaterialInstance(0)->SetVectorParameterValue(TEXT("Color"), Name.Contains(TEXT("Fan")) ? Shirts[C] : FLinearColor(FColor::FromHex(bSajik ? SajikPaint[C] : bLanders ? LandersPaint[C] : bDaegu ? DaeguPaint[C] : bNewJamsil ? NewJamsilPaint[C] : JamsilPaint[C])));
+			Part->CreateDynamicMaterialInstance(0)->SetVectorParameterValue(TEXT("Color"), Name.Contains(TEXT("Fan")) ? Shirts[C] : FLinearColor(FColor::FromHex(bChangwon ? ChangwonPaint[C] : bSajik ? SajikPaint[C] : bLanders ? LandersPaint[C] : bDaegu ? DaeguPaint[C] : bNewJamsil ? NewJamsilPaint[C] : JamsilPaint[C])));
 		}
 		Part->RegisterComponent();
 		Part->AddInstances(At, false);
@@ -690,6 +741,17 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		Screen->SetDrawSize(FVector2D(1846.0, 1046.0));
 		Screen->SetRelativeLocationAndRotation(FVector(11938.0, 5999.0, 2660.0), FRotator(0.0, -135.0, 0.0));
 		Screen->SetRelativeScale3D(FVector(3600.0 / 1846.0));
+		if (!Screen->GetSlateWidget())
+		{
+			Screen->SetSlateWidget(MakeKbuTallBoard(GetGameInstance()->GetSubsystem<UKbuSession>()));
+		}
+		return;
+	}
+	if (bChangwon) // 33.1m x 18m
+	{
+		Screen->SetDrawSize(FVector2D(1846.0, 1046.0));
+		Screen->SetRelativeLocationAndRotation(FVector(14594.0, 0.0, 2360.0), FRotator(0.0, 180.0, 0.0));
+		Screen->SetRelativeScale3D(FVector(1.0, 3310.0 / 1846.0, 1800.0 / 1046.0));
 		if (!Screen->GetSlateWidget())
 		{
 			Screen->SetSlateWidget(MakeKbuTallBoard(GetGameInstance()->GetSubsystem<UKbuSession>()));

@@ -136,7 +136,7 @@ STADIUMS = {
     "daegu": ("대구삼성라이온즈파크", (99.5, 107, 122.5, 107, 99.5), (3.6, 3.6, 3.6, 3.6, 3.6), 24000, "open", 1.2, 0.95),
     "gwangju": ("광주-기아챔피언스필드", (99, 115, 121, 115, 99), (3.0, 3.0, 3.0, 3.0, 3.0), 20500, "open", 1.0, 1.0),
     "sajik": ("사직야구장", (95.8, 113, 121, 113, 95.8), (4.8, 4.8, 4.8, 4.8, 4.8), 22990, "open", 1.3, 0.9),
-    "changwon": ("창원NC파크", (101, 116, 123, 116, 101), (3.3, 3.3, 3.3, 3.3, 3.3), 17983, "open", 1.3, 1.0),
+    "changwon": ("창원NC파크", (101, 107, 122, 107, 101), (3.3, 3.3, 3.3, 3.3, 3.3), 17983, "open", 1.3, 1.0),
     "suwon": ("수원KT위즈파크", (98, 113, 120, 113, 98), (4.0, 4.0, 4.0, 4.0, 4.0), 18700, "open", 0.0, 1.0),
     # 퓨처스 구장
     "icheon_lg": ("LG챔피언스파크(이천)", (100, 112, 122, 112, 100), (3.0,) * 5, 2000, "open", -0.5, 1.0),
@@ -164,8 +164,19 @@ def daegu_fence():
     return [(a, round(wall(abs(a)), 2)) for a in [-k for k in right[:0:-1]] + right]
 
 
+def changwon_fence():
+    """창원은 폴 101m 에서 꼭짓점 123m 까지, 다시 가운데 122m 까지 곧은 담장이다. 이렇게 이으면 좌우 중간이 실제 값 107m 가 된다 (docs/27)."""
+    corner = math.degrees(math.acos(122 / 123))
+    (x0, y0), (x1, y1) = (101 * math.sqrt(0.5),) * 2, (122, 123 * math.sin(math.radians(corner)))
+    nx, ny = y1 - y0, x0 - x1
+    side = lambda a: (nx * x0 + ny * y0) / (nx * math.cos(math.radians(a)) + ny * math.sin(math.radians(a)))
+    right = [0, 3.7, round(corner, 2), 11, 15, 20, 25, 30, 35, 40, 45]
+    wall = lambda a: 122 / math.cos(math.radians(a)) if a <= corner + 0.01 else side(a)
+    return [(a, round(wall(abs(a)), 2)) for a in [-k for k in right[:0:-1]] + right]
+
+
 # 담장을 다섯 점보다 자세히 적는 구장: (각도, 거리)
-FENCE_SHAPE = {"daegu": daegu_fence()}
+FENCE_SHAPE = {"daegu": daegu_fence(), "changwon": changwon_fence()}
 
 # 2026-12-07 상무 입대 (국군체육부대 2026-08-06 최종 합격 발표, 스타뉴스 2026-08-07 보도). (구단, 이름, 투타 조건)
 # 최준용은 합격했으나 아시안게임 금메달(2026-09-27)로 입대 취소, 롯데 잔류

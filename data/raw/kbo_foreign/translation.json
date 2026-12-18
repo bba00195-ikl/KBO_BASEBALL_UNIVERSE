@@ -2065,6 +2065,48 @@
     "iso": 0.2046,
     "babip": 0.362
    }
+  },
+  "알렉산더": {
+   "eng": "Jason Alexander",
+   "mlbId": 669920,
+   "birth": "1993-03-01",
+   "throws": "R",
+   "bats": "R",
+   "height": "6' 2\"",
+   "kind": "P",
+   "starter": true,
+   "usSample": {
+    "MLB": 420,
+    "AAA": 1239
+   },
+   "pred": {
+    "k": 0.2214,
+    "bb": 0.0759,
+    "hr": 0.0148,
+    "h": 0.2956,
+    "era": 3.2315
+   }
+  },
+  "페어차일드": {
+   "eng": "Stuart Fairchild",
+   "mlbId": 656413,
+   "birth": "1996-03-17",
+   "throws": "R",
+   "bats": "R",
+   "height": "5' 11\"",
+   "kind": "H",
+   "starter": false,
+   "usSample": {
+    "MLB": 315,
+    "AAA": 348
+   },
+   "pred": {
+    "k": 0.1667,
+    "bb": 0.1137,
+    "hr": 0.0427,
+    "iso": 0.2142,
+    "babip": 0.3488
+   }
   }
  }
 }

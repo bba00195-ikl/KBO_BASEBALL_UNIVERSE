@@ -55,6 +55,7 @@ NEW = {
     "하인즈": ("Rece Hinds", "2000"), "왓슨": ("Troy Watson", "1997"), "숄턴스": ("Jesse Scholtens", "1994"),
     "소프": ("Lewis Thorpe", "1995"),
     "마타": ("Bryan Mata", "1999"), "비벤스": ("Spencer Bivens", "1994"), "로클리어": ("Tyler Locklear", "2000"),
+    "알렉산더": ("Jason Alexander", "1993"), "페어차일드": ("Stuart Fairchild", "1996"),  # 2026-12-18 사용자 지시
 }
 
 

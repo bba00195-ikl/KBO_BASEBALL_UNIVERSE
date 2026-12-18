@@ -160,8 +160,18 @@
      "heightCm": 400
     },
     {
+     "angleDeg": -33.75,
+     "distanceCm": 10850,
+     "heightCm": 400
+    },
+    {
      "angleDeg": -22.5,
-     "distanceCm": 11300,
+     "distanceCm": 11590,
+     "heightCm": 400
+    },
+    {
+     "angleDeg": -11.25,
+     "distanceCm": 12040,
      "heightCm": 400
     },
     {
@@ -170,8 +180,18 @@
      "heightCm": 400
     },
     {
+     "angleDeg": 11.25,
+     "distanceCm": 12040,
+     "heightCm": 400
+    },
+    {
      "angleDeg": 22.5,
-     "distanceCm": 11300,
+     "distanceCm": 11590,
+     "heightCm": 400
+    },
+    {
+     "angleDeg": 33.75,
+     "distanceCm": 10850,
      "heightCm": 400
     },
     {
@@ -215,26 +235,46 @@
    "foulTerritory": 0.95,
    "surface": "grass",
    "roof": "open",
-   "capacity": 20000,
+   "capacity": 17000,
    "fence": [
     {
      "angleDeg": -45,
      "distanceCm": 9900,
-     "heightCm": 350
+     "heightCm": 240
+    },
+    {
+     "angleDeg": -33.75,
+     "distanceCm": 10440,
+     "heightCm": 240
     },
     {
      "angleDeg": -22.5,
-     "distanceCm": 11200,
-     "heightCm": 350
+     "distanceCm": 11500,
+     "heightCm": 240
+    },
+    {
+     "angleDeg": -11.25,
+     "distanceCm": 11610,
+     "heightCm": 240
     },
     {
      "angleDeg": 0,
      "distanceCm": 12200,
-     "heightCm": 450
+     "heightCm": 240
+    },
+    {
+     "angleDeg": 11.25,
+     "distanceCm": 11450,
+     "heightCm": 240
     },
     {
      "angleDeg": 22.5,
-     "distanceCm": 10500,
+     "distanceCm": 11200,
+     "heightCm": 240
+    },
+    {
+     "angleDeg": 33.75,
+     "distanceCm": 10080,
      "heightCm": 800
     },
     {
@@ -698,8 +738,18 @@
      "heightCm": 400
     },
     {
+     "angleDeg": -33.75,
+     "distanceCm": 10740,
+     "heightCm": 400
+    },
+    {
      "angleDeg": -22.5,
-     "distanceCm": 11300,
+     "distanceCm": 11500,
+     "heightCm": 400
+    },
+    {
+     "angleDeg": -11.25,
+     "distanceCm": 11860,
      "heightCm": 400
     },
     {
@@ -708,8 +758,18 @@
      "heightCm": 400
     },
     {
+     "angleDeg": 11.25,
+     "distanceCm": 11860,
+     "heightCm": 400
+    },
+    {
      "angleDeg": 22.5,
-     "distanceCm": 11300,
+     "distanceCm": 11500,
+     "heightCm": 400
+    },
+    {
+     "angleDeg": 33.75,
+     "distanceCm": 10740,
      "heightCm": 400
     },
     {

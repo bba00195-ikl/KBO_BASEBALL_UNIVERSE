@@ -19,7 +19,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 36,
+    "CON_L": 35,
     "CON_R": 40,
     "POW_L": 29,
     "POW_R": 38,
@@ -157,10 +157,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 41,
+    "CON_L": 40,
     "CON_R": 41,
     "POW_L": 38,
-    "POW_R": 33,
+    "POW_R": 34,
     "EYE": 32,
     "DIS": 38,
     "SPD": 47,
@@ -213,7 +213,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 29,
+    "CON_L": 28,
     "CON_R": 32,
     "POW_L": 28,
     "POW_R": 36,
@@ -269,12 +269,12 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 21,
+    "CON_L": 20,
     "CON_R": 29,
     "POW_L": 24,
     "POW_R": 30,
     "EYE": 30,
-    "DIS": 28,
+    "DIS": 27,
     "SPD": 43,
     "STL": 48,
     "BRS": 37,
@@ -348,7 +348,7 @@
     "STF": 41,
     "CTL": 45,
     "CMD": 44,
-    "BRK": 41,
+    "BRK": 42,
     "STA": 62,
     "REC": 52,
     "CLU": 44,
@@ -366,19 +366,19 @@
     },
     {
      "type": "SI",
-     "proficiency": 42
+     "proficiency": 43
     },
     {
      "type": "CH",
-     "proficiency": 44
+     "proficiency": 45
     },
     {
      "type": "CU",
-     "proficiency": 30
+     "proficiency": 31
     }
    ],
    "hidden": {
-    "POT": 42,
+    "POT": 43,
     "DUR": 43,
     "WRK": 79,
     "MEN": 45
@@ -411,11 +411,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 35,
     "POW_L": 36,
     "POW_R": 35,
-    "EYE": 40,
+    "EYE": 39,
     "DIS": 37,
     "SPD": 41,
     "STL": 45,
@@ -717,7 +717,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 31,
     "POW_L": 36,
     "POW_R": 32,
@@ -728,7 +728,7 @@
     "BRS": 41,
     "BNT": 56,
     "LAU": 40,
-    "PUL": 53,
+    "PUL": 54,
     "FLD_RANGE": 49,
     "FLD_HANDS": 53,
     "FLD_REACT": 46,
@@ -855,7 +855,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 32,
     "POW_L": 35,
     "POW_R": 33,
@@ -911,7 +911,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 36,
+    "CON_L": 35,
     "CON_R": 29,
     "POW_L": 36,
     "POW_R": 32,
@@ -1053,7 +1053,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 34,
+    "CON_L": 33,
     "CON_R": 31,
     "POW_L": 34,
     "POW_R": 30,
@@ -1109,7 +1109,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 27,
+    "CON_L": 26,
     "CON_R": 32,
     "POW_L": 28,
     "POW_R": 33,
@@ -1165,9 +1165,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 34,
+    "CON_L": 33,
     "CON_R": 38,
-    "POW_L": 31,
+    "POW_L": 32,
     "POW_R": 38,
     "EYE": 38,
     "DIS": 37,
@@ -1336,7 +1336,7 @@
     "VS_L": 41,
     "VS_R": 50
    },
-   "fastballKmh": 140.7,
+   "fastballKmh": 140.8,
    "arsenal": [
     {
      "type": "FF",
@@ -1385,7 +1385,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 33,
+    "CON_L": 32,
     "CON_R": 29,
     "POW_L": 35,
     "POW_R": 29,
@@ -1442,7 +1442,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 34,
     "POW_L": 36,
     "POW_R": 35,
@@ -1672,7 +1672,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 51,
+    "CON_L": 50,
     "CON_R": 53,
     "POW_L": 45,
     "POW_R": 47,
@@ -1729,10 +1729,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 39,
     "POW_L": 40,
-    "POW_R": 36,
+    "POW_R": 37,
     "EYE": 52,
     "DIS": 46,
     "SPD": 39,
@@ -1787,10 +1787,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
-    "CON_R": 34,
+    "CON_L": 39,
+    "CON_R": 35,
     "POW_L": 39,
-    "POW_R": 37,
+    "POW_R": 38,
     "EYE": 41,
     "DIS": 35,
     "SPD": 53,
@@ -1844,7 +1844,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 36,
+    "CON_L": 35,
     "CON_R": 39,
     "POW_L": 33,
     "POW_R": 40,
@@ -2048,6 +2048,63 @@
    }
   },
   {
+   "id": "kbo:p50108",
+   "nameKo": "함창건",
+   "birthDate": "2001-08-18",
+   "heightCm": 176,
+   "weightKg": 83,
+   "tendencies": {
+    "tempo": 0.53
+   },
+   "throws": "L",
+   "bats": "L",
+   "role": "fielder",
+   "primaryPosition": "LF",
+   "positions": {
+    "LF": 63,
+    "RF": 49,
+    "DH": 60
+   },
+   "batting": {
+    "CON_L": 37,
+    "CON_R": 41,
+    "POW_L": 32,
+    "POW_R": 37,
+    "EYE": 43,
+    "DIS": 41,
+    "SPD": 53,
+    "STL": 45,
+    "BRS": 52,
+    "BNT": 43,
+    "LAU": 47,
+    "PUL": 51,
+    "FLD_RANGE": 54,
+    "FLD_HANDS": 50,
+    "FLD_REACT": 49,
+    "ARM_STR": 53,
+    "ARM_ACC": 51,
+    "BLK": 33,
+    "POP": 23,
+    "LED": 23
+   },
+   "pitching": null,
+   "hidden": {
+    "POT": 42,
+    "DUR": 64,
+    "WRK": 59,
+    "MEN": 48
+   },
+   "origin": "domestic",
+   "entryPath": "highschool",
+   "entryYear": 2024,
+   "career": {
+    "serviceDays": 49,
+    "military": "pending",
+    "uniformNumber": 24,
+    "developmental": false
+   }
+  },
+  {
    "id": "kbo:p50115",
    "nameKo": "김수인",
    "birthDate": "1997-10-19",
@@ -2066,10 +2123,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 33,
     "POW_L": 35,
-    "POW_R": 36,
+    "POW_R": 37,
     "EYE": 35,
     "DIS": 35,
     "SPD": 52,
@@ -2208,11 +2265,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 53,
+    "CON_L": 52,
     "CON_R": 45,
     "POW_L": 51,
     "POW_R": 49,
-    "EYE": 44,
+    "EYE": 43,
     "DIS": 47,
     "SPD": 46,
     "STL": 46,
@@ -2349,7 +2406,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 46,
+    "CON_L": 45,
     "CON_R": 49,
     "POW_L": 49,
     "POW_R": 54,
@@ -2408,14 +2465,14 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 54,
+    "CON_L": 53,
     "CON_R": 54,
     "POW_L": 48,
     "POW_R": 42,
     "EYE": 48,
     "DIS": 52,
     "SPD": 49,
-    "STL": 50,
+    "STL": 49,
     "BRS": 48,
     "BNT": 57,
     "LAU": 48,
@@ -2498,7 +2555,7 @@
     "VS_L": 41,
     "VS_R": 57
    },
-   "fastballKmh": 143.7,
+   "fastballKmh": 143.8,
    "arsenal": [
     {
      "type": "FF",
@@ -2633,7 +2690,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 49,
     "POW_L": 45,
     "POW_R": 52,
@@ -2777,7 +2834,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 33,
     "POW_L": 37,
     "POW_R": 37,
@@ -3003,7 +3060,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 34,
+    "CON_L": 33,
     "CON_R": 26,
     "POW_L": 35,
     "POW_R": 31,
@@ -3061,7 +3118,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 33,
+    "CON_L": 32,
     "CON_R": 30,
     "POW_L": 36,
     "POW_R": 32,
@@ -3176,11 +3233,9 @@
    "entryYear": 2020,
    "career": {
     "serviceDays": 39,
-    "military": "sangmu",
+    "military": "completed",
     "uniformNumber": 48,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
-    "org": "kbo:team_kiwoom"
+    "developmental": false
    }
   },
   {
@@ -3203,7 +3258,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 44,
     "POW_L": 43,
     "POW_R": 46,
@@ -3376,7 +3431,7 @@
     "VS_L": 43,
     "VS_R": 54
    },
-   "fastballKmh": 142.2,
+   "fastballKmh": 142.3,
    "arsenal": [
     {
      "type": "FF",
@@ -3459,7 +3514,7 @@
     "VS_L": 54,
     "VS_R": 57
    },
-   "fastballKmh": 142.3,
+   "fastballKmh": 142.4,
    "arsenal": [
     {
      "type": "FF",
@@ -3488,6 +3543,89 @@
     "military": "completed",
     "uniformNumber": 101,
     "developmental": true
+   }
+  },
+  {
+   "id": "kbo:p50430",
+   "nameKo": "홍원표",
+   "birthDate": "2001-03-27",
+   "heightCm": 183,
+   "weightKg": 86,
+   "tendencies": {
+    "tempo": 0.64
+   },
+   "throws": "R",
+   "bats": "R",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 66
+   },
+   "batting": {
+    "CON_L": 20,
+    "CON_R": 20,
+    "POW_L": 24,
+    "POW_R": 17,
+    "EYE": 22,
+    "DIS": 19,
+    "SPD": 18,
+    "BRS": 29,
+    "STL": 19,
+    "FLD_RANGE": 29,
+    "FLD_HANDS": 25,
+    "FLD_REACT": 14,
+    "ARM_STR": 20,
+    "ARM_ACC": 24,
+    "BNT": 32,
+    "LAU": 20,
+    "PUL": 26,
+    "BLK": 19,
+    "POP": 10,
+    "LED": 18
+   },
+   "pitching": {
+    "STF": 37,
+    "CTL": 36,
+    "CMD": 37,
+    "BRK": 37,
+    "STA": 42,
+    "REC": 54,
+    "CLU": 50,
+    "HLD": 58,
+    "PFD": 50,
+    "DEC": 47,
+    "VS_L": 45,
+    "VS_R": 50
+   },
+   "fastballKmh": 142.0,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 40
+    },
+    {
+     "type": "CU",
+     "proficiency": 32
+    },
+    {
+     "type": "SL",
+     "proficiency": 31
+    }
+   ],
+   "hidden": {
+    "POT": 44,
+    "DUR": 61,
+    "WRK": 52,
+    "MEN": 28
+   },
+   "origin": "domestic",
+   "entryPath": "highschool",
+   "entryYear": 2020,
+   "career": {
+    "serviceDays": 15,
+    "military": "pending",
+    "uniformNumber": 65,
+    "developmental": false
    }
   },
   {
@@ -3627,7 +3765,7 @@
     "VS_L": 54,
     "VS_R": 45
    },
-   "fastballKmh": 140.8,
+   "fastballKmh": 140.9,
    "arsenal": [
     {
      "type": "FF",
@@ -3678,7 +3816,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 60,
+    "CON_L": 59,
     "CON_R": 64,
     "POW_L": 35,
     "POW_R": 42,
@@ -3819,12 +3957,12 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 57,
+    "CON_L": 56,
     "CON_R": 58,
     "POW_L": 40,
     "POW_R": 43,
     "EYE": 41,
-    "DIS": 52,
+    "DIS": 51,
     "SPD": 88,
     "STL": 87,
     "BRS": 64,
@@ -4020,7 +4158,7 @@
     "serviceDays": 8,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 6
+    "uniformNumber": 10
    }
   },
   {
@@ -4043,7 +4181,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 36,
     "POW_L": 35,
     "POW_R": 32,
@@ -4078,7 +4216,90 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": false,
-    "uniformNumber": 17
+    "uniformNumber": 23
+   }
+  },
+  {
+   "id": "kbo:p50596",
+   "nameKo": "홍민기",
+   "birthDate": "2001-07-20",
+   "heightCm": 185,
+   "weightKg": 85,
+   "tendencies": {
+    "tempo": 0.59
+   },
+   "throws": "L",
+   "bats": "L",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 51
+   },
+   "batting": {
+    "CON_L": 15,
+    "CON_R": 29,
+    "POW_L": 27,
+    "POW_R": 23,
+    "EYE": 20,
+    "DIS": 24,
+    "SPD": 27,
+    "BRS": 24,
+    "STL": 25,
+    "FLD_RANGE": 26,
+    "FLD_HANDS": 14,
+    "FLD_REACT": 25,
+    "ARM_STR": 24,
+    "ARM_ACC": 19,
+    "BNT": 23,
+    "LAU": 27,
+    "PUL": 23,
+    "BLK": 26,
+    "POP": 19,
+    "LED": 21
+   },
+   "pitching": {
+    "STF": 49,
+    "CTL": 38,
+    "CMD": 45,
+    "BRK": 48,
+    "STA": 37,
+    "REC": 52,
+    "CLU": 42,
+    "HLD": 44,
+    "PFD": 54,
+    "DEC": 59,
+    "VS_L": 60,
+    "VS_R": 46
+   },
+   "fastballKmh": 142.4,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 48
+    },
+    {
+     "type": "CU",
+     "proficiency": 39
+    },
+    {
+     "type": "FS",
+     "proficiency": 37
+    }
+   ],
+   "hidden": {
+    "POT": 53,
+    "DUR": 69,
+    "WRK": 65,
+    "MEN": 37
+   },
+   "origin": "domestic",
+   "entryPath": "highschool",
+   "entryYear": 2020,
+   "career": {
+    "serviceDays": 65,
+    "military": "completed",
+    "uniformNumber": 38,
+    "developmental": false
    }
   },
   {
@@ -4101,12 +4322,12 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 46,
     "POW_L": 32,
     "POW_R": 37,
     "EYE": 42,
-    "DIS": 42,
+    "DIS": 41,
     "SPD": 56,
     "STL": 41,
     "BRS": 45,
@@ -4219,7 +4440,7 @@
     "serviceDays": 5,
     "military": "pending",
     "uniformNumber": 4,
-    "developmental": false
+    "developmental": true
    }
   },
   {
@@ -4241,7 +4462,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 34,
     "POW_L": 41,
     "POW_R": 36,
@@ -4276,7 +4497,7 @@
     "serviceDays": 14,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 9
+    "uniformNumber": 11
    }
   },
   {
@@ -4442,7 +4663,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 7
+    "uniformNumber": 16
    }
   },
   {
@@ -4631,9 +4852,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 49,
-    "CON_R": 46,
-    "POW_L": 45,
+    "CON_L": 48,
+    "CON_R": 47,
+    "POW_L": 46,
     "POW_R": 46,
     "EYE": 41,
     "DIS": 45,
@@ -4774,7 +4995,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 33,
+    "CON_L": 32,
     "CON_R": 38,
     "POW_L": 34,
     "POW_R": 41,
@@ -4915,7 +5136,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 52,
+    "CON_L": 51,
     "CON_R": 57,
     "POW_L": 43,
     "POW_R": 47,
@@ -4973,7 +5194,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 41,
+    "CON_L": 40,
     "CON_R": 38,
     "POW_L": 60,
     "POW_R": 56,
@@ -5615,11 +5836,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 44,
     "POW_L": 51,
     "POW_R": 54,
-    "EYE": 48,
+    "EYE": 47,
     "DIS": 36,
     "SPD": 41,
     "STL": 49,
@@ -5672,7 +5893,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 41,
     "POW_L": 43,
     "POW_R": 39,
@@ -5790,7 +6011,7 @@
     "serviceDays": 3,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 23
+    "uniformNumber": 26
    }
   },
   {
@@ -5813,7 +6034,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 51,
+    "CON_L": 50,
     "CON_R": 55,
     "POW_L": 46,
     "POW_R": 53,
@@ -5957,7 +6178,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 38,
     "POW_L": 48,
     "POW_R": 43,
@@ -6014,9 +6235,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 37,
-    "POW_L": 36,
+    "POW_L": 37,
     "POW_R": 36,
     "EYE": 41,
     "DIS": 40,
@@ -6024,7 +6245,7 @@
     "STL": 53,
     "BRS": 46,
     "BNT": 43,
-    "LAU": 47,
+    "LAU": 48,
     "PUL": 49,
     "FLD_RANGE": 49,
     "FLD_HANDS": 50,
@@ -6073,12 +6294,12 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 50,
+    "CON_L": 49,
     "CON_R": 44,
     "POW_L": 43,
     "POW_R": 39,
     "EYE": 52,
-    "DIS": 50,
+    "DIS": 49,
     "SPD": 50,
     "STL": 55,
     "BRS": 58,
@@ -6131,7 +6352,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 36,
     "POW_L": 47,
     "POW_R": 40,
@@ -6354,7 +6575,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 26,
+    "CON_L": 25,
     "CON_R": 30,
     "POW_L": 25,
     "POW_R": 32,
@@ -6444,7 +6665,7 @@
     "VS_L": 44,
     "VS_R": 54
    },
-   "fastballKmh": 141.2,
+   "fastballKmh": 141.3,
    "arsenal": [
     {
      "type": "FF",
@@ -6578,7 +6799,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 41,
     "POW_L": 42,
     "POW_R": 43,
@@ -6636,11 +6857,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 47,
     "POW_L": 44,
-    "POW_R": 49,
-    "EYE": 49,
+    "POW_R": 50,
+    "EYE": 48,
     "DIS": 40,
     "SPD": 56,
     "STL": 52,
@@ -6693,11 +6914,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 35,
+    "CON_L": 34,
     "CON_R": 40,
     "POW_L": 36,
     "POW_R": 41,
-    "EYE": 40,
+    "EYE": 39,
     "DIS": 39,
     "SPD": 50,
     "STL": 55,
@@ -6750,7 +6971,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 34,
+    "CON_L": 33,
     "CON_R": 30,
     "POW_L": 35,
     "POW_R": 31,
@@ -6807,7 +7028,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 44,
     "POW_L": 34,
     "POW_R": 39,
@@ -6864,11 +7085,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 26,
+    "CON_L": 25,
     "CON_R": 30,
     "POW_L": 30,
     "POW_R": 34,
-    "EYE": 31,
+    "EYE": 30,
     "DIS": 25,
     "SPD": 49,
     "STL": 51,
@@ -7108,9 +7329,9 @@
    },
    "pitching": {
     "STF": 42,
-    "CTL": 40,
+    "CTL": 41,
     "CMD": 43,
-    "BRK": 42,
+    "BRK": 43,
     "STA": 36,
     "REC": 61,
     "CLU": 45,
@@ -7128,15 +7349,15 @@
     },
     {
      "type": "SL",
-     "proficiency": 43
+     "proficiency": 44
     },
     {
      "type": "CH",
-     "proficiency": 35
+     "proficiency": 36
     }
    ],
    "hidden": {
-    "POT": 38,
+    "POT": 39,
     "DUR": 42,
     "WRK": 60,
     "MEN": 57
@@ -7172,9 +7393,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 36,
+    "CON_L": 35,
     "CON_R": 40,
-    "POW_L": 37,
+    "POW_L": 38,
     "POW_R": 44,
     "EYE": 34,
     "DIS": 32,
@@ -7183,7 +7404,7 @@
     "BRS": 46,
     "BNT": 57,
     "LAU": 44,
-    "PUL": 41,
+    "PUL": 42,
     "FLD_RANGE": 57,
     "FLD_HANDS": 53,
     "FLD_REACT": 52,
@@ -7731,7 +7952,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 30,
+    "CON_L": 29,
     "CON_R": 26,
     "POW_L": 32,
     "POW_R": 31,
@@ -7789,11 +8010,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 52,
+    "CON_L": 51,
     "CON_R": 55,
     "POW_L": 51,
     "POW_R": 57,
-    "EYE": 39,
+    "EYE": 38,
     "DIS": 48,
     "SPD": 50,
     "STL": 50,
@@ -8017,7 +8238,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 38,
     "POW_L": 39,
     "POW_R": 38,
@@ -8156,7 +8377,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 34,
     "POW_L": 43,
     "POW_R": 37,
@@ -8297,10 +8518,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 35,
+    "CON_L": 34,
     "CON_R": 38,
     "POW_L": 32,
-    "POW_R": 34,
+    "POW_R": 35,
     "EYE": 45,
     "DIS": 38,
     "SPD": 49,
@@ -8332,7 +8553,7 @@
     "serviceDays": 84,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 16
+    "uniformNumber": 23
    }
   },
   {
@@ -8354,7 +8575,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 36,
     "POW_L": 40,
     "POW_R": 36,
@@ -8389,7 +8610,7 @@
     "serviceDays": 85,
     "military": "completed",
     "uniformNumber": 35,
-    "developmental": false
+    "developmental": true
    }
   },
   {
@@ -8412,9 +8633,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 52,
-    "CON_R": 49,
-    "POW_L": 60,
+    "CON_L": 51,
+    "CON_R": 50,
+    "POW_L": 61,
     "POW_R": 56,
     "EYE": 56,
     "DIS": 54,
@@ -8469,10 +8690,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 35,
+    "CON_L": 34,
     "CON_R": 31,
     "POW_L": 41,
-    "POW_R": 36,
+    "POW_R": 37,
     "EYE": 52,
     "DIS": 37,
     "SPD": 50,
@@ -8502,11 +8723,9 @@
    "entryYear": 2021,
    "career": {
     "serviceDays": 77,
-    "military": "sangmu",
+    "military": "completed",
     "uniformNumber": 16,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
-    "org": "kbo:team_kiwoom"
+    "developmental": false
    }
   },
   {
@@ -8593,7 +8812,7 @@
     "serviceDays": 53,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 23
+    "uniformNumber": 24
    }
   },
   {
@@ -8616,7 +8835,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 37,
     "POW_L": 40,
     "POW_R": 41,
@@ -8757,7 +8976,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 43,
     "POW_L": 37,
     "POW_R": 42,
@@ -9070,7 +9289,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 34,
+    "CON_L": 33,
     "CON_R": 37,
     "POW_L": 32,
     "POW_R": 36,
@@ -9296,7 +9515,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 53,
+    "CON_L": 52,
     "CON_R": 53,
     "POW_L": 54,
     "POW_R": 50,
@@ -9436,17 +9655,17 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 56,
+    "CON_L": 55,
     "CON_R": 58,
     "POW_L": 51,
-    "POW_R": 53,
+    "POW_R": 54,
     "EYE": 57,
     "DIS": 59,
     "SPD": 46,
     "STL": 50,
     "BRS": 45,
     "BNT": 57,
-    "LAU": 59,
+    "LAU": 60,
     "PUL": 54,
     "FLD_RANGE": 45,
     "FLD_HANDS": 45,
@@ -9830,7 +10049,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 35,
     "POW_L": 43,
     "POW_R": 36,
@@ -9841,7 +10060,7 @@
     "BRS": 55,
     "BNT": 56,
     "LAU": 36,
-    "PUL": 48,
+    "PUL": 49,
     "FLD_RANGE": 51,
     "FLD_HANDS": 45,
     "FLD_REACT": 57,
@@ -9888,7 +10107,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 31,
     "POW_L": 34,
     "POW_R": 35,
@@ -9945,7 +10164,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 34,
+    "CON_L": 33,
     "CON_R": 26,
     "POW_L": 30,
     "POW_R": 27,
@@ -10002,7 +10221,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 37,
     "POW_L": 39,
     "POW_R": 33,
@@ -10059,9 +10278,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 41,
+    "CON_L": 40,
     "CON_R": 38,
-    "POW_L": 36,
+    "POW_L": 37,
     "POW_R": 35,
     "EYE": 36,
     "DIS": 36,
@@ -10070,7 +10289,7 @@
     "BRS": 43,
     "BNT": 52,
     "LAU": 54,
-    "PUL": 48,
+    "PUL": 49,
     "FLD_RANGE": 52,
     "FLD_HANDS": 55,
     "FLD_REACT": 54,
@@ -10139,7 +10358,7 @@
     "STF": 49,
     "CTL": 29,
     "CMD": 39,
-    "BRK": 47,
+    "BRK": 48,
     "STA": 52,
     "REC": 59,
     "CLU": 66,
@@ -10157,15 +10376,15 @@
     },
     {
      "type": "CU",
-     "proficiency": 39
+     "proficiency": 40
     },
     {
      "type": "SL",
-     "proficiency": 38
+     "proficiency": 39
     }
    ],
    "hidden": {
-    "POT": 46,
+    "POT": 47,
     "DUR": 58,
     "WRK": 72,
     "MEN": 78
@@ -10365,7 +10584,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 36,
+    "CON_L": 35,
     "CON_R": 39,
     "POW_L": 34,
     "POW_R": 40,
@@ -10568,11 +10787,9 @@
    "entryYear": 2022,
    "career": {
     "serviceDays": 147,
-    "military": "sangmu",
+    "military": "completed",
     "uniformNumber": 60,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
-    "org": "kbo:team_hanwha"
+    "developmental": false
    }
   },
   {
@@ -10617,7 +10834,7 @@
     "STF": 40,
     "CTL": 43,
     "CMD": 43,
-    "BRK": 39,
+    "BRK": 40,
     "STA": 53,
     "REC": 60,
     "CLU": 51,
@@ -10635,15 +10852,15 @@
     },
     {
      "type": "CH",
-     "proficiency": 34
+     "proficiency": 35
     },
     {
      "type": "FS",
-     "proficiency": 38
+     "proficiency": 39
     },
     {
      "type": "CU",
-     "proficiency": 34
+     "proficiency": 35
     }
    ],
    "hidden": {
@@ -10766,11 +10983,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
+    "CON_L": 42,
     "CON_R": 51,
     "POW_L": 35,
     "POW_R": 42,
-    "EYE": 48,
+    "EYE": 47,
     "DIS": 49,
     "SPD": 47,
     "STL": 44,
@@ -10824,8 +11041,8 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
-    "CON_R": 32,
+    "CON_L": 38,
+    "CON_R": 33,
     "POW_L": 43,
     "POW_R": 34,
     "EYE": 38,
@@ -10882,9 +11099,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 33,
+    "CON_L": 32,
     "CON_R": 39,
-    "POW_L": 34,
+    "POW_L": 35,
     "POW_R": 40,
     "EYE": 42,
     "DIS": 37,
@@ -10939,7 +11156,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 29,
+    "CON_L": 28,
     "CON_R": 27,
     "POW_L": 27,
     "POW_R": 22,
@@ -11078,7 +11295,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
+    "CON_L": 42,
     "CON_R": 38,
     "POW_L": 35,
     "POW_R": 34,
@@ -11135,9 +11352,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 55,
+    "CON_L": 54,
     "CON_R": 50,
-    "POW_L": 49,
+    "POW_L": 50,
     "POW_R": 48,
     "EYE": 42,
     "DIS": 48,
@@ -11213,7 +11430,7 @@
    },
    "pitching": {
     "STF": 47,
-    "CTL": 38,
+    "CTL": 39,
     "CMD": 43,
     "BRK": 46,
     "STA": 54,
@@ -11276,7 +11493,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 53,
+    "CON_L": 52,
     "CON_R": 49,
     "POW_L": 58,
     "POW_R": 56,
@@ -11439,7 +11656,7 @@
     "STF": 66,
     "CTL": 51,
     "CMD": 56,
-    "BRK": 64,
+    "BRK": 65,
     "STA": 38,
     "REC": 68,
     "CLU": 69,
@@ -11457,11 +11674,11 @@
     },
     {
      "type": "SI",
-     "proficiency": 57
+     "proficiency": 58
     },
     {
      "type": "CH",
-     "proficiency": 67
+     "proficiency": 68
     }
    ],
    "hidden": {
@@ -11499,9 +11716,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 35,
-    "POW_L": 38,
+    "POW_L": 39,
     "POW_R": 34,
     "EYE": 39,
     "DIS": 35,
@@ -11557,11 +11774,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 58,
+    "CON_L": 57,
     "CON_R": 55,
     "POW_L": 52,
     "POW_R": 55,
-    "EYE": 54,
+    "EYE": 53,
     "DIS": 57,
     "SPD": 61,
     "STL": 57,
@@ -11697,7 +11914,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 35,
+    "CON_L": 34,
     "CON_R": 39,
     "POW_L": 35,
     "POW_R": 41,
@@ -11787,7 +12004,7 @@
     "VS_L": 45,
     "VS_R": 54
    },
-   "fastballKmh": 143.7,
+   "fastballKmh": 143.8,
    "arsenal": [
     {
      "type": "FF",
@@ -11841,7 +12058,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 45,
+    "CON_L": 44,
     "CON_R": 42,
     "POW_L": 40,
     "POW_R": 35,
@@ -11899,7 +12116,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 56,
+    "CON_L": 55,
     "CON_R": 51,
     "POW_L": 61,
     "POW_R": 59,
@@ -11956,7 +12173,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 41,
+    "CON_L": 40,
     "CON_R": 44,
     "POW_L": 30,
     "POW_R": 39,
@@ -12181,7 +12398,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 34,
+    "CON_L": 33,
     "CON_R": 28,
     "POW_L": 35,
     "POW_R": 29,
@@ -12488,11 +12705,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 47,
+    "CON_L": 46,
     "CON_R": 44,
     "POW_L": 42,
-    "POW_R": 38,
-    "EYE": 36,
+    "POW_R": 39,
+    "EYE": 35,
     "DIS": 41,
     "SPD": 69,
     "STL": 70,
@@ -12545,7 +12762,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 48,
+    "CON_L": 47,
     "CON_R": 42,
     "POW_L": 39,
     "POW_R": 33,
@@ -12586,6 +12803,89 @@
    }
   },
   {
+   "id": "kbo:p52119",
+   "nameKo": "허준혁",
+   "birthDate": "1999-07-02",
+   "heightCm": 180,
+   "weightKg": 85,
+   "tendencies": {
+    "tempo": 0.4
+   },
+   "throws": "R",
+   "bats": "R",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 47
+   },
+   "batting": {
+    "CON_L": 30,
+    "CON_R": 16,
+    "POW_L": 23,
+    "POW_R": 31,
+    "EYE": 11,
+    "DIS": 24,
+    "SPD": 23,
+    "BRS": 21,
+    "STL": 20,
+    "FLD_RANGE": 30,
+    "FLD_HANDS": 25,
+    "FLD_REACT": 27,
+    "ARM_STR": 20,
+    "ARM_ACC": 19,
+    "BNT": 28,
+    "LAU": 26,
+    "PUL": 20,
+    "BLK": 27,
+    "POP": 19,
+    "LED": 14
+   },
+   "pitching": {
+    "STF": 39,
+    "CTL": 38,
+    "CMD": 40,
+    "BRK": 40,
+    "STA": 37,
+    "REC": 57,
+    "CLU": 58,
+    "HLD": 52,
+    "PFD": 49,
+    "DEC": 54,
+    "VS_L": 46,
+    "VS_R": 51
+   },
+   "fastballKmh": 142.5,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 52
+    },
+    {
+     "type": "CU",
+     "proficiency": 41
+    },
+    {
+     "type": "SI",
+     "proficiency": 31
+    }
+   ],
+   "hidden": {
+    "POT": 34,
+    "DUR": 50,
+    "WRK": 39,
+    "MEN": 47
+   },
+   "origin": "domestic",
+   "entryPath": "college",
+   "entryYear": 2022,
+   "career": {
+    "serviceDays": 9,
+    "military": "completed",
+    "uniformNumber": 129,
+    "developmental": true
+   }
+  },
+  {
    "id": "kbo:p52121",
    "nameKo": "문정빈",
    "birthDate": "2003-08-15",
@@ -12605,7 +12905,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 44,
+    "CON_L": 43,
     "CON_R": 38,
     "POW_L": 68,
     "POW_R": 66,
@@ -12749,7 +13049,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 38,
     "POW_L": 32,
     "POW_R": 39,
@@ -12976,11 +13276,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 37,
     "POW_L": 51,
     "POW_R": 45,
-    "EYE": 38,
+    "EYE": 37,
     "DIS": 33,
     "SPD": 31,
     "STL": 46,
@@ -13368,7 +13668,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 44,
     "POW_L": 32,
     "POW_R": 37,
@@ -13425,7 +13725,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 36,
     "POW_L": 37,
     "POW_R": 33,
@@ -13481,7 +13781,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 33,
+    "CON_L": 32,
     "CON_R": 29,
     "POW_L": 42,
     "POW_R": 36,
@@ -13537,7 +13837,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 30,
+    "CON_L": 29,
     "CON_R": 32,
     "POW_L": 37,
     "POW_R": 43,
@@ -13594,7 +13894,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 34,
     "POW_L": 36,
     "POW_R": 33,
@@ -13735,7 +14035,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 50,
+    "CON_L": 49,
     "CON_R": 48,
     "POW_L": 42,
     "POW_R": 40,
@@ -13792,9 +14092,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 47,
+    "CON_L": 46,
     "CON_R": 43,
-    "POW_L": 56,
+    "POW_L": 57,
     "POW_R": 52,
     "EYE": 54,
     "DIS": 47,
@@ -14125,7 +14425,7 @@
     "STF": 37,
     "CTL": 42,
     "CMD": 41,
-    "BRK": 37,
+    "BRK": 38,
     "STA": 57,
     "REC": 52,
     "CLU": 45,
@@ -14143,11 +14443,11 @@
     },
     {
      "type": "FC",
-     "proficiency": 28
+     "proficiency": 29
     },
     {
      "type": "CH",
-     "proficiency": 33
+     "proficiency": 34
     }
    ],
    "hidden": {
@@ -14185,7 +14485,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 34,
     "POW_L": 39,
     "POW_R": 35,
@@ -14242,7 +14542,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 33,
     "POW_L": 37,
     "POW_R": 36,
@@ -14299,7 +14599,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 41,
     "POW_L": 32,
     "POW_R": 37,
@@ -14357,7 +14657,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 36,
     "POW_L": 37,
     "POW_R": 32,
@@ -14415,9 +14715,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 52,
+    "CON_L": 51,
     "CON_R": 48,
-    "POW_L": 59,
+    "POW_L": 60,
     "POW_R": 56,
     "EYE": 61,
     "DIS": 58,
@@ -14472,7 +14772,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
+    "CON_L": 42,
     "CON_R": 38,
     "POW_L": 36,
     "POW_R": 38,
@@ -14529,10 +14829,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 36,
     "POW_L": 51,
-    "POW_R": 53,
+    "POW_R": 54,
     "EYE": 42,
     "DIS": 38,
     "SPD": 39,
@@ -14753,7 +15053,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
+    "CON_L": 42,
     "CON_R": 45,
     "POW_L": 38,
     "POW_R": 46,
@@ -14811,7 +15111,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 44,
+    "CON_L": 43,
     "CON_R": 40,
     "POW_L": 47,
     "POW_R": 43,
@@ -14868,7 +15168,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 41,
+    "CON_L": 40,
     "CON_R": 37,
     "POW_L": 45,
     "POW_R": 46,
@@ -15035,10 +15335,10 @@
     "LED": 13
    },
    "pitching": {
-    "STF": 43,
-    "CTL": 37,
-    "CMD": 41,
-    "BRK": 42,
+    "STF": 44,
+    "CTL": 38,
+    "CMD": 42,
+    "BRK": 44,
     "STA": 48,
     "REC": 55,
     "CLU": 60,
@@ -15056,15 +15356,15 @@
     },
     {
      "type": "SI",
-     "proficiency": 47
+     "proficiency": 48
     },
     {
      "type": "CU",
-     "proficiency": 33
+     "proficiency": 34
     }
    ],
    "hidden": {
-    "POT": 38,
+    "POT": 39,
     "DUR": 51,
     "WRK": 37,
     "MEN": 69
@@ -15074,11 +15374,92 @@
    "entryYear": 2022,
    "career": {
     "serviceDays": 65,
-    "military": "sangmu",
+    "military": "completed",
     "uniformNumber": 20,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
-    "org": "kbo:team_lotte"
+    "developmental": false
+   }
+  },
+  {
+   "id": "kbo:p52560",
+   "nameKo": "하혜성",
+   "birthDate": "2003-06-09",
+   "heightCm": 191,
+   "weightKg": 85,
+   "tendencies": {
+    "tempo": 0.46
+   },
+   "throws": "R",
+   "bats": "R",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 43
+   },
+   "batting": {
+    "CON_L": 31,
+    "CON_R": 12,
+    "POW_L": 31,
+    "POW_R": 19,
+    "EYE": 26,
+    "DIS": 21,
+    "SPD": 25,
+    "BRS": 24,
+    "STL": 30,
+    "FLD_RANGE": 15,
+    "FLD_HANDS": 12,
+    "FLD_REACT": 19,
+    "ARM_STR": 15,
+    "ARM_ACC": 23,
+    "BNT": 24,
+    "LAU": 18,
+    "PUL": 22,
+    "BLK": 19,
+    "POP": 20,
+    "LED": 25
+   },
+   "pitching": {
+    "STF": 33,
+    "CTL": 31,
+    "CMD": 33,
+    "BRK": 33,
+    "STA": 35,
+    "REC": 58,
+    "CLU": 50,
+    "HLD": 42,
+    "PFD": 49,
+    "DEC": 51,
+    "VS_L": 45,
+    "VS_R": 57
+   },
+   "fastballKmh": 144.0,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 38
+    },
+    {
+     "type": "FC",
+     "proficiency": 30
+    },
+    {
+     "type": "CH",
+     "proficiency": 28
+    }
+   ],
+   "hidden": {
+    "POT": 35,
+    "DUR": 53,
+    "WRK": 51,
+    "MEN": 56
+   },
+   "origin": "domestic",
+   "entryPath": "highschool",
+   "entryYear": 2026,
+   "career": {
+    "serviceDays": 0,
+    "military": "pending",
+    "uniformNumber": 118,
+    "developmental": true
    }
   },
   {
@@ -15100,7 +15481,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
+    "CON_L": 42,
     "CON_R": 39,
     "POW_L": 42,
     "POW_R": 38,
@@ -15135,7 +15516,66 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 10
+    "uniformNumber": 18
+   }
+  },
+  {
+   "id": "kbo:p52568",
+   "nameKo": "한태양",
+   "birthDate": "2003-09-15",
+   "heightCm": 181,
+   "weightKg": 76,
+   "tendencies": {
+    "tempo": 0.36
+   },
+   "throws": "R",
+   "bats": "R",
+   "role": "fielder",
+   "primaryPosition": "2B",
+   "positions": {
+    "2B": 62,
+    "3B": 55,
+    "SS": 48,
+    "1B": 48,
+    "DH": 60
+   },
+   "batting": {
+    "CON_L": 49,
+    "CON_R": 45,
+    "POW_L": 48,
+    "POW_R": 40,
+    "EYE": 54,
+    "DIS": 48,
+    "SPD": 56,
+    "STL": 60,
+    "BRS": 44,
+    "BNT": 46,
+    "LAU": 48,
+    "PUL": 48,
+    "FLD_RANGE": 48,
+    "FLD_HANDS": 54,
+    "FLD_REACT": 44,
+    "ARM_STR": 51,
+    "ARM_ACC": 45,
+    "BLK": 26,
+    "POP": 28,
+    "LED": 29
+   },
+   "pitching": null,
+   "hidden": {
+    "POT": 43,
+    "DUR": 63,
+    "WRK": 49,
+    "MEN": 34
+   },
+   "origin": "domestic",
+   "entryPath": "highschool",
+   "entryYear": 2022,
+   "career": {
+    "serviceDays": 333,
+    "military": "completed",
+    "uniformNumber": 6,
+    "developmental": false
    }
   },
   {
@@ -15157,7 +15597,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 33,
+    "CON_L": 32,
     "CON_R": 29,
     "POW_L": 33,
     "POW_R": 28,
@@ -15214,12 +15654,12 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 51,
+    "CON_L": 50,
     "CON_R": 43,
     "POW_L": 52,
-    "POW_R": 50,
-    "EYE": 56,
-    "DIS": 50,
+    "POW_R": 51,
+    "EYE": 55,
+    "DIS": 49,
     "SPD": 50,
     "STL": 47,
     "BRS": 45,
@@ -15271,7 +15711,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 62,
+    "CON_L": 61,
     "CON_R": 56,
     "POW_L": 88,
     "POW_R": 87,
@@ -15328,7 +15768,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 33,
     "POW_L": 43,
     "POW_R": 37,
@@ -15385,10 +15825,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
-    "CON_R": 43,
+    "CON_L": 37,
+    "CON_R": 44,
     "POW_L": 44,
-    "POW_R": 47,
+    "POW_R": 48,
     "EYE": 54,
     "DIS": 45,
     "SPD": 43,
@@ -15507,6 +15947,89 @@
    }
   },
   {
+   "id": "kbo:p52641",
+   "nameKo": "황동하",
+   "birthDate": "2002-07-30",
+   "heightCm": 183,
+   "weightKg": 96,
+   "tendencies": {
+    "tempo": 0.62
+   },
+   "throws": "R",
+   "bats": "R",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 63
+   },
+   "batting": {
+    "CON_L": 16,
+    "CON_R": 21,
+    "POW_L": 30,
+    "POW_R": 18,
+    "EYE": 26,
+    "DIS": 25,
+    "SPD": 20,
+    "BRS": 23,
+    "STL": 14,
+    "FLD_RANGE": 21,
+    "FLD_HANDS": 27,
+    "FLD_REACT": 19,
+    "ARM_STR": 12,
+    "ARM_ACC": 26,
+    "BNT": 15,
+    "LAU": 31,
+    "PUL": 19,
+    "BLK": 25,
+    "POP": 29,
+    "LED": 14
+   },
+   "pitching": {
+    "STF": 47,
+    "CTL": 47,
+    "CMD": 45,
+    "BRK": 47,
+    "STA": 53,
+    "REC": 47,
+    "CLU": 54,
+    "HLD": 53,
+    "PFD": 44,
+    "DEC": 48,
+    "VS_L": 49,
+    "VS_R": 53
+   },
+   "fastballKmh": 142.8,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 46
+    },
+    {
+     "type": "CH",
+     "proficiency": 51
+    },
+    {
+     "type": "FC",
+     "proficiency": 43
+    }
+   ],
+   "hidden": {
+    "POT": 47,
+    "DUR": 34,
+    "WRK": 60,
+    "MEN": 39
+   },
+   "origin": "domestic",
+   "entryPath": "highschool",
+   "entryYear": 2023,
+   "career": {
+    "serviceDays": 131,
+    "military": "pending",
+    "uniformNumber": 41,
+    "developmental": false
+   }
+  },
+  {
    "id": "kbo:p52642",
    "nameKo": "신명승",
    "birthDate": "2002-11-02",
@@ -15525,7 +16048,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 37,
     "POW_L": 39,
     "POW_R": 37,
@@ -15667,12 +16190,12 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 37,
     "POW_L": 47,
     "POW_R": 39,
-    "EYE": 36,
-    "DIS": 33,
+    "EYE": 35,
+    "DIS": 32,
     "SPD": 46,
     "STL": 56,
     "BRS": 44,
@@ -15930,7 +16453,7 @@
     "VS_L": 43,
     "VS_R": 48
    },
-   "fastballKmh": 140.6,
+   "fastballKmh": 140.7,
    "arsenal": [
     {
      "type": "FF",
@@ -15980,7 +16503,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 36,
+    "CON_L": 35,
     "CON_R": 39,
     "POW_L": 34,
     "POW_R": 40,
@@ -16097,7 +16620,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 31,
+    "CON_L": 30,
     "CON_R": 40,
     "POW_L": 33,
     "POW_R": 39,
@@ -16237,7 +16760,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 47,
+    "CON_L": 46,
     "CON_R": 46,
     "POW_L": 62,
     "POW_R": 59,
@@ -16294,7 +16817,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 34,
     "POW_L": 44,
     "POW_R": 40,
@@ -16305,7 +16828,7 @@
     "BRS": 48,
     "BNT": 53,
     "LAU": 45,
-    "PUL": 43,
+    "PUL": 44,
     "FLD_RANGE": 47,
     "FLD_HANDS": 51,
     "FLD_REACT": 50,
@@ -16351,7 +16874,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 31,
+    "CON_L": 30,
     "CON_R": 37,
     "POW_L": 37,
     "POW_R": 41,
@@ -16409,8 +16932,8 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 32,
-    "CON_R": 39,
+    "CON_L": 31,
+    "CON_R": 40,
     "POW_L": 32,
     "POW_R": 38,
     "EYE": 43,
@@ -16467,10 +16990,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 35,
     "POW_L": 39,
-    "POW_R": 35,
+    "POW_R": 36,
     "EYE": 40,
     "DIS": 36,
     "SPD": 53,
@@ -16502,7 +17025,7 @@
     "serviceDays": 61,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 26
+    "uniformNumber": 27
    }
   },
   {
@@ -16524,7 +17047,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 41,
     "POW_L": 44,
     "POW_R": 40,
@@ -16808,7 +17331,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 27
+    "uniformNumber": 41
    }
   },
   {
@@ -17055,11 +17578,9 @@
    "entryYear": 2022,
    "career": {
     "serviceDays": 22,
-    "military": "sangmu",
-    "uniformNumber": 33,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
-    "org": "kbo:team_ssg"
+    "military": "completed",
+    "developmental": false,
+    "uniformNumber": 50
    }
   },
   {
@@ -17331,7 +17852,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 44,
     "POW_L": 30,
     "POW_R": 40,
@@ -17388,9 +17909,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 35,
-    "POW_L": 38,
+    "POW_L": 39,
     "POW_R": 33,
     "EYE": 33,
     "DIS": 33,
@@ -17445,7 +17966,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 33,
     "POW_L": 37,
     "POW_R": 31,
@@ -17755,7 +18276,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 44,
+    "CON_L": 43,
     "CON_R": 40,
     "POW_L": 41,
     "POW_R": 42,
@@ -17812,7 +18333,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 39,
     "POW_L": 37,
     "POW_R": 40,
@@ -18122,7 +18643,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 32,
     "POW_L": 34,
     "POW_R": 34,
@@ -18264,10 +18785,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 52,
+    "CON_L": 51,
     "CON_R": 58,
     "POW_L": 37,
-    "POW_R": 43,
+    "POW_R": 44,
     "EYE": 44,
     "DIS": 49,
     "SPD": 54,
@@ -18404,11 +18925,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 35,
+    "CON_L": 34,
     "CON_R": 40,
     "POW_L": 33,
     "POW_R": 39,
-    "EYE": 41,
+    "EYE": 40,
     "DIS": 41,
     "SPD": 51,
     "STL": 46,
@@ -18461,7 +18982,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 42,
     "POW_L": 34,
     "POW_R": 35,
@@ -18579,7 +19100,7 @@
     "serviceDays": 0,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 24
+    "uniformNumber": 29
    }
   },
   {
@@ -18768,7 +19289,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 32,
     "POW_L": 40,
     "POW_R": 36,
@@ -18826,7 +19347,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 48,
+    "CON_L": 47,
     "CON_R": 42,
     "POW_L": 38,
     "POW_R": 37,
@@ -18884,9 +19405,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 36,
-    "POW_L": 36,
+    "POW_L": 37,
     "POW_R": 34,
     "EYE": 35,
     "DIS": 35,
@@ -18941,7 +19462,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 65,
+    "CON_L": 64,
     "CON_R": 61,
     "POW_L": 82,
     "POW_R": 82,
@@ -19083,9 +19604,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 39,
-    "POW_L": 30,
+    "POW_L": 31,
     "POW_R": 39,
     "EYE": 36,
     "DIS": 37,
@@ -19223,7 +19744,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 41,
+    "CON_L": 40,
     "CON_R": 35,
     "POW_L": 41,
     "POW_R": 38,
@@ -19234,7 +19755,7 @@
     "BRS": 51,
     "BNT": 58,
     "LAU": 47,
-    "PUL": 54,
+    "PUL": 55,
     "FLD_RANGE": 51,
     "FLD_HANDS": 48,
     "FLD_REACT": 49,
@@ -19363,7 +19884,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 35,
+    "CON_L": 34,
     "CON_R": 32,
     "POW_L": 39,
     "POW_R": 32,
@@ -19420,10 +19941,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 34,
+    "CON_L": 33,
     "CON_R": 40,
     "POW_L": 30,
-    "POW_R": 35,
+    "POW_R": 36,
     "EYE": 35,
     "DIS": 37,
     "SPD": 47,
@@ -19583,7 +20104,7 @@
     "STF": 41,
     "CTL": 30,
     "CMD": 37,
-    "BRK": 40,
+    "BRK": 41,
     "STA": 54,
     "REC": 48,
     "CLU": 50,
@@ -19601,15 +20122,15 @@
     },
     {
      "type": "CH",
-     "proficiency": 37
+     "proficiency": 38
     },
     {
      "type": "SL",
-     "proficiency": 30
+     "proficiency": 31
     }
    ],
    "hidden": {
-    "POT": 43,
+    "POT": 44,
     "DUR": 50,
     "WRK": 45,
     "MEN": 31
@@ -19727,10 +20248,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 30,
+    "CON_L": 29,
     "CON_R": 34,
     "POW_L": 33,
-    "POW_R": 36,
+    "POW_R": 37,
     "EYE": 31,
     "DIS": 32,
     "SPD": 51,
@@ -19784,11 +20305,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 46,
+    "CON_L": 45,
     "CON_R": 42,
-    "POW_L": 48,
+    "POW_L": 49,
     "POW_R": 46,
-    "EYE": 40,
+    "EYE": 39,
     "DIS": 40,
     "SPD": 36,
     "STL": 51,
@@ -19985,7 +20506,7 @@
     "serviceDays": 122,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 29
+    "uniformNumber": 33
    }
   },
   {
@@ -20008,10 +20529,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 35,
     "POW_L": 38,
-    "POW_R": 35,
+    "POW_R": 36,
     "EYE": 41,
     "DIS": 39,
     "SPD": 51,
@@ -20041,11 +20562,9 @@
    "entryYear": 2023,
    "career": {
     "serviceDays": 39,
-    "military": "sangmu",
-    "uniformNumber": 50,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
-    "org": "kbo:team_kiwoom"
+    "military": "completed",
+    "developmental": false,
+    "uniformNumber": 51
    }
   },
   {
@@ -20067,7 +20586,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 36,
     "POW_L": 38,
     "POW_R": 36,
@@ -20125,9 +20644,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 40,
-    "POW_L": 37,
+    "POW_L": 38,
     "POW_R": 35,
     "EYE": 45,
     "DIS": 44,
@@ -20182,10 +20701,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 48,
+    "CON_L": 47,
     "CON_R": 45,
-    "POW_L": 51,
-    "POW_R": 45,
+    "POW_L": 52,
+    "POW_R": 46,
     "EYE": 39,
     "DIS": 38,
     "SPD": 37,
@@ -20239,10 +20758,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 47,
+    "CON_L": 46,
     "CON_R": 41,
     "POW_L": 41,
-    "POW_R": 41,
+    "POW_R": 42,
     "EYE": 43,
     "DIS": 43,
     "SPD": 36,
@@ -20384,7 +20903,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 35,
+    "CON_L": 34,
     "CON_R": 40,
     "POW_L": 32,
     "POW_R": 37,
@@ -20441,7 +20960,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 50,
     "POW_L": 37,
     "POW_R": 41,
@@ -20581,7 +21100,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 36,
     "POW_L": 37,
     "POW_R": 33,
@@ -20722,7 +21241,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 44,
+    "CON_L": 43,
     "CON_R": 35,
     "POW_L": 38,
     "POW_R": 37,
@@ -20945,7 +21464,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 38,
     "POW_L": 36,
     "POW_R": 34,
@@ -20956,7 +21475,7 @@
     "BRS": 43,
     "BNT": 56,
     "LAU": 48,
-    "PUL": 51,
+    "PUL": 52,
     "FLD_RANGE": 48,
     "FLD_HANDS": 56,
     "FLD_REACT": 54,
@@ -21229,7 +21748,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 11
+    "uniformNumber": 30
    }
   },
   {
@@ -21251,7 +21770,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 31,
+    "CON_L": 30,
     "CON_R": 33,
     "POW_L": 27,
     "POW_R": 32,
@@ -21262,7 +21781,7 @@
     "BRS": 45,
     "BNT": 58,
     "LAU": 41,
-    "PUL": 48,
+    "PUL": 49,
     "FLD_RANGE": 55,
     "FLD_HANDS": 52,
     "FLD_REACT": 56,
@@ -21286,7 +21805,7 @@
     "serviceDays": 4,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 17
+    "uniformNumber": 37
    }
   },
   {
@@ -21328,7 +21847,7 @@
     "LED": 23
    },
    "pitching": {
-    "STF": 43,
+    "STF": 44,
     "CTL": 43,
     "CMD": 44,
     "BRK": 44,
@@ -21345,7 +21864,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 35
+     "proficiency": 36
     },
     {
      "type": "CU",
@@ -21392,7 +21911,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 52,
+    "CON_L": 51,
     "CON_R": 57,
     "POW_L": 41,
     "POW_R": 47,
@@ -21510,7 +22029,7 @@
     "serviceDays": 8,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 18
+    "uniformNumber": 48
    }
   },
   {
@@ -21616,7 +22135,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 48,
+    "CON_L": 47,
     "CON_R": 43,
     "POW_L": 41,
     "POW_R": 35,
@@ -21756,7 +22275,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 37,
     "POW_L": 37,
     "POW_R": 38,
@@ -21978,7 +22497,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 32,
     "POW_L": 38,
     "POW_R": 34,
@@ -22036,7 +22555,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 35,
+    "CON_L": 34,
     "CON_R": 39,
     "POW_L": 31,
     "POW_R": 37,
@@ -22071,7 +22590,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 20
+    "uniformNumber": 61
    }
   },
   {
@@ -22351,7 +22870,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 30,
+    "CON_L": 29,
     "CON_R": 33,
     "POW_L": 32,
     "POW_R": 37,
@@ -22386,7 +22905,7 @@
     "serviceDays": 0,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 16
+    "uniformNumber": 18
    }
   },
   {
@@ -22491,9 +23010,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 40,
-    "POW_L": 38,
+    "POW_L": 39,
     "POW_R": 33,
     "EYE": 44,
     "DIS": 42,
@@ -22714,7 +23233,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 44,
+    "CON_L": 43,
     "CON_R": 39,
     "POW_L": 44,
     "POW_R": 40,
@@ -22854,7 +23373,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 32,
+    "CON_L": 31,
     "CON_R": 34,
     "POW_L": 35,
     "POW_R": 37,
@@ -22995,7 +23514,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 33,
+    "CON_L": 32,
     "CON_R": 40,
     "POW_L": 31,
     "POW_R": 40,
@@ -23085,7 +23604,7 @@
     "VS_L": 45,
     "VS_R": 52
    },
-   "fastballKmh": 146.8,
+   "fastballKmh": 146.9,
    "arsenal": [
     {
      "type": "FF",
@@ -23136,7 +23655,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 53,
+    "CON_L": 52,
     "CON_R": 63,
     "POW_L": 52,
     "POW_R": 53,
@@ -23147,7 +23666,7 @@
     "BRS": 48,
     "BNT": 45,
     "LAU": 45,
-    "PUL": 55,
+    "PUL": 56,
     "FLD_RANGE": 41,
     "FLD_HANDS": 51,
     "FLD_REACT": 45,
@@ -23194,7 +23713,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 33,
     "POW_L": 40,
     "POW_R": 35,
@@ -23205,7 +23724,7 @@
     "BRS": 51,
     "BNT": 52,
     "LAU": 51,
-    "PUL": 50,
+    "PUL": 51,
     "FLD_RANGE": 46,
     "FLD_HANDS": 47,
     "FLD_REACT": 46,
@@ -23251,7 +23770,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 32,
+    "CON_L": 31,
     "CON_R": 38,
     "POW_L": 34,
     "POW_R": 41,
@@ -23369,7 +23888,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 41
+    "uniformNumber": 52
    }
   },
   {
@@ -23474,7 +23993,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 36,
+    "CON_L": 35,
     "CON_R": 39,
     "POW_L": 34,
     "POW_R": 38,
@@ -23615,7 +24134,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 44,
+    "CON_L": 43,
     "CON_R": 39,
     "POW_L": 40,
     "POW_R": 35,
@@ -23650,7 +24169,7 @@
     "serviceDays": 27,
     "military": "pending",
     "developmental": false,
-    "uniformNumber": 50
+    "uniformNumber": 55
    }
   },
   {
@@ -24010,7 +24529,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 34,
+    "CON_L": 33,
     "CON_R": 39,
     "POW_L": 35,
     "POW_R": 41,
@@ -24068,7 +24587,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 44,
+    "CON_L": 43,
     "CON_R": 42,
     "POW_L": 36,
     "POW_R": 32,
@@ -24125,7 +24644,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 35,
     "POW_L": 39,
     "POW_R": 34,
@@ -24135,7 +24654,7 @@
     "STL": 51,
     "BRS": 44,
     "BNT": 47,
-    "LAU": 46,
+    "LAU": 47,
     "PUL": 46,
     "FLD_RANGE": 49,
     "FLD_HANDS": 45,
@@ -24158,11 +24677,9 @@
    "entryYear": 2024,
    "career": {
     "serviceDays": 3,
-    "military": "sangmu",
-    "uniformNumber": 42,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
-    "org": "kbo:team_nc"
+    "military": "completed",
+    "developmental": false,
+    "uniformNumber": 24
    }
   },
   {
@@ -24184,7 +24701,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 36,
+    "CON_L": 35,
     "CON_R": 31,
     "POW_L": 45,
     "POW_R": 38,
@@ -24217,11 +24734,9 @@
    "entryYear": 2023,
    "career": {
     "serviceDays": 75,
-    "military": "sangmu",
-    "uniformNumber": 13,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
-    "org": "kbo:team_nc"
+    "military": "completed",
+    "developmental": false,
+    "uniformNumber": 27
    }
   },
   {
@@ -24584,7 +25099,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 28,
+    "CON_L": 27,
     "CON_R": 31,
     "POW_L": 27,
     "POW_R": 32,
@@ -24757,7 +25272,7 @@
     "VS_L": 42,
     "VS_R": 53
    },
-   "fastballKmh": 142.3,
+   "fastballKmh": 142.4,
    "arsenal": [
     {
      "type": "FF",
@@ -24890,7 +25405,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
+    "CON_L": 42,
     "CON_R": 38,
     "POW_L": 31,
     "POW_R": 34,
@@ -25196,7 +25711,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 36,
+    "CON_L": 35,
     "CON_R": 38,
     "POW_L": 35,
     "POW_R": 37,
@@ -25253,7 +25768,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 36,
     "POW_L": 39,
     "POW_R": 39,
@@ -25452,11 +25967,9 @@
    "entryYear": 2024,
    "career": {
     "serviceDays": 27,
-    "military": "sangmu",
+    "military": "completed",
     "uniformNumber": 75,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
-    "org": "kbo:team_lg"
+    "developmental": false
    }
   },
   {
@@ -25479,7 +25992,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 45,
+    "CON_L": 44,
     "CON_R": 43,
     "POW_L": 39,
     "POW_R": 34,
@@ -25537,7 +26050,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 40,
     "POW_L": 42,
     "POW_R": 40,
@@ -25594,9 +26107,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 32,
-    "POW_L": 36,
+    "POW_L": 37,
     "POW_R": 31,
     "EYE": 32,
     "DIS": 31,
@@ -25605,7 +26118,7 @@
     "BRS": 51,
     "BNT": 58,
     "LAU": 45,
-    "PUL": 46,
+    "PUL": 47,
     "FLD_RANGE": 47,
     "FLD_HANDS": 47,
     "FLD_REACT": 44,
@@ -25652,7 +26165,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
+    "CON_L": 42,
     "CON_R": 37,
     "POW_L": 40,
     "POW_R": 38,
@@ -25796,14 +26309,14 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 42,
     "POW_L": 34,
     "POW_R": 36,
     "EYE": 41,
-    "DIS": 43,
+    "DIS": 42,
     "SPD": 58,
-    "STL": 62,
+    "STL": 61,
     "BRS": 50,
     "BNT": 59,
     "LAU": 49,
@@ -25853,7 +26366,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
+    "CON_L": 42,
     "CON_R": 40,
     "POW_L": 39,
     "POW_R": 39,
@@ -25910,11 +26423,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
+    "CON_L": 42,
     "CON_R": 39,
     "POW_L": 45,
     "POW_R": 42,
-    "EYE": 31,
+    "EYE": 30,
     "DIS": 35,
     "SPD": 50,
     "STL": 49,
@@ -26050,7 +26563,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 30,
+    "CON_L": 29,
     "CON_R": 32,
     "POW_L": 29,
     "POW_R": 36,
@@ -26191,7 +26704,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 36,
+    "CON_L": 35,
     "CON_R": 33,
     "POW_L": 38,
     "POW_R": 38,
@@ -26226,7 +26739,7 @@
     "serviceDays": 54,
     "military": "pending",
     "uniformNumber": 72,
-    "developmental": false
+    "developmental": true
    }
   },
   {
@@ -26249,7 +26762,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 33,
     "POW_L": 40,
     "POW_R": 37,
@@ -26284,7 +26797,7 @@
     "serviceDays": 60,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 33
+    "uniformNumber": 52
    }
   },
   {
@@ -26306,7 +26819,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 32,
     "POW_L": 38,
     "POW_R": 36,
@@ -26364,7 +26877,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 44,
     "POW_L": 35,
     "POW_R": 37,
@@ -26512,12 +27025,12 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 44,
+    "CON_L": 43,
     "CON_R": 40,
     "POW_L": 39,
     "POW_R": 37,
     "EYE": 41,
-    "DIS": 41,
+    "DIS": 40,
     "SPD": 47,
     "STL": 56,
     "BRS": 48,
@@ -26591,7 +27104,7 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 42,
+    "STF": 43,
     "CTL": 33,
     "CMD": 44,
     "BRK": 44,
@@ -26608,7 +27121,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 44
+     "proficiency": 45
     },
     {
      "type": "CU",
@@ -26620,7 +27133,7 @@
     }
    ],
    "hidden": {
-    "POT": 46,
+    "POT": 47,
     "DUR": 38,
     "WRK": 47,
     "MEN": 42
@@ -26715,7 +27228,7 @@
     "serviceDays": 12,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 48
+    "uniformNumber": 55
    }
   },
   {
@@ -26821,7 +27334,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 46,
+    "CON_L": 45,
     "CON_R": 42,
     "POW_L": 41,
     "POW_R": 38,
@@ -26878,9 +27391,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 35,
-    "POW_L": 37,
+    "POW_L": 38,
     "POW_R": 35,
     "EYE": 36,
     "DIS": 35,
@@ -26935,17 +27448,17 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 55,
+    "CON_L": 54,
     "CON_R": 59,
     "POW_L": 58,
-    "POW_R": 63,
+    "POW_R": 64,
     "EYE": 53,
-    "DIS": 56,
+    "DIS": 55,
     "SPD": 42,
     "STL": 50,
     "BRS": 37,
     "BNT": 50,
-    "LAU": 56,
+    "LAU": 57,
     "PUL": 55,
     "FLD_RANGE": 48,
     "FLD_HANDS": 55,
@@ -27328,7 +27841,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 49,
+    "CON_L": 48,
     "CON_R": 42,
     "POW_L": 43,
     "POW_R": 39,
@@ -27388,7 +27901,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 37,
     "POW_L": 38,
     "POW_R": 35,
@@ -27421,11 +27934,9 @@
    "entryYear": 2024,
    "career": {
     "serviceDays": 42,
-    "military": "sangmu",
-    "uniformNumber": 53,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
-    "org": "kbo:team_samsung"
+    "military": "completed",
+    "developmental": false,
+    "uniformNumber": 10
    }
   },
   {
@@ -27512,7 +28023,7 @@
     "serviceDays": 1,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 10
+    "uniformNumber": 15
    }
   },
   {
@@ -27599,7 +28110,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 30
+    "uniformNumber": 65
    }
   },
   {
@@ -27642,7 +28153,7 @@
    },
    "pitching": {
     "STF": 42,
-    "CTL": 47,
+    "CTL": 48,
     "CMD": 46,
     "BRK": 42,
     "STA": 47,
@@ -27769,7 +28280,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 37
+    "uniformNumber": 70
    }
   },
   {
@@ -27791,7 +28302,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 35,
+    "CON_L": 34,
     "CON_R": 29,
     "POW_L": 33,
     "POW_R": 29,
@@ -27849,7 +28360,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 38,
     "POW_L": 40,
     "POW_R": 39,
@@ -27906,7 +28417,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 36,
     "POW_L": 40,
     "POW_R": 36,
@@ -27941,7 +28452,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 38
+    "uniformNumber": 71
    }
   },
   {
@@ -27963,7 +28474,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 34,
+    "CON_L": 33,
     "CON_R": 38,
     "POW_L": 35,
     "POW_R": 34,
@@ -28020,7 +28531,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 42,
     "POW_L": 34,
     "POW_R": 39,
@@ -28077,10 +28588,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 76,
+    "CON_L": 75,
     "CON_R": 76,
     "POW_L": 59,
-    "POW_R": 62,
+    "POW_R": 63,
     "EYE": 47,
     "DIS": 57,
     "SPD": 41,
@@ -28237,10 +28748,10 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 41,
-    "CTL": 39,
-    "CMD": 41,
-    "BRK": 41,
+    "STF": 42,
+    "CTL": 40,
+    "CMD": 42,
+    "BRK": 42,
     "STA": 37,
     "REC": 50,
     "CLU": 48,
@@ -28276,11 +28787,9 @@
    "entryYear": 2024,
    "career": {
     "serviceDays": 57,
-    "military": "sangmu",
-    "uniformNumber": 66,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
-    "org": "kbo:team_lotte"
+    "military": "completed",
+    "developmental": false,
+    "uniformNumber": 72
    }
   },
   {
@@ -28304,11 +28813,11 @@
    },
    "batting": {
     "CON_L": 42,
-    "CON_R": 40,
-    "POW_L": 34,
-    "POW_R": 34,
-    "EYE": 31,
-    "DIS": 37,
+    "CON_R": 41,
+    "POW_L": 35,
+    "POW_R": 35,
+    "EYE": 32,
+    "DIS": 38,
     "SPD": 51,
     "STL": 52,
     "BRS": 44,
@@ -28336,11 +28845,9 @@
    "entryYear": 2024,
    "career": {
     "serviceDays": 4,
-    "military": "sangmu",
-    "uniformNumber": 51,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
-    "org": "kbo:team_lotte"
+    "military": "completed",
+    "developmental": false,
+    "uniformNumber": 73
    }
   },
   {
@@ -28362,7 +28869,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 41,
+    "CON_L": 40,
     "CON_R": 37,
     "POW_L": 37,
     "POW_R": 32,
@@ -28420,7 +28927,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 48,
     "POW_L": 43,
     "POW_R": 45,
@@ -28543,11 +29050,9 @@
    "entryYear": 2024,
    "career": {
     "serviceDays": 7,
-    "military": "sangmu",
+    "military": "completed",
     "uniformNumber": 30,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
-    "org": "kbo:team_kia"
+    "developmental": false
    }
   },
   {
@@ -28672,7 +29177,7 @@
     "LED": 12
    },
    "pitching": {
-    "STF": 51,
+    "STF": 52,
     "CTL": 58,
     "CMD": 55,
     "BRK": 52,
@@ -28685,11 +29190,11 @@
     "VS_L": 44,
     "VS_R": 58
    },
-   "fastballKmh": 142.8,
+   "fastballKmh": 142.9,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 50
+     "proficiency": 51
     },
     {
      "type": "SI",
@@ -28818,7 +29323,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 35,
     "POW_L": 40,
     "POW_R": 37,
@@ -28851,11 +29356,9 @@
    "entryYear": 2024,
    "career": {
     "serviceDays": 4,
-    "military": "sangmu",
+    "military": "completed",
     "uniformNumber": 52,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
-    "org": "kbo:team_kia"
+    "developmental": false
    }
   },
   {
@@ -28899,7 +29402,7 @@
    "pitching": {
     "STF": 54,
     "CTL": 59,
-    "CMD": 56,
+    "CMD": 57,
     "BRK": 54,
     "STA": 67,
     "REC": 55,
@@ -29080,7 +29583,7 @@
     "VS_L": 44,
     "VS_R": 53
    },
-   "fastballKmh": 141.4,
+   "fastballKmh": 141.5,
    "arsenal": [
     {
      "type": "FF",
@@ -29296,7 +29799,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 41,
+    "CON_L": 40,
     "CON_R": 38,
     "POW_L": 41,
     "POW_R": 40,
@@ -29353,7 +29856,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 37,
     "POW_L": 39,
     "POW_R": 34,
@@ -29443,7 +29946,7 @@
     "VS_L": 50,
     "VS_R": 47
    },
-   "fastballKmh": 143.5,
+   "fastballKmh": 143.6,
    "arsenal": [
     {
      "type": "FF",
@@ -29577,10 +30080,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 48,
+    "CON_L": 47,
     "CON_R": 54,
     "POW_L": 40,
-    "POW_R": 46,
+    "POW_R": 47,
     "EYE": 50,
     "DIS": 54,
     "SPD": 50,
@@ -29695,7 +30198,7 @@
     "serviceDays": 28,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 52
+    "uniformNumber": 69
    }
   },
   {
@@ -29802,7 +30305,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
+    "CON_L": 42,
     "CON_R": 36,
     "POW_L": 41,
     "POW_R": 35,
@@ -29861,11 +30364,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 29,
+    "CON_L": 28,
     "CON_R": 30,
-    "POW_L": 31,
+    "POW_L": 32,
     "POW_R": 39,
-    "EYE": 32,
+    "EYE": 31,
     "DIS": 27,
     "SPD": 59,
     "STL": 51,
@@ -30169,7 +30672,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 31,
+    "CON_L": 30,
     "CON_R": 35,
     "POW_L": 32,
     "POW_R": 39,
@@ -30180,7 +30683,7 @@
     "BRS": 44,
     "BNT": 52,
     "LAU": 41,
-    "PUL": 40,
+    "PUL": 41,
     "FLD_RANGE": 53,
     "FLD_HANDS": 51,
     "FLD_REACT": 44,
@@ -30229,7 +30732,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 55,
+    "CON_L": 54,
     "CON_R": 58,
     "POW_L": 36,
     "POW_R": 40,
@@ -30286,10 +30789,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 43,
     "POW_L": 31,
-    "POW_R": 39,
+    "POW_R": 40,
     "EYE": 41,
     "DIS": 42,
     "SPD": 51,
@@ -30319,11 +30822,9 @@
    "entryYear": 2024,
    "career": {
     "serviceDays": 40,
-    "military": "sangmu",
+    "military": "completed",
     "uniformNumber": 17,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
-    "org": "kbo:team_ssg"
+    "developmental": false
    }
   },
   {
@@ -30598,7 +31099,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 36,
+    "CON_L": 35,
     "CON_R": 33,
     "POW_L": 38,
     "POW_R": 34,
@@ -30740,9 +31241,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 42,
-    "POW_L": 31,
+    "POW_L": 32,
     "POW_R": 40,
     "EYE": 37,
     "DIS": 38,
@@ -30775,7 +31276,7 @@
     "serviceDays": 27,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 24
+    "uniformNumber": 39
    }
   },
   {
@@ -30797,7 +31298,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 35,
     "POW_L": 39,
     "POW_R": 38,
@@ -30938,7 +31439,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 35,
+    "CON_L": 34,
     "CON_R": 33,
     "POW_L": 41,
     "POW_R": 38,
@@ -30973,7 +31474,7 @@
     "serviceDays": 0,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 27
+    "uniformNumber": 58
    }
   },
   {
@@ -31080,11 +31581,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 49,
+    "CON_L": 48,
     "CON_R": 44,
     "POW_L": 73,
     "POW_R": 69,
-    "EYE": 49,
+    "EYE": 48,
     "DIS": 44,
     "SPD": 39,
     "STL": 45,
@@ -31220,7 +31721,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 31,
     "POW_L": 36,
     "POW_R": 33,
@@ -31277,7 +31778,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 37,
     "POW_L": 35,
     "POW_R": 34,
@@ -31335,7 +31836,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 41,
+    "CON_L": 40,
     "CON_R": 36,
     "POW_L": 39,
     "POW_R": 38,
@@ -31393,12 +31894,12 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 23,
+    "CON_L": 22,
     "CON_R": 31,
-    "POW_L": 32,
+    "POW_L": 33,
     "POW_R": 42,
     "EYE": 36,
-    "DIS": 28,
+    "DIS": 27,
     "SPD": 54,
     "STL": 48,
     "BRS": 44,
@@ -31416,7 +31917,7 @@
    },
    "pitching": null,
    "hidden": {
-    "POT": 41,
+    "POT": 40,
     "DUR": 46,
     "WRK": 67,
     "MEN": 42
@@ -31473,7 +31974,7 @@
     "STF": 34,
     "CTL": 34,
     "CMD": 35,
-    "BRK": 34,
+    "BRK": 35,
     "STA": 39,
     "REC": 57,
     "CLU": 60,
@@ -31491,15 +31992,15 @@
     },
     {
      "type": "CU",
-     "proficiency": 36
+     "proficiency": 37
     },
     {
      "type": "CH",
-     "proficiency": 22
+     "proficiency": 23
     }
    ],
    "hidden": {
-    "POT": 36,
+    "POT": 37,
     "DUR": 46,
     "WRK": 63,
     "MEN": 69
@@ -31533,7 +32034,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 41,
     "POW_L": 34,
     "POW_R": 38,
@@ -31544,7 +32045,7 @@
     "BRS": 54,
     "BNT": 59,
     "LAU": 40,
-    "PUL": 46,
+    "PUL": 47,
     "FLD_RANGE": 52,
     "FLD_HANDS": 45,
     "FLD_REACT": 48,
@@ -32006,9 +32507,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 34,
-    "POW_L": 32,
+    "POW_L": 33,
     "POW_R": 31,
     "EYE": 35,
     "DIS": 35,
@@ -32147,7 +32648,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 36,
+    "CON_L": 35,
     "CON_R": 40,
     "POW_L": 32,
     "POW_R": 41,
@@ -32475,8 +32976,8 @@
     "LED": 28
    },
    "pitching": {
-    "STF": 49,
-    "CTL": 58,
+    "STF": 50,
+    "CTL": 59,
     "CMD": 53,
     "BRK": 50,
     "STA": 63,
@@ -32488,7 +32989,7 @@
     "VS_L": 44,
     "VS_R": 53
    },
-   "fastballKmh": 141.9,
+   "fastballKmh": 142.0,
    "arsenal": [
     {
      "type": "FF",
@@ -32508,7 +33009,7 @@
     }
    ],
    "hidden": {
-    "POT": 53,
+    "POT": 54,
     "DUR": 79,
     "WRK": 37,
     "MEN": 33
@@ -32542,9 +33043,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 32,
-    "POW_L": 40,
+    "POW_L": 41,
     "POW_R": 36,
     "EYE": 39,
     "DIS": 33,
@@ -32599,7 +33100,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 32,
     "POW_L": 39,
     "POW_R": 32,
@@ -32656,11 +33157,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 41,
+    "CON_L": 40,
     "CON_R": 44,
     "POW_L": 30,
     "POW_R": 38,
-    "EYE": 40,
+    "EYE": 39,
     "DIS": 43,
     "SPD": 52,
     "STL": 55,
@@ -32715,7 +33216,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 34,
+    "CON_L": 33,
     "CON_R": 39,
     "POW_L": 33,
     "POW_R": 40,
@@ -32725,7 +33226,7 @@
     "STL": 52,
     "BRS": 40,
     "BNT": 53,
-    "LAU": 43,
+    "LAU": 44,
     "PUL": 50,
     "FLD_RANGE": 48,
     "FLD_HANDS": 50,
@@ -32750,7 +33251,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 24
+    "uniformNumber": 33
    }
   },
   {
@@ -32855,7 +33356,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 34,
+    "CON_L": 33,
     "CON_R": 36,
     "POW_L": 33,
     "POW_R": 36,
@@ -32866,7 +33367,7 @@
     "BRS": 43,
     "BNT": 47,
     "LAU": 48,
-    "PUL": 48,
+    "PUL": 49,
     "FLD_RANGE": 53,
     "FLD_HANDS": 46,
     "FLD_REACT": 49,
@@ -32995,7 +33496,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 37,
     "POW_L": 40,
     "POW_R": 34,
@@ -33052,7 +33553,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 35,
     "POW_L": 39,
     "POW_R": 34,
@@ -33275,7 +33776,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 26,
+    "CON_L": 25,
     "CON_R": 32,
     "POW_L": 30,
     "POW_R": 31,
@@ -33333,12 +33834,12 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 40,
     "POW_L": 31,
     "POW_R": 35,
     "EYE": 39,
-    "DIS": 39,
+    "DIS": 38,
     "SPD": 53,
     "STL": 56,
     "BRS": 52,
@@ -33392,10 +33893,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 57,
+    "CON_L": 56,
     "CON_R": 52,
     "POW_L": 58,
-    "POW_R": 55,
+    "POW_R": 56,
     "EYE": 40,
     "DIS": 45,
     "SPD": 50,
@@ -33403,7 +33904,7 @@
     "BRS": 50,
     "BNT": 54,
     "LAU": 44,
-    "PUL": 54,
+    "PUL": 55,
     "FLD_RANGE": 42,
     "FLD_HANDS": 45,
     "FLD_REACT": 42,
@@ -33514,6 +34015,89 @@
    }
   },
   {
+   "id": "kbo:p55267",
+   "nameKo": "홍민규",
+   "birthDate": "2006-09-11",
+   "heightCm": 183,
+   "weightKg": 87,
+   "tendencies": {
+    "tempo": 0.47
+   },
+   "throws": "R",
+   "bats": "L",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 43
+   },
+   "batting": {
+    "CON_L": 25,
+    "CON_R": 19,
+    "POW_L": 23,
+    "POW_R": 17,
+    "EYE": 18,
+    "DIS": 24,
+    "SPD": 22,
+    "BRS": 25,
+    "STL": 14,
+    "FLD_RANGE": 21,
+    "FLD_HANDS": 17,
+    "FLD_REACT": 28,
+    "ARM_STR": 14,
+    "ARM_ACC": 28,
+    "BNT": 15,
+    "LAU": 25,
+    "PUL": 24,
+    "BLK": 23,
+    "POP": 29,
+    "LED": 32
+   },
+   "pitching": {
+    "STF": 43,
+    "CTL": 46,
+    "CMD": 46,
+    "BRK": 44,
+    "STA": 44,
+    "REC": 63,
+    "CLU": 40,
+    "HLD": 51,
+    "PFD": 39,
+    "DEC": 38,
+    "VS_L": 44,
+    "VS_R": 49
+   },
+   "fastballKmh": 144.3,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 43
+    },
+    {
+     "type": "FS",
+     "proficiency": 41
+    },
+    {
+     "type": "SI",
+     "proficiency": 42
+    }
+   ],
+   "hidden": {
+    "POT": 61,
+    "DUR": 71,
+    "WRK": 31,
+    "MEN": 68
+   },
+   "origin": "domestic",
+   "entryPath": "highschool",
+   "entryYear": 2025,
+   "career": {
+    "serviceDays": 59,
+    "military": "pending",
+    "uniformNumber": 67,
+    "developmental": false
+   }
+  },
+  {
    "id": "kbo:p55268",
    "nameKo": "최민석",
    "birthDate": "2006-07-02",
@@ -33554,7 +34138,7 @@
    "pitching": {
     "STF": 52,
     "CTL": 52,
-    "CMD": 53,
+    "CMD": 54,
     "BRK": 52,
     "STA": 59,
     "REC": 53,
@@ -33869,7 +34453,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 41,
     "POW_L": 32,
     "POW_R": 37,
@@ -34009,7 +34593,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 31,
     "POW_L": 39,
     "POW_R": 37,
@@ -34067,9 +34651,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 48,
+    "CON_L": 47,
     "CON_R": 42,
-    "POW_L": 43,
+    "POW_L": 44,
     "POW_R": 39,
     "EYE": 41,
     "DIS": 41,
@@ -34457,7 +35041,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 49,
+    "CON_L": 48,
     "CON_R": 49,
     "POW_L": 39,
     "POW_R": 43,
@@ -34514,7 +35098,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 29,
     "POW_L": 51,
     "POW_R": 46,
@@ -34740,9 +35324,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 45,
-    "POW_L": 31,
+    "POW_L": 32,
     "POW_R": 40,
     "EYE": 43,
     "DIS": 40,
@@ -34776,6 +35360,89 @@
     "military": "pending",
     "uniformNumber": 97,
     "developmental": false
+   }
+  },
+  {
+   "id": "kbo:p55412",
+   "nameKo": "홍준영",
+   "birthDate": "2004-08-18",
+   "heightCm": 180,
+   "weightKg": 76,
+   "tendencies": {
+    "tempo": 0.41
+   },
+   "throws": "R",
+   "bats": "R",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 48
+   },
+   "batting": {
+    "CON_L": 23,
+    "CON_R": 23,
+    "POW_L": 15,
+    "POW_R": 15,
+    "EYE": 25,
+    "DIS": 22,
+    "SPD": 28,
+    "BRS": 19,
+    "STL": 21,
+    "FLD_RANGE": 24,
+    "FLD_HANDS": 20,
+    "FLD_REACT": 21,
+    "ARM_STR": 20,
+    "ARM_ACC": 18,
+    "BNT": 11,
+    "LAU": 19,
+    "PUL": 21,
+    "BLK": 13,
+    "POP": 21,
+    "LED": 20
+   },
+   "pitching": {
+    "STF": 27,
+    "CTL": 25,
+    "CMD": 27,
+    "BRK": 27,
+    "STA": 33,
+    "REC": 63,
+    "CLU": 56,
+    "HLD": 45,
+    "PFD": 55,
+    "DEC": 61,
+    "VS_L": 47,
+    "VS_R": 51
+   },
+   "fastballKmh": 142.8,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 44
+    },
+    {
+     "type": "FS",
+     "proficiency": 19
+    },
+    {
+     "type": "FC",
+     "proficiency": 23
+    }
+   ],
+   "hidden": {
+    "POT": 40,
+    "DUR": 56,
+    "WRK": 38,
+    "MEN": 49
+   },
+   "origin": "domestic",
+   "entryPath": "college",
+   "entryYear": 2026,
+   "career": {
+    "serviceDays": 0,
+    "military": "pending",
+    "uniformNumber": 112,
+    "developmental": true
    }
   },
   {
@@ -34967,7 +35634,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 30,
+    "CON_L": 29,
     "CON_R": 34,
     "POW_L": 24,
     "POW_R": 31,
@@ -35044,7 +35711,7 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 36,
+    "STF": 37,
     "CTL": 39,
     "CMD": 40,
     "BRK": 37,
@@ -35077,7 +35744,7 @@
     }
    ],
    "hidden": {
-    "POT": 45,
+    "POT": 46,
     "DUR": 46,
     "WRK": 65,
     "MEN": 59
@@ -35144,7 +35811,7 @@
     "VS_L": 49,
     "VS_R": 54
    },
-   "fastballKmh": 141.8,
+   "fastballKmh": 141.9,
    "arsenal": [
     {
      "type": "FF",
@@ -35195,12 +35862,12 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 43,
     "POW_L": 35,
-    "POW_R": 38,
+    "POW_R": 39,
     "EYE": 46,
-    "DIS": 44,
+    "DIS": 43,
     "SPD": 52,
     "STL": 46,
     "BRS": 49,
@@ -35252,7 +35919,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 34,
+    "CON_L": 33,
     "CON_R": 31,
     "POW_L": 41,
     "POW_R": 34,
@@ -35475,7 +36142,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 27,
+    "CON_L": 26,
     "CON_R": 30,
     "POW_L": 31,
     "POW_R": 38,
@@ -35533,7 +36200,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 41,
+    "CON_L": 40,
     "CON_R": 38,
     "POW_L": 40,
     "POW_R": 39,
@@ -35593,7 +36260,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 34,
+    "CON_L": 33,
     "CON_R": 38,
     "POW_L": 32,
     "POW_R": 39,
@@ -35604,7 +36271,7 @@
     "BRS": 38,
     "BNT": 51,
     "LAU": 55,
-    "PUL": 44,
+    "PUL": 45,
     "FLD_RANGE": 50,
     "FLD_HANDS": 49,
     "FLD_REACT": 47,
@@ -35823,7 +36490,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 44,
     "POW_L": 39,
     "POW_R": 46,
@@ -35945,6 +36612,63 @@
    }
   },
   {
+   "id": "kbo:p55506",
+   "nameKo": "한승현",
+   "birthDate": "2006-10-29",
+   "heightCm": 183,
+   "weightKg": 80,
+   "tendencies": {
+    "tempo": 0.62
+   },
+   "throws": "R",
+   "bats": "R",
+   "role": "fielder",
+   "primaryPosition": "RF",
+   "positions": {
+    "RF": 61,
+    "LF": 47,
+    "DH": 60
+   },
+   "batting": {
+    "CON_L": 37,
+    "CON_R": 33,
+    "POW_L": 38,
+    "POW_R": 37,
+    "EYE": 33,
+    "DIS": 33,
+    "SPD": 50,
+    "STL": 52,
+    "BRS": 41,
+    "BNT": 56,
+    "LAU": 45,
+    "PUL": 43,
+    "FLD_RANGE": 48,
+    "FLD_HANDS": 50,
+    "FLD_REACT": 57,
+    "ARM_STR": 57,
+    "ARM_ACC": 51,
+    "BLK": 25,
+    "POP": 22,
+    "LED": 23
+   },
+   "pitching": null,
+   "hidden": {
+    "POT": 40,
+    "DUR": 57,
+    "WRK": 46,
+    "MEN": 48
+   },
+   "origin": "domestic",
+   "entryPath": "highschool",
+   "entryYear": 2025,
+   "career": {
+    "serviceDays": 30,
+    "military": "pending",
+    "uniformNumber": 136,
+    "developmental": true
+   }
+  },
+  {
    "id": "kbo:p55507",
    "nameKo": "김태균",
    "birthDate": "2006-07-31",
@@ -36046,7 +36770,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
+    "CON_L": 42,
     "CON_R": 38,
     "POW_L": 38,
     "POW_R": 37,
@@ -36081,7 +36805,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 48
+    "uniformNumber": 74
    }
   },
   {
@@ -36103,7 +36827,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 32,
     "POW_L": 42,
     "POW_R": 37,
@@ -36114,7 +36838,7 @@
     "BRS": 46,
     "BNT": 47,
     "LAU": 44,
-    "PUL": 53,
+    "PUL": 54,
     "FLD_RANGE": 55,
     "FLD_HANDS": 41,
     "FLD_REACT": 48,
@@ -36160,7 +36884,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 45,
+    "CON_L": 44,
     "CON_R": 41,
     "POW_L": 36,
     "POW_R": 33,
@@ -36252,7 +36976,7 @@
     "VS_L": 53,
     "VS_R": 46
    },
-   "fastballKmh": 139.0,
+   "fastballKmh": 139.1,
    "arsenal": [
     {
      "type": "FF",
@@ -36280,7 +37004,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 61
+    "uniformNumber": 75
    }
   },
   {
@@ -36303,7 +37027,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
+    "CON_L": 42,
     "CON_R": 44,
     "POW_L": 44,
     "POW_R": 46,
@@ -36360,7 +37084,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 37,
     "POW_L": 42,
     "POW_R": 37,
@@ -36417,7 +37141,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 36,
     "POW_L": 43,
     "POW_R": 41,
@@ -36428,7 +37152,7 @@
     "BRS": 44,
     "BNT": 53,
     "LAU": 43,
-    "PUL": 49,
+    "PUL": 50,
     "FLD_RANGE": 49,
     "FLD_HANDS": 48,
     "FLD_REACT": 48,
@@ -36535,7 +37259,7 @@
     "serviceDays": 4,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 65
+    "uniformNumber": 76
    }
   },
   {
@@ -36590,7 +37314,7 @@
     "VS_L": 50,
     "VS_R": 52
    },
-   "fastballKmh": 139.6,
+   "fastballKmh": 139.7,
    "arsenal": [
     {
      "type": "FF",
@@ -36894,7 +37618,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
+    "CON_L": 42,
     "CON_R": 42,
     "POW_L": 37,
     "POW_R": 30,
@@ -37054,9 +37778,9 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 59,
+    "STF": 60,
     "CTL": 54,
-    "CMD": 54,
+    "CMD": 55,
     "BRK": 59,
     "STA": 65,
     "REC": 48,
@@ -37071,7 +37795,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 49
+     "proficiency": 50
     },
     {
      "type": "SL",
@@ -37122,10 +37846,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 50,
+    "CON_L": 49,
     "CON_R": 53,
     "POW_L": 52,
-    "POW_R": 56,
+    "POW_R": 57,
     "EYE": 35,
     "DIS": 42,
     "SPD": 58,
@@ -37179,7 +37903,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 31,
+    "CON_L": 30,
     "CON_R": 36,
     "POW_L": 33,
     "POW_R": 40,
@@ -37380,7 +38104,7 @@
     "serviceDays": 0,
     "military": "pending",
     "uniformNumber": 47,
-    "developmental": false
+    "developmental": true
    }
   },
   {
@@ -37571,7 +38295,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 36,
+    "CON_L": 35,
     "CON_R": 34,
     "POW_L": 39,
     "POW_R": 38,
@@ -37711,7 +38435,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 29,
+    "CON_L": 28,
     "CON_R": 36,
     "POW_L": 31,
     "POW_R": 32,
@@ -37853,7 +38577,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 36,
+    "CON_L": 35,
     "CON_R": 41,
     "POW_L": 32,
     "POW_R": 39,
@@ -38078,7 +38802,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 35,
     "POW_L": 51,
     "POW_R": 48,
@@ -38088,7 +38812,7 @@
     "STL": 46,
     "BRS": 47,
     "BNT": 44,
-    "LAU": 49,
+    "LAU": 50,
     "PUL": 49,
     "FLD_RANGE": 58,
     "FLD_HANDS": 47,
@@ -38136,7 +38860,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 35,
     "POW_L": 38,
     "POW_R": 36,
@@ -38254,7 +38978,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 55
+    "uniformNumber": 70
    }
   },
   {
@@ -38276,10 +39000,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 33,
     "POW_L": 42,
-    "POW_R": 37,
+    "POW_R": 38,
     "EYE": 45,
     "DIS": 39,
     "SPD": 40,
@@ -38479,7 +39203,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 69
+    "uniformNumber": 71
    }
   },
   {
@@ -38501,7 +39225,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 35,
     "POW_L": 38,
     "POW_R": 34,
@@ -38558,7 +39282,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
+    "CON_L": 42,
     "CON_R": 38,
     "POW_L": 38,
     "POW_R": 34,
@@ -38676,7 +39400,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": false,
-    "uniformNumber": 70
+    "uniformNumber": 72
    }
   },
   {
@@ -38763,7 +39487,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": false,
-    "uniformNumber": 71
+    "uniformNumber": 73
    }
   },
   {
@@ -38787,7 +39511,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 45,
     "POW_L": 37,
     "POW_R": 46,
@@ -38845,7 +39569,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 30,
+    "CON_L": 29,
     "CON_R": 33,
     "POW_L": 27,
     "POW_R": 28,
@@ -38880,7 +39604,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 72
+    "uniformNumber": 74
    }
   },
   {
@@ -39072,7 +39796,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 33,
     "POW_L": 37,
     "POW_R": 30,
@@ -39129,7 +39853,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 35,
+    "CON_L": 34,
     "CON_R": 36,
     "POW_L": 40,
     "POW_R": 37,
@@ -39187,7 +39911,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 45,
+    "CON_L": 44,
     "CON_R": 37,
     "POW_L": 43,
     "POW_R": 37,
@@ -39245,7 +39969,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 32,
+    "CON_L": 31,
     "CON_R": 35,
     "POW_L": 35,
     "POW_R": 42,
@@ -39255,7 +39979,7 @@
     "STL": 53,
     "BRS": 45,
     "BNT": 49,
-    "LAU": 46,
+    "LAU": 47,
     "PUL": 42,
     "FLD_RANGE": 44,
     "FLD_HANDS": 47,
@@ -39302,7 +40026,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 36,
     "POW_L": 39,
     "POW_R": 36,
@@ -39337,7 +40061,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 39
+    "uniformNumber": 68
    }
   },
   {
@@ -39359,7 +40083,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 36,
+    "CON_L": 35,
     "CON_R": 31,
     "POW_L": 32,
     "POW_R": 31,
@@ -39416,7 +40140,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 33,
+    "CON_L": 32,
     "CON_R": 38,
     "POW_L": 33,
     "POW_R": 38,
@@ -39700,7 +40424,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 58
+    "uniformNumber": 70
    }
   },
   {
@@ -39723,7 +40447,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 43,
     "POW_L": 34,
     "POW_R": 38,
@@ -39867,7 +40591,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 39,
     "POW_L": 36,
     "POW_R": 40,
@@ -39925,7 +40649,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 38,
     "POW_L": 37,
     "POW_R": 37,
@@ -39982,7 +40706,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 35,
+    "CON_L": 34,
     "CON_R": 38,
     "POW_L": 29,
     "POW_R": 34,
@@ -40205,7 +40929,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 35,
     "POW_L": 41,
     "POW_R": 36,
@@ -40262,9 +40986,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 34,
+    "CON_L": 33,
     "CON_R": 30,
-    "POW_L": 34,
+    "POW_L": 35,
     "POW_R": 32,
     "EYE": 33,
     "DIS": 32,
@@ -40273,7 +40997,7 @@
     "BRS": 49,
     "BNT": 46,
     "LAU": 48,
-    "PUL": 53,
+    "PUL": 54,
     "FLD_RANGE": 43,
     "FLD_HANDS": 54,
     "FLD_REACT": 45,
@@ -40486,7 +41210,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 32,
+    "CON_L": 31,
     "CON_R": 34,
     "POW_L": 27,
     "POW_R": 33,
@@ -40544,7 +41268,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 47,
+    "CON_L": 46,
     "CON_R": 52,
     "POW_L": 78,
     "POW_R": 81,
@@ -40858,11 +41582,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 34,
     "POW_L": 38,
-    "POW_R": 35,
-    "EYE": 32,
+    "POW_R": 36,
+    "EYE": 31,
     "DIS": 34,
     "SPD": 48,
     "STL": 49,
@@ -40915,7 +41639,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 41,
     "POW_L": 39,
     "POW_R": 44,
@@ -40972,7 +41696,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 33,
     "POW_L": 30,
     "POW_R": 30,
@@ -41030,7 +41754,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 39,
     "POW_L": 38,
     "POW_R": 40,
@@ -41065,7 +41789,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 33
+    "uniformNumber": 41
    }
   },
   {
@@ -41087,7 +41811,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 37,
     "POW_L": 37,
     "POW_R": 36,
@@ -41144,7 +41868,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 36,
+    "CON_L": 35,
     "CON_R": 32,
     "POW_L": 36,
     "POW_R": 35,
@@ -41201,7 +41925,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 36,
+    "CON_L": 35,
     "CON_R": 38,
     "POW_L": 31,
     "POW_R": 40,
@@ -41236,7 +41960,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 41
+    "uniformNumber": 51
    }
   },
   {
@@ -41777,7 +42501,7 @@
    },
    "pitching": {
     "STF": 51,
-    "CTL": 44,
+    "CTL": 45,
     "CMD": 48,
     "BRK": 50,
     "STA": 41,
@@ -42010,7 +42734,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 30,
+    "CON_L": 29,
     "CON_R": 28,
     "POW_L": 32,
     "POW_R": 28,
@@ -42150,7 +42874,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 35,
+    "CON_L": 34,
     "CON_R": 37,
     "POW_L": 33,
     "POW_R": 37,
@@ -42290,7 +43014,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 30,
+    "CON_L": 29,
     "CON_R": 32,
     "POW_L": 28,
     "POW_R": 29,
@@ -42348,7 +43072,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 35,
+    "CON_L": 34,
     "CON_R": 37,
     "POW_L": 31,
     "POW_R": 37,
@@ -42654,7 +43378,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 36,
     "POW_L": 35,
     "POW_R": 34,
@@ -42795,7 +43519,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 41,
+    "CON_L": 40,
     "CON_R": 37,
     "POW_L": 42,
     "POW_R": 39,
@@ -42939,7 +43663,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 37,
     "POW_L": 39,
     "POW_R": 37,
@@ -43079,7 +43803,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 36,
+    "CON_L": 35,
     "CON_R": 33,
     "POW_L": 37,
     "POW_R": 33,
@@ -43137,7 +43861,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 41,
     "POW_L": 37,
     "POW_R": 44,
@@ -43194,10 +43918,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 44,
+    "CON_L": 43,
     "CON_R": 41,
     "POW_L": 61,
-    "POW_R": 57,
+    "POW_R": 58,
     "EYE": 51,
     "DIS": 41,
     "SPD": 49,
@@ -43205,7 +43929,7 @@
     "BRS": 43,
     "BNT": 47,
     "LAU": 52,
-    "PUL": 48,
+    "PUL": 49,
     "FLD_RANGE": 73,
     "FLD_HANDS": 52,
     "FLD_REACT": 58,
@@ -43583,11 +44307,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 35,
+    "CON_L": 34,
     "CON_R": 39,
     "POW_L": 32,
     "POW_R": 39,
-    "EYE": 37,
+    "EYE": 36,
     "DIS": 37,
     "SPD": 63,
     "STL": 59,
@@ -43640,10 +44364,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 26,
+    "CON_L": 25,
     "CON_R": 30,
     "POW_L": 27,
-    "POW_R": 33,
+    "POW_R": 34,
     "EYE": 31,
     "DIS": 29,
     "SPD": 45,
@@ -43867,7 +44591,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 42,
     "POW_L": 34,
     "POW_R": 41,
@@ -44008,9 +44732,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 33,
-    "POW_L": 45,
+    "POW_L": 46,
     "POW_R": 42,
     "EYE": 37,
     "DIS": 32,
@@ -44397,7 +45121,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 40,
     "POW_L": 33,
     "POW_R": 34,
@@ -44455,7 +45179,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 35,
     "POW_L": 40,
     "POW_R": 39,
@@ -44577,6 +45301,89 @@
    }
   },
   {
+   "id": "kbo:p56437",
+   "nameKo": "황정현",
+   "birthDate": "2006-04-28",
+   "heightCm": 187,
+   "weightKg": 90,
+   "tendencies": {
+    "tempo": 0.4
+   },
+   "throws": "R",
+   "bats": "R",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 49
+   },
+   "batting": {
+    "CON_L": 26,
+    "CON_R": 34,
+    "POW_L": 28,
+    "POW_R": 22,
+    "EYE": 22,
+    "DIS": 19,
+    "SPD": 16,
+    "BRS": 23,
+    "STL": 28,
+    "FLD_RANGE": 17,
+    "FLD_HANDS": 24,
+    "FLD_REACT": 31,
+    "ARM_STR": 22,
+    "ARM_ACC": 20,
+    "BNT": 29,
+    "LAU": 23,
+    "PUL": 27,
+    "BLK": 31,
+    "POP": 21,
+    "LED": 20
+   },
+   "pitching": {
+    "STF": 30,
+    "CTL": 28,
+    "CMD": 30,
+    "BRK": 30,
+    "STA": 31,
+    "REC": 53,
+    "CLU": 46,
+    "HLD": 45,
+    "PFD": 72,
+    "DEC": 53,
+    "VS_L": 43,
+    "VS_R": 53
+   },
+   "fastballKmh": 142.6,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 34
+    },
+    {
+     "type": "FS",
+     "proficiency": 30
+    },
+    {
+     "type": "SI",
+     "proficiency": 30
+    }
+   ],
+   "hidden": {
+    "POT": 43,
+    "DUR": 66,
+    "WRK": 57,
+    "MEN": 37
+   },
+   "origin": "domestic",
+   "entryPath": "highschool",
+   "entryYear": 2026,
+   "career": {
+    "serviceDays": 0,
+    "military": "pending",
+    "uniformNumber": 137,
+    "developmental": true
+   }
+  },
+  {
    "id": "kbo:p56438",
    "nameKo": "박주영",
    "birthDate": "2007-07-11",
@@ -44615,7 +45422,7 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 38,
+    "STF": 39,
     "CTL": 37,
     "CMD": 40,
     "BRK": 39,
@@ -44852,7 +45659,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 38,
     "POW_L": 35,
     "POW_R": 38,
@@ -44910,10 +45717,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 44,
+    "CON_L": 43,
     "CON_R": 39,
     "POW_L": 36,
-    "POW_R": 33,
+    "POW_R": 34,
     "EYE": 37,
     "DIS": 40,
     "SPD": 48,
@@ -44967,7 +45774,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 31,
+    "CON_L": 30,
     "CON_R": 37,
     "POW_L": 28,
     "POW_R": 33,
@@ -45127,7 +45934,7 @@
     "LED": 34
    },
    "pitching": {
-    "STF": 50,
+    "STF": 51,
     "CTL": 43,
     "CMD": 47,
     "BRK": 50,
@@ -45144,7 +45951,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 49
+     "proficiency": 50
     },
     {
      "type": "CU",
@@ -45526,7 +46333,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 34,
+    "CON_L": 33,
     "CON_R": 30,
     "POW_L": 36,
     "POW_R": 31,
@@ -45561,7 +46368,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 70
+    "uniformNumber": 77
    }
   },
   {
@@ -45584,7 +46391,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 30,
+    "CON_L": 29,
     "CON_R": 35,
     "POW_L": 33,
     "POW_R": 37,
@@ -45619,7 +46426,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 71
+    "uniformNumber": 78
    }
   },
   {
@@ -45677,7 +46484,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 72
+    "uniformNumber": 79
    }
   },
   {
@@ -45700,7 +46507,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 47,
+    "CON_L": 46,
     "CON_R": 40,
     "POW_L": 35,
     "POW_R": 35,
@@ -45739,6 +46546,64 @@
    }
   },
   {
+   "id": "kbo:p56519",
+   "nameKo": "홍서연",
+   "birthDate": "2003-10-12",
+   "heightCm": 184,
+   "weightKg": 86,
+   "tendencies": {
+    "tempo": 0.53
+   },
+   "throws": "R",
+   "bats": "R",
+   "role": "fielder",
+   "primaryPosition": "SS",
+   "positions": {
+    "SS": 60,
+    "2B": 46,
+    "3B": 46,
+    "DH": 60
+   },
+   "batting": {
+    "CON_L": 44,
+    "CON_R": 40,
+    "POW_L": 37,
+    "POW_R": 35,
+    "EYE": 32,
+    "DIS": 38,
+    "SPD": 51,
+    "STL": 48,
+    "BRS": 47,
+    "BNT": 60,
+    "LAU": 45,
+    "PUL": 34,
+    "FLD_RANGE": 49,
+    "FLD_HANDS": 45,
+    "FLD_REACT": 53,
+    "ARM_STR": 57,
+    "ARM_ACC": 52,
+    "BLK": 22,
+    "POP": 27,
+    "LED": 30
+   },
+   "pitching": null,
+   "hidden": {
+    "POT": 35,
+    "DUR": 32,
+    "WRK": 31,
+    "MEN": 38
+   },
+   "origin": "domestic",
+   "entryPath": "college",
+   "entryYear": 2026,
+   "career": {
+    "serviceDays": 0,
+    "military": "pending",
+    "uniformNumber": 119,
+    "developmental": true
+   }
+  },
+  {
    "id": "kbo:p56520",
    "nameKo": "이건희",
    "birthDate": "2003-03-31",
@@ -45757,7 +46622,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 35,
     "POW_L": 39,
     "POW_R": 34,
@@ -45792,7 +46657,64 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 73
+    "uniformNumber": 80
+   }
+  },
+  {
+   "id": "kbo:p56522",
+   "nameKo": "하준서",
+   "birthDate": "2004-01-31",
+   "heightCm": 180,
+   "weightKg": 95,
+   "tendencies": {
+    "tempo": 0.68
+   },
+   "throws": "R",
+   "bats": "R",
+   "role": "fielder",
+   "primaryPosition": "C",
+   "positions": {
+    "C": 63,
+    "1B": 49,
+    "DH": 60
+   },
+   "batting": {
+    "CON_L": 36,
+    "CON_R": 36,
+    "POW_L": 36,
+    "POW_R": 37,
+    "EYE": 34,
+    "DIS": 34,
+    "SPD": 41,
+    "STL": 46,
+    "BRS": 40,
+    "BNT": 50,
+    "LAU": 46,
+    "PUL": 43,
+    "FLD_RANGE": 50,
+    "FLD_HANDS": 55,
+    "FLD_REACT": 53,
+    "ARM_STR": 53,
+    "ARM_ACC": 46,
+    "BLK": 63,
+    "POP": 54,
+    "LED": 49
+   },
+   "pitching": null,
+   "hidden": {
+    "POT": 48,
+    "DUR": 57,
+    "WRK": 51,
+    "MEN": 51
+   },
+   "origin": "domestic",
+   "entryPath": "college",
+   "entryYear": 2026,
+   "career": {
+    "serviceDays": 0,
+    "military": "pending",
+    "uniformNumber": 122,
+    "developmental": true
    }
   },
   {
@@ -45834,10 +46756,10 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 53,
-    "CTL": 53,
-    "CMD": 50,
-    "BRK": 51,
+    "STF": 55,
+    "CTL": 54,
+    "CMD": 51,
+    "BRK": 55,
     "STA": 63,
     "REC": 51,
     "CLU": 44,
@@ -45851,23 +46773,23 @@
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 49
+     "proficiency": 50
     },
     {
      "type": "FC",
-     "proficiency": 52
+     "proficiency": 56
     },
     {
      "type": "CH",
-     "proficiency": 39
+     "proficiency": 43
     },
     {
      "type": "CU",
-     "proficiency": 44
+     "proficiency": 48
     }
    ],
    "hidden": {
-    "POT": 51,
+    "POT": 53,
     "DUR": 50,
     "WRK": 47,
     "MEN": 49
@@ -45901,7 +46823,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 32,
+    "CON_L": 31,
     "CON_R": 28,
     "POW_L": 32,
     "POW_R": 31,
@@ -46211,7 +47133,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 39,
     "POW_L": 44,
     "POW_R": 41,
@@ -46246,7 +47168,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 74
+    "uniformNumber": 81
    }
   },
   {
@@ -46517,7 +47439,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 34,
     "POW_L": 43,
     "POW_R": 37,
@@ -46635,7 +47557,7 @@
     "serviceDays": 0,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 75
+    "uniformNumber": 82
    }
   },
   {
@@ -46741,7 +47663,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 38,
     "POW_L": 42,
     "POW_R": 39,
@@ -46881,7 +47803,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 33,
+    "CON_L": 32,
     "CON_R": 35,
     "POW_L": 33,
     "POW_R": 38,
@@ -46891,7 +47813,7 @@
     "STL": 54,
     "BRS": 51,
     "BNT": 50,
-    "LAU": 46,
+    "LAU": 47,
     "PUL": 45,
     "FLD_RANGE": 52,
     "FLD_HANDS": 54,
@@ -46971,7 +47893,7 @@
     "VS_L": 46,
     "VS_R": 53
    },
-   "fastballKmh": 140.0,
+   "fastballKmh": 140.1,
    "arsenal": [
     {
      "type": "FF",
@@ -47021,7 +47943,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 39,
     "POW_L": 37,
     "POW_R": 35,
@@ -47244,11 +48166,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 53,
+    "CON_L": 52,
     "CON_R": 60,
-    "POW_L": 61,
-    "POW_R": 66,
-    "EYE": 37,
+    "POW_L": 62,
+    "POW_R": 67,
+    "EYE": 36,
     "DIS": 48,
     "SPD": 40,
     "STL": 48,
@@ -47366,6 +48288,64 @@
    }
   },
   {
+   "id": "kbo:p56628",
+   "nameKo": "황석민",
+   "birthDate": "2002-09-23",
+   "heightCm": 173,
+   "weightKg": 76,
+   "tendencies": {
+    "tempo": 0.32
+   },
+   "throws": "R",
+   "bats": "R",
+   "role": "fielder",
+   "primaryPosition": "SS",
+   "positions": {
+    "SS": 63,
+    "2B": 49,
+    "3B": 49,
+    "DH": 60
+   },
+   "batting": {
+    "CON_L": 37,
+    "CON_R": 31,
+    "POW_L": 38,
+    "POW_R": 34,
+    "EYE": 34,
+    "DIS": 33,
+    "SPD": 54,
+    "STL": 51,
+    "BRS": 53,
+    "BNT": 46,
+    "LAU": 42,
+    "PUL": 42,
+    "FLD_RANGE": 55,
+    "FLD_HANDS": 46,
+    "FLD_REACT": 45,
+    "ARM_STR": 56,
+    "ARM_ACC": 52,
+    "BLK": 39,
+    "POP": 26,
+    "LED": 35
+   },
+   "pitching": null,
+   "hidden": {
+    "POT": 46,
+    "DUR": 62,
+    "WRK": 60,
+    "MEN": 59
+   },
+   "origin": "domestic",
+   "entryPath": "college",
+   "entryYear": 2026,
+   "career": {
+    "serviceDays": 0,
+    "military": "pending",
+    "uniformNumber": 127,
+    "developmental": true
+   }
+  },
+  {
    "id": "kbo:p56633",
    "nameKo": "지현",
    "birthDate": "2007-07-13",
@@ -47471,11 +48451,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 30,
+    "CON_L": 29,
     "CON_R": 27,
     "POW_L": 38,
     "POW_R": 33,
-    "EYE": 34,
+    "EYE": 33,
     "DIS": 26,
     "SPD": 50,
     "STL": 47,
@@ -47528,7 +48508,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 36,
     "POW_L": 41,
     "POW_R": 38,
@@ -47586,7 +48566,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 38,
     "POW_L": 37,
     "POW_R": 37,
@@ -47643,7 +48623,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 44,
+    "CON_L": 43,
     "CON_R": 39,
     "POW_L": 43,
     "POW_R": 39,
@@ -47700,14 +48680,14 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 31,
     "POW_L": 34,
-    "POW_R": 34,
-    "EYE": 40,
+    "POW_R": 35,
+    "EYE": 39,
     "DIS": 31,
     "SPD": 58,
-    "STL": 59,
+    "STL": 58,
     "BRS": 47,
     "BNT": 50,
     "LAU": 48,
@@ -47757,7 +48737,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 36,
+    "CON_L": 35,
     "CON_R": 39,
     "POW_L": 36,
     "POW_R": 40,
@@ -47875,7 +48855,7 @@
     "serviceDays": 0,
     "military": "pending",
     "uniformNumber": 45,
-    "developmental": false
+    "developmental": true
    }
   },
   {
@@ -48067,7 +49047,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 30,
+    "CON_L": 29,
     "CON_R": 32,
     "POW_L": 30,
     "POW_R": 36,
@@ -48208,7 +49188,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 33,
     "POW_L": 37,
     "POW_R": 35,
@@ -48265,7 +49245,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 34,
+    "CON_L": 33,
     "CON_R": 40,
     "POW_L": 39,
     "POW_R": 44,
@@ -48322,7 +49302,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 38,
     "POW_L": 43,
     "POW_R": 41,
@@ -48462,7 +49442,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 45,
+    "CON_L": 44,
     "CON_R": 36,
     "POW_L": 34,
     "POW_R": 33,
@@ -48496,8 +49476,8 @@
    "career": {
     "serviceDays": 27,
     "military": "pending",
-    "uniformNumber": 60,
-    "developmental": false
+    "developmental": false,
+    "uniformNumber": 70
    }
   },
   {
@@ -48606,7 +49586,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 26,
+    "CON_L": 25,
     "CON_R": 28,
     "POW_L": 24,
     "POW_R": 32,
@@ -48663,7 +49643,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 35,
+    "CON_L": 34,
     "CON_R": 39,
     "POW_L": 34,
     "POW_R": 42,
@@ -48741,7 +49721,7 @@
    },
    "pitching": {
     "STF": 48,
-    "CTL": 48,
+    "CTL": 49,
     "CMD": 49,
     "BRK": 48,
     "STA": 61,
@@ -48753,7 +49733,7 @@
     "VS_L": 57,
     "VS_R": 41
    },
-   "fastballKmh": 139.2,
+   "fastballKmh": 139.3,
    "arsenal": [
     {
      "type": "FF",
@@ -48808,12 +49788,12 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 51,
+    "CON_L": 50,
     "CON_R": 52,
     "POW_L": 35,
     "POW_R": 43,
     "EYE": 45,
-    "DIS": 51,
+    "DIS": 50,
     "SPD": 56,
     "STL": 58,
     "BRS": 57,
@@ -48948,9 +49928,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 46,
-    "POW_L": 34,
+    "POW_L": 35,
     "POW_R": 40,
     "EYE": 33,
     "DIS": 39,
@@ -49005,7 +49985,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 41,
+    "CON_L": 40,
     "CON_R": 39,
     "POW_L": 42,
     "POW_R": 40,
@@ -49315,7 +50295,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 31,
     "POW_L": 35,
     "POW_R": 33,
@@ -49372,7 +50352,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 32,
+    "CON_L": 31,
     "CON_R": 35,
     "POW_L": 33,
     "POW_R": 36,
@@ -49407,7 +50387,7 @@
     "serviceDays": 9,
     "military": "pending",
     "uniformNumber": 66,
-    "developmental": false
+    "developmental": true
    }
   },
   {
@@ -49683,7 +50663,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 33,
+    "CON_L": 32,
     "CON_R": 39,
     "POW_L": 33,
     "POW_R": 39,
@@ -49773,7 +50753,7 @@
     "VS_L": 47,
     "VS_R": 54
    },
-   "fastballKmh": 140.9,
+   "fastballKmh": 141.0,
    "arsenal": [
     {
      "type": "FF",
@@ -49823,7 +50803,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 32,
     "POW_L": 37,
     "POW_R": 35,
@@ -49880,7 +50860,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 36,
     "POW_L": 38,
     "POW_R": 37,
@@ -50024,7 +51004,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 30,
+    "CON_L": 29,
     "CON_R": 38,
     "POW_L": 36,
     "POW_R": 39,
@@ -50081,7 +51061,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 36,
+    "CON_L": 35,
     "CON_R": 31,
     "POW_L": 37,
     "POW_R": 37,
@@ -50116,7 +51096,7 @@
     "serviceDays": 0,
     "military": "pending",
     "uniformNumber": 49,
-    "developmental": false
+    "developmental": true
    }
   },
   {
@@ -50138,7 +51118,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 33,
+    "CON_L": 32,
     "CON_R": 36,
     "POW_L": 33,
     "POW_R": 35,
@@ -50148,7 +51128,7 @@
     "STL": 59,
     "BRS": 51,
     "BNT": 54,
-    "LAU": 40,
+    "LAU": 41,
     "PUL": 38,
     "FLD_RANGE": 50,
     "FLD_HANDS": 53,
@@ -50196,7 +51176,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 47,
+    "CON_L": 46,
     "CON_R": 43,
     "POW_L": 47,
     "POW_R": 44,
@@ -50340,7 +51320,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 35,
     "POW_L": 37,
     "POW_R": 35,
@@ -50351,7 +51331,7 @@
     "BRS": 39,
     "BNT": 54,
     "LAU": 46,
-    "PUL": 42,
+    "PUL": 43,
     "FLD_RANGE": 51,
     "FLD_HANDS": 52,
     "FLD_REACT": 47,
@@ -50563,7 +51543,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 44,
+    "CON_L": 43,
     "CON_R": 36,
     "POW_L": 41,
     "POW_R": 36,
@@ -50704,7 +51684,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 37,
     "POW_L": 40,
     "POW_R": 36,
@@ -50932,7 +51912,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 44,
+    "CON_L": 43,
     "CON_R": 46,
     "POW_L": 39,
     "POW_R": 46,
@@ -50997,7 +51977,7 @@
     "DIS": 44,
     "SPD": 48,
     "STL": 47,
-    "BRS": 47,
+    "BRS": 48,
     "BNT": 59,
     "LAU": 43,
     "PUL": 57,
@@ -51047,7 +52027,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 34,
+    "CON_L": 33,
     "CON_R": 39,
     "POW_L": 35,
     "POW_R": 38,
@@ -51525,9 +52505,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 46,
+    "CON_L": 45,
     "CON_R": 43,
-    "POW_L": 51,
+    "POW_L": 52,
     "POW_R": 51,
     "EYE": 44,
     "DIS": 40,
@@ -51643,7 +52623,7 @@
     "serviceDays": 464,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 76
+    "uniformNumber": 83
    }
   },
   {
@@ -51809,7 +52789,7 @@
     "serviceDays": 386,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 73
+    "uniformNumber": 75
    }
   },
   {
@@ -51864,7 +52844,7 @@
     "VS_L": 47,
     "VS_R": 56
    },
-   "fastballKmh": 140.5,
+   "fastballKmh": 140.6,
    "arsenal": [
     {
      "type": "FF",
@@ -51918,11 +52898,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 49,
+    "CON_L": 48,
     "CON_R": 47,
     "POW_L": 52,
     "POW_R": 49,
-    "EYE": 41,
+    "EYE": 40,
     "DIS": 44,
     "SPD": 31,
     "STL": 47,
@@ -52091,7 +53071,7 @@
     "VS_L": 44,
     "VS_R": 59
    },
-   "fastballKmh": 134.0,
+   "fastballKmh": 134.1,
    "arsenal": [
     {
      "type": "FF",
@@ -52145,7 +53125,7 @@
     "CON_R": 44,
     "POW_L": 35,
     "POW_R": 40,
-    "EYE": 39,
+    "EYE": 38,
     "DIS": 41,
     "SPD": 37,
     "STL": 48,
@@ -52198,12 +53178,12 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 53,
+    "CON_L": 52,
     "CON_R": 48,
     "POW_L": 46,
-    "POW_R": 44,
+    "POW_R": 45,
     "EYE": 39,
-    "DIS": 47,
+    "DIS": 46,
     "SPD": 42,
     "STL": 43,
     "BRS": 50,
@@ -52315,8 +53295,8 @@
    "career": {
     "serviceDays": 783,
     "military": "completed",
-    "uniformNumber": 52,
-    "developmental": false
+    "developmental": false,
+    "uniformNumber": 55
    }
   },
   {
@@ -52371,7 +53351,7 @@
     "VS_L": 48,
     "VS_R": 58
    },
-   "fastballKmh": 142.3,
+   "fastballKmh": 142.4,
    "arsenal": [
     {
      "type": "FF",
@@ -52506,7 +53486,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 55,
+    "CON_L": 54,
     "CON_R": 58,
     "POW_L": 40,
     "POW_R": 45,
@@ -52529,7 +53509,7 @@
    },
    "pitching": null,
    "hidden": {
-    "POT": 51,
+    "POT": 50,
     "DUR": 60,
     "WRK": 73,
     "MEN": 47
@@ -52563,7 +53543,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 40,
     "POW_L": 36,
     "POW_R": 39,
@@ -52620,7 +53600,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 44,
+    "CON_L": 43,
     "CON_R": 41,
     "POW_L": 46,
     "POW_R": 41,
@@ -52742,6 +53722,89 @@
    }
   },
   {
+   "id": "kbo:p62363",
+   "nameKo": "한현희",
+   "birthDate": "1993-06-25",
+   "heightCm": 182,
+   "weightKg": 98,
+   "tendencies": {
+    "tempo": 0.42
+   },
+   "throws": "R",
+   "bats": "R",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 70
+   },
+   "batting": {
+    "CON_L": 24,
+    "CON_R": 22,
+    "POW_L": 24,
+    "POW_R": 19,
+    "EYE": 20,
+    "DIS": 28,
+    "SPD": 23,
+    "BRS": 27,
+    "STL": 14,
+    "FLD_RANGE": 25,
+    "FLD_HANDS": 18,
+    "FLD_REACT": 21,
+    "ARM_STR": 22,
+    "ARM_ACC": 12,
+    "BNT": 21,
+    "LAU": 23,
+    "PUL": 25,
+    "BLK": 30,
+    "POP": 21,
+    "LED": 28
+   },
+   "pitching": {
+    "STF": 44,
+    "CTL": 45,
+    "CMD": 45,
+    "BRK": 44,
+    "STA": 50,
+    "REC": 49,
+    "CLU": 43,
+    "HLD": 55,
+    "PFD": 50,
+    "DEC": 60,
+    "VS_L": 41,
+    "VS_R": 64
+   },
+   "fastballKmh": 134.8,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 50
+    },
+    {
+     "type": "SI",
+     "proficiency": 41
+    },
+    {
+     "type": "SL",
+     "proficiency": 28
+    }
+   ],
+   "hidden": {
+    "POT": 48,
+    "DUR": 25,
+    "WRK": 67,
+    "MEN": 37
+   },
+   "origin": "domestic",
+   "entryPath": "highschool",
+   "entryYear": 2012,
+   "career": {
+    "serviceDays": 816,
+    "military": "completed",
+    "uniformNumber": 1,
+    "developmental": false
+   }
+  },
+  {
    "id": "kbo:p62404",
    "nameKo": "구자욱",
    "birthDate": "1993-02-12",
@@ -52760,19 +53823,19 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 68,
+    "CON_L": 67,
     "CON_R": 74,
     "POW_L": 56,
     "POW_R": 64,
     "EYE": 66,
     "DIS": 60,
-    "SPD": 44,
+    "SPD": 45,
     "STL": 42,
     "BRS": 41,
     "BNT": 39,
-    "LAU": 59,
-    "PUL": 52,
-    "FLD_RANGE": 38,
+    "LAU": 60,
+    "PUL": 53,
+    "FLD_RANGE": 39,
     "FLD_HANDS": 37,
     "FLD_REACT": 41,
     "ARM_STR": 48,
@@ -52818,7 +53881,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 54,
+    "CON_L": 53,
     "CON_R": 62,
     "POW_L": 42,
     "POW_R": 45,
@@ -52958,7 +54021,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 30,
+    "CON_L": 29,
     "CON_R": 37,
     "POW_L": 31,
     "POW_R": 36,
@@ -53016,7 +54079,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 45,
+    "CON_L": 44,
     "CON_R": 48,
     "POW_L": 40,
     "POW_R": 47,
@@ -53050,8 +54113,8 @@
    "career": {
     "serviceDays": 1374,
     "military": "completed",
-    "uniformNumber": 30,
-    "developmental": false
+    "developmental": false,
+    "uniformNumber": 62
    }
   },
   {
@@ -53158,11 +54221,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 45,
     "POW_L": 39,
     "POW_R": 44,
-    "EYE": 43,
+    "EYE": 42,
     "DIS": 38,
     "SPD": 39,
     "STL": 45,
@@ -53215,7 +54278,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 44,
     "POW_L": 34,
     "POW_R": 40,
@@ -53355,7 +54418,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 36,
+    "CON_L": 35,
     "CON_R": 43,
     "POW_L": 36,
     "POW_R": 38,
@@ -53390,7 +54453,7 @@
     "serviceDays": 606,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 77
+    "uniformNumber": 84
    }
   },
   {
@@ -53412,12 +54475,12 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 45,
+    "CON_L": 44,
     "CON_R": 47,
     "POW_L": 46,
     "POW_R": 50,
     "EYE": 53,
-    "DIS": 48,
+    "DIS": 47,
     "SPD": 34,
     "STL": 49,
     "BRS": 46,
@@ -53470,7 +54533,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 61,
+    "CON_L": 60,
     "CON_R": 69,
     "POW_L": 50,
     "POW_R": 53,
@@ -53478,7 +54541,7 @@
     "DIS": 60,
     "SPD": 64,
     "STL": 68,
-    "BRS": 59,
+    "BRS": 60,
     "BNT": 47,
     "LAU": 48,
     "PUL": 45,
@@ -53528,7 +54591,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 45,
+    "CON_L": 44,
     "CON_R": 46,
     "POW_L": 46,
     "POW_R": 50,
@@ -53539,7 +54602,7 @@
     "BRS": 45,
     "BNT": 56,
     "LAU": 50,
-    "PUL": 45,
+    "PUL": 46,
     "FLD_RANGE": 41,
     "FLD_HANDS": 44,
     "FLD_REACT": 43,
@@ -53586,7 +54649,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 50,
+    "CON_L": 49,
     "CON_R": 44,
     "POW_L": 51,
     "POW_R": 43,
@@ -53643,7 +54706,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 45,
+    "CON_L": 44,
     "CON_R": 47,
     "POW_L": 62,
     "POW_R": 70,
@@ -53785,7 +54848,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 49,
+    "CON_L": 48,
     "CON_R": 44,
     "POW_L": 58,
     "POW_R": 56,
@@ -53925,7 +54988,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 44,
+    "CON_L": 43,
     "CON_R": 40,
     "POW_L": 40,
     "POW_R": 39,
@@ -54065,7 +55128,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 42,
     "POW_L": 44,
     "POW_R": 47,
@@ -54123,7 +55186,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 57,
+    "CON_L": 56,
     "CON_R": 55,
     "POW_L": 50,
     "POW_R": 45,
@@ -54134,7 +55197,7 @@
     "BRS": 47,
     "BNT": 43,
     "LAU": 34,
-    "PUL": 46,
+    "PUL": 47,
     "FLD_RANGE": 55,
     "FLD_HANDS": 53,
     "FLD_REACT": 62,
@@ -54512,10 +55575,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 51,
+    "CON_L": 50,
     "CON_R": 46,
     "POW_L": 44,
-    "POW_R": 41,
+    "POW_R": 42,
     "EYE": 45,
     "DIS": 44,
     "SPD": 27,
@@ -54901,11 +55964,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 57,
+    "CON_L": 56,
     "CON_R": 52,
     "POW_L": 51,
-    "POW_R": 46,
-    "EYE": 67,
+    "POW_R": 47,
+    "EYE": 66,
     "DIS": 62,
     "SPD": 41,
     "STL": 43,
@@ -54980,7 +56043,7 @@
    "pitching": {
     "STF": 58,
     "CTL": 68,
-    "CMD": 59,
+    "CMD": 60,
     "BRK": 57,
     "STA": 65,
     "REC": 41,
@@ -55046,7 +56109,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 53,
+    "CON_L": 52,
     "CON_R": 59,
     "POW_L": 37,
     "POW_R": 41,
@@ -55104,7 +56167,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 56,
+    "CON_L": 55,
     "CON_R": 49,
     "POW_L": 47,
     "POW_R": 43,
@@ -55161,12 +56224,12 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
+    "CON_L": 42,
     "CON_R": 41,
     "POW_L": 47,
     "POW_R": 43,
-    "EYE": 45,
-    "DIS": 43,
+    "EYE": 44,
+    "DIS": 42,
     "SPD": 38,
     "STL": 48,
     "BRS": 40,
@@ -55333,7 +56396,7 @@
     "VS_L": 45,
     "VS_R": 53
    },
-   "fastballKmh": 142.2,
+   "fastballKmh": 142.3,
    "arsenal": [
     {
      "type": "FF",
@@ -55387,7 +56450,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 48,
+    "CON_L": 47,
     "CON_R": 43,
     "POW_L": 48,
     "POW_R": 44,
@@ -55445,7 +56508,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
+    "CON_L": 42,
     "CON_R": 50,
     "POW_L": 36,
     "POW_R": 47,
@@ -55503,11 +56566,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 46,
+    "CON_L": 45,
     "CON_R": 44,
     "POW_L": 52,
     "POW_R": 46,
-    "EYE": 50,
+    "EYE": 49,
     "DIS": 47,
     "SPD": 48,
     "STL": 46,
@@ -55564,7 +56627,7 @@
     "CON_R": 38,
     "POW_L": 55,
     "POW_R": 52,
-    "EYE": 41,
+    "EYE": 40,
     "DIS": 39,
     "SPD": 42,
     "STL": 47,
@@ -55618,7 +56681,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 45,
+    "CON_L": 44,
     "CON_R": 41,
     "POW_L": 46,
     "POW_R": 43,
@@ -55763,7 +56826,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 44,
+    "CON_L": 43,
     "CON_R": 39,
     "POW_L": 47,
     "POW_R": 45,
@@ -55798,7 +56861,7 @@
     "serviceDays": 456,
     "military": "completed",
     "developmental": false,
-    "uniformNumber": 1
+    "uniformNumber": 9
    }
   },
   {
@@ -55821,7 +56884,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 41,
+    "CON_L": 40,
     "CON_R": 40,
     "POW_L": 52,
     "POW_R": 54,
@@ -55831,7 +56894,7 @@
     "STL": 53,
     "BRS": 44,
     "BNT": 55,
-    "LAU": 54,
+    "LAU": 55,
     "PUL": 57,
     "FLD_RANGE": 60,
     "FLD_HANDS": 56,
@@ -55966,7 +57029,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
+    "CON_L": 42,
     "CON_R": 36,
     "POW_L": 49,
     "POW_R": 44,
@@ -56025,10 +57088,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 51,
+    "CON_L": 50,
     "CON_R": 48,
-    "POW_L": 44,
-    "POW_R": 40,
+    "POW_L": 45,
+    "POW_R": 41,
     "EYE": 42,
     "DIS": 43,
     "SPD": 42,
@@ -56082,11 +57145,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 48,
+    "CON_L": 47,
     "CON_R": 39,
     "POW_L": 41,
-    "POW_R": 36,
-    "EYE": 49,
+    "POW_R": 37,
+    "EYE": 48,
     "DIS": 45,
     "SPD": 42,
     "STL": 44,
@@ -56283,7 +57346,7 @@
     "serviceDays": 414,
     "military": "completed",
     "developmental": false,
-    "uniformNumber": 51
+    "uniformNumber": 59
    }
   },
   {
@@ -56306,7 +57369,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 60,
+    "CON_L": 59,
     "CON_R": 59,
     "POW_L": 48,
     "POW_R": 43,
@@ -56446,11 +57509,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 33,
     "POW_L": 33,
     "POW_R": 30,
-    "EYE": 32,
+    "EYE": 31,
     "DIS": 33,
     "SPD": 34,
     "STL": 50,
@@ -56587,9 +57650,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 48,
+    "CON_L": 47,
     "CON_R": 51,
-    "POW_L": 39,
+    "POW_L": 40,
     "POW_R": 41,
     "EYE": 37,
     "DIS": 45,
@@ -56610,7 +57673,7 @@
    },
    "pitching": null,
    "hidden": {
-    "POT": 41,
+    "POT": 40,
     "DUR": 64,
     "WRK": 69,
     "MEN": 27
@@ -56727,11 +57790,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
+    "CON_L": 42,
     "CON_R": 45,
     "POW_L": 39,
     "POW_R": 41,
-    "EYE": 36,
+    "EYE": 35,
     "DIS": 40,
     "SPD": 46,
     "STL": 47,
@@ -56817,7 +57880,7 @@
     "VS_L": 50,
     "VS_R": 57
    },
-   "fastballKmh": 142.3,
+   "fastballKmh": 142.4,
    "arsenal": [
     {
      "type": "FF",
@@ -57282,7 +58345,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 36,
+    "CON_L": 35,
     "CON_R": 44,
     "POW_L": 33,
     "POW_R": 38,
@@ -57340,7 +58403,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 54,
+    "CON_L": 53,
     "CON_R": 58,
     "POW_L": 35,
     "POW_R": 43,
@@ -57351,7 +58414,7 @@
     "BRS": 50,
     "BNT": 52,
     "LAU": 47,
-    "PUL": 43,
+    "PUL": 44,
     "FLD_RANGE": 55,
     "FLD_HANDS": 54,
     "FLD_REACT": 46,
@@ -57397,9 +58460,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
+    "CON_L": 42,
     "CON_R": 37,
-    "POW_L": 37,
+    "POW_L": 38,
     "POW_R": 35,
     "EYE": 37,
     "DIS": 38,
@@ -57708,11 +58771,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 35,
+    "CON_L": 34,
     "CON_R": 38,
     "POW_L": 32,
     "POW_R": 35,
-    "EYE": 41,
+    "EYE": 40,
     "DIS": 39,
     "SPD": 49,
     "STL": 54,
@@ -57786,7 +58849,7 @@
    },
    "pitching": {
     "STF": 50,
-    "CTL": 46,
+    "CTL": 47,
     "CMD": 50,
     "BRK": 50,
     "STA": 59,
@@ -57814,7 +58877,7 @@
     }
    ],
    "hidden": {
-    "POT": 43,
+    "POT": 44,
     "DUR": 46,
     "WRK": 65,
     "MEN": 46
@@ -57931,18 +58994,18 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 49,
+    "CON_L": 48,
     "CON_R": 44,
     "POW_L": 56,
     "POW_R": 52,
-    "EYE": 64,
+    "EYE": 63,
     "DIS": 51,
     "SPD": 43,
     "STL": 39,
     "BRS": 42,
     "BNT": 43,
     "LAU": 43,
-    "PUL": 52,
+    "PUL": 53,
     "FLD_RANGE": 49,
     "FLD_HANDS": 56,
     "FLD_REACT": 49,
@@ -57966,6 +59029,63 @@
     "serviceDays": 920,
     "military": "completed",
     "uniformNumber": 61,
+    "developmental": false
+   }
+  },
+  {
+   "id": "kbo:p65610",
+   "nameKo": "황대인",
+   "birthDate": "1996-02-10",
+   "heightCm": 178,
+   "weightKg": 100,
+   "tendencies": {
+    "tempo": 0.37
+   },
+   "throws": "R",
+   "bats": "R",
+   "role": "fielder",
+   "primaryPosition": "1B",
+   "positions": {
+    "1B": 62,
+    "LF": 48,
+    "DH": 60
+   },
+   "batting": {
+    "CON_L": 41,
+    "CON_R": 38,
+    "POW_L": 42,
+    "POW_R": 37,
+    "EYE": 43,
+    "DIS": 41,
+    "SPD": 47,
+    "STL": 43,
+    "BRS": 39,
+    "BNT": 42,
+    "LAU": 38,
+    "PUL": 56,
+    "FLD_RANGE": 51,
+    "FLD_HANDS": 48,
+    "FLD_REACT": 52,
+    "ARM_STR": 43,
+    "ARM_ACC": 48,
+    "BLK": 30,
+    "POP": 17,
+    "LED": 27
+   },
+   "pitching": null,
+   "hidden": {
+    "POT": 43,
+    "DUR": 43,
+    "WRK": 61,
+    "MEN": 55
+   },
+   "origin": "domestic",
+   "entryPath": "highschool",
+   "entryYear": 2015,
+   "career": {
+    "serviceDays": 586,
+    "military": "completed",
+    "uniformNumber": 34,
     "developmental": false
    }
   },
@@ -58104,7 +59224,7 @@
     "VS_L": 45,
     "VS_R": 56
    },
-   "fastballKmh": 133.6,
+   "fastballKmh": 133.7,
    "arsenal": [
     {
      "type": "FF",
@@ -58155,11 +59275,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 49,
+    "CON_L": 48,
     "CON_R": 45,
     "POW_L": 53,
     "POW_R": 48,
-    "EYE": 40,
+    "EYE": 39,
     "DIS": 38,
     "SPD": 46,
     "STL": 59,
@@ -58308,7 +59428,7 @@
     "BRS": 52,
     "BNT": 61,
     "LAU": 55,
-    "PUL": 43,
+    "PUL": 44,
     "FLD_RANGE": 45,
     "FLD_HANDS": 46,
     "FLD_REACT": 42,
@@ -58332,7 +59452,7 @@
     "serviceDays": 822,
     "military": "completed",
     "developmental": false,
-    "uniformNumber": 70
+    "uniformNumber": 71
    }
   },
   {
@@ -58603,10 +59723,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 45,
+    "CON_L": 44,
     "CON_R": 45,
-    "POW_L": 44,
-    "POW_R": 53,
+    "POW_L": 45,
+    "POW_R": 54,
     "EYE": 55,
     "DIS": 49,
     "SPD": 50,
@@ -58767,7 +59887,7 @@
     "LED": 27
    },
    "pitching": {
-    "STF": 47,
+    "STF": 48,
     "CTL": 45,
     "CMD": 46,
     "BRK": 47,
@@ -59061,6 +60181,64 @@
    }
   },
   {
+   "id": "kbo:p66108",
+   "nameKo": "홍창기",
+   "birthDate": "1993-11-21",
+   "heightCm": 189,
+   "weightKg": 94,
+   "tendencies": {
+    "tempo": 0.61
+   },
+   "throws": "R",
+   "bats": "L",
+   "role": "fielder",
+   "primaryPosition": "RF",
+   "positions": {
+    "RF": 65,
+    "CF": 58,
+    "LF": 51,
+    "DH": 60
+   },
+   "batting": {
+    "CON_L": 48,
+    "CON_R": 53,
+    "POW_L": 36,
+    "POW_R": 40,
+    "EYE": 71,
+    "DIS": 60,
+    "SPD": 44,
+    "STL": 47,
+    "BRS": 56,
+    "BNT": 47,
+    "LAU": 46,
+    "PUL": 54,
+    "FLD_RANGE": 52,
+    "FLD_HANDS": 60,
+    "FLD_REACT": 53,
+    "ARM_STR": 52,
+    "ARM_ACC": 47,
+    "BLK": 25,
+    "POP": 30,
+    "LED": 32
+   },
+   "pitching": null,
+   "hidden": {
+    "POT": 57,
+    "DUR": 74,
+    "WRK": 53,
+    "MEN": 50
+   },
+   "origin": "domestic",
+   "entryPath": "college",
+   "entryYear": 2016,
+   "career": {
+    "serviceDays": 1010,
+    "military": "completed",
+    "developmental": false,
+    "uniformNumber": 7
+   }
+  },
+  {
    "id": "kbo:p66112",
    "nameKo": "김기연",
    "birthDate": "1997-09-07",
@@ -59079,7 +60257,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 53,
+    "CON_L": 52,
     "CON_R": 45,
     "POW_L": 43,
     "POW_R": 41,
@@ -59090,7 +60268,7 @@
     "BRS": 43,
     "BNT": 54,
     "LAU": 39,
-    "PUL": 42,
+    "PUL": 43,
     "FLD_RANGE": 47,
     "FLD_HANDS": 45,
     "FLD_REACT": 49,
@@ -59219,8 +60397,8 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
-    "CON_R": 42,
+    "CON_L": 42,
+    "CON_R": 43,
     "POW_L": 38,
     "POW_R": 34,
     "EYE": 43,
@@ -59277,11 +60455,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 52,
+    "CON_L": 51,
     "CON_R": 60,
     "POW_L": 37,
     "POW_R": 43,
-    "EYE": 48,
+    "EYE": 47,
     "DIS": 53,
     "SPD": 69,
     "STL": 68,
@@ -59334,11 +60512,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 32,
+    "CON_L": 31,
     "CON_R": 38,
     "POW_L": 38,
     "POW_R": 42,
-    "EYE": 33,
+    "EYE": 32,
     "DIS": 30,
     "SPD": 53,
     "STL": 49,
@@ -59424,7 +60602,7 @@
     "VS_L": 47,
     "VS_R": 56
    },
-   "fastballKmh": 148.0,
+   "fastballKmh": 148.1,
    "arsenal": [
     {
      "type": "FF",
@@ -59474,10 +60652,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 41,
     "POW_L": 36,
-    "POW_R": 38,
+    "POW_R": 39,
     "EYE": 40,
     "DIS": 39,
     "SPD": 44,
@@ -59532,7 +60710,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 31,
     "POW_L": 46,
     "POW_R": 43,
@@ -59650,7 +60828,7 @@
     "serviceDays": 315,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 78
+    "uniformNumber": 85
    }
   },
   {
@@ -59673,10 +60851,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 61,
+    "CON_L": 60,
     "CON_R": 61,
     "POW_L": 42,
-    "POW_R": 50,
+    "POW_R": 51,
     "EYE": 56,
     "DIS": 58,
     "SPD": 59,
@@ -59815,7 +60993,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 44,
+    "CON_L": 43,
     "CON_R": 48,
     "POW_L": 40,
     "POW_R": 45,
@@ -59873,7 +61051,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 47,
+    "CON_L": 46,
     "CON_R": 41,
     "POW_L": 47,
     "POW_R": 49,
@@ -59930,7 +61108,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 36,
+    "CON_L": 35,
     "CON_R": 39,
     "POW_L": 36,
     "POW_R": 42,
@@ -59989,7 +61167,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 54,
+    "CON_L": 53,
     "CON_R": 52,
     "POW_L": 55,
     "POW_R": 52,
@@ -60047,7 +61225,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 44,
     "POW_L": 49,
     "POW_R": 55,
@@ -60104,11 +61282,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 41,
+    "CON_L": 40,
     "CON_R": 37,
     "POW_L": 37,
     "POW_R": 34,
-    "EYE": 40,
+    "EYE": 39,
     "DIS": 41,
     "SPD": 40,
     "STL": 50,
@@ -60161,10 +61339,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 39,
-    "POW_L": 37,
-    "POW_R": 36,
+    "POW_L": 38,
+    "POW_R": 37,
     "EYE": 33,
     "DIS": 38,
     "SPD": 40,
@@ -60302,11 +61480,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 45,
+    "CON_L": 44,
     "CON_R": 40,
     "POW_L": 48,
-    "POW_R": 41,
-    "EYE": 46,
+    "POW_R": 42,
+    "EYE": 45,
     "DIS": 40,
     "SPD": 54,
     "STL": 54,
@@ -60444,7 +61622,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 48,
     "POW_L": 35,
     "POW_R": 42,
@@ -60483,6 +61661,64 @@
    }
   },
   {
+   "id": "kbo:p67005",
+   "nameKo": "홍현빈",
+   "birthDate": "1997-08-29",
+   "heightCm": 174,
+   "weightKg": 70,
+   "tendencies": {
+    "tempo": 0.46
+   },
+   "throws": "R",
+   "bats": "L",
+   "role": "fielder",
+   "primaryPosition": "CF",
+   "positions": {
+    "CF": 62,
+    "LF": 48,
+    "RF": 48,
+    "DH": 60
+   },
+   "batting": {
+    "CON_L": 32,
+    "CON_R": 36,
+    "POW_L": 36,
+    "POW_R": 41,
+    "EYE": 37,
+    "DIS": 33,
+    "SPD": 50,
+    "STL": 45,
+    "BRS": 44,
+    "BNT": 52,
+    "LAU": 51,
+    "PUL": 49,
+    "FLD_RANGE": 50,
+    "FLD_HANDS": 51,
+    "FLD_REACT": 44,
+    "ARM_STR": 53,
+    "ARM_ACC": 54,
+    "BLK": 27,
+    "POP": 24,
+    "LED": 24
+   },
+   "pitching": null,
+   "hidden": {
+    "POT": 30,
+    "DUR": 55,
+    "WRK": 64,
+    "MEN": 42
+   },
+   "origin": "domestic",
+   "entryPath": "highschool",
+   "entryYear": 2017,
+   "career": {
+    "serviceDays": 445,
+    "military": "completed",
+    "uniformNumber": 51,
+    "developmental": false
+   }
+  },
+  {
    "id": "kbo:p67006",
    "nameKo": "안치영",
    "birthDate": "1998-05-29",
@@ -60501,11 +61737,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 36,
+    "CON_L": 35,
     "CON_R": 37,
     "POW_L": 34,
     "POW_R": 41,
-    "EYE": 45,
+    "EYE": 44,
     "DIS": 39,
     "SPD": 51,
     "STL": 52,
@@ -60807,7 +62043,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 33,
     "POW_L": 39,
     "POW_R": 34,
@@ -60949,7 +62185,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 45,
+    "CON_L": 44,
     "CON_R": 41,
     "POW_L": 46,
     "POW_R": 43,
@@ -61039,7 +62275,7 @@
     "VS_L": 46,
     "VS_R": 50
    },
-   "fastballKmh": 141.1,
+   "fastballKmh": 141.2,
    "arsenal": [
     {
      "type": "FF",
@@ -61398,7 +62634,7 @@
     "serviceDays": 106,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 51
+    "uniformNumber": 58
    }
   },
   {
@@ -61536,7 +62772,7 @@
     "VS_L": 50,
     "VS_R": 57
    },
-   "fastballKmh": 141.3,
+   "fastballKmh": 141.4,
    "arsenal": [
     {
      "type": "FF",
@@ -61670,12 +62906,12 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 57,
+    "CON_L": 56,
     "CON_R": 62,
     "POW_L": 45,
     "POW_R": 49,
     "EYE": 52,
-    "DIS": 61,
+    "DIS": 60,
     "SPD": 58,
     "STL": 58,
     "BRS": 52,
@@ -61727,7 +62963,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 38,
     "POW_L": 37,
     "POW_R": 38,
@@ -62121,9 +63357,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 48,
+    "CON_L": 47,
     "CON_R": 53,
-    "POW_L": 37,
+    "POW_L": 38,
     "POW_R": 42,
     "EYE": 56,
     "DIS": 53,
@@ -62131,7 +63367,7 @@
     "STL": 42,
     "BRS": 44,
     "BNT": 46,
-    "LAU": 45,
+    "LAU": 46,
     "PUL": 47,
     "FLD_RANGE": 42,
     "FLD_HANDS": 59,
@@ -62178,7 +63414,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 32,
+    "CON_L": 31,
     "CON_R": 36,
     "POW_L": 41,
     "POW_R": 43,
@@ -62318,7 +63554,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 47,
     "POW_L": 39,
     "POW_R": 43,
@@ -62458,7 +63694,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
+    "CON_L": 42,
     "CON_R": 46,
     "POW_L": 32,
     "POW_R": 38,
@@ -62599,7 +63835,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 62,
+    "CON_L": 61,
     "CON_R": 66,
     "POW_L": 43,
     "POW_R": 49,
@@ -62610,7 +63846,7 @@
     "BRS": 55,
     "BNT": 43,
     "LAU": 50,
-    "PUL": 46,
+    "PUL": 47,
     "FLD_RANGE": 57,
     "FLD_HANDS": 55,
     "FLD_REACT": 60,
@@ -62656,7 +63892,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 35,
+    "CON_L": 34,
     "CON_R": 29,
     "POW_L": 33,
     "POW_R": 30,
@@ -62691,7 +63927,7 @@
     "serviceDays": 77,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 74
+    "uniformNumber": 76
    }
   },
   {
@@ -62714,7 +63950,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 56,
+    "CON_L": 55,
     "CON_R": 53,
     "POW_L": 55,
     "POW_R": 49,
@@ -62792,7 +64028,7 @@
    },
    "pitching": {
     "STF": 51,
-    "CTL": 30,
+    "CTL": 31,
     "CMD": 45,
     "BRK": 52,
     "STA": 35,
@@ -62820,7 +64056,7 @@
     }
    ],
    "hidden": {
-    "POT": 41,
+    "POT": 42,
     "DUR": 54,
     "WRK": 45,
     "MEN": 64
@@ -62915,7 +64151,7 @@
     "serviceDays": 62,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 68
+    "uniformNumber": 71
    }
   },
   {
@@ -62998,7 +64234,7 @@
     "serviceDays": 54,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 70
+    "uniformNumber": 72
    }
   },
   {
@@ -63186,11 +64422,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 51,
-    "CON_R": 53,
+    "CON_L": 50,
+    "CON_R": 54,
     "POW_L": 70,
     "POW_R": 72,
-    "EYE": 53,
+    "EYE": 52,
     "DIS": 48,
     "SPD": 42,
     "STL": 36,
@@ -63243,7 +64479,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 49,
+    "CON_L": 48,
     "CON_R": 45,
     "POW_L": 44,
     "POW_R": 42,
@@ -63383,9 +64619,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 33,
-    "POW_L": 58,
+    "POW_L": 59,
     "POW_R": 55,
     "EYE": 47,
     "DIS": 34,
@@ -63406,7 +64642,7 @@
    },
    "pitching": null,
    "hidden": {
-    "POT": 41,
+    "POT": 40,
     "DUR": 48,
     "WRK": 48,
     "MEN": 47
@@ -63522,18 +64758,18 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 51,
+    "CON_L": 50,
     "CON_R": 45,
     "POW_L": 61,
     "POW_R": 59,
-    "EYE": 53,
+    "EYE": 52,
     "DIS": 47,
     "SPD": 46,
     "STL": 47,
     "BRS": 44,
     "BNT": 44,
     "LAU": 51,
-    "PUL": 60,
+    "PUL": 61,
     "FLD_RANGE": 49,
     "FLD_HANDS": 52,
     "FLD_REACT": 56,
@@ -63579,9 +64815,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 56,
+    "CON_L": 55,
     "CON_R": 61,
-    "POW_L": 38,
+    "POW_L": 39,
     "POW_R": 45,
     "EYE": 49,
     "DIS": 57,
@@ -63886,11 +65122,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 56,
+    "CON_L": 55,
     "CON_R": 54,
     "POW_L": 50,
     "POW_R": 48,
-    "EYE": 41,
+    "EYE": 40,
     "DIS": 46,
     "SPD": 50,
     "STL": 53,
@@ -64146,7 +65382,7 @@
     "VS_L": 45,
     "VS_R": 49
    },
-   "fastballKmh": 144.0,
+   "fastballKmh": 144.1,
    "arsenal": [
     {
      "type": "FF",
@@ -64174,6 +65410,89 @@
     "serviceDays": 231,
     "military": "completed",
     "uniformNumber": 49,
+    "developmental": false
+   }
+  },
+  {
+   "id": "kbo:p68260",
+   "nameKo": "현도훈",
+   "birthDate": "1993-01-13",
+   "heightCm": 188,
+   "weightKg": 95,
+   "tendencies": {
+    "tempo": 0.31
+   },
+   "throws": "R",
+   "bats": "L",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 47
+   },
+   "batting": {
+    "CON_L": 24,
+    "CON_R": 25,
+    "POW_L": 18,
+    "POW_R": 22,
+    "EYE": 21,
+    "DIS": 21,
+    "SPD": 22,
+    "BRS": 24,
+    "STL": 27,
+    "FLD_RANGE": 17,
+    "FLD_HANDS": 26,
+    "FLD_REACT": 22,
+    "ARM_STR": 24,
+    "ARM_ACC": 27,
+    "BNT": 26,
+    "LAU": 24,
+    "PUL": 21,
+    "BLK": 19,
+    "POP": 19,
+    "LED": 20
+   },
+   "pitching": {
+    "STF": 47,
+    "CTL": 45,
+    "CMD": 48,
+    "BRK": 48,
+    "STA": 38,
+    "REC": 56,
+    "CLU": 49,
+    "HLD": 32,
+    "PFD": 43,
+    "DEC": 48,
+    "VS_L": 45,
+    "VS_R": 55
+   },
+   "fastballKmh": 141.4,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 41
+    },
+    {
+     "type": "CU",
+     "proficiency": 47
+    },
+    {
+     "type": "SL",
+     "proficiency": 39
+    }
+   ],
+   "hidden": {
+    "POT": 52,
+    "DUR": 55,
+    "WRK": 56,
+    "MEN": 41
+   },
+   "origin": "domestic",
+   "entryPath": "college",
+   "entryYear": 2018,
+   "career": {
+    "serviceDays": 108,
+    "military": "completed",
+    "uniformNumber": 17,
     "developmental": false
    }
   },
@@ -64279,7 +65598,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 41,
+    "CON_L": 40,
     "CON_R": 46,
     "POW_L": 30,
     "POW_R": 36,
@@ -64335,7 +65654,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 45,
     "POW_L": 31,
     "POW_R": 32,
@@ -64479,7 +65798,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 47,
+    "CON_L": 46,
     "CON_R": 53,
     "POW_L": 44,
     "POW_R": 48,
@@ -64652,7 +65971,7 @@
     "VS_L": 46,
     "VS_R": 59
    },
-   "fastballKmh": 144.9,
+   "fastballKmh": 145.0,
    "arsenal": [
     {
      "type": "FF",
@@ -64868,7 +66187,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 32,
+    "CON_L": 31,
     "CON_R": 34,
     "POW_L": 37,
     "POW_R": 44,
@@ -65009,10 +66328,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 44,
     "POW_L": 38,
-    "POW_R": 44,
+    "POW_R": 45,
     "EYE": 48,
     "DIS": 45,
     "SPD": 48,
@@ -65067,18 +66386,18 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 52,
+    "CON_L": 51,
     "CON_R": 55,
     "POW_L": 36,
     "POW_R": 43,
-    "EYE": 41,
+    "EYE": 40,
     "DIS": 45,
     "SPD": 61,
     "STL": 69,
     "BRS": 53,
     "BNT": 55,
     "LAU": 50,
-    "PUL": 40,
+    "PUL": 41,
     "FLD_RANGE": 54,
     "FLD_HANDS": 55,
     "FLD_REACT": 52,
@@ -65124,12 +66443,12 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 45,
+    "CON_L": 44,
     "CON_R": 37,
     "POW_L": 45,
     "POW_R": 40,
     "EYE": 42,
-    "DIS": 40,
+    "DIS": 39,
     "SPD": 43,
     "STL": 45,
     "BRS": 42,
@@ -65181,11 +66500,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 58,
+    "CON_L": 57,
     "CON_R": 52,
     "POW_L": 68,
     "POW_R": 64,
-    "EYE": 48,
+    "EYE": 47,
     "DIS": 51,
     "SPD": 46,
     "STL": 48,
@@ -65382,7 +66701,7 @@
     "serviceDays": 116,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 79
+    "uniformNumber": 86
    }
   },
   {
@@ -65487,7 +66806,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 28,
+    "CON_L": 27,
     "CON_R": 32,
     "POW_L": 29,
     "POW_R": 33,
@@ -65710,7 +67029,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 53,
+    "CON_L": 52,
     "CON_R": 57,
     "POW_L": 46,
     "POW_R": 51,
@@ -65721,7 +67040,7 @@
     "BRS": 43,
     "BNT": 52,
     "LAU": 40,
-    "PUL": 44,
+    "PUL": 45,
     "FLD_RANGE": 41,
     "FLD_HANDS": 48,
     "FLD_REACT": 50,
@@ -65768,9 +67087,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 52,
+    "CON_L": 51,
     "CON_R": 48,
-    "POW_L": 43,
+    "POW_L": 44,
     "POW_R": 40,
     "EYE": 46,
     "DIS": 48,
@@ -65912,10 +67231,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
-    "CON_R": 44,
+    "CON_L": 38,
+    "CON_R": 45,
     "POW_L": 37,
-    "POW_R": 40,
+    "POW_R": 41,
     "EYE": 45,
     "DIS": 44,
     "SPD": 47,
@@ -66073,7 +67392,7 @@
    },
    "pitching": {
     "STF": 46,
-    "CTL": 45,
+    "CTL": 46,
     "CMD": 47,
     "BRK": 47,
     "STA": 52,
@@ -66135,7 +67454,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
+    "CON_L": 42,
     "CON_R": 45,
     "POW_L": 35,
     "POW_R": 40,
@@ -66192,7 +67511,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 49,
+    "CON_L": 48,
     "CON_R": 45,
     "POW_L": 37,
     "POW_R": 34,
@@ -66272,7 +67591,7 @@
     "STF": 38,
     "CTL": 38,
     "CMD": 40,
-    "BRK": 38,
+    "BRK": 39,
     "STA": 44,
     "REC": 55,
     "CLU": 48,
@@ -66290,11 +67609,11 @@
     },
     {
      "type": "SL",
-     "proficiency": 34
+     "proficiency": 35
     },
     {
      "type": "CU",
-     "proficiency": 27
+     "proficiency": 28
     }
    ],
    "hidden": {
@@ -66353,7 +67672,7 @@
    },
    "pitching": {
     "STF": 51,
-    "CTL": 44,
+    "CTL": 45,
     "CMD": 49,
     "BRK": 51,
     "STA": 37,
@@ -66436,7 +67755,7 @@
    },
    "pitching": {
     "STF": 44,
-    "CTL": 52,
+    "CTL": 53,
     "CMD": 48,
     "BRK": 45,
     "STA": 57,
@@ -66468,7 +67787,7 @@
     }
    ],
    "hidden": {
-    "POT": 52,
+    "POT": 53,
     "DUR": 39,
     "WRK": 55,
     "MEN": 52
@@ -66502,7 +67821,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 41,
     "POW_L": 38,
     "POW_R": 43,
@@ -66559,7 +67878,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 41,
+    "CON_L": 40,
     "CON_R": 35,
     "POW_L": 39,
     "POW_R": 35,
@@ -66615,7 +67934,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 34,
     "POW_L": 62,
     "POW_R": 56,
@@ -66625,7 +67944,7 @@
     "STL": 47,
     "BRS": 41,
     "BNT": 49,
-    "LAU": 46,
+    "LAU": 47,
     "PUL": 43,
     "FLD_RANGE": 50,
     "FLD_HANDS": 49,
@@ -67029,7 +68348,7 @@
    },
    "pitching": {
     "STF": 47,
-    "CTL": 48,
+    "CTL": 49,
     "CMD": 47,
     "BRK": 47,
     "STA": 30,
@@ -67092,7 +68411,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
+    "CON_L": 42,
     "CON_R": 36,
     "POW_L": 38,
     "POW_R": 34,
@@ -67149,7 +68468,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 34,
     "POW_L": 41,
     "POW_R": 41,
@@ -67207,7 +68526,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 36,
+    "CON_L": 35,
     "CON_R": 41,
     "POW_L": 30,
     "POW_R": 39,
@@ -67266,7 +68585,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 61,
+    "CON_L": 60,
     "CON_R": 57,
     "POW_L": 39,
     "POW_R": 39,
@@ -67323,7 +68642,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 49,
+    "CON_L": 48,
     "CON_R": 52,
     "POW_L": 50,
     "POW_R": 54,
@@ -67334,7 +68653,7 @@
     "BRS": 53,
     "BNT": 40,
     "LAU": 46,
-    "PUL": 51,
+    "PUL": 52,
     "FLD_RANGE": 49,
     "FLD_HANDS": 49,
     "FLD_REACT": 61,
@@ -67463,10 +68782,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 34,
     "POW_L": 38,
-    "POW_R": 37,
+    "POW_R": 38,
     "EYE": 41,
     "DIS": 38,
     "SPD": 48,
@@ -67885,7 +69204,7 @@
     "VS_L": 59,
     "VS_R": 51
    },
-   "fastballKmh": 138.5,
+   "fastballKmh": 138.6,
    "arsenal": [
     {
      "type": "FF",
@@ -68188,9 +69507,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 45,
+    "CON_L": 44,
     "CON_R": 41,
-    "POW_L": 46,
+    "POW_L": 47,
     "POW_R": 40,
     "EYE": 41,
     "DIS": 40,
@@ -68306,7 +69625,7 @@
     "serviceDays": 75,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 52
+    "uniformNumber": 63
    }
   },
   {
@@ -68328,7 +69647,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 44,
+    "CON_L": 43,
     "CON_R": 41,
     "POW_L": 39,
     "POW_R": 40,
@@ -68408,7 +69727,7 @@
     "STF": 47,
     "CTL": 50,
     "CMD": 48,
-    "BRK": 47,
+    "BRK": 48,
     "STA": 41,
     "REC": 65,
     "CLU": 49,
@@ -68426,11 +69745,11 @@
     },
     {
      "type": "SI",
-     "proficiency": 48
+     "proficiency": 49
     },
     {
      "type": "FS",
-     "proficiency": 37
+     "proficiency": 38
     }
    ],
    "hidden": {
@@ -68468,7 +69787,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 34,
     "POW_L": 38,
     "POW_R": 39,
@@ -68503,7 +69822,7 @@
     "serviceDays": 6,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 55
+    "uniformNumber": 70
    }
   },
   {
@@ -68613,7 +69932,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 44,
     "POW_L": 39,
     "POW_R": 41,
@@ -68753,7 +70072,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 33,
     "POW_L": 42,
     "POW_R": 40,
@@ -68763,7 +70082,7 @@
     "STL": 51,
     "BRS": 40,
     "BNT": 56,
-    "LAU": 47,
+    "LAU": 48,
     "PUL": 42,
     "FLD_RANGE": 47,
     "FLD_HANDS": 54,
@@ -68811,9 +70130,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 56,
+    "CON_L": 55,
     "CON_R": 50,
-    "POW_L": 55,
+    "POW_L": 56,
     "POW_R": 54,
     "EYE": 63,
     "DIS": 59,
@@ -68822,7 +70141,7 @@
     "BRS": 50,
     "BNT": 41,
     "LAU": 56,
-    "PUL": 56,
+    "PUL": 57,
     "FLD_RANGE": 65,
     "FLD_HANDS": 42,
     "FLD_REACT": 55,
@@ -68868,14 +70187,14 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 41,
     "POW_L": 39,
-    "POW_R": 37,
+    "POW_R": 38,
     "EYE": 39,
     "DIS": 38,
     "SPD": 45,
-    "STL": 52,
+    "STL": 53,
     "BRS": 47,
     "BNT": 54,
     "LAU": 47,
@@ -68925,9 +70244,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 45,
+    "CON_L": 44,
     "CON_R": 39,
-    "POW_L": 43,
+    "POW_L": 44,
     "POW_R": 43,
     "EYE": 49,
     "DIS": 44,
@@ -69070,15 +70389,15 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 41,
-    "CON_R": 38,
+    "CON_L": 40,
+    "CON_R": 39,
     "POW_L": 41,
     "POW_R": 41,
     "EYE": 36,
     "DIS": 35,
     "SPD": 54,
     "STL": 52,
-    "BRS": 57,
+    "BRS": 58,
     "BNT": 53,
     "LAU": 46,
     "PUL": 46,
@@ -69222,7 +70541,7 @@
     "STL": 47,
     "BRS": 51,
     "BNT": 41,
-    "LAU": 59,
+    "LAU": 60,
     "PUL": 43,
     "FLD_RANGE": 57,
     "FLD_HANDS": 54,
@@ -69269,7 +70588,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 37,
+    "CON_L": 36,
     "CON_R": 28,
     "POW_L": 37,
     "POW_R": 35,
@@ -69304,7 +70623,7 @@
     "serviceDays": 0,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 80
+    "uniformNumber": 87
    }
   },
   {
@@ -69492,7 +70811,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 29,
+    "CON_L": 28,
     "CON_R": 32,
     "POW_L": 32,
     "POW_R": 36,
@@ -69550,9 +70869,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 40,
-    "POW_L": 51,
+    "POW_L": 52,
     "POW_R": 54,
     "EYE": 47,
     "DIS": 39,
@@ -69627,7 +70946,7 @@
     "LED": 20
    },
    "pitching": {
-    "STF": 47,
+    "STF": 48,
     "CTL": 45,
     "CMD": 47,
     "BRK": 48,
@@ -69690,11 +71009,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 34,
     "POW_L": 40,
     "POW_R": 38,
-    "EYE": 35,
+    "EYE": 34,
     "DIS": 36,
     "SPD": 51,
     "STL": 48,
@@ -69725,7 +71044,7 @@
     "serviceDays": 25,
     "military": "pending",
     "developmental": true,
-    "uniformNumber": 71
+    "uniformNumber": 72
    }
   },
   {
@@ -69747,7 +71066,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 33,
     "POW_L": 38,
     "POW_R": 33,
@@ -69782,7 +71101,7 @@
     "serviceDays": 85,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 72
+    "uniformNumber": 73
    }
   },
   {
@@ -69804,7 +71123,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 38,
     "POW_L": 46,
     "POW_R": 44,
@@ -69861,7 +71180,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 47,
+    "CON_L": 46,
     "CON_R": 48,
     "POW_L": 67,
     "POW_R": 65,
@@ -70005,7 +71324,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 39,
     "POW_L": 40,
     "POW_R": 36,
@@ -70146,10 +71465,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 40,
+    "CON_L": 39,
     "CON_R": 34,
     "POW_L": 44,
-    "POW_R": 40,
+    "POW_R": 41,
     "EYE": 33,
     "DIS": 32,
     "SPD": 64,
@@ -70157,7 +71476,7 @@
     "BRS": 51,
     "BNT": 53,
     "LAU": 47,
-    "PUL": 51,
+    "PUL": 52,
     "FLD_RANGE": 57,
     "FLD_HANDS": 56,
     "FLD_REACT": 58,
@@ -70203,11 +71522,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 36,
     "POW_L": 41,
     "POW_R": 40,
-    "EYE": 40,
+    "EYE": 39,
     "DIS": 35,
     "SPD": 44,
     "STL": 51,
@@ -70259,7 +71578,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 34,
+    "CON_L": 33,
     "CON_R": 42,
     "POW_L": 34,
     "POW_R": 35,
@@ -70464,7 +71783,7 @@
     "serviceDays": 0,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 75
+    "uniformNumber": 77
    }
   },
   {
@@ -70486,7 +71805,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 35,
+    "CON_L": 34,
     "CON_R": 28,
     "POW_L": 34,
     "POW_R": 30,
@@ -70496,7 +71815,7 @@
     "STL": 51,
     "BRS": 44,
     "BNT": 52,
-    "LAU": 43,
+    "LAU": 44,
     "PUL": 47,
     "FLD_RANGE": 48,
     "FLD_HANDS": 53,
@@ -70521,7 +71840,7 @@
     "serviceDays": 8,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 71
+    "uniformNumber": 73
    }
   },
   {
@@ -70792,7 +72111,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
+    "CON_L": 42,
     "CON_R": 39,
     "POW_L": 38,
     "POW_R": 36,
@@ -70933,7 +72252,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 48,
+    "CON_L": 47,
     "CON_R": 53,
     "POW_L": 34,
     "POW_R": 41,
@@ -71068,25 +72387,25 @@
    "role": "fielder",
    "primaryPosition": "3B",
    "positions": {
-    "3B": 62,
+    "3B": 63,
     "1B": 57,
     "2B": 56,
     "DH": 60
    },
    "batting": {
-    "CON_L": 52,
+    "CON_L": 51,
     "CON_R": 48,
     "POW_L": 46,
     "POW_R": 41,
     "EYE": 45,
     "DIS": 47,
-    "SPD": 47,
+    "SPD": 48,
     "STL": 50,
     "BRS": 46,
     "BNT": 60,
     "LAU": 45,
     "PUL": 51,
-    "FLD_RANGE": 55,
+    "FLD_RANGE": 56,
     "FLD_HANDS": 44,
     "FLD_REACT": 48,
     "ARM_STR": 64,
@@ -71131,7 +72450,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 51,
+    "CON_L": 50,
     "CON_R": 52,
     "POW_L": 51,
     "POW_R": 54,
@@ -71437,17 +72756,17 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 32,
+    "CON_L": 31,
     "CON_R": 35,
     "POW_L": 30,
-    "POW_R": 33,
+    "POW_R": 34,
     "EYE": 35,
     "DIS": 35,
     "SPD": 37,
     "STL": 49,
     "BRS": 41,
     "BNT": 49,
-    "LAU": 39,
+    "LAU": 40,
     "PUL": 44,
     "FLD_RANGE": 46,
     "FLD_HANDS": 46,
@@ -71472,7 +72791,7 @@
     "serviceDays": 2619,
     "military": "completed",
     "uniformNumber": 15,
-    "developmental": false
+    "developmental": true
    }
   },
   {
@@ -71494,7 +72813,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 54,
+    "CON_L": 53,
     "CON_R": 46,
     "POW_L": 60,
     "POW_R": 54,
@@ -71551,7 +72870,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 50,
+    "CON_L": 49,
     "CON_R": 50,
     "POW_L": 69,
     "POW_R": 63,
@@ -71628,7 +72947,7 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 41,
+    "STF": 42,
     "CTL": 55,
     "CMD": 53,
     "BRK": 45,
@@ -71645,7 +72964,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 40
+     "proficiency": 41
     },
     {
      "type": "FC",
@@ -71657,7 +72976,7 @@
     }
    ],
    "hidden": {
-    "POT": 48,
+    "POT": 49,
     "DUR": 53,
     "WRK": 58,
     "MEN": 49
@@ -71797,7 +73116,7 @@
     "STF": 34,
     "CTL": 41,
     "CMD": 42,
-    "BRK": 36,
+    "BRK": 37,
     "STA": 43,
     "REC": 48,
     "CLU": 49,
@@ -71815,11 +73134,11 @@
     },
     {
      "type": "FS",
-     "proficiency": 37
+     "proficiency": 38
     },
     {
      "type": "SI",
-     "proficiency": 31
+     "proficiency": 32
     }
    ],
    "hidden": {
@@ -71857,7 +73176,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 58,
+    "CON_L": 57,
     "CON_R": 54,
     "POW_L": 63,
     "POW_R": 61,
@@ -71867,7 +73186,7 @@
     "STL": 49,
     "BRS": 48,
     "BNT": 43,
-    "LAU": 46,
+    "LAU": 47,
     "PUL": 62,
     "FLD_RANGE": 52,
     "FLD_HANDS": 53,
@@ -71915,17 +73234,17 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 53,
+    "CON_L": 52,
     "CON_R": 58,
     "POW_L": 45,
-    "POW_R": 48,
+    "POW_R": 49,
     "EYE": 51,
     "DIS": 56,
     "SPD": 34,
     "STL": 45,
     "BRS": 38,
     "BNT": 43,
-    "LAU": 42,
+    "LAU": 43,
     "PUL": 41,
     "FLD_RANGE": 45,
     "FLD_HANDS": 55,
@@ -71972,7 +73291,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 55,
+    "CON_L": 54,
     "CON_R": 62,
     "POW_L": 49,
     "POW_R": 54,
@@ -72030,7 +73349,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 53,
+    "CON_L": 52,
     "CON_R": 48,
     "POW_L": 50,
     "POW_R": 46,
@@ -72257,7 +73576,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 50,
+    "CON_L": 49,
     "CON_R": 46,
     "POW_L": 45,
     "POW_R": 43,
@@ -72646,11 +73965,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 49,
+    "CON_L": 48,
     "CON_R": 54,
     "POW_L": 40,
     "POW_R": 46,
-    "EYE": 45,
+    "EYE": 44,
     "DIS": 49,
     "SPD": 36,
     "STL": 48,
@@ -72704,7 +74023,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 48,
+    "CON_L": 47,
     "CON_R": 47,
     "POW_L": 46,
     "POW_R": 46,
@@ -72784,7 +74103,7 @@
     "STF": 40,
     "CTL": 50,
     "CMD": 50,
-    "BRK": 43,
+    "BRK": 44,
     "STA": 60,
     "REC": 49,
     "CLU": 44,
@@ -72794,7 +74113,7 @@
     "VS_L": 58,
     "VS_R": 46
    },
-   "fastballKmh": 136.0,
+   "fastballKmh": 136.1,
    "arsenal": [
     {
      "type": "FF",
@@ -72802,15 +74121,15 @@
     },
     {
      "type": "CH",
-     "proficiency": 49
+     "proficiency": 50
     },
     {
      "type": "CU",
-     "proficiency": 43
+     "proficiency": 44
     },
     {
      "type": "FC",
-     "proficiency": 38
+     "proficiency": 39
     }
    ],
    "hidden": {
@@ -72868,7 +74187,7 @@
     "LED": 30
    },
    "pitching": {
-    "STF": 42,
+    "STF": 43,
     "CTL": 49,
     "CMD": 48,
     "BRK": 44,
@@ -72935,7 +74254,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 61,
+    "CON_L": 60,
     "CON_R": 53,
     "POW_L": 50,
     "POW_R": 48,
@@ -72992,7 +74311,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 42,
+    "CON_L": 41,
     "CON_R": 39,
     "POW_L": 48,
     "POW_R": 48,
@@ -73050,9 +74369,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 61,
+    "CON_L": 60,
     "CON_R": 64,
-    "POW_L": 40,
+    "POW_L": 41,
     "POW_R": 45,
     "EYE": 55,
     "DIS": 61,
@@ -73107,10 +74426,10 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 38,
+    "CON_L": 37,
     "CON_R": 42,
     "POW_L": 53,
-    "POW_R": 57,
+    "POW_R": 58,
     "EYE": 62,
     "DIS": 47,
     "SPD": 29,
@@ -73164,18 +74483,18 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 52,
+    "CON_L": 51,
     "CON_R": 50,
     "POW_L": 44,
     "POW_R": 39,
-    "EYE": 62,
+    "EYE": 61,
     "DIS": 59,
     "SPD": 32,
     "STL": 43,
     "BRS": 39,
     "BNT": 67,
     "LAU": 46,
-    "PUL": 55,
+    "PUL": 56,
     "FLD_RANGE": 57,
     "FLD_HANDS": 52,
     "FLD_REACT": 51,
@@ -73221,7 +74540,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 57,
+    "CON_L": 56,
     "CON_R": 54,
     "POW_L": 52,
     "POW_R": 48,
@@ -73231,7 +74550,7 @@
     "STL": 48,
     "BRS": 42,
     "BNT": 49,
-    "LAU": 52,
+    "LAU": 53,
     "PUL": 54,
     "FLD_RANGE": 38,
     "FLD_HANDS": 50,
@@ -73278,7 +74597,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 46,
+    "CON_L": 45,
     "CON_R": 43,
     "POW_L": 62,
     "POW_R": 57,
@@ -73301,7 +74620,7 @@
    },
    "pitching": null,
    "hidden": {
-    "POT": 44,
+    "POT": 43,
     "DUR": 58,
     "WRK": 70,
     "MEN": 58
@@ -73336,7 +74655,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 63,
+    "CON_L": 62,
     "CON_R": 60,
     "POW_L": 43,
     "POW_R": 40,
@@ -73394,7 +74713,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 44,
+    "CON_L": 43,
     "CON_R": 45,
     "POW_L": 42,
     "POW_R": 40,
@@ -73429,7 +74748,7 @@
     "serviceDays": 1925,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 58
+    "uniformNumber": 71
    }
   },
   {
@@ -73452,18 +74771,18 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
+    "CON_L": 42,
     "CON_R": 47,
     "POW_L": 55,
     "POW_R": 57,
     "EYE": 49,
-    "DIS": 48,
+    "DIS": 47,
     "SPD": 43,
     "STL": 47,
     "BRS": 47,
     "BNT": 48,
     "LAU": 52,
-    "PUL": 56,
+    "PUL": 57,
     "FLD_RANGE": 45,
     "FLD_HANDS": 53,
     "FLD_REACT": 47,
@@ -73592,7 +74911,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 54,
+    "CON_L": 53,
     "CON_R": 50,
     "POW_L": 56,
     "POW_R": 51,
@@ -73650,7 +74969,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 59,
+    "CON_L": 58,
     "CON_R": 50,
     "POW_L": 60,
     "POW_R": 59,
@@ -73660,7 +74979,7 @@
     "STL": 49,
     "BRS": 47,
     "BNT": 50,
-    "LAU": 49,
+    "LAU": 50,
     "PUL": 46,
     "FLD_RANGE": 42,
     "FLD_HANDS": 59,
@@ -73714,13 +75033,13 @@
     "POW_R": 48,
     "EYE": 52,
     "DIS": 57,
-    "SPD": 54,
+    "SPD": 55,
     "STL": 56,
     "BRS": 55,
     "BNT": 61,
     "LAU": 43,
-    "PUL": 47,
-    "FLD_RANGE": 47,
+    "PUL": 48,
+    "FLD_RANGE": 48,
     "FLD_HANDS": 53,
     "FLD_REACT": 51,
     "ARM_STR": 45,
@@ -73765,17 +75084,17 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 66,
+    "CON_L": 65,
     "CON_R": 62,
-    "POW_L": 44,
-    "POW_R": 43,
+    "POW_L": 45,
+    "POW_R": 44,
     "EYE": 49,
     "DIS": 61,
     "SPD": 39,
     "STL": 40,
     "BRS": 51,
     "BNT": 53,
-    "LAU": 42,
+    "LAU": 43,
     "PUL": 44,
     "FLD_RANGE": 43,
     "FLD_HANDS": 55,
@@ -73822,11 +75141,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 49,
+    "CON_L": 48,
     "CON_R": 43,
     "POW_L": 63,
     "POW_R": 56,
-    "EYE": 59,
+    "EYE": 58,
     "DIS": 51,
     "SPD": 28,
     "STL": 44,
@@ -73880,18 +75199,18 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 64,
+    "CON_L": 63,
     "CON_R": 57,
     "POW_L": 41,
     "POW_R": 38,
     "EYE": 57,
-    "DIS": 61,
+    "DIS": 60,
     "SPD": 43,
     "STL": 41,
     "BRS": 47,
     "BNT": 55,
     "LAU": 45,
-    "PUL": 41,
+    "PUL": 42,
     "FLD_RANGE": 50,
     "FLD_HANDS": 54,
     "FLD_REACT": 60,
@@ -73937,7 +75256,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 58,
+    "CON_L": 57,
     "CON_R": 53,
     "POW_L": 45,
     "POW_R": 38,
@@ -73995,7 +75314,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 58,
+    "CON_L": 57,
     "CON_R": 55,
     "POW_L": 51,
     "POW_R": 46,
@@ -74053,7 +75372,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 39,
+    "CON_L": 38,
     "CON_R": 37,
     "POW_L": 40,
     "POW_R": 37,
@@ -74088,7 +75407,7 @@
     "serviceDays": 0,
     "military": "completed",
     "developmental": true,
-    "uniformNumber": 59
+    "uniformNumber": 70
    }
   },
   {
@@ -74130,7 +75449,7 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 55,
+    "STF": 56,
     "CTL": 57,
     "CMD": 54,
     "BRK": 55,
@@ -74147,7 +75466,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 54
+     "proficiency": 55
     },
     {
      "type": "CH",
@@ -74371,7 +75690,7 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 53,
+    "CON_L": 52,
     "CON_R": 54,
     "POW_L": 54,
     "POW_R": 57,
@@ -75029,17 +76348,17 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 57,
+    "CON_L": 56,
     "CON_R": 55,
     "POW_L": 63,
-    "POW_R": 58,
+    "POW_R": 59,
     "EYE": 49,
     "DIS": 51,
     "SPD": 48,
     "STL": 49,
     "BRS": 51,
     "BNT": 44,
-    "LAU": 49,
+    "LAU": 50,
     "PUL": 57,
     "FLD_RANGE": 51,
     "FLD_HANDS": 51,
@@ -75173,11 +76492,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 56,
+    "CON_L": 55,
     "CON_R": 54,
     "POW_L": 65,
     "POW_R": 58,
-    "EYE": 52,
+    "EYE": 51,
     "DIS": 53,
     "SPD": 48,
     "STL": 47,

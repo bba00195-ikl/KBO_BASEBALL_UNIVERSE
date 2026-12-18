@@ -32,6 +32,8 @@ START_YEAR = 2027  # 2026 시즌 종료 뒤 오프시즌 명단으로 2027 시�
 
 # 2026 시즌 성적 중심 (사용자 지시 2026-12-15). 이전 시즌은 표본 보충용으로만 약하게.
 YEAR_W = {2026: 1.0, 2025: 0.25, 2024: 0.08}
+# 평균자책·FIP·인플레이 피안타율을 같은 비중으로 보는 투수 (사용자 지시 2026-12-18: 비슬리는 불운 보정, WAR 비교 후 결정)
+BALANCED_PIT = {"비슬리"}
 FUT_W = 0.3  # 퓨처스 성적 (1군 환산 후) 비중
 # 홈 구장 홈런 파크팩터 (가정: 공개 경향 근사). 기록을 구장 영향 없는 값으로 되돌릴 때 홈 경기 절반만 반영
 PARK_HR = {"jamsil": 0.80, "gocheok": 0.90, "sajik": 0.85, "changwon": 1.00, "daegu": 1.25, "incheon": 1.20,
@@ -106,7 +108,9 @@ TEAM_ADJ = {"LT": 1}
 # 2026-27 스토브리그 타 구단 FA 이적 (KBO 등록 명단 미반영분): 구자욱 삼성 → SSG (8년 308억, 노컷뉴스 2026-12-08)
 # 트레이드 (일간스포츠 2026-11-20): 정철원 롯데 → 키움, 임지열 키움 → 롯데 (1대1)
 # 함덕주 LG 옵트아웃 → 키움 2년 12억 (뉴스엔·서울신문 2026-12-14)
-FA_MOVES = {("SS", "구자욱"): "SK", ("LT", "정철원"): "WO", ("WO", "임지열"): "LT", ("LG", "함덕주"): "WO"}
+# 홍창기 LG → KIA 4년 100억 FA (스포츠경향 2026-12-10 공식 발표, 사용자 지적 2026-12-18)
+FA_MOVES = {("SS", "구자욱"): "SK", ("LT", "정철원"): "WO", ("WO", "임지열"): "LT", ("LG", "함덕주"): "WO",
+            ("LG", "홍창기"): "HT"}
 # 등록 명단에 남아 있지만 실제로는 떠난 선수 (2026-12-15 사용자 지적: 매닝은 스프링캠프 팔꿈치 수술로 방출)
 RELEASED = {56409}
 # 2026 아시안게임 금메달 병역 혜택 16명 (위키트리 2026-09-28): 예술체육요원 → 입대 대상 아님
@@ -176,6 +180,12 @@ SANGMU_2026_DEC = [("HT", "정해영", None), ("HT", "한재승", None), ("HT", 
                    ("LT", "이민석", None), ("LT", "이호준", None),
                    ("SS", "이승현", "좌"), ("SS", "함수호", None), ("SS", "심재훈", None),
                    ("OB", "최지강", None), ("WO", "원성준", None)]
+
+# 2026-11-11 상무 전역 (2025-05-12 입대 15명, 스포티비뉴스 2026-11-12). KBO 상무 명단에 남아 있어 원소속 구단으로 되돌린다 (사용자 지시 2026-12-18)
+SANGMU_2026_NOV_OUT = {("SM", n): code for code, names in (
+    ("WO", ("장재영", "이종민", "이승원")), ("LT", ("전미르", "진승현", "강성우")), ("HT", ("김민재", "김두현")),
+    ("SK", ("신헌민", "정현승")), ("NC", ("박한결", "신용석")), ("LG", ("정지헌",)), ("SS", ("김호진",)),
+    ("HH", ("김규연",))) for n in names}
 
 BASE_TEMP = [-2, 1, 7, 13, 18, 23, 26, 26, 21, 15, 8, 1]
 BASE_RAIN = [0.05, 0.06, 0.10, 0.12, 0.13, 0.20, 0.33, 0.28, 0.16, 0.09, 0.08, 0.06]
@@ -340,6 +350,7 @@ class Builder:
         }
         tbf = P["TBF"]
         self.lg_era = 9.0 * P["ER"] / max(1.0, P["IP"])
+        self.lg_tot = P
         self.lg_pit = {"k": P["SO"] / tbf, "bb": (P["BB"] + P["HBP"]) / tbf, "hr": P["HR"] / tbf,
                        "h": (P["H"] - P["HR"]) / (tbf - P["SO"] - P["BB"] - P["HBP"] - P["HR"])}
         # 주전급 표준편차 (가정값: KBO 규정 타석·이닝 선수 분포 수준)
@@ -543,10 +554,23 @@ class Builder:
                 lev += w * ((r.get("SV", 0) or 0) + (r.get("HLD", 0) or 0))
         trust = min(4.0, lev / 10.0)
         fp -= trust
-        pit["STF"] = clamp(mix(50 + 10 * (0.6 * zk + 0.15 * zh + 0.25 * zera) - fp) - old)
-        pit["CTL"] = clamp(mix(50 + 10 * (0.8 * zbb + 0.2 * zera) - fp))
-        pit["CMD"] = clamp(mix(50 + 10 * (0.4 * zhr + 0.25 * zbb + 0.1 * zh + 0.25 * zera) - fp))
-        pit["BRK"] = clamp(mix(50 + 10 * (0.45 * zk + 0.3 * zh + 0.25 * zera) - fp) - old * 0.7)
+        if p["profile"]["name"] in BALANCED_PIT:
+            # 평균자책·FIP·인플레이 피안타율을 같은 비중(각 12%)으로 보는 계산 (사용자 지시 2026-12-18)
+            Lt = self.lg_tot
+            cfip = self.lg_era - (13 * Lt["HR"] + 3 * (Lt["BB"] + Lt["HBP"]) - 2 * Lt["SO"]) / Lt["IP"]
+            ipc = t.get("IP", 0.0)
+            fip = reg(13 * t["HR"] + 3 * (t["BB"] + t["HBP"]) - 2 * t["SO"] + cfip * ipc, ipc, self.lg_era * 1.12, 70)
+            zfip = max(-2.5, min(2.5, (self.lg_era - fip) / 0.9))
+            res = 0.12 * zera + 0.12 * zfip + 0.12 * zh
+            pit["STF"] = clamp(mix(50 + 10 * (0.64 * zk + res) - fp) - old)
+            pit["CTL"] = clamp(mix(50 + 10 * (0.8 * zbb + 0.1 * zera + 0.1 * zfip) - fp))
+            pit["CMD"] = clamp(mix(50 + 10 * (0.394 * zhr + 0.246 * zbb + res) - fp))
+            pit["BRK"] = clamp(mix(50 + 10 * (0.64 * zk + res) - fp) - old * 0.7)
+        else:
+            pit["STF"] = clamp(mix(50 + 10 * (0.6 * zk + 0.15 * zh + 0.25 * zera) - fp) - old)
+            pit["CTL"] = clamp(mix(50 + 10 * (0.8 * zbb + 0.2 * zera) - fp))
+            pit["CMD"] = clamp(mix(50 + 10 * (0.4 * zhr + 0.25 * zbb + 0.1 * zh + 0.25 * zera) - fp))
+            pit["BRK"] = clamp(mix(50 + 10 * (0.45 * zk + 0.3 * zh + 0.25 * zera) - fp) - old * 0.7)
         # 선발/구원: 최근 시즌 경기당 이닝
         recent = [r for r in p.get("top", []) + p.get("futures", []) if r.get("year") in (2025, 2026) and r.get("G")]
         ip = sum(r.get("IP", 0) for r in recent)
@@ -902,6 +926,10 @@ def adjust_2026(players):
                     p["positions"][pos] = clamp(p["positions"][pos] + pts, 30, 95)
             p["_value"] += 2 + total / 8.0
             p["_award"] = True
+        if key in SANGMU_2026_NOV_OUT:
+            p["_org"] = p["_lastTeam"] = SANGMU_2026_NOV_OUT[key]
+            p["career"]["military"] = "completed"
+            key = (p["_org"], p["nameKo"])
         adj = TEAM_ADJ.get(p["_org"], 0)
         if adj:
             for k in (["CON_L", "CON_R", "POW_L", "POW_R", "EYE", "DIS"] if p["role"] == "fielder" else PITCH):

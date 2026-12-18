@@ -181,6 +181,13 @@ SANGMU_2026_DEC = [("HT", "정해영", None), ("HT", "한재승", None), ("HT", 
                    ("SS", "이승현", "좌"), ("SS", "함수호", None), ("SS", "심재훈", None),
                    ("OB", "최지강", None), ("WO", "원성준", None)]
 
+# 상무 복무 기수 (사용자 지시 2026-12-18): 2025-12-15 입대 → 2027-06-14 전역 (MD 2025-08-14 보도, 기본값),
+# 2026-04-27 입대 → 2027-10-26 전역 (미디어펜·SBS 2025-12-05 합격 발표), 2026-12-07 입대 → 2028-06-06 전역 (나무위키)
+SANGMU_2026_APR = {("HT", "이호민"), ("LG", "박명근"), ("LG", "김종운"), ("LG", "박관우"), ("SS", "김대호"), ("KT", "김재원"),
+                   ("SK", "송영진"), ("SK", "김규민"), ("SK", "이율예"), ("SK", "박지환"), ("HH", "이승현"), ("HH", "이민재"),
+                   ("LT", "이태경")}
+# 상무 복무 중 이적: 이상혁 한화 → 두산 (2025 KBO 2차 드래프트 4라운드, 2025-11-19)
+SANGMU_ORG_FIX = {"이상혁": "OB"}
 # 2026-11-11 상무 전역 (2025-05-12 입대 15명, 스포티비뉴스 2026-11-12). KBO 상무 명단에 남아 있어 원소속 구단으로 되돌린다 (사용자 지시 2026-12-18)
 SANGMU_2026_NOV_OUT = {("SM", n): code for code, names in (
     ("WO", ("장재영", "이종민", "이승원")), ("LT", ("전미르", "진승현", "강성우")), ("HT", ("김민재", "김두현")),
@@ -817,12 +824,16 @@ def assign(players):
     # 상무: 원소속 구단은 최근 기록의 구단 (없으면 제외). 2026 시즌을 상무에서 뛴 선수 = 2025-12 입대 기수
     military = []
     for p in by_org.get("SM", []):
-        org = p["_lastTeam"]
+        org = SANGMU_ORG_FIX.get(p["nameKo"], p["_lastTeam"])
         if not org:
             notes.append(f"상무: 원소속 구단 미상으로 제외 — {p['nameKo']}")
             continue
-        p["career"].update({"military": "sangmu", "enlistDate": f"{START_YEAR - 2}-12-01",
-                            "dischargeDate": f"{START_YEAR}-06-08", "org": first_ids[org]})
+        if (p["_lastTeam"], p["nameKo"]) in SANGMU_2026_APR:
+            enlist, discharge = f"{START_YEAR - 1}-04-27", f"{START_YEAR}-10-26"
+        else:
+            enlist, discharge = f"{START_YEAR - 2}-12-15", f"{START_YEAR}-06-14"
+        p["career"].update({"military": "sangmu", "enlistDate": enlist,
+                            "dischargeDate": discharge, "org": first_ids[org]})
         p["_keep"] = True
         military.append(p["id"])
     # 2026-12-07 입대 기수: 구단 명단에서 상무로 옮긴다
@@ -838,7 +849,7 @@ def assign(players):
             if p["id"] in t["roster"]:
                 t["roster"].remove(p["id"])
         p["career"].update({"military": "sangmu", "enlistDate": f"{START_YEAR - 1}-12-07",
-                            "dischargeDate": f"{START_YEAR + 1}-06-07", "org": first_ids[code],
+                            "dischargeDate": f"{START_YEAR + 1}-06-06", "org": first_ids[code],
                             "developmental": False})
         military.append(p["id"])
     teams.append({"id": "kbo:team_sangmu", "nameKo": "상무 피닉스", "shortName": "상무", "homeStadium": "kbo:stadium_mungyeong",

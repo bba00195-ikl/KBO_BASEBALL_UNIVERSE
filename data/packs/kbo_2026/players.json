@@ -3708,8 +3708,8 @@
     "serviceDays": 85,
     "military": "sangmu",
     "uniformNumber": 18,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
+    "enlistDate": "2025-12-15",
+    "dischargeDate": "2027-06-14",
     "org": "kbo:team_samsung"
    }
   },
@@ -4972,7 +4972,7 @@
     "uniformNumber": 62,
     "developmental": false,
     "enlistDate": "2026-12-07",
-    "dischargeDate": "2028-06-07",
+    "dischargeDate": "2028-06-06",
     "org": "kbo:team_kia"
    }
   },
@@ -9100,7 +9100,7 @@
     "uniformNumber": 57,
     "developmental": false,
     "enlistDate": "2026-12-07",
-    "dischargeDate": "2028-06-07",
+    "dischargeDate": "2028-06-06",
     "org": "kbo:team_samsung"
    }
   },
@@ -10876,8 +10876,8 @@
     "serviceDays": 142,
     "military": "sangmu",
     "uniformNumber": 47,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
+    "enlistDate": "2025-12-15",
+    "dischargeDate": "2027-06-14",
     "org": "kbo:team_hanwha"
    }
   },
@@ -12034,7 +12034,7 @@
     "uniformNumber": 55,
     "developmental": false,
     "enlistDate": "2026-12-07",
-    "dischargeDate": "2028-06-07",
+    "dischargeDate": "2028-06-06",
     "org": "kbo:team_kia"
    }
   },
@@ -12208,8 +12208,8 @@
     "serviceDays": 74,
     "military": "sangmu",
     "uniformNumber": 14,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
+    "enlistDate": "2025-12-15",
+    "dischargeDate": "2027-06-14",
     "org": "kbo:team_kt"
    }
   },
@@ -12797,8 +12797,8 @@
     "serviceDays": 17,
     "military": "sangmu",
     "uniformNumber": 63,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
+    "enlistDate": "2025-12-15",
+    "dischargeDate": "2027-06-14",
     "org": "kbo:team_lg"
    }
   },
@@ -13645,7 +13645,7 @@
     "uniformNumber": 42,
     "developmental": false,
     "enlistDate": "2026-12-07",
-    "dischargeDate": "2028-06-07",
+    "dischargeDate": "2028-06-06",
     "org": "kbo:team_doosan"
    }
   },
@@ -15292,7 +15292,7 @@
     "uniformNumber": 37,
     "developmental": false,
     "enlistDate": "2026-12-07",
-    "dischargeDate": "2028-06-07",
+    "dischargeDate": "2028-06-06",
     "org": "kbo:team_lotte"
    }
   },
@@ -16227,7 +16227,7 @@
     "uniformNumber": 16,
     "developmental": false,
     "enlistDate": "2026-12-07",
-    "dischargeDate": "2028-06-07",
+    "dischargeDate": "2028-06-06",
     "org": "kbo:team_kia"
    }
   },
@@ -16538,9 +16538,9 @@
     "serviceDays": 141,
     "military": "sangmu",
     "uniformNumber": 31,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
-    "org": "kbo:team_hanwha"
+    "enlistDate": "2025-12-15",
+    "dischargeDate": "2027-06-14",
+    "org": "kbo:team_doosan"
    }
   },
   {
@@ -19580,8 +19580,8 @@
     "serviceDays": 213,
     "military": "sangmu",
     "uniformNumber": 39,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
+    "enlistDate": "2026-04-27",
+    "dischargeDate": "2027-10-26",
     "org": "kbo:team_lg"
    }
   },
@@ -24252,8 +24252,8 @@
     "serviceDays": 101,
     "military": "sangmu",
     "uniformNumber": 55,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
+    "enlistDate": "2026-04-27",
+    "dischargeDate": "2027-10-26",
     "org": "kbo:team_ssg"
    }
   },
@@ -26200,8 +26200,8 @@
     "serviceDays": 44,
     "military": "sangmu",
     "uniformNumber": 27,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
+    "enlistDate": "2025-12-15",
+    "dischargeDate": "2027-06-14",
     "org": "kbo:team_doosan"
    }
   },
@@ -26285,8 +26285,8 @@
     "serviceDays": 1,
     "military": "sangmu",
     "uniformNumber": 59,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
+    "enlistDate": "2025-12-15",
+    "dischargeDate": "2027-06-14",
     "org": "kbo:team_doosan"
    }
   },
@@ -26914,7 +26914,7 @@
     "uniformNumber": 33,
     "developmental": false,
     "enlistDate": "2026-12-07",
-    "dischargeDate": "2028-06-07",
+    "dischargeDate": "2028-06-06",
     "org": "kbo:team_kiwoom"
    }
   },
@@ -27060,8 +27060,8 @@
     "serviceDays": 167,
     "military": "sangmu",
     "uniformNumber": 23,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
+    "enlistDate": "2025-12-15",
+    "dischargeDate": "2027-06-14",
     "org": "kbo:team_kiwoom"
    }
   },
@@ -27566,8 +27566,8 @@
     "serviceDays": 18,
     "military": "sangmu",
     "uniformNumber": 41,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
+    "enlistDate": "2026-04-27",
+    "dischargeDate": "2027-10-26",
     "org": "kbo:team_samsung"
    }
   },
@@ -27876,8 +27876,8 @@
     "serviceDays": 170,
     "military": "sangmu",
     "uniformNumber": 68,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
+    "enlistDate": "2025-12-15",
+    "dischargeDate": "2027-06-14",
     "org": "kbo:team_samsung"
    }
   },
@@ -28964,7 +28964,7 @@
     "uniformNumber": 30,
     "developmental": false,
     "enlistDate": "2026-12-07",
-    "dischargeDate": "2028-06-07",
+    "dischargeDate": "2028-06-06",
     "org": "kbo:team_lotte"
    }
   },
@@ -30281,8 +30281,8 @@
     "serviceDays": 23,
     "military": "sangmu",
     "uniformNumber": 21,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
+    "enlistDate": "2025-12-15",
+    "dischargeDate": "2027-06-14",
     "org": "kbo:team_ssg"
    }
   },
@@ -30340,8 +30340,8 @@
     "serviceDays": 170,
     "military": "sangmu",
     "uniformNumber": 0,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
+    "enlistDate": "2026-04-27",
+    "dischargeDate": "2027-10-26",
     "org": "kbo:team_ssg"
    }
   },
@@ -30482,8 +30482,8 @@
     "serviceDays": 4,
     "military": "sangmu",
     "uniformNumber": 19,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
+    "enlistDate": "2025-12-15",
+    "dischargeDate": "2027-06-14",
     "org": "kbo:team_ssg"
    }
   },
@@ -30707,8 +30707,8 @@
     "serviceDays": 0,
     "military": "sangmu",
     "uniformNumber": 10,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
+    "enlistDate": "2026-04-27",
+    "dischargeDate": "2027-10-26",
     "org": "kbo:team_ssg"
    }
   },
@@ -31134,8 +31134,8 @@
     "serviceDays": 11,
     "military": "sangmu",
     "uniformNumber": 25,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
+    "enlistDate": "2025-12-15",
+    "dischargeDate": "2027-06-14",
     "org": "kbo:team_nc"
    }
   },
@@ -31557,8 +31557,8 @@
     "serviceDays": 22,
     "military": "sangmu",
     "uniformNumber": 15,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
+    "enlistDate": "2025-12-15",
+    "dischargeDate": "2027-06-14",
     "org": "kbo:team_nc"
    }
   },
@@ -32400,8 +32400,8 @@
     "serviceDays": 6,
     "military": "sangmu",
     "uniformNumber": 43,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
+    "enlistDate": "2026-04-27",
+    "dischargeDate": "2027-10-26",
     "org": "kbo:team_kt"
    }
   },
@@ -32932,8 +32932,8 @@
     "serviceDays": 3,
     "military": "sangmu",
     "uniformNumber": 49,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
+    "enlistDate": "2026-04-27",
+    "dischargeDate": "2027-10-26",
     "org": "kbo:team_lg"
    }
   },
@@ -33192,8 +33192,8 @@
     "serviceDays": 62,
     "military": "sangmu",
     "uniformNumber": 64,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
+    "enlistDate": "2026-04-27",
+    "dischargeDate": "2027-10-26",
     "org": "kbo:team_lg"
    }
   },
@@ -36237,7 +36237,7 @@
     "uniformNumber": 6,
     "developmental": false,
     "enlistDate": "2026-12-07",
-    "dischargeDate": "2028-06-07",
+    "dischargeDate": "2028-06-06",
     "org": "kbo:team_samsung"
    }
   },
@@ -36297,7 +36297,7 @@
     "uniformNumber": 40,
     "developmental": false,
     "enlistDate": "2026-12-07",
-    "dischargeDate": "2028-06-07",
+    "dischargeDate": "2028-06-06",
     "org": "kbo:team_samsung"
    }
   },
@@ -36919,8 +36919,8 @@
     "serviceDays": 3,
     "military": "sangmu",
     "uniformNumber": 11,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
+    "enlistDate": "2026-04-27",
+    "dischargeDate": "2027-10-26",
     "org": "kbo:team_lotte"
    }
   },
@@ -38187,8 +38187,8 @@
     "serviceDays": 20,
     "military": "sangmu",
     "uniformNumber": 38,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
+    "enlistDate": "2026-04-27",
+    "dischargeDate": "2027-10-26",
     "org": "kbo:team_kia"
    }
   },
@@ -38470,8 +38470,8 @@
     "serviceDays": 4,
     "military": "sangmu",
     "uniformNumber": 9,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
+    "enlistDate": "2026-04-27",
+    "dischargeDate": "2027-10-26",
     "org": "kbo:team_hanwha"
    }
   },
@@ -38612,8 +38612,8 @@
     "serviceDays": 6,
     "military": "sangmu",
     "uniformNumber": 8,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
+    "enlistDate": "2026-04-27",
+    "dischargeDate": "2027-10-26",
     "org": "kbo:team_hanwha"
    }
   },
@@ -39035,8 +39035,8 @@
     "serviceDays": 12,
     "military": "sangmu",
     "uniformNumber": 22,
-    "enlistDate": "2025-12-01",
-    "dischargeDate": "2027-06-08",
+    "enlistDate": "2026-04-27",
+    "dischargeDate": "2027-10-26",
     "org": "kbo:team_ssg"
    }
   },

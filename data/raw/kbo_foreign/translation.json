@@ -2107,6 +2107,48 @@
     "iso": 0.2142,
     "babip": 0.3488
    }
+  },
+  "줄리엔": {
+   "eng": "Edouard Julien",
+   "mlbId": 666397,
+   "birth": "1999-04-30",
+   "throws": "R",
+   "bats": "L",
+   "height": "6' 1\"",
+   "kind": "H",
+   "starter": false,
+   "usSample": {
+    "MLB": 785,
+    "AAA": 631
+   },
+   "pred": {
+    "k": 0.1932,
+    "bb": 0.1394,
+    "hr": 0.0346,
+    "iso": 0.1785,
+    "babip": 0.36
+   }
+  },
+  "최지만": {
+   "eng": "Ji Man Choi",
+   "mlbId": 596847,
+   "birth": "1991-05-19",
+   "throws": "R",
+   "bats": "L",
+   "height": "6' 0\"",
+   "kind": "H",
+   "starter": false,
+   "usSample": {
+    "MLB": 536,
+    "AAA": 162
+   },
+   "pred": {
+    "k": 0.1743,
+    "bb": 0.1346,
+    "hr": 0.0499,
+    "iso": 0.231,
+    "babip": 0.3484
+   }
   }
  }
 }

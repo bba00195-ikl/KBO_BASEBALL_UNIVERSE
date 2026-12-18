@@ -20,6 +20,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -57,11 +58,21 @@ FOREIGN_FINAL = {
     "SS": (["후라도", "디아즈", "마타"], "오러클린"),          # 오러클린 계약 / 후라도·디아즈 협상 중 → 유지 / 페덱 대신 브라이언 마타 (사용자 지시 2026-12-15)
     "HT": (["올러", "네일", "카스트로"], "시라카와"),          # 전원 재계약
     "LT": (["레이예스", "로드리게스", "비슬리"], "이이무라"),  # 전원 재계약
-    "NC": (["알렉산더", "테일러", "블레인"], "토다"),          # 토다 재계약 / 라일리 대신 제이슨 알렉산더 (사용자 지시 2026-12-18) / 나머지 미발표 → 유지
+    "NC": (["알렉산더", "테일러", "줄리엔"], "토다"),          # 토다 재계약 / 라일리 대신 제이슨 알렉산더 / 블레인 대신 줄리엔 (사용자 지시 2026-12-18)
     "KT": (["힐리어드", "대니엘", "로건"], "소프"),            # 힐리어드·대니엘 재계약, 소프 신규 / 1자리 미발표 → 로건 유지
 }
 
 TRANSLATE_EXCLUDE = {"하인즈"}
+# 구단 명단에서 빠졌지만 게임에 무소속(자유계약) 선수로 남기는 외국인 (사용자 지시 2026-12-18)
+FREE_AGENT_FOREIGN = {("NC", "블레인")}
+# 멀티 포지션: (구단, 이름) → {추가 포지션: 주 포지션 수비 대비 차이} (사용자 지시 2026-12-18: 줄리엔 1루·2루)
+MULTI_POS = {("NC", "줄리엔"): {"1B": 0}}
+# 주 포지션 지정 (사용자 지시 2026-12-18: 줄리엔은 1루수 기준, 2루는 보조)
+PRIMARY_POS = {("NC", "줄리엔"): "1B"}
+# 기록 없는 신인 개별 보정 (사용자 지시 2026-12-18: 이호민 낮추고 박근서 올림)
+ROOKIE_ADJ = {("HT", "이호민"): -5.0, ("LT", "박근서"): 5.0}
+# 타격 능력치 개별 보정 (사용자 지시 2026-12-18: 데이비슨 삼진 많아 컨택 과소 → +7)
+BAT_ADJ = {("WO", "데이비슨"): {"CON_L": 7, "CON_R": 7}}
 
 # KBO 기록이 없는 2027 신규 외국인 (가정: 생년·신장은 보도 기준 또는 추정, 능력치는 계약 총액으로 추정)
 NEW_SIGNINGS = [
@@ -81,7 +92,98 @@ NEW_SIGNINGS = [
     # 계약 미발표 (사용자 지시 2026-12-18): 신장·체중은 MLB 프로필, 총액은 다른 예상 계약과 같은 100만 달러로 가정
     ("NC", "알렉산더", "P", "1993-03-01", "우투우타", "투수", 188, 103, 1000000),
     ("HH", "페어차일드", "H", "1996-03-17", "우투우타", "외야수", 180, 93, 1000000),
+    # 에드워드 줄리엔: NC 총액 100만 달러 (계약금 20만·연봉 80만, SPOTV 김태우 기자 2026-12-18). 캐나다, 1999년생 내야수
+    # 생년월일·투타·신장·체중은 MLB 프로필 기준 (가정: 1999-04-30, 우투좌타, 183cm 88kg, 주 포지션 2루)
+    ("NC", "줄리엔", "H", "1999-04-30", "우투좌타", "2루수", 183, 88, 1000000),
 ]
+# KBO 사이트에 아직 없는 국내 선수 (사용자 지시 2026-12-18, 프로필은 나무위키 기준)
+# (번호, 구단, 이름, 투수/타자, 생년월일, 투타, 포지션, 신장, 체중, 계약금 만원, 입단 문구, 경력 문구, 군 복무)
+NEW_DOMESTIC = [
+    # 박영완: 롯데 2019 2차 5라운드, 2025-09 방출, 육군 만기전역(2023-01), 2027 NC 계약. 1군 1이닝뿐이라 계약금·나이로 추정
+    (990101, "NC", "박영완", "P", "2000-07-22", "우투좌타", "투수", 183, 100, 6000,
+     "19 롯데 2차 5라운드 48순위", "양덕초-마산동중-대구고-롯데-NC", "completed"),
+]
+NEW_DOMESTIC_MIL = {f"kbo:p{e[0]}": e[12] for e in NEW_DOMESTIC}
+
+# 2027 신인 드래프트 (2026-09 지명, data/raw/kbo_2026/draft_2027.txt, 사용자 지시 2026-12-18)
+# KBO 사이트에는 1월에 등록되므로 지명 결과로 직접 만든다. 기록이 없어 계약금·나이로 능력치를 추정 (가정)
+DRAFT_ORDER = ["WO", "OB", "HT", "LT", "KT", "NC", "SS", "SK", "HH", "LG"]   # 2026 순위 역순
+DRAFT_TEAM_KO = {"WO": "키움", "OB": "두산", "HT": "KIA", "LT": "롯데", "KT": "KT", "NC": "NC", "SS": "삼성",
+                 "SK": "SSG", "HH": "한화", "LG": "LG"}
+# 계약금(만원): 1라운드는 보도 금액 (LG 윤예성은 미공개라 2.5억 가정), 2라운드 이후는 라운드별 통상 수준 (가정)
+DRAFT_BONUS_R1 = {"WO": 160000, "OB": 50000, "HT": 35000, "LT": 30000}
+DRAFT_BONUS = {1: 25000, 2: 13000, 3: 10000, 4: 8000, 5: 7000, 6: 6000, 7: 5000, 8: 4500, 9: 4000, 10: 3500, 11: 3000}
+TWO_YEAR_COLLEGE = ("부산과학기술대", "동의과학대", "동원과학기술대", "강릉영동대", "김포대")
+DRAFT_EXISTING = {"최지만": ("UL", "KT")}   # 이미 데이터에 있는 선수는 새로 만들지 않고 옮긴다
+ROOKIE_IDS = set()
+
+
+def draft_2027_records():
+    """드래프트 명단을 원본 데이터 형식으로 바꾼다. 생년은 학력으로 추정 (고졸 2008, 2년제 2006, 얼리 2005, 4년제 2004)."""
+    path = RAW / "draft_2027.txt"
+    if not path.exists():
+        return []
+    recs, n = [], 0
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        cells = [c.strip() for c in line.split("|")]
+        rd = cells[0]
+        if rd.startswith("3+"):
+            picks = [("NC", cells[1], 3, 67)]
+        else:
+            r = int(rd)
+            picks = [(DRAFT_ORDER[i], c, r, (r - 1) * 10 + i + 1) for i, c in enumerate(cells[1:]) if c != "-"]
+        for org, cell, r, overall in picks:
+            m = re.match(r"(\S+) \((.+) (\S+)\)$", cell)
+            name, school, pos = m.group(1), m.group(2), m.group(3)
+            if name in DRAFT_EXISTING:
+                continue
+            last = school.split("-")[-1]
+            if "얼리" in last:
+                birth = "2005-06-01"
+            elif last in TWO_YEAR_COLLEGE:
+                birth = "2006-06-01"
+            elif last.endswith("대"):
+                birth = "2004-06-01"
+            else:
+                birth = "2008-06-01"
+            pos = "투수" if pos == "투타겸업" else pos   # 투타겸업 2명(하현승·김지우)은 투수로 (가정)
+            bonus = DRAFT_BONUS_R1.get(org, DRAFT_BONUS[r]) if r == 1 else DRAFT_BONUS[r]
+            n += 1
+            nid = 990200 + n
+            ROOKIE_IDS.add(f"kbo:p{nid}")
+            draft = f"27 {DRAFT_TEAM_KO[org]} {r}라운드 {overall}순위"
+            recs.append({"id": nid, "org": org, "kind": "P" if pos == "투수" else "H", "top": [], "futures": [],
+                         "profile": {"name": name, "birth": birth, "position": pos, "handed": "우투우타",
+                                     "height": 182, "weight": 85, "bonus": bonus, "salary": 3000,
+                                     "salaryUnit": "만원", "entry": draft, "draft": draft,
+                                     "career": school.replace("얼리", "") + "-" + DRAFT_TEAM_KO[org]}})
+    return recs
+
+
+KO_TEAM_ORG = {v: k for k, v in DRAFT_TEAM_KO.items()}
+DEV_MIL = set()
+
+
+def dev_2027_records():
+    """2027 육성선수 영입 명단 (data/raw/kbo_2026/dev_2027.txt). 등번호가 없어 육성선수로 들어간다 (가정: 생년은 6월 1일)."""
+    path = RAW / "dev_2027.txt"
+    if not path.exists():
+        return []
+    recs = []
+    for i, line in enumerate(l for l in path.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")):
+        team, name, pos, hand, school, year, mil = [c.strip() for c in line.split("|")]
+        nid = 990401 + i
+        if mil == "군필":
+            DEV_MIL.add(f"kbo:p{nid}")
+        org = KO_TEAM_ORG[team]
+        recs.append({"id": nid, "org": org, "kind": "P" if pos == "투수" else "H", "top": [], "futures": [],
+                     "profile": {"name": name, "birth": f"{year}-06-01", "position": pos, "handed": hand,
+                                 "height": 182, "weight": 85, "bonus": 0, "salary": 3000, "salaryUnit": "만원",
+                                 "entry": f"27 {team} 육성선수", "draft": f"27 {team} 육성선수",
+                                 "career": f"{school}-{team}"}})
+    return recs
 AWARDS = {
     ("HT", "김도영"): [(OFF, 5), (POWER, 4), (FLD, 5)],            # MVP, 홈런·장타율, 3루 GG·수비상
     ("OB", "곽빈"): [(PITCH, 6), (["STF"], 3), (["STA"], 4)],         # 평균자책·탈삼진, 투수 GG·수비상
@@ -110,9 +212,23 @@ TEAM_ADJ = {"LT": 1}
 # 함덕주 LG 옵트아웃 → 키움 2년 12억 (뉴스엔·서울신문 2026-12-14)
 # 홍창기 LG → KIA 4년 100억 FA (스포츠경향 2026-12-10 공식 발표, 사용자 지적 2026-12-18)
 FA_MOVES = {("SS", "구자욱"): "SK", ("LT", "정철원"): "WO", ("WO", "임지열"): "LT", ("LG", "함덕주"): "WO",
-            ("LG", "홍창기"): "HT"}
+            ("LG", "홍창기"): "HT",
+            # 보류 제외 후 이적 (스포티비뉴스 2026-11-30, 사용자 지시 2026-12-18): 손아섭 두산 → NC, 김민식 SSG → LG
+            ("OB", "손아섭"): "NC", ("SK", "김민식"): "LG",
+            # 방출 후 새 구단 (2026-12-01 공식 발표): 김명신 두산 → SSG (머니투데이), 고종욱 KIA → 키움 (엑스포츠뉴스)
+            ("OB", "김명신"): "SK", ("HT", "고종욱"): "WO",
+            # 홍창기 FA 보상선수: 박민 KIA → LG (사용자 제공 2026-12-18. 정수빈은 두산 잔류 4년 44억이라 소속 그대로)
+            ("HT", "박민"): "LG"}
 # 등록 명단에 남아 있지만 실제로는 떠난 선수 (2026-12-15 사용자 지적: 매닝은 스프링캠프 팔꿈치 수술로 방출)
-RELEASED = {56409}
+# 2026 시즌 뒤 은퇴 (2027 보류선수 명단 제외, 스포티비뉴스 2026-11-30, 사용자 지시 2026-12-18):
+# 백정현(삼성) 77446, 문상철(KT) 64007, 장시환(LG) 77318, 김민성(롯데) 77564, 김태혁(롯데) 76430, 이재원(한화) 76812
+RELEASED = {56409, 77446, 64007, 77318, 77564, 76430, 76812,
+            # 2026 시즌 뒤 은퇴 추가 (나무위키 2027 KBO 리그 은퇴 명단, 사용자 지시 2026-12-18)
+            64768, 63894, 50622, 51665, 64793, 53105, 53298, 53202, 50811, 67900, 50868,
+            69592, 62884, 50906, 69900, 50995, 52703, 50304, 78756, 74163}
+# 같은 구단에 동명이인이 있어 KBO 번호로 옮기는 이적 (나무위키 2027 신규 영입, 사용자 지시 2026-12-18)
+ID_MOVES = {"kbo:p51302": "SK",   # 이주형(2002, 내야수) 키움 → SSG 육성
+            "kbo:p53702": "WO"}   # 김해찬 한화 → 키움
 # 2026 아시안게임 금메달 병역 혜택 16명 (위키트리 2026-09-28): 예술체육요원 → 입대 대상 아님
 AG_EXEMPT = {"배찬승", "최민석", "성영탁", "소형준", "최준용", "오원석", "김진욱", "김영우", "조형우", "김건희",
              "김도영", "이재현", "박준순", "정준재", "박재현", "문현빈"}
@@ -661,6 +777,10 @@ class Builder:
             return 4.0 + min(6.0, sal / 250000.0) if sal else 4.0
         bonus = prof.get("bonus", 0) or 0
         q = -14.0 + min(8.0, bonus / 3000.0)
+        if bonus > 24000 and not p.get("top") and not p.get("futures"):
+            # 기록 없는 신인의 고액 계약금 (2.4억 초과)은 상한 위로 더 반영 (사용자 지시 2026-12-18: 하현승 16억·김지우 5억)
+            q += min(8.0, 3.0 * math.log2(bonus / 24000.0))
+        q += ROOKIE_ADJ.get((p["org"], prof.get("name")), 0.0)
         if p["org"] == "UL":
             q -= 4.0
         if p["org"] == "SM":
@@ -781,15 +901,24 @@ def assign(players):
         cut = [p for p in outsiders if p not in keep_f and p is not by_name[final_a]]
         drop = set(id(p) for p in cut)
         for p in cut:
+            if (code, p["nameKo"]) in FREE_AGENT_FOREIGN:
+                # 구단 명단에는 넣지 않고 데이터에만 남긴다 → 게임 시작 때 무소속(자유계약) 선수
+                p["_keep"] = True
+                p["origin"] = "foreign"
+                p["career"].pop("uniformNumber", None)
+                p["career"]["developmental"] = False
+                notes.append(f"{name}: 2027 외국인 명단 제외 → 자유계약(무소속) — {p['nameKo']}")
+                continue
             notes.append(f"{name}: 2027 외국인 명단 제외(교체·방출·결별) — {p['nameKo']}")
         pool = [p for p in pool if id(p) not in drop]
         # 육성선수: 등번호 100 이상 또는 등번호 없음(국내) (가정)
         for p in pool:
             num = p["career"].get("uniformNumber")
-            p["career"]["developmental"] = p["origin"] == "domestic" and (num is None or num >= 100)
+            p["career"]["developmental"] = (p["origin"] == "domestic" and (num is None or num >= 100)
+                                            and p["id"] not in ROOKIE_IDS)   # 2027 지명 신인은 소속선수
         regular = [p for p in pool if not p["career"]["developmental"]]
-        # 소속선수 정원 68: 초과하면 가치가 낮은 순으로 육성 전환 (가정)
-        regular.sort(key=lambda p: -p["_value"])
+        # 소속선수 정원 68: 초과하면 가치가 낮은 순으로 육성 전환 (가정). 지명 신인은 정식 계약이라 남긴다
+        regular.sort(key=lambda p: (p["id"] not in ROOKIE_IDS, -p["_value"]))
         for p in regular[68:]:
             p["career"]["developmental"] = True
         regular = regular[:68]
@@ -950,6 +1079,20 @@ def adjust_2026(players):
         if key in FA_MOVES:
             p["_org"] = FA_MOVES[key]
             p["_lastTeam"] = FA_MOVES[key]
+        if p["id"] in ID_MOVES:
+            p["_org"] = p["_lastTeam"] = ID_MOVES[p["id"]]
+        if p["id"] in NEW_DOMESTIC_MIL:
+            p["career"]["military"] = NEW_DOMESTIC_MIL[p["id"]]
+        if p["id"] in DEV_MIL:
+            p["career"]["military"] = "completed"
+        if key in MULTI_POS and p["role"] == "fielder":
+            main = p["positions"][p["primaryPosition"]]
+            for pos, gap in MULTI_POS[key].items():
+                p["positions"][pos] = max(p["positions"].get(pos, 0), main - gap)
+        for a, dv in BAT_ADJ.get(key, {}).items():
+            p["batting"][a] = max(20, min(99, p["batting"][a] + dv))
+        if key in PRIMARY_POS and p["role"] == "fielder":
+            p["primaryPosition"] = PRIMARY_POS[key]
         if p["nameKo"] in AG_EXEMPT and p["origin"] == "domestic" and p["_org"] != "SM":
             p["career"]["military"] = "exempt"
     for key in AWARDS:
@@ -1009,6 +1152,21 @@ def main():
                     "profile": {"name": name, "birth": birth, "position": pos, "handed": hand, "height": ht,
                                 "weight": wt, "salary": sal, "salaryUnit": "달러", "entry": "27신규",
                                 "career": "2027 신규 외국인"}})
+    for (nid, org, name, kind, birth, hand, pos, ht, wt, bonus, draft, car, _mil) in NEW_DOMESTIC:
+        raw.append({"id": nid, "org": org, "kind": kind, "top": [], "futures": [],
+                    "profile": {"name": name, "birth": birth, "position": pos, "handed": hand, "height": ht,
+                                "weight": wt, "bonus": bonus, "salary": 3000, "salaryUnit": "만원",
+                                "entry": draft, "draft": draft, "career": car}})
+    raw.extend(draft_2027_records())
+    raw.extend(dev_2027_records())
+    for r in raw:
+        mv = DRAFT_EXISTING.get(r["profile"]["name"])
+        if mv and r["org"] == mv[0]:
+            r["org"] = mv[1]
+            # 최지만: KBO 기록이 없어 미국(MLB·트리플A) 기록 환산값을 KBO 예상 1시즌으로 쓴다 (사용자 지시 2026-12-18)
+            pr = preds.get(r["profile"]["name"], {})
+            if not r.get("top") and pr.get("pred") and all(v is not None for v in pr["pred"].values()):
+                r["top"] = [expected_line(pr, r["kind"], False, team_str.get(mv[1], ""))]
     defense = json.loads((RAW / "defense.json").read_text(encoding="utf-8"))
     b = Builder(raw, defense)
     players = b.build()

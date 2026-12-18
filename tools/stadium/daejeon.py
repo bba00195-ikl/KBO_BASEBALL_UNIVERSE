@@ -23,7 +23,7 @@ REPO, OUT, *REST = sys.argv[sys.argv.index("--") + 1:]
 PREVIEW = REST[0] if REST else None
 
 # 같은 이름의 재질은 구장끼리 함께 쓴다. 이 구장에만 있는 색은 이름에 dj 를 붙인다
-kit.COL.update(djkta="E60012", djktb="FFFFFF", dark="1B1E22", djdark="23272B", djblack="15181C", steel="C4C8CA", black="0C0E11", net="20242A", clear="C8D8DC", rail="22282E", stripe="C9A93A", exit="1E7A4A", bench="8A5F41", lamp="F4F3E6", window="66737F", dirt="AE7C58",
+kit.COL.update(djkta="F37321", djktb="0B1F3A", dark="1B1E22", djdark="23272B", djblack="15181C", steel="C4C8CA", black="0C0E11", net="20242A", clear="C8D8DC", rail="22282E", stripe="C9A93A", exit="1E7A4A", bench="8A5F41", lamp="F4F3E6", window="66737F", dirt="AE7C58",
                djconc="86837D", djstep="6F716E", djwall="D2D3CF", djbeige="CFC8BA", djpink="D9A3A6", djgreen="B22A35", djrail="3A3F45", djpad="1E2126", djpadb="14161A",
                djroof="F1F0EA", djunder="E9E6DD", djtruss="CFC9BC", djmast="E6E7E4", djred="C21F32", djyellow="E2B43A", djorange="D9692E", djsky="5FB4DC", djnavy="1F2228", djlime="C8102E", djpurple="6B4A9C", djteal="1E8C8A", djscreen="0E1014", djneon="F5E6C8", djroofb="4A4D52", djbrick="9A6450",
                djframer="C9563B", djframeb="78AECB", djwood="9C6A43", djredfloor="A5443E", djclear="C5D6D8", djglass="5D6B75", djroom="8E7F68", djmark="ECEEEC", djledge="4B4F50",
@@ -506,31 +506,80 @@ def bank(x, y, z, n, w=8.0, rows=4):
 
 
 def eagle(g, x, y, z, yaw, span, col="djsilver"):
-    """날개를 활짝 편 은색 독수리 조형물 [사진 2025: 우익 조명탑 위, 정문 앞]. yaw: 머리가 보는 쪽"""
+    """날개를 활짝 편 은색 독수리 조형물 [사진 2025: 우익 조명탑 위, 정문 앞]. yaw: 머리가 보는 쪽
+    매끈한 몸통·머리, 갈고리 부리, 겹친 덮깃과 손가락처럼 벌어진 첫째날개깃, 부채꼴 꽁지깃, 발톱"""
     k = span / 10.0
     c, q = math.cos(yaw), math.sin(yaw)
     at = lambda f, o, h: (x + (c * f - q * o) * k, y + (q * f + c * o) * k, z + h * k)
-    g.box(at(0, 0, 1.3), (2.4 * k, 1.1 * k, 1.3 * k), yaw, col)                  # 몸통
-    g.beam(at(0.9, 0, 1.6), at(1.6, 0, 2.3), 0.75 * k, col)                     # 목
-    g.box(at(1.85, 0, 2.45), (1.0 * k, 0.7 * k, 0.75 * k), yaw, col)             # 머리
-    g.beam(at(2.3, 0, 2.45), at(2.75, 0, 2.15), 0.28 * k, col)                  # 부리
-    for side in (1, -1):
-        lead = [(0.35 - 1.0 * u * u, side * (0.5 + 4.5 * u), 1.7 + 2.3 * u - 0.6 * u * u) for u in [i / 9 for i in range(10)]]
-        for a, b in zip(lead, lead[1:]):
-            g.beam(at(*a), at(*b), 0.32 * k, col)
-        tips = []
-        for i, (f, o, h) in enumerate(lead, 0):                 # 깃: 뒤로 길게, 끝으로 갈수록 벌어진다
-            n = 1.9 - 0.4 * i / 9
-            tips.append((f - n, o + side * 0.25 * i / 9, h - 0.35 - 0.15 * i / 9))
-            if i:
-                g.beam(at(f, o, h), at(*tips[-1]), 0.2 * k, col)
-        for i in range(9):                                       # 깃 사이를 메운 날개 판
-            both(g, [at(*lead[i]), at(*lead[i + 1]), at(*tips[i + 1]), at(*tips[i])], col)
-        g.beam(at(0.2, side * 0.3, 0.6), at(0.35, side * 0.35, -0.2), 0.18 * k, col)   # 다리와 발톱
-    for i in range(5):                                       # 꽁지깃
-        o = (i - 2) * 0.35
-        g.beam(at(-1.0, o * 0.4, 1.2), at(-2.4, o, 0.9), 0.22 * k, col)
 
+    def blob(f0, o0, h0, rf, ro, rh, pitch=0.0, nu=20, nv=12):      # 기울인 타원체
+        cp, sp = math.cos(pitch), math.sin(pitch)
+        def p(i, j):
+            a, b = math.tau * i / nu, math.pi * j / nv - math.pi / 2
+            lf, lo, lh = rf * math.cos(b) * math.cos(a), ro * math.cos(b) * math.sin(a), rh * math.sin(b)
+            return (f0 + lf * cp - lh * sp, o0 + lo, h0 + lf * sp + lh * cp)
+        for i in range(nu):
+            for j in range(nv):
+                pts = [p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)]
+                m = [sum(v[t] for v in pts) / 4 for t in range(3)]
+                out = [(m[0] - f0), (m[1] - o0), (m[2] - h0)]
+                w = [at(*v) for v in pts]
+                face(g, w, col, (c * out[0] - q * out[1], q * out[0] + c * out[1], out[2]))
+
+    def tube(path, radii, n=8):                                   # 굵기가 변하는 관 (목·부리·다리·발톱)
+        for (a, ra), (b, rb) in zip(zip(path, radii), zip(path[1:], radii[1:])):
+            d = [b[t] - a[t] for t in range(3)]
+            L = math.sqrt(sum(v * v for v in d)) or 1.0
+            d = [v / L for v in d]
+            up = (0, 0, 1) if abs(d[2]) < 0.9 else (1, 0, 0)
+            u = [d[1] * up[2] - d[2] * up[1], d[2] * up[0] - d[0] * up[2], d[0] * up[1] - d[1] * up[0]]
+            ul = math.sqrt(sum(v * v for v in u)); u = [v / ul for v in u]
+            w = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]]
+            ring = lambda P, r, i: tuple(P[t] + r * (math.cos(math.tau * i / n) * u[t] + math.sin(math.tau * i / n) * w[t]) for t in range(3))
+            for i in range(n):
+                pts = [ring(a, ra, i), ring(b, rb, i), ring(b, rb, i + 1), ring(a, ra, i + 1)]
+                o = [math.cos(math.tau * (i + 0.5) / n) * u[t] + math.sin(math.tau * (i + 0.5) / n) * w[t] for t in range(3)]
+                face(g, [at(*v) for v in pts], col, (c * o[0] - q * o[1], q * o[0] + c * o[1], o[2]))
+
+    def feather(root, tip, w, bend=0.0, toward=(1.0, 0.0, 0.0)):   # 끝이 뾰족한 깃 한 장. toward: 깃 판이 바라보는 쪽
+        d = [tip[t] - root[t] for t in range(3)]
+        side = [d[1] * toward[2] - d[2] * toward[1], d[2] * toward[0] - d[0] * toward[2], d[0] * toward[1] - d[1] * toward[0]]
+        sl = math.sqrt(sum(v * v for v in side)) or 1.0
+        side = [v / sl for v in side]
+        P = lambda s, half: tuple(root[t] + d[t] * s + side[t] * half + toward[t] * bend * math.sin(math.pi * s) for t in range(3))
+        rows = [(0.0, 0.55), (0.35, 1.0), (0.75, 0.75), (1.0, 0.08)]
+        for (s0, h0), (s1, h1) in zip(rows, rows[1:]):
+            both(g, [at(*P(s0, -w * h0 / 2)), at(*P(s1, -w * h1 / 2)), at(*P(s1, w * h1 / 2)), at(*P(s0, w * h0 / 2))], col)
+
+    blob(-0.1, 0, 1.35, 1.55, 0.62, 0.68, pitch=0.18)              # 몸통 (가슴이 들린 자세)
+    blob(0.75, 0, 1.75, 0.75, 0.6, 0.72, pitch=0.5)                # 가슴
+    tube([(1.0, 0, 1.95), (1.35, 0, 2.3), (1.6, 0, 2.45)], [0.5, 0.42, 0.38])   # 목
+    blob(1.75, 0, 2.5, 0.52, 0.38, 0.4, pitch=-0.1)                # 머리
+    blob(1.92, 0, 2.62, 0.22, 0.4, 0.12)                           # 눈 위 이마뼈
+    tube([(2.1, 0, 2.55), (2.4, 0, 2.5), (2.6, 0, 2.38), (2.65, 0, 2.18), (2.58, 0, 2.08)], [0.2, 0.16, 0.11, 0.07, 0.02], n=6)   # 갈고리 부리
+    tube([(2.12, 0, 2.38), (2.38, 0, 2.33)], [0.12, 0.06], n=6)    # 아래 부리
+    for side in (1, -1):                                           # 날개: 앞에서 보면 넓게 펼친 V자 (홈 쪽 관중석에서 읽힌다)
+        bone = [(0.5 - 0.5 * u, side * (0.45 + 4.4 * u), 2.0 + 2.6 * u - 0.5 * u * u) for u in [i / 10 for i in range(11)]]
+        tube(bone, [0.34 - 0.22 * i / 10 for i in range(11)], n=6)  # 날개 앞 가장자리 (어깨에서 손목까지)
+        for i in range(10):
+            f, o, h = bone[i]
+            for row, (ln, back) in enumerate(((0.8, 0.10), (1.45, 0.22))):   # 덮깃 두 겹
+                feather((f - back, o, h - 0.02), (f - back - 0.25, o + side * 0.15, h - ln), 0.6 - 0.1 * row, bend=0.06)
+            if abs(o) < 3.6:                                       # 둘째날개깃: 아래로 길게 늘어진 뒤 가장자리
+                feather((f - 0.35, o, h - 0.3), (f - 0.7, o + side * 0.25, h - 2.6 + 0.08 * i), 0.55, bend=0.1)
+        wf, wo, wh = bone[-1]
+        for j in range(7):                                         # 첫째날개깃: 손목에서 손가락처럼 벌어진다
+            a = math.radians(35 - 17 * j)
+            ln = 2.7 - 0.1 * abs(j - 3)
+            feather((wf - 0.3, wo - side * 0.12 * j, wh - 0.18 * j), (wf - 0.55, wo + side * ln * math.cos(a), wh - 0.18 * j + ln * math.sin(a)), 0.42, bend=0.1)
+    for j in range(9):                                             # 꽁지깃: 부채꼴
+        a = math.radians(-40 + 10 * j)
+        feather((-1.35, 0.15 * math.sin(a), 1.15), (-1.35 - 1.7 * math.cos(a), 1.7 * math.sin(a), 0.85), 0.45, bend=0.05, toward=(0.0, 0.0, 1.0))
+    for side in (1, -1):                                           # 다리 깃털과 발톱
+        tube([(0.15, side * 0.32, 0.95), (0.25, side * 0.36, 0.45), (0.3, side * 0.36, 0.15)], [0.24, 0.17, 0.1], n=6)
+        for d in (-0.35, 0.0, 0.35):
+            tube([(0.3, side * 0.36, 0.15), (0.55, side * (0.36 + d * 0.6), 0.05), (0.66, side * (0.36 + d * 0.7), -0.12)], [0.07, 0.05, 0.015], n=5)
+        tube([(0.3, side * 0.36, 0.15), (0.05, side * 0.36, 0.02), (-0.02, side * 0.36, -0.12)], [0.06, 0.045, 0.015], n=5)
 
 LIGHTS = []
 RIN, ROUT = 45.0, 74.0
@@ -941,8 +990,15 @@ def home_mark(x, y, high, z):
 
 
 if os.path.exists(MARK):                              # [사진] 포수 뒤 잔디의 구단 글자: 홈 뒤 관중석에서 바로 읽힌다
-    for body, color, size, x, y in json.load(open(MARK, encoding="utf-8")):
+    for body, color, size, x, y, *rest in json.load(open(MARK, encoding="utf-8")):
+        if rest:                                      # 글꼴과 테두리: [글꼴 파일, 테두리 색, 테두리 굵기(m)]
+            kit.FONT = bpy.data.fonts.load(os.path.join(os.environ["WINDIR"], "Fonts", rest[0]))
+            if len(rest) > 2:
+                for i in range(12):
+                    a = math.tau * i / 12
+                    field.flat(body, (x + rest[2] * math.cos(a), y + rest[2] * math.sin(a), 0.0128), math.pi / 2, size, rest[1])
         field.flat(body, (x, y, 0.0135), math.pi / 2, size, color)
+        kit.FONT = None
 
 
 # --- 주변 [사진·지도 어림]: 외야 너머 동쪽의 식장산 능선과 송신탑, 좌익 뒤 고층 아파트, 우익 뒤 중층 건물, 홈·1루 뒤 옛 이글스파크 ---
@@ -1156,7 +1212,7 @@ if PREVIEW:
         ob.location = (-300 + 9 * i, 0, 0)
     only = os.environ.get("KBU_PREVIEW", "").split()
     P = (-46.0, 0.0, 24.0)                            # 목표 그림을 찍은 자리: 홈 뒤 위층 가운데
-    for name, eye, to, lens in (("photo", P, (100, 0, 2), 14), ("eagle", (80, 22, 36), (117, 45, 37), 30), ("gate", (-125, 0, 12), (-90, 0, 4), 40), ("cf", (60, 0, 20), (128, 0, 18), 30), ("ofdoor", (45, 5, 12), (55, -70, 8), 30), ("low", (-34, 0, 16), (90, 0, 0), 16), ("under", (-44, 0, 22), (100, 0, 20), 11), ("top", (50, 0.1, 330), (51, 0, 0), 32), ("upper", (-62, 2, 28), (60, 0, 8), 16), ("rf", (118, 60, 14), (0, -20, 10), 18), ("lf", (30, 10, 5), (70, -75, 5), 22), ("rfield", (30, -10, 5), (110, 60, 6), 22),
+    for name, eye, to, lens in (("photo", P, (100, 0, 2), 14), ("eagle", (80, 22, 36), (117, 45, 37), 30), ("eaglez", (100, 30, 38), (117, 45, 38.5), 40), ("mark", (-30, 0, 14), (-6, 0, 0), 40), ("gate", (-125, 0, 12), (-90, 0, 4), 40), ("cf", (60, 0, 20), (128, 0, 18), 30), ("ofdoor", (45, 5, 12), (55, -70, 8), 30), ("low", (-34, 0, 16), (90, 0, 0), 16), ("under", (-44, 0, 22), (100, 0, 20), 11), ("top", (50, 0.1, 330), (51, 0, 0), 32), ("upper", (-62, 2, 28), (60, 0, 8), 16), ("rf", (118, 60, 14), (0, -20, 10), 18), ("lf", (30, 10, 5), (70, -75, 5), 22), ("rfield", (30, -10, 5), (110, 60, 6), 22),
                                 ("board", (20, 0, 6), (110, -20, 18), 28), ("cheer", (5, -8, 8), (25, 60, 3), 20), ("cheer3", (5, 8, 8), (40, -60, 3), 20), ("mark", (-30, 0, 14), (-8, 0, 0), 30), ("air", (-170, 90, 170), (60, 0, 0), 26), ("out", (240, -120, 90), (20, 0, 10), 24)):
         if only and name not in only:
             continue

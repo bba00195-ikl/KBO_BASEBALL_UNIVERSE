@@ -570,12 +570,12 @@ void AKbuDirector::StartMatch()
 void AKbuDirector::SetLight(bool bNight, int32 Sky)
 {
 	// 밤에는 해를 지평선 아래로 내려 하늘을 어둡게 하고 조명탑 빛으로 바꾼다. 흐리면 해를 약하게, 하늘은 뿌옇게
-	Sun->SetRelativeRotation(bNight ? FRotator(7.0, 110.0, 0.0) : Stadium && Stadium->ModelKind() == 3 ? FRotator(-28.0, -78.0, 0.0) : Stadium && Stadium->IsSuwon() ? FRotator(-50.0, 35.0, 0.0) : FRotator(-54.0, 125.0, 0.0)); // 낮 경기: 남서쪽 해
-	const bool bClear = Stadium && (Stadium->ModelKind() == 3 || Stadium->IsSuwon()) && Sky == 0; // 기준 사진처럼 맑은 오후 (수원은 목표 그림: 3루 쪽 뒤의 해가 지붕 그림자를 홈 뒤에 드리운다)
+	Sun->SetRelativeRotation(bNight ? FRotator(7.0, 110.0, 0.0) : Stadium && Stadium->ModelKind() == 3 ? FRotator(-28.0, -78.0, 0.0) : Stadium && Stadium->IsDaejeon() ? FRotator(-38.0, 55.0, 0.0) : Stadium && Stadium->IsSuwon() ? FRotator(-50.0, 35.0, 0.0) : FRotator(-54.0, 125.0, 0.0)); // 낮 경기: 남서쪽 해
+	const bool bClear = Stadium && (Stadium->ModelKind() == 3 || Stadium->IsSuwon() || Stadium->IsDaejeon()) && Sky == 0; // 기준 사진처럼 맑은 오후 (수원은 목표 그림: 3루 쪽 뒤의 해가 지붕 그림자를 홈 뒤에 드리운다)
 	const bool bHall = Stadium && Stadium->IsGocheok(); // 돔: 지붕 밑 조명과 천막을 지나온 빛
 	if (auto* Cloud = FindComponentByClass<UVolumetricCloudComponent>())
 	{
-		Cloud->SetVisibility(!bClear);
+		Cloud->SetVisibility(!bClear || (Stadium && Stadium->IsDaejeon() && Sky == 0 && !bNight)); // 대전 목표 그림: 맑은 하늘에 옅은 구름
 	}
 	Air->SetSkyLuminanceFactor(bClear ? FLinearColor(2.15f, 1.95f, 2.45f) : FLinearColor::White);
 	Sun->SetIntensity(bClear ? 10.5f : Sky == 0 ? 5.0f : Sky == 1 ? 4.5f : 3.2f);
@@ -588,11 +588,11 @@ void AKbuDirector::SetLight(bool bNight, int32 Sky)
 	Flood->ContactShadowLength = bHall ? 0.03f : 0.0f; // 의자 사이와 난간 밑의 작은 그림자
 	Flood->MarkRenderStateDirty();
 	Flood->SetLightingChannels(true, !bNight, false);
-	Air->SetMieScatteringScale(bClear && Stadium->IsSuwon() ? 0.0015f : Sky == 0 || bNight ? 0.003996f : Sky == 1 ? 0.05f : 0.09f); // 수원 목표 그림은 뿌연 기운 없이 짙푸른 하늘
+	Air->SetMieScatteringScale(bClear && (Stadium->IsSuwon() || Stadium->IsDaejeon()) ? 0.0015f : Sky == 0 || bNight ? 0.003996f : Sky == 1 ? 0.05f : 0.09f); // 수원 목표 그림은 뿌연 기운 없이 짙푸른 하늘
 	Air->SetRayleighScatteringScale(Sky == 0 || bNight ? 0.0331f : 0.012f);
 	for (auto& Fill : Fills)
 	{
-		Fill->SetIntensity(bHall ? 0.75f : Sky != 0 ? 1.9f : bNight ? 1.4f : bClear && Stadium->IsSuwon() ? 1.05f : bClear ? 0.55f : 1.0f); // 맑은 낮은 그늘을 살려 입체감을 낸다
+		Fill->SetIntensity(bHall ? 0.75f : Sky != 0 ? 1.9f : bNight ? 1.4f : bClear && Stadium->IsDaejeon() ? 0.85f : bClear && Stadium->IsSuwon() ? 1.05f : bClear ? 0.55f : 1.0f); // 맑은 낮은 그늘을 살려 입체감을 낸다
 		Fill->SetLightingChannels(true, !bNight, false);
 	}
 	if (Fills.Num() == 2) // 대구 3루 끝의 벽은 정확히 옆을 봐서 앞뒤 보조 빛이 닿지 않고 흙에서 되비친 빛만 받아 나무판처럼 갈색이 된다. 해 반대쪽으로 돌려 비춘다

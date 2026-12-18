@@ -29,6 +29,7 @@ public:
 	bool IsSajik() const { return Kind == 5; }
 	bool IsGocheok() const { return Kind == 6; }
 	bool IsSuwon() const { return Kind == 7; }
+	bool IsDaejeon() const { return Kind == 8; }
 
 private:
 	void Add(UStaticMesh* Mesh, const FVector& Location, const FVector& Scale, const FLinearColor& Color, double Yaw = 0.0, UMaterialInterface* Look = nullptr);

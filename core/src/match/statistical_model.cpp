@@ -289,7 +289,7 @@ PitchOutcome StatisticalModel::ResolvePitch(const PlateContext& c, const PitchDe
         o.speedKmh += p.inputEffortVeloKmh;
     }
 
-    double stuff = Dev(c.pitcher->Pit(PitAttr::Stf)) + 0.4 * prof + 0.2 * Dev(c.pitcher->Pit(PitAttr::Dec)) - 0.3 * f;
+    double stuff = p.stuffStfCoef * Dev(c.pitcher->Pit(PitAttr::Stf)) + 0.4 * prof + 0.2 * Dev(c.pitcher->Pit(PitAttr::Dec)) - 0.3 * f;
     if (in != nullptr && in->fullEffort) {
         stuff += p.inputEffortStuff;
     }

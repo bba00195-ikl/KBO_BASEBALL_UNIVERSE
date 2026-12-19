@@ -30,6 +30,7 @@ namespace {
     X(contactChaseLogit)                                                                                             \
     X(contactConCoef)                                                                                                \
     X(contactStuffCoef)                                                                                              \
+    X(stuffStfCoef)                                                                                              \
     X(contactPlatoonCoef)                                                                                            \
     X(contactMistakeLogit)                                                                                           \
     X(contactVeloCoef)                                                                                               \

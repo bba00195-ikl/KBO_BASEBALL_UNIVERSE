@@ -43,6 +43,7 @@ struct ModelParams
     double contactChaseLogit = 0.0;
     double contactConCoef = 0.0;
     double contactStuffCoef = 0.0;
+    double stuffStfCoef = 0.0;      // 구위 값에서 STF 편차의 배율 (1 = 예전과 같음)
     double contactPlatoonCoef = 0.0;
     double contactMistakeLogit = 0.0;
     double contactVeloCoef = 0.0;     // 직구 구속 145km/h 대비 10km/h 당

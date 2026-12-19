@@ -34,6 +34,8 @@ namespace {
     X(contactPlatoonCoef)                                                                                            \
     X(contactMistakeLogit)                                                                                           \
     X(contactVeloCoef)                                                                                               \
+    X(veloRefKmh)                                                                                                    \
+    X(veloSdKmh)                                                                                                     \
     X(foulLogit)                                                                                                     \
     X(foulDisCoef)                                                                                                   \
     X(foulTipShare)                                                                                                  \

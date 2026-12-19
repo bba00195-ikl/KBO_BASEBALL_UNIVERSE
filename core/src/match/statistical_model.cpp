@@ -284,7 +284,7 @@ PitchOutcome StatisticalModel::ResolvePitch(const PlateContext& c, const PitchDe
     }
     o.plateX = tx + rng.Normal(0.0, sigma);
     o.plateZ = tz + rng.Normal(0.0, sigma);
-    o.speedKmh = c.pitcher->fastballKmh * type.veloRatio * (1.0 - 0.03 * std::min(f, 1.0)) + rng.Normal(0.0, 1.2);
+    o.speedKmh = c.pitcher->fastballKmh * type.veloRatio * (1.0 - 0.03 * std::min(f, 1.0)) + rng.Normal(0.0, p.veloSdKmh);
     if (in != nullptr && in->fullEffort) {
         o.speedKmh += p.inputEffortVeloKmh;
     }
@@ -293,7 +293,7 @@ PitchOutcome StatisticalModel::ResolvePitch(const PlateContext& c, const PitchDe
     if (in != nullptr && in->fullEffort) {
         stuff += p.inputEffortStuff;
     }
-    stuff += type.isFastball ? (o.speedKmh - 145.0) / 15.0 : 0.5 * Dev(c.pitcher->Pit(PitAttr::Brk));
+    stuff += type.isFastball ? (o.speedKmh - p.veloRefKmh) / 15.0 :0.5 * Dev(c.pitcher->Pit(PitAttr::Brk));
     if (o.mistake) {
         stuff -= 1.0;
     }
@@ -336,7 +336,7 @@ ContactResult StatisticalModel::ResolveSwing(const PlateContext& c, const PitchO
         logit += p.contactMistakeLogit;
     }
     if (o.isFastball) {
-        logit -= p.contactVeloCoef * (o.speedKmh - 145.0) / 10.0;
+        logit -= p.contactVeloCoef * (o.speedKmh - p.veloRefKmh) / 10.0;
     }
     logit += SwingTypeLogit(c.swingInput, p);
     if (!rng.Bernoulli(AdjustContactProb(dm::Sigmoid(logit), c.swingInput, p))) {
@@ -391,7 +391,7 @@ BattedBallData StatisticalModel::ResolveBattedBall(const PlateContext& c, const 
     b.launchAngleDeg = dm::Clamp(rng.Normal(laMean, p.laSdDeg), -60.0, 85.0);
 
     const double pullDir = c.batterLeft ? 1.0 : -1.0;
-    const double late = o.isFastball ? (o.speedKmh - 140.0) / 10.0 * 2.0 : -2.0;
+    const double late = o.isFastball ? (o.speedKmh - (p.veloRefKmh - 5.0)) / 10.0 * 2.0 : -2.0;
     double sprayMean = pullDir * (p.sprayPullDeg + p.sprayPullCoef * Dev(c.batter->Bat(BatAttr::Pul)) - late);
     double spraySd = p.spraySdDeg;
     if (in != nullptr) {

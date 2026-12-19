@@ -113,8 +113,16 @@ PITCH_DEF = {}  # 구종 key → definitions.json 의 pitchTypes 항목 (이름�
 
 def pitch_entry(tp, kmh, prof, move=1.0, main=False):
     """카드 구종 한 칸: 구종, 이름, 시속, 능력치(숙련도), 무브먼트 배율, 주무기."""
-    return {"type": tp, "nameKo": PITCH_DEF[tp]["nameKo"], "kmh": round(float(kmh), 1), "proficiency": int(prof),
+    # 최고 구속 (2026-12-20 사용자 지시): 실측 자료에 최고 구속이 없어 평균 + 5 (직구 계열) / + 3 (변화구) 로 추정.
+    # 경기 계산은 평균(kmh)을 쓰고 투구마다 흔들림(veloSdKmh)으로 시즌 중 이 근처까지 나온다.
+    top = MAX_OVER_AVG_FB if PITCH_DEF[tp]["isFastball"] else MAX_OVER_AVG_BRK
+    return {"type": tp, "nameKo": PITCH_DEF[tp]["nameKo"], "kmh": round(float(kmh), 1),
+            "maxKmh": round(float(kmh) + top, 1), "proficiency": int(prof),
             "movement": round(float(move), 2), "main": bool(main)}
+
+
+MAX_OVER_AVG_FB = 5.0
+MAX_OVER_AVG_BRK = 3.0
 
 
 def full_arsenal(p):
@@ -122,7 +130,18 @@ def full_arsenal(p):
     주무기는 능력치가 가장 높은 변화구. (현역 실제 구종·구속은 kbostuff 자료로 바꿀 예정)"""
     ars = p.get("arsenal") or []
     fb = p.get("fastballKmh") or 0
+    if any("usage" in a for a in ars):
+        # kbostuff.app 실제 구종 (2026-12-19): 구속은 실측, 무브먼트는 K-Stuff+ 로, 주무기는 최다 구사 + 가장 좋은 변화구
+        top = max(ars, key=lambda a: a.get("usage", 0))
+        brk = [a for a in ars if not PITCH_DEF[a["type"]]["isFastball"] and a.get("usage", 0) >= 10]
+        best = max(brk, key=lambda a: a.get("stuffPlus", 100), default=None)
+        return [pitch_entry(a["type"], a.get("kmh") or fb * PITCH_DEF[a["type"]]["veloRatio"], a["proficiency"],
+                            round(min(1.15, max(0.90, 1 + (a.get("stuffPlus", 100) - 100) * 0.01)), 2),
+                            a is top or a is best) for a in ars]
     best = max((a for a in ars if not PITCH_DEF[a["type"]]["isFastball"]), key=lambda a: a["proficiency"], default=None)
+    if any(a.get("main") for a in ars):
+        # 기사 조사 구종 (data/raw/pitch_scouting_2027.txt): 기사에 나온 주무기를 그대로 쓴다
+        best = next(a for a in ars if a.get("main"))
     return [pitch_entry(a["type"], fb * PITCH_DEF[a["type"]]["veloRatio"], a["proficiency"], 1.0,
                         a["type"] == "FF" or a is best) for a in ars]
 
@@ -347,8 +366,14 @@ def card_record(series, pid, p, ovr, tier, tier_ko, season, team_id, org_id, ent
         "pitching": p["pitching"],
     }
     if p.get("fastballKmh"):
-        ars = p["arsenal"] if p["arsenal"] and "kmh" in p["arsenal"][0] else full_arsenal(p)
+        ars = p["arsenal"] if p["arsenal"] and "nameKo" in p["arsenal"][0] else full_arsenal(p)  # 레전드는 이미 카드 형식
         c["fastballKmh"] = next((a["kmh"] for a in ars if a["type"] == "FF"), p["fastballKmh"])
+        for a in ars:
+            a.setdefault("maxKmh", round(a["kmh"] + (MAX_OVER_AVG_FB if PITCH_DEF[a["type"]]["isFastball"]
+                                                       else MAX_OVER_AVG_BRK), 1))
+        # 카드에 크게 보여 줄 최고 구속: 직구 계열 중 가장 빠른 공의 최고 구속
+        c["fastballMaxKmh"] = max((a["maxKmh"] for a in ars if PITCH_DEF[a["type"]]["isFastball"]),
+                                  default=round(c["fastballKmh"] + MAX_OVER_AVG_FB, 1))
         c["arsenal"] = ars
     if entry:
         c["entry"] = entry

@@ -23,13 +23,14 @@ class AKbuStadium : public AActor
 public:
 	AKbuStadium();
 	void Build(const kbu::domain::Stadium& Stadium, const FLinearColor& HomeColor, bool bNight);
-	int32 ModelKind() const { return Kind; } // 세운 모형: 0 없음, 1 잠실야구장, 2 New잠실, 3 SSG랜더스필드, 4 대구삼성라이온즈파크, 5 사직야구장, 6 고척스카이돔, 7 수원KT위즈파크
+	int32 ModelKind() const { return Kind; } // 세운 모형: 0 없음, 1 잠실야구장, 2 New잠실, 3 SSG랜더스필드, 4 대구삼성라이온즈파크, 5 사직야구장, 6 고척스카이돔, 7 수원KT위즈파크, 8 대전한화생명볼파크, 9 창원NC파크
 	bool IsNewJamsil() const { return Kind == 2; }
 	bool IsDaegu() const { return Kind == 4; }
 	bool IsSajik() const { return Kind == 5; }
 	bool IsGocheok() const { return Kind == 6; }
 	bool IsSuwon() const { return Kind == 7; }
 	bool IsDaejeon() const { return Kind == 8; }
+	bool IsChangwon() const { return Kind == 9; }
 
 private:
 	void Add(UStaticMesh* Mesh, const FVector& Location, const FVector& Scale, const FLinearColor& Color, double Yaw = 0.0, UMaterialInterface* Look = nullptr);

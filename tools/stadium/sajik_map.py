@@ -16,6 +16,8 @@ LAT0, LON0 = 35.1940, 129.0615
 HOME, HEAD = (-17.118, 54.059), math.radians(-14.799)   # 기준점에서 홈까지 (동, 북 m), 중견수 방향 (정남에서 서쪽으로)
 FX, FY = -math.sin(HEAD), -math.cos(HEAD)
 RX, RY = FY, -FX
+TILES = (7032, 7033.999, 3239, 3242.999)                       # 받은 지형 타일의 범위
+SKIP = {398183433}                                        # 건물이 아닌 테니스장
 FLAT, EDGE = 230.0, 420.0                                # 구장 둘레는 평지로 두고 그 바깥에서 실제 높이로 이어 준다
 
 
@@ -68,7 +70,7 @@ def main(buildings, ground, tiles, out):
         lon, lat = world(x, y)
         n = 2 ** 13
         u, v = (lon + 180) / 360 * n, (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n
-        u, v = min(max(u, 7032), 7033.999), min(max(v, 3239), 3242.999)      # 받은 타일 안으로
+        u, v = min(max(u, TILES[0]), TILES[1]), min(max(v, TILES[2]), TILES[3])      # 받은 타일 안으로
         key = int(u), int(v)
         if key not in cache:
             cache[key] = png(os.path.join(tiles, f"t_{key[0]}_{key[1]}.png"))
@@ -93,7 +95,7 @@ def main(buildings, ground, tiles, out):
         p = [local(q["lon"], q["lat"]) for q in e["geometry"]][:-1]
         if t.get("leisure") == "pitch":
             doc["areas"].append({"kind": t.get("sport", "pitch"), "p": p})
-        if "building" in t and e["id"] != 398183433:                        # 테니스장은 건물이 아니다
+        if "building" in t and e["id"] not in SKIP:
             h = float(t["height"]) if t.get("height", "").replace(".", "").isdigit() else 2.95 * float(t["building:levels"]) if t.get("building:levels", "").isdigit() else 0
             doc["buildings"].append({"id": e["id"], "kind": t["building"], "name": t.get("name", ""), "h": round(h, 1), "p": p})
     for e in json.load(open(ground, encoding="utf8"))["elements"]:
@@ -108,8 +110,6 @@ def main(buildings, ground, tiles, out):
     with open(out, "w", encoding="utf8", newline="\n") as f:
         json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
     print("기준 높이", doc["base"], "건물", len(doc["buildings"]), "길", len(doc["roads"]), "바닥", len(doc["areas"]), "높이 없는 건물", sum(b["h"] == 0 for b in doc["buildings"]))
-    for n, x, y in (("아시아드", 403, 387), ("화지산", 1150, 270), ("서쪽 시내", -400, 0), ("동쪽", 400, -500)):
-        print(n, round(height(x, y) - base, 1))
     print("가장 높은 곳", max(max(r) for r in doc["ground"]))
 
 

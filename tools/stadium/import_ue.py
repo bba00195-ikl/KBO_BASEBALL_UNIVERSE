@@ -1,6 +1,6 @@
 """잠실 모형과 표면 무늬를 언리얼 에셋(/Game/Stadiums)으로 가져온다. tools/stadium/build.ps1 이 부른다.
 
-환경 변수 KBU_STADIUM_SRC: fbx 와 png 가 있는 폴더, KBU_STADIUM_PARK: Jamsil(기본), NewJamsil, Daegu, Landers, Sajik, Gocheok, Suwon, Daejeon
+환경 변수 KBU_STADIUM_SRC: fbx 와 png 가 있는 폴더, KBU_STADIUM_PARK: Jamsil(기본), NewJamsil, Daegu, Landers, Sajik, Gocheok, Changwon, Suwon, Daejeon
 NewJamsil 은 잠실야구장 쪽에서 만든 무늬·바탕 재질·의자를 함께 쓰고, 자기 재질(oly*)과 모형만 새로 만든다.
 바탕 재질(M_*)은 셰이더를 다시 만드는 데 오래 걸려, 이미 있으면 그대로 쓴다. 바꾸려면 KBU_STADIUM_ALL=1
 """
@@ -241,6 +241,38 @@ else:   # 찰랑이는 물: 여러 방향·크기의 물결을 시간에 따라 
     mel.recompile_material(water)
     lib.save_loaded_asset(water)
 
+netmat = None
+if lib.does_asset_exist(f"{ROOT}/Materials/M_KbuNet"):
+    netmat = lib.load_asset(f"{ROOT}/Materials/M_KbuNet")
+elif PARK == "Changwon":   # 보호망: 막 없이 가는 격자선만 보인다. 세로줄 1.5 m(x·y), 가로줄 1.0 m, 굵기 3 cm
+    netmat = new_material("M_KbuNet")
+    netmat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    netmat.set_editor_property("two_sided", True)
+    g = Graph(netmat)
+    wp, lines = g.node("WorldPosition"), None
+    for ch, step in (("r", 150.0), ("g", 150.0), ("b", 100.0)):
+        c = g.node("ComponentMask", **{k: k == ch for k in "rgba"})
+        g.link(wp, c)
+        f = g.node("Frac")
+        g.link(g.op("Divide", c, g.const(step)), f)
+        s = g.node("Saturate")
+        g.link(g.op("Multiply", f, g.const(step / 3.0)), s)
+        o = g.node("OneMinus")
+        g.link(s, o)
+        if ch != "b":   # 면이 그 축과 나란하면 줄이 넓은 띠가 되므로, 면을 따라 그 좌표가 변하는 만큼만 그린다
+            nm = g.node("ComponentMask", **{k: k == ("g" if ch == "r" else "r") for k in "rgba"})
+            g.link(g.node("VertexNormalWS"), nm)
+            ab, w = g.node("Abs"), g.node("Saturate")
+            g.link(nm, ab)
+            g.link(g.op("Multiply", g.op("Subtract", ab, g.const(0.25)), g.const(2.0)), w)
+            o = g.op("Multiply", o, w)
+        lines = o if lines is None else g.op("Max", lines, o)
+    g.out(g.node("VectorParameter", parameter_name="Color", default_value=unreal.LinearColor(0.02, 0.02, 0.025, 1)), P.MP_BASE_COLOR)
+    g.out(g.op("Multiply", lines, g.scalar("Opacity", 0.6)), P.MP_OPACITY)
+    g.out(g.const(0.6), P.MP_ROUGHNESS)
+    mel.recompile_material(netmat)
+    lib.save_loaded_asset(netmat)
+
 leaf = None
 if PARK == "Landers" and os.environ.get("KBU_STADIUM_ALL") == "ground":
     lib.delete_asset(f"{ROOT}/Materials/M_KbuLeaf")
@@ -382,6 +414,10 @@ OF.update({"saj" + k: v for k, v in dict(trunk="dirt", truss="paint", gold="pain
                                          asphalt="road", wood="grass", far="grass", city="road", clay="dirt", apt="concrete", aptb="concrete", aptc="concrete", rooftop="concrete", roofgray="concrete", brick="concrete", glass="glass",
                                          lime="concrete", soffit="concrete", soffit2="concrete", fin="concrete", cream="concrete", creamwall="concrete", stone="concrete", brickpave="concrete", sky="paint", bronze="metal", blue="paint", woodbrown="paint", tarp="cloth", conc="concrete", step="concrete", cedar="grass", tan="concrete", dug="metal", gap="concrete", aisle="concrete", table="paint", board="paint", dirt="dirt", grassl="grass", grassr="grass", frame="paint", clock="paint").items()})
 
+OF.update({"cw" + k: v for k, v in dict(step="concrete", aisle="concrete", conc="concrete", slab="concrete", soffit="concrete", dark="paint", room="paint", box="paint", pad="cloth", navy="paint", blue="paint", eye="paint", led="paint", rail="metal", table="paint", desk="paint", curb="concrete", terrace="grass", roof="concrete", frame="paint", panel="paint",
+                                        truss="paint", glass="glass", mull="metal", track="dirt", band="dirt", turf="grass", floor="concrete", facade="concrete", louver="metal", sign="paint", board="paint", framed="paint", orange="paint", bronze="paint", asphalt="road", city="road", wood="grass", far="grass", sea="glass", clay="dirt",
+                                        apt="concrete", aptb="concrete", aptc="concrete", rooftop="paint", roofgray="concrete", brick="concrete", teal="paint", gap="concrete", tan="concrete", tand="concrete", red="paint", mart="concrete", martb="paint", old="paint", olds="plastic", plaza="concrete", bark="dirt", hedge="grass", dry="grass", water="glass", bank="grass", path="concrete", walk="concrete", flower="grass", flowerb="grass", seatold="plastic", fabric="cloth", tower2="paint", roofred="paint", roofblue="paint").items()})
+
 
 def linear(rgb):
     v = [int(rgb[i:i + 2], 16) / 255 for i in (0, 2, 4)]
@@ -391,7 +427,7 @@ def linear(rgb):
 made = {}
 
 
-OWN = re.compile({"NewJamsil": "oly", "Daegu": "dg", "Landers": "lan(?!e$)", "Sajik": "saj", "Gocheok": "gc", "Suwon": "sw", "Daejeon": "dj"}.get(PARK, ""))   # 이 구장에만 있는 재질
+OWN = re.compile({"NewJamsil": "oly", "Daegu": "dg", "Landers": "lan(?!e$)", "Sajik": "saj", "Gocheok": "gc", "Changwon": "cw", "Suwon": "sw", "Daejeon": "dj"}.get(PARK, ""))   # 이 구장에만 있는 재질
 
 
 def instance(name, parent, color, kind=None, **over):
@@ -441,6 +477,18 @@ if PARK == "Sajik":   # 가운데는 홈에서 중견수 쪽으로 곧게, 좌�
         mel.update_material_instance(mi)
         lib.save_loaded_asset(mi)
     instance("sajdirt", base_world, linear("523A31"), "dirt", Specular=0.15, MacroAmount=0.25, FarAmount=0.25, MidAmount=0.28, MidTiling=0.17)   # 붉은 기가 도는 짙은 흙
+
+
+if PARK == "Changwon":   # 홈에서 중견수 쪽 줄무늬에 가로줄을 엷게 겹친다 [2025년 사진]
+    for name, freq, cut, cross, way in (("cwgrass", 1 / 3.8, 0.13, 0.04, (0, 1)), ("cwinfield", 1 / 2.2, 0.085, 0.085, (0.7071, 0.7071))):   # [23차 채점] 내야는 베이스 선과 나란한 촘촘한 마름모 격자
+        mi = instance(name, base_world, linear("3F5A2B"), "grass", Roughness=1.6, Specular=0.04, MacroAmount=0.05, FarAmount=0.10, MidAmount=0.08, DetailAmount=1.25, BumpAmount=1.2, StripeAmount=cut, CrossAmount=cross, StripeFreq=freq)   # [33차 채점] 가까이·멀리 모두 잔디 결이 조금 더 보이게
+        mel.set_material_instance_vector_parameter_value(mi, "Warm", unreal.LinearColor(1.14, 1.05, 0.82, 1))
+        mel.set_material_instance_scalar_parameter_value(mi, "PatchAmount", 0.3)
+        mel.set_material_instance_vector_parameter_value(mi, "StripeWay", unreal.LinearColor(*way, 0, 0))
+        mel.update_material_instance(mi)
+        lib.save_loaded_asset(mi)
+    instance("cwdirt", base_world, linear("84603F"), "dirt", Specular=0.15, MacroAmount=0.32, FarAmount=0.25, MidAmount=0.36, MidTiling=0.17)   # [25차 채점] 얼룩은 조금만   # 밝은 모랫빛 갈색
+    instance("cwdirtwear", base_world, linear("78573A"), "dirt", Specular=0.12, MacroAmount=0.45, FarAmount=0.25, MidAmount=0.5, MidTiling=0.3, DetailAmount=1.4, BumpAmount=1.4)   # [33차 채점] 타석·베이스 둘레의 밟힌 흙: 조금 짙고 거칠다
 
 
 if PARK == "Landers":   # 게임이 까는 판: 내야 잔디, 짙은 적갈색 흙, 마운드
@@ -861,12 +909,40 @@ def sajik_material(key, color):
     return instance(key, base_mesh, color, OF.get(key, "paint"), **extra)
 
 
+def changwon_material(key, color):
+    """창원NC파크에만 있는 표면. 값이 따로 없으면 종류의 기본값"""
+    if key == "cwtrack":   # 담장 앞의 붉은 갈색 흙
+        return instance(key, base_world, color, "dirt", Specular=0.15, MacroAmount=0.36, FarAmount=0.3, MidAmount=0.40, MidTiling=0.21, DetailAmount=1.3, BumpAmount=1.3)   # [34차 채점] 약한 얼룩과 결
+    if key.startswith("cwdmark"):   # 잔디에 칠한 페인트
+        return instance(key, base_world, color, "grass", Specular=0.15, MacroAmount=0.12, FarAmount=0.2, MidAmount=0.10, DetailAmount=0.7)
+    if key == "cwnet":   # [26차 채점] 보호망: 막은 투명하고 가는 격자선만
+        return instance(key, netmat, color, Opacity=0.38)
+    if key in ("cwterrace", "cwturf"):
+        return instance(key, base_world, color, "grass", Specular=0.15, MacroAmount=0.25, FarAmount=0.25, MidAmount=0.24, DetailAmount=1.0)
+    extra = {}
+    if key in ("cwasphalt", "cwcity", "cwwood", "cwfar", "cwclay", "cwplaza", "cwdry", "cwbank", "cwpath", "cwwalk"):
+        extra.update(MacroU=0.02, MacroV=0.02, MacroAmount=0.18, DetailAmount=0.6)
+    if key in ("cwstep", "cwaisle", "cwconc", "cwslab", "cwsoffit", "cwfloor", "cwfacade", "cwroof", "cwcurb", "cwtan", "cwtand", "cwhotel", "cwdeck", "cwtowerw", "cwtowerd", "cwapt", "cwaptb", "cwaptc", "cwmart", "cwbrick"):   # 새 콘크리트: 빗물 자국이 엷다
+        extra.update(MacroU=0.09, MacroV=0.025, MacroAmount=0.18, FarAmount=0.10, DetailAmount=0.55)
+    if key in ("cwled", "cwledb", "cwledc", "cwledd", "cwdugled"):     # 켜진 띠 전광판, 더그아웃 지붕 화면
+        extra.update(Glow=0.6)
+    if key in ("cwwarm", "cwbox", "cwsoffit", "cwpanel", "cwroom", "cwdark"):   # 처마 밑: 관중석에서 되비친 빛
+        extra.update(Glow={"cwwarm": 0.30, "cwbox": 0.22, "cwroom": 0.25, "cwdark": 0.1}.get(key, 0.12))
+    if key == "cwsea":
+        extra.update(Metallic=0.0, Roughness=0.35)
+    if key == "cwglass":   # [27차 채점] 유리가 판처럼 보인다: 하늘과 둘레를 더 비춘다
+        extra.update(Metallic=0.6, Roughness=0.05)
+    return instance(key, base_mesh, color, OF.get(key, "paint"), **extra)
+
+
 def slot_material(slot):
     key, rgb = re.match(r"(.+)_([0-9A-F]{6})(?:_\d+)?$", slot).groups()
     if re.match("lan(?!e$)", key):
         return landers_material(key, linear(rgb))
     if key.startswith("saj"):
         return sajik_material(key, linear(rgb))
+    if key.startswith("cw"):
+        return changwon_material(key, linear(rgb))
     if key.startswith("dg"):
         return daegu_material(key, linear(rgb))
     if key.startswith("gc"):

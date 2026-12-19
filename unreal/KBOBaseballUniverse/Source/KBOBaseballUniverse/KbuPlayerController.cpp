@@ -306,7 +306,7 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			FVector From;
 			FVector To;
 			double Fov;
-		} Seats[9][11] = {{
+		} Seats[9][13] = {{
 			{FVector(-7500.0, 0.0, 5200.0), FVector(6000.0, 0.0, 300.0), 78.0},
 			{FVector(27500.0, 0.0, 17500.0), FVector(5200.0, 0.0, 0.0), 50.0},   // 외야 위 항공
 			{FVector(-3900.0, 900.0, 2080.0), FVector(9000.0, -600.0, 500.0), 88.0}, // 홈 뒤 3층
@@ -407,10 +407,13 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			{FVector(5600.0, -7900.0, 1150.0), FVector(11500.0, -2500.0, 700.0), 80.0}, // 좌익 불펜과 잔디석
 			{FVector(2300.0, 250.0, 26000.0), FVector(2400.0, 250.0, 0.0), 72.0},       // 바로 위: 위 사진처럼 홈 뒤 건물까지 다 들어오게
 			{FVector(2600.0, 0.0, 450.0), FVector(-2600.0, 0.0, 1300.0), 86.0},         // 포수 뒤와 위층
+			{FVector(-4400.0, 600.0, 810.0), FVector(0.0, 0.0, 50.0), 80.0},            // 홈 뒤 출입구에서 안쪽: 통로(바깥 땅 높이)에서 관중석을 따라 그라운드로 내려간다
+			{FVector(12800.0, 5800.0, 800.0), FVector(9500.0, 4100.0, 0.0), 84.0},            // 외야 바깥 광장(바깥 땅 높이)에서 본 굴착 높이 차
+			{FVector(-5300.0, 4350.0, 2755.0), FVector(-2760.0, 6030.0, 2685.0), 80.0}, // 1루 관중석 뒤 4층 옥상의 카트장
 		}};
 		const TActorIterator<AKbuStadium> Park(GetWorld());
 		const int32 Kind = Park ? Park->ModelKind() : 0;
-		const auto& Seat = Seats[FMath::Max(Kind, 1) - 1][FMath::Clamp(Tour, 1, Kind == 4 || Kind == 7 || Kind == 8 ? 11 : Kind == 5 ? 9 : 10) - 1];
+		const auto& Seat = Seats[FMath::Max(Kind, 1) - 1][FMath::Clamp(Tour, 1, Kind == 9 ? 13 : Kind == 4 || Kind == 7 || Kind == 8 ? 11 : Kind == 5 ? 9 : 10) - 1];
 		Shot = 101;
 		From = Seat.From;
 		To = Seat.To;

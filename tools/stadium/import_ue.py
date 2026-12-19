@@ -289,6 +289,37 @@ def photo(name, path):
     return m
 
 
+def facade(name, path, tile):
+    """그림 한 장을 벽·지붕에 tile m 마다 되풀이해 입힌다. 모형의 UV 는 m 단위(벽: 벽을 따라 간 거리와 높이, 지붕: x·y)"""
+    t = unreal.AssetImportTask()
+    t.filename, t.destination_path, t.destination_name = path, ROOT + "/Textures", "T_" + name
+    t.automated, t.replace_existing, t.save = True, True, False
+    tools.import_asset_tasks([t])
+    image = tex["T_" + name] = lib.load_asset(f"{ROOT}/Textures/T_{name}")
+    image.set_editor_property("srgb", True)
+    lib.save_loaded_asset(image)
+    if lib.does_asset_exist(f"{ROOT}/Materials/M_{name}"):
+        return lib.load_asset(f"{ROOT}/Materials/M_{name}")
+    m = new_material("M_" + name)
+    g = Graph(m)
+    uv = g.node("TextureCoordinate", u_tiling=1.0 / tile, v_tiling=1.0 / tile)    # FBX 를 들여올 때 V 가 1 - V 로 뒤집혀, 그대로 두면 그림의 위가 벽의 위로 온다
+    s = g.tex("Photo", "T_" + name, uv, unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
+    g.out(s, P.MP_BASE_COLOR)
+    g.out(g.const(0.35 if "panel" in name else 0.85), P.MP_ROUGHNESS)    # 태양광 판은 유리라 매끈하게
+    g.out(g.const(0.5 if "panel" in name else 0.3), P.MP_SPECULAR)
+    mel.recompile_material(m)
+    lib.save_loaded_asset(m)
+    return m
+
+
+FACADES = {}
+if PARK == "Changwon":   # [36차 채점 뒤, 사용자 지시] 주변 건물 외벽·지붕: 실제 사진을 보고 만든 반복 그림 (tools/stadium/cw_tex)
+    for key, tile in (("cwtapt", 12.0), ("cwtapt2", 12.0), ("cwtoff", 12.0), ("cwtlow", 9.0), ("cwtlow2", 9.0), ("cwtroof", 16.0), ("cwpanel", 7.0)):
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cw_tex", key + ".png")
+        if os.path.exists(path):
+            FACADES[key] = facade("Cw_" + key + ("b" if key == "cwpanel" else ""), path, tile)
+
+
 if PARK == "Daegu":
     mural = photo("DaeguMural", os.path.join(os.path.dirname(os.path.abspath(__file__)), "mural_lee.png"))   # 이승엽 벽화
     if lib.does_asset_exist(f"{ROOT}/Materials/M_DaeguLeaf"):
@@ -845,6 +876,8 @@ def sajik_material(key, color):
 
 def changwon_material(key, color):
     """창원NC파크에만 있는 표면. 값이 따로 없으면 종류의 기본값"""
+    if key in FACADES:   # 외벽·지붕 그림
+        return FACADES[key]
     if key == "cwtrack":   # 담장 앞의 붉은 갈색 흙
         return instance(key, base_world, color, "dirt", Specular=0.15, MacroAmount=0.36, FarAmount=0.3, MidAmount=0.40, MidTiling=0.21, DetailAmount=1.3, BumpAmount=1.3)   # [34차 채점] 약한 얼룩과 결
     if key.startswith("cwdmark"):   # 잔디에 칠한 페인트

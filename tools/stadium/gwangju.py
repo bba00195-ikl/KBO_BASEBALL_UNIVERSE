@@ -1,4 +1,4 @@
-"""광주-기아 챔피언스필드(2026년) 모형 생성. 근거와 추정값 구분은 docs/31_GWANGJU_CHAMPIONS_FIELD.md. 틀은 대전 모형(daejeon.py)을 이어받았다.
+"""광주-기아 챔피언스필드(2026년) 모형 생성. 근거와 추정값 구분은 docs/32_GWANGJU_CHAMPIONS_FIELD.md. 틀은 대전 모형(daejeon.py)을 이어받았다.
 
   blender -b --factory-startup --python tools/stadium/gwangju.py -- <저장소> <출력 폴더> [미리보기 폴더]
 

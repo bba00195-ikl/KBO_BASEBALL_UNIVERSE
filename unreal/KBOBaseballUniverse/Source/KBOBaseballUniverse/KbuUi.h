@@ -1,11 +1,30 @@
-#pragma once
+﻿#pragma once
 
 #include "Widgets/SCompoundWidget.h"
 
 #include "KbuSession.h"
 
 class SBox;
+class SScrollBox;
 class SVerticalBox;
+
+// 메뉴에서 쓰는 조작. 패드와 자판을 AKbuPlayerController 가 이것으로 바꿔 준다
+enum class EKbuPad : uint8
+{
+	Up,
+	Down,
+	Left,
+	Right,
+	RollUp, // 글 밀기
+	RollDown,
+	Ok,
+	Back,
+	X,
+	Y,
+	Prev, // 왼쪽 어깨 단추
+	Next,
+	Menu,
+};
 
 // 화면 전부 (docs/20 7-9): 첫 화면, 친선 경기, 구단 운영, 경기 중 조작 창, 경기 결과.
 // 편집기 에셋 없이 Slate 로 만든다. 내용이 바뀌면(UKbuSession::Touch) 화면을 다시 만든다.
@@ -19,11 +38,18 @@ public:
 	void Construct(const FArguments& Args);
 	virtual void Tick(const FGeometry& Geometry, const double Time, const float Delta) override;
 
+	void ShowMenu(bool bOn); // 경기 중의 메뉴. 여는 동안 경기가 멈춘다
+	bool InMatchMenu() const { return bMatchMenu && !bHelp; }
+	bool CanOpenMenu() const;
+	bool MenuOpen() const; // 패드로 메뉴를 고르는 화면인가 (경기 중 조작이 아니라)
+	void Pad(EKbuPad Key, bool bGamepad);
+
 private:
 	struct FColumn
 	{
 		FString Name;
 		float Width = 80.0f;
+		bool bSort = false; // 이 칸 차례로 늘어놓았다
 	};
 	struct FRow
 	{
@@ -33,6 +59,32 @@ private:
 		TFunction<void()> Run;
 		TOptional<FLinearColor> Color;
 		bool bMark = false; // 우리 구단 줄
+		bool bSum = false;  // 합계 줄
+		kbu::PlayerId Who;  // 고르면 옆에 이 선수를 보여 준다
+		TFunction<TSharedRef<SWidget>()> Look;
+	};
+	struct FBand // 띠 하나로 된 줄
+	{
+		FString Above; // 줄 위에 얹는 작은 묶음 제목
+		FString Lead; // 맨 앞의 번호나 날짜
+		kbu::TeamId Club;
+		FString Name;
+		FString Sub;
+		FString Note;
+		FString Tag; // 이름 옆의 짧은 표시
+		FString Guess; // 오른쪽 글 앞의 판단
+		TOptional<FLinearColor> GuessInk;
+		FString Num; // 오른쪽의 큰 숫자
+		FString Button;
+		TFunction<void()> Run;   // 단추를 누르면
+		TFunction<void()> Click; // 줄을 누르면
+		TFunction<TSharedRef<SWidget>()> Look;
+		kbu::PlayerId Who;
+		float Fill = -1.0f; // 0~1 막대
+		bool bMark = false;
+		bool bPick = false; // 골라 둔 줄
+		TOptional<FLinearColor> Ink;     // 숫자 색
+		TOptional<FLinearColor> NameInk;
 	};
 	enum class ETab : uint8
 	{
@@ -51,6 +103,22 @@ private:
 		Away,
 		Compare, // 탭 줄에는 없고 선수 화면에서 연다
 		News,
+		Desk,    // 주요 현안, 맡길 일, 진행 기록
+		Ready,   // 다음 경기 준비
+		Options, // 설정과 저장
+		Modes,   // 경기 방식 자세히
+	};
+	struct FCrew // 한 팀의 선발 명단
+	{
+		kbu::TeamId Team;
+		std::array<kbu::PlayerId, 9> Who{};
+		std::array<int32, 9> Where{}; // 수비 번호 1~10
+		kbu::PlayerId Arm;
+	};
+	struct FPlace // 고르고 있던 것
+	{
+		FString Name;
+		FVector2D At;
 	};
 
 	TSharedRef<SWidget> Build();
@@ -70,6 +138,49 @@ private:
 	TSharedRef<SWidget> Franchise();
 	TSharedRef<SWidget> Header();
 	TSharedRef<SWidget> Home();
+	TSharedRef<SWidget> Ready();
+	TSharedRef<SWidget> Modes();
+	TSharedRef<SWidget> Intro();      // 경기 전 소개: 두 팀, 선발투수, 선발 명단
+	TSharedRef<SWidget> IntroTeams(const std::array<FCrew, 2>& Crews);
+	TSharedRef<SWidget> IntroArms(const std::array<FCrew, 2>& Crews);
+	TSharedRef<SWidget> IntroOrder(const std::array<FCrew, 2>& Crews);
+	FString IntroName() const;        // 정규시즌, 한국시리즈 3차전, 친선 경기
+	FString IntroPlace() const;       // 날짜, 구장, 낮·밤
+	void TurnIntro(int32 By);
+	TSharedRef<class SOverlay> Tactics(const FCrew& Left, const FCrew& Right, int32 Field); // 작전판: 두 타순과 Field 쪽의 수비 자리
+	int32 ModeNow() const;
+	void PickMode(int32 Mode);
+	void StartNext();
+	TSharedRef<SWidget> Calendar();
+	TSharedRef<SWidget> Desk();
+	TSharedRef<SWidget> NextGame(); // 다음 경기 판의 내용
+	TSharedRef<SWidget> Full(TSharedRef<SWidget> Inside, const TArray<TPair<EKbuPad, FString>>& More = {}); // 안쪽 화면의 바탕
+	TSharedRef<SWidget> Stage(TSharedRef<SWidget> Head, TSharedRef<SWidget> Menu, TSharedRef<SWidget> Side_, TSharedRef<SWidget> Bar); // 구장 그림과 세로 메뉴
+	TSharedRef<SWidget> Hints(const TArray<TPair<EKbuPad, FString>>& Left, const TArray<TPair<EKbuPad, FString>>& Right, float Side_, const FString& Middle = FString(), bool bLight = false);
+	TSharedRef<SWidget> Cap(EKbuPad Key, bool bLight = false) const;
+	FString Glyph(EKbuPad Key) const;
+	static TArray<TPair<ETab, FString>> GroupPages(int32 Group);
+	static int32 GroupOf(ETab T);
+	std::vector<const kbu::universe::PendingDecision*> Waiting() const;
+
+	void Open(ETab To);
+	bool CloseInner();
+	void Jump(const FString& Name);
+	FString Notice() const;
+	FString Job(kbu::PlayerId Id) const;
+	bool Starter(kbu::PlayerId Id) const;
+	FString YearLine(kbu::PlayerId Id) const;
+	FBand Man(kbu::PlayerId Id, bool bClub);
+	kbu::PlayerId NextArm() const;
+	void Guess(kbu::TeamId Team, std::array<kbu::PlayerId, 9>& Who, std::array<int32, 9>& Where_) const;
+	TSharedRef<SWidget> MarketTabs();
+	TSharedRef<SWidget> Purse();
+	void Back();
+	void Move(EKbuPad Way);
+	void Roll(float By);
+	FString PageKey() const;
+	void Remember();
+	void Settle(const FGeometry& Geometry);
 	TSharedRef<SWidget> Roster();
 	TSharedRef<SWidget> Lineup();
 	TSharedRef<SWidget> Schedule();
@@ -80,20 +191,52 @@ private:
 	TSharedRef<SWidget> YearRoom();               // 과거 기록실: 1982년부터 해마다 1군 전원
 	TSharedRef<SWidget> OldPerson();              // 기록실에서 고른 옛 선수의 연도별 기록
 	TSharedRef<SWidget> NewsPage();
-	TSharedRef<SWidget> NewsLine(const kbu::universe::NewsItem& N, bool bFull);
+	TSharedRef<SWidget> NewsCard(const kbu::universe::NewsItem& N);
 	TSharedRef<SWidget> PlayerPage();
 	TSharedRef<SWidget> Transactions();
 	TSharedRef<SWidget> Market(); // 트레이드·FA·연봉·드래프트
 	TSharedRef<SWidget> TradeDesk();
+	bool CanTrade() const; // 트레이드 기간인가
+	void TurnPartner(int32 To);
+	void SendTrade();
+	void AnswerTrade(bool bYes);
+	void EndTrade(const FString& Said);
+	int32 KindOf(kbu::PlayerId Id) const; // 포지션 묶음 0~4
+	TSharedRef<SWidget> PosSpin();
+	FString NeedText(kbu::TeamId T) const;
+	FString WatchKey(kbu::PlayerId Id) const;
+	void ToggleWatch(kbu::PlayerId Id);
 	TSharedRef<SWidget> FreeAgents();
 	TSharedRef<SWidget> Salaries();
 	TSharedRef<SWidget> DraftRoom();
+	TSharedRef<SWidget> ForeignMarket(); // 외국인 시장 (docs/30)
 	TSharedRef<SWidget> Game();
 	TSharedRef<SWidget> GameResult();
 	TSharedRef<SWidget> ClipBar(); // 다시보기 중
 	FString PitchText() const;     // 마지막 공의 구종·구속·판정
-	FString PlayerLine(bool bPitcher) const; // 지금 투수·타자의 오늘 기록과 시즌 기록
-	TSharedRef<SWidget> Settings();
+	FString PlateText(bool bPitcher, int32 Line) const; // 지금 투수·타자의 이름과 기록
+	kbu::PlayerId AtBat() const; // 지금 타자. 첫 공 전에는 코어가 물어본 타자
+	TSharedRef<SWidget> Plates();
+	TSharedRef<SWidget> ScoreBand(float Tall, bool bCount); // 두 팀 점수, 이닝, 아웃, 주자 (bCount: 볼카운트도)
+	TSharedRef<SWidget> LineScore();
+	TSharedRef<SWidget> Clutch();    // 승부처: 어떻게 할지 고른다
+	TSharedRef<SWidget> DuelBand();  // 투수와 타자
+	TSharedRef<SWidget> Reliefs();   // 불펜, 대타 명단
+	TSharedRef<SWidget> DuelSheet(); // 두 선수의 기록
+	TSharedRef<SWidget> Breather();  // 일시 정지
+	TSharedRef<SWidget> PassBy();    // 승부처 사이를 빨리 넘기는 중
+	TSharedRef<SWidget> Backdrop(TSharedRef<SWidget> Inside, float Veil, const TArray<TPair<EKbuPad, FString>>& Left, const TArray<TPair<EKbuPad, FString>>& Right);
+	FString MomentName() const;
+	FString ArmLeft(kbu::PlayerId Id, int32 Pitches) const;
+	std::vector<kbu::PlayerId> Reserves(bool bArms) const;
+	const kbu::match::TeamSetup& MyBench(const kbu::match::GameSetup& Setup) const;
+	bool CanSwap() const;
+	void TurnClutch(int32 Page);
+	TSharedRef<SWidget> MatchMenu(); // 경기 메뉴
+	TArray<FString> Said(int32 Keep, int32 Innings) const; // 문자 중계의 마지막 몇 줄
+	void UpdateCaption();
+	bool Caption(FString& Big, FString& Sub, int32& Team) const;
+	TSharedRef<SWidget> Settings(int32 Kind);
 	TSharedRef<SWidget> Help();    // 조작 안내와 설정
 	TSharedRef<SWidget> Career();  // 고른 선수의 연도별 기록
 	TSharedRef<SWidget> Splits();  // 고른 선수의 상황별 기록
@@ -108,8 +251,15 @@ private:
 	void ShowHelp(bool bOn);
 	void RunClicks(); // 화면 확인용: 파일에 적힌 단추를 차례로 누른다 (-KbuClicks=)
 
-	TSharedRef<SWidget> Table(const TArray<FColumn>& Columns, const TArray<FRow>& Rows, float ScrollToRow = -1.0f, const FString& Key = FString());
-	TSharedRef<SWidget> Teams(int32 Chosen, TFunction<void(int32)> Pick);
+	TSharedRef<SWidget> Table(const TArray<FColumn>& Columns, const TArray<FRow>& Rows, float ScrollToRow = -1.0f, const FString& Key = FString(), float Tall = 44.0f);
+	TSharedRef<SWidget> Listed(const TArray<TSharedRef<SWidget>>& Rows, const FString& Key, int32 Focus = -1, TSharedPtr<SWidget> Head = nullptr, float Step = 0.0f);
+	TSharedRef<SWidget> Band(TSharedRef<SWidget> Inside, float Tall, int32 Tone, TFunction<void()> Run, const FString& Name, TFunction<TSharedRef<SWidget>()> Look = nullptr, bool bStart = false);
+	TSharedRef<SWidget> Bands(const TArray<FBand>& Items, const FString& Key, float Tall = 64.0f, int32 Focus = -1);
+	TSharedRef<SWidget> Split(TSharedRef<SWidget> Left, TSharedRef<SWidget> Right, float Wide);
+	TSharedRef<SWidget> Peek();
+	void ShowPeek(const TSharedPtr<SWidget>& At);
+	TSharedRef<SWidget> Sheet(kbu::PlayerId Id, TSharedPtr<SWidget> More = nullptr, TSharedPtr<SWidget> Lead = nullptr, TSharedPtr<SWidget> Aside = nullptr, int32 Guessed = -1); // Guessed: 추정 능력만 보여 줄 때
+	TSharedRef<SWidget> Blank(const FString& Head, const FString& Why, const FString& Button = FString(), TFunction<void()> Run = nullptr);
 	TSharedRef<SWidget> Choice(const FString& Label, const TArray<FString>& Names, int32 Chosen, TFunction<void(int32)> Pick);
 	void Say(const FString& Result); // 명령 결과를 보여 주고 화면을 새로 만든다
 	void LoadLineup();
@@ -136,6 +286,13 @@ private:
 	int32 Club = 0;
 
 	ETab Tab = ETab::Home;
+	ETab BuiltTab = ETab::Home;
+	ETab CameFrom = ETab::Home; // 선수 화면을 연 곳
+	int32 HomeSide = 0;         // 홈 오른쪽: 경기와 순위, 큰 소식, 진행 기록
+	bool bPad = false;          // 마지막 조작이 패드
+	FString BuiltKey;
+	TMap<FString, FPlace> Places;
+	FVector2D LastMouse = FVector2D(-1.0e7, -1.0e7);
 	int32 RosterFilter = 0;
 	int32 RecordsKind = 0;
 	int32 RecordsBoard = 0;   // 통산·시즌 최고: 타자, 투수
@@ -159,6 +316,7 @@ private:
 	int32 OfferStep = 2;
 	bool bAskRelease = false;
 	bool bHelp = false;
+	bool bMatchMenu = false;
 	int32 HonorYear = 0;
 	int32 HonorKind = 0; // 시즌·시상, 올스타전, 국제대회, 명예의 전당
 	int32 CupIndex = -1;
@@ -193,9 +351,65 @@ private:
 	std::array<kbu::PlayerId, 9> Order{};
 	std::array<int32, 9> Positions{};
 	std::array<kbu::PlayerId, 5> Rotation{};
-	int32 EditSlot = 0; // 0~8 타순, 9~13 로테이션
+	int32 EditSlot = -1; // 0~8 타순, 9~13 로테이션
 	bool bLineupLoaded = false;
 
+	// 안쪽 화면의 배치
+	float Pane = 0.0f;  // 왼쪽 목록의 폭. 그 뒤에만 밝은 막을 깐다
+	float Mist = 0.88f; // 전체에 까는 막의 진하기
+	FString Art;        // 배경 그림. 빈 값이면 책상
+	TSharedPtr<SBox> PeekBox; // 고른 줄을 자세히 보여 주는 자리
+	TWeakPtr<SWidget> PeekOf;
+	TWeakPtr<SWidget> PeekNext;
+	float PeekWait = 0.0f;
+	TMap<FString, FString> Peeked; // 화면마다 마지막으로 본 줄
+	bool bJumped = false;          // 줄에서 옆의 단추로 건너온 상태
+	FString SeenStatus;            // 화면을 옮길 때의 진행 상태. 바뀐 것만 아래에 보여 준다
+	FString NoticeSaid; // 아래 줄에 잠깐 보여 준 결과와 그때
+	double NoticeAt = 0.0;
+	int32 SetKind = 0;
+	int32 IntroPage = 0;
+	float IntroTime = 0.0f;
+	TWeakPtr<FKbuMatch> IntroOf;
+	int32 CompareKind = 0;
+	int32 LeaderKind = 0;
+	int32 BoardStat = 0;
+	int32 FreeKind = -1;
+	int32 DraftKind = 0;
+	int32 CalendarDay = 0;
+	int32 TradeSide = -1; // 선수를 고르는 중인 쪽 (0 내줄, 1 받을)
+	int32 TradeSlot = 0;
+	int32 TradeStep = 0;  // 0 고르기, 1 보내기 전 확인, 2 이루어짐, 3 거절됨
+	uint32 OfferId = 0;   // 보고 있는 받은 제안
+	std::vector<kbu::PlayerId> DoneGive; // 방금 보낸 거래
+	std::vector<kbu::PlayerId> DoneGet;
+	FString TradeLine;    // 할 수 없는 까닭
+	int32 PosFilter = 0;
+	int32 FreeSort = 0;
+	int32 ForeignAsia = 0;  // 외국인 시장: 0 미주권, 1 아시아권
+	int32 ForeignSort = 0;  // 0 추정 능력, 1 나이, 2 요구 연봉
+	int32 ForeignStep = 0;  // 제시 금액 단계
+	bool bAnew = false;   // 목록이 바뀌어 첫 줄부터 다시 고른다
+	kbu::PlayerId Looked; // 옆에 자세히 보고 있는 선수
+	TArray<TPair<EKbuPad, FString>> LeftMore; // 아래 안내에 더할 단추. Full 이 쓰고 비운다
+
+	int32 ClutchPage = 0; // 승부처: 0 고르기, 1 불펜·대타, 2 기록, 3 일시 정지
+	int32 ClutchSeen = 0;
+	TWeakPtr<FKbuMatch> CaptionOf;
+	std::size_t CaptionSeen = 0;
+	FString CaptionBig;
+	FString CaptionSub;
+	int32 CaptionTeam = -1;
+	double CaptionUntil = 0.0;
+	double Clock = 0.0; // 화면이 그려진 만큼만 흐르는 시계. 느린 컴퓨터에서도 자막을 읽을 수 있다
+
+	TSharedRef<SWidget> KeyLine(const FString& Line) const; // "[F] 전력 투구" 를 단추 그림과 글로
+	FString KeyName(const FString& Key) const; // 패드를 쓰면 같은 자리의 패드 단추 이름
+	TSharedPtr<class SWrapBox> PitchBox;
+	TSharedPtr<class SVerticalBox> KeyBox;
+	TArray<FString> ShownLines;
+	TArray<FKbuPitchChip> ShownTypes;
+	TSharedPtr<SScrollBox> OptionList;
 	TSharedPtr<SVerticalBox> OptionBox;
 	TArray<FString> ShownOptions;
 	int32 ShownSelected = -1;

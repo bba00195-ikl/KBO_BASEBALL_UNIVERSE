@@ -1,0 +1,231 @@
+{
+ "ratios": {
+  "H": {
+   "NPB1": {
+    "k": 0.914,
+    "bb": 1.087,
+    "hr": 1.583,
+    "iso": 1.465,
+    "babip": 1.172
+   },
+   "NPB2": {
+    "k": 1.281,
+    "bb": 0.76,
+    "hr": 1.235,
+    "iso": 1.105,
+    "babip": 1.007
+   },
+   "ABL": {
+    "k": 1.281,
+    "bb": 0.76,
+    "hr": 1.235,
+    "iso": 1.105,
+    "babip": 1.007
+   }
+  },
+  "P": {
+   "NPB1": {
+    "k": 1.243,
+    "bb": 0.976,
+    "hr": 1.176,
+    "h": 1.009,
+    "era": 1.091
+   },
+   "NPB2": {
+    "k": 1.086,
+    "bb": 1.2,
+    "hr": 2.042,
+    "h": 1.028,
+    "era": 1.54
+   },
+   "ABL": {
+    "k": 0.907,
+    "bb": 1.009,
+    "hr": 1.674,
+    "h": 1.004,
+    "era": 1.293
+   }
+  }
+ },
+ "pairs": {
+  "H": {
+   "aaaToNpb1": {
+    "n": 33,
+    "ratio": {
+     "k": 0.945,
+     "bb": 0.709,
+     "hr": 0.688,
+     "iso": 0.691,
+     "babip": 0.888
+    },
+    "players": [
+     "Brinson, Lewis 2023",
+     "Mieses, Johan 2023",
+     "Neuse, Sheldon 2023",
+     "Davidson, Matt 2023",
+     "McBroom, Ryan 2023",
+     "Calixte, Orlando 2023",
+     "Alcantara, Arismendy 2023",
+     "Polanco, Gregory 2023",
+     "Mackinnon, David 2023",
+     "Payton, Mark 2023",
+     "Hernandez, Elier 2024",
+     "Montes, Coco 2024",
+     "Dickerson, Alex 2024",
+     "Downs, Jeter 2025",
+     "Reyes, Franmil 2024",
+     "Aguilar, Jesus 2024",
+     "Cabbage, Trey 2025",
+     "Fabian, Sandro 2025",
+     "Montero, Elehuris 2025",
+     "Chavis, Michael 2025",
+     "Vosler, Jason 2025",
+     "Gonzalez, Oscar 2025",
+     "Voit, Luke 2025",
+     "Diaz, Jordan 2025",
+     "Davis, Jonathan 2025",
+     "Nevin, Tyler 2025",
+     "Dalbec, Bobby 2026",
+     "Encarnacion, Jerar 2026",
+     "Hummel, Cooper 2026",
+     "Castro, Rodolfo 2026",
+     "McCusker, Carson 2026",
+     "Seymour, Bob 2026",
+     "Canario, Alexander 2026"
+    ]
+   },
+   "npb2ToNpb1": {
+    "n": 401,
+    "ratio": {
+     "k": 1.402,
+     "bb": 0.699,
+     "hr": 0.78,
+     "iso": 0.754,
+     "babip": 0.859
+    }
+   },
+   "ablToAaa": {
+    "n": 1,
+    "ratio": {
+     "k": 1.379,
+     "bb": 0.747,
+     "hr": 1.724,
+     "iso": 1.465,
+     "babip": 0.89
+    },
+    "chain": {
+     "k": 1.191,
+     "bb": 0.576,
+     "hr": 1.877,
+     "iso": 1.483,
+     "babip": 0.926
+    },
+    "players": [
+     674671
+    ],
+    "guess": true
+   }
+  },
+  "P": {
+   "aaaToNpb1": {
+    "n": 53,
+    "ratio": {
+     "k": 0.855,
+     "bb": 0.84,
+     "hr": 0.505,
+     "h": 0.935,
+     "era": 0.671
+    },
+    "players": [
+     "Baldonado, Alberto 2024",
+     "Beede, Tyler 2023",
+     "Griffin, Foster 2023",
+     "Beasley, Jeremy 2023",
+     "Gsellman, Robert 2023",
+     "Wendelken, J.B. 2023",
+     "Anderson, Drew 2023",
+     "Turley, Nik 2023",
+     "Peters, Dillon 2023",
+     "Rodriguez, Elvin 2023",
+     "Mejia, Humberto 2023",
+     "Hernandez, Darwinzon 2024",
+     "Menez, Conner 2023",
+     "Ponce, Cody 2023",
+     "Perdomo, Luis 2023",
+     "Waguespack, Jacob 2023",
+     "Enns, Dietrich 2023",
+     "Tinoco, Jesus 2023",
+     "Guerra, Javy 2024",
+     "Jackson, Andre 2024",
+     "Kay, Anthony 2024",
+     "Wick, Rowan 2024",
+     "Hatch, Thomas 2024",
+     "Hearn, Taylor 2024",
+     "Yajure, Miguel 2024",
+     "Murphy, Patrick 2024",
+     "Keuchel, Dallas 2024",
+     "Espinoza, Anderson 2024",
+     "Machado, Andres 2024",
+     "Abreu, Albert 2024",
+     "Duplantier, Jon 2025",
+     "Nelson, Nick 2025",
+     "Dominguez, Johan 2025",
+     "Avila, Pedro 2025",
+     "Lambert, Peter 2025",
+     "Marte, Yunior 2025",
+     "Muller, Kyle 2025",
+     "Walters, Nash 2026",
+     "Sammons, Bryan 2025",
+     "Howard, Spencer 2025",
+     "Ramirez, Emmanuel 2025",
+     "Wingenter, Trey 2025",
+     "Mata, Bryan 2026",
+     "Whitley, Forrest 2026",
+     "Lucas, Easton 2026",
+     "Reynolds, Sean 2026",
+     "Ruiz, Jose 2026",
+     "Tarnok, Freddy 2026",
+     "Liranzo, Jesus 2026",
+     "Long, Sam 2026",
+     "Lucchesi, Joey 2026",
+     "Hjelle, Sean 2026",
+     "Winans, Allan 2026"
+    ]
+   },
+   "npb2ToNpb1": {
+    "n": 567,
+    "ratio": {
+     "k": 0.874,
+     "bb": 1.23,
+     "hr": 1.736,
+     "h": 1.019,
+     "era": 1.412
+    }
+   },
+   "ablToAaa": {
+    "n": 3,
+    "ratio": {
+     "k": 0.712,
+     "bb": 1.035,
+     "hr": 2.309,
+     "h": 1.04,
+     "era": 1.482
+    },
+    "chain": {
+     "k": 0.757,
+     "bb": 0.849,
+     "hr": 1.372,
+     "h": 0.981,
+     "era": 1.085
+    },
+    "players": [
+     691094,
+     672552,
+     681973
+    ],
+    "guess": true
+   }
+  }
+ },
+ "check": []
+}

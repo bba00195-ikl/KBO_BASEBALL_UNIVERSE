@@ -304,6 +304,7 @@ void AKbuDirector::BeginPlay()
 		FParse::Value(Cmd, TEXT("KbuSide="), Side);
 		if (Session->StartFriendly(kbu::TeamId(Away), kbu::TeamId(Home), Side, Seed))
 		{
+			Session->EndIntro(); // 명령줄로 연 경기는 바로 시작한다
 			if (FParse::Value(Cmd, TEXT("KbuShotPlay="), Number))
 			{
 				const FKbuReplay& Replay = Session->Match()->Replay();
@@ -496,6 +497,10 @@ void AKbuDirector::RunBot()
 			BotGames = 0;
 		}
 		return;
+	}
+	if (Session->Introducing())
+	{
+		Session->EndIntro();
 	}
 	if (Match->Done())
 	{

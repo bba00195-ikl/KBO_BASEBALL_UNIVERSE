@@ -122,7 +122,7 @@ void AKbuHud::DrawHUD()
 {
 	Super::DrawHUD();
 	const auto* Session = GetGameInstance()->GetSubsystem<UKbuSession>();
-	if (Session->Screen() != EKbuScreen::Game || !Session->Stage() || (Session->Match()->Done() && !Session->Replaying()))
+	if (Session->Screen() != EKbuScreen::Game || Session->Introducing() || Session->AtClutch() || Session->Passing() || !Session->Stage() || (Session->Match()->Done() && !Session->Replaying()))
 	{
 		return;
 	}
@@ -168,24 +168,5 @@ void AKbuHud::DrawHUD()
 		{
 			Ring(P.Target, P.Ring, FLinearColor(0.3f, 1.0f, 0.4f), 3.0f * U);
 		}
-	}
-	if (P.Meter >= 0.0)
-	{
-		const float W = 520.0f * U;
-		const float H = 20.0f * U;
-		const float X = (Canvas->SizeX - W) * 0.5f;
-		const float Y = Canvas->SizeY - 46.0f * U;
-		DrawRect(FLinearColor(0.01f, 0.015f, 0.025f, 0.85f), X - 4 * U, Y - 4 * U, W + 8 * U, H + 8 * U);
-		if (P.SweetHalf > 0.0)
-		{
-			const float From = FMath::Clamp(P.Sweet - P.SweetHalf, 0.0, 1.0);
-			const float To = FMath::Clamp(P.Sweet + P.SweetHalf, 0.0, 1.0);
-			DrawRect(P.bAccuracy ? FLinearColor(0.1f, 0.35f, 0.9f) : FLinearColor(0.1f, 0.55f, 0.18f), X + From * W, Y, (To - From) * W, H);
-		}
-		if (P.MeterPower >= 0.0)
-		{
-			DrawRect(FLinearColor(1.0f, 0.75f, 0.1f), X + P.MeterPower * W - 2 * U, Y, 4 * U, H);
-		}
-		DrawRect(FLinearColor::White, X + P.Meter * W - 2 * U, Y - 4 * U, 4 * U, H + 8 * U);
 	}
 }

@@ -142,6 +142,14 @@ struct UserFaOffer
     Money annual = 0;
 };
 
+// 외국인 시장 제시 (docs/30 §7.2): 제시한 다음 날, 같은 선수를 원하는 다른 구단과 금액으로 경쟁해 결정
+struct UserForeignOffer
+{
+    PlayerId player;
+    int usd = 0;          // 만 달러
+    calendar::Date date;  // 제시한 날
+};
+
 // 사용자 구단 (15 §12.4): 영역별 위임 (true = AI 가 처리)
 struct UserControl
 {
@@ -153,6 +161,7 @@ struct UserControl
     std::vector<PlayerId> draftList;               // 지명 희망 순서 (없거나 소진되면 AI)
     std::vector<std::pair<PlayerId, Money>> offers; // 연봉 제시 (협상 시작 때 구단 제시액으로)
     std::vector<UserFaOffer> faOffers;              // FA 계약 제시 (시장에서 다른 구단 제시와 경쟁)
+    std::vector<UserForeignOffer> foreignOffers;    // 외국인 시장 제시 (docs/30)
     // 경기 운영이 사용자일 때 (18 M3): 선발 로테이션(비면 AI)·라인업(lineupSet = false 면 AI)
     std::vector<PlayerId> rotation;
     bool lineupSet = false;

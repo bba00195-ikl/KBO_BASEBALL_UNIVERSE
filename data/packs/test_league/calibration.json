@@ -28,6 +28,7 @@
   "contactChaseLogit": 1.3876,
   "contactConCoef": 0.7,
   "contactStuffCoef": 0.6,
+  "stuffStfCoef": 1.0,
   "contactPlatoonCoef": 0.25,
   "contactMistakeLogit": 0.8,
   "contactVeloCoef": 0.15,

@@ -1,0 +1,502 @@
+"""다이아몬드 클럽 카드 목록 만들기 (docs/31).
+
+입력
+  data/packs/kbo_2026/players.json, teams.json   현역 선수 능력치 (시즌 모드 팩)
+  data/raw/kbo_2026/players.json, draft_2027.txt  2026 출전 기록, 2027 신인 라운드
+  data/raw/kbo_2026/defense.json                  2026 수비 기록 (능력치 계산 기준용)
+  data/raw/kbo_history/html/all_bat_*, all_pit_*  1982~2026 시즌 기록 (레전드 카드)
+  data/records/kbo_team_ids.json                  team_id / org_team_id
+출력
+  data/packs/kbo_2026/cards/series.json            시리즈 목록
+  data/packs/kbo_2026/cards/<시리즈>/cards.json    시리즈별 카드
+
+카드 id: kbo:card:<시리즈>:<선수 id 의 p 번호>   예) kbo:card:live27:p76290
+시리즈: live27 (라이브 2027, 576장), captain (구단 주장, 20장), collection (컬렉션 보상, 13장)
+
+OVR: 게임 코어(core/src/universe/world.cpp)와 같은 방식. 종합 가치(CompositeValue)를
+프로 구단 소속선수(1군+퓨처스, 육성 제외) 모집단 순위표로 바꾼다.
+라이브 카드 OVR 은 그 결과 그대로, 레전드 카드는 정해 둔 OVR(docs/31 §7.1·§7.2)에 맞도록
+대표 시즌 기록으로 만든 능력치를 한꺼번에 올리거나 내린다.
+"""
+from __future__ import annotations
+
+import json
+import math
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_kbo_pack as bk  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[2]
+PACK = ROOT / "data" / "packs" / "kbo_2026"
+RAW = ROOT / "data" / "raw" / "kbo_2026"
+HIST = ROOT / "data" / "raw" / "kbo_history" / "html"
+TEAM_IDS = ROOT / "data" / "records" / "kbo_team_ids.json"
+OUT = PACK / "cards"  # cards/series.json + cards/<시리즈>/cards.json
+
+SERIES = [
+    {"id": "live27", "nameKo": "라이브 2027", "kind": "live"},
+    {"id": "captain", "nameKo": "구단 주장", "kind": "legend"},
+    {"id": "collection", "nameKo": "컬렉션 보상", "kind": "legend"},
+]
+
+TIERS = [(95, "legendary", "레전더리"), (85, "epic", "에픽"), (75, "rare", "레어"),
+         (65, "special", "스페셜"), (55, "normal", "노말"), (0, "base", "베이스")]
+
+# 레전드 카드 (docs/31). (시리즈, 묶음, 이름, 대표 시즌, 기록상 팀명, 포지션, 투타, 고정 OVR)
+# 투타는 KBO 기록 페이지에 없어서 직접 적었다 (확인 필요 표시는 BUILD 출력에 남긴다).
+LEGENDS = [
+    ("captain", "kbo:team_kia", "김원섭", 2012, "KIA", "중견수", "우투좌타", 86),
+    ("captain", "kbo:team_kia", "이대진", 1996, "해태", "투수", "우투우타", 85),
+    ("captain", "kbo:team_samsung", "진갑용", 2004, "삼성", "포수", "우투우타", 85),
+    ("captain", "kbo:team_samsung", "김시진", 1985, "삼성", "투수", "우투우타", 89),
+    ("captain", "kbo:team_lotte", "조성환", 2008, "롯데", "2루수", "우투우타", 88),
+    ("captain", "kbo:team_lotte", "주형광", 1999, "롯데", "투수", "좌투좌타", 86),
+    ("captain", "kbo:team_doosan", "김동주", 2007, "두산", "3루수", "우투우타", 89),
+    ("captain", "kbo:team_doosan", "김상진", 1995, "OB", "투수", "우투우타", 89),
+    ("captain", "kbo:team_lg", "김재현", 1994, "LG", "좌익수", "좌투좌타", 87),
+    ("captain", "kbo:team_lg", "하기룡", 1982, "MBC", "투수", "우투우타", 87),
+    ("captain", "kbo:team_hanwha", "신경현", 2008, "한화", "포수", "우투우타", 85),
+    ("captain", "kbo:team_hanwha", "한용덕", 1991, "빙그레", "투수", "우투우타", 88),
+    ("captain", "kbo:team_ssg", "김기태", 1997, "쌍방울", "1루수", "좌투좌타", 89),
+    ("captain", "kbo:team_ssg", "채병용", 2008, "SK", "투수", "우투우타", 86),
+    ("captain", "kbo:team_kiwoom", "양승관", 1983, "삼미", "좌익수", "좌투좌타", 86),
+    ("captain", "kbo:team_kiwoom", "박정현", 1989, "태평양", "투수", "우투우타", 87),
+    ("captain", "kbo:team_nc", "모창민", 2019, "NC", "1루수", "우투우타", 85),
+    ("captain", "kbo:team_nc", "원종현", 2016, "NC", "투수", "우언우타", 85),
+    ("captain", "kbo:team_kt", "유한준", 2018, "KT", "우익수", "우투우타", 86),
+    ("captain", "kbo:team_kt", "피어밴드", 2017, "KT", "투수", "좌투좌타", 85),
+    ("collection", "kbo:team_kia", "김성한", 1988, "해태", "1루수", "우투우타", 94),
+    ("collection", "kbo:team_lg", "서용빈", 1994, "LG", "1루수", "좌투좌타", 92),
+    ("collection", "kbo:team_hanwha", "강석천", 1990, "빙그레", "3루수", "우투우타", 92),
+    ("collection", "kbo:team_kiwoom", "김수경", 1998, "현대", "투수", "우투우타", 93),
+    ("collection", "kbo:team_nc", "해커", 2015, "NC", "투수", "우투우타", 94),
+    ("collection", "kbo:team_samsung", "김한수", 1999, "삼성", "3루수", "우투우타", 93),
+    ("collection", "kbo:team_lotte", "전준호", 1995, "롯데", "중견수", "좌투좌타", 92),
+    ("collection", "kbo:team_doosan", "장호연", 1986, "OB", "투수", "우투우타", 93),
+    ("collection", "kbo:team_ssg", "조규제", 1991, "쌍방울", "투수", "좌투좌타", 93),
+    ("collection", "kbo:team_kt", "박경수", 2016, "KT", "2루수", "우투우타", 93),
+    ("collection", "dream", "박경완", 2004, "SK", "포수", "우투우타", 96),
+    ("collection", "nanum", "송진우", 2002, "한화", "투수", "좌투좌타", 96),
+    ("collection", "all", "이승엽", 2003, "삼성", "1루수", "좌투좌타", 99),
+]
+COLLECTION_NAME = {"dream": "드림 리그", "nanum": "나눔 리그", "all": "전체"}
+
+POS_KEYS = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH"]
+POS_ADJ = {"C": 3.0, "SS": 3.0, "CF": 2.0, "2B": 1.5, "3B": 1.0, "LF": -1.0, "RF": -1.0, "1B": -2.5, "DH": -3.5}
+TOP17 = [92, 91, 90, 89, 89, 88, 88, 88, 87, 87, 87, 86, 86, 86, 85, 85, 85]
+BANDS = [(0.075, 84.0, 75.0), (0.177, 74.0, 65.0), (0.547, 64.0, 55.0), (1.0, 54.0, 40.0)]
+
+
+def load(path):
+    return json.load(open(path, encoding="utf-8"))
+
+
+# ------------------------------------------------------------------ OVR (core/src/universe/world.cpp 와 같은 계산)
+
+def composite(p):
+    if p["role"] == "pitcher":
+        q = p["pitching"]
+        return 0.3 * q["STF"] + 0.25 * q["CTL"] + 0.2 * q["BRK"] + 0.15 * q["CMD"] + 0.1 * max(q["STA"], 55)
+    b = p["batting"]
+    fld = max([v for k, v in p["positions"].items() if k not in ("P", "DH")] or [0])
+    off = 0.25 * b["CON_R"] + 0.1 * b["CON_L"] + 0.25 * b["POW_R"] + 0.05 * b["POW_L"] + 0.15 * b["EYE"] + 0.1 * b["SPD"]
+    return off + 0.1 * fld + POS_ADJ.get(p["primaryPosition"], 0.0)
+
+
+def build_curve(values):
+    v = sorted(values, reverse=True)
+    n = float(len(v))
+    frm = len(TOP17) / n
+    knots = []
+    for r, x in enumerate(v):
+        if r < len(TOP17):
+            ovr = TOP17[r]
+        else:
+            f = (r + 0.5) / n
+            lo = frm
+            for i, (upto, hi, low) in enumerate(BANDS):
+                if f <= upto or i == len(BANDS) - 1:
+                    t = min(1.0, max(0.0, (f - lo) / max(1e-9, upto - lo)))
+                    ovr = hi - t * (hi - low)
+                    break
+                lo = upto
+        if knots and abs(knots[-1][0] - x) < 1e-12:
+            continue
+        knots.append((x, ovr))
+    knots.reverse()
+    return knots
+
+
+def ovr_of(k, value):
+    if value <= k[0][0]:
+        o = k[0][1] - (k[0][0] - value) * 0.8
+    elif value >= k[-1][0]:
+        ref = len(k) - 17 if len(k) > 17 else 0
+        slope = (k[-1][1] - k[ref][1]) / max(1e-6, k[-1][0] - k[ref][0])
+        o = k[-1][1] + (value - k[-1][0]) * slope
+    else:
+        lo_i = next(i for i in range(1, len(k)) if k[i][0] >= value)
+        hi, lo = k[lo_i], k[lo_i - 1]
+        t = (value - lo[0]) / max(1e-9, hi[0] - lo[0])
+        o = lo[1] + t * (hi[1] - lo[1])
+    return int(math.floor(min(99.0, max(40.0, o)) + 0.5))  # std::lround 와 같게 (반올림)
+
+
+def tier_of(ovr):
+    for lo, key, ko in TIERS:
+        if ovr >= lo:
+            return key, ko
+    return "base", "베이스"
+
+
+# ------------------------------------------------------------------ 구단·심볼
+
+TEAM_COLOR = {}  # team_id → 카드 구단 색 띠 색 (kbo_team_ids.json 의 teamColor)
+
+
+def team_tables():
+    ids = load(TEAM_IDS)["teams"]
+    for t in ids:
+        TEAM_COLOR[t["team_id"]] = t["teamColor"]
+    return ids
+
+
+def record_team_id(ids, rec_name, year):
+    for t in ids:
+        if t["recordName"] == rec_name and t["years"][0] <= year <= t["years"][1]:
+            return t["team_id"], t["org_team_id"]
+    raise SystemExit(f"구단 id 없음: {rec_name} {year}")
+
+
+def symbol_file(team_id, year):
+    """카드 왼쪽 아래 모자 심볼 (data/cards/teams/<폴더>/<시작>_<끝>.png, 이 컴퓨터에만 둠)."""
+    folder = team_id.split(":", 1)[1]
+    root = ROOT / "data" / "cards" / "teams" / folder
+    alt = Path(r"C:\KBO_BASEBALL_UNIVERSE\out\card_assets\teams") / folder
+    names = []
+    for d in (root, alt):
+        if d.is_dir():
+            names = [f.stem for f in d.glob("*.png")]
+            break
+    best = None
+    for s in names:
+        m = re.match(r"(\d{4})_(\d{4})$", s)
+        if not m:
+            continue
+        a, b = int(m.group(1)), int(m.group(2))
+        if b == 2026:
+            b = 9999  # _2026 은 지금까지 쓰는 심볼
+        if a <= year <= b:
+            best = s
+    return f"teams/{folder}/{best}.png" if best else None
+
+
+# ------------------------------------------------------------------ 라이브 카드 576장 (docs/31 §4.1)
+
+def rookie_rounds():
+    order_existing = {"최지만"}
+    rnd, n = {}, 0
+    for line in open(RAW / "draft_2027.txt", encoding="utf-8").read().splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        cells = [c.strip() for c in line.split("|")]
+        if cells[0].startswith("3+"):
+            picks = [(cells[1], 3)]
+        else:
+            r = int(cells[0])
+            picks = [(c, r) for c in cells[1:] if c != "-"]
+        for cell, r in picks:
+            name = re.match(r"(\S+) \(", cell).group(1)
+            if name in order_existing:
+                rnd[name] = r
+                continue
+            n += 1
+            rnd[f"kbo:p{990200 + n}"] = r
+    return rnd
+
+
+def live_cards(players, teams, curve, ids):
+    raw = {f"kbo:p{r['id']}": r for r in load(RAW / "players.json")}
+    rnd = rookie_rounds()
+    out, skipped = [], {"rookie4+": 0, "no2026": 0}
+    for t in teams:
+        if t.get("level") not in ("first", "futures"):
+            continue
+        club = t.get("parent") or t["id"]
+        for pid in t["roster"]:
+            p = players[pid]
+            if p.get("career", {}).get("developmental"):
+                continue
+            nm = p["nameKo"]
+            r = rnd.get(pid, rnd.get(nm) if nm in rnd else None)
+            kind = "played"
+            if r is not None:
+                if r > 3:
+                    skipped["rookie4+"] += 1
+                    continue
+                kind = "rookie"
+            else:
+                rr = raw.get(pid)
+                if rr is None:
+                    kind = "newForeign"  # 2027 새 외국인 (2026 KBO 기록 없음, 예외로 남김)
+                elif not any(x.get("year") == 2026 and (x.get("G") or 0) > 0 for x in rr.get("top", []) + rr.get("futures", [])):
+                    skipped["no2026"] += 1
+                    continue
+            ovr = ovr_of(curve, composite(p))
+            tk, tko = tier_of(ovr)
+            out.append(card_record("live27", pid, p, ovr, tk, tko, 2027, club, club, entry=kind))
+    return out, skipped
+
+
+def card_record(series, pid, p, ovr, tier, tier_ko, season, team_id, org_id, entry=None, legend=None):
+    num = pid.split(":p", 1)[1]
+    c = {
+        "cardId": f"kbo:card:{series}:p{num}",
+        "series": series,
+        "playerId": pid,
+        "nameKo": p["nameKo"],
+        "season": season,
+        "teamId": team_id,
+        "orgTeamId": org_id,
+        "symbol": symbol_file(team_id, season),
+        "teamColor": TEAM_COLOR.get(team_id),
+        "ovr": ovr,
+        "tier": tier,
+        "tierKo": tier_ko,
+        "role": p["role"],
+        "primaryPosition": p["primaryPosition"],
+        "positions": p["positions"],
+        "throws": p["throws"],
+        "bats": p["bats"],
+        "batting": p["batting"],
+        "pitching": p["pitching"],
+    }
+    if p.get("fastballKmh"):
+        c["fastballKmh"] = p["fastballKmh"]
+        c["arsenal"] = p["arsenal"]
+    if entry:
+        c["entry"] = entry
+    if legend:
+        c.update(legend)
+    return c
+
+
+# ------------------------------------------------------------------ 레전드 카드 33장
+
+def ip_of(x):
+    m = re.match(r"(\d+)(?: (\d)/3)?", str(x).strip())
+    return int(m.group(1)) + (int(m.group(2)) / 3 if m.group(2) else 0) if m else 0.0
+
+
+def num(x):
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def season_league(year):
+    b = load(HIST / f"all_bat_{year}.json")
+    p = load(HIST / f"all_pit_{year}.json")
+    H = {k: sum(num(r[k]) for r in b) for k in ("PA", "AB", "H", "2B", "3B", "HR", "BB", "HBP", "SO", "SB", "CS")}
+    P = {k: sum(num(r[k]) for r in p) for k in ("TBF", "H", "HR", "BB", "HBP", "SO", "ER")}
+    P["IP"] = sum(ip_of(r["IP"]) for r in p)
+    bip = H["AB"] - H["SO"] - H["HR"]
+    pbip = P["TBF"] - P["SO"] - P["BB"] - P["HBP"] - P["HR"]
+    return b, p, {
+        "k": H["SO"] / H["PA"], "bb": (H["BB"] + H["HBP"]) / H["PA"], "hr": H["HR"] / H["PA"],
+        "xbh": (H["2B"] + H["3B"]) / H["AB"], "babip": (H["H"] - H["HR"]) / bip,
+        "sb": (H["SB"] + H["CS"]) / H["PA"],
+        "pk": P["SO"] / P["TBF"], "pbb": (P["BB"] + P["HBP"]) / P["TBF"], "phr": P["HR"] / P["TBF"],
+        "ph": (P["H"] - P["HR"]) / pbip, "era": 9 * P["ER"] / P["IP"],
+    }
+
+
+def birth_of(name, kbo_id):
+    f = HIST / f"search_{name}.html"
+    if f.exists():
+        t = f.read_text(encoding="utf-8")
+        m = re.search(rf"playerId={kbo_id}'>[^<]+</a></td>\s*<td>[^<]*</td>\s*<td>[^<]*</td>\s*<td>(\d{{4}}-\d\d-\d\d)", t)
+        if m:
+            return m.group(1)
+    for kind in ("Hitter", "Pitcher"):
+        f = HIST / f"p_{kbo_id}_{kind}.html"
+        if f.exists():
+            m = re.search(r"생년월일:\s*(?:<[^>]+>\s*)*(\d{4})년\s*(\d\d)월\s*(\d\d)일", f.read_text(encoding="utf-8"))
+            if m:
+                return f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+    return None
+
+
+def legend_raw(name, year, rec_team, pos, hand, now_lg):
+    """대표 시즌 한 줄을 2026 리그 수준으로 옮긴 기록 (비율 = 선수/그해 리그 × 2026 리그)."""
+    bat, pit, L = season_league(year)
+    kind = "P" if pos == "투수" else "H"
+    rows = [r for r in (pit if kind == "P" else bat) if r["선수명"] == name and r["팀명"] == rec_team]
+    if not rows:
+        raise SystemExit(f"기록 없음: {name} {year} {rec_team}")
+    r = max(rows, key=lambda x: num(x.get("PA") or x.get("TBF")))
+    kid = r["id"]
+    if kind == "H":
+        pa, ab = num(r["PA"]), num(r["AB"])
+        so = num(r["SO"]) * now_lg["k"] / L["k"]
+        bb = num(r["BB"]) * now_lg["bb"] / L["bb"]
+        hbp = num(r["HBP"]) * now_lg["bb"] / L["bb"]
+        hr = num(r["HR"]) * now_lg["hr"] / L["hr"]
+        d2 = num(r["2B"]) * now_lg["xbh"] / L["xbh"]
+        d3 = num(r["3B"]) * now_lg["xbh"] / L["xbh"]
+        bip_old = max(1.0, ab - num(r["SO"]) - num(r["HR"]))
+        babip = (num(r["H"]) - num(r["HR"])) / bip_old * now_lg["babip"] / L["babip"]
+        h = hr + babip * max(1.0, ab - so - hr)
+        sb = num(r["SB"]) * now_lg["sb"] / max(1e-6, L["sb"])
+        cs = num(r["CS"]) * now_lg["sb"] / max(1e-6, L["sb"])
+        line = {"year": 2026, "G": num(r["G"]), "PA": pa, "AB": ab, "H": h, "2B": d2, "3B": d3, "HR": hr, "BB": bb,
+                "HBP": hbp, "SO": so, "SB": sb, "CS": cs, "GDP": num(r["GDP"])}
+    else:
+        tbf, ip = num(r["TBF"]), ip_of(r["IP"])
+        so = num(r["SO"]) * now_lg["pk"] / L["pk"]
+        bb = num(r["BB"]) * now_lg["pbb"] / L["pbb"]
+        hbp = num(r["HBP"]) * now_lg["pbb"] / L["pbb"]
+        hr = num(r["HR"]) * now_lg["phr"] / L["phr"]
+        bip_old = max(1.0, tbf - num(r["SO"]) - num(r["BB"]) - num(r["HBP"]) - num(r["HR"]))
+        hh = (num(r["H"]) - num(r["HR"])) / bip_old * now_lg["ph"] / L["ph"]
+        h = hr + hh * max(1.0, tbf - so - bb - hbp - hr)
+        er = num(r["ER"]) * now_lg["era"] / L["era"]
+        line = {"year": 2026, "G": num(r["G"]), "TBF": tbf, "IP": ip, "H": h, "HR": hr, "BB": bb, "HBP": hbp,
+                "SO": so, "ER": er, "R": er, "SV": num(r["SV"]), "HLD": num(r["HLD"])}
+    birth = birth_of(name, kid)
+    # 카드 시즌 때 나이가 2027 기준 나이와 같도록 생일을 옮긴다 (노화 보정이 그 시즌 나이로 걸리게)
+    fake_birth = f"{int(birth[:4]) + (2027 - year)}{birth[4:]}" if birth else f"{2027 - 28}-06-01"
+    prof = {"name": name, "birth": fake_birth, "handed": hand, "position": pos, "height": 182, "weight": 85,
+            "salaryUnit": "", "bonus": 30000}
+    return {"id": int(kid), "kind": kind, "profile": prof, "org": None, "top": [line], "futures": []}, kid, birth
+
+
+SHIFT_BAT = {"CON_L": 1.0, "CON_R": 1.0, "POW_L": 1.0, "POW_R": 1.0, "EYE": 1.0, "DIS": 0.6}
+SHIFT_PIT = {"STF": 1.0, "CTL": 1.0, "BRK": 1.0, "CMD": 1.0}
+
+
+def fit_to_ovr(p, target, curve):
+    """정해 둔 OVR 이 나오도록 핵심 능력치를 같은 폭으로 올리거나 내린다 (능력치 모양은 유지)."""
+    base_b = dict(p["batting"]) if p["role"] != "pitcher" else None
+    base_p = dict(p["pitching"]) if p["role"] == "pitcher" else None
+    base_pos = dict(p["positions"])
+
+    def apply(d):
+        q = dict(p)
+        if base_p:
+            q["pitching"] = {k: (bk.clamp(v + d * SHIFT_PIT.get(k, 0)) if k in SHIFT_PIT else v) for k, v in base_p.items()}
+        else:
+            q["batting"] = {k: (bk.clamp(v + d * SHIFT_BAT[k]) if k in SHIFT_BAT else v) for k, v in base_b.items()}
+            q["positions"] = {k: (bk.clamp(v + d * 0.5, 25, 95) if k not in ("DH",) else v) for k, v in base_pos.items()}
+        return q
+
+    lo, hi = -40.0, 60.0  # 목표 OVR 이 처음 나오는 가장 작은 폭을 찾는다
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if ovr_of(curve, composite(apply(mid))) >= target:
+            hi = mid
+        else:
+            lo = mid
+    q = apply(hi)
+    return q, ovr_of(curve, composite(q)), hi
+
+
+def legend_cards(curve, ids):
+    raw26 = [p for p in load(RAW / "players.json") if "error" not in p]
+    b = bk.Builder(raw26, load(RAW / "defense.json"))
+    b.league()
+    b.pos_baselines()
+    L = b.lg_hit
+    P = b.lg_tot
+    now_lg = {"k": L["k"], "bb": L["bb"], "hr": L["hr"], "xbh": None, "babip": L["babip"], "sb": L["sb"],
+              "pk": b.lg_pit["k"], "pbb": b.lg_pit["bb"], "phr": b.lg_pit["hr"], "ph": b.lg_pit["h"], "era": b.lg_era}
+    _, _, L26 = season_league(2026)
+    now_lg["xbh"] = L26["xbh"]
+    out, notes = [], []
+    for series, group, name, year, rec_team, pos, hand, target in LEGENDS:
+        rawp, kid, birth = legend_raw(name, year, rec_team, pos, hand, now_lg)
+        team_id, org_id = record_team_id(ids, rec_team, year)
+        if rawp["kind"] == "P":
+            pit, throws, bats, velo, ars, starter, _, _ = b.pitcher(rawp, 0.0)
+            p = {"nameKo": name, "role": "pitcher", "primaryPosition": "P",
+                 "positions": {"P": bk.clamp(55 + bk.hgauss(rawp["id"], "pfld") * 8)},
+                 "batting": {k: bk.clamp(22 + bk.hgauss(rawp["id"], "pb", k) * 5) for k in bk.BAT_KEYS},
+                 "pitching": pit, "throws": throws, "bats": bats, "fastballKmh": velo, "arsenal": ars}
+        else:
+            bat, positions, primary, throws, bats, _, _ = b.hitter(rawp, 0.0)
+            p = {"nameKo": name, "role": "fielder", "primaryPosition": primary, "positions": positions,
+                 "batting": bat, "pitching": None, "throws": throws, "bats": bats}
+        raw_ovr = ovr_of(curve, composite(p))
+        p, ovr, shift = fit_to_ovr(p, target, curve)
+        if ovr != target:
+            notes.append(f"{name}: 목표 OVR {target} 못 맞춤 ({ovr})")
+        tk, tko = tier_of(ovr)
+        extra = {"recordSeason": {"year": year, "team": rec_team}, "rawOvr": raw_ovr, "ovrShift": round(shift, 1),
+                 "birthDate": birth, "sellable": False, "tradeable": False}
+        if series == "captain":
+            extra["program"] = {"type": "team", "teamId": group, "slot": "pitcher" if pos == "투수" else "hitter"}
+        else:
+            extra["collection"] = {"type": "team", "teamId": group} if group.startswith("kbo:") else \
+                {"type": group, "nameKo": COLLECTION_NAME[group]}
+        out.append(card_record(series, f"kbo:p{kid}", p, target, tk, tko, year, team_id, org_id, legend=extra))
+    return out, notes
+
+
+# ------------------------------------------------------------------ main
+
+def main():
+    pdata = load(PACK / "players.json")["players"]
+    players = {p["id"]: p for p in pdata}
+    teams = load(PACK / "teams.json")["teams"]
+    ids = team_tables()
+    pop = []
+    for t in teams:
+        if t.get("level") not in ("first", "futures"):
+            continue
+        for pid in t["roster"]:
+            p = players[pid]
+            if not p.get("career", {}).get("developmental"):
+                pop.append(composite(p))
+    curve = build_curve(pop)
+    live, skipped = live_cards(players, teams, curve, ids)
+    legends, notes = legend_cards(curve, ids)
+    cards = live + legends
+    seen = set()
+    for c in cards:
+        if c["cardId"] in seen:
+            raise SystemExit(f"카드 id 중복: {c['cardId']}")
+        seen.add(c["cardId"])
+    # 시리즈별 폴더: cards/<시리즈>/cards.json, 목록은 cards/series.json (사용자 지시 2026-12-19)
+    OUT.mkdir(parents=True, exist_ok=True)
+    index = []
+    for s in SERIES:
+        part = [c for c in cards if c["series"] == s["id"]]
+        d = OUT / s["id"]
+        d.mkdir(exist_ok=True)
+        doc = {"_note": "다이아몬드 클럽 카드 (docs/31). tools/datapack/build_cards.py 로 만든다. 카드 OVR 은 고정. "
+                        "symbol 은 data/cards/ 아래 이미지 (커밋하지 않음).",
+               "series": s, "cards": part}
+        (d / "cards.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        index.append(dict(s, count=len(part), file=f"{s['id']}/cards.json"))
+    (OUT / "series.json").write_text(json.dumps({"_note": "시리즈 목록. 카드 id = kbo:card:<시리즈>:p<선수 번호>",
+                                                 "population": len(pop), "series": index},
+                                                ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    by = {}
+    for c in cards:
+        by.setdefault(c["series"], {}).setdefault(c["tierKo"], 0)
+        by[c["series"]][c["tierKo"]] += 1
+    print(f"카드 {len(cards)}장 → {OUT.relative_to(ROOT)}")
+    for s, v in by.items():
+        print(f"  {s}: {sum(v.values())}장 {v}")
+    print(f"  뺀 선수: {skipped}")
+    print(f"  심볼 없는 카드: {sum(1 for c in cards if not c['symbol'])}")
+    for n in notes:
+        print("  주의:", n)
+
+
+if __name__ == "__main__":
+    main()

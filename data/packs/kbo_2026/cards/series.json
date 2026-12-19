@@ -1,0 +1,27 @@
+{
+ "_note": "시리즈 목록. 카드 id = kbo:card:<시리즈>:p<선수 번호>",
+ "population": 671,
+ "series": [
+  {
+   "id": "live27",
+   "nameKo": "라이브 2027",
+   "kind": "live",
+   "count": 576,
+   "file": "live27/cards.json"
+  },
+  {
+   "id": "captain",
+   "nameKo": "구단 주장",
+   "kind": "legend",
+   "count": 20,
+   "file": "captain/cards.json"
+  },
+  {
+   "id": "collection",
+   "nameKo": "컬렉션 보상",
+   "kind": "legend",
+   "count": 13,
+   "file": "collection/cards.json"
+  }
+ ]
+}

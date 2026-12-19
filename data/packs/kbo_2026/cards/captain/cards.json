@@ -1,0 +1,1508 @@
+{
+ "_note": "다이아몬드 클럽 카드 (docs/31). tools/datapack/build_cards.py 로 만든다. 카드 OVR 은 고정. symbol 은 data/cards/ 아래 이미지 (커밋하지 않음).",
+ "series": {
+  "id": "captain",
+  "nameKo": "구단 주장",
+  "kind": "legend"
+ },
+ "cards": [
+  {
+   "cardId": "kbo:card:captain:p71207",
+   "series": "captain",
+   "playerId": "kbo:p71207",
+   "nameKo": "김원섭",
+   "season": 2012,
+   "teamId": "kbo:team_kia",
+   "orgTeamId": "kbo:team_kia",
+   "symbol": "teams/team_kia/2010_2016.png",
+   "teamColor": "#EA0029",
+   "ovr": 86,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "fielder",
+   "primaryPosition": "CF",
+   "positions": {
+    "CF": 62,
+    "LF": 48,
+    "RF": 48,
+    "DH": 60
+   },
+   "throws": "R",
+   "bats": "L",
+   "batting": {
+    "CON_L": 54,
+    "CON_R": 61,
+    "POW_L": 41,
+    "POW_R": 47,
+    "EYE": 66,
+    "DIS": 64,
+    "SPD": 58,
+    "STL": 46,
+    "BRS": 61,
+    "BNT": 44,
+    "LAU": 43,
+    "PUL": 51,
+    "FLD_RANGE": 47,
+    "FLD_HANDS": 52,
+    "FLD_REACT": 47,
+    "ARM_STR": 58,
+    "ARM_ACC": 46,
+    "BLK": 37,
+    "POP": 29,
+    "LED": 26
+   },
+   "pitching": null,
+   "recordSeason": {
+    "year": 2012,
+    "team": "KIA"
+   },
+   "rawOvr": 80,
+   "ovrShift": 2.5,
+   "birthDate": null,
+   "sellable": false,
+   "tradeable": false,
+   "program": {
+    "type": "team",
+    "teamId": "kbo:team_kia",
+    "slot": "hitter"
+   }
+  },
+  {
+   "cardId": "kbo:card:captain:p93626",
+   "series": "captain",
+   "playerId": "kbo:p93626",
+   "nameKo": "이대진",
+   "season": 1996,
+   "teamId": "kbo:team_haitai",
+   "orgTeamId": "kbo:team_kia",
+   "symbol": "teams/team_haitai/1996_2001.png",
+   "teamColor": "#E01020",
+   "ovr": 85,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 53
+   },
+   "throws": "R",
+   "bats": "R",
+   "batting": {
+    "CON_L": 21,
+    "CON_R": 21,
+    "POW_L": 21,
+    "POW_R": 18,
+    "EYE": 19,
+    "DIS": 18,
+    "SPD": 29,
+    "BRS": 17,
+    "STL": 26,
+    "FLD_RANGE": 28,
+    "FLD_HANDS": 20,
+    "FLD_REACT": 22,
+    "ARM_STR": 16,
+    "ARM_ACC": 23,
+    "BNT": 27,
+    "LAU": 25,
+    "PUL": 13,
+    "BLK": 16,
+    "POP": 22,
+    "LED": 21
+   },
+   "pitching": {
+    "STF": 61,
+    "CTL": 57,
+    "CMD": 52,
+    "BRK": 59,
+    "STA": 61,
+    "REC": 47,
+    "CLU": 58,
+    "HLD": 49,
+    "PFD": 45,
+    "DEC": 54,
+    "VS_L": 46,
+    "VS_R": 51
+   },
+   "fastballKmh": 144.6,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 52
+    },
+    {
+     "type": "SI",
+     "proficiency": 57
+    },
+    {
+     "type": "CU",
+     "proficiency": 58
+    },
+    {
+     "type": "FS",
+     "proficiency": 53
+    }
+   ],
+   "recordSeason": {
+    "year": 1996,
+    "team": "해태"
+   },
+   "rawOvr": 87,
+   "ovrShift": -1.5,
+   "birthDate": "1974-06-09",
+   "sellable": false,
+   "tradeable": false,
+   "program": {
+    "type": "team",
+    "teamId": "kbo:team_kia",
+    "slot": "pitcher"
+   }
+  },
+  {
+   "cardId": "kbo:card:captain:p97202",
+   "series": "captain",
+   "playerId": "kbo:p97202",
+   "nameKo": "진갑용",
+   "season": 2004,
+   "teamId": "kbo:team_samsung",
+   "orgTeamId": "kbo:team_samsung",
+   "symbol": "teams/team_samsung/1995_2007.png",
+   "teamColor": "#074CA1",
+   "ovr": 85,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "fielder",
+   "primaryPosition": "C",
+   "positions": {
+    "C": 63,
+    "1B": 49,
+    "DH": 60
+   },
+   "throws": "R",
+   "bats": "R",
+   "batting": {
+    "CON_L": 57,
+    "CON_R": 54,
+    "POW_L": 66,
+    "POW_R": 60,
+    "EYE": 48,
+    "DIS": 55,
+    "SPD": 36,
+    "STL": 46,
+    "BRS": 45,
+    "BNT": 51,
+    "LAU": 50,
+    "PUL": 61,
+    "FLD_RANGE": 48,
+    "FLD_HANDS": 49,
+    "FLD_REACT": 48,
+    "ARM_STR": 61,
+    "ARM_ACC": 47,
+    "BLK": 68,
+    "POP": 55,
+    "LED": 50
+   },
+   "pitching": null,
+   "recordSeason": {
+    "year": 2004,
+    "team": "삼성"
+   },
+   "rawOvr": 72,
+   "ovrShift": 3.5,
+   "birthDate": "1974-05-08",
+   "sellable": false,
+   "tradeable": false,
+   "program": {
+    "type": "team",
+    "teamId": "kbo:team_samsung",
+    "slot": "hitter"
+   }
+  },
+  {
+   "cardId": "kbo:card:captain:p83412",
+   "series": "captain",
+   "playerId": "kbo:p83412",
+   "nameKo": "김시진",
+   "season": 1985,
+   "teamId": "kbo:team_samsung",
+   "orgTeamId": "kbo:team_samsung",
+   "symbol": "teams/team_samsung/1982_1994.png",
+   "teamColor": "#074CA1",
+   "ovr": 89,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 52
+   },
+   "throws": "R",
+   "bats": "R",
+   "batting": {
+    "CON_L": 22,
+    "CON_R": 24,
+    "POW_L": 24,
+    "POW_R": 20,
+    "EYE": 16,
+    "DIS": 22,
+    "SPD": 29,
+    "BRS": 24,
+    "STL": 21,
+    "FLD_RANGE": 28,
+    "FLD_HANDS": 20,
+    "FLD_REACT": 25,
+    "ARM_STR": 11,
+    "ARM_ACC": 20,
+    "BNT": 27,
+    "LAU": 17,
+    "PUL": 27,
+    "BLK": 24,
+    "POP": 26,
+    "LED": 23
+   },
+   "pitching": {
+    "STF": 72,
+    "CTL": 47,
+    "CMD": 57,
+    "BRK": 70,
+    "STA": 65,
+    "REC": 47,
+    "CLU": 49,
+    "HLD": 67,
+    "PFD": 51,
+    "DEC": 44,
+    "VS_L": 47,
+    "VS_R": 57
+   },
+   "fastballKmh": 145.7,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 57
+    },
+    {
+     "type": "FS",
+     "proficiency": 61
+    },
+    {
+     "type": "CU",
+     "proficiency": 61
+    },
+    {
+     "type": "CH",
+     "proficiency": 64
+    }
+   ],
+   "recordSeason": {
+    "year": 1985,
+    "team": "삼성"
+   },
+   "rawOvr": 87,
+   "ovrShift": 2.5,
+   "birthDate": "1958-03-20",
+   "sellable": false,
+   "tradeable": false,
+   "program": {
+    "type": "team",
+    "teamId": "kbo:team_samsung",
+    "slot": "pitcher"
+   }
+  },
+  {
+   "cardId": "kbo:card:captain:p99543",
+   "series": "captain",
+   "playerId": "kbo:p99543",
+   "nameKo": "조성환",
+   "season": 2008,
+   "teamId": "kbo:team_lotte",
+   "orgTeamId": "kbo:team_lotte",
+   "symbol": "teams/team_lotte/2003_2017.png",
+   "teamColor": "#041E42",
+   "ovr": 88,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "fielder",
+   "primaryPosition": "2B",
+   "positions": {
+    "2B": 66,
+    "SS": 52,
+    "1B": 52,
+    "DH": 60
+   },
+   "throws": "R",
+   "bats": "R",
+   "batting": {
+    "CON_L": 61,
+    "CON_R": 59,
+    "POW_L": 63,
+    "POW_R": 59,
+    "EYE": 54,
+    "DIS": 51,
+    "SPD": 54,
+    "STL": 59,
+    "BRS": 54,
+    "BNT": 45,
+    "LAU": 52,
+    "PUL": 52,
+    "FLD_RANGE": 52,
+    "FLD_HANDS": 49,
+    "FLD_REACT": 50,
+    "ARM_STR": 44,
+    "ARM_ACC": 50,
+    "BLK": 27,
+    "POP": 35,
+    "LED": 21
+   },
+   "pitching": null,
+   "recordSeason": {
+    "year": 2008,
+    "team": "롯데"
+   },
+   "rawOvr": 67,
+   "ovrShift": 8.5,
+   "birthDate": "1976-12-23",
+   "sellable": false,
+   "tradeable": false,
+   "program": {
+    "type": "team",
+    "teamId": "kbo:team_lotte",
+    "slot": "hitter"
+   }
+  },
+  {
+   "cardId": "kbo:card:captain:p94528",
+   "series": "captain",
+   "playerId": "kbo:p94528",
+   "nameKo": "주형광",
+   "season": 1999,
+   "teamId": "kbo:team_lotte",
+   "orgTeamId": "kbo:team_lotte",
+   "symbol": "teams/team_lotte/1996_2002.png",
+   "teamColor": "#041E42",
+   "ovr": 86,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 62
+   },
+   "throws": "L",
+   "bats": "L",
+   "batting": {
+    "CON_L": 22,
+    "CON_R": 25,
+    "POW_L": 13,
+    "POW_R": 21,
+    "EYE": 25,
+    "DIS": 22,
+    "SPD": 22,
+    "BRS": 28,
+    "STL": 20,
+    "FLD_RANGE": 23,
+    "FLD_HANDS": 26,
+    "FLD_REACT": 25,
+    "ARM_STR": 19,
+    "ARM_ACC": 19,
+    "BNT": 23,
+    "LAU": 27,
+    "PUL": 32,
+    "BLK": 19,
+    "POP": 21,
+    "LED": 32
+   },
+   "pitching": {
+    "STF": 58,
+    "CTL": 62,
+    "CMD": 52,
+    "BRK": 56,
+    "STA": 68,
+    "REC": 49,
+    "CLU": 54,
+    "HLD": 49,
+    "PFD": 43,
+    "DEC": 47,
+    "VS_L": 51,
+    "VS_R": 41
+   },
+   "fastballKmh": 143.2,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 56
+    },
+    {
+     "type": "SL",
+     "proficiency": 59
+    },
+    {
+     "type": "FC",
+     "proficiency": 54
+    },
+    {
+     "type": "CU",
+     "proficiency": 49
+    }
+   ],
+   "recordSeason": {
+    "year": 1999,
+    "team": "롯데"
+   },
+   "rawOvr": 86,
+   "ovrShift": -0.5,
+   "birthDate": "1976-03-01",
+   "sellable": false,
+   "tradeable": false,
+   "program": {
+    "type": "team",
+    "teamId": "kbo:team_lotte",
+    "slot": "pitcher"
+   }
+  },
+  {
+   "cardId": "kbo:card:captain:p98218",
+   "series": "captain",
+   "playerId": "kbo:p98218",
+   "nameKo": "김동주",
+   "season": 2007,
+   "teamId": "kbo:team_doosan",
+   "orgTeamId": "kbo:team_doosan",
+   "symbol": "teams/team_doosan/1999_2009.png",
+   "teamColor": "#131230",
+   "ovr": 89,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "fielder",
+   "primaryPosition": "3B",
+   "positions": {
+    "3B": 63,
+    "1B": 49,
+    "DH": 60
+   },
+   "throws": "R",
+   "bats": "R",
+   "batting": {
+    "CON_L": 53,
+    "CON_R": 57,
+    "POW_L": 66,
+    "POW_R": 63,
+    "EYE": 80,
+    "DIS": 68,
+    "SPD": 45,
+    "STL": 47,
+    "BRS": 52,
+    "BNT": 48,
+    "LAU": 55,
+    "PUL": 57,
+    "FLD_RANGE": 52,
+    "FLD_HANDS": 48,
+    "FLD_REACT": 50,
+    "ARM_STR": 61,
+    "ARM_ACC": 47,
+    "BLK": 38,
+    "POP": 24,
+    "LED": 30
+   },
+   "pitching": null,
+   "recordSeason": {
+    "year": 2007,
+    "team": "두산"
+   },
+   "rawOvr": 87,
+   "ovrShift": 2.5,
+   "birthDate": "1976-02-03",
+   "sellable": false,
+   "tradeable": false,
+   "program": {
+    "type": "team",
+    "teamId": "kbo:team_doosan",
+    "slot": "hitter"
+   }
+  },
+  {
+   "cardId": "kbo:card:captain:p90213",
+   "series": "captain",
+   "playerId": "kbo:p90213",
+   "nameKo": "김상진",
+   "season": 1995,
+   "teamId": "kbo:team_ob",
+   "orgTeamId": "kbo:team_doosan",
+   "symbol": "teams/team_ob/1982_1998.png",
+   "teamColor": "#202060",
+   "ovr": 89,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 51
+   },
+   "throws": "R",
+   "bats": "R",
+   "batting": {
+    "CON_L": 22,
+    "CON_R": 23,
+    "POW_L": 13,
+    "POW_R": 26,
+    "EYE": 29,
+    "DIS": 12,
+    "SPD": 24,
+    "BRS": 29,
+    "STL": 23,
+    "FLD_RANGE": 14,
+    "FLD_HANDS": 22,
+    "FLD_REACT": 21,
+    "ARM_STR": 29,
+    "ARM_ACC": 21,
+    "BNT": 22,
+    "LAU": 20,
+    "PUL": 22,
+    "BLK": 27,
+    "POP": 24,
+    "LED": 19
+   },
+   "pitching": {
+    "STF": 61,
+    "CTL": 63,
+    "CMD": 60,
+    "BRK": 59,
+    "STA": 79,
+    "REC": 44,
+    "CLU": 49,
+    "HLD": 51,
+    "PFD": 51,
+    "DEC": 55,
+    "VS_L": 45,
+    "VS_R": 49
+   },
+   "fastballKmh": 146.4,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 46
+    },
+    {
+     "type": "SI",
+     "proficiency": 59
+    },
+    {
+     "type": "CU",
+     "proficiency": 59
+    },
+    {
+     "type": "SL",
+     "proficiency": 48
+    }
+   ],
+   "recordSeason": {
+    "year": 1995,
+    "team": "OB"
+   },
+   "rawOvr": 88,
+   "ovrShift": 1.5,
+   "birthDate": "1970-03-15",
+   "sellable": false,
+   "tradeable": false,
+   "program": {
+    "type": "team",
+    "teamId": "kbo:team_doosan",
+    "slot": "pitcher"
+   }
+  },
+  {
+   "cardId": "kbo:card:captain:p94107",
+   "series": "captain",
+   "playerId": "kbo:p94107",
+   "nameKo": "김재현",
+   "season": 1994,
+   "teamId": "kbo:team_lg",
+   "orgTeamId": "kbo:team_lg",
+   "symbol": "teams/team_lg/1990_2005.png",
+   "teamColor": "#C30452",
+   "ovr": 87,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "fielder",
+   "primaryPosition": "LF",
+   "positions": {
+    "LF": 65,
+    "RF": 51,
+    "DH": 60
+   },
+   "throws": "L",
+   "bats": "L",
+   "batting": {
+    "CON_L": 46,
+    "CON_R": 54,
+    "POW_L": 66,
+    "POW_R": 70,
+    "EYE": 64,
+    "DIS": 54,
+    "SPD": 53,
+    "STL": 50,
+    "BRS": 56,
+    "BNT": 35,
+    "LAU": 55,
+    "PUL": 58,
+    "FLD_RANGE": 50,
+    "FLD_HANDS": 48,
+    "FLD_REACT": 49,
+    "ARM_STR": 46,
+    "ARM_ACC": 50,
+    "BLK": 30,
+    "POP": 35,
+    "LED": 22
+   },
+   "pitching": null,
+   "recordSeason": {
+    "year": 1994,
+    "team": "LG"
+   },
+   "rawOvr": 74,
+   "ovrShift": 5.5,
+   "birthDate": "1975-10-02",
+   "sellable": false,
+   "tradeable": false,
+   "program": {
+    "type": "team",
+    "teamId": "kbo:team_lg",
+    "slot": "hitter"
+   }
+  },
+  {
+   "cardId": "kbo:card:captain:p94490",
+   "series": "captain",
+   "playerId": "kbo:p94490",
+   "nameKo": "하기룡",
+   "season": 1982,
+   "teamId": "kbo:team_mbc",
+   "orgTeamId": "kbo:team_lg",
+   "symbol": "teams/team_mbc/1982_1985.png",
+   "teamColor": "#1030A0",
+   "ovr": 87,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 56
+   },
+   "throws": "R",
+   "bats": "R",
+   "batting": {
+    "CON_L": 21,
+    "CON_R": 20,
+    "POW_L": 20,
+    "POW_R": 16,
+    "EYE": 19,
+    "DIS": 22,
+    "SPD": 19,
+    "BRS": 22,
+    "STL": 23,
+    "FLD_RANGE": 10,
+    "FLD_HANDS": 29,
+    "FLD_REACT": 20,
+    "ARM_STR": 30,
+    "ARM_ACC": 21,
+    "BNT": 25,
+    "LAU": 24,
+    "PUL": 25,
+    "BLK": 31,
+    "POP": 16,
+    "LED": 12
+   },
+   "pitching": {
+    "STF": 62,
+    "CTL": 58,
+    "CMD": 58,
+    "BRK": 60,
+    "STA": 56,
+    "REC": 49,
+    "CLU": 42,
+    "HLD": 46,
+    "PFD": 46,
+    "DEC": 56,
+    "VS_L": 48,
+    "VS_R": 52
+   },
+   "fastballKmh": 144.2,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 47
+    },
+    {
+     "type": "FC",
+     "proficiency": 68
+    },
+    {
+     "type": "FS",
+     "proficiency": 55
+    },
+    {
+     "type": "CH",
+     "proficiency": 51
+    }
+   ],
+   "recordSeason": {
+    "year": 1982,
+    "team": "MBC"
+   },
+   "rawOvr": 83,
+   "ovrShift": 2.5,
+   "birthDate": null,
+   "sellable": false,
+   "tradeable": false,
+   "program": {
+    "type": "team",
+    "teamId": "kbo:team_lg",
+    "slot": "pitcher"
+   }
+  },
+  {
+   "cardId": "kbo:card:captain:p98742",
+   "series": "captain",
+   "playerId": "kbo:p98742",
+   "nameKo": "신경현",
+   "season": 2008,
+   "teamId": "kbo:team_hanwha",
+   "orgTeamId": "kbo:team_hanwha",
+   "symbol": "teams/team_hanwha/2007_2024.png",
+   "teamColor": "#FC4E00",
+   "ovr": 85,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "fielder",
+   "primaryPosition": "C",
+   "positions": {
+    "C": 68,
+    "1B": 54,
+    "DH": 60
+   },
+   "throws": "R",
+   "bats": "R",
+   "batting": {
+    "CON_L": 56,
+    "CON_R": 54,
+    "POW_L": 55,
+    "POW_R": 54,
+    "EYE": 53,
+    "DIS": 50,
+    "SPD": 46,
+    "STL": 47,
+    "BRS": 54,
+    "BNT": 43,
+    "LAU": 41,
+    "PUL": 46,
+    "FLD_RANGE": 52,
+    "FLD_HANDS": 50,
+    "FLD_REACT": 49,
+    "ARM_STR": 54,
+    "ARM_ACC": 48,
+    "BLK": 70,
+    "POP": 53,
+    "LED": 52
+   },
+   "pitching": null,
+   "recordSeason": {
+    "year": 2008,
+    "team": "한화"
+   },
+   "rawOvr": 62,
+   "ovrShift": 9.5,
+   "birthDate": null,
+   "sellable": false,
+   "tradeable": false,
+   "program": {
+    "type": "team",
+    "teamId": "kbo:team_hanwha",
+    "slot": "hitter"
+   }
+  },
+  {
+   "cardId": "kbo:card:captain:p88770",
+   "series": "captain",
+   "playerId": "kbo:p88770",
+   "nameKo": "한용덕",
+   "season": 1991,
+   "teamId": "kbo:team_binggrae",
+   "orgTeamId": "kbo:team_hanwha",
+   "symbol": "teams/team_binggrae/1986_1993.png",
+   "teamColor": "#F06000",
+   "ovr": 88,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 58
+   },
+   "throws": "R",
+   "bats": "R",
+   "batting": {
+    "CON_L": 21,
+    "CON_R": 17,
+    "POW_L": 12,
+    "POW_R": 18,
+    "EYE": 26,
+    "DIS": 18,
+    "SPD": 26,
+    "BRS": 29,
+    "STL": 22,
+    "FLD_RANGE": 18,
+    "FLD_HANDS": 19,
+    "FLD_REACT": 25,
+    "ARM_STR": 29,
+    "ARM_ACC": 32,
+    "BNT": 21,
+    "LAU": 22,
+    "PUL": 21,
+    "BLK": 18,
+    "POP": 28,
+    "LED": 28
+   },
+   "pitching": {
+    "STF": 58,
+    "CTL": 62,
+    "CMD": 58,
+    "BRK": 58,
+    "STA": 70,
+    "REC": 57,
+    "CLU": 56,
+    "HLD": 40,
+    "PFD": 52,
+    "DEC": 35,
+    "VS_L": 51,
+    "VS_R": 62
+   },
+   "fastballKmh": 142.1,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 53
+    },
+    {
+     "type": "FC",
+     "proficiency": 58
+    },
+    {
+     "type": "SI",
+     "proficiency": 55
+    },
+    {
+     "type": "FS",
+     "proficiency": 51
+    }
+   ],
+   "recordSeason": {
+    "year": 1991,
+    "team": "빙그레"
+   },
+   "rawOvr": 87,
+   "ovrShift": 0.5,
+   "birthDate": "1965-06-02",
+   "sellable": false,
+   "tradeable": false,
+   "program": {
+    "type": "team",
+    "teamId": "kbo:team_hanwha",
+    "slot": "pitcher"
+   }
+  },
+  {
+   "cardId": "kbo:card:captain:p91803",
+   "series": "captain",
+   "playerId": "kbo:p91803",
+   "nameKo": "김기태",
+   "season": 1997,
+   "teamId": "kbo:team_ssangbangwool",
+   "orgTeamId": "kbo:team_ssg",
+   "symbol": "teams/team_ssangbangwool/1991_1999.png",
+   "teamColor": "#F0B010",
+   "ovr": 89,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "fielder",
+   "primaryPosition": "1B",
+   "positions": {
+    "1B": 63,
+    "LF": 49,
+    "DH": 60
+   },
+   "throws": "L",
+   "bats": "L",
+   "batting": {
+    "CON_L": 54,
+    "CON_R": 62,
+    "POW_L": 66,
+    "POW_R": 72,
+    "EYE": 76,
+    "DIS": 68,
+    "SPD": 50,
+    "STL": 45,
+    "BRS": 46,
+    "BNT": 48,
+    "LAU": 58,
+    "PUL": 65,
+    "FLD_RANGE": 49,
+    "FLD_HANDS": 46,
+    "FLD_REACT": 57,
+    "ARM_STR": 47,
+    "ARM_ACC": 52,
+    "BLK": 29,
+    "POP": 25,
+    "LED": 34
+   },
+   "pitching": null,
+   "recordSeason": {
+    "year": 1997,
+    "team": "쌍방울"
+   },
+   "rawOvr": 87,
+   "ovrShift": 3.5,
+   "birthDate": "1969-05-23",
+   "sellable": false,
+   "tradeable": false,
+   "program": {
+    "type": "team",
+    "teamId": "kbo:team_ssg",
+    "slot": "hitter"
+   }
+  },
+  {
+   "cardId": "kbo:card:captain:p71845",
+   "series": "captain",
+   "playerId": "kbo:p71845",
+   "nameKo": "채병용",
+   "season": 2008,
+   "teamId": "kbo:team_sk",
+   "orgTeamId": "kbo:team_ssg",
+   "symbol": "teams/team_sk/2006_2019.png",
+   "teamColor": "#E07000",
+   "ovr": 86,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 55
+   },
+   "throws": "R",
+   "bats": "R",
+   "batting": {
+    "CON_L": 11,
+    "CON_R": 25,
+    "POW_L": 28,
+    "POW_R": 15,
+    "EYE": 22,
+    "DIS": 15,
+    "SPD": 19,
+    "BRS": 23,
+    "STL": 24,
+    "FLD_RANGE": 14,
+    "FLD_HANDS": 18,
+    "FLD_REACT": 26,
+    "ARM_STR": 14,
+    "ARM_ACC": 29,
+    "BNT": 22,
+    "LAU": 32,
+    "PUL": 33,
+    "BLK": 13,
+    "POP": 20,
+    "LED": 25
+   },
+   "pitching": {
+    "STF": 57,
+    "CTL": 61,
+    "CMD": 58,
+    "BRK": 58,
+    "STA": 60,
+    "REC": 52,
+    "CLU": 50,
+    "HLD": 45,
+    "PFD": 47,
+    "DEC": 54,
+    "VS_L": 42,
+    "VS_R": 57
+   },
+   "fastballKmh": 141.2,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 44
+    },
+    {
+     "type": "CU",
+     "proficiency": 56
+    },
+    {
+     "type": "CH",
+     "proficiency": 45
+    },
+    {
+     "type": "SI",
+     "proficiency": 50
+    }
+   ],
+   "recordSeason": {
+    "year": 2008,
+    "team": "SK"
+   },
+   "rawOvr": 70,
+   "ovrShift": 5.5,
+   "birthDate": null,
+   "sellable": false,
+   "tradeable": false,
+   "program": {
+    "type": "team",
+    "teamId": "kbo:team_ssg",
+    "slot": "pitcher"
+   }
+  },
+  {
+   "cardId": "kbo:card:captain:p82374",
+   "series": "captain",
+   "playerId": "kbo:p82374",
+   "nameKo": "양승관",
+   "season": 1983,
+   "teamId": "kbo:team_sammi",
+   "orgTeamId": "kbo:team_kiwoom",
+   "symbol": "teams/team_sammi/1982_1985.png",
+   "teamColor": "#1A2A6C",
+   "ovr": 86,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "fielder",
+   "primaryPosition": "LF",
+   "positions": {
+    "LF": 68,
+    "RF": 54,
+    "DH": 60
+   },
+   "throws": "L",
+   "bats": "L",
+   "batting": {
+    "CON_L": 54,
+    "CON_R": 58,
+    "POW_L": 62,
+    "POW_R": 64,
+    "EYE": 59,
+    "DIS": 53,
+    "SPD": 47,
+    "STL": 46,
+    "BRS": 46,
+    "BNT": 44,
+    "LAU": 52,
+    "PUL": 51,
+    "FLD_RANGE": 54,
+    "FLD_HANDS": 47,
+    "FLD_REACT": 58,
+    "ARM_STR": 43,
+    "ARM_ACC": 54,
+    "BLK": 29,
+    "POP": 28,
+    "LED": 28
+   },
+   "pitching": null,
+   "recordSeason": {
+    "year": 1983,
+    "team": "삼미"
+   },
+   "rawOvr": 62,
+   "ovrShift": 10.5,
+   "birthDate": null,
+   "sellable": false,
+   "tradeable": false,
+   "program": {
+    "type": "team",
+    "teamId": "kbo:team_kiwoom",
+    "slot": "hitter"
+   }
+  },
+  {
+   "cardId": "kbo:card:captain:p88332",
+   "series": "captain",
+   "playerId": "kbo:p88332",
+   "nameKo": "박정현",
+   "season": 1989,
+   "teamId": "kbo:team_pacific",
+   "orgTeamId": "kbo:team_kiwoom",
+   "symbol": "teams/team_pacific/1988_1995.png",
+   "teamColor": "#00843D",
+   "ovr": 87,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 54
+   },
+   "throws": "R",
+   "bats": "R",
+   "batting": {
+    "CON_L": 17,
+    "CON_R": 19,
+    "POW_L": 30,
+    "POW_R": 23,
+    "EYE": 18,
+    "DIS": 14,
+    "SPD": 21,
+    "BRS": 20,
+    "STL": 29,
+    "FLD_RANGE": 10,
+    "FLD_HANDS": 25,
+    "FLD_REACT": 25,
+    "ARM_STR": 21,
+    "ARM_ACC": 16,
+    "BNT": 23,
+    "LAU": 17,
+    "PUL": 23,
+    "BLK": 11,
+    "POP": 33,
+    "LED": 29
+   },
+   "pitching": {
+    "STF": 58,
+    "CTL": 58,
+    "CMD": 60,
+    "BRK": 58,
+    "STA": 70,
+    "REC": 48,
+    "CLU": 52,
+    "HLD": 40,
+    "PFD": 49,
+    "DEC": 49,
+    "VS_L": 42,
+    "VS_R": 57
+   },
+   "fastballKmh": 143.2,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 50
+    },
+    {
+     "type": "FC",
+     "proficiency": 47
+    },
+    {
+     "type": "SI",
+     "proficiency": 49
+    },
+    {
+     "type": "CH",
+     "proficiency": 49
+    }
+   ],
+   "recordSeason": {
+    "year": 1989,
+    "team": "태평양"
+   },
+   "rawOvr": 82,
+   "ovrShift": 2.5,
+   "birthDate": null,
+   "sellable": false,
+   "tradeable": false,
+   "program": {
+    "type": "team",
+    "teamId": "kbo:team_kiwoom",
+    "slot": "pitcher"
+   }
+  },
+  {
+   "cardId": "kbo:card:captain:p78813",
+   "series": "captain",
+   "playerId": "kbo:p78813",
+   "nameKo": "모창민",
+   "season": 2019,
+   "teamId": "kbo:team_nc",
+   "orgTeamId": "kbo:team_nc",
+   "symbol": "teams/team_nc/2019_2026.png",
+   "teamColor": "#315288",
+   "ovr": 85,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "fielder",
+   "primaryPosition": "1B",
+   "positions": {
+    "1B": 67,
+    "LF": 53,
+    "DH": 60
+   },
+   "throws": "R",
+   "bats": "R",
+   "batting": {
+    "CON_L": 63,
+    "CON_R": 63,
+    "POW_L": 64,
+    "POW_R": 61,
+    "EYE": 58,
+    "DIS": 56,
+    "SPD": 44,
+    "STL": 44,
+    "BRS": 44,
+    "BNT": 50,
+    "LAU": 54,
+    "PUL": 51,
+    "FLD_RANGE": 51,
+    "FLD_HANDS": 45,
+    "FLD_REACT": 49,
+    "ARM_STR": 47,
+    "ARM_ACC": 52,
+    "BLK": 34,
+    "POP": 29,
+    "LED": 28
+   },
+   "pitching": null,
+   "recordSeason": {
+    "year": 2019,
+    "team": "NC"
+   },
+   "rawOvr": 60,
+   "ovrShift": 11.5,
+   "birthDate": null,
+   "sellable": false,
+   "tradeable": false,
+   "program": {
+    "type": "team",
+    "teamId": "kbo:team_nc",
+    "slot": "hitter"
+   }
+  },
+  {
+   "cardId": "kbo:card:captain:p76118",
+   "series": "captain",
+   "playerId": "kbo:p76118",
+   "nameKo": "원종현",
+   "season": 2016,
+   "teamId": "kbo:team_nc",
+   "orgTeamId": "kbo:team_nc",
+   "symbol": "teams/team_nc/2011_2018.png",
+   "teamColor": "#315288",
+   "ovr": 85,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 48
+   },
+   "throws": "R",
+   "bats": "R",
+   "batting": {
+    "CON_L": 18,
+    "CON_R": 15,
+    "POW_L": 16,
+    "POW_R": 18,
+    "EYE": 21,
+    "DIS": 22,
+    "SPD": 21,
+    "BRS": 20,
+    "STL": 22,
+    "FLD_RANGE": 30,
+    "FLD_HANDS": 13,
+    "FLD_REACT": 23,
+    "ARM_STR": 13,
+    "ARM_ACC": 19,
+    "BNT": 25,
+    "LAU": 17,
+    "PUL": 24,
+    "BLK": 29,
+    "POP": 21,
+    "LED": 23
+   },
+   "pitching": {
+    "STF": 60,
+    "CTL": 56,
+    "CMD": 54,
+    "BRK": 60,
+    "STA": 35,
+    "REC": 65,
+    "CLU": 40,
+    "HLD": 62,
+    "PFD": 53,
+    "DEC": 52,
+    "VS_L": 42,
+    "VS_R": 57
+   },
+   "fastballKmh": 136.2,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 50
+    },
+    {
+     "type": "CU",
+     "proficiency": 55
+    },
+    {
+     "type": "SL",
+     "proficiency": 55
+    }
+   ],
+   "recordSeason": {
+    "year": 2016,
+    "team": "NC"
+   },
+   "rawOvr": 86,
+   "ovrShift": -0.5,
+   "birthDate": "1987-07-31",
+   "sellable": false,
+   "tradeable": false,
+   "program": {
+    "type": "team",
+    "teamId": "kbo:team_nc",
+    "slot": "pitcher"
+   }
+  },
+  {
+   "cardId": "kbo:card:captain:p74339",
+   "series": "captain",
+   "playerId": "kbo:p74339",
+   "nameKo": "유한준",
+   "season": 2018,
+   "teamId": "kbo:team_kt",
+   "orgTeamId": "kbo:team_kt",
+   "symbol": "teams/team_kt/2013_2026.png",
+   "teamColor": "#000000",
+   "ovr": 86,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "fielder",
+   "primaryPosition": "RF",
+   "positions": {
+    "RF": 66,
+    "LF": 52,
+    "DH": 60
+   },
+   "throws": "R",
+   "bats": "R",
+   "batting": {
+    "CON_L": 68,
+    "CON_R": 62,
+    "POW_L": 62,
+    "POW_R": 58,
+    "EYE": 60,
+    "DIS": 64,
+    "SPD": 39,
+    "STL": 46,
+    "BRS": 50,
+    "BNT": 47,
+    "LAU": 50,
+    "PUL": 51,
+    "FLD_RANGE": 44,
+    "FLD_HANDS": 54,
+    "FLD_REACT": 52,
+    "ARM_STR": 55,
+    "ARM_ACC": 48,
+    "BLK": 26,
+    "POP": 34,
+    "LED": 30
+   },
+   "pitching": null,
+   "recordSeason": {
+    "year": 2018,
+    "team": "KT"
+   },
+   "rawOvr": 63,
+   "ovrShift": 9.5,
+   "birthDate": "1981-07-01",
+   "sellable": false,
+   "tradeable": false,
+   "program": {
+    "type": "team",
+    "teamId": "kbo:team_kt",
+    "slot": "hitter"
+   }
+  },
+  {
+   "cardId": "kbo:card:captain:p65331",
+   "series": "captain",
+   "playerId": "kbo:p65331",
+   "nameKo": "피어밴드",
+   "season": 2017,
+   "teamId": "kbo:team_kt",
+   "orgTeamId": "kbo:team_kt",
+   "symbol": "teams/team_kt/2013_2026.png",
+   "teamColor": "#000000",
+   "ovr": 85,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 52
+   },
+   "throws": "L",
+   "bats": "L",
+   "batting": {
+    "CON_L": 26,
+    "CON_R": 19,
+    "POW_L": 19,
+    "POW_R": 22,
+    "EYE": 16,
+    "DIS": 24,
+    "SPD": 21,
+    "BRS": 19,
+    "STL": 29,
+    "FLD_RANGE": 24,
+    "FLD_HANDS": 20,
+    "FLD_REACT": 26,
+    "ARM_STR": 27,
+    "ARM_ACC": 26,
+    "BNT": 25,
+    "LAU": 19,
+    "PUL": 18,
+    "BLK": 24,
+    "POP": 26,
+    "LED": 14
+   },
+   "pitching": {
+    "STF": 56,
+    "CTL": 61,
+    "CMD": 54,
+    "BRK": 55,
+    "STA": 68,
+    "REC": 46,
+    "CLU": 50,
+    "HLD": 45,
+    "PFD": 63,
+    "DEC": 55,
+    "VS_L": 57,
+    "VS_R": 47
+   },
+   "fastballKmh": 139.8,
+   "arsenal": [
+    {
+     "type": "FF",
+     "proficiency": 48
+    },
+    {
+     "type": "CH",
+     "proficiency": 48
+    },
+    {
+     "type": "FS",
+     "proficiency": 47
+    },
+    {
+     "type": "CU",
+     "proficiency": 52
+    }
+   ],
+   "recordSeason": {
+    "year": 2017,
+    "team": "KT"
+   },
+   "rawOvr": 85,
+   "ovrShift": -0.5,
+   "birthDate": null,
+   "sellable": false,
+   "tradeable": false,
+   "program": {
+    "type": "team",
+    "teamId": "kbo:team_kt",
+    "slot": "pitcher"
+   }
+  }
+ ]
+}

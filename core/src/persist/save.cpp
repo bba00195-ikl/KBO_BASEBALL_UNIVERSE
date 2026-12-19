@@ -30,7 +30,7 @@ namespace {
 // 불러오기 중에만 바뀐다 (단일 스레드).
 // 2 = M2 (선수 상태·스태프·서스펜디드), 3 = 일정 경기에 서스펜디드 재개 표시, 4 = 오버롤 변환표,
 // 5 = M3 (계약·FA·재정·지명권 양도).
-constexpr int kBlobVersion = 8; // 8 = 선수 연도별 오버롤, 7 = 6단계 M3: 사용자 라인업·로테이션 (UserControl, 서스펜디드 경기 구성)
+constexpr int kBlobVersion = 9; // 9 = 외국인 시장 (사용자 제시, 아시아쿼터 교체 횟수), 8 = 선수 연도별 오버롤, 7 = 6단계 M3: 사용자 라인업·로테이션 (UserControl, 서스펜디드 경기 구성)
 int g_blobVersion = kBlobVersion;
 
 template <class A> void IoDate(A& a, Date& d)
@@ -308,6 +308,9 @@ template <class A> void Io(A& a, TeamFinance& f)
     a(f.balance), a(f.budget);
     a.Bits(f.popularity);
     a(f.parentSupport), a(f.style), a(f.capOverStreak), a(f.draftPenalty), a(f.faSignedThisWinter), a(f.foreignChanges);
+    if (g_blobVersion >= 9) {
+        a(f.asiaChanges);
+    }
     Io(a, f.current);
     IoVector(a, f.history, [](A& ar, SeasonLedger& l) { Io(ar, l); });
 }
@@ -430,6 +433,12 @@ template <class A> void IoCore(A& a, UniverseState& s)
                     ar(p);
                 }
             }
+            if (g_blobVersion >= 9) {
+                IoVector(ar, c.foreignOffers, [](A& r2, UserForeignOffer& o) {
+                    r2(o.player), r2(o.usd);
+                    IoDate(r2, o.date);
+                });
+            }
         });
         IoVector(a, s.decisions, [&](A& ar, PendingDecision& d) {
             ar(d.id);
@@ -463,6 +472,9 @@ template <class A> void Io(A& a, domain::Player& p)
     a(p.origin), a(p.entryPath), a(p.entryYear);
     IoVector(a, p.arsenal, [](A& ar, domain::PitchSkill& s) { ar(s.typeIndex), ar(s.proficiency); });
     a.Bits(p.tendencies.tempo);
+    if (g_blobVersion >= 9) { // 외국인 시장 후보 정보 (docs/30)
+        a.Str(p.market.league), a.Str(p.market.team), a.Str(p.market.country), a.Str(p.market.line);
+    }
 }
 
 template <class A> void Io(A& a, SeasonSummary& s)

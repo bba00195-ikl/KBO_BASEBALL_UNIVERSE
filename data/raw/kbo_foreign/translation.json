@@ -2065,6 +2065,90 @@
     "iso": 0.2046,
     "babip": 0.362
    }
+  },
+  "알렉산더": {
+   "eng": "Jason Alexander",
+   "mlbId": 669920,
+   "birth": "1993-03-01",
+   "throws": "R",
+   "bats": "R",
+   "height": "6' 2\"",
+   "kind": "P",
+   "starter": true,
+   "usSample": {
+    "MLB": 420,
+    "AAA": 1239
+   },
+   "pred": {
+    "k": 0.2214,
+    "bb": 0.0759,
+    "hr": 0.0148,
+    "h": 0.2956,
+    "era": 3.2315
+   }
+  },
+  "페어차일드": {
+   "eng": "Stuart Fairchild",
+   "mlbId": 656413,
+   "birth": "1996-03-17",
+   "throws": "R",
+   "bats": "R",
+   "height": "5' 11\"",
+   "kind": "H",
+   "starter": false,
+   "usSample": {
+    "MLB": 315,
+    "AAA": 348
+   },
+   "pred": {
+    "k": 0.1667,
+    "bb": 0.1137,
+    "hr": 0.0427,
+    "iso": 0.2142,
+    "babip": 0.3488
+   }
+  },
+  "줄리엔": {
+   "eng": "Edouard Julien",
+   "mlbId": 666397,
+   "birth": "1999-04-30",
+   "throws": "R",
+   "bats": "L",
+   "height": "6' 1\"",
+   "kind": "H",
+   "starter": false,
+   "usSample": {
+    "MLB": 785,
+    "AAA": 631
+   },
+   "pred": {
+    "k": 0.1932,
+    "bb": 0.1394,
+    "hr": 0.0346,
+    "iso": 0.1785,
+    "babip": 0.36
+   }
+  },
+  "최지만": {
+   "eng": "Ji Man Choi",
+   "mlbId": 596847,
+   "birth": "1991-05-19",
+   "throws": "R",
+   "bats": "L",
+   "height": "6' 0\"",
+   "kind": "H",
+   "starter": false,
+   "usSample": {
+    "MLB": 536,
+    "AAA": 162
+   },
+   "pred": {
+    "k": 0.1743,
+    "bb": 0.1346,
+    "hr": 0.0499,
+    "iso": 0.231,
+    "babip": 0.3484
+   }
   }
  }
 }

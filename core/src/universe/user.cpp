@@ -614,9 +614,83 @@ Result<std::string> Universe::UserCommandRun(TeamId team, const std::string& cmd
             return MakeError(ErrorCode::InvalidArgument, "신인 드래프트 지원자는 지명으로만 데려올 수 있음");
         }
         if (pack.players[id.Value().value].origin != domain::Origin::Domestic) {
-            return MakeError(ErrorCode::InvalidArgument, "외국인 선수는 구단 프런트가 따로 계약함");
+            return MakeError(ErrorCode::InvalidArgument, "외국인 선수는 foreign-offer 로 제시함 (다음 날 결정)");
         }
         return txn(TxnType::Sign, id.Value());
+    }
+    if (cmd == "foreign-offer") { // foreign-offer 선수 금액(만 달러): 외국인 시장 제시, 다음 날 결정 (docs/30 §7.2)
+        auto id = player();
+        double v = 0.0;
+        if (!id || !ParseNumber(arg(1), v) || v <= 0) {
+            return MakeError(ErrorCode::InvalidArgument, "foreign-offer 선수 금액(만 달러)");
+        }
+        const PlayerId pid = id.Value();
+        const Person& p = state.people[pid.value];
+        const domain::Player& pl = pack.players[pid.value];
+        if (p.status != PlayerStatus::FreeAgent || pl.origin == domain::Origin::Domestic) {
+            return MakeError(ErrorCode::InvalidArgument, "외국인 시장 후보가 아님");
+        }
+        if (!ForeignMarketOpen(state.date)) {
+            return MakeError(ErrorCode::ValidationError, "외국인 계약 기간이 아님 (12/10 ~ 8/15)");
+        }
+        const bool asia = pl.origin == domain::Origin::AsiaQuota;
+        const int usd = static_cast<int>(v);
+        const int ask = ForeignAsk(pid);
+        const int cap = ForeignCapLeft(team, asia);
+        if (usd < ask) {
+            return MakeError(ErrorCode::ValidationError, "요구 연봉(" + std::to_string(ask) + "만 달러)보다 적음");
+        }
+        if (usd > cap) {
+            return MakeError(ErrorCode::ValidationError, "남은 상한(" + std::to_string(cap) + "만 달러)을 넘음");
+        }
+        std::string why;
+        if (!ForeignSlotOpen(team, pid, &why)) {
+            return MakeError(ErrorCode::ValidationError, why);
+        }
+        if (ForeignInSeasonChange(state.date) && ForeignChangesLeft(team, asia) <= 0) {
+            return MakeError(ErrorCode::ValidationError, asia ? "아시아쿼터 교체(연 1회)를 다 썼음" : "외국인 교체(시즌 2회)를 다 썼음");
+        }
+        u->foreignOffers.erase(std::remove_if(u->foreignOffers.begin(), u->foreignOffers.end(),
+                                              [&](const UserForeignOffer& o) { return o.player == pid; }),
+                               u->foreignOffers.end());
+        u->foreignOffers.push_back({pid, usd, state.date});
+        RecordUserCommand(team, pid, "외국인 제시 " + std::to_string(usd) + "만 달러");
+        return "외국인 제시 저장: " + pl.nameKo + " " + std::to_string(usd) + "만 달러 (요구 " + std::to_string(ask) +
+               "만 달러) — 다음 날 결정";
+    }
+    if (cmd == "foreign-resign") { // foreign-resign 선수 yes|no|금액(만 달러): 외국인 재계약 수락·거절·협상 (12/20 까지)
+        auto id = player();
+        double usd = 0.0;
+        const bool bid = arg(1) != "yes" && arg(1) != "no";
+        if (!id || (bid && (!ParseNumber(arg(1), usd) || usd <= 0))) {
+            return MakeError(ErrorCode::InvalidArgument, "foreign-resign 선수 yes|no|금액(만 달러)");
+        }
+        for (PendingDecision& d : state.decisions) {
+            if (d.kind != "foreign_resign" || d.player != id.Value() || d.team != team || d.answer >= 0) {
+                continue;
+            }
+            if (!bid) { // 수락(요구액으로 재계약) 또는 거절
+                d.answer = arg(1) == "yes" ? 1 : 0;
+                return ResolveDecision(d);
+            }
+            // 협상: 최저선 이상이면 그 금액으로 재계약, 아래면 결렬 (기한까지 다시 정할 수 있다)
+            const PlayerId pid = id.Value();
+            const int offer = static_cast<int>(usd);
+            const int ask = ForeignResignAsk(pid);
+            const std::string& name = pack.players[pid.value].nameKo;
+            if (offer > ask) {
+                return MakeError(ErrorCode::ValidationError, "요구액(" + std::to_string(ask) + "만 달러)보다 많음. 수락을 고르세요");
+            }
+            if (offer < ForeignResignFloor(pid)) {
+                RecordUserCommand(team, pid, "외국인 재계약 협상 결렬 " + std::to_string(offer) + "만 달러");
+                return "협상 결렬: " + name + " 선수가 " + std::to_string(offer) + "만 달러를 받아들이지 않았습니다 (요구 " + std::to_string(ask) + "만 달러)";
+            }
+            ResignForeign(team, pid, state.date, offer);
+            d.answer = 1;
+            RecordUserCommand(team, pid, "외국인 재계약 협상 " + std::to_string(offer) + "만 달러");
+            return "재계약: " + name + " " + std::to_string(offer) + "만 달러 (요구 " + std::to_string(ask) + "만 달러)";
+        }
+        return MakeError(ErrorCode::NotFound, "재계약 결정을 기다리는 외국인 선수가 아님");
     }
     if (cmd == "draftlist") { // draftlist 선수1 선수2 ... (지명 희망 순서, 비우면 AI)
         u->draftList.clear();
@@ -875,6 +949,18 @@ Result<std::string> Universe::ResolveDecision(PendingDecision& d)
             return std::string("트레이드 수락·실행");
         }
         return std::string("트레이드 거절");
+    }
+    if (d.kind == "foreign_resign") { // 외국인 재계약 결정 (docs/30 §7.4)
+        const Person& p = state.people[d.player.value];
+        if (p.status != PlayerStatus::Active || p.org != d.team || p.econ.contract.Active(d.deadline.Year() + 1)) {
+            return std::string("이미 처리됨");
+        }
+        if (d.answer == 1) {
+            ResignForeign(d.team, d.player, state.date);
+            return "재계약: " + pack.players[d.player.value].nameKo + " " + std::to_string(state.people[d.player.value].econ.contract.usdSalary) + "만 달러";
+        }
+        ReleaseForeign(d.team, d.player, state.date, "외국인 재계약 포기");
+        return "재계약 포기: " + pack.players[d.player.value].nameKo;
     }
     return std::string("처리됨");
 }

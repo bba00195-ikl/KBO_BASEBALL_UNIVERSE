@@ -72,6 +72,16 @@ struct Tendencies
     double tempo = 0.5; // 투구 템포 (0 빠름 ~ 1 느림), 피치클락 시간 생성용
 };
 
+// 외국인 시장 후보의 직전 소속과 기록 요약 (docs/30). 화면에 보여 주는 용도로만 쓴다.
+struct MarketInfo
+{
+    std::string league;  // "트리플A", "NPB 1군", "NPB 2군", "호주리그"
+    std::string team;    // 2026 소속 팀
+    std::string country; // 국적 (한글)
+    std::string line;    // 2026 기록 요약
+    bool Empty() const { return league.empty(); }
+};
+
 struct Player
 {
     PlayerId id;
@@ -96,6 +106,7 @@ struct Player
     int entryYear = 0; // 프로 입단 연도 (0 = 미상)
     std::vector<PitchSkill> arsenal;
     Tendencies tendencies;
+    MarketInfo market; // 외국인 시장 후보만 채운다
 
     int Bat(BatAttr a) const { return bat[static_cast<std::size_t>(a)]; }
     int Pit(PitAttr a) const { return pit[static_cast<std::size_t>(a)]; }

@@ -165,6 +165,7 @@ struct TeamFinance
     int draftPenalty = 0;      // 다음 드래프트 1라운드 순번 하락
     int faSignedThisWinter = 0; // 이번 겨울 타 구단 FA 영입 수
     int foreignChanges = 0;    // 이번 시즌 외국인 교체 횟수
+    int asiaChanges = 0;       // 이번 시즌 아시아쿼터 교체 횟수 (연 1회, 10 §아시아쿼터·docs/30 §7.1)
     SeasonLedger current;
     std::vector<SeasonLedger> history; // 지난 시즌
 };

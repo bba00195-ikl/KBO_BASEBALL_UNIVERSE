@@ -7,8 +7,9 @@
 # 창원NC파크(docs/27): .\tools\stadium\build.ps1 -Park Changwon   (잠실야구장과 사직야구장 에셋이 먼저: 나무와 차를 사직과 함께 쓴다)
 # 수원KT위즈파크(docs/28): .\tools\stadium\build.ps1 -Park Suwon   (잠실야구장과 랜더스필드 에셋이 먼저: 나무를 함께 쓴다)
 # 대전한화생명볼파크(docs/29): .\tools\stadium\build.ps1 -Park Daejeon   (수원과 같이 잠실야구장·랜더스필드 에셋이 먼저)
+# 광주-기아 챔피언스필드(docs/31): .\tools\stadium\build.ps1 -Park Gwangju   (대전과 같음)
 # 끝나면 unreal\build.ps1 로 게임을 다시 빌드한다 (의자 자리 KbuJamsilSeats.inl 이 바뀐다)
-param([ValidateSet('Jamsil', 'NewJamsil', 'Daegu', 'Landers', 'Sajik', 'Gocheok', 'Changwon', 'Suwon', 'Daejeon')][string]$Park = 'Jamsil',
+param([ValidateSet('Jamsil', 'NewJamsil', 'Daegu', 'Landers', 'Sajik', 'Gocheok', 'Changwon', 'Suwon', 'Daejeon', 'Gwangju')][string]$Park = 'Jamsil',
       [ValidateSet('keep', 'ground', 'all')][string]$Materials = 'keep', # 바탕 재질: 그대로 / 바탕 재질만 새로 / 에셋 전부 새로
       [string]$Blender = 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe',
       [string]$Engine = $env:KBU_UE_ROOT,
@@ -39,7 +40,7 @@ $env:KBU_STADIUM_PARK = $Park
 $common = "`"$proj`" -EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities -unattended -nosplash"
 $script = "$PSScriptRoot\import_ue.py".Replace('\', '/')
 try {
-    $need = if ($Park -eq 'Daegu') { 'M_DaeguLeaf' } elseif ($Park -eq 'Landers') { 'M_KbuLeaf' } elseif ($Park -eq 'Sajik') { 'M_SajLeaf' } elseif ($Park -eq 'Changwon') { 'M_KbuNet' } else { 'M_KbuSurface' }   # 대구는 벽화와 잎 재질까지, 랜더스필드와 사직은 잎 재질까지, 창원은 보호망 재질까지
+    $need = if ($Park -eq 'Daegu') { 'M_DaeguLeaf' } elseif ($Park -eq 'Landers') { 'M_KbuLeaf' } elseif ($Park -eq 'Sajik') { 'M_SajLeaf' } elseif ($Park -eq 'Changwon') { 'M_KbuNet' } elseif ($Park -eq 'Daejeon' -or $Park -eq 'Gwangju') { 'M_KbuWater' } else { 'M_KbuSurface' }   # 대구는 벽화와 잎 재질까지, 랜더스필드와 사직은 잎 재질까지, 창원은 보호망, 대전은 물 재질까지
     if ($Materials -ne 'keep' -or -not (Test-Path "$repo\unreal\KBOBaseballUniverse\Content\Stadiums\Materials\$need.uasset")) {
         # 바탕 재질은 화면 장치가 있어야 만들 수 있다. GPU 가 없어도 되게 소프트웨어 렌더러로 한다
         $env:KBU_STADIUM_ALL = if ($Materials -eq 'all') { '1' } elseif ($Materials -eq 'ground') { 'ground' } else { '' }

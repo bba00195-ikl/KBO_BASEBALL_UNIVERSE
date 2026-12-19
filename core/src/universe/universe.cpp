@@ -528,8 +528,8 @@ Status Universe::PlayGames(const std::vector<std::pair<int, std::size_t>>& games
                     ts.userStarter = uc->rotation[static_cast<std::size_t>(state.teamGamesThisSeason[ts.team.value]) %
                                                   uc->rotation.size()];
                 }
-                j.live = liveGame != nullptr;
             }
+            j.live = j.live || (liveGame != nullptr && User(ts.team) != nullptr); // 라인업을 AI 에게 맡겨도 경기는 직접 하거나 볼 수 있다
             if (pack.teams[ts.team.value].level == domain::TeamLevel::Futures) {
                 // 퓨처스: 육성 우선 — 젊고 성장 여지가 큰 선수에게 선발 출전 가산점 (15 §11)
                 for (PlayerId id : ts.roster) {

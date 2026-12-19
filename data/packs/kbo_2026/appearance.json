@@ -2,6 +2,10 @@
  "_note": "teamKits 색상은 공식 코드 미확인 근사값 (tools/datapack/build_appearance.py)",
  "players": [
   {
+   "id": "kbo:p50036",
+   "throwSlot": "sidearm"
+  },
+  {
    "id": "kbo:p50360",
    "throwSlot": "sidearm"
   },
@@ -18,7 +22,19 @@
    "throwSlot": "sidearm"
   },
   {
+   "id": "kbo:p51110",
+   "throwSlot": "sidearm"
+  },
+  {
    "id": "kbo:p51526",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p51895",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p52007",
    "throwSlot": "sidearm"
   },
   {
@@ -31,7 +47,19 @@
   },
   {
    "id": "kbo:p52867",
+   "throwSlot": "submarine"
+  },
+  {
+   "id": "kbo:p52901",
    "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p52994",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p53004",
+   "throwSlot": "submarine"
   },
   {
    "id": "kbo:p53029",
@@ -42,7 +70,15 @@
    "throwSlot": "sidearm"
   },
   {
+   "id": "kbo:p53415",
+   "throwSlot": "sidearm"
+  },
+  {
    "id": "kbo:p53504",
+   "throwSlot": "submarine"
+  },
+  {
+   "id": "kbo:p53596",
    "throwSlot": "sidearm"
   },
   {
@@ -50,7 +86,59 @@
    "throwSlot": "sidearm"
   },
   {
+   "id": "kbo:p53806",
+   "throwSlot": "sidearm"
+  },
+  {
    "id": "kbo:p54149",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p54301",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p54802",
+   "throwSlot": "submarine"
+  },
+  {
+   "id": "kbo:p54807",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p54906",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p54913",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p55708",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p55711",
+   "throwSlot": "submarine"
+  },
+  {
+   "id": "kbo:p56308",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p56414",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p56709",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p56808",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p56936",
    "throwSlot": "sidearm"
   },
   {
@@ -58,11 +146,19 @@
    "throwSlot": "sidearm"
   },
   {
-   "id": "kbo:p60841",
+   "id": "kbo:p60337",
    "throwSlot": "sidearm"
   },
   {
+   "id": "kbo:p60841",
+   "throwSlot": "submarine"
+  },
+  {
    "id": "kbo:p61268",
+   "throwSlot": "submarine"
+  },
+  {
+   "id": "kbo:p62363",
    "throwSlot": "sidearm"
   },
   {
@@ -71,7 +167,7 @@
   },
   {
    "id": "kbo:p64001",
-   "throwSlot": "sidearm"
+   "throwSlot": "submarine"
   },
   {
    "id": "kbo:p65056",
@@ -99,10 +195,14 @@
   },
   {
    "id": "kbo:p68896",
-   "throwSlot": "sidearm"
+   "throwSlot": "submarine"
   },
   {
    "id": "kbo:p69159",
+   "throwSlot": "sidearm"
+  },
+  {
+   "id": "kbo:p69893",
    "throwSlot": "sidearm"
   },
   {
@@ -111,7 +211,7 @@
   },
   {
    "id": "kbo:p73117",
-   "throwSlot": "sidearm"
+   "throwSlot": "submarine"
   },
   {
    "id": "kbo:p76118",

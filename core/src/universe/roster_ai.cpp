@@ -319,8 +319,8 @@ void Universe::IndependentTeamAi(Date today)
         std::vector<std::pair<double, PlayerId>> v;
         for (std::size_t i = 0; i < state.people.size(); ++i) {
             const Person& p = state.people[i];
-            if (p.status != PlayerStatus::FreeAgent) {
-                continue;
+            if (p.status != PlayerStatus::FreeAgent || pack.players[i].origin != domain::Origin::Domestic) {
+                continue; // 외국인 후보는 외국인 시장(한도·연봉 상한)으로만 계약한다 (docs/30)
             }
             const PlayerId id(static_cast<std::uint32_t>(i));
             v.emplace_back(PlayerValue(id) - 0.5 * std::max(0, Age(id, year) - 30), id);

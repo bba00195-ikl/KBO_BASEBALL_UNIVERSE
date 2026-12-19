@@ -3,6 +3,7 @@
 #include <yyjson.h>
 
 #include <algorithm>
+#include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <memory>
@@ -285,6 +286,63 @@ bool ParseAttrBlock(Ctx& ctx, yyjson_val* block, const std::string& path,
     return true;
 }
 
+// 외국인 시장 후보 정보 (docs/30): 리그·국적은 한글로, 기록은 한 줄 요약으로
+domain::MarketInfo ReadMarketInfo(yyjson_val* mk)
+{
+    auto str = [&](const char* k) {
+        yyjson_val* v = yyjson_obj_get(mk, k);
+        return yyjson_is_str(v) ? std::string(yyjson_get_str(v)) : std::string();
+    };
+    domain::MarketInfo m;
+    const std::string league = str("league");
+    m.league = league == "AAA" ? "트리플A" : league == "NPB1" ? "NPB 1군" : league == "NPB2" ? "NPB 2군" : league == "ABL" ? "호주리그" : league;
+    m.team = str("team");
+    static const std::pair<const char*, const char*> kCountry[] = {
+        {"USA", "미국"}, {"Japan", "일본"}, {"Australia", "호주"}, {"Dominican Republic", "도미니카공화국"}, {"Venezuela", "베네수엘라"},
+        {"Puerto Rico", "푸에르토리코"}, {"Cuba", "쿠바"}, {"Canada", "캐나다"}, {"Mexico", "멕시코"}, {"Nicaragua", "니카라과"},
+        {"Taiwan", "대만"}, {"Bahamas", "바하마"}, {"Panama", "파나마"}, {"Colombia", "콜롬비아"}, {"Korea", "한국"},
+        {"Netherlands", "네덜란드"}, {"Curacao", "퀴라소"}, {"Aruba", "아루바"}, {"Brazil", "브라질"}, {"Germany", "독일"},
+        {"United Kingdom", "영국"}, {"South Africa", "남아공"}, {"New Zealand", "뉴질랜드"}, {"Honduras", "온두라스"}};
+    m.country = str("country");
+    for (const auto& [en, ko] : kCountry) {
+        if (m.country == en) {
+            m.country = ko;
+        }
+    }
+    yyjson_val* line = yyjson_obj_get(mk, "line");
+    auto num = [&](const char* k, double& out) {
+        yyjson_val* v = yyjson_obj_get(line, k);
+        if (!yyjson_is_num(v)) {
+            return false;
+        }
+        out = yyjson_get_num(v);
+        return true;
+    };
+    char buf[160];
+    double pa = 0, avg = 0, obp = 0, slg = 0, hr = 0, ip = 0, era = 0, so = 0, bb = 0, g = 0;
+    if (yyjson_is_obj(line) && num("PA", pa) && num("AVG", avg) && num("OBP", obp) && num("SLG", slg)) {
+        num("HR", hr);
+        auto rate = [](double v) {
+            char b[8];
+            std::snprintf(b, sizeof(b), "%.3f", v);
+            return std::string(b[0] == '0' ? b + 1 : b); // .340
+        };
+        std::snprintf(buf, sizeof(buf), "%d타석 %s/%s/%s, %d홈런", static_cast<int>(pa), rate(avg).c_str(), rate(obp).c_str(), rate(slg).c_str(), static_cast<int>(hr));
+        m.line = buf;
+    } else if (yyjson_is_obj(line) && num("IP", ip) && num("ERA", era)) {
+        num("SO", so);
+        num("BB", bb);
+        num("G", g);
+        const int whole = static_cast<int>(ip + 1e-6);
+        const int third = static_cast<int>((ip - whole) * 3.0 + 0.5); // 38.3 → 38⅓
+        static const char* kThird[] = {"", "⅓", "⅔", ""};
+        std::snprintf(buf, sizeof(buf), "%d경기 %d%s이닝, 평균자책 %.2f, 삼진 %d, 볼넷 %d", static_cast<int>(g), whole + (third == 3 ? 1 : 0), kThird[third],
+                      era, static_cast<int>(so), static_cast<int>(bb));
+        m.line = buf;
+    }
+    return m;
+}
+
 // players.json 의 career.org (구단 ID) — teams.json 을 읽은 뒤 해석
 thread_local std::vector<std::pair<std::uint32_t, std::string>> pendingOrgs;
 
@@ -503,6 +561,9 @@ bool ParsePlayers(Ctx& ctx, yyjson_val* root, LoadedPack& pack)
             if (yyjson_is_num(tempo)) {
                 p.tendencies.tempo = yyjson_get_num(tempo);
             }
+        }
+        if (yyjson_val* mk = yyjson_obj_get(item, "market"); yyjson_is_obj(mk)) {
+            p.market = ReadMarketInfo(mk);
         }
         if (pack.playerIndex.contains(p.sourceId)) {
             return ctx.Fail(path + ".id", "선수 ID 중복: " + p.sourceId);

@@ -1,0 +1,30 @@
+{
+  "_note": "과거·현재 구단 전체의 team_id 와 org_team_id. org_team_id 는 그 구단을 이어받은 지금 구단의 team_id (2026-12-19 사용자 결정). recordIndex 는 data/records/kbo_years.json 의 teams 배열 번호. 퓨처스 팀은 1군 team_id 뒤에 _futures 를 붙이고 org_team_id 는 1군과 같다. teamColor 는 카드 왼쪽 위 구단 색 띠 색 (2026-12-19). 지금 10개 구단은 구단 대표색, 과거 구단·상무·울산은 모자 심볼의 주색을 기준으로 정한 값.",
+  "teams": [
+    {"team_id": "kbo:team_mbc", "nameKo": "MBC 청룡", "recordName": "MBC", "recordIndex": 0, "years": [1982, 1989], "org_team_id": "kbo:team_lg", "teamColor": "#1030A0"},
+    {"team_id": "kbo:team_lotte", "nameKo": "롯데 자이언츠", "recordName": "롯데", "recordIndex": 1, "years": [1982, 2026], "org_team_id": "kbo:team_lotte", "teamColor": "#041E42"},
+    {"team_id": "kbo:team_haitai", "nameKo": "해태 타이거즈", "recordName": "해태", "recordIndex": 2, "years": [1982, 2000], "org_team_id": "kbo:team_kia", "teamColor": "#E01020"},
+    {"team_id": "kbo:team_ob", "nameKo": "OB 베어스", "recordName": "OB", "recordIndex": 3, "years": [1982, 1998], "org_team_id": "kbo:team_doosan", "teamColor": "#202060"},
+    {"team_id": "kbo:team_sammi", "nameKo": "삼미 슈퍼스타즈", "recordName": "삼미", "recordIndex": 4, "years": [1982, 1984], "org_team_id": "kbo:team_kiwoom", "teamColor": "#1A2A6C"},
+    {"team_id": "kbo:team_samsung", "nameKo": "삼성 라이온즈", "recordName": "삼성", "recordIndex": 5, "years": [1982, 2026], "org_team_id": "kbo:team_samsung", "teamColor": "#074CA1"},
+    {"team_id": "kbo:team_chungbo", "nameKo": "청보 핀토스", "recordName": "청보", "recordIndex": 6, "years": [1985, 1987], "org_team_id": "kbo:team_kiwoom", "teamColor": "#D01020"},
+    {"team_id": "kbo:team_binggrae", "nameKo": "빙그레 이글스", "recordName": "빙그레", "recordIndex": 7, "years": [1986, 1993], "org_team_id": "kbo:team_hanwha", "teamColor": "#F06000"},
+    {"team_id": "kbo:team_pacific", "nameKo": "태평양 돌핀스", "recordName": "태평양", "recordIndex": 8, "years": [1988, 1995], "org_team_id": "kbo:team_kiwoom", "teamColor": "#00843D"},
+    {"team_id": "kbo:team_lg", "nameKo": "LG 트윈스", "recordName": "LG", "recordIndex": 9, "years": [1990, 2026], "org_team_id": "kbo:team_lg", "teamColor": "#C30452"},
+    {"team_id": "kbo:team_ssangbangwool", "nameKo": "쌍방울 레이더스", "recordName": "쌍방울", "recordIndex": 10, "years": [1991, 1999], "org_team_id": "kbo:team_ssg", "teamColor": "#F0B010"},
+    {"team_id": "kbo:team_hanwha", "nameKo": "한화 이글스", "recordName": "한화", "recordIndex": 11, "years": [1994, 2026], "org_team_id": "kbo:team_hanwha", "teamColor": "#FC4E00"},
+    {"team_id": "kbo:team_hyundai", "nameKo": "현대 유니콘스", "recordName": "현대", "recordIndex": 12, "years": [1996, 2007], "org_team_id": "kbo:team_kiwoom", "teamColor": "#007050"},
+    {"team_id": "kbo:team_doosan", "nameKo": "두산 베어스", "recordName": "두산", "recordIndex": 13, "years": [1999, 2026], "org_team_id": "kbo:team_doosan", "teamColor": "#131230"},
+    {"team_id": "kbo:team_sk", "nameKo": "SK 와이번스", "recordName": "SK", "recordIndex": 14, "years": [2000, 2020], "org_team_id": "kbo:team_ssg", "teamColor": "#E07000"},
+    {"team_id": "kbo:team_kia", "nameKo": "KIA 타이거즈", "recordName": "KIA", "recordIndex": 15, "years": [2001, 2026], "org_team_id": "kbo:team_kia", "teamColor": "#EA0029"},
+    {"team_id": "kbo:team_heroes", "nameKo": "우리 히어로즈", "recordName": "우리", "recordIndex": 16, "years": [2008, 2008], "org_team_id": "kbo:team_kiwoom", "teamColor": "#800020"},
+    {"team_id": "kbo:team_heroes", "nameKo": "히어로즈", "recordName": "히어로즈", "recordIndex": 17, "years": [2009, 2009], "org_team_id": "kbo:team_kiwoom", "teamColor": "#800020"},
+    {"team_id": "kbo:team_nexen", "nameKo": "넥센 히어로즈", "recordName": "넥센", "recordIndex": 18, "years": [2010, 2018], "org_team_id": "kbo:team_kiwoom", "teamColor": "#820024"},
+    {"team_id": "kbo:team_nc", "nameKo": "NC 다이노스", "recordName": "NC", "recordIndex": 19, "years": [2013, 2026], "org_team_id": "kbo:team_nc", "teamColor": "#315288"},
+    {"team_id": "kbo:team_kt", "nameKo": "KT 위즈", "recordName": "KT", "recordIndex": 20, "years": [2015, 2026], "org_team_id": "kbo:team_kt", "teamColor": "#000000"},
+    {"team_id": "kbo:team_kiwoom", "nameKo": "키움 히어로즈", "recordName": "키움", "recordIndex": 21, "years": [2019, 2026], "org_team_id": "kbo:team_kiwoom", "teamColor": "#570514"},
+    {"team_id": "kbo:team_ssg", "nameKo": "SSG 랜더스", "recordName": "SSG", "recordIndex": 22, "years": [2021, 2026], "org_team_id": "kbo:team_ssg", "teamColor": "#CE0E2D"},
+    {"team_id": "kbo:team_sangmu", "nameKo": "상무 피닉스", "recordName": null, "recordIndex": null, "years": null, "org_team_id": "kbo:team_sangmu", "teamColor": "#202020"},
+    {"team_id": "kbo:team_ulsan", "nameKo": "울산 웨일즈", "recordName": null, "recordIndex": null, "years": null, "org_team_id": "kbo:team_ulsan", "teamColor": "#C00000"}
+  ]
+}

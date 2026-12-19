@@ -39,3 +39,6 @@ data/raw/kbo_history/html/
 
 # 구단 로고: 상표라 저장소에 넣지 않는다 (tools/datapack/fetch_logos.py 로 받는다)
 data/logos/
+
+# 외국인 시장: NPB 페이지 캐시 (정리본은 data/raw/kbo_foreign/npb_2023_2026.json)
+data/raw/kbo_foreign/npb_cache/

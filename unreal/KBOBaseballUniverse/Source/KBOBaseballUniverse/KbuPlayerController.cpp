@@ -113,6 +113,7 @@ void AKbuPlayerController::SetupInputComponent()
 		}
 		Input->BindAction(Action, ETriggerEvent::Started, this, &AKbuPlayerController::OnButton, Button);
 	}
+	Mapping->MapKey(Actions.Last(), EKeys::Escape); // 마지막은 경기 메뉴
 	auto* View = NewObject<UInputAction>(this);
 	Actions.Add(View);
 	Mapping->MapKey(View, EKeys::V);
@@ -121,6 +122,16 @@ void AKbuPlayerController::SetupInputComponent()
 
 void AKbuPlayerController::OnButton(EKbuButton Button)
 {
+	if (Ui && Button == EKbuButton::Pause && (Ui->InMatchMenu() || Ui->CanOpenMenu()))
+	{
+		Ui->ShowMenu(!Ui->InMatchMenu());
+		MenuFrame = GFrameCounter;
+		return;
+	}
+	if (Ui && Ui->MenuOpen())
+	{
+		return; // 메뉴 조작은 MenuInput 이 한다
+	}
 	auto* Session = GetGameInstance()->GetSubsystem<UKbuSession>();
 	if (Session->Replaying())
 	{
@@ -144,12 +155,87 @@ void AKbuPlayerController::OnView()
 void AKbuPlayerController::PlayerTick(float DeltaTime)
 {
 	Super::PlayerTick(DeltaTime);
+	MenuInput(DeltaTime);
 	UpdateCamera(DeltaTime);
 	UpdateCursor(DeltaTime);
 	if (const ULocalPlayer* Local = GetLocalPlayer(); Local && Local->ViewportClient)
 	{
 		// 메뉴가 화면을 다 덮는 동안은 3D 를 그리지 않는다
-		Local->ViewportClient->bDisableWorldRendering = GetGameInstance()->GetSubsystem<UKbuSession>()->Screen() != EKbuScreen::Game;
+		const auto* Session = GetGameInstance()->GetSubsystem<UKbuSession>();
+		Local->ViewportClient->bDisableWorldRendering = Session->Screen() != EKbuScreen::Game || Session->Introducing() || Session->AtClutch() || Session->Passing();
+	}
+}
+
+// 메뉴 조작: 패드와 자판. 방향은 누르고 있으면 이어진다
+void AKbuPlayerController::MenuInput(float DeltaTime)
+{
+	if (!Ui || !Ui->MenuOpen() || MenuFrame == GFrameCounter)
+	{
+		HeldWay = -1;
+		return;
+	}
+	const bool bSwitch = GetGameInstance()->GetSubsystem<UKbuSession>()->PadLook == 3; // 스위치는 선택이 오른쪽 단추
+	const TArray<TTuple<EKbuPad, FKey, bool>> Keys = {
+		{EKbuPad::Ok, EKeys::Enter, false},
+		{EKbuPad::Ok, EKeys::SpaceBar, false},
+		{EKbuPad::Ok, bSwitch ? EKeys::Gamepad_FaceButton_Right : EKeys::Gamepad_FaceButton_Bottom, true},
+		{EKbuPad::Back, EKeys::Escape, false},
+		{EKbuPad::Back, EKeys::BackSpace, false},
+		{EKbuPad::Back, bSwitch ? EKeys::Gamepad_FaceButton_Bottom : EKeys::Gamepad_FaceButton_Right, true},
+		{EKbuPad::X, EKeys::X, false},
+		{EKbuPad::X, EKeys::Gamepad_FaceButton_Left, true},
+		{EKbuPad::Y, EKeys::Y, false},
+		{EKbuPad::Y, EKeys::Gamepad_FaceButton_Top, true},
+		{EKbuPad::Prev, EKeys::Q, false},
+		{EKbuPad::Prev, EKeys::Gamepad_LeftShoulder, true},
+		{EKbuPad::Next, EKeys::E, false},
+		{EKbuPad::Next, EKeys::Gamepad_RightShoulder, true},
+		{EKbuPad::Menu, EKeys::Tab, false},
+		{EKbuPad::Menu, EKeys::Gamepad_Special_Right, true},
+		{EKbuPad::RollUp, EKeys::PageUp, false},
+		{EKbuPad::RollDown, EKeys::PageDown, false},
+	};
+	for (const auto& [Way, Key, bGamepad] : Keys)
+	{
+		if (WasInputKeyJustPressed(Key))
+		{
+			Ui->Pad(Way, bGamepad);
+			return;
+		}
+	}
+	float X = 0.0f;
+	float Y = 0.0f;
+	GetInputAnalogStickState(EControllerAnalogStick::CAS_LeftStick, X, Y);
+	const bool bStick = FMath::Max(FMath::Abs(X), FMath::Abs(Y)) > 0.55f;
+	const bool bTall = FMath::Abs(Y) >= FMath::Abs(X);
+	const bool bPadWay[4] = {IsInputKeyDown(EKeys::Gamepad_DPad_Up) || (bStick && bTall && Y > 0.0f), IsInputKeyDown(EKeys::Gamepad_DPad_Down) || (bStick && bTall && Y < 0.0f),
+		IsInputKeyDown(EKeys::Gamepad_DPad_Left) || (bStick && !bTall && X < 0.0f), IsInputKeyDown(EKeys::Gamepad_DPad_Right) || (bStick && !bTall && X > 0.0f)};
+	const FKey Arrows[4] = {EKeys::Up, EKeys::Down, EKeys::Left, EKeys::Right};
+	int32 Way = -1;
+	for (int32 I = 0; I < 4; ++I)
+	{
+		Way = bPadWay[I] || IsInputKeyDown(Arrows[I]) ? I : Way;
+	}
+	if (Way != HeldWay)
+	{
+		HeldWay = Way;
+		HeldFor = -0.38;
+		if (Way >= 0)
+		{
+			Ui->Pad(static_cast<EKbuPad>(Way), bPadWay[Way]);
+		}
+	}
+	else if (Way >= 0 && (HeldFor += DeltaTime) > 0.09)
+	{
+		HeldFor = 0.0;
+		Ui->Pad(static_cast<EKbuPad>(Way), bPadWay[Way]);
+	}
+	float RollX = 0.0f;
+	float RollY = 0.0f;
+	GetInputAnalogStickState(EControllerAnalogStick::CAS_RightStick, RollX, RollY);
+	if (FMath::Abs(RollY) > 0.3f)
+	{
+		Ui->Pad(RollY > 0.0f ? EKbuPad::RollUp : EKbuPad::RollDown, true);
 	}
 }
 
@@ -278,7 +364,7 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			Fov = 7.5;
 		}
 	}
-	static const TArray<int32> Tours = [] // 화면 확인용: 구장 전체 (1~11 자리). 여러 개면 -KbuShots 의 차례대로 (예: -KbuTour=1,4,9)
+	static const TArray<int32> Tours = [] // 화면 확인용: 구장 전체 (1~14 자리). 여러 개면 -KbuShots 의 차례대로 (예: -KbuTour=1,4,9)
 	{
 		TArray<int32> Out;
 		FString Text;
@@ -306,7 +392,7 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			FVector From;
 			FVector To;
 			double Fov;
-		} Seats[9][13] = {{
+		} Seats[10][14] = {{
 			{FVector(-7500.0, 0.0, 5200.0), FVector(6000.0, 0.0, 300.0), 78.0},
 			{FVector(27500.0, 0.0, 17500.0), FVector(5200.0, 0.0, 0.0), 50.0},   // 외야 위 항공
 			{FVector(-3900.0, 900.0, 2080.0), FVector(9000.0, -600.0, 500.0), 88.0}, // 홈 뒤 3층
@@ -396,6 +482,9 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			{FVector(1500.0, 250.0, 420.0), FVector(-2600.0, -60.0, 640.0), 72.0},       // 포수 뒤 관중석
 			{FVector(-6200.0, 4000.0, 3200.0), FVector(4000.0, 6000.0, 3000.0), 80.0},   // 1루 위층 차양
 			{FVector(-2450.0, 0.0, 1300.0), FVector(-700.0, 0.0, 0.0), 70.0},            // 홈 뒤 잔디
+			{FVector(-11700.0, -1100.0, 200.0), FVector(-8200.0, 400.0, 1100.0), 68.0},     // 정문과 타자 조형물
+			{FVector(3550.0, -8800.0, 2520.0), FVector(9200.0, -9400.0, 800.0), 102.0},  // 3루 4층 끝 인피니티 풀
+			{FVector(27500.0, 3500.0, 17500.0), FVector(-1000.0, -1500.0, 0.0), 68.0},       // 외야 너머 항공 (돔과 큰 길)
 			}, { // 창원NC파크. 1 은 2025년 홈 뒤 전경 사진, 2 는 건축 사진과 비슷한 항공, 4 는 2019년 노을 사진과 같은 자리
 			{FVector(-4760.0, 0.0, 1890.0), FVector(10000.0, 0.0, 830.0), 68.4},
 			{FVector(-24500.0, -8800.0, 18000.0), FVector(6500.0, 2500.0, 0.0), 62.0},
@@ -410,10 +499,23 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			{FVector(-4400.0, 600.0, 810.0), FVector(0.0, 0.0, 50.0), 80.0},            // 홈 뒤 출입구에서 안쪽: 통로(바깥 땅 높이)에서 관중석을 따라 그라운드로 내려간다
 			{FVector(12800.0, 5800.0, 800.0), FVector(9500.0, 4100.0, 0.0), 84.0},            // 외야 바깥 광장(바깥 땅 높이)에서 본 굴착 높이 차
 			{FVector(-5300.0, 4350.0, 2755.0), FVector(-2760.0, 6030.0, 2685.0), 80.0}, // 1루 관중석 뒤 4층 옥상의 카트장
+			}, { // 광주-기아 챔피언스필드. 1 은 홈 뒤 위층 가운데
+			{FVector(-4900.0, 0.0, 2300.0), FVector(10000.0, 0.0, 300.0), 95.0},
+			{FVector(-21000.0, -13000.0, 21000.0), FVector(4000.0, 0.0, 0.0), 58.0},      // 항공
+			{FVector(3600.0, -400.0, 170.0), FVector(14000.0, 0.0, 1250.0), 40.0},       // 가운데 전광판: 실제 사진처럼 외야 잔디에서
+			{FVector(1500.0, 4000.0, 800.0), FVector(10000.0, -8000.0, 600.0), 76.0},    // 좌익 외야석
+			{FVector(-10500.0, 0.0, 700.0), FVector(-7000.0, 0.0, 1500.0), 74.0},        // 정문
+			{FVector(-500.0, 6200.0, 3000.0), FVector(-6000.0, 0.0, 4000.0), 80.0},      // 지붕 밑
+			{FVector(-1500.0, -200.0, 170.0), FVector(9000.0, 300.0, 900.0), 80.0},      // 홈 뒤 그라운드
+			{FVector(1500.0, 250.0, 420.0), FVector(-2600.0, -60.0, 640.0), 72.0},       // 포수 뒤 관중석
+			{FVector(-6000.0, -4000.0, 3000.0), FVector(700000.0, 900000.0, 60000.0), 40.0}, // 우익 너머 무등산
+			{FVector(-2450.0, 0.0, 1300.0), FVector(-700.0, 0.0, 0.0), 70.0},            // 홈 뒤 잔디
+			{FVector(2000.0, -6200.0, 2500.0), FVector(3000.0, 6000.0, 300.0), 95.0},    // 3루 위층 끝에서 1루 쪽: 실제 파노라마 사진과 같은 시점
+			{FVector(6000.0, 0.0, 60000.0), FVector(6100.0, 0.0, 0.0), 72.0},            // 바로 위: 위성 사진과 같은 구도 (위가 중견수 쪽)
 		}};
 		const TActorIterator<AKbuStadium> Park(GetWorld());
 		const int32 Kind = Park ? Park->ModelKind() : 0;
-		const auto& Seat = Seats[FMath::Max(Kind, 1) - 1][FMath::Clamp(Tour, 1, Kind == 9 ? 13 : Kind == 4 || Kind == 7 || Kind == 8 ? 11 : Kind == 5 ? 9 : 10) - 1];
+		const auto& Seat = Seats[FMath::Max(Kind, 1) - 1][FMath::Clamp(Tour, 1, Kind == 8 ? 14 : Kind == 9 ? 13 : Kind == 10 ? 12 : Kind == 4 || Kind == 7 ? 11 : Kind == 5 ? 9 : 10) - 1];
 		Shot = 101;
 		From = Seat.From;
 		To = Seat.To;

@@ -77,10 +77,21 @@ struct FKbuSkill
 };
 
 // 화면이 그릴 내용
+struct FKbuPitchChip // 던질 수 있는 구종 하나
+{
+	FString Key;
+	FString Name;
+	double Kmh = 0.0;
+	bool bOn = false;
+	bool bAi = false; // 포수(AI)가 낸 사인
+	bool operator==(const FKbuPitchChip& O) const { return Key == O.Key && Name == O.Name && Kmh == O.Kmh && bOn == O.bOn && bAi == O.bAi; }
+};
+
 struct FKbuPrompt
 {
 	FString Title;
-	TArray<FString> Lines;
+	TArray<FKbuPitchChip> Types;
+	TArray<FString> Lines; // [키] 설명. 켜져 있는 것은 [키*]
 	TArray<FString> Options; // 고를 수 있는 목록 (위아래 + Enter)
 	int32 Selected = 0;
 	bool bZone = false; // 스트라이크존과 목표(투구)·커서(타격)를 그린다
@@ -112,6 +123,10 @@ public:
 	double TimeScale() const; // 타격 때 느린 공
 	const FKbuPrompt& Prompt() const { return Shown; }
 	FKbuPlaySettings Settings;
+	// 타석이 시작될 때 부른다. true 를 돌려주는 동안 경기가 그 자리에서 기다린다 (승부처 장면)
+	TFunction<bool(const kbu::match::DecisionRequest&)> Gate;
+	const kbu::match::GameState* State() const { return LastState ? &*LastState : nullptr; } // 마지막으로 물어본 때의 경기 상태
+	bool InMenu() const { return bMenu; } // 작전 창이 열려 있다
 	bool Paused() const { return bPaused; }
 	double LastTimingMs() const { return LastTiming; } // 직전 스윙. 스윙한 적이 없으면 NaN
 	const FKbuSkill& Skill() const { return Done; }
@@ -132,6 +147,7 @@ private:
 	};
 
 	void Begin(const kbu::match::DecisionRequest& R);
+	bool FollowOrder(); // 미리 내린 교체 지시가 있으면 묻지 않고 그대로 한다
 	void BuildMenu();
 	void BuildOptions();
 	void ShowPitch();

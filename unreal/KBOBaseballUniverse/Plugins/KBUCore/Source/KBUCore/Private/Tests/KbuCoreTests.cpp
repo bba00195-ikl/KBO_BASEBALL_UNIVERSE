@@ -3,6 +3,7 @@
 #include "KbuInput.h"
 #include "KbuPractice.h"
 #include "KbuMatch.h"
+#include "KbuOdds.h"
 
 #include "HAL/PlatformProcess.h"
 #include "Misc/AutomationTest.h"
@@ -659,6 +660,154 @@ bool FKbuInputTest::RunTest(const FString&)
 	return true;
 }
 
+// 승부처의 크기와 승리 확률
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKbuOddsTest, "KBU.Clutch.Odds", Flags)
+bool FKbuOddsTest::RunTest(const FString&)
+{
+	auto At = [](int32 Inning, Half H, int32 Outs, int32 Away, int32 Home, int32 Bases)
+	{
+		GameState S;
+		S.inning = Inning;
+		S.half = H;
+		S.outs = Outs;
+		S.teams[kAway].runs = Away;
+		S.teams[kHome].runs = Home;
+		for (int32 B = 0; B < 3; ++B)
+		{
+			if (Bases & (1 << B))
+			{
+				S.bases[B].emplace();
+			}
+		}
+		return S;
+	};
+	auto Win = [](const GameState& S, int32 Team) { return KbuWinOdds(S, Team, 9, 12).Win; };
+	TestTrue(TEXT("한 이닝 평균 점수"), KbuRunsToCome(0, 0) > 0.35 && KbuRunsToCome(0, 0) < 0.75);
+	TestTrue(TEXT("만루가 더 크다"), KbuRunsToCome(7, 0) > KbuRunsToCome(1, 0) && KbuRunsToCome(1, 0) > KbuRunsToCome(1, 2));
+	const GameState Start = At(1, Half::Top, 0, 0, 0, 0);
+	TestTrue(TEXT("시작은 반반"), FMath::Abs(Win(Start, kHome) - Win(Start, kAway)) < 0.12);
+	for (const GameState& S : {Start, At(5, Half::Bottom, 1, 3, 4, 3), At(9, Half::Bottom, 2, 4, 4, 4), At(12, Half::Top, 0, 2, 2, 0)})
+	{
+		const FKbuOdds A = KbuWinOdds(S, kAway, 9, 12);
+		const FKbuOdds H = KbuWinOdds(S, kHome, 9, 12);
+		TestTrue(TEXT("합은 1"), FMath::Abs(A.Win + H.Win + A.Tie - 1.0) < 1e-6 && FMath::Abs(A.Tie - H.Tie) < 1e-9);
+	}
+	TestTrue(TEXT("앞설수록 높다"), Win(At(7, Half::Top, 0, 1, 3, 0), kHome) > Win(At(7, Half::Top, 0, 1, 2, 0), kHome));
+	TestTrue(TEXT("9회말 5점 차"), Win(At(9, Half::Bottom, 2, 6, 1, 0), kAway) > 0.98);
+	TestTrue(TEXT("끝내기 기회"), Win(At(9, Half::Bottom, 0, 4, 4, 7), kHome) > 0.85);
+	TestEqual(TEXT("아님"), KbuClutchLevel(At(3, Half::Top, 0, 0, 0, 1)), 0);
+	TestEqual(TEXT("접전"), KbuClutchLevel(At(8, Half::Top, 0, 2, 3, 0)), 1);
+	TestEqual(TEXT("득점권"), KbuClutchLevel(At(3, Half::Top, 0, 0, 0, 2)), 2);
+	TestEqual(TEXT("만루"), KbuClutchLevel(At(3, Half::Top, 0, 0, 0, 7)), 3);
+	return true;
+}
+
+// 승부처에서 경기가 그 자리에 멈추고, 거기서 고른 투수·대타가 바로 그 타석에 나온다
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKbuGateTest, "KBU.Clutch.HoldAndSwap", Flags)
+bool FKbuGateTest::RunTest(const FString&)
+{
+	using namespace kbu::domain;
+	const auto Data = LoadForTest(*this);
+	if (!Data) { return false; }
+	ControlConfig Control;
+	Control.tactics[kHome] = true;
+	Control.pace = true;
+	const TSharedRef<FKbuMatch> Match = MakeShared<FKbuMatch>(Data.ToSharedRef());
+	FString Error;
+	const GameSetup Setup = MakeSetup(*Data, 411);
+	if (!TestTrue(*Error, Match->Start(Setup, Control, Error))) { return false; }
+	FKbuInput Input(Match, FKbuPlaySettings());
+	uint32 Held = 0;
+	int32 Wait = 0;
+	std::size_t Before = 0;
+	int32 Holds = 0;
+	int32 Swaps[2] = {0, 0};
+	int32 Moved = 0;
+	kbu::PlayerId Want[2];
+	int32 Right = 0;
+	Input.Gate = [&](const DecisionRequest& R)
+	{
+		const GameState& S = R.state;
+		if (KbuClutchLevel(S) == 0)
+		{
+			return false;
+		}
+		if (Held != R.seq)
+		{
+			Held = R.seq;
+			Wait = 10;
+			++Holds;
+			Before = Match->Replay().ShownEvents().size();
+		}
+		if (Wait-- > 0)
+		{
+			Moved += Match->Replay().ShownEvents().size() != Before ? 1 : 0;
+			return true;
+		}
+		const bool bArm = S.BattingTeam() != kHome;
+		const int32 Mine = S.currentAppearance[kHome];
+		if (Swaps[bArm ? 0 : 1] == 0 && !(bArm && S.appearances[Mine].battersFaced == 0))
+		{
+			for (const kbu::PlayerId Id : Data->Pack.GetTeam(Setup.home.team).roster)
+			{
+				const TeamState& T = S.teams[kHome];
+				if (Data->Pack.GetPlayer(Id).role == (bArm ? RegisteredRole::Pitcher : RegisteredRole::Fielder) && !T.IsInGame(Id) && !T.IsRemoved(Id) && T.pitcher != Id)
+				{
+					TacticOrder O;
+					O.kind = bArm ? OrderKind::ChangePitcher : OrderKind::PinchHit;
+					O.team = kHome;
+					O.player = Id;
+					Match->Game().QueueOrder(O);
+					Want[bArm ? 0 : 1] = Id;
+					++Swaps[bArm ? 0 : 1];
+					break;
+				}
+			}
+		}
+		return false;
+	};
+	const double Until = FPlatformTime::Seconds() + 300.0;
+	std::size_t Seen = 0;
+	bool bCheck[2] = {true, true};
+	while (!Match->Done() && FPlatformTime::Seconds() < Until)
+	{
+		Match->Tick(0.25);
+		Input.Tick(1.0 / 60.0);
+		if (!Input.Prompt().Options.IsEmpty())
+		{
+			Input.Press(EKbuButton::Confirm);
+		}
+		const auto& Log = Match->Replay().ShownEvents();
+		for (; Seen < Log.size(); ++Seen)
+		{
+			if (Log[Seen].type != EventType::Substitution)
+			{
+				continue;
+			}
+			const auto& D = std::get<SubstitutionData>(Log[Seen].data);
+			for (int32 I = 0; I < 2; ++I)
+			{
+				if (bCheck[I] && Swaps[I] > 0 && D.team == kHome && D.in == Want[I])
+				{
+					bCheck[I] = false;
+					++Right;
+				}
+			}
+		}
+		if (Match->Replay().CaughtUp())
+		{
+			FPlatformProcess::Sleep(0.0002f);
+		}
+	}
+	TestTrue(TEXT("끝까지 진행"), Match->Done());
+	TestEqual(TEXT("화면 불일치"), Match->Replay().Mismatches().Num(), 0);
+	TestTrue(TEXT("승부처가 있었다"), Holds > 0);
+	TestEqual(TEXT("멈춘 동안 진행된 일"), Moved, 0);
+	TestTrue(TEXT("교체를 지시했다"), Swaps[0] + Swaps[1] > 0);
+	TestEqual(TEXT("지시한 선수가 나왔다"), Right, Swaps[0] + Swaps[1]);
+	AddInfo(FString::Printf(TEXT("[KBU] 승부처 %d번, 투수 교체 %d 대타 %d"), Holds, Swaps[0], Swaps[1]));
+	return true;
+}
 // 연습 모드: 고른 선수가 바로 나오고, 1회초(타자 한 명이면 한 타석)만 치른다
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKbuPracticeTest, "KBU.Input.Practice", Flags)
 bool FKbuPracticeTest::RunTest(const FString&)

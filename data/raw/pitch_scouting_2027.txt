@@ -1,0 +1,39 @@
+# 실측 자료(kbostuff)가 없는 신인·젊은 투수의 구종·구속 (2026-12-20 기사 조사, 사용자 지시)
+# 형식: 이름|구단|구종(중요한 순, *=주무기)|최고 구속|평균 직구(없으면 -)|출처
+# 구종 코드: FF 포심 FT 투심 SI 싱커 FC 커터 SL 슬라이더 SW 스위퍼 CU 커브 CH 체인지업 FS 스플리터·포크
+# 평균 직구가 없으면 최고 구속 - 5 로 본다 (가정). "150 이상"은 150, "140 후반"은 147 로 적었다.
+# 구종이 3개보다 적으면 나머지는 기존 추정 구종으로 채운다.
+윤예성|LG|FF,CU*,SL|150|-|osen.co.kr/article/G1112879841
+임호윤|LG|FF,SL*|150|-|osen.co.kr/article/G1112879841
+김지우|OB|FF,SL*,CH|153|-|starnewskorea.com/sports/2026/01/16/2026011614074344241
+정현우|OB|FF,FS,CU|149|147|osen.co.kr/article/G1112913683
+이윤성|SK|FF,SL*,FS|152|-|mt.co.kr/sports/2026/09/21/2026092115552356991
+곽도현|SK|FF,SL*,FT,FS,CH|150|-|mt.co.kr/sports/2026/09/13/2026091217141647551
+하현승|WO|FF,SL*|153|147|mt.co.kr/sports/2026/09/08/202609072331777292O
+민주홍|HH|FF,CU*|150|-|osen.co.kr/article/G1112879807
+이준우|HH|FS*|-|-|supple.kr/news/cmusj7vuv0000zw342s2y1zcn
+박찬희|HH|FF|147|-|koreadaily.com/article/20260727212811989
+김민훈|SS|FF,CH*,SL,CU|148|-|mt.co.kr/sports/2026/06/15/2026061215315881282
+임영주|SS|SL,CH|-|-|osen.co.kr/article/G1112879731
+곽병진|HT|FF,SL*,FS|147|-|v.daum.net/v/VTGm15TshL
+박근서|LT|FF,CU,CH,FC|149|-|mt.co.kr/sports/2026/08/06/2026080604470191285
+이현민|LT|FF,CH*,SL,CU|148|-|starnewskorea.com/sports/2026/02/13/2026021222512638184
+임준원|NC|FF,SL,CH|-|-|osen.co.kr/article/G1112879837
+이승원|KT|FF,SL,CU,CH|144|-|mt.co.kr/sports/2026/09/21/2026092112473858227
+김지율|KT|FF,SL*|146|-|starnewskorea.com/sports/2026/09/23/2026092316221926741
+김현재|SK|FT|-|-|xportsnews.com/article/2222055
+권성준|KT|FF,CH*|-|-|osen.co.kr/article/G1111868224
+# 2026-12-20 추가 (고교·아마·퓨처스 기록 조사, 나무위키는 미러로 읽어 2차 자료)
+용석민|SK|FF,CH,SL|-|-|namu.moe/w/용석민(2008), xportsnews.com/article/2198326
+김민준|WO|FF|-|142|namu.moe/w/김민준(2007)
+권우준|LG|FF,CU,SL|153|-|namu.moe/w/권우준
+박준성|LG|FF,CH*|149|144.5|namu.moe/w/박준성(야구선수)
+이도우|SK|FF,SL,FS,CU|151|145|namu.moe/w/이도우(야구선수)
+여현승|HH|FF|150|-|namu.moe/w/여현승
+황희성|HH|FF,CU|145|-|koreadaily.com/article/20260921154321210
+서현원|SS|FF,SL*,CH|148|143.5|namu.moe/w/서현원
+한지웅|KT|FF,SL,CH,FC|-|-|spotvnews.co.kr idxno=387854, namu.moe/w/한지웅
+신지환|SK|FF,SL*,CH,CU|146|142|v.daum.net/v/20241030124023957
+김범준|HH|FT,CU*,SL|149|146|namu.moe/w/김범준(2000년 9월)
+홍재문|NC|FF,FT,CU,SL,FS*|148|143.5|namu.moe/w/홍재문
+김현수|HT|FF,SW*,CU,FS|149|145|v.daum.net/v/20260303172143874

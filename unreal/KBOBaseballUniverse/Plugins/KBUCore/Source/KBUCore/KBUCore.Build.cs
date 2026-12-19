@@ -34,6 +34,11 @@ public class KBUCore : ModuleRules
 			RuntimeDependencies.Add("$(TargetOutputDir)/KbuData/kbo_2026/" + Path.GetRelativePath(Pack, Src).Replace('\\', '/'),
 				Src, StagedFileType.NonUFS);
 		}
+		// 메뉴 배경 그림
+		foreach (string Src in Directory.GetFiles(Path.Combine(Repo, "data/ui"), "*.jpg"))
+		{
+			RuntimeDependencies.Add("$(TargetOutputDir)/KbuData/ui/" + Path.GetFileName(Src), Src, StagedFileType.NonUFS);
+		}
 		// 구단 로고 (저장소에는 없다. tools/datapack/fetch_logos.py 로 받은 것이 있으면 넣는다)
 		string Logos = Path.Combine(Repo, "data/logos");
 		if (Directory.Exists(Logos))

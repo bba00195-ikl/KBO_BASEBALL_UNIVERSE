@@ -94,6 +94,9 @@ double Universe::ScoutedOverall(TeamId team, PlayerId id, int year) const
     for (const SeasonSummary& s : p.history) {
         observed += (s.level == 0 ? 1.0 : 0.5) * (s.pa + s.outs * 1.4);
     }
+    if (!pack.players[id.value].market.Empty()) {
+        observed += 2.0 * econ.scoutObservePa; // 외국인 시장 후보: 해외 기록을 두 시즌 지켜본 것으로 친다 (docs/30 §7.5, 가정)
+    }
     double invest = 1.0;
     if (const TeamFinance* f = Finance(team); f != nullptr) {
         const double spent = static_cast<double>(-f->current.sum[static_cast<std::size_t>(LedgerCat::Scouting)]);
@@ -770,62 +773,220 @@ bool Universe::TryTrade(TeamId buyer, Date today, random::Rng& rng)
     return true;
 }
 
-// ---------- 외국인 시장 (03 §8, 05 §2.5) ----------
+// ---------- 외국인 시장 (03 §8, 05 §2.5, docs/30) ----------
+// 후보 = 무소속 외국인·아시아쿼터 선수. 새 팩에는 실제 후보(미주권·아시아권)가 들어 있고, 모자라면 해마다 가상 후보로 채운다.
+// 사용자 구단이 계약 업무를 직접 맡으면(위임 해제) 자동 재계약·빈자리 채우기·교체를 하지 않고 알림만 띄운다.
+
+namespace {
+constexpr int kAsiaChangesMax = 1;      // 아시아쿼터 교체 연 1회 (10 §아시아쿼터)
+constexpr double kAsiaValueOffset = 10; // 아시아쿼터 재계약·부진 기준은 일반 외국인보다 10 낮다 (가상 후보 품질 차이와 같은 값, 가정)
+constexpr int kPoolTargetRegular = 200; // 해마다 12/10 에 이 수까지 가상 후보로 채운다 (docs/30 §7.6)
+constexpr int kPoolTargetAsia = 80;
+constexpr int kPoolMaxAge = 35;
+} // namespace
+
+bool Universe::ForeignMarketOpen(Date d) const
+{
+    const int mmdd = MmddOf(d);
+    return mmdd >= 1210 || mmdd <= 815;
+}
+
+bool Universe::ForeignInSeasonChange(Date today) const
+{
+    const LeagueSeason* top = Season(0);
+    return top != nullptr && top->phase == Phase::Regular && today.Month() >= 3 && today.Month() <= 10;
+}
+
+int Universe::ForeignChangesLeft(TeamId team, bool asia) const
+{
+    const TeamFinance* f = Finance(team);
+    if (f == nullptr) {
+        return 0;
+    }
+    return asia ? kAsiaChangesMax - f->asiaChanges : TopRules().economy.foreignChangesMax - f->foreignChanges;
+}
+
+std::vector<PlayerId> Universe::ForeignCandidates(bool asia) const
+{
+    std::vector<PlayerId> out;
+    const domain::Origin want = asia ? domain::Origin::AsiaQuota : domain::Origin::Foreign;
+    for (std::size_t i = 0; i < state.people.size(); ++i) {
+        if (state.people[i].status == PlayerStatus::FreeAgent && pack.players[i].origin == want) {
+            out.emplace_back(static_cast<std::uint32_t>(i));
+        }
+    }
+    return out;
+}
+
+int Universe::ForeignAsk(PlayerId id) const
+{
+    const rules::EconomyRules& E = TopRules().economy;
+    const bool asia = pack.players[id.value].origin == domain::Origin::AsiaQuota;
+    const int ovr = Overall(id);
+    if (asia) { // 아시아쿼터: 일반 외국인 식을 상한 비율(20/100)로 줄인다 (가정)
+        const double v = 0.2 * (30.0 + econ.foreignUsdPerValue * std::max(0.0, ovr + kAsiaValueOffset - 60.0));
+        return std::clamp(static_cast<int>(std::floor(v + 0.5)), 5, E.asiaMaxUsd);
+    }
+    const double v = 30.0 + econ.foreignUsdPerValue * std::max(0, ovr - 60);
+    return std::clamp(static_cast<int>(std::floor(v + 0.5)), 10, E.foreignNewMaxUsd);
+}
+
+int Universe::ForeignCapLeft(TeamId team, bool asia) const
+{
+    const rules::EconomyRules& E = TopRules().economy;
+    if (asia) {
+        return E.asiaMaxUsd;
+    }
+    // 신규 100만, 3명 총액 400만 + 재계약 연차 가산
+    int usedUsd = 0;
+    int extra = 0;
+    for (PlayerId o : OrgPlayers(team)) {
+        const Person& op = state.people[o.value];
+        if (pack.players[o.value].origin == domain::Origin::Foreign && op.status == PlayerStatus::Active) {
+            usedUsd += op.econ.contract.usdSalary;
+            extra += E.foreignResignExtraUsd * std::max(0, op.econ.foreignYears - 1);
+        }
+    }
+    return std::min(E.foreignNewMaxUsd, E.foreignTotalMaxUsd + extra - usedUsd);
+}
+
+bool Universe::ForeignSlotOpen(TeamId team, PlayerId id, std::string* why) const
+{
+    const rules::RosterRules& R = TopRules().roster;
+    const domain::Player& cand = pack.players[id.value];
+    int regular = 0;
+    int samePos = 0;
+    int asia = 0;
+    for (PlayerId o : OrgPlayers(team)) {
+        if (state.people[o.value].status != PlayerStatus::Active) {
+            continue;
+        }
+        const domain::Player& pl = pack.players[o.value];
+        if (pl.origin == domain::Origin::Foreign) {
+            ++regular;
+            samePos += IsPitcherPl(pl) == IsPitcherPl(cand) ? 1 : 0;
+        } else if (pl.origin == domain::Origin::AsiaQuota) {
+            ++asia;
+        }
+    }
+    auto fail = [&](const char* m) {
+        if (why != nullptr) {
+            *why = m;
+        }
+        return false;
+    };
+    if (ContractedCount(state, team, true) + 1 > R.contractedMax) {
+        return fail("소속 선수 정원이 찼음");
+    }
+    if (cand.origin == domain::Origin::AsiaQuota) {
+        return asia < R.asiaQuotaMax ? true : fail("아시아쿼터 자리가 찼음");
+    }
+    if (regular >= R.foreignMax) {
+        return fail("외국인 자리(3명)가 찼음");
+    }
+    if (samePos >= R.foreignSamePositionMax) {
+        return fail(IsPitcherPl(cand) ? "외국인 투수 한도가 찼음" : "외국인 야수 한도가 찼음");
+    }
+    return true;
+}
+
+bool Universe::ForeignResignRule(PlayerId id, int year) const
+{
+    const bool asia = pack.players[id.value].origin == domain::Origin::AsiaQuota;
+    return Overall(id) >= econ.foreignResignValue - (asia ? kAsiaValueOffset : 0.0) && Age(id, year + 1) <= 35;
+}
+
+int Universe::ForeignResignAsk(PlayerId id) const
+{
+    const Person& p = state.people[id.value];
+    const rules::EconomyRules& E = TopRules().economy;
+    const bool asia = pack.players[id.value].origin == domain::Origin::AsiaQuota;
+    const int cap = asia ? E.asiaMaxUsd : E.foreignNewMaxUsd + E.foreignResignExtraUsd * (p.econ.foreignYears + 1) * 3;
+    return std::min(cap, static_cast<int>(std::floor(std::max(p.econ.contract.usdSalary, 30) * 1.1 + 0.5)));
+}
+
+// 협상 최저선: 올해 연봉과 요구액 사이. 잘하는 선수일수록 요구액에 가깝다 (docs/30 §7.4, 가정)
+int Universe::ForeignResignFloor(PlayerId id) const
+{
+    const bool asia = pack.players[id.value].origin == domain::Origin::AsiaQuota;
+    const int ask = ForeignResignAsk(id);
+    const int now = std::min(ask, state.people[id.value].econ.contract.usdSalary);
+    const double leverage = std::clamp((Overall(id) + (asia ? kAsiaValueOffset : 0.0) - 60.0) / 20.0, 0.0, 1.0);
+    return static_cast<int>(std::ceil(now + (ask - now) * leverage - 1e-9));
+}
+
+void Universe::ResignForeign(TeamId t, PlayerId id, Date today, int offer)
+{
+    const int year = today.Year();
+    Person& p = state.people[id.value];
+    const int usd = offer > 0 ? offer : ForeignResignAsk(id);
+    Contract c;
+    c.type = ContractType::Foreign;
+    c.startYear = year + 1;
+    c.endYear = year + 1;
+    c.signedYear = year;
+    c.team = t;
+    c.usdSalary = usd;
+    c.salary = {RoundMoney(usd * econ.usdKrw)};
+    Transaction tx;
+    tx.date = today;
+    tx.type = TxnType::SalaryContract;
+    tx.player = id;
+    tx.team = t;
+    tx.value = static_cast<int>(c.salary.front());
+    tx.note = "외국인 재계약 " + std::to_string(usd) + "만 달러";
+    if (ApplyTransaction(std::move(tx)).Ok()) {
+        SetContract(id, std::move(c));
+        ++p.econ.foreignYears;
+    }
+}
+
+void Universe::ReleaseForeign(TeamId t, PlayerId id, Date today, const char* note)
+{
+    Transaction tx;
+    tx.date = today;
+    tx.type = TxnType::Release;
+    tx.player = id;
+    tx.team = t;
+    tx.note = note;
+    ApplyTransaction(std::move(tx));
+}
 
 void Universe::ForeignOffseason(Date today)
 {
     const int year = today.Year();
     for (TeamId t : pack.TopTeams()) {
+        const bool user = !AiHandles(t, 1);
         for (PlayerId id : OrgPlayers(t)) {
-            Person& p = state.people[id.value];
+            const Person& p = state.people[id.value];
             const domain::Player& pl = pack.players[id.value];
             if (!IsForeign(pl) || p.status != PlayerStatus::Active || p.econ.contract.Active(year + 1)) {
                 continue;
             }
-            const int ovr = Overall(id);
-            if (ovr >= econ.foreignResignValue && Age(id, year + 1) <= 35) {
-                const rules::EconomyRules& E = TopRules().economy;
-                const bool asia = pl.origin == domain::Origin::AsiaQuota;
-                const int cap = asia ? E.asiaMaxUsd : E.foreignNewMaxUsd + E.foreignResignExtraUsd * (p.econ.foreignYears + 1) * 3;
-                const int usd = std::min(cap, static_cast<int>(std::floor(std::max(p.econ.contract.usdSalary, 30) * 1.1 + 0.5)));
-                Contract c;
-                c.type = ContractType::Foreign;
-                c.startYear = year + 1;
-                c.endYear = year + 1;
-                c.signedYear = year;
-                c.team = t;
-                c.usdSalary = usd;
-                c.salary = {RoundMoney(usd * econ.usdKrw)};
-                Transaction tx;
-                tx.date = today;
-                tx.type = TxnType::SalaryContract;
-                tx.player = id;
-                tx.team = t;
-                tx.value = static_cast<int>(c.salary.front());
-                tx.note = "외국인 재계약 " + std::to_string(usd) + "만 달러";
-                if (ApplyTransaction(std::move(tx)).Ok()) {
-                    SetContract(id, std::move(c));
-                    ++p.econ.foreignYears;
-                }
+            const bool keep = ForeignResignRule(id, year);
+            if (user) { // 사용자 구단: 결정 요청. 12/20 까지 답이 없으면 지금 규칙대로 (docs/30 §7.4)
+                PendingDecision d;
+                d.deadline = Date::FromYmd(year, 12, 20);
+                d.team = t;
+                d.player = id;
+                d.kind = "foreign_resign";
+                d.value = keep ? 1 : 0;
+                d.text = "외국인 재계약: " + pl.nameKo + " (OVR " + std::to_string(Overall(id)) + ", 올해 " +
+                         std::to_string(p.econ.contract.usdSalary) + "만 달러) — 재계약하려면 yes";
+                AddDecision(std::move(d));
+                continue;
+            }
+            if (keep) {
+                ResignForeign(t, id, today);
             } else {
-                Transaction tx;
-                tx.date = today;
-                tx.type = TxnType::Release;
-                tx.player = id;
-                tx.team = t;
-                tx.note = "외국인 재계약 포기";
-                ApplyTransaction(std::move(tx));
+                ReleaseForeign(t, id, today, "외국인 재계약 포기");
             }
         }
     }
 }
 
-bool Universe::SignForeign(TeamId team, bool pitcher, bool asia, Date today, bool injuryReplacement)
+PlayerId Universe::GenerateForeignPlayer(random::Rng& rng, bool pitcher, bool asia, int season)
 {
-    const rules::EconomyRules& E = TopRules().economy;
-    const int season = today.Month() >= 10 ? today.Year() + 1 : today.Year();
-    // 후보 풀에서 가장 나은 선수 (구단 스카우팅 기준). 후보는 매번 만든다 (결정론).
-    random::Rng rng = RngFor("foreign-pool", today, (static_cast<std::uint64_t>(team.value) << 8) | (pitcher ? 1u : 0u) | (asia ? 2u : 0u));
     const double q = rng.Normal(econ.foreignQualityMean - (asia ? 10.0 : 0.0), econ.foreignQualitySd);
     Person person;
     domain::Player pl = GenerateProspect(rng, season - 1, domain::EntryPath::Foreign, q, pitcher, person);
@@ -855,27 +1016,13 @@ bool Universe::SignForeign(TeamId team, bool pitcher, bool asia, Date today, boo
     person.military = data::MilitaryStatus::Exempt;
     const PlayerId id = AddPlayer(std::move(pl), std::move(person));
     ApplyEffective(id);
-    // 연봉 상한 (신규 100만, 아시아 20만, 3명 총액 400만 + 재계약 연차 가산)
-    int usedUsd = 0;
-    int extra = 0;
-    for (PlayerId o : OrgPlayers(team)) {
-        const Person& op = state.people[o.value];
-        if (pack.players[o.value].origin == domain::Origin::Foreign && op.status == PlayerStatus::Active) {
-            usedUsd += op.econ.contract.usdSalary;
-            extra += E.foreignResignExtraUsd * std::max(0, op.econ.foreignYears - 1);
-        }
-    }
-    const int cap = asia ? E.asiaMaxUsd : std::min(E.foreignNewMaxUsd, E.foreignTotalMaxUsd + extra - usedUsd);
-    if (cap <= 0) {
-        state.people[id.value].status = PlayerStatus::Retired; // 계약 불가: 후보에서 제외
-        return false;
-    }
-    int usd = static_cast<int>(std::floor(30.0 + econ.foreignUsdPerValue * std::max(0, Overall(id) - 60) + 0.5));
-    if (injuryReplacement) {
-        const int months = std::max(1, 10 - today.Month());
-        usd = std::min(usd, 10 * months); // 부상 대체: 월 10만 달러 이하
-    }
-    usd = std::clamp(usd, std::min(cap, 10), cap);
+    return id;
+}
+
+bool Universe::SignForeignPlayer(TeamId team, PlayerId id, int usd, Date today, bool injuryReplacement, const char* how)
+{
+    const bool asia = pack.players[id.value].origin == domain::Origin::AsiaQuota;
+    const int season = today.Month() >= 10 ? today.Year() + 1 : today.Year();
     Transaction t;
     t.date = today;
     t.type = TxnType::Sign;
@@ -884,7 +1031,6 @@ bool Universe::SignForeign(TeamId team, bool pitcher, bool asia, Date today, boo
     t.value = static_cast<int>(RoundMoney(usd * econ.usdKrw));
     t.note = std::string(asia ? "아시아쿼터" : "외국인") + (injuryReplacement ? " 부상 대체" : "") + " 계약 " + std::to_string(usd) + "만 달러";
     if (!ApplyTransaction(std::move(t)).Ok()) {
-        state.people[id.value].status = PlayerStatus::Retired;
         return false;
     }
     Contract c;
@@ -894,19 +1040,59 @@ bool Universe::SignForeign(TeamId team, bool pitcher, bool asia, Date today, boo
     c.signedYear = today.Year();
     c.team = team;
     c.usdSalary = usd;
-    c.salary = {RoundMoney(usd * econ.usdKrw)};
+    // 시즌 중 계약은 남은 달수만큼 준다 (3~9월 7개월 기준, docs/30 §6)
+    double share = 1.0;
+    if (ForeignInSeasonChange(today)) {
+        share = std::clamp((10 - today.Month()) / 7.0, 1.0 / 7.0, 1.0);
+    }
+    c.salary = {RoundMoney(usd * econ.usdKrw * share)};
     SetContract(id, std::move(c));
     state.people[id.value].econ.foreignYears = 1;
     Book(team, LedgerCat::ForeignFees, -RoundMoney(usd * econ.usdKrw * 0.1)); // 이적료·에이전트 비용 (가정)
-    notices.push_back((asia ? "아시아쿼터 영입: " : "외국인 영입: ") + pack.teams[team.value].shortName + " " +
-                      pack.players[id.value].nameKo + " (" + std::to_string(usd) + "만 달러)");
+    notices.push_back(std::string(asia ? "아시아쿼터 영입: " : "외국인 영입: ") + pack.teams[team.value].shortName + " " +
+                      pack.players[id.value].nameKo + " (" + std::to_string(usd) + "만 달러" + (how != nullptr ? std::string(", ") + how : "") + ")");
     return true;
+}
+
+bool Universe::SignForeign(TeamId team, bool pitcher, bool asia, Date today, bool injuryReplacement)
+{
+    const int season = today.Month() >= 10 ? today.Year() + 1 : today.Year();
+    const int cap = ForeignCapLeft(team, asia);
+    if (cap < (asia ? 5 : 10)) {
+        return false;
+    }
+    PlayerId best;
+    double bestScore = -1e9;
+    for (PlayerId id : ForeignCandidates(asia)) {
+        if (IsPitcherPl(pack.players[id.value]) != pitcher || !ForeignSlotOpen(team, id, nullptr)) {
+            continue;
+        }
+        const double s = ScoutedOverall(team, id, season) - 0.3 * std::max(0, Age(id, season) - 31);
+        if (s > bestScore) {
+            bestScore = s;
+            best = id;
+        }
+    }
+    if (!best.IsValid()) { // 후보가 없으면 가상 선수를 만든다
+        random::Rng rng = RngFor("foreign-pool", today, (static_cast<std::uint64_t>(team.value) << 8) | (pitcher ? 1u : 0u) | (asia ? 2u : 0u));
+        best = GenerateForeignPlayer(rng, pitcher, asia, season);
+    }
+    int usd = std::min(ForeignAsk(best), cap);
+    if (injuryReplacement) {
+        const int months = std::max(1, 10 - today.Month());
+        usd = std::min(usd, 10 * months); // 부상 대체: 월 10만 달러 이하
+    }
+    usd = std::max(usd, std::min(cap, asia ? 5 : 10));
+    return SignForeignPlayer(team, best, usd, today, injuryReplacement, nullptr);
 }
 
 void Universe::ForeignFill(Date today)
 {
     const rules::RosterRules& R = TopRules().roster;
     for (TeamId t : pack.TopTeams()) {
+        if (!AiHandles(t, 1)) {
+            continue; // 사용자 구단은 직접 계약 (docs/30 §7.4)
+        }
         for (int guard = 0; guard < 4; ++guard) {
             int regular = 0;
             int regularPitchers = 0;
@@ -944,6 +1130,30 @@ void Universe::ForeignFill(Date today)
     }
 }
 
+void Universe::ForeignEmptySlotWarning()
+{
+    const rules::RosterRules& R = TopRules().roster;
+    for (TeamId t : pack.TopTeams()) {
+        if (AiHandles(t, 1)) {
+            continue;
+        }
+        int regular = 0;
+        int asia = 0;
+        for (PlayerId id : OrgPlayers(t)) {
+            if (state.people[id.value].status != PlayerStatus::Active) {
+                continue;
+            }
+            regular += pack.players[id.value].origin == domain::Origin::Foreign ? 1 : 0;
+            asia += pack.players[id.value].origin == domain::Origin::AsiaQuota ? 1 : 0;
+        }
+        const int empty = std::max(0, R.foreignMax - regular) + std::max(0, R.asiaQuotaMax - asia);
+        if (empty > 0) {
+            notices.push_back("[외국인] " + pack.teams[t.value].shortName + ": 외국인 빈자리 " + std::to_string(empty) +
+                              "개를 채우지 않은 채 시즌을 시작합니다");
+        }
+    }
+}
+
 void Universe::ForeignInSeason(Date today)
 {
     const LeagueSeason* top = Season(0);
@@ -951,24 +1161,33 @@ void Universe::ForeignInSeason(Date today)
         today.GetWeekday() != calendar::Weekday::Mon) {
         return;
     }
-    const rules::EconomyRules& E = TopRules().economy;
     const bool review = MmddOf(today) >= static_cast<int>(econ.foreignReplaceMmdd) &&
                         MmddOf(today.AddDays(-7)) < static_cast<int>(econ.foreignReplaceMmdd);
     for (TeamId t : pack.TopTeams()) {
         TeamFinance& f = state.finance[t.value];
+        const bool user = !AiHandles(t, 1);
         for (PlayerId id : OrgPlayers(t)) {
             const Person& p = state.people[id.value];
             const domain::Player& pl = pack.players[id.value];
             if (!IsForeign(pl) || p.status != PlayerStatus::Active) {
                 continue;
             }
+            const bool asia = pl.origin == domain::Origin::AsiaQuota;
             const bool longInjury = p.injury.Active(today) && p.injury.until.Days() - today.Days() >= 42;
-            const bool poor = review && Overall(id) < econ.foreignResignValue - econ.foreignReplaceGap;
-            if ((!longInjury && !poor) || f.foreignChanges >= E.foreignChangesMax) {
+            const bool poor = review && Overall(id) < econ.foreignResignValue - (asia ? kAsiaValueOffset : 0.0) - econ.foreignReplaceGap;
+            if (!longInjury && !poor) {
                 continue;
             }
-            const bool pitcher = IsPitcherPl(pl);
-            const bool asia = pl.origin == domain::Origin::AsiaQuota;
+            if (user) { // 사용자 구단: 알림만 (부상은 다친 주에 한 번)
+                if (poor || today.Days() - p.injury.start.Days() < 7) {
+                    notices.push_back("[외국인] " + pl.nameKo + (longInjury ? " 6주 이상 부상" : " 부진") + " — 교체할 수 있습니다 (남은 교체 " +
+                                      std::to_string(std::max(0, ForeignChangesLeft(t, asia))) + "회)");
+                }
+                continue;
+            }
+            if (ForeignChangesLeft(t, asia) <= 0) {
+                continue;
+            }
             Transaction tx;
             tx.date = today;
             tx.type = TxnType::Release;
@@ -976,8 +1195,127 @@ void Universe::ForeignInSeason(Date today)
             tx.team = t;
             tx.note = longInjury ? "외국인 부상 교체" : "외국인 부진 교체";
             if (ApplyTransaction(std::move(tx)).Ok()) {
-                ++f.foreignChanges;
-                SignForeign(t, pitcher, asia, today, longInjury);
+                ++(asia ? f.asiaChanges : f.foreignChanges);
+                SignForeign(t, IsPitcherPl(pl), asia, today, longInjury);
+            }
+        }
+    }
+}
+
+void Universe::ForeignPoolRefresh(Date today)
+{
+    const int year = today.Year();
+    int regular = 0;
+    int asia = 0;
+    for (std::size_t i = 0; i < state.people.size(); ++i) {
+        Person& p = state.people[i];
+        const domain::Player& pl = pack.players[i];
+        if (p.status != PlayerStatus::FreeAgent || !IsForeign(pl)) {
+            continue;
+        }
+        if (Age(PlayerId(static_cast<std::uint32_t>(i)), year + 1) > kPoolMaxAge) {
+            p.status = PlayerStatus::Retired; // 후보에서 빠진다 (docs/30 §7.6)
+            p.retiredYear = year;
+            continue;
+        }
+        (pl.origin == domain::Origin::AsiaQuota ? asia : regular) += 1;
+    }
+    random::Rng rng = RngFor("foreign-pool-refresh", today, 0);
+    for (; regular < kPoolTargetRegular; ++regular) {
+        GenerateForeignPlayer(rng, rng.Bernoulli(0.5), false, year + 1);
+    }
+    for (; asia < kPoolTargetAsia; ++asia) {
+        GenerateForeignPlayer(rng, rng.Bernoulli(0.6), true, year + 1);
+    }
+}
+
+void Universe::ForeignMarketDay(Date today)
+{
+    for (UserControl& u : state.users) {
+        if (u.foreignOffers.empty()) {
+            continue;
+        }
+        std::vector<UserForeignOffer> keep;
+        std::vector<UserForeignOffer> due;
+        for (const UserForeignOffer& o : u.foreignOffers) {
+            (o.date <= today ? due : keep).push_back(o); // 제시한 날 밤에 처리 → 다음 날 아침에 결과
+        }
+        u.foreignOffers = keep;
+        std::stable_sort(due.begin(), due.end(), [](const UserForeignOffer& a, const UserForeignOffer& b) {
+            return a.date < b.date || (a.date == b.date && a.player < b.player);
+        });
+        const TeamId team = u.team;
+        for (const UserForeignOffer& o : due) {
+            const PlayerId id = o.player;
+            const std::string& name = pack.players[id.value].nameKo;
+            const bool asia = pack.players[id.value].origin == domain::Origin::AsiaQuota;
+            std::string why;
+            if (state.people[id.value].status != PlayerStatus::FreeAgent || !IsForeign(pack.players[id.value])) {
+                notices.push_back("[외국인] " + name + ": 이미 다른 구단과 계약했습니다");
+                continue;
+            }
+            if (!ForeignMarketOpen(today)) {
+                notices.push_back("[외국인] " + name + ": 계약 기간(8/15)이 지나 제시가 취소되었습니다");
+                continue;
+            }
+            if (!ForeignSlotOpen(team, id, &why) || o.usd > ForeignCapLeft(team, asia) ||
+                (ForeignInSeasonChange(today) && ForeignChangesLeft(team, asia) <= 0)) {
+                notices.push_back("[외국인] " + name + ": 계약할 수 없게 되었습니다 (" + (why.empty() ? "상한·교체 횟수" : why) + ")");
+                continue;
+            }
+            // 같은 선수를 가장 원하는 AI 구단의 제시 (빈자리가 있고, 이 선수가 그 구단의 1순위일 때)
+            const int season = today.Month() >= 10 ? today.Year() + 1 : today.Year();
+            const int ask = ForeignAsk(id);
+            TeamId bestTeam = team;
+            int bestUsd = o.usd;
+            double bestPop = Finance(team) != nullptr ? Finance(team)->popularity : 50.0;
+            for (TeamId t : pack.TopTeams()) {
+                if (t == team || !AiHandles(t, 1) || !ForeignSlotOpen(t, id, nullptr)) {
+                    continue;
+                }
+                if (ForeignInSeasonChange(today)) {
+                    continue; // 시즌 중 AI 는 부상·부진 교체 때만 계약한다
+                }
+                const int cap = ForeignCapLeft(t, asia);
+                if (cap < ask) {
+                    continue;
+                }
+                const bool pitcher = IsPitcherPl(pack.players[id.value]);
+                double mine = ScoutedOverall(t, id, season) - 0.3 * std::max(0, Age(id, season) - 31);
+                bool top = true;
+                for (PlayerId c : ForeignCandidates(asia)) {
+                    if (c != id && IsPitcherPl(pack.players[c.value]) == pitcher &&
+                        ScoutedOverall(t, c, season) - 0.3 * std::max(0, Age(c, season) - 31) > mine) {
+                        top = false;
+                        break;
+                    }
+                }
+                if (!top) {
+                    continue;
+                }
+                random::Rng r = RngFor("foreign-bid", today, (static_cast<std::uint64_t>(t.value) << 32) | id.value);
+                const int bid = std::min(cap, static_cast<int>(std::floor(ask * r.Uniform(1.0, 1.15) + 0.5)));
+                const double pop = state.finance[t.value].popularity;
+                if (bid > bestUsd || (bid == bestUsd && pop > bestPop)) {
+                    bestTeam = t;
+                    bestUsd = bid;
+                    bestPop = pop;
+                }
+            }
+            if (bestTeam != team) {
+                SignForeignPlayer(bestTeam, id, bestUsd, today, false, "경쟁 제시");
+                notices.push_back("[외국인] " + name + ": " + pack.teams[bestTeam.value].shortName + " 제시(" + std::to_string(bestUsd) +
+                                  "만 달러)를 골랐습니다");
+                continue;
+            }
+            const bool change = ForeignInSeasonChange(today);
+            if (SignForeignPlayer(team, id, o.usd, today, false, "직접 계약")) {
+                if (change) {
+                    ++(asia ? state.finance[team.value].asiaChanges : state.finance[team.value].foreignChanges);
+                }
+                RecordUserCommand(team, id, "외국인 계약 " + std::to_string(o.usd) + "만 달러");
+            } else {
+                notices.push_back("[외국인] " + name + ": 규정 때문에 계약하지 못했습니다");
             }
         }
     }

@@ -86,7 +86,7 @@ def us_lines(pid, group):
         s = get(f"{API}/people/{pid}/stats?stats=yearByYear&group={group}&sportId={sport_id}")
         for sp in (s.get("stats") or [{}])[0].get("splits", []):
             if sp.get("sport", {}).get("id") == sport_id and "team" in sp:  # 팀 단위 줄만 (합계 줄 제외)
-                out.append((int(sp["season"]), LEVELS[sport_id], sp["stat"]))
+                out.append((int(str(sp["season"]).split(".")[0]), LEVELS[sport_id], sp["stat"]))  # "2018.1" 같은 표기도 있다
     return out
 
 
@@ -136,6 +136,39 @@ PIT_M = {
 def rate(m, c):
     n, d = m(c)
     return n / d if d > 0 else None
+
+
+def recent_counts(pid, kind, years=3):
+    """최근 years 시즌의 레벨별(MLB, AAA) 합산 기록."""
+    lines = us_lines(pid, "pitching" if kind == "P" else "hitting")
+    last = max([s for s, _, _ in lines], default=2026)
+    lv_c = {}
+    for season, lv, st in lines:
+        if season > last - years:
+            add(lv_c.setdefault(lv, {}), pit_counts_us(st) if kind == "P" else hit_counts_us(st))
+    return lv_c
+
+
+def predict(lv_c, kind, ratios, prior=None):
+    """레벨별 미국 기록 → 예상 KBO 비율. 표본이 적으면 과거 외국인 평균 쪽으로 당긴다.
+    prior: {레벨: {지표: 비율}} 을 주면 그 평균 쪽으로 당긴다 (시장 후보는 트리플A 리그 평균)."""
+    M = PIT_M if kind == "P" else HIT_M
+    den = "TBF" if kind == "P" else "PA"
+    pred = {}
+    for m, f in M.items():
+        acc, w = 0.0, 0.0
+        for lv, c in lv_c.items():
+            rt = ratios.get(kind, {}).get(lv)
+            if not rt or c.get(den, 0) <= 0:
+                continue
+            n, d = f(c)
+            avg = (prior or {}).get(lv, {}).get(m, rt["usAvg"][m])
+            k = 250 if m != "era" else 120  # 미국 표본이 적으면 외국인 평균 쪽으로
+            reg_rate = (n + avg * k) / (d + k)
+            acc += c[den] * reg_rate * rt[m]
+            w += c[den]
+        pred[m] = round(acc / w, 4) if w else None
+    return pred
 
 
 def main():
@@ -200,30 +233,9 @@ def main():
             preds[kname] = {"eng": ename, "skip": "MLB 검색 실패"}
             continue
         kind = "P" if person.get("primaryPosition", {}).get("abbreviation") == "P" else "H"
-        M = PIT_M if kind == "P" else HIT_M
-        lines = us_lines(person["id"], "pitching" if kind == "P" else "hitting")
-        last = max([s for s, _, _ in lines], default=2026)
-        lv_c = {}
-        for season, lv, st in lines:
-            if season > last - 3:
-                add(lv_c.setdefault(lv, {}), pit_counts_us(st) if kind == "P" else hit_counts_us(st))
         den = "TBF" if kind == "P" else "PA"
-        tot = sum(c.get(den, 0) for c in lv_c.values())
-        pred = {}
-        for m, f in M.items():
-            acc, w = 0.0, 0.0
-            for lv, c in lv_c.items():
-                rt = ratios.get(kind, {}).get(lv)
-                if not rt or c.get(den, 0) <= 0:
-                    continue
-                n, d = f(c)
-                avg = rt["usAvg"][m]
-                k = 250 if m != "era" else 120  # 미국 표본이 적으면 외국인 평균 쪽으로
-                dd = d if m != "era" else d  # IP 기준
-                reg_rate = (n + avg * k) / (dd + k)
-                acc += c[den] * reg_rate * rt[m]
-                w += c[den]
-            pred[m] = round(acc / w, 4) if w else None
+        lv_c = recent_counts(person["id"], kind)
+        pred = predict(lv_c, kind, ratios)
         starter = False
         if kind == "P":
             g = sum(c.get("G", 0) for c in lv_c.values())

@@ -399,6 +399,7 @@ void Universe::NewYearFinance(int year)
         f.current.opening = f.balance;
         f.faSignedThisWinter = 0;
         f.foreignChanges = 0;
+        f.asiaChanges = 0;
         // 모기업 지원: 기본 + 적자 보전 (Q19)
         const std::string& sid = pack.teams[t.value].sourceId;
         const Money baseSupport = Scaled(econ.TeamValue(sid, "parentSupport", econ.parentSupportDefault), year);
@@ -843,11 +844,16 @@ void Universe::EconomyDaily(Date today)
     // 외국인
     if (mmdd == 1210) {
         ForeignOffseason(today);
+        ForeignPoolRefresh(today);
     }
+    ForeignMarketDay(today); // 사용자 제시 결정 (제시한 다음 날)
     if (mmdd >= 1215 || mmdd <= 220) {
         if (today.GetWeekday() == calendar::Weekday::Mon) {
             ForeignFill(today);
         }
+    }
+    if (mmdd == 220) {
+        ForeignEmptySlotWarning();
     }
     ForeignInSeason(today);
     if (mmdd == 1202) {

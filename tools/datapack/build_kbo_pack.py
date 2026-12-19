@@ -17,6 +17,7 @@
 
 from __future__ import annotations
 
+import collections
 import hashlib
 import json
 import math
@@ -454,6 +455,8 @@ class Builder:
         H = {f: 0.0 for f in HIT_FIELDS}
         P = {f: 0.0 for f in PIT_FIELDS}
         for p in self.raw:
+            if p.get("_market"):
+                continue  # 외국인 시장 후보의 예상 기록은 리그 평균에 넣지 않는다 (기존 선수 능력치 유지)
             for r in p.get("top", []):
                 if r.get("year") != 2026:
                     continue
@@ -1100,6 +1103,78 @@ def adjust_2026(players):
             print(f"  수상자 명단에 없음(미등록): {key[0]} {key[1]}")
 
 
+# 외국인 시장 후보 (docs/30, tools/datapack/foreign_pool.py). 무소속으로 넣고 1군 OVR 순위 구간에서는 빠진다.
+MARKET_POOL = ROOT / "data" / "raw" / "kbo_foreign" / "pool_2027.json"
+MARKET_ID0 = 1100000
+MARKET_POS = {"P": "투수", "C": "포수", "1B": "1루수", "2B": "2루수", "3B": "3루수", "SS": "유격수",
+              "LF": "외야수", "CF": "외야수", "RF": "외야수", "OF": "외야수", "DH": "지명타자",
+              "IF": "2루수"}  # ABL 은 내야수(IF)로만 적힌 선수가 있다: 2루수로 본다
+# 후보의 사전 추정에 쓰는 가상 연봉 (가정: 실제 요구액을 모르므로 신규 외국인 상한의 절반)
+MARKET_PRIOR_USD = 500000
+
+
+def market_pool_records(MARKET_TAKEN_NAMES):
+    if not MARKET_POOL.exists():
+        return []
+    data = json.loads(MARKET_POOL.read_text(encoding="utf-8"))
+    names_path = MARKET_POOL.with_name("pool_names_ko.json")
+    full = json.loads(names_path.read_text(encoding="utf-8")) if names_path.exists() else {}
+    # KBO 보도 관례: 외국인은 성으로 부른다. 같은 성이 후보·기존 선수와 겹치면 이름 전체를 쓴다.
+    # 일본 선수 이름은 "성 이름" 순서라 첫 낱말이 성, 대만 선수는 이름 전체(왕옌청)를 쓴다.
+    def surname(c, fn):
+        t = [x for x in fn.split(" ") if x not in ("주니어", "3세")]
+        if c.get("country") == "Japan":
+            return t[0]
+        if c.get("country") == "Taiwan":
+            return fn
+        return t[-1]
+
+    def key_of(c):
+        return f"npb:{c['npbId']}" if c.get("npbId") else str(c.get("mlbId"))
+    taken = collections.Counter(surname(c, full.get(key_of(c), c["eng"])) for c in data["pool"])
+    names = {}
+    for c in data["pool"]:
+        key = key_of(c)
+        fn = full.get(key, c["eng"])
+        last = surname(c, fn)
+        names[key] = last if taken[last] == 1 and last not in MARKET_TAKEN_NAMES else fn
+    out = []
+    for i, c in enumerate(data["pool"]):
+        key = key_of(c)
+        pr = {"pred": c["pred"]}
+        asia = c["region"] == "asia"
+        hand = ("좌투" if c.get("throws") == "L" else "우투") + {"L": "좌타", "S": "양타"}.get(c.get("bats"), "우타")
+        pos = "투수" if c["kind"] == "P" else MARKET_POS.get(c.get("pos"), "외야수")
+        out.append({"id": MARKET_ID0 + i, "org": "MARKET", "kind": c["kind"],
+                    "top": [expected_line(pr, c["kind"], c["kind"] == "P" and not c.get("starter"), "")],
+                    "futures": [], "_market": c,
+                    "profile": {"name": names.get(key, c["eng"]), "birth": c["birth"], "position": pos, "handed": hand,
+                                "height": c.get("height") or 185, "weight": c.get("weight") or 90,
+                                "salary": 200000 if asia else MARKET_PRIOR_USD, "salaryUnit": "달러",
+                                "entry": "시장 후보", "career": c.get("team2026", "")}})
+    return out
+
+
+def keep_market(players, market, notes):
+    by_id = {f"kbo:p{r['id']}": r["_market"] for r in market}
+    n = 0
+    for p in players:
+        c = by_id.get(p["id"])
+        if c is None:
+            continue
+        p["_keep"] = True
+        p["origin"] = "asia" if c["region"] == "asia" else "foreign"
+        p["entryPath"] = "foreign"
+        p["career"].pop("uniformNumber", None)
+        p["career"]["developmental"] = False
+        p["career"]["serviceDays"] = 0
+        p["market"] = {"region": c["region"], "nameEn": c["eng"], "country": c.get("country"),
+                       "league": c.get("league2026"), "team": c.get("team2026"), "line": c.get("line2026"),
+                       "starter": c.get("starter", False)}
+        n += 1
+    notes.append(f"외국인 시장 후보 {n}명 (무소속, docs/30)")
+
+
 def expected_line(pr, kind, asia_reliever, team):
     """환산된 KBO 예상 비율 → 빌더가 읽는 KBO 1시즌 기록 형식 (가상 표본: 타자 400타석, 선발 550타자, 구원 250타자)."""
     p = pr["pred"]
@@ -1159,6 +1234,8 @@ def main():
                                 "entry": draft, "draft": draft, "career": car}})
     raw.extend(draft_2027_records())
     raw.extend(dev_2027_records())
+    market = market_pool_records({r["profile"]["name"] for r in raw})
+    raw.extend(market)
     for r in raw:
         mv = DRAFT_EXISTING.get(r["profile"]["name"])
         if mv and r["org"] == mv[0]:
@@ -1172,6 +1249,7 @@ def main():
     players = b.build()
     adjust_2026(players)
     teams, stads, first, div, notes = assign(players)
+    keep_market(players, market, notes)
     players = [p for p in players if p.get("_keep")]
     fix_numbers(players, teams)
     # 리그 평균 맞추기: 1군 등록 선수 핵심 능력치 평균을 50 으로 (가정: 50 = 1군 평균)

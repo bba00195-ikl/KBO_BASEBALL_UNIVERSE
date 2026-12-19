@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Widgets/SCompoundWidget.h"
 
@@ -209,6 +209,7 @@ private:
 	TSharedRef<SWidget> FreeAgents();
 	TSharedRef<SWidget> Salaries();
 	TSharedRef<SWidget> DraftRoom();
+	TSharedRef<SWidget> ForeignMarket(); // 외국인 시장 (docs/30)
 	TSharedRef<SWidget> Game();
 	TSharedRef<SWidget> GameResult();
 	TSharedRef<SWidget> ClipBar(); // 다시보기 중
@@ -257,7 +258,7 @@ private:
 	TSharedRef<SWidget> Split(TSharedRef<SWidget> Left, TSharedRef<SWidget> Right, float Wide);
 	TSharedRef<SWidget> Peek();
 	void ShowPeek(const TSharedPtr<SWidget>& At);
-	TSharedRef<SWidget> Sheet(kbu::PlayerId Id, TSharedPtr<SWidget> More = nullptr, TSharedPtr<SWidget> Lead = nullptr, TSharedPtr<SWidget> Aside = nullptr);
+	TSharedRef<SWidget> Sheet(kbu::PlayerId Id, TSharedPtr<SWidget> More = nullptr, TSharedPtr<SWidget> Lead = nullptr, TSharedPtr<SWidget> Aside = nullptr, int32 Guessed = -1); // Guessed: 추정 능력만 보여 줄 때
 	TSharedRef<SWidget> Blank(const FString& Head, const FString& Why, const FString& Button = FString(), TFunction<void()> Run = nullptr);
 	TSharedRef<SWidget> Choice(const FString& Label, const TArray<FString>& Names, int32 Chosen, TFunction<void(int32)> Pick);
 	void Say(const FString& Result); // 명령 결과를 보여 주고 화면을 새로 만든다
@@ -385,6 +386,9 @@ private:
 	FString TradeLine;    // 할 수 없는 까닭
 	int32 PosFilter = 0;
 	int32 FreeSort = 0;
+	int32 ForeignAsia = 0;  // 외국인 시장: 0 미주권, 1 아시아권
+	int32 ForeignSort = 0;  // 0 추정 능력, 1 나이, 2 요구 연봉
+	int32 ForeignStep = 0;  // 제시 금액 단계
 	bool bAnew = false;   // 목록이 바뀌어 첫 줄부터 다시 고른다
 	kbu::PlayerId Looked; // 옆에 자세히 보고 있는 선수
 	TArray<TPair<EKbuPad, FString>> LeftMore; // 아래 안내에 더할 단추. Full 이 쓰고 비운다

@@ -1,13 +1,17 @@
 """data/packs/kbo_2026/appearance.json 생성 (20 문서 §3.3).
 
 build_kbo_pack.py 다음에 실행한다.
-- 투구 폼: KBO 공식 선수 정보의 투타 표기 "우언·좌언"(언더핸드 계열)만 적는다. 사이드암과 언더는
-  자료에서 구분되지 않으므로 sidearm 으로 두고, 확인된 선수만 SUBMARINE 에 추가한다.
+- 투구 폼: 나무위키 분류(data/raw/arm_slots_namu.txt)로 사이드암·언더핸드를 구분해 적는다 (2026-12-19).
+  그 자료에 없고 KBO 투타 표기가 "우언·좌언"이면 sidearm 으로 둔다.
   나머지 선수의 외형은 코어가 선수 ID 로 생성한다 (domain/appearance.cpp).
 - 팀 색: 공식 색상 코드를 확인하지 못한 근사값이다 (2026-12-15). 7-4 유니폼 제작 때 확인한다.
 """
 import json
 import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from build_kbo_pack import arm_slot  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PACK = ROOT / "data" / "packs" / "kbo_2026"
@@ -38,9 +42,18 @@ def main() -> None:
     looks = {}
     for r in raw:
         pid = f"kbo:p{r['id']}"
-        handed = (r.get("profile") or {}).get("handed") or ""
-        if pid in pitchers and len(handed) >= 2 and handed[1] == "언":
-            looks[pid] = {"id": pid, "throwSlot": "submarine" if pid in SUBMARINE else "sidearm"}
+        prof = r.get("profile") or {}
+        handed = prof.get("handed") or ""
+        if pid not in pitchers:
+            continue
+        # 실제 투구 폼 자료(data/raw/arm_slots_namu.txt)가 먼저, 없으면 KBO 표기 "우언" → 사이드암 (2026-12-19)
+        slot = arm_slot(prof.get("name", ""), prof.get("birth", ""))
+        if slot is None and len(handed) >= 2 and handed[1] == "언":
+            slot = "sidearm"
+        if pid in SUBMARINE:
+            slot = "submarine"
+        if slot:
+            looks[pid] = {"id": pid, "throwSlot": slot}
 
     out = {
         "_note": "teamKits 색상은 공식 코드 미확인 근사값 (tools/datapack/build_appearance.py)",

@@ -63,9 +63,9 @@ LEGENDS = [
     ("captain", "kbo:team_ssg", "김기태", 1997, "쌍방울", "1루수", "좌투좌타", 89),
     ("captain", "kbo:team_ssg", "채병용", 2008, "SK", "투수", "우투우타", 86),
     ("captain", "kbo:team_kiwoom", "양승관", 1983, "삼미", "좌익수", "좌투좌타", 86),
-    ("captain", "kbo:team_kiwoom", "박정현", 1989, "태평양", "투수", "우투우타", 87),
+    ("captain", "kbo:team_kiwoom", "박정현", 1989, "태평양", "투수", "우언우타", 87),  # 언더핸드 (나무위키 분류)
     ("captain", "kbo:team_nc", "모창민", 2019, "NC", "1루수", "우투우타", 85),
-    ("captain", "kbo:team_nc", "원종현", 2016, "NC", "투수", "우언우타", 85),
+    ("captain", "kbo:team_nc", "원종현", 2016, "NC", "투수", "우사우타", 85),  # 사이드암 (나무위키 분류)
     ("captain", "kbo:team_kt", "유한준", 2018, "KT", "우익수", "우투우타", 86),
     ("captain", "kbo:team_kt", "피어밴드", 2017, "KT", "투수", "좌투좌타", 85),
     ("collection", "kbo:team_kia", "김성한", 1988, "해태", "1루수", "우투우타", 94),
@@ -83,6 +83,48 @@ LEGENDS = [
     ("collection", "all", "이승엽", 2003, "삼성", "1루수", "좌투좌타", 99),
 ]
 COLLECTION_NAME = {"dream": "드림 리그", "nanum": "나눔 리그", "all": "전체"}
+
+# 레전드 투수 구종 (2026-12-19 사용자 결정): (구종, 시속 km/h, 능력치, 무브먼트 배율, 주무기)
+# 주무기 변화구는 능력치를 올리고 무브먼트(1.00 = 보통)를 키웠다. 직구 계열 구속은 레전드에 맞게 올렸다.
+# 김시진·김상진·하기룡·박정현은 구종 자료가 적어 알려진 주무기 기준 (확인 필요).
+LEGEND_ARSENAL = {
+    "이대진": [("FF", 152, 82, 1.0, True), ("SL", 134, 84, 1.15, True), ("CU", 120, 70, 1.0, False), ("CH", 128, 58, 1.0, False)],
+    "김시진": [("FF", 150, 84, 1.0, True), ("CU", 120, 88, 1.20, True), ("SL", 131, 72, 1.0, False)],
+    "주형광": [("FF", 149, 82, 1.0, True), ("SL", 131, 84, 1.15, True), ("CU", 117, 70, 1.0, False), ("CH", 126, 62, 1.0, False)],
+    "김상진": [("FF", 150, 84, 1.0, True), ("SL", 133, 86, 1.15, True), ("FO", 129, 78, 1.10, False), ("CU", 119, 66, 1.0, False)],
+    "하기룡": [("FF", 147, 80, 1.0, True), ("CU", 118, 86, 1.15, True), ("SL", 128, 70, 1.0, False)],
+    "한용덕": [("FF", 147, 80, 1.0, False), ("CU", 119, 88, 1.20, True), ("SL", 130, 78, 1.0, False), ("CH", 127, 66, 1.0, False)],
+    "채병용": [("FF", 147, 78, 1.0, False), ("SL", 131, 85, 1.10, True), ("CU", 118, 72, 1.0, False), ("CH", 128, 70, 1.0, False),
+              ("FT", 144, 68, 1.0, False)],
+    "박정현": [("FF", 143, 76, 1.0, False), ("SI", 139, 88, 1.20, True), ("SL", 124, 84, 1.15, True), ("CU", 112, 64, 1.0, False)],
+    "원종현": [("FF", 151, 84, 1.0, True), ("SL", 132, 84, 1.20, True), ("FO", 128, 66, 1.0, False)],
+    "피어밴드": [("FF", 143, 70, 1.0, False), ("KN", 112, 88, 1.25, True), ("CH", 127, 72, 1.0, False), ("CU", 116, 64, 1.0, False)],
+    "김수경": [("FF", 151, 86, 1.0, False), ("SL", 133, 96, 1.25, True), ("CU", 119, 76, 1.0, False), ("CH", 128, 64, 1.0, False)],
+    "해커": [("FF", 148, 84, 1.0, False), ("FC", 137, 95, 1.15, True), ("FT", 146, 89, 1.15, False), ("SL", 130, 82, 1.0, False),
+           ("CH", 130, 80, 1.0, False)],
+    "장호연": [("FF", 142, 80, 1.0, False), ("SI", 140, 97, 1.25, True), ("SL", 126, 84, 1.0, False), ("CU", 113, 78, 1.0, False),
+            ("CH", 124, 74, 1.0, False)],
+    "조규제": [("FF", 152, 92, 1.0, True), ("SL", 133, 95, 1.20, True), ("CU", 118, 70, 1.0, False)],
+    "송진우": [("FF", 144, 84, 1.0, False), ("CH", 124, 97, 1.20, True), ("CU", 114, 95, 1.20, True), ("SL", 127, 84, 1.0, False),
+            ("FT", 141, 78, 1.0, False)],
+}
+PITCH_DEF = {}  # 구종 key → definitions.json 의 pitchTypes 항목 (이름·직구 대비 구속 비율)
+
+
+def pitch_entry(tp, kmh, prof, move=1.0, main=False):
+    """카드 구종 한 칸: 구종, 이름, 시속, 능력치(숙련도), 무브먼트 배율, 주무기."""
+    return {"type": tp, "nameKo": PITCH_DEF[tp]["nameKo"], "kmh": round(float(kmh), 1), "proficiency": int(prof),
+            "movement": round(float(move), 2), "main": bool(main)}
+
+
+def full_arsenal(p):
+    """현역 카드: 팩의 구종(종류·능력치)에 구속(직구 × 구종 비율)과 무브먼트 1.00 을 붙인다.
+    주무기는 능력치가 가장 높은 변화구. (현역 실제 구종·구속은 kbostuff 자료로 바꿀 예정)"""
+    ars = p.get("arsenal") or []
+    fb = p.get("fastballKmh") or 0
+    best = max((a for a in ars if not PITCH_DEF[a["type"]]["isFastball"]), key=lambda a: a["proficiency"], default=None)
+    return [pitch_entry(a["type"], fb * PITCH_DEF[a["type"]]["veloRatio"], a["proficiency"], 1.0,
+                        a["type"] == "FF" or a is best) for a in ars]
 
 POS_KEYS = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH"]
 POS_ADJ = {"C": 3.0, "SS": 3.0, "CF": 2.0, "2B": 1.5, "3B": 1.0, "LF": -1.0, "RF": -1.0, "1B": -2.5, "DH": -3.5}
@@ -220,6 +262,8 @@ def rookie_rounds():
 
 def live_cards(players, teams, curve, ids):
     raw = {f"kbo:p{r['id']}": r for r in load(RAW / "players.json")}
+    for k, r in raw.items():
+        RAW_HANDED[k] = (r.get("profile") or {}).get("handed") or ""
     rnd = rookie_rounds()
     out, skipped = [], {"rookie4+": 0, "no2026": 0}
     for t in teams:
@@ -251,8 +295,34 @@ def live_cards(players, teams, curve, ids):
     return out, skipped
 
 
-def card_record(series, pid, p, ovr, tier, tier_ko, season, team_id, org_id, entry=None, legend=None):
+RAW_HANDED = {}  # kbo:pNNNN → KBO 투타 표기 (우언우타 등)
+HAND_KO = {"R": "우", "L": "좌", "S": "양"}
+
+
+def arm_slot_of(pid, p, hand_text=""):
+    """투구 폼: overhand / sidearm / submarine. 실제 자료(arm_slots_namu.txt) → KBO "우언" 표기 → 오버핸드."""
+    if p["role"] != "pitcher":
+        return None
+    if "사" in hand_text[:2]:
+        return "sidearm"
+    slot = bk.arm_slot(p["nameKo"], p.get("birthDate") or "")
+    if slot:
+        return slot
+    h = hand_text or RAW_HANDED.get(pid, "")
+    if "언" in h[:2]:
+        return "submarine" if hand_text else "sidearm"
+    return "overhand"
+
+
+def hand_ko(p, slot):
+    """카드에 쓰는 투타 글자: 우투우타 / 우사우타(사이드암) / 우언우타(언더핸드)."""
+    mid = {"sidearm": "사", "submarine": "언"}.get(slot, "투")
+    return f"{HAND_KO[p['throws']]}{mid}{HAND_KO[p['bats']]}타"
+
+
+def card_record(series, pid, p, ovr, tier, tier_ko, season, team_id, org_id, entry=None, legend=None, hand_text=""):
     num = pid.split(":p", 1)[1]
+    slot = arm_slot_of(pid, p, hand_text)
     c = {
         "cardId": f"kbo:card:{series}:p{num}",
         "series": series,
@@ -271,12 +341,15 @@ def card_record(series, pid, p, ovr, tier, tier_ko, season, team_id, org_id, ent
         "positions": p["positions"],
         "throws": p["throws"],
         "bats": p["bats"],
+        "armSlot": slot,
+        "handKo": hand_ko(p, slot),
         "batting": p["batting"],
         "pitching": p["pitching"],
     }
     if p.get("fastballKmh"):
-        c["fastballKmh"] = p["fastballKmh"]
-        c["arsenal"] = p["arsenal"]
+        ars = p["arsenal"] if p["arsenal"] and "kmh" in p["arsenal"][0] else full_arsenal(p)
+        c["fastballKmh"] = next((a["kmh"] for a in ars if a["type"] == "FF"), p["fastballKmh"])
+        c["arsenal"] = ars
     if entry:
         c["entry"] = entry
     if legend:
@@ -430,6 +503,11 @@ def legend_cards(curve, ids):
             bat, positions, primary, throws, bats, _, _ = b.hitter(rawp, 0.0)
             p = {"nameKo": name, "role": "fielder", "primaryPosition": primary, "positions": positions,
                  "batting": bat, "pitching": None, "throws": throws, "bats": bats}
+        if rawp["kind"] == "P":
+            if name not in LEGEND_ARSENAL:
+                raise SystemExit(f"레전드 구종표 없음: {name}")
+            p["arsenal"] = [pitch_entry(*a) for a in LEGEND_ARSENAL[name]]
+            p["fastballKmh"] = next(a["kmh"] for a in p["arsenal"] if a["type"] == "FF")
         raw_ovr = ovr_of(curve, composite(p))
         p, ovr, shift = fit_to_ovr(p, target, curve)
         if ovr != target:
@@ -442,7 +520,8 @@ def legend_cards(curve, ids):
         else:
             extra["collection"] = {"type": "team", "teamId": group} if group.startswith("kbo:") else \
                 {"type": group, "nameKo": COLLECTION_NAME[group]}
-        out.append(card_record(series, f"kbo:p{kid}", p, target, tk, tko, year, team_id, org_id, legend=extra))
+        out.append(card_record(series, f"kbo:p{kid}", p, target, tk, tko, year, team_id, org_id, legend=extra,
+                               hand_text=hand))
     return out, notes
 
 
@@ -453,6 +532,8 @@ def main():
     players = {p["id"]: p for p in pdata}
     teams = load(PACK / "teams.json")["teams"]
     ids = team_tables()
+    for t in load(PACK / "definitions.json")["pitchTypes"]:
+        PITCH_DEF[t["key"]] = t
     pop = []
     for t in teams:
         if t.get("level") not in ("first", "futures"):

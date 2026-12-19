@@ -28,6 +28,8 @@
    },
    "throws": "R",
    "bats": "R",
+   "armSlot": null,
+   "handKo": "우투우타",
    "batting": {
     "CON_L": 66,
     "CON_R": 66,
@@ -87,6 +89,8 @@
    },
    "throws": "L",
    "bats": "L",
+   "armSlot": null,
+   "handKo": "좌투좌타",
    "batting": {
     "CON_L": 78,
     "CON_R": 81,
@@ -146,6 +150,8 @@
    },
    "throws": "R",
    "bats": "R",
+   "armSlot": null,
+   "handKo": "우투우타",
    "batting": {
     "CON_L": 61,
     "CON_R": 63,
@@ -203,6 +209,8 @@
    },
    "throws": "R",
    "bats": "R",
+   "armSlot": "overhand",
+   "handKo": "우투우타",
    "batting": {
     "CON_L": 22,
     "CON_R": 21,
@@ -239,23 +247,39 @@
     "VS_L": 51,
     "VS_R": 52
    },
-   "fastballKmh": 146.3,
+   "fastballKmh": 151.0,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 56
-    },
-    {
-     "type": "FS",
-     "proficiency": 63
-    },
-    {
-     "type": "FC",
-     "proficiency": 55
+     "nameKo": "포심 패스트볼",
+     "kmh": 151.0,
+     "proficiency": 86,
+     "movement": 1.0,
+     "main": false
     },
     {
      "type": "SL",
-     "proficiency": 59
+     "nameKo": "슬라이더",
+     "kmh": 133.0,
+     "proficiency": 96,
+     "movement": 1.25,
+     "main": true
+    },
+    {
+     "type": "CU",
+     "nameKo": "커브",
+     "kmh": 119.0,
+     "proficiency": 76,
+     "movement": 1.0,
+     "main": false
+    },
+    {
+     "type": "CH",
+     "nameKo": "체인지업",
+     "kmh": 128.0,
+     "proficiency": 64,
+     "movement": 1.0,
+     "main": false
     }
    ],
    "recordSeason": {
@@ -292,6 +316,8 @@
    },
    "throws": "R",
    "bats": "R",
+   "armSlot": "overhand",
+   "handKo": "우투우타",
    "batting": {
     "CON_L": 28,
     "CON_R": 23,
@@ -328,23 +354,47 @@
     "VS_L": 49,
     "VS_R": 45
    },
-   "fastballKmh": 143.1,
+   "fastballKmh": 148.0,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 55
-    },
-    {
-     "type": "SL",
-     "proficiency": 60
+     "nameKo": "포심 패스트볼",
+     "kmh": 148.0,
+     "proficiency": 84,
+     "movement": 1.0,
+     "main": false
     },
     {
      "type": "FC",
-     "proficiency": 52
+     "nameKo": "커터",
+     "kmh": 137.0,
+     "proficiency": 95,
+     "movement": 1.15,
+     "main": true
     },
     {
-     "type": "CU",
-     "proficiency": 55
+     "type": "FT",
+     "nameKo": "투심 패스트볼",
+     "kmh": 146.0,
+     "proficiency": 89,
+     "movement": 1.15,
+     "main": false
+    },
+    {
+     "type": "SL",
+     "nameKo": "슬라이더",
+     "kmh": 130.0,
+     "proficiency": 82,
+     "movement": 1.0,
+     "main": false
+    },
+    {
+     "type": "CH",
+     "nameKo": "체인지업",
+     "kmh": 130.0,
+     "proficiency": 80,
+     "movement": 1.0,
+     "main": false
     }
    ],
    "recordSeason": {
@@ -383,6 +433,8 @@
    },
    "throws": "R",
    "bats": "R",
+   "armSlot": null,
+   "handKo": "우투우타",
    "batting": {
     "CON_L": 80,
     "CON_R": 76,
@@ -443,6 +495,8 @@
    },
    "throws": "L",
    "bats": "L",
+   "armSlot": null,
+   "handKo": "좌투좌타",
    "batting": {
     "CON_L": 68,
     "CON_R": 74,
@@ -500,6 +554,8 @@
    },
    "throws": "R",
    "bats": "R",
+   "armSlot": "overhand",
+   "handKo": "우투우타",
    "batting": {
     "CON_L": 24,
     "CON_R": 29,
@@ -536,23 +592,47 @@
     "VS_L": 42,
     "VS_R": 50
    },
-   "fastballKmh": 137.7,
+   "fastballKmh": 142.0,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 46
+     "nameKo": "포심 패스트볼",
+     "kmh": 142.0,
+     "proficiency": 80,
+     "movement": 1.0,
+     "main": false
     },
     {
-     "type": "CH",
-     "proficiency": 44
+     "type": "SI",
+     "nameKo": "싱커",
+     "kmh": 140.0,
+     "proficiency": 97,
+     "movement": 1.25,
+     "main": true
+    },
+    {
+     "type": "SL",
+     "nameKo": "슬라이더",
+     "kmh": 126.0,
+     "proficiency": 84,
+     "movement": 1.0,
+     "main": false
     },
     {
      "type": "CU",
-     "proficiency": 37
+     "nameKo": "커브",
+     "kmh": 113.0,
+     "proficiency": 78,
+     "movement": 1.0,
+     "main": false
     },
     {
-     "type": "FC",
-     "proficiency": 42
+     "type": "CH",
+     "nameKo": "체인지업",
+     "kmh": 124.0,
+     "proficiency": 74,
+     "movement": 1.0,
+     "main": false
     }
    ],
    "recordSeason": {
@@ -589,6 +669,8 @@
    },
    "throws": "L",
    "bats": "L",
+   "armSlot": "overhand",
+   "handKo": "좌투좌타",
    "batting": {
     "CON_L": 21,
     "CON_R": 25,
@@ -625,19 +707,31 @@
     "VS_L": 59,
     "VS_R": 50
    },
-   "fastballKmh": 148.4,
+   "fastballKmh": 152.0,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 55
+     "nameKo": "포심 패스트볼",
+     "kmh": 152.0,
+     "proficiency": 92,
+     "movement": 1.0,
+     "main": true
     },
     {
-     "type": "FS",
-     "proficiency": 74
+     "type": "SL",
+     "nameKo": "슬라이더",
+     "kmh": 133.0,
+     "proficiency": 95,
+     "movement": 1.2,
+     "main": true
     },
     {
-     "type": "CH",
-     "proficiency": 59
+     "type": "CU",
+     "nameKo": "커브",
+     "kmh": 118.0,
+     "proficiency": 70,
+     "movement": 1.0,
+     "main": false
     }
    ],
    "recordSeason": {
@@ -677,6 +771,8 @@
    },
    "throws": "R",
    "bats": "R",
+   "armSlot": null,
+   "handKo": "우투우타",
    "batting": {
     "CON_L": 70,
     "CON_R": 68,
@@ -736,6 +832,8 @@
    },
    "throws": "R",
    "bats": "R",
+   "armSlot": null,
+   "handKo": "우투우타",
    "batting": {
     "CON_L": 60,
     "CON_R": 57,
@@ -793,6 +891,8 @@
    },
    "throws": "L",
    "bats": "L",
+   "armSlot": "overhand",
+   "handKo": "좌투좌타",
    "batting": {
     "CON_L": 17,
     "CON_R": 26,
@@ -829,23 +929,47 @@
     "VS_L": 53,
     "VS_R": 45
    },
-   "fastballKmh": 138.2,
+   "fastballKmh": 144.0,
    "arsenal": [
     {
      "type": "FF",
-     "proficiency": 54
+     "nameKo": "포심 패스트볼",
+     "kmh": 144.0,
+     "proficiency": 84,
+     "movement": 1.0,
+     "main": false
+    },
+    {
+     "type": "CH",
+     "nameKo": "체인지업",
+     "kmh": 124.0,
+     "proficiency": 97,
+     "movement": 1.2,
+     "main": true
     },
     {
      "type": "CU",
-     "proficiency": 53
+     "nameKo": "커브",
+     "kmh": 114.0,
+     "proficiency": 95,
+     "movement": 1.2,
+     "main": true
     },
     {
      "type": "SL",
-     "proficiency": 54
+     "nameKo": "슬라이더",
+     "kmh": 127.0,
+     "proficiency": 84,
+     "movement": 1.0,
+     "main": false
     },
     {
-     "type": "FC",
-     "proficiency": 47
+     "type": "FT",
+     "nameKo": "투심 패스트볼",
+     "kmh": 141.0,
+     "proficiency": 78,
+     "movement": 1.0,
+     "main": false
     }
    ],
    "recordSeason": {
@@ -884,6 +1008,8 @@
    },
    "throws": "L",
    "bats": "L",
+   "armSlot": null,
+   "handKo": "좌투좌타",
    "batting": {
     "CON_L": 66,
     "CON_R": 74,

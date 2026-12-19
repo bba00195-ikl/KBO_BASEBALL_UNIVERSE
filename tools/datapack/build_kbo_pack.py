@@ -385,6 +385,31 @@ POS_KO = {"투수": "P", "포수": "C", "1루수": "1B", "2루수": "2B", "3루�
           "좌익수": "LF", "중견수": "CF", "우익수": "RF"}
 
 
+ARM_SLOTS_FILE = ROOT / "data" / "raw" / "arm_slots_namu.txt"
+_ARM = None
+
+
+def arm_slot(name: str, birth: str = "") -> str | None:
+    """실제 투구 폼 (나무위키 분류, 2026-12-19 사용자 지시): "sidearm" / "submarine" / None(확인 안 됨).
+    KBO 투타 표기는 사이드암·언더를 모두 "우언"으로 적고, 좌완 사이드나 일반 "우투"로 적힌 사이드암도 있다."""
+    global _ARM
+    if _ARM is None:
+        _ARM = {}
+        for line in ARM_SLOTS_FILE.read_text(encoding="utf-8").splitlines():
+            if line.startswith("#") or "=" not in line:
+                continue
+            cat, names = line.split("=", 1)
+            kind = "submarine" if ("언" in cat) else "sidearm"
+            for n in names.split("|"):
+                yr = re.search(r"\((\d{4})", n)
+                _ARM.setdefault(re.sub(r"\(.*\)", "", n).strip(), []).append((kind, int(yr.group(1)) if yr else None))
+    by = int(birth[:4]) if birth[:4].isdigit() else None
+    kinds = {k for k, y in _ARM.get(name, []) if y is None or by is None or y == by}
+    if "submarine" in kinds:
+        return "submarine"
+    return "sidearm" if kinds else None
+
+
 def clamp(v: float, lo: int = 10, hi: int = 99) -> int:
     return int(max(lo, min(hi, round(v))))
 
@@ -722,10 +747,12 @@ class Builder:
         hand = prof.get("handed", "우투우타")
         throws = "L" if hand.startswith("좌") else "R"
         bats = "S" if "양타" in hand else ("L" if "좌타" in hand else "R")
-        sub = "언" in hand  # 언더·사이드암 (우언우타 등)
+        # 언더·사이드암: KBO 표기 "우언" 또는 실제 투구 폼 자료 (사이드 "사" 표기 포함)
+        sub = "언" in hand[:2] or "사" in hand[:2] or arm_slot(prof.get("name", ""), prof.get("birth", "")) is not None
         pit["VS_L"] = clamp((56 if throws == "L" else 46 - (3 if sub else 0)) + n("vl", 3))
         pit["VS_R"] = clamp((46 if throws == "L" else 54 + (3 if sub else 0)) + n("vr", 3))
-        velo = 142.5 + 2.2 * zk + (1.5 if not starter else 0) - (2.5 if throws == "L" else 0) - (8 if sub else 0) \
+        # 구속 −8 은 원래 KBO "우언" 표기 선수에게만 (실제 투구 폼 자료로 새로 찾은 선수는 구속 추정을 바꾸지 않는다)
+        velo = 142.5 + 2.2 * zk + (1.5 if not starter else 0) - (2.5 if throws == "L" else 0) - (8 if "언" in hand[:2] else 0) \
             - max(0, age_of(prof.get("birth", "")) - 33) * 0.6 + n("velo", 1.5)
         velo = round(max(125.0, min(158.0, velo)), 1)
         # 구종: 공식 기록 없음 → 유형별 가정 조합

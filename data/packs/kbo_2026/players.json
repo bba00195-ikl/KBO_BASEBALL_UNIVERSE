@@ -1617,8 +1617,8 @@
     "HLD": 47,
     "PFD": 46,
     "DEC": 47,
-    "VS_L": 42,
-    "VS_R": 51
+    "VS_L": 39,
+    "VS_R": 54
    },
    "fastballKmh": 145.3,
    "arsenal": [
@@ -1627,12 +1627,12 @@
      "proficiency": 45
     },
     {
-     "type": "FS",
+     "type": "SI",
      "proficiency": 46
     },
     {
-     "type": "SI",
-     "proficiency": 42
+     "type": "CU",
+     "proficiency": 41
     }
    ],
    "hidden": {
@@ -7140,8 +7140,8 @@
     "HLD": 48,
     "PFD": 53,
     "DEC": 64,
-    "VS_L": 47,
-    "VS_R": 57
+    "VS_L": 44,
+    "VS_R": 60
    },
    "fastballKmh": 142.3,
    "arsenal": [
@@ -7150,12 +7150,12 @@
      "proficiency": 39
     },
     {
-     "type": "FC",
-     "proficiency": 37
+     "type": "SI",
+     "proficiency": 31
     },
     {
-     "type": "FS",
-     "proficiency": 33
+     "type": "SL",
+     "proficiency": 32
     }
    ],
    "hidden": {
@@ -11074,8 +11074,8 @@
     "HLD": 53,
     "PFD": 46,
     "DEC": 63,
-    "VS_L": 43,
-    "VS_R": 51
+    "VS_L": 40,
+    "VS_R": 54
    },
    "fastballKmh": 138.0,
    "arsenal": [
@@ -11839,8 +11839,8 @@
     "HLD": 54,
     "PFD": 61,
     "DEC": 52,
-    "VS_L": 46,
-    "VS_R": 56
+    "VS_L": 43,
+    "VS_R": 59
    },
    "fastballKmh": 142.3,
    "arsenal": [
@@ -17043,8 +17043,8 @@
     "HLD": 47,
     "PFD": 56,
     "DEC": 51,
-    "VS_L": 44,
-    "VS_R": 52
+    "VS_L": 41,
+    "VS_R": 55
    },
    "fastballKmh": 141.2,
    "arsenal": [
@@ -17053,12 +17053,12 @@
      "proficiency": 37
     },
     {
-     "type": "FC",
-     "proficiency": 31
+     "type": "SI",
+     "proficiency": 29
     },
     {
-     "type": "SI",
-     "proficiency": 25
+     "type": "CH",
+     "proficiency": 23
     }
    ],
    "hidden": {
@@ -17547,8 +17547,8 @@
     "HLD": 58,
     "PFD": 45,
     "DEC": 53,
-    "VS_L": 44,
-    "VS_R": 59
+    "VS_L": 41,
+    "VS_R": 62
    },
    "fastballKmh": 141.1,
    "arsenal": [
@@ -17831,8 +17831,8 @@
     "HLD": 52,
     "PFD": 57,
     "DEC": 52,
-    "VS_L": 51,
-    "VS_R": 55
+    "VS_L": 48,
+    "VS_R": 58
    },
    "fastballKmh": 144.9,
    "arsenal": [
@@ -20374,8 +20374,8 @@
     "HLD": 61,
     "PFD": 46,
     "DEC": 63,
-    "VS_L": 54,
-    "VS_R": 56
+    "VS_L": 51,
+    "VS_R": 59
    },
    "fastballKmh": 142.5,
    "arsenal": [
@@ -20384,12 +20384,12 @@
      "proficiency": 45
     },
     {
-     "type": "FC",
-     "proficiency": 32
+     "type": "CH",
+     "proficiency": 31
     },
     {
-     "type": "CH",
-     "proficiency": 27
+     "type": "SI",
+     "proficiency": 28
     }
    ],
    "hidden": {
@@ -21645,8 +21645,8 @@
      "proficiency": 29
     },
     {
-     "type": "FS",
-     "proficiency": 39
+     "type": "CH",
+     "proficiency": 34
     }
    ],
    "hidden": {
@@ -23127,8 +23127,8 @@
     "HLD": 74,
     "PFD": 37,
     "DEC": 49,
-    "VS_L": 49,
-    "VS_R": 53
+    "VS_L": 46,
+    "VS_R": 56
    },
    "fastballKmh": 140.6,
    "arsenal": [
@@ -23137,12 +23137,12 @@
      "proficiency": 47
     },
     {
-     "type": "FC",
-     "proficiency": 30
+     "type": "CU",
+     "proficiency": 32
     },
     {
-     "type": "CU",
-     "proficiency": 28
+     "type": "SI",
+     "proficiency": 22
     }
    ],
    "hidden": {
@@ -25837,8 +25837,8 @@
     "HLD": 47,
     "PFD": 53,
     "DEC": 59,
-    "VS_L": 47,
-    "VS_R": 54
+    "VS_L": 44,
+    "VS_R": 57
    },
    "fastballKmh": 140.2,
    "arsenal": [
@@ -29354,8 +29354,8 @@
     "HLD": 40,
     "PFD": 49,
     "DEC": 45,
-    "VS_L": 43,
-    "VS_R": 53
+    "VS_L": 40,
+    "VS_R": 56
    },
    "fastballKmh": 141.6,
    "arsenal": [
@@ -29364,12 +29364,12 @@
      "proficiency": 49
     },
     {
-     "type": "FC",
-     "proficiency": 41
+     "type": "CH",
+     "proficiency": 45
     },
     {
-     "type": "FS",
-     "proficiency": 46
+     "type": "SL",
+     "proficiency": 36
     }
    ],
    "hidden": {
@@ -29638,8 +29638,8 @@
     "HLD": 56,
     "PFD": 47,
     "DEC": 52,
-    "VS_L": 47,
-    "VS_R": 56
+    "VS_L": 44,
+    "VS_R": 59
    },
    "fastballKmh": 141.9,
    "arsenal": [
@@ -29648,12 +29648,12 @@
      "proficiency": 42
     },
     {
-     "type": "FC",
-     "proficiency": 42
+     "type": "CH",
+     "proficiency": 41
     },
     {
-     "type": "CH",
-     "proficiency": 37
+     "type": "SI",
+     "proficiency": 35
     }
    ],
    "hidden": {
@@ -30375,8 +30375,8 @@
     "HLD": 42,
     "PFD": 56,
     "DEC": 56,
-    "VS_L": 47,
-    "VS_R": 55
+    "VS_L": 44,
+    "VS_R": 58
    },
    "fastballKmh": 143.7,
    "arsenal": [
@@ -30713,8 +30713,8 @@
     "HLD": 58,
     "PFD": 39,
     "DEC": 50,
-    "VS_L": 40,
-    "VS_R": 56
+    "VS_L": 37,
+    "VS_R": 59
    },
    "fastballKmh": 143.0,
    "arsenal": [
@@ -37569,8 +37569,8 @@
     "HLD": 46,
     "PFD": 58,
     "DEC": 45,
-    "VS_L": 55,
-    "VS_R": 55
+    "VS_L": 52,
+    "VS_R": 58
    },
    "fastballKmh": 142.7,
    "arsenal": [
@@ -37711,8 +37711,8 @@
     "HLD": 54,
     "PFD": 43,
     "DEC": 51,
-    "VS_L": 44,
-    "VS_R": 55
+    "VS_L": 41,
+    "VS_R": 58
    },
    "fastballKmh": 140.4,
    "arsenal": [
@@ -43192,8 +43192,8 @@
     "HLD": 55,
     "PFD": 42,
     "DEC": 49,
-    "VS_L": 44,
-    "VS_R": 56
+    "VS_L": 41,
+    "VS_R": 59
    },
    "fastballKmh": 144.8,
    "arsenal": [
@@ -44172,8 +44172,8 @@
     "HLD": 40,
     "PFD": 48,
     "DEC": 42,
-    "VS_L": 45,
-    "VS_R": 57
+    "VS_L": 42,
+    "VS_R": 60
    },
    "fastballKmh": 143.9,
    "arsenal": [
@@ -48716,8 +48716,8 @@
     "HLD": 49,
     "PFD": 52,
     "DEC": 40,
-    "VS_L": 48,
-    "VS_R": 48
+    "VS_L": 45,
+    "VS_R": 51
    },
    "fastballKmh": 140.3,
    "arsenal": [
@@ -49626,8 +49626,8 @@
     "HLD": 59,
     "PFD": 70,
     "DEC": 46,
-    "VS_L": 46,
-    "VS_R": 53
+    "VS_L": 43,
+    "VS_R": 56
    },
    "fastballKmh": 141.5,
    "arsenal": [
@@ -49636,12 +49636,12 @@
      "proficiency": 38
     },
     {
-     "type": "FC",
+     "type": "CH",
      "proficiency": 44
     },
     {
-     "type": "CH",
-     "proficiency": 40
+     "type": "SI",
+     "proficiency": 31
     }
    ],
    "hidden": {
@@ -50594,8 +50594,8 @@
     "HLD": 47,
     "PFD": 65,
     "DEC": 54,
-    "VS_L": 44,
-    "VS_R": 57
+    "VS_L": 41,
+    "VS_R": 60
    },
    "fastballKmh": 146.1,
    "arsenal": [
@@ -50604,12 +50604,12 @@
      "proficiency": 42
     },
     {
-     "type": "FS",
-     "proficiency": 41
+     "type": "CH",
+     "proficiency": 35
     },
     {
-     "type": "CH",
-     "proficiency": 31
+     "type": "SL",
+     "proficiency": 38
     }
    ],
    "hidden": {
@@ -51646,12 +51646,12 @@
      "proficiency": 37
     },
     {
-     "type": "FS",
-     "proficiency": 34
+     "type": "SL",
+     "proficiency": 35
     },
     {
-     "type": "FC",
-     "proficiency": 37
+     "type": "CH",
+     "proficiency": 30
     }
    ],
    "hidden": {
@@ -70487,8 +70487,8 @@
     "HLD": 42,
     "PFD": 55,
     "DEC": 33,
-    "VS_L": 51,
-    "VS_R": 54
+    "VS_L": 48,
+    "VS_R": 57
    },
    "fastballKmh": 142.7,
    "arsenal": [
@@ -130488,8 +130488,8 @@
     "HLD": 33,
     "PFD": 53,
     "DEC": 46,
-    "VS_L": 48,
-    "VS_R": 56
+    "VS_L": 45,
+    "VS_R": 59
    },
    "fastballKmh": 140.2,
    "arsenal": [
@@ -148666,8 +148666,8 @@
     "HLD": 46,
     "PFD": 35,
     "DEC": 55,
-    "VS_L": 40,
-    "VS_R": 54
+    "VS_L": 37,
+    "VS_R": 57
    },
    "fastballKmh": 138.9,
    "arsenal": [

@@ -160,8 +160,18 @@
      "heightCm": 400
     },
     {
+     "angleDeg": -33.75,
+     "distanceCm": 10850,
+     "heightCm": 400
+    },
+    {
      "angleDeg": -22.5,
-     "distanceCm": 11300,
+     "distanceCm": 11590,
+     "heightCm": 400
+    },
+    {
+     "angleDeg": -11.25,
+     "distanceCm": 12040,
      "heightCm": 400
     },
     {
@@ -170,8 +180,18 @@
      "heightCm": 400
     },
     {
+     "angleDeg": 11.25,
+     "distanceCm": 12040,
+     "heightCm": 400
+    },
+    {
      "angleDeg": 22.5,
-     "distanceCm": 11300,
+     "distanceCm": 11590,
+     "heightCm": 400
+    },
+    {
+     "angleDeg": 33.75,
+     "distanceCm": 10850,
      "heightCm": 400
     },
     {
@@ -215,26 +235,46 @@
    "foulTerritory": 0.95,
    "surface": "grass",
    "roof": "open",
-   "capacity": 20000,
+   "capacity": 17000,
    "fence": [
     {
      "angleDeg": -45,
      "distanceCm": 9900,
-     "heightCm": 350
+     "heightCm": 240
+    },
+    {
+     "angleDeg": -33.75,
+     "distanceCm": 10440,
+     "heightCm": 240
     },
     {
      "angleDeg": -22.5,
-     "distanceCm": 11200,
-     "heightCm": 350
+     "distanceCm": 11500,
+     "heightCm": 240
+    },
+    {
+     "angleDeg": -11.25,
+     "distanceCm": 11610,
+     "heightCm": 240
     },
     {
      "angleDeg": 0,
      "distanceCm": 12200,
-     "heightCm": 450
+     "heightCm": 240
+    },
+    {
+     "angleDeg": 11.25,
+     "distanceCm": 11450,
+     "heightCm": 240
     },
     {
      "angleDeg": 22.5,
-     "distanceCm": 10500,
+     "distanceCm": 11200,
+     "heightCm": 240
+    },
+    {
+     "angleDeg": 33.75,
+     "distanceCm": 10080,
      "heightCm": 800
     },
     {
@@ -489,27 +529,27 @@
     {
      "angleDeg": -45,
      "distanceCm": 9580,
-     "heightCm": 600
+     "heightCm": 480
     },
     {
      "angleDeg": -22.5,
-     "distanceCm": 11000,
-     "heightCm": 600
+     "distanceCm": 11300,
+     "heightCm": 480
     },
     {
      "angleDeg": 0,
-     "distanceCm": 11800,
-     "heightCm": 600
+     "distanceCm": 12100,
+     "heightCm": 480
     },
     {
      "angleDeg": 22.5,
-     "distanceCm": 11000,
-     "heightCm": 600
+     "distanceCm": 11300,
+     "heightCm": 480
     },
     {
      "angleDeg": 45,
      "distanceCm": 9580,
-     "heightCm": 600
+     "heightCm": 480
     }
    ],
    "monthlyTempC": [
@@ -555,18 +595,98 @@
      "heightCm": 330
     },
     {
-     "angleDeg": -22.5,
-     "distanceCm": 11600,
+     "angleDeg": -40,
+     "distanceCm": 10096,
      "heightCm": 330
     },
     {
-     "angleDeg": 0,
+     "angleDeg": -35,
+     "distanceCm": 10168,
+     "heightCm": 330
+    },
+    {
+     "angleDeg": -30,
+     "distanceCm": 10321,
+     "heightCm": 330
+    },
+    {
+     "angleDeg": -25,
+     "distanceCm": 10561,
+     "heightCm": 330
+    },
+    {
+     "angleDeg": -20,
+     "distanceCm": 10896,
+     "heightCm": 330
+    },
+    {
+     "angleDeg": -15,
+     "distanceCm": 11343,
+     "heightCm": 330
+    },
+    {
+     "angleDeg": -11,
+     "distanceCm": 11795,
+     "heightCm": 330
+    },
+    {
+     "angleDeg": -7.31,
      "distanceCm": 12300,
      "heightCm": 330
     },
     {
-     "angleDeg": 22.5,
-     "distanceCm": 11600,
+     "angleDeg": -3.7,
+     "distanceCm": 12225,
+     "heightCm": 330
+    },
+    {
+     "angleDeg": 0,
+     "distanceCm": 12200,
+     "heightCm": 330
+    },
+    {
+     "angleDeg": 3.7,
+     "distanceCm": 12225,
+     "heightCm": 330
+    },
+    {
+     "angleDeg": 7.31,
+     "distanceCm": 12300,
+     "heightCm": 330
+    },
+    {
+     "angleDeg": 11,
+     "distanceCm": 11795,
+     "heightCm": 330
+    },
+    {
+     "angleDeg": 15,
+     "distanceCm": 11343,
+     "heightCm": 330
+    },
+    {
+     "angleDeg": 20,
+     "distanceCm": 10896,
+     "heightCm": 330
+    },
+    {
+     "angleDeg": 25,
+     "distanceCm": 10561,
+     "heightCm": 330
+    },
+    {
+     "angleDeg": 30,
+     "distanceCm": 10321,
+     "heightCm": 330
+    },
+    {
+     "angleDeg": 35,
+     "distanceCm": 10168,
+     "heightCm": 330
+    },
+    {
+     "angleDeg": 40,
+     "distanceCm": 10096,
      "heightCm": 330
     },
     {
@@ -618,8 +738,18 @@
      "heightCm": 400
     },
     {
+     "angleDeg": -33.75,
+     "distanceCm": 10740,
+     "heightCm": 400
+    },
+    {
      "angleDeg": -22.5,
-     "distanceCm": 11300,
+     "distanceCm": 11500,
+     "heightCm": 400
+    },
+    {
+     "angleDeg": -11.25,
+     "distanceCm": 11860,
      "heightCm": 400
     },
     {
@@ -628,8 +758,18 @@
      "heightCm": 400
     },
     {
+     "angleDeg": 11.25,
+     "distanceCm": 11860,
+     "heightCm": 400
+    },
+    {
      "angleDeg": 22.5,
-     "distanceCm": 11300,
+     "distanceCm": 11500,
+     "heightCm": 400
+    },
+    {
+     "angleDeg": 33.75,
+     "distanceCm": 10740,
      "heightCm": 400
     },
     {

@@ -87,6 +87,7 @@ const FParkLook& LookOf(const kbu::domain::Stadium& S)
 #include "KbuGocheokSeats.inl"
 #include "KbuSuwonSeats.inl"
 #include "KbuDaejeonSeats.inl"
+#include "KbuGwangjuSeats.inl"
 
 template <typename T>
 T* Asset(const FString& Path) // 없으면 nullptr: 그때는 기본 도형으로 그린다
@@ -178,8 +179,9 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 	const bool bGocheok = Fits(Stadium, "kbo:stadium_gocheok", GocheokFence) && Asset<UStaticMesh>(TEXT("Gocheok/SM_Gocheok_Shell")) != nullptr;
 	const bool bSuwon = Fits(Stadium, "kbo:stadium_suwon", SuwonFence) && Asset<UStaticMesh>(TEXT("Suwon/SM_Suwon_Shell")) != nullptr && Asset<UStaticMesh>(TEXT("Landers/SM_Leafy")) != nullptr; // 나무는 랜더스필드 것을 쓴다
 	const bool bDaejeon = Fits(Stadium, "kbo:stadium_daejeon", DaejeonFence) && Asset<UStaticMesh>(TEXT("Daejeon/SM_Daejeon_Shell")) != nullptr && Asset<UStaticMesh>(TEXT("Landers/SM_Leafy")) != nullptr;
+	const bool bGwangju = Fits(Stadium, "kbo:stadium_gwangju", GwangjuFence) && Asset<UStaticMesh>(TEXT("Gwangju/SM_Gwangju_Shell")) != nullptr && Asset<UStaticMesh>(TEXT("Landers/SM_Leafy")) != nullptr;
 	const bool bChangwon = Fits(Stadium, "kbo:stadium_changwon", ChangwonFence) && Asset<UStaticMesh>(TEXT("Changwon/SM_Changwon_Shell")) != nullptr;
-	Kind = bJamsil ? 1 : bNewJamsil ? 2 : bLanders ? 3 : bDaegu ? 4 : bSajik ? 5 : bGocheok ? 6 : bSuwon ? 7 : bDaejeon ? 8 : bChangwon ? 9 : 0;
+	Kind = bJamsil ? 1 : bNewJamsil ? 2 : bLanders ? 3 : bDaegu ? 4 : bSajik ? 5 : bGocheok ? 6 : bSuwon ? 7 : bDaejeon ? 8 : bChangwon ? 9 : bGwangju ? 10 : 0;
 	const bool bModel = Kind != 0;
 
 	const FLinearColor Grass(0.035f, 0.150f, 0.030f);
@@ -218,6 +220,12 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 		InLook = Asset<UMaterialInterface>(TEXT("Materials/MI_cwinfield"));
 		DirtLook = Asset<UMaterialInterface>(TEXT("Materials/MI_cwdirt"));
 	}
+	if (bGwangju) // 천연잔디와 붉은 갈색 흙
+	{
+		GrassLook = LightLook = Asset<UMaterialInterface>(TEXT("Materials/MI_gjfieldgrass"));
+		InLook = Asset<UMaterialInterface>(TEXT("Materials/MI_gjfieldin"));
+		DirtLook = Asset<UMaterialInterface>(TEXT("Materials/MI_gjfielddirt"));
+	}
 	if (bDaejeon) // 천연잔디와 붉은 갈색 흙
 	{
 		GrassLook = LightLook = Asset<UMaterialInterface>(TEXT("Materials/MI_djfieldgrass"));
@@ -252,7 +260,7 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 		const double X = -3000.0 + I * 900.0;
 		if (Look.Mow == EMow::Across || bGocheok)
 		{
-			Slab(Cube, FVector2D(X, 0), 900, bNewJamsil ? 13200 : bLanders || bSuwon || bDaejeon ? 13440 : bJamsil || bGocheok ? 14900 : 23000, 0, I % 2 == 0 ? Grass : Light);
+			Slab(Cube, FVector2D(X, 0), 900, bNewJamsil ? 13200 : bLanders || bSuwon || bDaejeon || bGwangju ? 13440 : bJamsil || bGocheok ? 14900 : 23000, 0, I % 2 == 0 ? Grass : Light);
 		}
 		else
 		{
@@ -273,7 +281,7 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 		// 파울 지역은 다시 잔디로 덮는다: 파울 라인 방향으로 길고, 라인에서 90cm 바깥부터 (랜더스필드는 흙 띠가 넓고, 그 바깥을 모형의 인조잔디가 덮는다)
 		const FVector2D Along(Root, Side * Root);
 		const FVector2D Out(-Root, Side * Root);
-		Slab(Cube, Along * 2000.0 + Out * (bLanders || bSuwon || bDaejeon ? 1770.0 : 1590.0), 7000, 3000, 2, Grass, Side * 45.0);
+		Slab(Cube, Along * 2000.0 + Out * (bLanders || bSuwon || bDaejeon || bGwangju ? 1770.0 : 1590.0), 7000, 3000, 2, Grass, Side * 45.0);
 	}
 	if (bDaejeon) // 홈 둘레는 잔디: 흙은 홈 원과 베이스 둘레에만 [사진]
 	{
@@ -282,7 +290,7 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 	const auto First = kbu::match::BasePoint(1);
 	Slab(Cube, FVector2D(First.y, 0), 2440, 2440, 2, Light, 45.0, InLook);
 	Slab(Cylinder, FVector2D::ZeroVector, 800, 800, 3, Dirt);
-	Slab(Cylinder, FVector2D(1844, 0), 550, 550, 4, Dirt, 0.0, bLanders || bGocheok || bSuwon || bDaejeon ? Asset<UMaterialInterface>(bLanders ? TEXT("Materials/MI_lanfieldmound") : bSuwon ? TEXT("Materials/MI_swfieldmound") : bDaejeon ? TEXT("Materials/MI_djfieldmound") : TEXT("Materials/MI_gcfieldmound")) : nullptr);
+	Slab(Cylinder, FVector2D(1844, 0), 550, 550, 4, Dirt, 0.0, bLanders || bGocheok || bSuwon || bDaejeon || bGwangju ? Asset<UMaterialInterface>(bLanders ? TEXT("Materials/MI_lanfieldmound") : bSuwon ? TEXT("Materials/MI_swfieldmound") : bDaejeon ? TEXT("Materials/MI_djfieldmound") : bGwangju ? TEXT("Materials/MI_gjfieldmound") : TEXT("Materials/MI_gcfieldmound")) : nullptr);
 	Slab(Cube, FVector2D(1844, 0), 15, 61, 8, Chalk); // 투수판
 	for (int32 B = 1; B < 4; ++B)
 	{
@@ -352,7 +360,7 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 		{
 			const FVector2D End(P->distanceCm * FMath::Cos(FMath::DegreesToRadians(double(P->angleDeg))), P->distanceCm * FMath::Sin(FMath::DegreesToRadians(double(P->angleDeg))));
 			Slab(Cube, End * 0.5 + End.GetSafeNormal() * 60.0, End.Size() - 120.0, 12, 6, Chalk, P->angleDeg);
-			if (!bSquare && !bGocheok && !bSuwon && !bDaejeon) // 모형에 25m 폴대가 들어 있다
+			if (!bSquare && !bGocheok && !bSuwon && !bDaejeon && !bGwangju) // 모형에 25m 폴대가 들어 있다
 			{
 				Add(Cylinder, FVector(End.X, End.Y, 900.0), FVector(0.2, 0.2, 18.0), FLinearColor(0.85f, 0.60f, 0.02f));
 			}
@@ -565,9 +573,10 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 	const bool bChangwon = IsChangwon();
 	const bool bSuwon = IsSuwon();
 	const bool bDaejeon = IsDaejeon();
+	const bool bGwangju = IsGwangju();
 	for (const TCHAR* Name : {TEXT("Shell"), TEXT("Field"), TEXT("City")})
 	{
-		if (UStaticMesh* Mesh = Asset<UStaticMesh>(FString(bChangwon ? TEXT("Changwon/SM_Changwon_") : bDaejeon ? TEXT("Daejeon/SM_Daejeon_") : bSuwon ? TEXT("Suwon/SM_Suwon_") : bSajik ? TEXT("Sajik/SM_Sajik_") : bLanders ? TEXT("Landers/SM_Landers_") : bDaegu ? TEXT("Daegu/SM_Daegu_") : bGocheok ? TEXT("Gocheok/SM_Gocheok_") : bNewJamsil ? TEXT("NewJamsil/SM_NewJamsil_") : TEXT("Jamsil/SM_Jamsil_")) + Name))
+		if (UStaticMesh* Mesh = Asset<UStaticMesh>(FString(bChangwon ? TEXT("Changwon/SM_Changwon_") : bGwangju ? TEXT("Gwangju/SM_Gwangju_") : bDaejeon ? TEXT("Daejeon/SM_Daejeon_") : bSuwon ? TEXT("Suwon/SM_Suwon_") : bSajik ? TEXT("Sajik/SM_Sajik_") : bLanders ? TEXT("Landers/SM_Landers_") : bDaegu ? TEXT("Daegu/SM_Daegu_") : bGocheok ? TEXT("Gocheok/SM_Gocheok_") : bNewJamsil ? TEXT("NewJamsil/SM_NewJamsil_") : TEXT("Jamsil/SM_Jamsil_")) + Name))
 		{
 			auto* Part = NewObject<UStaticMeshComponent>(this);
 			Place(Part, Mesh, FCString::Strcmp(Name, TEXT("Field")) != 0);
@@ -657,7 +666,7 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 	const FLinearColor Shirts[] = {HomeColor, FColor(236, 236, 232), FColor(44, 46, 54), FColor(128, 134, 142), FColor(60, 84, 128), FColor(176, 60, 56), FColor(196, 176, 140)};
 	FRandomStream Random(2026);
 	static const bool bCrowd = FParse::Param(FCommandLine::Get(), TEXT("KbuCrowd")); // 지금은 빈 구장이 기본이다
-	const double MiddleX = bNewJamsil ? 6600.0 : bLanders || bGocheok || bSuwon || bDaejeon ? 4500.0 : bSajik || bChangwon ? 4000.0 : 4360.0;
+	const double MiddleX = bNewJamsil ? 6600.0 : bLanders || bGocheok || bSuwon || bDaejeon || bGwangju ? 4500.0 : bSajik || bChangwon ? 4000.0 : 4360.0;
 	FRandomStream Mix(2027);
 	const auto AddRow = [&](const int16* R, int32 Paint, bool bMixed) // bMixed: Paint 는 붉은 의자의 비율(%)
 	{
@@ -669,9 +678,9 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		const double Yaw = FMath::RadiansToDegrees(FMath::Atan2(Face.Y, Face.X));
 		for (int32 I = 0; I < R[6]; ++I)
 		{
-			const FTransform At(FRotator(0.0, Yaw, 0.0), FMath::Lerp(A, B, R[6] > 1 ? double(I) / (R[6] - 1) : 0.0), bSajik ? FVector(1.35, 1.15, 1.15) : FVector(bLanders || bSuwon || bDaejeon || bChangwon ? 1.08 : bGocheok ? 1.03 : 1.0)); // 사직 의자는 등받이가 넓다
+			const FTransform At(FRotator(0.0, Yaw, 0.0), FMath::Lerp(A, B, R[6] > 1 ? double(I) / (R[6] - 1) : 0.0), bSajik ? FVector(1.35, 1.15, 1.15) : FVector(bLanders || bSuwon || bDaejeon || bGwangju || bChangwon ? 1.08 : bGocheok ? 1.03 : 1.0)); // 사직 의자는 등받이가 넓다
 			const bool bTaken = bCrowd && Random.FRand() < 0.86f;
-			Spots.FindOrAdd(FString::Printf(TEXT("SM_Chair%s %d"), bTaken || bLanders || bGocheok || bSuwon || bDaejeon ? TEXT("Down") : TEXT("Up"), !bMixed ? Paint : Paint > 100 ? 2 : Mix.FRand() * 100.0f < Paint ? 1 : 0)).Add(At);
+			Spots.FindOrAdd(FString::Printf(TEXT("SM_Chair%s %d"), bTaken || bLanders || bGocheok || bSuwon || bDaejeon || bGwangju ? TEXT("Down") : TEXT("Up"), !bMixed ? Paint : Paint > 100 ? 2 : Mix.FRand() * 100.0f < Paint ? 1 : 0)).Add(At);
 			if (bTaken)
 			{
 				const float Pick = Random.FRand();
@@ -686,13 +695,13 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 	{
 		Spots.FindOrAdd(Name).Add(FTransform(FRotator(0.0, Random.FRandRange(0.0f, 360.0f), 0.0), FVector(T[0] * 100.0, T[1] * 100.0, Z), FVector(T[2] / 100.0)));
 	};
-	if (bLanders || bSuwon || bDaejeon)
+	if (bLanders || bSuwon || bDaejeon || bGwangju)
 	{
-		for (const auto& R : (bDaejeon ? TArrayView<const int16[8]>(DaejeonRows) : bSuwon ? TArrayView<const int16[8]>(SuwonRows) : TArrayView<const int16[8]>(LandersRows)))
+		for (const auto& R : (bGwangju ? TArrayView<const int16[8]>(GwangjuRows) : bDaejeon ? TArrayView<const int16[8]>(DaejeonRows) : bSuwon ? TArrayView<const int16[8]>(SuwonRows) : TArrayView<const int16[8]>(LandersRows)))
 		{
 			AddRow(R, R[7], false);
 		}
-		for (const auto& T : (bDaejeon ? TArrayView<const int16[5]>(DaejeonTrees) : bSuwon ? TArrayView<const int16[5]>(SuwonTrees) : TArrayView<const int16[5]>(LandersTrees)))
+		for (const auto& T : (bGwangju ? TArrayView<const int16[5]>(GwangjuTrees) : bDaejeon ? TArrayView<const int16[5]>(DaejeonTrees) : bSuwon ? TArrayView<const int16[5]>(SuwonTrees) : TArrayView<const int16[5]>(LandersTrees)))
 		{
 			const int16 Flat[] = {T[0], T[1], T[3]};
 			AddTree(Flat, T[2] * 10.0, *FString::Printf(TEXT("%s %d"), T[4] == 1 ? TEXT("SM_Pine") : T[4] == 2 ? TEXT("SM_Redpine") : T[4] == 3 ? TEXT("SM_Shrub") : T[4] == 4 ? TEXT("SM_Bloom") : (T[0] * 7 + T[1]) % 2 ? TEXT("SM_LeafyB") : TEXT("SM_Leafy"), FMath::Square(T[0]) + FMath::Square(T[1]) < 155 * 155 ? 1 : 0)); // 구장 안의 나무(1)는 밤에 조명을 받는다
@@ -777,6 +786,7 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 
 	const TCHAR* SuwonPaint[] = {TEXT("9C2A37"), TEXT("B5626C"), TEXT("6E1E2A"), TEXT("1C1C20"), TEXT("922834")}; // 빨강, 분홍(바랜 빨강), 짙은 빨강, 검정(응원지정석), 위층 빨강
 	const TCHAR* DaejeonPaint[] = {TEXT("27324C"), TEXT("2E3A55"), TEXT("1E2536"), TEXT("1A1F2B"), TEXT("2B3752")}; // 남색, 옅은 남색, 탁자석, 응원석, 위층 남색
+	const TCHAR* GwangjuPaint[] = {TEXT("EA4A3A"), TEXT("ECD8D2"), TEXT("7A2430"), TEXT("1C1C20"), TEXT("E6463A")}; // 빨강, 바랜 빨강, 탁자석, 검정, 위층 빨강
 	const TCHAR* GocheokPaint[] = {TEXT("5F8489"), TEXT("4A6C72"), TEXT("4A3030")}; // 청록, 짙은 청록, 클럽석의 짙은 갈색
 	for (const auto& [Key, At] : Spots)
 	{
@@ -798,23 +808,34 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		Part->SetLightingChannels(!bPlant || C == 1, bPlant && C == 0, false);
 		if (!bPlant)
 		{
-			if ((bSuwon || bDaejeon) && !Name.Contains(TEXT("Fan"))) // 플라스틱 의자의 은은한 반사와 의자마다 다른 바랜 정도
+			if ((bSuwon || bDaejeon || bGwangju) && !Name.Contains(TEXT("Fan"))) // 플라스틱 의자의 은은한 반사와 의자마다 다른 바랜 정도
 			{
 				UMaterialInstanceDynamic* Seat = Part->CreateDynamicMaterialInstance(0);
 				Seat->SetScalarParameterValue(TEXT("InstanceAmount"), 0.10f);
-				Seat->SetScalarParameterValue(TEXT("Roughness"), bDaejeon ? 0.34f : 0.42f);
-				Seat->SetScalarParameterValue(TEXT("Specular"), bDaejeon ? 0.7f : 0.6f);
+				Seat->SetScalarParameterValue(TEXT("Roughness"), bDaejeon || bGwangju ? 0.34f : 0.42f);
+				Seat->SetScalarParameterValue(TEXT("Specular"), bDaejeon || bGwangju ? 0.7f : 0.6f);
 			}
 			if (bGocheok) // 의자마다 조금씩 바랜 정도가 다르다
 			{
 				Part->CreateDynamicMaterialInstance(0)->SetScalarParameterValue(TEXT("InstanceAmount"), 0.08f);
 			}
-			Part->CreateDynamicMaterialInstance(0)->SetVectorParameterValue(TEXT("Color"), Name.Contains(TEXT("Fan")) ? Shirts[C] : FLinearColor(FColor::FromHex(bChangwon ? ChangwonPaint[C] : bDaejeon ? DaejeonPaint[C] : bSuwon ? SuwonPaint[C] : bSajik ? SajikPaint[C] : bLanders ? LandersPaint[C] : bDaegu ? DaeguPaint[C] : bGocheok ? GocheokPaint[C] : bNewJamsil ? NewJamsilPaint[C] : JamsilPaint[C])));
+			Part->CreateDynamicMaterialInstance(0)->SetVectorParameterValue(TEXT("Color"), Name.Contains(TEXT("Fan")) ? Shirts[C] : FLinearColor(FColor::FromHex(bChangwon ? ChangwonPaint[C] : bGwangju ? GwangjuPaint[C] : bDaejeon ? DaejeonPaint[C] : bSuwon ? SuwonPaint[C] : bSajik ? SajikPaint[C] : bLanders ? LandersPaint[C] : bDaegu ? DaeguPaint[C] : bGocheok ? GocheokPaint[C] : bNewJamsil ? NewJamsilPaint[C] : JamsilPaint[C])));
 		}
 		Part->RegisterComponent();
 		Part->AddInstances(At, false);
 	}
 
+	if (bGwangju) // 가운데 큰 전광판 35m x 16m
+	{
+		Screen->SetDrawSize(FVector2D(2060.0, 942.0));
+		Screen->SetRelativeLocationAndRotation(FVector(GwangjuBoard[0], GwangjuBoard[1], GwangjuBoard[2]) + FRotator(0.0, GwangjuBoard[3], 0.0).Vector() * 5.0, FRotator(0.0, GwangjuBoard[3], 0.0));
+		Screen->SetRelativeScale3D(FVector(3500.0 / 2060.0));
+		if (!Screen->GetSlateWidget())
+		{
+			Screen->SetSlateWidget(MakeKbuBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), true));
+		}
+		return;
+	}
 	if (bDaejeon) // 좌중간 큰 전광판 40m x 17m
 	{
 		Screen->SetDrawSize(FVector2D(2060.0, 876.0));

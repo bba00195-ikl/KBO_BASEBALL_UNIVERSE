@@ -306,7 +306,7 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			FVector From;
 			FVector To;
 			double Fov;
-		} Seats[9][14] = {{
+		} Seats[10][14] = {{
 			{FVector(-7500.0, 0.0, 5200.0), FVector(6000.0, 0.0, 300.0), 78.0},
 			{FVector(27500.0, 0.0, 17500.0), FVector(5200.0, 0.0, 0.0), 50.0},   // 외야 위 항공
 			{FVector(-3900.0, 900.0, 2080.0), FVector(9000.0, -600.0, 500.0), 88.0}, // 홈 뒤 3층
@@ -410,10 +410,23 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			{FVector(5600.0, -7900.0, 1150.0), FVector(11500.0, -2500.0, 700.0), 80.0}, // 좌익 불펜과 잔디석
 			{FVector(2300.0, 250.0, 26000.0), FVector(2400.0, 250.0, 0.0), 72.0},       // 바로 위: 위 사진처럼 홈 뒤 건물까지 다 들어오게
 			{FVector(2600.0, 0.0, 450.0), FVector(-2600.0, 0.0, 1300.0), 86.0},         // 포수 뒤와 위층
+			}, { // 광주-기아 챔피언스필드. 1 은 홈 뒤 위층 가운데
+			{FVector(-4900.0, 0.0, 2300.0), FVector(10000.0, 0.0, 300.0), 95.0},
+			{FVector(-21000.0, -13000.0, 21000.0), FVector(4000.0, 0.0, 0.0), 58.0},      // 항공
+			{FVector(3600.0, -400.0, 170.0), FVector(14000.0, 0.0, 1250.0), 40.0},       // 가운데 전광판: 실제 사진처럼 외야 잔디에서
+			{FVector(1500.0, 4000.0, 800.0), FVector(10000.0, -8000.0, 600.0), 76.0},    // 좌익 외야석
+			{FVector(-10500.0, 0.0, 700.0), FVector(-7000.0, 0.0, 1500.0), 74.0},        // 정문
+			{FVector(-500.0, 6200.0, 3000.0), FVector(-6000.0, 0.0, 4000.0), 80.0},      // 지붕 밑
+			{FVector(-1500.0, -200.0, 170.0), FVector(9000.0, 300.0, 900.0), 80.0},      // 홈 뒤 그라운드
+			{FVector(1500.0, 250.0, 420.0), FVector(-2600.0, -60.0, 640.0), 72.0},       // 포수 뒤 관중석
+			{FVector(-6000.0, -4000.0, 3000.0), FVector(700000.0, 900000.0, 60000.0), 40.0}, // 우익 너머 무등산
+			{FVector(-2450.0, 0.0, 1300.0), FVector(-700.0, 0.0, 0.0), 70.0},            // 홈 뒤 잔디
+			{FVector(2000.0, -6200.0, 2500.0), FVector(3000.0, 6000.0, 300.0), 95.0},    // 3루 위층 끝에서 1루 쪽: 실제 파노라마 사진과 같은 시점
+			{FVector(6000.0, 0.0, 60000.0), FVector(6100.0, 0.0, 0.0), 72.0},            // 바로 위: 위성 사진과 같은 구도 (위가 중견수 쪽)
 		}};
 		const TActorIterator<AKbuStadium> Park(GetWorld());
 		const int32 Kind = Park ? Park->ModelKind() : 0;
-		const auto& Seat = Seats[FMath::Max(Kind, 1) - 1][FMath::Clamp(Tour, 1, Kind == 8 ? 14 : Kind == 4 || Kind == 7 ? 11 : Kind == 5 ? 9 : 10) - 1];
+		const auto& Seat = Seats[FMath::Max(Kind, 1) - 1][FMath::Clamp(Tour, 1, Kind == 8 ? 14 : Kind == 10 ? 12 : Kind == 4 || Kind == 7 ? 11 : Kind == 5 ? 9 : 10) - 1];
 		Shot = 101;
 		From = Seat.From;
 		To = Seat.To;

@@ -278,7 +278,7 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			Fov = 7.5;
 		}
 	}
-	static const TArray<int32> Tours = [] // 화면 확인용: 구장 전체 (1~11 자리). 여러 개면 -KbuShots 의 차례대로 (예: -KbuTour=1,4,9)
+	static const TArray<int32> Tours = [] // 화면 확인용: 구장 전체 (1~14 자리). 여러 개면 -KbuShots 의 차례대로 (예: -KbuTour=1,4,9)
 	{
 		TArray<int32> Out;
 		FString Text;
@@ -306,7 +306,7 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			FVector From;
 			FVector To;
 			double Fov;
-		} Seats[8][11] = {{
+		} Seats[8][14] = {{
 			{FVector(-7500.0, 0.0, 5200.0), FVector(6000.0, 0.0, 300.0), 78.0},
 			{FVector(27500.0, 0.0, 17500.0), FVector(5200.0, 0.0, 0.0), 50.0},   // 외야 위 항공
 			{FVector(-3900.0, 900.0, 2080.0), FVector(9000.0, -600.0, 500.0), 88.0}, // 홈 뒤 3층
@@ -396,10 +396,13 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			{FVector(1500.0, 250.0, 420.0), FVector(-2600.0, -60.0, 640.0), 72.0},       // 포수 뒤 관중석
 			{FVector(-6200.0, 4000.0, 3200.0), FVector(4000.0, 6000.0, 3000.0), 80.0},   // 1루 위층 차양
 			{FVector(-2450.0, 0.0, 1300.0), FVector(-700.0, 0.0, 0.0), 70.0},            // 홈 뒤 잔디
+			{FVector(-11700.0, -1100.0, 200.0), FVector(-8200.0, 400.0, 1100.0), 68.0},     // 정문과 타자 조형물
+			{FVector(3550.0, -8800.0, 2520.0), FVector(9200.0, -9400.0, 800.0), 102.0},  // 3루 4층 끝 인피니티 풀
+			{FVector(27500.0, 3500.0, 17500.0), FVector(-1000.0, -1500.0, 0.0), 68.0},       // 외야 너머 항공 (돔과 큰 길)
 		}};
 		const TActorIterator<AKbuStadium> Park(GetWorld());
 		const int32 Kind = Park ? Park->ModelKind() : 0;
-		const auto& Seat = Seats[FMath::Max(Kind, 1) - 1][FMath::Clamp(Tour, 1, Kind == 4 || Kind == 7 || Kind == 8 ? 11 : Kind == 5 ? 9 : 10) - 1];
+		const auto& Seat = Seats[FMath::Max(Kind, 1) - 1][FMath::Clamp(Tour, 1, Kind == 8 ? 14 : Kind == 4 || Kind == 7 ? 11 : Kind == 5 ? 9 : 10) - 1];
 		Shot = 101;
 		From = Seat.From;
 		To = Seat.To;

@@ -205,6 +205,42 @@ else:
     mel.recompile_material(glass)
     lib.save_loaded_asset(glass)
 
+if lib.does_asset_exist(f"{ROOT}/Materials/M_KbuWater"):
+    water = lib.load_asset(f"{ROOT}/Materials/M_KbuWater")
+else:   # 찰랑이는 물: 여러 방향·크기의 물결을 시간에 따라 흘려 만든 기울기 (메시는 평평하다)
+    water = new_material("M_KbuWater")
+    g = Graph(water)
+    mask = g.node("ComponentMask", r=True, g=True, b=False, a=False)
+    g.link(g.node("WorldPosition"), mask)
+    pos = g.op("Multiply", mask, g.scalar("Scale", 0.01))
+    clock = g.op("Multiply", g.node("Time"), g.scalar("Speed", 1.0))
+    nx = ny = None
+    for dx, dy, k, spd, amp in ((0.88, 0.47, 0.55, 0.35, 0.10), (-0.39, 0.92, 0.9, 0.5, 0.08), (0.62, -0.78, 1.7, 0.8, 0.06), (-0.95, -0.30, 3.1, 1.2, 0.045), (0.20, 0.98, 5.3, 1.7, 0.03), (0.71, 0.70, 8.9, 2.3, 0.02), (-0.6, 0.8, 13.0, 3.1, 0.012)):
+        d = g.node("Constant2Vector", r=dx, g=dy)
+        phase = g.op("Add", g.op("Multiply", g.op("DotProduct", pos, d), g.const(k)), g.op("Multiply", clock, g.const(spd)))
+        c = g.node("Cosine", period=1.0)
+        g.link(phase, c)
+        c = g.op("Multiply", c, g.const(amp))
+        x, y = g.op("Multiply", c, g.const(dx)), g.op("Multiply", c, g.const(dy))
+        nx, ny = (x, y) if nx is None else (g.op("Add", nx, x), g.op("Add", ny, y))
+    amount = g.scalar("Ripple", 1.0)
+    xy = g.node("AppendVector")
+    g.link(g.op("Multiply", nx, amount), xy, "A")
+    g.link(g.op("Multiply", ny, amount), xy, "B")
+    n3 = g.node("AppendVector")
+    g.link(xy, n3, "A")
+    g.link(g.const(1.0), n3, "B")
+    norm = g.node("Normalize")
+    g.link(n3, norm)
+    g.out(norm, P.MP_NORMAL)
+    color = g.node("VectorParameter", parameter_name="Color", default_value=unreal.LinearColor(0.1, 0.5, 0.55, 1))
+    g.out(color, P.MP_BASE_COLOR)
+    g.out(g.scalar("Roughness", 0.03), P.MP_ROUGHNESS)
+    g.out(g.scalar("Specular", 0.9), P.MP_SPECULAR)
+    g.out(g.op("Multiply", color, g.scalar("Glow", 0.12)), P.MP_EMISSIVE_COLOR)
+    mel.recompile_material(water)
+    lib.save_loaded_asset(water)
+
 leaf = None
 if PARK == "Landers" and os.environ.get("KBU_STADIUM_ALL") == "ground":
     lib.delete_asset(f"{ROOT}/Materials/M_KbuLeaf")
@@ -340,7 +376,7 @@ OF = dict(truss="metal", fascia="metal", kbo_red="paint", kbo_dark="paint", kbo_
 
 
 OF.update({"sw" + k[3:]: v for k, v in list(OF.items()) if re.match("lan(?!e$)", k)}, swlawn="grass", swteal="paint", swwood="paint", swbrick="concrete", swroofb="metal", swscreen="paint", swneon="paint", swtenta="cloth", swtentb="cloth", swtentc="cloth", swkta="paint", swktb="paint", swswap="paint")
-OF.update({"dj" + k[2:]: v for k, v in list(OF.items()) if k.startswith("sw")}, djglassd="glass", djglassb="glass", djcanopy="metal", djcanopyb="metal", djsteel2="metal", djsilver="metal", djframe="metal", djpath="dirt", djhill="grass", djhillb="grass", djhillc="paint")
+OF.update({"dj" + k[2:]: v for k, v in list(OF.items()) if k.startswith("sw")}, djglassd="glass", djglassb="glass", djcanopy="metal", djcanopyb="metal", djsteel2="metal", djsilver="metal", djframe="metal", djpath="dirt", djroad="road", djdeck="concrete", djroofl="concrete", djsidewalk="concrete", djhill="grass", djhillb="grass", djhillc="paint")
 OF.update({"sajcar" + k: "plastic" for k in ("white", "silver", "gray", "black", "navy", "blue", "red", "yellow", "green", "tyre", "lamp", "tail", "plate")}, sajcarglass="glass", sajcarhub="metal")
 OF.update({"saj" + k: v for k, v in dict(trunk="dirt", truss="paint", gold="paint", mint="paint", orange="cloth", violet="paint", maroon="paint", pad="cloth", green="paint", track="dirt", wall="concrete", navy="paint", red="paint", rubber="paint", rim="concrete", stage="concrete", plush="cloth", pool="metal", gym="metal", gymroof="metal", shell="cloth", deck="concrete",
                                          asphalt="road", wood="grass", far="grass", city="road", clay="dirt", apt="concrete", aptb="concrete", aptc="concrete", rooftop="concrete", roofgray="concrete", brick="concrete", glass="glass",
@@ -649,6 +685,14 @@ def daejeon_material(key, color):
     ground = dict(Specular=0.15, MacroAmount=0.20, FarAmount=0.10, MidAmount=0.12)
     if key == "djclear":
         return instance(key, glass, color, Opacity=0.10)
+    if key == "djglasst":   # 정문 큰 유리: 안의 층과 등이 비친다
+        return instance(key, glass, color, Opacity=0.28)
+    if key.startswith("djfloat") or key.startswith("djmane"):   # 비닐 튜브: 윤이 나고 밝다
+        return instance(key, base_mesh, color, "paint", Roughness=0.22, Specular=0.7, Glow=0.08, MacroAmount=0.0, FarAmount=0.0, DetailAmount=0.0, BumpAmount=0.0)
+    if key == "djlampw":    # 천장 등·가로등
+        return instance(key, base_mesh, color, "paint", Glow=1.2, Roughness=0.6, MacroAmount=0.0, DetailAmount=0.0)
+    if key == "djroomb":    # 유리 너머 안쪽 벽
+        return instance(key, base_mesh, color, "paint", Glow=0.2, Roughness=0.8, MacroAmount=0.05, DetailAmount=0.2)
     if key in ("djgrassa", "djgrassb", "djtrack", "djdrag", "djdry", "djwet", "djrake", "djtrackb", "djpath"):
         mi = instance(key, base_world, color, OF[key], **({"DetailAmount": 1.5, "BumpAmount": 1.4} if key.startswith("djgrass") else {}), **ground)
         if key.startswith("djgrass"):
@@ -692,8 +736,30 @@ def daejeon_material(key, color):
         return instance(key, base_mesh, color, "metal", Metallic=0.75, Roughness=0.42, Specular=0.5, MacroAmount=0.3, DetailAmount=0.8)
     if key in ("djplate", "djnumber"):   # 매끈하게 칠한 판과 숫자
         return instance(key, base_mesh, color, "paint", Roughness=0.38, MacroAmount=0.04, FarAmount=0.0, DetailAmount=0.15, BumpAmount=0.1)
+    if key == "djstone":    # 광택 있는 검은 돌 받침
+        return instance(key, base_mesh, color, "paint", Roughness=0.12, Specular=0.9, MacroAmount=0.05, DetailAmount=0.15, BumpAmount=0.05)
+    if key == "djnavy2":    # 조형물의 광택 남색 금속
+        return instance(key, base_mesh, color, "metal", Metallic=0.6, Roughness=0.2, Specular=0.8, MacroAmount=0.03, DetailAmount=0.1)
+    if key == "djroofs":    # 얇은 은회색 금속 지붕
+        return instance(key, base_mesh, color, "metal", Metallic=0.5, Roughness=0.4, Specular=0.6, MacroAmount=0.05, DetailAmount=0.2)
+    if key == "djpool":     # 인피니티 풀의 물: 하늘이 비치고 바람에 찰랑인다
+        return instance(key, water, color, Roughness=0.02, Specular=0.8, Glow=0.05, Ripple=0.2)
+    if key == "djtile":     # 수영장 타일
+        return instance(key, base_mesh, color, "paint", Roughness=0.25, Specular=0.6, MacroAmount=0.06, DetailAmount=0.6, BumpAmount=0.4)
+    if key == "djgold":     # 금색 타자 조각
+        return instance(key, base_mesh, color, "metal", Metallic=0.9, Roughness=0.35, Specular=0.6, MacroAmount=0.05, DetailAmount=0.2)
+    if key in ("djfacade", "djfacadeb"):   # 정문의 짙은 남회색 판과 밝은 줄
+        return instance(key, base_mesh, color, "paint", Roughness=0.45, Specular=0.45, MacroAmount=0.08, FarAmount=0.05, DetailAmount=0.3, BumpAmount=0.2)
+    if key == "djglassg":   # 정문 유리: 안이 비쳐 보이게 반사를 줄인다
+        return instance(key, base_mesh, color, "paint", Roughness=0.3, Specular=0.4, MacroAmount=0.05, FarAmount=0.0, DetailAmount=0.05, BumpAmount=0.0)
+    if key.startswith("djauto"):   # 차: 광택 칠
+        return instance(key, base_mesh, color, "paint", Roughness=0.25, Specular=0.7, MacroAmount=0.05, DetailAmount=0.1)
+    if key == "djdomes":    # 체육관 돔: 청회색 금속 지붕
+        return instance(key, base_mesh, color, "metal", Metallic=0.4, Roughness=0.45, Specular=0.5, MacroAmount=0.1, DetailAmount=0.3)
+    if key == "djroom":     # 유리 너머 불 켜진 실내
+        return instance(key, base_mesh, color, "paint", Glow=0.35, Roughness=0.8, MacroAmount=0.05, DetailAmount=0.2)
     if key == "djsilver":   # 스테인리스 독수리와 불꽃 조형물
-        return instance(key, base_mesh, color, "metal", Metallic=0.85, Roughness=0.32, Specular=0.6, MacroAmount=0.05, DetailAmount=0.2)
+        return instance(key, base_mesh, color, "metal", Metallic=0.85, Roughness=0.18, Specular=0.6, MacroAmount=0.0, FarAmount=0.0, DetailAmount=0.05, BumpAmount=0.05)
     if key == "djglassd":   # 몬스터월의 검은 LED 유리
         return instance(key, base_mesh, color, "paint", Roughness=0.06, Specular=1.0, MacroAmount=0.12, FarAmount=0.0, DetailAmount=0.05, BumpAmount=0.0)
     extra = {}
@@ -705,7 +771,7 @@ def daejeon_material(key, color):
         extra.update(MacroU=0.11, MacroV=0.022, MacroAmount=0.62, FarAmount=0.34, DetailAmount=1.3, BumpAmount=1.7)
     if key in ("djstad", "djstadb", "djdrum"):   # 멀리 있는 벽은 얼룩이 크게 보이지 않게
         extra.update(MacroAmount=0.24, FarAmount=0.05, DetailAmount=0.45, BumpAmount=0.5)
-    if key in ("djlawn", "djteal", "djwood", "djbrick", "djroofb"):
+    if key in ("djlawn", "djlawnb", "djlawnc", "djteal", "djwood", "djbrick", "djroofb"):
         extra.update(MacroU=0.05, MacroV=0.03, MacroAmount=0.15, DetailAmount=0.6)
     if key in ("djroof", "djmem", "djmemb"):   # 막: 하늘이 거울처럼 비치지 않는다
         extra.update(Specular=0.1, Roughness=0.8, DetailAmount=0.3, BumpAmount=0.2)
@@ -713,7 +779,7 @@ def daejeon_material(key, color):
         extra.update(Glow=0.30, Specular=0.05, DetailAmount=0.3)
     if key in ("djwall", "djapt", "djaptb", "djaptc", "djaptd", "djcurb"):
         extra.update(MacroU=0.06, MacroV=0.03, MacroAmount=0.14, FarAmount=0.1, DetailAmount=0.5)
-    if key in ("djasphalt", "djcity", "djroad", "djpave", "djwood2", "djlawn"):
+    if key in ("djasphalt", "djcity", "djroad", "djpave", "djwood2", "djlawn", "djlawnb", "djlawnc"):
         extra.update(MacroU=0.02, MacroV=0.02, MacroAmount=0.2, DetailAmount=0.6)
     if key in ("djconc", "djbeige", "djmem", "djmemb"):   # 그늘에서 되비친 빛
         extra.update(Glow=0.05)

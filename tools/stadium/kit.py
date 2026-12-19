@@ -95,7 +95,7 @@ class Mesh:
             t, r = 2.39996 * i, math.sqrt((i + 0.5) / rays)
             dirs.append((r * math.cos(t), r * math.sin(t), math.sqrt(1 - r * r)))
         out = me.color_attributes.new("AO", "FLOAT_COLOR", "CORNER").data
-        plain = [i for i, s in enumerate(self.slots) if s.startswith("olyflag") or s == "olyseam"]
+        plain = [i for i, s in enumerate(self.slots) if s.startswith("olyflag") or s == "olyseam" or s in getattr(self, "plain", ())]   # plain: 굽지 않는 색 (작은 곡면은 그늘이 얼룩진다)
         for f in me.polygons:
             if f.material_index in plain:                     # 얇은 천과 이음매는 굽지 않는다
                 for li in f.loop_indices:

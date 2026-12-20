@@ -238,7 +238,8 @@ TSharedRef<SWidget> SKbuUi::ClubScreen()
 	{
 		return ClubStart();
 	}
-	return ClubPage == 1 ? ClubCards() : ClubPage == 2 ? ClubTeamPage() : ClubHome();
+	ClubShopTest();
+	return ClubPage == 1 ? ClubCards() : ClubPage == 2 ? ClubTeamPage() : ClubPage == 3 ? ClubShop() : ClubPage == 4 ? ClubOpenView() : ClubHome();
 }
 
 bool SKbuUi::ClubBack()
@@ -250,6 +251,20 @@ bool SKbuUi::ClubBack()
 	if (ClubEdit >= 0)
 	{
 		ClubEdit = -1;
+		Session->Touch();
+		return true;
+	}
+	if (ClubPage == 4) // 팩 열기 → 상점 (결과는 이미 저장)
+	{
+		ClubPage = 3;
+		bAnew = true;
+		Session->Touch();
+		return true;
+	}
+	if (ClubPage == 3 && !ClubBuying.IsEmpty())
+	{
+		ClubBuying.Reset();
+		bAnew = true;
 		Session->Touch();
 		return true;
 	}
@@ -268,6 +283,10 @@ bool SKbuUi::ClubPad(EKbuPad Key)
 {
 	FClubRun& R = ClubRun();
 	const bool bCards = R.Mine.IsSet() && ClubPage == 1;
+	if (R.Mine.IsSet() && ClubPage == 4 && ClubOpenPad(Key))
+	{
+		return true;
+	}
 	if ((Key == EKbuPad::Prev || Key == EKbuPad::Next) && bCards) // 카드 목록의 시리즈
 	{
 		ClubSeries = (ClubSeries + (Key == EKbuPad::Next ? 1 : 5)) % 6;
@@ -456,7 +475,7 @@ TSharedRef<SWidget> SKbuUi::ClubStart()
 			+ SHorizontalBox::Slot().AutoWidth()[Prize(TEXT("27"), TEXT("선수 카드"), FString::Printf(TEXT("%s 라이브"), ClubTeamKo[ClubPickTeam]))]
 			+ SHorizontalBox::Slot().AutoWidth().Padding(14, 0, 0, 0)[Prize(TEXT("5"), TEXT("스페셜"), TEXT("나머지는 베이스·노말"))]
 			+ SHorizontalBox::Slot().AutoWidth().Padding(14, 0, 0, 0)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(0xF1F4F7)).Padding(FMargin(12, 10))[SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(64).HeightOverride(96)[SNew(SImage).Image(Picture(TEXT("club/pack_normal.jpg")))]]
+				+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(64).HeightOverride(96)[SNew(SImage).Image(Picture(TEXT("club/pack_normal.png")))]]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14, 0, 4, 0)[SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("× 10"), 34, KbuInk, true)]
 					+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("일반 팩 · 팩마다 3장"), 15, KbuDim)]]]]]
@@ -496,7 +515,7 @@ TSharedRef<SWidget> SKbuUi::ClubHome()
 	Add(TEXT("카드"), TEXT("가진 카드와 모든 카드"), FString::Printf(TEXT("%d장"), Owned), [this] { ClubPage = 1; ClubMine = 1; Scrolls.Remove(TEXT("clubcards")); Session->Message.Reset(); Session->Touch(); });
 	Add(TEXT("프로그램"), TEXT("1회 XP 보상 길, 원년 1982, 구단 프로그램"), FString(), Later(TEXT("프로그램은 5차례에 만듭니다")));
 	Add(TEXT("컬렉션"), TEXT("라이브 시리즈, 원년 1982, 새 유니폼"), FString(), Later(TEXT("컬렉션은 5차례에 만듭니다")));
-	Add(TEXT("상점"), TEXT("팩 사기, 받은 팩 열기"), Packs > 0 ? FString::Printf(TEXT("팩 %d"), Packs) : FString(), Later(TEXT("상점과 팩 열기는 3차례에 만듭니다")));
+	Add(TEXT("상점"), TEXT("팩 사기, 받은 팩 열기"), Packs > 0 ? FString::Printf(TEXT("팩 %d"), Packs) : FString(), [this] { ClubPage = 3; ClubBuying.Reset(); Session->Message.Reset(); Session->Touch(); });
 	Add(TEXT("시장"), TEXT("카드 사고팔기, 시세"), FString(), Later(TEXT("시장은 6차례에 만듭니다")));
 	Add(TEXT("교환소"), TEXT("남는 카드를 교환 점수로"), FString(), Later(TEXT("교환소는 6차례에 만듭니다")));
 	Add(TEXT("설정"), TEXT("조작 방식, 화면, 소리, 조작 안내"), FString(), [this] { ShowHelp(true); });

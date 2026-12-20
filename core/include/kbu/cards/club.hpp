@@ -39,6 +39,9 @@ struct Card
     Tier tier = Tier::Base;
     bool pitcher = false;
     int stamina = 0; // 투수 체력 (선발·불펜 나누기)
+    bool sellable = true;    // 시장·즉시 처분 가능 (보상 카드는 false)
+    std::string acquireType; // shop, chase, xpPath, program, collection, exchange (라이브는 비어 있음)
+    std::string acquirePack; // chase 카드의 팩 (chase1)
 
     bool CanPlay(std::string_view pos) const;
 };
@@ -56,6 +59,9 @@ private:
     std::vector<Card> cards;
     std::map<std::string, std::size_t, std::less<>> index;
 };
+
+// 시작 코인 (초기안, docs/31 §8): 상점에서 일반 팩 몇 개를 바로 사 볼 수 있을 만큼
+inline constexpr std::int64_t kStartCoins = 5000;
 
 // 선발 투수로 쓸 수 있는 체력 (실제 2026 선발들은 47~63)
 inline constexpr int kStarterStamina = 45;
@@ -82,6 +88,7 @@ struct Club
     std::int64_t coins = 0;
     std::int64_t xp = 0;
     int exchangePoints = 0;
+    std::int64_t opened = 0; // 지금까지 연 팩 수 (팩 결과 시드)
     std::map<std::string, int, std::less<>> owned; // 카드 id → 장수
     std::map<std::string, int, std::less<>> packs; // 아직 안 연 팩 (normal → 10)
     Lineup lineup;

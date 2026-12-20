@@ -134,6 +134,14 @@ private:
 	TSharedRef<SWidget> ClubTeamPage();               // 내 팀: 라인업·투수진
 	TSharedRef<SWidget> ClubSlotLook(int32 Slot);     // 내 팀에서 고른 자리 자세히
 	TSharedRef<SWidget> ClubSlotBrief(int32 Slot, const FString& With = FString()); // 내 팀의 작은 자세히 (With: 바꿔 넣을 카드와 비교)
+	TSharedRef<SWidget> ClubShop();                   // 상점: 파는 팩·가진 팩 (KbuClubShop.inl)
+	TSharedRef<SWidget> ClubPackArt(const FString& Id, float Tall); // 팩 그림
+	TSharedRef<SWidget> ClubPackLook(const FString& Id); // 팩 자세히: 확률표·값
+	TSharedRef<SWidget> ClubOpenView();               // 팩 열기: 한 장씩 뒤집기
+	void ClubOpenPack(const FString& Id);             // 팩을 열고 바로 저장
+	void ClubFlip(bool bAll);
+	bool ClubOpenPad(EKbuPad Key);
+	void ClubShopTest();                              // 화면 확인용 명령줄
 	bool ClubBack();                                  // B: 한 단계 뒤로. 타이틀로 가야 하면 false
 	bool ClubPad(EKbuPad Key);
 	TSharedRef<SWidget> PracticeRoom(); // 연습 설정
@@ -165,7 +173,7 @@ private:
 	TSharedRef<SWidget> Calendar();
 	TSharedRef<SWidget> Desk();
 	TSharedRef<SWidget> NextGame(); // 다음 경기 판의 내용
-	TSharedRef<SWidget> Full(TSharedRef<SWidget> Inside, const TArray<TPair<EKbuPad, FString>>& More = {}); // 안쪽 화면의 바탕
+	TSharedRef<SWidget> Full(TSharedRef<SWidget> Inside, const TArray<TPair<EKbuPad, FString>>& More = {}, TSharedRef<SWidget> Top = SNullWidget::NullWidget); // 안쪽 화면의 바탕 (Top: 맨 위에 덮는 창)
 	TSharedRef<SWidget> Stage(TSharedRef<SWidget> Head, TSharedRef<SWidget> Menu, TSharedRef<SWidget> Side_, TSharedRef<SWidget> Bar); // 구장 그림과 세로 메뉴
 	TSharedRef<SWidget> Hints(const TArray<TPair<EKbuPad, FString>>& Left, const TArray<TPair<EKbuPad, FString>>& Right, float Side_, const FString& Middle = FString(), bool bLight = false);
 	TSharedRef<SWidget> Cap(EKbuPad Key, bool bLight = false) const;
@@ -301,7 +309,8 @@ private:
 	int32 ClubTeam = 0;
 	int32 ClubSort = 0;
 	int32 ClubMine = 1; // 0 모든 카드, 1 가진 카드
-	int32 ClubPage = 0; // 0 홈, 1 카드, 2 내 팀
+	int32 ClubPage = 0; // 0 홈, 1 카드, 2 내 팀, 3 상점, 4 팩 열기
+	FString ClubBuying; // 상점에서 사기 확인 중인 팩
 	int32 ClubView = 0; // 내 팀: 0 필드(타순), 1 로테이션(투수)
 	int32 ClubEdit = -1; // 내 팀에서 바꾸는 자리: 0~8 타순, 9~13 후보, 14~18 선발, 19~26 불펜
 	int32 ClubPickTeam = 0; // 시작하기
@@ -413,6 +422,7 @@ private:
 	int32 ForeignAsia = 0;  // 외국인 시장: 0 미주권, 1 아시아권
 	int32 ForeignSort = 0;  // 0 추정 능력, 1 나이, 2 요구 연봉
 	int32 ForeignStep = 0;  // 제시 금액 단계
+	bool bDark = false;   // 다음 Full 한 번: 어두운 바탕 (팩 열기)
 	bool bAnew = false;   // 목록이 바뀌어 첫 줄부터 다시 고른다
 	kbu::PlayerId Looked; // 옆에 자세히 보고 있는 선수
 	TArray<TPair<EKbuPad, FString>> LeftMore; // 아래 안내에 더할 단추. Full 이 쓰고 비운다

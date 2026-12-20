@@ -128,6 +128,13 @@ Result<Catalog> Catalog::Load(const std::filesystem::path& packDir)
             {
                 card.positions.emplace_back(yyjson_get_str(key), static_cast<int>(yyjson_get_num(val)));
             }
+            if (yyjson_val* sell = yyjson_obj_get(c, "sellable"); yyjson_is_bool(sell)) {
+                card.sellable = yyjson_get_bool(sell);
+            }
+            if (yyjson_val* got = yyjson_obj_get(c, "acquire"); yyjson_is_obj(got)) {
+                card.acquireType = Str(got, "type");
+                card.acquirePack = Str(got, "pack");
+            }
             if (yyjson_val* pit = yyjson_obj_get(c, "pitching"); yyjson_is_obj(pit)) {
                 card.stamina = Int(pit, "STA");
             }
@@ -223,6 +230,7 @@ Result<Club> StartClub(const Catalog& catalog, std::string_view orgTeamId, std::
         ++club.owned[c->id];
     }
     club.packs["normal"] = 10; // 시작 팩 (docs/31 §8)
+    club.coins = kStartCoins;
     club.lineup = AutoLineup(catalog, club);
     return club;
 }
@@ -425,6 +433,7 @@ Status SaveClub(const std::filesystem::path& file, const Club& club)
     yyjson_mut_obj_add_int(d, root, "coins", club.coins);
     yyjson_mut_obj_add_int(d, root, "xp", club.xp);
     yyjson_mut_obj_add_int(d, root, "exchangePoints", club.exchangePoints);
+    yyjson_mut_obj_add_int(d, root, "opened", club.opened);
     yyjson_mut_val* owned = yyjson_mut_obj_add_obj(d, root, "owned");
     for (const auto& [id, count] : club.owned) {
         yyjson_mut_obj_add_int(d, owned, yyjson_mut_strcpy(d, id.c_str())->uni.str, count);
@@ -484,6 +493,7 @@ Result<Club> LoadClub(const std::filesystem::path& file)
     club.coins = yyjson_get_sint(yyjson_obj_get(root, "coins"));
     club.xp = yyjson_get_sint(yyjson_obj_get(root, "xp"));
     club.exchangePoints = Int(root, "exchangePoints");
+    club.opened = yyjson_get_sint(yyjson_obj_get(root, "opened"));
     std::size_t i = 0;
     std::size_t n = 0;
     yyjson_val* key = nullptr;

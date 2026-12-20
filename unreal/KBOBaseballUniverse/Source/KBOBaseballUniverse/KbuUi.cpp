@@ -859,7 +859,7 @@ FString SKbuUi::PageKey() const
 	const auto Run_ = Session->Franchise();
 	const bool bInner = bClub && ((Run_ && Run_->Advancing()) || (Tab == ETab::Lineup && EditSlot >= 0) || (Tab == ETab::Market && TradeSide >= 0) || (Tab == ETab::Records && RoomPerson >= 0));
 	const int32 Part = bHelp || (bClub && Tab == ETab::Options) ? SetKind : bClub && Tab == ETab::Market ? MarketKind + (MarketKind == 0 ? TradeStep * 10 + (OfferId > 0 ? 100 : 0) : 0) : bClub && Tab == ETab::Honors ? HonorKind : bClub && Tab == ETab::Records ? RecordsKind : Session->Introducing() ? 10 + IntroPage : Session->AtClutch() ? 20 + ClutchPage + Session->ClutchCount() * 100 : Session->Passing() ? 30 + ClutchPage : bMatchMenu ? 40 : 0;
-	const int32 Diamond = Session->Screen() == EKbuScreen::DiamondClub && !bHelp ? 1 + ClubPage * 10 + (ClubEdit >= 0 ? 5 : 0) + ClubView * 100 : 0; // 다이아몬드 클럽의 쪽
+	const int32 Diamond = Session->Screen() == EKbuScreen::DiamondClub && !bHelp ? 1 + ClubPage * 10 + (ClubEdit >= 0 ? 5 : 0) + ClubView * 100 + (ClubBuying.IsEmpty() ? 0 : 1000) : 0; // 다이아몬드 클럽의 쪽
 	return FString::Printf(TEXT("%d-%d-%d-%d-%d-%d"), static_cast<int32>(Session->Screen()), bClub ? static_cast<int32>(Tab) : 0, bHelp ? 1 : 0, bInner ? 1 : 0, Part, Diamond);
 }
 
@@ -1386,8 +1386,10 @@ TSharedRef<SWidget> SKbuUi::Hints(const TArray<TPair<EKbuPad, FString>>& Left, c
 }
 
 // 안쪽 화면의 바탕: 배경 그림, 목록 뒤의 밝은 막(Pane 이 0 이면 전체), 내용, 단추 안내
-TSharedRef<SWidget> SKbuUi::Full(TSharedRef<SWidget> Inside, const TArray<TPair<EKbuPad, FString>>& More)
+TSharedRef<SWidget> SKbuUi::Full(TSharedRef<SWidget> Inside, const TArray<TPair<EKbuPad, FString>>& More, TSharedRef<SWidget> Top)
 {
+	const bool bNight = bDark;
+	bDark = false;
 	const float Wide = Pane;
 	const FString Back_ = Art.IsEmpty() ? FString(TEXT("desk.jpg")) : Art;
 	const float Haze = Mist;
@@ -1398,13 +1400,14 @@ TSharedRef<SWidget> SKbuUi::Full(TSharedRef<SWidget> Inside, const TArray<TPair<
 	Left.Append(LeftMore);
 	Left.Add({EKbuPad::Back, TEXT("뒤로")});
 	LeftMore.Reset();
-	const TSharedRef<SWidget> Veil = SNew(SImage).Image(White()).ColorAndOpacity(Hex(0xEBEFF3, Wide > 0.0f ? 0.95f : Haze));
+	const TSharedRef<SWidget> Veil = SNew(SImage).Image(White()).ColorAndOpacity(bNight ? Hex(0x0C1522, 0.96f) : Hex(0xEBEFF3, Wide > 0.0f ? 0.95f : Haze));
 	return SNew(SOverlay)
 		+ SOverlay::Slot()[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Picture(Back_))]]
 		+ SOverlay::Slot().HAlign(Wide > 0.0f ? HAlign_Left : HAlign_Fill)[Wide > 0.0f ? StaticCastSharedRef<SWidget>(SNew(SBox).WidthOverride(Wide)[Veil]) : Veil]
 		+ SOverlay::Slot()[SNew(SVerticalBox)
 			+ SVerticalBox::Slot().FillHeight(1.0f).Padding(64, 30, 64, 14)[Inside]
-			+ SVerticalBox::Slot().AutoHeight()[Hints(Left, More, 64, Notice())]];
+			+ SVerticalBox::Slot().AutoHeight()[Hints(Left, More, 64, Notice())]]
+		+ SOverlay::Slot()[Top];
 }
 
 // 화면 아래 가운데에 보여 주는 마지막 결과. 파일 자리 같은 긴 주소는 뺀다
@@ -9313,3 +9316,4 @@ TSharedRef<SWidget> SKbuUi::Commentary()
 
 #include "KbuClubUi.inl"
 #include "KbuClubHome.inl"
+#include "KbuClubShop.inl"

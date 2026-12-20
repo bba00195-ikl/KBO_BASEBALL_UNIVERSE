@@ -330,7 +330,7 @@ TSharedRef<SWidget> SKbuUi::ClubCard(int32 Index, float Tall)
 		+ SOverlay::Slot().VAlign(VAlign_Bottom).Padding(FMargin(Px(14), 0, Px(14), Px(12)))[SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(0, 0, Px(10), Px(2))[Badge(Mark, Tall * 0.085f)]
 			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Bottom)[SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Cut(C.Name, Sz(34), FLinearColor::White, true)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Cut(C.Name, Sz(C.Name.Len() >= 5 ? 25 : C.Name.Len() == 4 ? 30 : 34), FLinearColor::White, true)]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Cut(Tall < 200.0f ? C.Pos : FString::Printf(TEXT("%s · %s"), *C.Pos, *C.Hand), Sz(18), Hex(0xD5DCE3))]]]]];
 }
 

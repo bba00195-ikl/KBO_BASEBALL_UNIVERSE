@@ -399,21 +399,23 @@ TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook
 	};
 
 	// 한 팀 타순 칸
-	auto Lineup = [&](int32 Team) -> TSharedRef<SWidget>
+	auto Lineup = [&](int32 Fixed) -> TSharedRef<SWidget>
 	{
+		auto Club = [Board, Fixed] { return Fixed < 0 ? Board().BattingTeam() : Fixed; }; // -1: 지금 공격하는 팀
 		const TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
 		Rows->AddSlot().AutoHeight().Padding(10, 6, 14, 2)[SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)[SNew(SBox).WidthOverride(64.0f).HeightOverride(52.0f)[SNew(SImage)
-				.Image_Lambda([Session, TeamOf, Team] { return Session->Match() ? Logo(Session->Match()->Pack(), TeamOf(Team)) : nullptr; })]]
+				.Image_Lambda([Session, TeamOf, Club] { return Session->Match() ? Logo(Session->Match()->Pack(), TeamOf(Club())) : nullptr; })]]
 			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[Text([Session, TeamOf, Team] { return Session->Match() ? English(Session->Match()->Pack(), TeamOf(Team)) : FString(); }, Hangul(26), Look.Head, ETextJustify::Center)]
+				+ SVerticalBox::Slot().AutoHeight()[Text([Session, TeamOf, Club] { return Session->Match() ? English(Session->Match()->Pack(), TeamOf(Club())) : FString(); }, Hangul(26), Look.Head, ETextJustify::Center)]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Text([Stat = Look.Stat] { return FString(Stat); }, Hangul(17), Look.Head)]]];
 		for (int32 I = 0; I <= 9; ++I)
 		{
 			const bool bArm = I == 9;
-			auto Who = [Now, Team, I, bArm] { const FTally& T = Now(); return bArm ? T.Arm[Team] : T.Order[Team][I]; };
-			auto Outline = [Now, Board, Team, I, bArm, Brush]() -> const FSlateBrush*
+			auto Who = [Now, Club, I, bArm] { const int32 Team = Club(); const FTally& T = Now(); return bArm ? T.Arm[Team] : T.Order[Team][I]; };
+			auto Outline = [Now, Board, Club, I, bArm, Brush]() -> const FSlateBrush*
 			{
+				const int32 Team = Club();
 				const FKbuBoard B = Board();
 				const FTally& T = Now();
 				if (bArm)
@@ -426,7 +428,7 @@ TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook
 				}
 				return T.Next[Team] == I && T.Order[Team][I].IsValid() ? &Brush->Mark : &Brush->None;
 			};
-			auto Spot = [Now, Team, I, bArm] { return bArm ? Position::Pitcher : Now().Spot[Team][I]; };
+			auto Spot = [Now, Club, I, bArm] { return bArm ? Position::Pitcher : Now().Spot[Club()][I]; };
 			auto Value = [Session, Who, bArm, Stat = Look.Stat]
 			{
 				const PlayerId Id = Who();
@@ -717,7 +719,9 @@ TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook
 			+ SHorizontalBox::Slot().FillWidth(1.0f)[Item(TEXT("ERA"), [Arms] { const auto P = Arms(); return P.outs > 0 ? FString::Printf(TEXT("%.2f"), P.Era()) : FString(TEXT("-")); })]];
 	};
 
-	auto Pane = [&](EKbuBoardPane Kind, int32 Team) -> TSharedRef<SWidget> { return Kind == EKbuBoardPane::Defense ? Defense() : Lineup(Team); };
+	// 한쪽이 수비 위치도면 다른 쪽 타순은 지금 공격하는 팀을 보여 준다 (랜더스·수원·창원·대전 실제 전광판)
+	const bool bOneLineup = (Look.LeftPane == EKbuBoardPane::Defense) != (Look.RightPane == EKbuBoardPane::Defense);
+	auto Pane = [&](EKbuBoardPane Kind, int32 Team) -> TSharedRef<SWidget> { return Kind == EKbuBoardPane::Defense ? Defense() : Lineup(bOneLineup ? -1 : Team); };
 	const TSharedRef<SVerticalBox> Middle = SNew(SVerticalBox);
 	if (Look.bPitcher && Look.Score != EKbuBoardScore::CenterTop)
 	{

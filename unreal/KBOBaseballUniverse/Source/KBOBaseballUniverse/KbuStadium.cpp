@@ -123,16 +123,23 @@ FKbuBoardLook ParkBoard(int32 Kind, const FVector2D& Size)
 		L.ArmMark = Hex(TEXT("FFB43C"));
 		L.Sky = Hex(TEXT("F2F2F2"));
 		break;
-	case 3: // 랜더스필드 빅보드: 빨강·검정, 아래 이닝 점수
+	case 3: // 랜더스필드 빅보드: 왼쪽 수비 팀 위치도와 투수, 가운데 타자, 오른쪽 SSG 타순(OPS), 가운데 아래 이닝 점수, 검정·빨강
 		L.Art = TEXT("landers.jpg");
+		L.Stat = TEXT("OPS");
+		L.LeftPane = EKbuBoardPane::Defense;
+		L.Score = EKbuBoardScore::CenterBottom;
+		L.bPitcher = true;
+		L.bBand = false;
 		L.Side = 0.22f;
 		L.Middle = 0.56f;
 		L.Back = Hex(TEXT("070506"));
-		L.Panel = Hex(TEXT("2E0A0C"));
+		L.Panel = Hex(TEXT("1C1416"));
 		L.PanelLine = Hex(TEXT("B01E24"));
 		L.CardBack = Hex(TEXT("200608"));
+		L.Field = Hex(TEXT("15100F"));
 		L.Head = Hex(TEXT("FFFFFF"));
-		L.Label = Hex(TEXT("FFC24A"));
+		L.Label = Hex(TEXT("FF5A4A"));
+		L.ArmMark = Hex(TEXT("E8202A"));
 		L.Number = Hex(TEXT("FFD24A"));
 		break;
 	case 4: // 대구: 홈(삼성) 왼쪽, 가운데 위 투수·아래 이닝 점수, 파랑
@@ -193,18 +200,20 @@ FKbuBoardLook ParkBoard(int32 Kind, const FVector2D& Size)
 		L.ArmMark = Hex(TEXT("FF7A14"));
 		L.Number = Hex(TEXT("FF7A14"));
 		break;
-	case 9: // 창원: 왼쪽 원정 타순(OPS), 가운데 청록, 오른쪽 수비 배치도, 아래 이닝 점수와 큰 볼카운트
+	case 9: // 창원(2025): 왼쪽 수비 팀 투수와 위치도, 가운데 타자, 오른쪽 NC 타순(OPS), 아래 이닝 점수와 큰 볼카운트, 파랑
 		L.Art = TEXT("changwon.jpg");
 		L.Stat = TEXT("OPS");
-		L.RightPane = EKbuBoardPane::Defense;
+		L.LeftPane = EKbuBoardPane::Defense;
+		L.bPitcher = true;
 		L.bBand = false;
-		L.Back = Hex(TEXT("03070F"));
-		L.Panel = Hex(TEXT("0A1A33"));
-		L.PanelLine = Hex(TEXT("1EA0A8"));
-		L.CardBack = Hex(TEXT("06303A"));
-		L.Label = Hex(TEXT("D8B46A"));
-		L.Mark = Hex(TEXT("3CE0E8"));
-		L.Field = Hex(TEXT("0C2440"));
+		L.Back = Hex(TEXT("040817"));
+		L.Panel = Hex(TEXT("163A8C"));
+		L.PanelLine = Hex(TEXT("5A9CF0"));
+		L.CardBack = Hex(TEXT("0A2464"));
+		L.Field = Hex(TEXT("0C1A44"));
+		L.Head = Hex(TEXT("FFFFFF"));
+		L.Label = Hex(TEXT("FFD24A"));
+		L.Mark = Hex(TEXT("8CD2FF"));
 		L.Number = Hex(TEXT("D8B46A"));
 		break;
 	case 10: // 광주: 홈(KIA) 왼쪽, 가운데 위 이닝 점수·아래 투수, 빨강·검정

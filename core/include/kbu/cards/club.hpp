@@ -89,6 +89,24 @@ struct Lineup
     std::array<std::string, 8> bullpen;
 };
 
+// 시장에 걸어 둔 주문 (club_market.hpp). 사려는 주문은 코인을, 팔려는 주문은 카드를 미리 맡겨 둔다
+struct MarketOrder
+{
+    std::string card;
+    bool buy = true;
+    std::int64_t price = 0;
+    int day = 0; // 건 날 (시장 날짜)
+};
+
+// 체결된 거래 (최근 것만 남긴다)
+struct MarketDeal
+{
+    std::string card;
+    bool buy = true;
+    std::int64_t price = 0; // 사면 낸 값, 팔면 수수료 뺀 받은 값
+    int day = 0;
+};
+
 struct Club
 {
     std::string name;
@@ -109,6 +127,10 @@ struct Club
     int rotationSlot = 0; // 다음 경기 선발 순번
     // 프로그램·컬렉션 (club_reward.hpp): pts:<길> 점수, m:<길>:<미션> 해낸 횟수, got:<보상> 받음, win:* 경기 누적
     std::map<std::string, int, std::less<>> progress;
+    // 시장 (club_market.hpp): 시장 날짜는 경기를 마칠 때마다 하루씩 간다
+    int marketDay = 0;
+    std::vector<MarketOrder> orders;
+    std::vector<MarketDeal> deals;
 };
 
 // 시작 팀: 고른 구단의 라이브 카드 중 스페셜 5장 + 베이스·노말 22장을 무작위로 (2026-12-20 사용자 결정), 시작 팩 일반 팩 10개.

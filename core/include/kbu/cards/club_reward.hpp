@@ -81,6 +81,7 @@ struct Season
 {
     std::vector<Track> tracks;            // XP 길 1개 → 시리즈 프로그램 2개 → 구단 프로그램 10개
     std::vector<Collection> collections;  // 라이브(구단 10, 드림, 나눔, 전체) → 원년 1982 → 새 유니폼
+    std::vector<std::string> exchange;    // 교환소에서만 받는 카드 (인호봉)
     const Track* FindTrack(std::string_view id) const;
     const Collection* FindCollection(std::string_view id) const;
 };

@@ -160,6 +160,8 @@ void SKbuUi::ClubPlay(int32 How)
 				O.Gains.Add({T ? KbuToFString(T->nameKo) : KbuToFString(G.track), G.points});
 			}
 		}
+		// 시장은 경기를 마칠 때마다 하루 간다: 걸어 둔 주문 중 그날 값이 닿은 것을 체결
+		O.Filled = static_cast<int32>(kbu::cards::AdvanceMarket(*Run.Cat, *Run.Mine).size());
 		ClubOutcome = O;
 		ClubKeep();
 		ClubPage = 7;
@@ -461,6 +463,10 @@ TSharedRef<SWidget> SKbuUi::ClubResult()
 	{
 		Points->AddSlot()[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(0xE8F0FA)).Padding(FMargin(12, 5))[Text(FString::Printf(TEXT("%s +%d점"), *G.Key, G.Value), 15, Hex(0x2B6CB0), true)]];
 	}
+	if (O.Filled > 0) // 하루가 가며 체결된 시장 주문
+	{
+		Points->AddSlot()[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(0xFBE9B7)).Padding(FMargin(12, 5))[Text(FString::Printf(TEXT("시장 주문 %d건 체결"), O.Filled), 15, Hex(0x8A6100), true)]];
+	}
 	const FString OppOrg = ClubOppTeam;
 	Pane = 0.0f;
 	Mist = 0.9f;
@@ -481,7 +487,7 @@ TSharedRef<SWidget> SKbuUi::ClubResult()
 		+ SVerticalBox::Slot().AutoHeight().Padding(48, 24, 48, 0)[Text(TEXT("받은 것"), 18, KbuInk, true)]
 		+ SVerticalBox::Slot().AutoHeight().Padding(48, 10, 48, 0)[Gains]
 		+ SVerticalBox::Slot().AutoHeight().Padding(48, 8, 48, 0)[Text(O.bAuto ? TEXT("자동 결과라 코인은 절반입니다") : FString::Printf(TEXT("지금 코인 %s · %d경기 %d승"), *FText::AsNumber(Mine.coins).ToString(), Mine.games, Mine.wins), 15, KbuDim)]
-		+ SVerticalBox::Slot().AutoHeight().Padding(48, O.Gains.Num() > 0 ? 14 : 0, 48, 0)[Points]
+		+ SVerticalBox::Slot().AutoHeight().Padding(48, O.Gains.Num() > 0 || O.Filled > 0 ? 14 : 0, 48, 0)[Points]
 		+ SVerticalBox::Slot().AutoHeight().Padding(48, 20, 48, 0)[Progress]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(48, 26, 48, 34)[Buttons]]]]);
 }

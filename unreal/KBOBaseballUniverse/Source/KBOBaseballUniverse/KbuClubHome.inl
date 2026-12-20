@@ -265,7 +265,7 @@ TSharedRef<SWidget> SKbuUi::ClubScreen()
 	ClubGameTest();
 	ClubRewardTest();
 	return ClubPage == 1 ? ClubCards() : ClubPage == 2 ? ClubTeamPage() : ClubPage == 3 ? ClubShop() : ClubPage == 4 ? ClubOpenView()
-		: ClubPage == 5 ? ClubGames() : ClubPage == 6 ? ClubPrep() : ClubPage == 7 ? ClubResult() : ClubPage == 8 ? ClubPrograms() : ClubPage == 9 ? ClubCollections() : ClubHome();
+		: ClubPage == 5 ? ClubGames() : ClubPage == 6 ? ClubPrep() : ClubPage == 7 ? ClubResult() : ClubPage == 8 ? ClubPrograms() : ClubPage == 9 ? ClubCollections() : ClubPage == 10 ? ClubMarket() : ClubPage == 11 ? ClubExchange() : ClubHome();
 }
 
 bool SKbuUi::ClubBack()
@@ -277,6 +277,18 @@ bool SKbuUi::ClubBack()
 	if (ClubEdit >= 0)
 	{
 		ClubEdit = -1;
+		Session->Touch();
+		return true;
+	}
+	if (ClubPage == 10 && ClubOrderSide != 0) // 주문 걸기를 그만둔다
+	{
+		ClubOrderSide = 0;
+		Session->Touch();
+		return true;
+	}
+	if (ClubPage == 11 && bClubExSure)
+	{
+		bClubExSure = false;
 		Session->Touch();
 		return true;
 	}
@@ -319,6 +331,14 @@ bool SKbuUi::ClubPad(EKbuPad Key)
 	FClubRun& R = ClubRun();
 	const bool bCards = R.Mine.IsSet() && ClubPage == 1;
 	if (R.Mine.IsSet() && ClubPage == 4 && ClubOpenPad(Key))
+	{
+		return true;
+	}
+	if (R.Mine.IsSet() && ClubPage == 10 && ClubMarketPad(Key))
+	{
+		return true;
+	}
+	if (R.Mine.IsSet() && ClubPage == 11 && ClubExchangePad(Key))
 	{
 		return true;
 	}
@@ -540,7 +560,6 @@ TSharedRef<SWidget> SKbuUi::ClubHome()
 {
 	FClubRun& R = ClubRun();
 	const kbu::cards::Club& Mine = *R.Mine;
-	UKbuSession* S = Session;
 	const double Score = kbu::cards::TeamScore(*R.Cat, Mine.lineup);
 	int32 Owned = 0;
 	for (const auto& [Id, N] : Mine.owned)
@@ -552,7 +571,6 @@ TSharedRef<SWidget> SKbuUi::ClubHome()
 	{
 		Packs += N;
 	}
-	auto Later = [S](const TCHAR* Said) { return TFunction<void()>([S, Said] { S->Message = Said; S->Touch(); }); };
 	TSharedRef<SVerticalBox> Menu = SNew(SVerticalBox);
 	auto Add = [&Menu](const TCHAR* Name, const TCHAR* Sub, const FString& Count, TFunction<void()> Run, bool bStart = false) { Menu->AddSlot().AutoHeight()[MenuItem(Name, Sub, Count, MoveTemp(Run), 86, bStart)]; };
 	Add(TEXT("경기"), TEXT("빠른 도전, 도전 길 (리그·이벤트는 곧)"), FString::Printf(TEXT("%d승"), Mine.wins), [this] { ClubPage = 5; Session->Message.Reset(); Session->Touch(); }, true);
@@ -563,8 +581,8 @@ TSharedRef<SWidget> SKbuUi::ClubHome()
 	Add(TEXT("프로그램"), TEXT("1회 XP 보상 길, 시리즈, 구단 프로그램"), Ready > 0 ? FString::Printf(TEXT("받기 %d"), Ready) : FString(), [this] { ClubPage = 8; Session->Message.Reset(); Session->Touch(); });
 	Add(TEXT("컬렉션"), TEXT("라이브 시리즈, 원년 1982, 새 유니폼"), FString(), [this] { ClubPage = 9; Session->Message.Reset(); Session->Touch(); });
 	Add(TEXT("상점"), TEXT("팩 사기, 받은 팩 열기"), Packs > 0 ? FString::Printf(TEXT("팩 %d"), Packs) : FString(), [this] { ClubPage = 3; ClubBuying.Reset(); Session->Message.Reset(); Session->Touch(); });
-	Add(TEXT("시장"), TEXT("카드 사고팔기, 시세"), FString(), Later(TEXT("시장은 6차례에 만듭니다")));
-	Add(TEXT("교환소"), TEXT("남는 카드를 교환 점수로"), FString(), Later(TEXT("교환소는 6차례에 만듭니다")));
+	Add(TEXT("시장"), TEXT("카드 사고팔기, 시세, 주문 걸기"), Mine.orders.empty() ? FString() : FString::Printf(TEXT("주문 %d"), static_cast<int32>(Mine.orders.size())), [this] { ClubPage = 10; ClubOrderSide = 0; Session->Message.Reset(); Session->Touch(); });
+	Add(TEXT("교환소"), TEXT("남는 카드를 교환 점수로, 점수로 팩·카드"), FText::AsNumber(Mine.exchangePoints).ToString() + TEXT("점"), [this] { ClubPage = 11; ClubBasket.Reset(); bClubExSure = false; Session->Message.Reset(); Session->Touch(); });
 	Add(TEXT("설정"), TEXT("조작 방식, 화면, 소리, 조작 안내"), FString(), [this] { ShowHelp(true); });
 
 	// 선발 9명: 작은 카드

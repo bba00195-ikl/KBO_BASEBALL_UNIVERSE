@@ -307,6 +307,20 @@ Result<Season> LoadSeason(const std::filesystem::path& packDir, const Catalog& c
         }
     }
 
+    {
+        std::size_t i = 0;
+        std::size_t n = 0;
+        yyjson_val* p = nullptr;
+        yyjson_arr_foreach(yyjson_obj_get(root, "exchange"), i, n, p)
+        {
+            const std::string id = Str(p, "cardId");
+            if (catalog.Find(id) == nullptr) {
+                return MakeError(ErrorCode::ValidationError, "교환 카드가 없음: " + id);
+            }
+            season.exchange.push_back(id);
+        }
+    }
+
     // 보상 카드가 카드 목록에 다 있는지
     for (const Track& t : season.tracks) {
         for (const RewardStep& s : t.steps) {
@@ -315,7 +329,7 @@ Result<Season> LoadSeason(const std::filesystem::path& packDir, const Catalog& c
             }
             for (const std::string& id : s.choice) {
                 if (catalog.Find(id) == nullptr) {
-                    return MakeError(ErrorCode::ValidationError, "보스 카드가 없음: " + id);
+                    return MakeError(ErrorCode::ValidationError, "고르는 보상 카드가 없음: " + id);
                 }
             }
         }

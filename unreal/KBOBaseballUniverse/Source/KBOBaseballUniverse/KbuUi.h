@@ -5,6 +5,7 @@
 #include "KbuSession.h"
 #include "kbu/cards/club_game.hpp"
 #include "kbu/cards/club_reward.hpp"
+#include "kbu/cards/club_market.hpp"
 
 class SBox;
 class SScrollBox;
@@ -158,6 +159,17 @@ private:
 	void ClubClaim(const FString& TrackId, int32 Step, const FString& Choice);
 	void ClubClaimTier(const FString& CollectionId, int32 Tier);
 	void ClubRewardTest();                            // 화면 확인용 명령줄
+	TSharedRef<SWidget> ClubMarket();                 // 시장: 둘러보기·팔기·내 주문 (KbuClubMarket.inl)
+	TSharedRef<SWidget> ClubMarketLook(int32 Index);  // 시세 자세히
+	TSharedRef<SWidget> ClubMarketRow(int32 Index, const FString& Right, const FString& Under, const FLinearColor& RightColor);
+	void ClubMarketBuy(int32 Index);
+	void ClubCancelOrder(int32 Index);
+	bool ClubMarketPad(EKbuPad Key);
+	TSharedRef<SWidget> ClubExchange();               // 교환소: 카드 넣기·점수로 받기
+	int32 ClubSpare(const FString& Id) const;         // 넣거나 팔 수 있는 장수 (편성의 마지막 한 장 빼고)
+	void ClubBasketAdd(int32 Index, int32 Delta);
+	void ClubTakeOffer(int32 K);
+	bool ClubExchangePad(EKbuPad Key);
 	bool ClubBack();                                  // B: 한 단계 뒤로. 타이틀로 가야 하면 false
 	bool ClubPad(EKbuPad Key);
 	TSharedRef<SWidget> PracticeRoom(); // 연습 설정
@@ -325,7 +337,7 @@ private:
 	int32 ClubTeam = 0;
 	int32 ClubSort = 0;
 	int32 ClubMine = 1; // 0 모든 카드, 1 가진 카드
-	int32 ClubPage = 0; // 0 홈, 1 카드, 2 내 팀, 3 상점, 4 팩 열기, 5 경기, 6 경기 전, 7 결과, 8 프로그램, 9 컬렉션
+	int32 ClubPage = 0; // 0 홈, 1 카드, 2 내 팀, 3 상점, 4 팩 열기, 5 경기, 6 경기 전, 7 결과, 8 프로그램, 9 컬렉션, 10 시장, 11 교환소
 	FString ClubBuying; // 상점에서 사기 확인 중인 팩
 	int32 ClubView = 0; // 내 팀: 0 필드(타순), 1 로테이션(투수)
 	int32 ClubEdit = -1; // 내 팀에서 바꾸는 자리: 0~8 타순, 9~13 후보, 14~18 선발, 19~26 불펜
@@ -333,9 +345,19 @@ private:
 	int32 ClubPickColor = 0;
 	int32 ClubPickStadium = 0;
 	FString ClubName;
-	int32 ClubBackTo = 3;  // 팩 열기·보상 뒤집기를 다 본 뒤 돌아갈 곳 (3 상점, 8 프로그램, 9 컬렉션)
+	int32 ClubBackTo = 3;  // 팩 열기·보상 뒤집기를 다 본 뒤 돌아갈 곳 (3 상점, 8 프로그램, 9 컬렉션, 11 교환소)
 	int32 ClubProgTab = 0; // 프로그램: 0 XP 보상 길, 1 시리즈, 2 구단
 	int32 ClubColTab = 0;  // 컬렉션: 0 라이브, 1 원년 1982, 2 새 유니폼
+	int32 ClubMarketTab = 0; // 시장: 0 둘러보기, 1 내 카드 팔기, 2 내 주문·거래
+	int32 ClubMarketTier = 0;
+	int32 ClubMarketPos = 0;
+	int32 ClubMarketTeam = 0;
+	FString ClubMarketCard;  // 시세를 보고 있는 카드
+	int32 ClubOrderSide = 0; // 주문 걸기: 0 아님, 1 사려는, 2 팔려는
+	int64 ClubOrderPrice = 0;
+	int32 ClubExTab = 0;     // 교환소: 0 카드 넣기, 1 점수로 받기
+	TMap<FString, int32> ClubBasket; // 교환소에 담은 카드와 장수
+	bool bClubExSure = false;        // 넣기 확인을 한 번 받았다
 	int32 ClubKind = 0;  // 경기: 0 빠른 도전, 1 도전 길
 	FString ClubPath;    // 도전 길 구단 (org)
 	int32 ClubStage = 1;
@@ -355,6 +377,7 @@ private:
 		FString Opp;
 		kbu::cards::GameReward Reward;
 		TArray<TPair<FString, int32>> Gains; // 오른 프로그램 점수 (길 이름, 점수)
+		int32 Filled = 0; // 이 경기로 하루가 가며 체결된 시장 주문 수
 	};
 	TOptional<FClubOutcome> ClubOutcome;
 

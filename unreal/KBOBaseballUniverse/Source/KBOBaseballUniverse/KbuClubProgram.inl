@@ -600,6 +600,8 @@ void SKbuUi::ClubRewardTest()
 	{
 		ClubProgTab = FMath::Clamp(Which, 0, 2);
 		ClubColTab = FMath::Clamp(Which, 0, 2);
+		ClubMarketTab = FMath::Clamp(Which, 0, 2);
+		ClubExTab = FMath::Clamp(Which, 0, 1);
 	}
 	int32 Grant = 0;
 	if (FParse::Value(FCommandLine::Get(), TEXT("KbuClubGrant="), Grant) && Grant > 0 && R.Mine && ClubSeason())
@@ -628,6 +630,58 @@ void SKbuUi::ClubRewardTest()
 			}
 		}
 		kbu::cards::RefreshOwnMissions(*R.Mine, *R.Cat, *ClubSeason());
+		ClubKeep();
+	}
+	int32 Trade = 0; // 시장·교환소 확인: 코인·남는 카드를 주고, 몇 번 사고팔고, 주문을 걸고 며칠 보낸다
+	if (FParse::Value(FCommandLine::Get(), TEXT("KbuClubTrade="), Trade) && Trade > 0 && R.Mine)
+	{
+		R.Mine->coins = 60000;
+		R.Mine->exchangePoints = 2450;
+		int32 Given = 0;
+		for (const kbu::cards::Card& C : R.Cat->Cards())
+		{
+			if (C.series == "live27" && C.tier <= kbu::cards::Tier::Rare && R.Mine->owned.count(C.id) > 0 && Given < 6)
+			{
+				R.Mine->owned[C.id] += 1 + Given % 3;
+				if (Given < 3)
+				{
+					ClubBasket.Add(KbuToFString(C.id), 1 + Given % 2); // 교환소에 담아 둔 모습
+				}
+				++Given;
+			}
+		}
+		std::vector<std::string> Picks;
+		for (const kbu::cards::Card& C : R.Cat->Cards())
+		{
+			if (C.series == "live27" && C.tier == kbu::cards::Tier::Rare && R.Mine->owned.count(C.id) == 0 && Picks.size() < 4)
+			{
+				Picks.push_back(C.id);
+			}
+		}
+		for (int32 D = 0; D < 6; ++D)
+		{
+			if (D < static_cast<int32>(Picks.size()))
+			{
+				(void)kbu::cards::BuyNow(*R.Cat, *R.Mine, Picks[D]);
+			}
+			kbu::cards::AdvanceMarket(*R.Cat, *R.Mine);
+		}
+		if (!Picks.empty())
+		{
+			(void)kbu::cards::SellNow(*R.Cat, *R.Mine, Picks[0]);
+		}
+		if (Picks.size() > 1)
+		{
+			const kbu::cards::Card* C = R.Cat->Find(Picks[1]);
+			(void)kbu::cards::PlaceOrder(*R.Cat, *R.Mine, C->id, false, kbu::cards::RangeOf(C->tier).high);
+		}
+		for (const kbu::cards::Card& C : R.Cat->Cards())
+		{
+			if (C.series == "live27" && C.tier == kbu::cards::Tier::Epic && R.Mine->orders.size() < 3)
+			{
+				(void)kbu::cards::PlaceOrder(*R.Cat, *R.Mine, C.id, true, kbu::cards::RangeOf(C.tier).low);
+			}
+		}
 		ClubKeep();
 	}
 	int32 Claim = 0; // 받기 연출 확인: XP 길 첫 칸을 받고 뒤집어 둔다

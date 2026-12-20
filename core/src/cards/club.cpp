@@ -487,6 +487,19 @@ Status SaveClub(const std::filesystem::path& file, const Club& club)
     for (const auto& [id, count] : club.progress) {
         yyjson_mut_obj_add_int(d, progress, yyjson_mut_strcpy(d, id.c_str())->uni.str, count);
     }
+    yyjson_mut_obj_add_int(d, root, "marketDay", club.marketDay);
+    auto AddTrades = [d, root](const char* key, const auto& list) {
+        yyjson_mut_val* arr = yyjson_mut_obj_add_arr(d, root, key);
+        for (const auto& o : list) {
+            yyjson_mut_val* one = yyjson_mut_arr_add_obj(d, arr);
+            yyjson_mut_obj_add_strcpy(d, one, "card", o.card.c_str());
+            yyjson_mut_obj_add_bool(d, one, "buy", o.buy);
+            yyjson_mut_obj_add_int(d, one, "price", o.price);
+            yyjson_mut_obj_add_int(d, one, "day", o.day);
+        }
+    };
+    AddTrades("orders", club.orders);
+    AddTrades("deals", club.deals);
     yyjson_mut_val* lineup = yyjson_mut_obj_add_obj(d, root, "lineup");
     auto Add = [d, lineup](const char* key, const auto& list) {
         yyjson_mut_val* arr = yyjson_mut_obj_add_arr(d, lineup, key);
@@ -562,6 +575,23 @@ Result<Club> LoadClub(const std::filesystem::path& file)
     {
         club.progress[yyjson_get_str(key)] = static_cast<int>(yyjson_get_sint(val));
     }
+    club.marketDay = Int(root, "marketDay");
+    auto ReadTrades = [root](const char* key, auto& list) {
+        yyjson_val* arr = yyjson_obj_get(root, key);
+        std::size_t k = 0;
+        std::size_t m = 0;
+        yyjson_val* one = nullptr;
+        yyjson_arr_foreach(arr, k, m, one)
+        {
+            auto& o = list.emplace_back();
+            o.card = Str(one, "card");
+            o.buy = yyjson_get_bool(yyjson_obj_get(one, "buy"));
+            o.price = yyjson_get_sint(yyjson_obj_get(one, "price"));
+            o.day = Int(one, "day");
+        }
+    };
+    ReadTrades("orders", club.orders);
+    ReadTrades("deals", club.deals);
     yyjson_val* lineup = yyjson_obj_get(root, "lineup");
     auto Read = [lineup](const char* name, auto& list) {
         yyjson_val* arr = yyjson_obj_get(lineup, name);

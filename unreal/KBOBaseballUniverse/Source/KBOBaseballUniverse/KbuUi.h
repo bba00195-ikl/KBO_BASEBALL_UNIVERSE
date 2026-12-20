@@ -127,7 +127,15 @@ private:
 	TSharedRef<SWidget> Friendly();
 	TSharedRef<SWidget> ClubCards();                  // 다이아몬드 클럽: 카드 목록 (KbuClubUi.inl)
 	TSharedRef<SWidget> ClubCard(int32 Index, float Tall); // 카드 그림 한 장
-	TSharedRef<SWidget> ClubLook(int32 Index);         // 고른 카드 자세히
+	TSharedRef<SWidget> ClubLook(int32 Index, bool bNarrow = false); // 고른 카드 자세히 (bNarrow: 좁은 칸용)
+	TSharedRef<SWidget> ClubScreen();                 // 시작하기·홈·카드·내 팀 중 지금 것
+	TSharedRef<SWidget> ClubStart();                  // 처음 한 번: 팀 이름·색·구장·구단
+	TSharedRef<SWidget> ClubHome();
+	TSharedRef<SWidget> ClubTeamPage();               // 내 팀: 라인업·투수진
+	TSharedRef<SWidget> ClubSlotLook(int32 Slot);     // 내 팀에서 고른 자리 자세히
+	TSharedRef<SWidget> ClubSlotBrief(int32 Slot, const FString& With = FString()); // 내 팀의 작은 자세히 (With: 바꿔 넣을 카드와 비교)
+	bool ClubBack();                                  // B: 한 단계 뒤로. 타이틀로 가야 하면 false
+	bool ClubPad(EKbuPad Key);
 	TSharedRef<SWidget> PracticeRoom(); // 연습 설정
 	TSharedRef<SWidget> PracticeCard(); // 연습 중 기록과 방식 바꾸기
 	TSharedRef<SWidget> Search();       // 선수 찾기, 다른 구단 선수단
@@ -292,6 +300,14 @@ private:
 	int32 ClubPos = 0;
 	int32 ClubTeam = 0;
 	int32 ClubSort = 0;
+	int32 ClubMine = 1; // 0 모든 카드, 1 가진 카드
+	int32 ClubPage = 0; // 0 홈, 1 카드, 2 내 팀
+	int32 ClubView = 0; // 내 팀: 0 필드(타순), 1 로테이션(투수)
+	int32 ClubEdit = -1; // 내 팀에서 바꾸는 자리: 0~8 타순, 9~13 후보, 14~18 선발, 19~26 불펜
+	int32 ClubPickTeam = 0; // 시작하기
+	int32 ClubPickColor = 0;
+	int32 ClubPickStadium = 0;
+	FString ClubName;
 
 	ETab Tab = ETab::Home;
 	ETab BuiltTab = ETab::Home;

@@ -39,6 +39,11 @@ public class KBUCore : ModuleRules
 		{
 			RuntimeDependencies.Add("$(TargetOutputDir)/KbuData/ui/" + Path.GetFileName(Src), Src, StagedFileType.NonUFS);
 		}
+		// 다이아몬드 클럽 화면 그림 (OVR 판, 실루엣, 팩)
+		foreach (string Src in Directory.GetFiles(Path.Combine(Repo, "data/ui/club")))
+		{
+			RuntimeDependencies.Add("$(TargetOutputDir)/KbuData/ui/club/" + Path.GetFileName(Src), Src, StagedFileType.NonUFS);
+		}
 		// 구단 로고 (저장소에는 없다. tools/datapack/fetch_logos.py 로 받은 것이 있으면 넣는다)
 		string Logos = Path.Combine(Repo, "data/logos");
 		if (Directory.Exists(Logos))

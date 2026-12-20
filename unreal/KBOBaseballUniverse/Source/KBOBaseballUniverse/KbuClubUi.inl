@@ -124,6 +124,8 @@ FString ClubWhere(const TSharedPtr<FJsonObject>& C, const FString& Series)
 	return Entry == TEXT("rookie") ? TEXT("2027 신인. 팩, 시장") : Entry == TEXT("newForeign") ? TEXT("새 외국인. 팩, 시장") : TEXT("팩, 시장");
 }
 
+int32 ClubOwns(const FString& Id); // 내 구단이 가진 장수 (KbuClubHome.inl)
+
 // 카드 파일(cards/<시리즈>/cards.json)과 그림(cards/<시리즈>/images/team_*/<이름>_<연도>.png)을 처음 쓸 때 한 번 읽는다
 const TArray<FClubCard>& ClubAll()
 {
@@ -329,7 +331,7 @@ TSharedRef<SWidget> SKbuUi::ClubCard(int32 Index, float Tall)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(0, 0, Px(10), Px(2))[Badge(Mark, Tall * 0.085f)]
 			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Bottom)[SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Cut(C.Name, Sz(34), FLinearColor::White, true)]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Cut(FString::Printf(TEXT("%s · %s"), *C.Pos, *C.Hand), Sz(18), Hex(0xD5DCE3))]]]]];
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Cut(Tall < 200.0f ? C.Pos : FString::Printf(TEXT("%s · %s"), *C.Pos, *C.Hand), Sz(18), Hex(0xD5DCE3))]]]]];
 }
 
 // 능력 막대. 값이 높을수록 등급 색(파랑·주황·빨강·보라)으로
@@ -346,7 +348,7 @@ static TSharedRef<SWidget> ClubMeter(const FString& Name, int32 Value)
 }
 
 // 고른 카드를 크게: 그림, 이름·시리즈, OVR, 능력, 구종, 얻는 곳
-TSharedRef<SWidget> SKbuUi::ClubLook(int32 Index)
+TSharedRef<SWidget> SKbuUi::ClubLook(int32 Index, bool bNarrow)
 {
 	const FClubCard& C = ClubAll()[Index];
 	const FLinearColor Tone = Hex(ClubTierColor[C.Tier]);
@@ -357,7 +359,8 @@ TSharedRef<SWidget> SKbuUi::ClubLook(int32 Index)
 	Info->AddSlot().AutoHeight().Padding(0, 10, 0, 0)[SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Cut(C.Name, 36, KbuInk, true)]
-			+ SVerticalBox::Slot().AutoHeight()[Cut(FString::Printf(TEXT("%d %s · %s · %s"), C.Season, *C.TeamKo, *ClubPosKo(C.Pos), *C.Hand), 16, KbuDim)]]
+			+ SVerticalBox::Slot().AutoHeight()[Cut(bNarrow ? FString::Printf(TEXT("%d %s · %s"), C.Season, *C.TeamKo, *ClubPosKo(C.Pos)) : FString::Printf(TEXT("%d %s · %s · %s"), C.Season, *C.TeamKo, *ClubPosKo(C.Pos), *C.Hand), 16, KbuDim)]
+			+ SVerticalBox::Slot().AutoHeight()[SNew(SBox)]]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14, 0, 0, 0)[SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0, -14, 0, -10)[Text(FString::FromInt(C.Ovr), 60, KbuInk, true)]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Text(TEXT("OVR"), 13, KbuDim)]]];
@@ -367,7 +370,19 @@ TSharedRef<SWidget> SKbuUi::ClubLook(int32 Index)
 	{
 		Info->AddSlot().AutoHeight()[ClubMeter(Name, Value)];
 	}
-	if (!C.Pitches.IsEmpty())
+	if (!C.Pitches.IsEmpty() && bNarrow) // 좁은 칸: 구종을 한 줄로
+	{
+		FString Line;
+		for (const FString& P : C.Pitches)
+		{
+			TArray<FString> Part;
+			P.ParseIntoArray(Part, TEXT("|"));
+			Line += (Line.IsEmpty() ? TEXT("") : TEXT(" · ")) + (Part.IsValidIndex(0) ? Part[0] : FString()) + (Part.IsValidIndex(1) ? TEXT(" ") + Part[1] : FString());
+		}
+		Info->AddSlot().AutoHeight().Padding(0, 10, 0, 0)[Text(TEXT("구종 (km/h)"), 15, KbuDim, true)];
+		Info->AddSlot().AutoHeight().Padding(0, 2, 0, 0)[Wrap(Line, 15, KbuInk)];
+	}
+	else if (!C.Pitches.IsEmpty())
 	{
 		Info->AddSlot().AutoHeight().Padding(0, 12, 0, 4)[Text(TEXT("구종"), 17, KbuInk, true)];
 		for (const FString& P : C.Pitches)
@@ -380,7 +395,16 @@ TSharedRef<SWidget> SKbuUi::ClubLook(int32 Index)
 	}
 	Info->AddSlot().AutoHeight().Padding(0, 12, 0, 10)[Rule(Hex(0xCFD5DB))];
 	Info->AddSlot().AutoHeight()[Pair(TEXT("얻는 곳"), C.Get)];
+	if (!bNarrow)
 	Info->AddSlot().AutoHeight()[Pair(TEXT("판매·거래"), C.bTrade ? TEXT("가능") : TEXT("불가"), C.bTrade ? KbuInk : KbuDim)];
+	const int32 Have = ClubOwns(C.Id);
+	Info->AddSlot().AutoHeight()[Pair(TEXT("가진 장수"), Have > 0 ? FString::Printf(TEXT("%d장"), Have) : FString(TEXT("없음")), Have > 0 ? KbuInk : KbuDim)];
+	if (bNarrow) // 좁은 칸: 카드 그림을 위에, 능력은 그 아래로
+	{
+		return Paper(SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 0, 0, 10)[ClubCard(Index, 236)]
+			+ SVerticalBox::Slot().AutoHeight()[Info], FMargin(22, 16));
+	}
 	return Paper(SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[ClubCard(Index, 500)]
 		+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(34, 0, 0, 0)[Info], FMargin(30, 28));
@@ -395,7 +419,7 @@ TSharedRef<SWidget> SKbuUi::ClubCards()
 	for (int32 I = 0; I < All.Num(); ++I)
 	{
 		const FClubCard& C = All[I];
-		if ((ClubSeries > 0 && C.Series != SeriesIds[ClubSeries]) || (ClubTier > 0 && C.Tier != UE_ARRAY_COUNT(ClubTierIds) - ClubTier) || (ClubPos > 0 && ClubPosGroup(C.Pos) != ClubPos) || (ClubTeam > 0 && C.Org != ClubTeamIds[ClubTeam - 1]))
+		if ((ClubMine == 1 && ClubOwns(C.Id) <= 0) || (ClubSeries > 0 && C.Series != SeriesIds[ClubSeries]) || (ClubTier > 0 && C.Tier != UE_ARRAY_COUNT(ClubTierIds) - ClubTier) || (ClubPos > 0 && ClubPosGroup(C.Pos) != ClubPos) || (ClubTeam > 0 && C.Org != ClubTeamIds[ClubTeam - 1]))
 		{
 			continue;
 		}
@@ -420,14 +444,15 @@ TSharedRef<SWidget> SKbuUi::ClubCards()
 	}
 	TSharedRef<SHorizontalBox> Filters = SNew(SHorizontalBox);
 	auto Add = [&Filters](TSharedRef<SWidget> W) { Filters->AddSlot().AutoWidth().Padding(0, 0, 8, 0)[W]; };
+	Add(Spin(TEXT("보기"), {TEXT("모든 카드"), TEXT("가진 카드")}, ClubMine, Pick(ClubMine), false, 118));
 	Add(Spin(TEXT("시리즈"), {TEXT("전체"), TEXT("라이브 2027"), TEXT("새 유니폼"), TEXT("원년 1982"), TEXT("CAPTAIN"), TEXT("컬렉션 보상")}, ClubSeries, Pick(ClubSeries), false, 164));
 	Add(Spin(TEXT("등급"), {TEXT("전체"), TEXT("레전더리"), TEXT("에픽"), TEXT("레어"), TEXT("스페셜"), TEXT("노말"), TEXT("베이스")}, ClubTier, Pick(ClubTier), false, 92));
 	Add(Spin(TEXT("포지션"), {TEXT("전체"), TEXT("투수"), TEXT("포수"), TEXT("내야"), TEXT("외야"), TEXT("지명")}, ClubPos, Pick(ClubPos), false, 66));
 	Add(Spin(TEXT("구단"), Teams, ClubTeam, Pick(ClubTeam), false, 66));
 	Add(Spin(TEXT("정렬"), {TEXT("OVR 높은 순"), TEXT("이름 순")}, ClubSort, Pick(ClubSort), false, 150));
 
-	constexpr int32 Columns = 4;
-	constexpr float Tall = 232.0f;
+	constexpr int32 Columns = 8; // 한눈에: 한 줄 여덟 장
+	constexpr float Tall = 196.0f;
 	const float Step = Tall + 12.0f + 4.0f;
 	TArray<TSharedRef<SWidget>> Rows;
 	for (int32 R = 0; R * Columns < Shown.Num(); ++R)
@@ -450,7 +475,7 @@ TSharedRef<SWidget> SKbuUi::ClubCards()
 			Frame->SetRenderTransform(TAttribute<TOptional<FSlateRenderTransform>>::CreateLambda([Self] { return TOptional<FSlateRenderTransform>(FSlateRenderTransform(Hot(Self) ? 1.035f : 1.0f)); }));
 			Pickable(Frame, TFunction<void()>(), All[Index].Id, At == 0);
 			const auto Spot = Frame->GetMetaData<FKbuPick>();
-			Spot->Look = [this, Index] { return ClubLook(Index); };
+			Spot->Look = [this, Index] { return ClubLook(Index, true); };
 			Spot->Top = R * Step;
 			Spot->Tall = Step;
 			Line->AddSlot().AutoWidth().Padding(0, 0, 4, 0)[Frame];
@@ -458,14 +483,14 @@ TSharedRef<SWidget> SKbuUi::ClubCards()
 		Rows.Add(SNew(SBox).HeightOverride(Tall + 12.0f)[Line]);
 	}
 	TSharedRef<SWidget> Grid = Shown.IsEmpty() ? StaticCastSharedRef<SWidget>(SNew(SBox).Padding(FMargin(6, 20))[Text(TEXT("조건에 맞는 카드가 없습니다"), 18, KbuDim)]) : Listed(Rows, TEXT("clubcards"), -1, nullptr, Step);
-	const TSharedRef<SWidget> Body_ = Split(Grid, SAssignNew(PeekBox, SBox).VAlign(VAlign_Fill), Columns * (FMath::RoundToFloat(Tall * 0.75f) + 16.0f) + 22.0f);
+	const TSharedRef<SWidget> Body_ = Split(Grid, SAssignNew(PeekBox, SBox).VAlign(VAlign_Top), Columns * (FMath::RoundToFloat(Tall * 0.75f) + 16.0f) + 22.0f);
 	Pane = 0.0f; // 거르기 줄이 목록보다 넓어 밝은 막을 화면 전체에 깐다
 	Mist = 0.9f;
 	Art = TEXT("field_soft.jpg");
 	return Full(SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom)[Text(TEXT("다이아몬드 클럽 · 카드"), 32, KbuInk, true)]
-			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Bottom).Padding(18, 0, 0, 5)[Text(FString::Printf(TEXT("%d장 중 %d장"), All.Num(), Shown.Num()), 16, KbuDim)]]
+			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Bottom).Padding(18, 0, 0, 5)[Text(FString::Printf(TEXT("%d장 중 %d장%s"), All.Num(), Shown.Num(), ClubMine == 1 ? TEXT(" · 가진 카드") : TEXT("")), 16, KbuDim)]]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 14, 0, 14)[Filters]
-		+ SVerticalBox::Slot().FillHeight(1.0f)[Body_], {{EKbuPad::Next, TEXT("시리즈")}});
+		+ SVerticalBox::Slot().FillHeight(1.0f)[Body_], {{EKbuPad::Y, ClubMine == 1 ? TEXT("모든 카드 보기") : TEXT("가진 카드만")}, {EKbuPad::Next, TEXT("시리즈")}});
 }

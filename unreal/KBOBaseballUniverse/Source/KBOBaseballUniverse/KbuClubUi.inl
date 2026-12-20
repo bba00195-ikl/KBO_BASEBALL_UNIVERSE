@@ -1,0 +1,471 @@
+// 다이아몬드 클럽 화면 (docs/34). KbuUi.cpp 끝에서 불러 그 파일의 화면 부품(Text, Spin, Paper …)을 함께 쓴다.
+// 1차례: 카드 읽기와 카드 목록·상세 (보유와 상관없이 도감으로 전부 보기)
+
+#include "Dom/JsonObject.h"
+#include "HAL/FileManager.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
+
+namespace
+{
+// 등급: 베이스·노말·스페셜·레어·에픽·레전더리 (docs/31 §4.1 색)
+const TCHAR* const ClubTierIds[] = {TEXT("base"), TEXT("normal"), TEXT("special"), TEXT("rare"), TEXT("epic"), TEXT("legendary")};
+const TCHAR* const ClubTierKo[] = {TEXT("베이스"), TEXT("노말"), TEXT("스페셜"), TEXT("레어"), TEXT("에픽"), TEXT("레전더리")};
+const uint32 ClubTierColor[] = {0x5C6168, 0x3A8DDE, 0xF08A24, 0xC8193C, 0x8E44C9, 0xE8B923};
+
+// 구단 컬렉션 순서 (docs/31 §7.2)
+const TCHAR* const ClubTeamIds[] = {TEXT("kbo:team_kia"), TEXT("kbo:team_lg"), TEXT("kbo:team_hanwha"), TEXT("kbo:team_kiwoom"), TEXT("kbo:team_nc"), TEXT("kbo:team_samsung"), TEXT("kbo:team_lotte"), TEXT("kbo:team_doosan"), TEXT("kbo:team_ssg"), TEXT("kbo:team_kt")};
+const TCHAR* const ClubTeamKo[] = {TEXT("KIA"), TEXT("LG"), TEXT("한화"), TEXT("키움"), TEXT("NC"), TEXT("삼성"), TEXT("롯데"), TEXT("두산"), TEXT("SSG"), TEXT("KT")};
+
+struct FClubCard
+{
+	FString Id;
+	FString Series;
+	FString SeriesKo;
+	FString Name;
+	FString Team;   // 그 시즌의 구단 (kbo:team_haitai)
+	FString Org;    // 지금 구단 (kbo:team_kia)
+	FString TeamKo; // 그 시즌 구단 이름
+	FString Pos;    // P, C, 1B …
+	FString Hand;   // 우투우타
+	FString Image;  // 카드 그림 파일. 없으면 화면에서 그린다
+	FString Get;    // 얻는 곳
+	FString Kind;   // 카드 종류 (프라임, 올스타 …)
+	uint32 Color = 0x1F3A5F; // 구단 색
+	int32 Ovr = 0;
+	int32 Tier = 0;
+	int32 Season = 0;
+	bool bPitcher = false;
+	bool bTrade = true;
+	TArray<TPair<FString, int32>> Skills;
+	TArray<FString> Pitches;
+};
+
+FString ClubPosKo(const FString& P)
+{
+	static const TMap<FString, FString> Names = {{TEXT("P"), TEXT("투수")}, {TEXT("C"), TEXT("포수")}, {TEXT("1B"), TEXT("1루수")}, {TEXT("2B"), TEXT("2루수")}, {TEXT("3B"), TEXT("3루수")}, {TEXT("SS"), TEXT("유격수")},
+		{TEXT("LF"), TEXT("좌익수")}, {TEXT("CF"), TEXT("중견수")}, {TEXT("RF"), TEXT("우익수")}, {TEXT("DH"), TEXT("지명타자")}};
+	const FString* Found = Names.Find(P);
+	return Found ? *Found : P;
+}
+
+// 0 전체, 1 투수, 2 포수, 3 내야, 4 외야, 5 지명
+int32 ClubPosGroup(const FString& P)
+{
+	if (P == TEXT("P")) { return 1; }
+	if (P == TEXT("C")) { return 2; }
+	if (P == TEXT("1B") || P == TEXT("2B") || P == TEXT("3B") || P == TEXT("SS")) { return 3; }
+	if (P == TEXT("LF") || P == TEXT("CF") || P == TEXT("RF")) { return 4; }
+	return 5;
+}
+
+FString ClubTeamShort(const FString& Id)
+{
+	for (int32 I = 0; I < UE_ARRAY_COUNT(ClubTeamIds); ++I)
+	{
+		if (Id == ClubTeamIds[I])
+		{
+			return ClubTeamKo[I];
+		}
+	}
+	return FString();
+}
+
+// 이 카드를 얻는 곳 (docs/31 §17)
+FString ClubWhere(const TSharedPtr<FJsonObject>& C, const FString& Series)
+{
+	const TSharedPtr<FJsonObject>* A = nullptr;
+	if (C->TryGetObjectField(TEXT("acquire"), A) && A && A->IsValid())
+	{
+		const FString Type = (*A)->GetStringField(TEXT("type"));
+		if (Type == TEXT("xpPath"))
+		{
+			return FString::Printf(TEXT("1회 XP 보상 길 %s XP%s"), *FText::AsNumber(static_cast<int32>((*A)->GetNumberField(TEXT("xp")))).ToString(), (*A)->HasField(TEXT("boss")) ? TEXT(" (마지막 보상)") : TEXT(""));
+		}
+		if (Type == TEXT("program"))
+		{
+			return FString::Printf(TEXT("%s 프로그램 %d점"), Series == TEXT("original82") ? TEXT("원년 1982") : TEXT("새 유니폼"), static_cast<int32>((*A)->GetNumberField(TEXT("points"))));
+		}
+		if (Type == TEXT("collection"))
+		{
+			return FString::Printf(TEXT("%s 컬렉션 %d장 모으기"), Series == TEXT("original82") ? TEXT("원년 1982") : TEXT("새 유니폼"), static_cast<int32>((*A)->GetNumberField(TEXT("count"))));
+		}
+		if (Type == TEXT("chase"))
+		{
+			const FString Pack = (*A)->GetStringField(TEXT("pack"));
+			return FString::Printf(TEXT("Chase %s 팩 특집 카드"), *Pack.RightChop(5));
+		}
+		if (Type == TEXT("exchange"))
+		{
+			return TEXT("교환소");
+		}
+		if (Type == TEXT("shop"))
+		{
+			return TEXT("시리즈 팩, 시장");
+		}
+	}
+	const TSharedPtr<FJsonObject>* P = nullptr;
+	if (C->TryGetObjectField(TEXT("program"), P) && P && P->IsValid())
+	{
+		return FString::Printf(TEXT("%s 구단 프로그램 (%s 주장)"), *ClubTeamShort((*P)->GetStringField(TEXT("teamId"))), (*P)->GetStringField(TEXT("slot")) == TEXT("pitcher") ? TEXT("투수") : TEXT("타자"));
+	}
+	const TSharedPtr<FJsonObject>* L = nullptr;
+	if (C->TryGetObjectField(TEXT("collection"), L) && L && L->IsValid())
+	{
+		const FString Type = (*L)->GetStringField(TEXT("type"));
+		if (Type == TEXT("team"))
+		{
+			return FString::Printf(TEXT("%s 컬렉션 완성 보상"), *ClubTeamShort((*L)->GetStringField(TEXT("teamId"))));
+		}
+		return FString::Printf(TEXT("%s 컬렉션 완성 보상"), *(*L)->GetStringField(TEXT("nameKo")));
+	}
+	FString Entry;
+	C->TryGetStringField(TEXT("entry"), Entry);
+	return Entry == TEXT("rookie") ? TEXT("2027 신인. 팩, 시장") : Entry == TEXT("newForeign") ? TEXT("새 외국인. 팩, 시장") : TEXT("팩, 시장");
+}
+
+// 카드 파일(cards/<시리즈>/cards.json)과 그림(cards/<시리즈>/images/team_*/<이름>_<연도>.png)을 처음 쓸 때 한 번 읽는다
+const TArray<FClubCard>& ClubAll()
+{
+	static TArray<FClubCard> All;
+	static bool bRead = false;
+	if (bRead)
+	{
+		return All;
+	}
+	bRead = true;
+	const FString Dir = FPaths::ConvertRelativePathToFull(FKbuCoreData::FindPackDirectory() / TEXT("cards"));
+	auto Load = [](const FString& File)
+	{
+		FString Text;
+		TSharedPtr<FJsonObject> Root;
+		if (FFileHelper::LoadFileToString(Text, *File))
+		{
+			FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Root);
+		}
+		return Root;
+	};
+	const TSharedPtr<FJsonObject> Index = Load(Dir / TEXT("series.json"));
+	const TArray<TSharedPtr<FJsonValue>>* Series = nullptr;
+	if (!Index || !Index->TryGetArrayField(TEXT("series"), Series))
+	{
+		return All;
+	}
+	for (const TSharedPtr<FJsonValue>& S : *Series)
+	{
+		const TSharedPtr<FJsonObject> Head = S->AsObject();
+		const FString Id = Head->GetStringField(TEXT("id"));
+		const FString SeriesKo = Head->GetStringField(TEXT("nameKo"));
+		const TSharedPtr<FJsonObject> Root = Load(Dir / Head->GetStringField(TEXT("file")));
+		const TArray<TSharedPtr<FJsonValue>>* Cards = nullptr;
+		if (!Root || !Root->TryGetArrayField(TEXT("cards"), Cards))
+		{
+			continue;
+		}
+		TArray<FString> Files;
+		IFileManager::Get().FindFilesRecursive(Files, *(Dir / Id / TEXT("images")), TEXT("*.png"), true, false);
+		TMap<FString, FString> Images;
+		for (const FString& F : Files)
+		{
+			// 이름_연도.png, 같은 이름이 있는 라이브 카드는 이름_연도_p선수번호.png
+			const FString Base = FPaths::GetBaseFilename(F);
+			Images.Add(Base, F);
+			if (const int32 At = Base.Find(TEXT("_p"), ESearchCase::CaseSensitive, ESearchDir::FromEnd); At > 0)
+			{
+				Images.Add(Base.Mid(At + 1), F);
+			}
+		}
+		for (const TSharedPtr<FJsonValue>& V : *Cards)
+		{
+			const TSharedPtr<FJsonObject> C = V->AsObject();
+			FClubCard Card;
+			Card.Id = C->GetStringField(TEXT("cardId"));
+			Card.Series = Id;
+			Card.SeriesKo = SeriesKo;
+			Card.Name = C->GetStringField(TEXT("nameKo"));
+			Card.Team = C->GetStringField(TEXT("teamId"));
+			Card.Org = C->GetStringField(TEXT("orgTeamId"));
+			Card.Pos = C->GetStringField(TEXT("primaryPosition"));
+			Card.Hand = C->GetStringField(TEXT("handKo"));
+			Card.Ovr = static_cast<int32>(C->GetNumberField(TEXT("ovr")));
+			Card.Season = static_cast<int32>(C->GetNumberField(TEXT("season")));
+			const FString Tier = C->GetStringField(TEXT("tier"));
+			for (int32 T = 0; T < UE_ARRAY_COUNT(ClubTierIds); ++T)
+			{
+				Card.Tier = Tier == ClubTierIds[T] ? T : Card.Tier;
+			}
+			Card.bPitcher = C->GetStringField(TEXT("role")) == TEXT("pitcher");
+			bool bSell = true;
+			Card.bTrade = !C->TryGetBoolField(TEXT("tradeable"), bSell) || bSell;
+			Card.TeamKo = ClubTeamShort(Card.Org);
+			FString Color;
+			if (C->TryGetStringField(TEXT("teamColor"), Color) && Color.Len() == 7)
+			{
+				Card.Color = FParse::HexNumber(*Color.RightChop(1));
+			}
+			const TSharedPtr<FJsonObject>* Record = nullptr;
+			if (C->TryGetObjectField(TEXT("recordSeason"), Record) && Record && Record->IsValid())
+			{
+				Card.TeamKo = (*Record)->GetStringField(TEXT("team"));
+			}
+			const TSharedPtr<FJsonObject>* Kind = nullptr;
+			if (C->TryGetObjectField(TEXT("cardSeries"), Kind) && Kind && Kind->IsValid())
+			{
+				Card.Kind = (*Kind)->GetStringField(TEXT("nameKo"));
+			}
+			FString Player;
+			C->TryGetStringField(TEXT("playerId"), Player);
+			const FString* Found = Images.Find(Player.Replace(TEXT("kbo:"), TEXT("")));
+			Found = Found ? Found : Images.Find(FString::Printf(TEXT("%s_%d"), *Card.Name, Card.Season));
+			if (Found)
+			{
+				Card.Image = *Found;
+			}
+			Card.Get = ClubWhere(C, Id);
+			const TSharedPtr<FJsonObject>* Bat = nullptr;
+			const TSharedPtr<FJsonObject>* Pit = nullptr;
+			if (Card.bPitcher && C->TryGetObjectField(TEXT("pitching"), Pit) && Pit && Pit->IsValid())
+			{
+				const TPair<const TCHAR*, const TCHAR*> Keys[] = {{TEXT("STF"), TEXT("구위")}, {TEXT("CTL"), TEXT("제구")}, {TEXT("CMD"), TEXT("커맨드")}, {TEXT("BRK"), TEXT("변화구")}, {TEXT("STA"), TEXT("체력")}, {TEXT("CLU"), TEXT("위기 관리")}};
+				for (const auto& [Key, Ko] : Keys)
+				{
+					Card.Skills.Add({Ko, static_cast<int32>((*Pit)->GetNumberField(Key))});
+				}
+				const TArray<TSharedPtr<FJsonValue>>* Arsenal = nullptr;
+				if (C->TryGetArrayField(TEXT("arsenal"), Arsenal))
+				{
+					for (const TSharedPtr<FJsonValue>& A : *Arsenal)
+					{
+						const TSharedPtr<FJsonObject> P = A->AsObject();
+						double Top = 0.0;
+						P->TryGetNumberField(TEXT("maxKmh"), Top);
+						Card.Pitches.Add(FString::Printf(TEXT("%s|%.0f|%.0f"), *P->GetStringField(TEXT("nameKo")), P->GetNumberField(TEXT("kmh")), Top));
+					}
+				}
+			}
+			else if (C->TryGetObjectField(TEXT("batting"), Bat) && Bat && Bat->IsValid())
+			{
+				auto Get = [&Bat](const TCHAR* Key) { return static_cast<int32>((*Bat)->GetNumberField(Key)); };
+				Card.Skills = {{TEXT("컨택"), (Get(TEXT("CON_L")) + Get(TEXT("CON_R"))) / 2}, {TEXT("파워"), (Get(TEXT("POW_L")) + Get(TEXT("POW_R"))) / 2}, {TEXT("선구"), Get(TEXT("EYE"))},
+					{TEXT("주력"), Get(TEXT("SPD"))}, {TEXT("수비"), (Get(TEXT("FLD_RANGE")) + Get(TEXT("FLD_HANDS")) + Get(TEXT("FLD_REACT"))) / 3}, {TEXT("송구"), (Get(TEXT("ARM_STR")) + Get(TEXT("ARM_ACC"))) / 2}};
+			}
+			All.Add(MoveTemp(Card));
+		}
+	}
+	return All;
+}
+
+// 카드 그림. 큰 그림(1086x1448)을 그대로 올리면 무거우므로 높이 480 으로 줄여 한 번만 읽는다
+const FSlateBrush* ClubArt(const FString& File)
+{
+	static TMap<FString, TUniquePtr<FSlateBrush>> Cache;
+	TUniquePtr<FSlateBrush>& Kept = Cache.FindOrAdd(File);
+	if (!Kept)
+	{
+		Kept = MakeUnique<FSlateBrush>();
+		Kept->DrawAs = ESlateBrushDrawType::NoDrawType;
+		FImage Whole;
+		if (FImageUtils::LoadImage(*File, Whole))
+		{
+			Whole.ChangeFormat(ERawImageFormat::BGRA8, EGammaSpace::sRGB);
+			FImage Less;
+			const int32 Tall = FMath::Min(Whole.SizeY, 480);
+			Whole.ResizeTo(Less, FMath::Max(1, Whole.SizeX * Tall / FMath::Max(Whole.SizeY, 1)), Tall, ERawImageFormat::BGRA8, EGammaSpace::sRGB);
+			if (UTexture2D* Made = FImageUtils::CreateTexture2DFromImage(Less))
+			{
+				Made->AddToRoot();
+				Kept->SetResourceObject(Made);
+				Kept->ImageSize = FVector2D(Less.SizeX, Less.SizeY);
+				Kept->DrawAs = ESlateBrushDrawType::Image;
+			}
+		}
+	}
+	return Kept->DrawAs == ESlateBrushDrawType::Image ? Kept.Get() : nullptr;
+}
+} // namespace
+
+// 카드 그림 한 장. 그림이 없는 카드(라이브 카드 대부분)는 등급 색 바탕, 구단 마크, OVR 판, 이름 띠로 그린다 (docs/34 §4.3)
+TSharedRef<SWidget> SKbuUi::ClubCard(int32 Index, float Tall)
+{
+	const FClubCard& C = ClubAll()[Index];
+	const float Wide = FMath::RoundToFloat(Tall * 0.75f);
+	if (const FSlateBrush* Drawn = C.Image.IsEmpty() ? nullptr : ClubArt(C.Image))
+	{
+		return SNew(SBox).WidthOverride(Wide).HeightOverride(Tall)[SNew(SImage).Image(Drawn)];
+	}
+	const FLinearColor Club_ = Hex(C.Color);
+	const FLinearColor Deep = FMath::Lerp(Club_, Hex(0x0B1118), 0.45f);
+	const float S = Tall / 480.0f; // 큰 카드 기준 비율
+	auto Px = [S](float V) { return FMath::Max(V * S, 1.0f); };
+	auto Sz = [S](int32 V) { return FMath::Max(FMath::RoundToInt(V * S), 8); };
+	TeamId Mark;
+	if (const auto Data = Session->Data())
+	{
+		for (std::size_t I = 0; I < Data->Pack.teams.size(); ++I)
+		{
+			if (KbuToFString(Data->Pack.teams[I].sourceId) == C.Org)
+			{
+				Mark = TeamId(static_cast<uint32>(I));
+			}
+		}
+	}
+	// 확정한 T 판: 판 폭은 카드 폭의 20%, 숫자는 게임이 얹는다
+	const float PlateW = Wide * 0.24f;
+	const float PlateH = PlateW * 245.0f / 216.0f;
+	const TSharedRef<SWidget> Plate_ = SNew(SBox).WidthOverride(PlateW).HeightOverride(PlateH)[SNew(SOverlay)
+		+ SOverlay::Slot()[SNew(SImage).Image(Picture(FString::Printf(TEXT("club/badge_%s.png"), ClubTierIds[C.Tier])))]
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(0, 0, Px(4), Px(6))[Text(FString::FromInt(C.Ovr), Sz(40), FLinearColor::White, true)]];
+	// 사진이 없는 자리: 구단 색 바탕 위에 타자·투수 실루엣
+	return SNew(SBox).WidthOverride(Wide).HeightOverride(Tall)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(0xF4F6F8)).Padding(Px(5))[SNew(SOverlay)
+		+ SOverlay::Slot()[SNew(SImage).Image(White()).ColorAndOpacity(Deep)]
+		+ SOverlay::Slot().VAlign(VAlign_Top)[SNew(SBox).HeightOverride(Tall * 0.75f)[SNew(SImage).Image(Picture(TEXT("club/glow_top.png"))).ColorAndOpacity(FMath::Lerp(Club_, FLinearColor::White, 0.25f))]]
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0, Tall * 0.14f, 0, 0)[SNew(SBox).RenderOpacity(0.13f)[Badge(Mark, Tall * 0.42f)]]
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0, 0, 0, Tall * 0.12f)[SNew(SBox).HeightOverride(Tall * 0.74f).WidthOverride(Tall * 0.74f * 0.75f)
+			[SNew(SImage).Image(Picture(C.bPitcher ? TEXT("club/sil_pitch.png") : TEXT("club/sil_bat.png"))).ColorAndOpacity(FMath::Lerp(Deep, FLinearColor::White, 0.34f))]]
+		+ SOverlay::Slot().VAlign(VAlign_Top).HAlign(HAlign_Left)[SNew(SBox).WidthOverride(Px(10)).HeightOverride(Tall * 0.3f)[SNew(SImage).Image(White()).ColorAndOpacity(Club_)]]
+		+ SOverlay::Slot().VAlign(VAlign_Top).HAlign(HAlign_Right).Padding(0, Px(6), Px(6), 0)[Plate_]
+		+ SOverlay::Slot().VAlign(VAlign_Bottom)[SNew(SBox).HeightOverride(Tall * 0.36f)[SNew(SImage).Image(Picture(TEXT("club/glow_bottom.png"))).ColorAndOpacity(Hex(0x05080C, 0.92f))]]
+		+ SOverlay::Slot().VAlign(VAlign_Bottom).Padding(FMargin(Px(14), 0, Px(14), Px(12)))[SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(0, 0, Px(10), Px(2))[Badge(Mark, Tall * 0.085f)]
+			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Bottom)[SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Cut(C.Name, Sz(34), FLinearColor::White, true)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Cut(FString::Printf(TEXT("%s · %s"), *C.Pos, *C.Hand), Sz(18), Hex(0xD5DCE3))]]]]];
+}
+
+// 능력 막대. 값이 높을수록 등급 색(파랑·주황·빨강·보라)으로
+static TSharedRef<SWidget> ClubMeter(const FString& Name, int32 Value)
+{
+	const uint32 Color = Value >= 85 ? ClubTierColor[4] : Value >= 75 ? ClubTierColor[3] : Value >= 65 ? ClubTierColor[2] : Value >= 55 ? ClubTierColor[1] : ClubTierColor[0];
+	const float At = FMath::Clamp(Value / 100.0f, 0.02f, 1.0f);
+	return SNew(SBox).HeightOverride(40)[SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(104)[Text(Name, 17, KbuDim)]]
+		+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[SNew(SBox).HeightOverride(12)[SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(At)[SNew(SImage).Image(White()).ColorAndOpacity(Hex(Color))]
+			+ SHorizontalBox::Slot().FillWidth(1.0f - At + 0.001f)[SNew(SImage).Image(White()).ColorAndOpacity(Hex(0xDCE1E6))]]]
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(16, 0, 0, 0)[SNew(SBox).WidthOverride(44).HAlign(HAlign_Right)[Text(FString::FromInt(Value), 22, Value >= 75 ? Hex(Color) : KbuInk, true)]]];
+}
+
+// 고른 카드를 크게: 그림, 이름·시리즈, OVR, 능력, 구종, 얻는 곳
+TSharedRef<SWidget> SKbuUi::ClubLook(int32 Index)
+{
+	const FClubCard& C = ClubAll()[Index];
+	const FLinearColor Tone = Hex(ClubTierColor[C.Tier]);
+	TSharedRef<SVerticalBox> Info = SNew(SVerticalBox);
+	Info->AddSlot().AutoHeight().HAlign(HAlign_Left)[SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth()[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(KbuNavy)).Padding(FMargin(10, 3))[Text(C.SeriesKo + (C.Kind.IsEmpty() ? FString() : TEXT(" · ") + C.Kind), 14, FLinearColor::White, true)]]
+		+ SHorizontalBox::Slot().AutoWidth().Padding(6, 0, 0, 0)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Tone).Padding(FMargin(10, 3))[Text(ClubTierKo[C.Tier], 14, FLinearColor::White, true)]]];
+	Info->AddSlot().AutoHeight().Padding(0, 10, 0, 0)[SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()[Cut(C.Name, 36, KbuInk, true)]
+			+ SVerticalBox::Slot().AutoHeight()[Cut(FString::Printf(TEXT("%d %s · %s · %s"), C.Season, *C.TeamKo, *ClubPosKo(C.Pos), *C.Hand), 16, KbuDim)]]
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14, 0, 0, 0)[SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0, -14, 0, -10)[Text(FString::FromInt(C.Ovr), 60, KbuInk, true)]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Text(TEXT("OVR"), 13, KbuDim)]]];
+	Info->AddSlot().AutoHeight().Padding(0, 14, 0, 12)[Rule(Hex(KbuNavy), 2)];
+	Info->AddSlot().AutoHeight().Padding(0, 0, 0, 4)[Text(C.bPitcher ? TEXT("투구 능력") : TEXT("타격·수비 능력"), 17, KbuInk, true)];
+	for (const auto& [Name, Value] : C.Skills)
+	{
+		Info->AddSlot().AutoHeight()[ClubMeter(Name, Value)];
+	}
+	if (!C.Pitches.IsEmpty())
+	{
+		Info->AddSlot().AutoHeight().Padding(0, 12, 0, 4)[Text(TEXT("구종"), 17, KbuInk, true)];
+		for (const FString& P : C.Pitches)
+		{
+			TArray<FString> Part;
+			P.ParseIntoArray(Part, TEXT("|"));
+			const FString Speed = Part.Num() > 2 && Part[2] != TEXT("0") ? FString::Printf(TEXT("%skm/h, 최고 %s"), *Part[1], *Part[2]) : FString::Printf(TEXT("%skm/h"), Part.IsValidIndex(1) ? *Part[1] : TEXT("-"));
+			Info->AddSlot().AutoHeight()[Pair(Part.IsValidIndex(0) ? Part[0] : FString(), Speed)];
+		}
+	}
+	Info->AddSlot().AutoHeight().Padding(0, 12, 0, 10)[Rule(Hex(0xCFD5DB))];
+	Info->AddSlot().AutoHeight()[Pair(TEXT("얻는 곳"), C.Get)];
+	Info->AddSlot().AutoHeight()[Pair(TEXT("판매·거래"), C.bTrade ? TEXT("가능") : TEXT("불가"), C.bTrade ? KbuInk : KbuDim)];
+	return Paper(SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[ClubCard(Index, 500)]
+		+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(34, 0, 0, 0)[Info], FMargin(30, 28));
+}
+
+// 카드 목록: 위쪽에 거르기, 왼쪽에 카드 격자, 오른쪽에 고른 카드
+TSharedRef<SWidget> SKbuUi::ClubCards()
+{
+	const TArray<FClubCard>& All = ClubAll();
+	static const TCHAR* const SeriesIds[] = {TEXT(""), TEXT("live27"), TEXT("newuniform27"), TEXT("original82"), TEXT("captain"), TEXT("collection")};
+	TArray<int32> Shown;
+	for (int32 I = 0; I < All.Num(); ++I)
+	{
+		const FClubCard& C = All[I];
+		if ((ClubSeries > 0 && C.Series != SeriesIds[ClubSeries]) || (ClubTier > 0 && C.Tier != UE_ARRAY_COUNT(ClubTierIds) - ClubTier) || (ClubPos > 0 && ClubPosGroup(C.Pos) != ClubPos) || (ClubTeam > 0 && C.Org != ClubTeamIds[ClubTeam - 1]))
+		{
+			continue;
+		}
+		Shown.Add(I);
+	}
+	Shown.Sort([&All, this](int32 A, int32 B)
+		{
+			const FClubCard& X = All[A];
+			const FClubCard& Y = All[B];
+			if (ClubSort == 1)
+			{
+				return X.Name < Y.Name;
+			}
+			return X.Ovr != Y.Ovr ? X.Ovr > Y.Ovr : X.Name < Y.Name;
+		});
+
+	auto Pick = [this](int32& Field) { return [this, &Field](int32 I) { Field = I; Scrolls.Remove(TEXT("clubcards")); Peeked.Remove(BuiltKey); Session->Touch(); }; };
+	TArray<FString> Teams = {TEXT("전체")};
+	for (const TCHAR* T : ClubTeamKo)
+	{
+		Teams.Add(T);
+	}
+	TSharedRef<SHorizontalBox> Filters = SNew(SHorizontalBox);
+	auto Add = [&Filters](TSharedRef<SWidget> W) { Filters->AddSlot().AutoWidth().Padding(0, 0, 8, 0)[W]; };
+	Add(Spin(TEXT("시리즈"), {TEXT("전체"), TEXT("라이브 2027"), TEXT("새 유니폼"), TEXT("원년 1982"), TEXT("CAPTAIN"), TEXT("컬렉션 보상")}, ClubSeries, Pick(ClubSeries), false, 164));
+	Add(Spin(TEXT("등급"), {TEXT("전체"), TEXT("레전더리"), TEXT("에픽"), TEXT("레어"), TEXT("스페셜"), TEXT("노말"), TEXT("베이스")}, ClubTier, Pick(ClubTier), false, 92));
+	Add(Spin(TEXT("포지션"), {TEXT("전체"), TEXT("투수"), TEXT("포수"), TEXT("내야"), TEXT("외야"), TEXT("지명")}, ClubPos, Pick(ClubPos), false, 66));
+	Add(Spin(TEXT("구단"), Teams, ClubTeam, Pick(ClubTeam), false, 66));
+	Add(Spin(TEXT("정렬"), {TEXT("OVR 높은 순"), TEXT("이름 순")}, ClubSort, Pick(ClubSort), false, 150));
+
+	constexpr int32 Columns = 4;
+	constexpr float Tall = 232.0f;
+	const float Step = Tall + 12.0f + 4.0f;
+	TArray<TSharedRef<SWidget>> Rows;
+	for (int32 R = 0; R * Columns < Shown.Num(); ++R)
+	{
+		TSharedRef<SHorizontalBox> Line = SNew(SHorizontalBox);
+		for (int32 K = 0; K < Columns; ++K)
+		{
+			const int32 At = R * Columns + K;
+			if (!Shown.IsValidIndex(At))
+			{
+				Line->AddSlot().AutoWidth()[SNew(SBox).WidthOverride(FMath::RoundToFloat(Tall * 0.75f) + 12.0f)];
+				continue;
+			}
+			const int32 Index = Shown[At];
+			const TSharedRef<SBorder> Frame = SNew(SBorder).BorderImage(White()).Padding(6)[ClubCard(Index, Tall)];
+			const TWeakPtr<SWidget> Self = Frame;
+			Frame->SetBorderBackgroundColor(TAttribute<FSlateColor>::CreateLambda([Self, this] { return FSlateColor(Hot(Self) ? Hex(KbuYellow) : PeekOf.Pin() == Self.Pin() ? Hex(KbuNavy, 0.55f) : FLinearColor::Transparent); }));
+			Frame->SetCursor(EMouseCursor::Hand);
+			Frame->SetRenderTransformPivot(FVector2D(0.5, 0.5));
+			Frame->SetRenderTransform(TAttribute<TOptional<FSlateRenderTransform>>::CreateLambda([Self] { return TOptional<FSlateRenderTransform>(FSlateRenderTransform(Hot(Self) ? 1.035f : 1.0f)); }));
+			Pickable(Frame, TFunction<void()>(), All[Index].Id, At == 0);
+			const auto Spot = Frame->GetMetaData<FKbuPick>();
+			Spot->Look = [this, Index] { return ClubLook(Index); };
+			Spot->Top = R * Step;
+			Spot->Tall = Step;
+			Line->AddSlot().AutoWidth().Padding(0, 0, 4, 0)[Frame];
+		}
+		Rows.Add(SNew(SBox).HeightOverride(Tall + 12.0f)[Line]);
+	}
+	TSharedRef<SWidget> Grid = Shown.IsEmpty() ? StaticCastSharedRef<SWidget>(SNew(SBox).Padding(FMargin(6, 20))[Text(TEXT("조건에 맞는 카드가 없습니다"), 18, KbuDim)]) : Listed(Rows, TEXT("clubcards"), -1, nullptr, Step);
+	const TSharedRef<SWidget> Body_ = Split(Grid, SAssignNew(PeekBox, SBox).VAlign(VAlign_Fill), Columns * (FMath::RoundToFloat(Tall * 0.75f) + 16.0f) + 22.0f);
+	Pane = 0.0f; // 거르기 줄이 목록보다 넓어 밝은 막을 화면 전체에 깐다
+	Mist = 0.9f;
+	Art = TEXT("field_soft.jpg");
+	return Full(SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom)[Text(TEXT("다이아몬드 클럽 · 카드"), 32, KbuInk, true)]
+			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Bottom).Padding(18, 0, 0, 5)[Text(FString::Printf(TEXT("%d장 중 %d장"), All.Num(), Shown.Num()), 16, KbuDim)]]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 14, 0, 14)[Filters]
+		+ SVerticalBox::Slot().FillHeight(1.0f)[Body_], {{EKbuPad::Next, TEXT("시리즈")}});
+}

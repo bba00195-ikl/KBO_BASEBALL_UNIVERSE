@@ -18,6 +18,7 @@ enum class EKbuScreen : uint8
 	Practice, // 연습 설정
 	Franchise,
 	Game,
+	DiamondClub, // 다이아몬드 클럽 (docs/34)
 };
 
 enum class EKbuClutch : uint8 // 승부처를 어떻게 할지

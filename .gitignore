@@ -48,3 +48,6 @@ unreal/**/Content/KBU/Players/
 **/metahuman_input/
 **/photos_bald/
 **/heads/
+
+# 카드 그림: 선수 사진·구단 마크가 들어 있어 저장소에 넣지 않는다 (out/card_assets 에서 복사)
+data/packs/*/cards/*/images/

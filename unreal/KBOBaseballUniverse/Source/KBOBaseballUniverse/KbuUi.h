@@ -125,6 +125,9 @@ private:
 	TSharedRef<SWidget> Title();
 	TSharedRef<SWidget> NewFranchise();
 	TSharedRef<SWidget> Friendly();
+	TSharedRef<SWidget> ClubCards();                  // 다이아몬드 클럽: 카드 목록 (KbuClubUi.inl)
+	TSharedRef<SWidget> ClubCard(int32 Index, float Tall); // 카드 그림 한 장
+	TSharedRef<SWidget> ClubLook(int32 Index);         // 고른 카드 자세히
 	TSharedRef<SWidget> PracticeRoom(); // 연습 설정
 	TSharedRef<SWidget> PracticeCard(); // 연습 중 기록과 방식 바꾸기
 	TSharedRef<SWidget> Search();       // 선수 찾기, 다른 구단 선수단
@@ -284,6 +287,11 @@ private:
 	int32 HomeTeam = 1;
 	int32 Side = 1;
 	int32 Club = 0;
+	int32 ClubSeries = 0; // 다이아몬드 클럽 카드 목록의 거르기
+	int32 ClubTier = 0;
+	int32 ClubPos = 0;
+	int32 ClubTeam = 0;
+	int32 ClubSort = 0;
 
 	ETab Tab = ETab::Home;
 	ETab BuiltTab = ETab::Home;

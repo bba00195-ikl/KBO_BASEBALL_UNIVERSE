@@ -560,7 +560,15 @@ void AKbuDirector::StartMatch()
 	{
 		Stadium = GetWorld()->SpawnActor<AKbuStadium>();
 	}
-	const auto& Park = Pack.GetStadium(Pack.GetTeam(Home).homeStadium);
+	const kbu::domain::Stadium* Chosen = &Pack.GetStadium(Pack.GetTeam(Home).homeStadium);
+	if (FString Want; FParse::Value(FCommandLine::Get(), TEXT("KbuPark="), Want)) // 화면 확인용: 홈 구단과 상관없이 구장을 고른다 (예: kbo:stadium_jamsil)
+	{
+		for (const auto& Each : Pack.stadiums)
+		{
+			Chosen = Each.sourceId == TCHAR_TO_UTF8(*Want) ? &Each : Chosen;
+		}
+	}
+	const auto& Park = *Chosen;
 	Stadium->Build(Park, TeamColor(Pack, Home), GetGameInstance()->GetSubsystem<UKbuSession>()->bNight);
 	// 코어에는 경기 중 하늘 상태가 없다. 그 구장·그 달의 강수 확률에 맞춰 시드로 정하는 화면 장식이고 결과에는 영향이 없다
 	const auto Setup = Current->Setup();

@@ -1,0 +1,614 @@
+#include "kbu/cards/club.hpp"
+
+#include "kbu/random/rng.hpp"
+
+#include <yyjson.h>
+
+#include <algorithm>
+#include <cstdio>
+#include <fstream>
+#include <memory>
+#include <set>
+#include <sstream>
+
+namespace kbu::cards {
+namespace {
+
+struct DocDeleter
+{
+    void operator()(yyjson_doc* doc) const { yyjson_doc_free(doc); }
+};
+struct MutDeleter
+{
+    void operator()(yyjson_mut_doc* doc) const { yyjson_mut_doc_free(doc); }
+};
+using DocPtr = std::unique_ptr<yyjson_doc, DocDeleter>;
+using MutPtr = std::unique_ptr<yyjson_mut_doc, MutDeleter>;
+
+Result<DocPtr> ReadJson(const std::filesystem::path& path)
+{
+    std::ifstream in(path, std::ios::binary);
+    if (!in) {
+        return MakeError(ErrorCode::IoError, "파일을 열 수 없음: " + path.string());
+    }
+    std::ostringstream buffer;
+    buffer << in.rdbuf();
+    std::string text = buffer.str();
+    yyjson_read_err err{};
+    yyjson_doc* doc = yyjson_read_opts(text.data(), text.size(), YYJSON_READ_NOFLAG, nullptr, &err);
+    if (doc == nullptr) {
+        return MakeError(ErrorCode::ParseError, path.string() + ": " + err.msg);
+    }
+    return DocPtr(doc);
+}
+
+std::string Str(yyjson_val* obj, const char* key)
+{
+    const char* s = yyjson_get_str(yyjson_obj_get(obj, key));
+    return s != nullptr ? std::string(s) : std::string();
+}
+
+int Int(yyjson_val* obj, const char* key)
+{
+    yyjson_val* v = yyjson_obj_get(obj, key);
+    return yyjson_is_num(v) ? static_cast<int>(yyjson_get_num(v)) : 0;
+}
+
+Tier TierOf(std::string_view s)
+{
+    if (s == "normal") return Tier::Normal;
+    if (s == "special") return Tier::Special;
+    if (s == "rare") return Tier::Rare;
+    if (s == "epic") return Tier::Epic;
+    if (s == "legendary") return Tier::Legendary;
+    return Tier::Base;
+}
+
+// 수비 자리를 채우기 어려운 순서
+constexpr std::array<const char*, 8> kScarce = {"C", "SS", "2B", "CF", "3B", "RF", "LF", "1B"};
+
+bool Starter(const Card& c) { return c.stamina >= kStarterStamina; }
+
+} // namespace
+
+bool Card::CanPlay(std::string_view pos) const
+{
+    if (pos == "DH") {
+        return !pitcher;
+    }
+    return std::any_of(positions.begin(), positions.end(), [pos](const auto& p) { return p.first == pos; });
+}
+
+const Card* Catalog::Find(std::string_view id) const
+{
+    const auto it = index.find(id);
+    return it == index.end() ? nullptr : &cards[it->second];
+}
+
+Result<Catalog> Catalog::Load(const std::filesystem::path& packDir)
+{
+    const std::filesystem::path dir = packDir / "cards";
+    auto head = ReadJson(dir / "series.json");
+    if (!head) {
+        return head.GetError();
+    }
+    Catalog out;
+    yyjson_val* list = yyjson_obj_get(yyjson_doc_get_root(head.Value().get()), "series");
+    std::size_t i = 0;
+    std::size_t n = 0;
+    yyjson_val* s = nullptr;
+    yyjson_arr_foreach(list, i, n, s)
+    {
+        auto doc = ReadJson(dir / Str(s, "file"));
+        if (!doc) {
+            return doc.GetError();
+        }
+        yyjson_val* cards = yyjson_obj_get(yyjson_doc_get_root(doc.Value().get()), "cards");
+        std::size_t j = 0;
+        std::size_t m = 0;
+        yyjson_val* c = nullptr;
+        yyjson_arr_foreach(cards, j, m, c)
+        {
+            Card card;
+            card.id = Str(c, "cardId");
+            card.series = Str(c, "series");
+            card.nameKo = Str(c, "nameKo");
+            card.teamId = Str(c, "teamId");
+            card.orgTeamId = Str(c, "orgTeamId");
+            card.primaryPosition = Str(c, "primaryPosition");
+            card.ovr = Int(c, "ovr");
+            card.tier = TierOf(Str(c, "tier"));
+            card.pitcher = Str(c, "role") == "pitcher";
+            yyjson_val* pos = yyjson_obj_get(c, "positions");
+            std::size_t k = 0;
+            std::size_t l = 0;
+            yyjson_val* key = nullptr;
+            yyjson_val* val = nullptr;
+            yyjson_obj_foreach(pos, k, l, key, val)
+            {
+                card.positions.emplace_back(yyjson_get_str(key), static_cast<int>(yyjson_get_num(val)));
+            }
+            if (yyjson_val* sell = yyjson_obj_get(c, "sellable"); yyjson_is_bool(sell)) {
+                card.sellable = yyjson_get_bool(sell);
+            }
+            if (yyjson_val* got = yyjson_obj_get(c, "acquire"); yyjson_is_obj(got)) {
+                card.acquireType = Str(got, "type");
+                card.acquirePack = Str(got, "pack");
+            }
+            if (yyjson_val* col = yyjson_obj_get(c, "collection"); yyjson_is_obj(col)) {
+                card.collectionType = Str(col, "type");
+                card.collectionTeam = Str(col, "teamId");
+            }
+            if (yyjson_val* pit = yyjson_obj_get(c, "pitching"); yyjson_is_obj(pit)) {
+                card.stamina = Int(pit, "STA");
+            }
+            card.throws = Str(c, "throws");
+            card.bats = Str(c, "bats");
+            card.birthDate = Str(c, "birthDate");
+            auto Block = [&](const char* name, std::vector<std::pair<std::string, int>>& out) {
+                yyjson_val* b = yyjson_obj_get(c, name);
+                std::size_t bi = 0;
+                std::size_t bn = 0;
+                yyjson_val* bk = nullptr;
+                yyjson_val* bv = nullptr;
+                if (yyjson_is_obj(b)) {
+                    yyjson_obj_foreach(b, bi, bn, bk, bv)
+                    {
+                        out.emplace_back(yyjson_get_str(bk), static_cast<int>(yyjson_get_num(bv)));
+                    }
+                }
+            };
+            Block("batting", card.batting);
+            Block("pitching", card.pitching);
+            if (yyjson_val* kmh = yyjson_obj_get(c, "fastballKmh"); yyjson_is_num(kmh)) {
+                card.fastballKmh = yyjson_get_num(kmh);
+            }
+            if (yyjson_val* ars = yyjson_obj_get(c, "arsenal"); yyjson_is_arr(ars)) {
+                std::size_t ai = 0;
+                std::size_t an = 0;
+                yyjson_val* a = nullptr;
+                yyjson_arr_foreach(ars, ai, an, a)
+                {
+                    card.arsenal.emplace_back(Str(a, "type"), Int(a, "proficiency"));
+                }
+            }
+            if (card.id.empty() || out.index.contains(card.id)) {
+                return MakeError(ErrorCode::ValidationError, "카드 id 가 비었거나 겹침: " + card.id);
+            }
+            out.index.emplace(card.id, out.cards.size());
+            out.cards.push_back(std::move(card));
+        }
+    }
+    return out;
+}
+
+Result<Club> StartClub(const Catalog& catalog, std::string_view orgTeamId, std::string name, std::uint32_t color, std::string stadium,
+                       std::uint64_t seed)
+{
+    std::vector<const Card*> pool;   // 베이스·노말
+    std::vector<const Card*> special;
+    std::vector<const Card*> elsewhere; // 그 구단 스페셜이 5장보다 적을 때 채울 다른 구단 스페셜 (키움 3장)
+    for (const Card& c : catalog.Cards()) {
+        if (c.series != "live27") {
+            continue;
+        }
+        if (c.orgTeamId != orgTeamId) {
+            if (c.tier == Tier::Special) {
+                elsewhere.push_back(&c);
+            }
+            continue;
+        }
+        if (c.tier == Tier::Special) {
+            special.push_back(&c);
+        }
+        else if (c.tier <= Tier::Normal) {
+            pool.push_back(&c);
+        }
+    }
+    random::Rng rng(random::DeriveSeed(seed, "club.start"));
+    auto Shuffle = [&rng](std::vector<const Card*>& v) {
+        for (std::size_t i = v.size(); i > 1; --i) {
+            std::swap(v[i - 1], v[rng.NextBelow(static_cast<std::uint32_t>(i))]);
+        }
+    };
+    Shuffle(special);
+    Shuffle(pool);
+    Shuffle(elsewhere);
+    special.insert(special.end(), elsewhere.begin(), elsewhere.end());
+    if (special.size() < 5) {
+        return MakeError(ErrorCode::ValidationError, "스페셜 카드가 5장보다 적음: " + std::string(orgTeamId));
+    }
+    std::vector<const Card*> chosen(special.begin(), special.begin() + 5);
+    auto Count = [&chosen](bool pitcher) {
+        return static_cast<int>(std::count_if(chosen.begin(), chosen.end(), [pitcher](const Card* c) { return c->pitcher == pitcher; }));
+    };
+    auto Take = [&](const Card* c) {
+        chosen.push_back(c);
+        pool.erase(std::find(pool.begin(), pool.end(), c));
+    };
+    // 수비 자리마다 한 사람은 있게, 선발 투수는 다섯은 있게
+    for (const char* pos : kScarce) {
+        const bool bCovered = std::any_of(chosen.begin(), chosen.end(), [pos](const Card* c) { return c->CanPlay(pos); });
+        if (bCovered || Count(false) >= 14) {
+            continue;
+        }
+        const auto it = std::find_if(pool.begin(), pool.end(), [pos](const Card* c) { return !c->pitcher && c->CanPlay(pos); });
+        if (it != pool.end()) {
+            Take(*it);
+        }
+    }
+    while (Count(true) < 13 && std::count_if(chosen.begin(), chosen.end(), [](const Card* c) { return c->pitcher && Starter(*c); }) < 5) {
+        const auto it = std::find_if(pool.begin(), pool.end(), [](const Card* c) { return c->pitcher && Starter(*c); });
+        if (it == pool.end()) {
+            break;
+        }
+        Take(*it);
+    }
+    for (const bool pitcher : {false, true}) {
+        const int need = pitcher ? 13 : 14;
+        while (Count(pitcher) < need) {
+            const auto it = std::find_if(pool.begin(), pool.end(), [pitcher](const Card* c) { return c->pitcher == pitcher; });
+            if (it == pool.end()) {
+                return MakeError(ErrorCode::ValidationError, std::string(pitcher ? "투수" : "타자") + " 카드가 모자람: " + std::string(orgTeamId));
+            }
+            Take(*it);
+        }
+    }
+    Club club;
+    club.name = std::move(name);
+    club.color = color;
+    club.stadium = std::move(stadium);
+    club.startTeam = std::string(orgTeamId);
+    club.seed = seed;
+    for (const Card* c : chosen) {
+        ++club.owned[c->id];
+    }
+    club.packs["normal"] = 10; // 시작 팩 (docs/31 §8)
+    club.coins = kStartCoins;
+    club.lineup = AutoLineup(catalog, club);
+    return club;
+}
+
+Lineup AutoLineup(const Catalog& catalog, const Club& club)
+{
+    std::vector<const Card*> bats;
+    std::vector<const Card*> arms;
+    for (const auto& [id, count] : club.owned) {
+        if (const Card* c = count > 0 ? catalog.Find(id) : nullptr) {
+            (c->pitcher ? arms : bats).push_back(c);
+        }
+    }
+    auto Better = [](const Card* a, const Card* b) { return a->ovr != b->ovr ? a->ovr > b->ovr : a->id < b->id; };
+    std::sort(bats.begin(), bats.end(), Better);
+    std::sort(arms.begin(), arms.end(), Better);
+
+    // 같은 선수의 카드 두 장이 함께 나가지 않게 (선수 id 는 카드 id 끝의 p번호)
+    auto Player = [](const Card* c) { return c->id.substr(c->id.rfind(':') + 1); };
+    std::set<std::string> used;
+    Lineup out;
+    std::array<const Card*, 9> field{};
+    for (const char* pos : kScarce) {
+        const std::size_t slot = static_cast<std::size_t>(std::find_if(kFieldSpots.begin(), kFieldSpots.end(), [pos](const char* s) { return std::string_view(s) == pos; }) - kFieldSpots.begin());
+        const Card* best = nullptr;
+        int bestValue = -1;
+        for (const Card* c : bats) {
+            if (used.contains(Player(c)) || !c->CanPlay(pos)) {
+                continue;
+            }
+            int prof = 0;
+            for (const auto& [p, v] : c->positions) {
+                prof = p == pos ? v : prof;
+            }
+            const int value = c->ovr * 2 + prof / 4;
+            if (value > bestValue) {
+                bestValue = value;
+                best = c;
+            }
+        }
+        if (best == nullptr) { // 그 자리를 볼 사람이 없으면 남은 사람 중 가장 좋은 사람
+            const auto it = std::find_if(bats.begin(), bats.end(), [&](const Card* c) { return !used.contains(Player(c)); });
+            best = it != bats.end() ? *it : nullptr;
+        }
+        if (best != nullptr) {
+            used.insert(Player(best));
+            field[slot] = best;
+        }
+    }
+    if (const auto it = std::find_if(bats.begin(), bats.end(), [&](const Card* c) { return !used.contains(Player(c)); }); it != bats.end()) {
+        used.insert(Player(*it));
+        field[8] = *it; // 지명타자
+    }
+    // 타순: 가장 좋은 타자를 3·4번, 그다음을 2·5·1번에
+    std::array<std::size_t, 9> who{};
+    for (std::size_t i = 0; i < 9; ++i) {
+        who[i] = i;
+    }
+    std::sort(who.begin(), who.end(), [&field](std::size_t a, std::size_t b) {
+        const int x = field[a] != nullptr ? field[a]->ovr : -1;
+        const int y = field[b] != nullptr ? field[b]->ovr : -1;
+        return x != y ? x > y : a < b;
+    });
+    constexpr std::array<std::size_t, 9> kOrder = {2, 3, 1, 4, 0, 5, 6, 7, 8}; // 실력 순위 → 타순 자리
+    for (std::size_t rank = 0; rank < 9; ++rank) {
+        const Card* c = field[who[rank]];
+        out.order[kOrder[rank]] = c != nullptr ? c->id : std::string();
+        out.spot[kOrder[rank]] = kFieldSpots[who[rank]];
+    }
+    std::size_t b = 0;
+    for (const Card* c : bats) {
+        if (b < out.bench.size() && !used.contains(Player(c))) {
+            used.insert(Player(c));
+            out.bench[b++] = c->id;
+        }
+    }
+    std::vector<const Card*> starters;
+    for (const Card* c : arms) {
+        if (Starter(*c) && starters.size() < 5 && !used.contains(Player(c))) {
+            used.insert(Player(c));
+            starters.push_back(c);
+        }
+    }
+    for (const Card* c : arms) { // 선발이 모자라면 남은 투수로
+        if (starters.size() < 5 && !used.contains(Player(c))) {
+            used.insert(Player(c));
+            starters.push_back(c);
+        }
+    }
+    for (std::size_t i = 0; i < starters.size(); ++i) {
+        out.rotation[i] = starters[i]->id;
+    }
+    // 불펜 자리: 0 롱릴리프(체력 높은 투수), 1~4 중간, 5·6 셋업, 7 마무리(OVR 가장 높은 투수)
+    std::vector<const Card*> pen;
+    for (const Card* c : arms) {
+        if (pen.size() < out.bullpen.size() && !used.contains(Player(c))) {
+            used.insert(Player(c));
+            pen.push_back(c);
+        }
+    }
+    std::stable_sort(pen.begin(), pen.end(), [](const Card* x, const Card* y) { return x->ovr > y->ovr; });
+    std::vector<const Card*> rest(pen.begin() + std::min<std::size_t>(pen.size(), 3), pen.end());
+    std::stable_sort(rest.begin(), rest.end(), [](const Card* x, const Card* y) { return x->stamina > y->stamina; });
+    std::size_t r = 0;
+    for (const Card* c : rest) {
+        out.bullpen[r++] = c->id;
+    }
+    for (std::size_t k = std::min<std::size_t>(pen.size(), 3); k-- > 0;) {
+        out.bullpen[r++] = pen[k]->id;
+    }
+    return out;
+}
+
+std::vector<std::string> CheckLineup(const Catalog& catalog, const Club& club)
+{
+    std::vector<std::string> out;
+    const Lineup& L = club.lineup;
+    std::map<std::string, int> uses;
+    std::set<std::string> players;
+    auto Look = [&](const std::string& id, bool pitcher, const char* where) -> const Card* {
+        if (id.empty()) {
+            out.push_back(std::string(where) + " 자리가 비었습니다");
+            return nullptr;
+        }
+        const Card* c = catalog.Find(id);
+        if (c == nullptr) {
+            out.push_back(std::string(where) + ": 없는 카드입니다");
+            return nullptr;
+        }
+        const auto have = club.owned.find(id);
+        if (have == club.owned.end() || ++uses[id] > have->second) {
+            out.push_back(c->nameKo + ": 가진 카드보다 많이 넣었습니다");
+        }
+        if (!players.insert(c->id.substr(c->id.rfind(':') + 1)).second) {
+            out.push_back(c->nameKo + ": 같은 선수가 두 번 들어갔습니다");
+        }
+        if (c->pitcher != pitcher) {
+            out.push_back(c->nameKo + (pitcher ? ": 투수 자리에 타자를 넣었습니다" : ": 타자 자리에 투수를 넣었습니다"));
+        }
+        return c;
+    };
+    std::set<std::string> spots;
+    for (std::size_t i = 0; i < 9; ++i) {
+        Look(L.order[i], false, "타순");
+        if (!spots.insert(L.spot[i]).second) {
+            out.push_back(L.spot[i] + " 자리에 두 사람이 섰습니다");
+        }
+    }
+    if (spots.size() == 9 && std::any_of(kFieldSpots.begin(), kFieldSpots.end(), [&spots](const char* s) { return !spots.contains(s); })) {
+        out.push_back("수비 자리가 모두 채워지지 않았습니다");
+    }
+    for (const std::string& id : L.bench) {
+        Look(id, false, "후보");
+    }
+    for (const std::string& id : L.rotation) {
+        Look(id, true, "선발 투수");
+    }
+    for (const std::string& id : L.bullpen) {
+        Look(id, true, "불펜");
+    }
+    return out;
+}
+
+double TeamScore(const Catalog& catalog, const Lineup& lineup)
+{
+    auto Ovr = [&catalog](const std::string& id) {
+        const Card* c = catalog.Find(id);
+        return c != nullptr ? c->ovr : 0;
+    };
+    double sum = 0.0;
+    for (const std::string& id : lineup.order) {
+        sum += Ovr(id);
+    }
+    for (const std::string& id : lineup.rotation) {
+        sum += Ovr(id);
+    }
+    std::array<int, 8> pen{};
+    for (std::size_t i = 0; i < pen.size(); ++i) {
+        pen[i] = Ovr(lineup.bullpen[i]);
+    }
+    std::sort(pen.begin(), pen.end(), std::greater<>());
+    for (std::size_t i = 0; i < 4; ++i) {
+        sum += pen[i];
+    }
+    return sum / 18.0;
+}
+
+Status SaveClub(const std::filesystem::path& file, const Club& club)
+{
+    MutPtr doc(yyjson_mut_doc_new(nullptr));
+    yyjson_mut_doc* d = doc.get();
+    yyjson_mut_val* root = yyjson_mut_obj(d);
+    yyjson_mut_doc_set_root(d, root);
+    yyjson_mut_obj_add_int(d, root, "version", 1);
+    yyjson_mut_obj_add_strcpy(d, root, "name", club.name.c_str());
+    yyjson_mut_obj_add_uint(d, root, "color", club.color);
+    yyjson_mut_obj_add_strcpy(d, root, "stadium", club.stadium.c_str());
+    yyjson_mut_obj_add_strcpy(d, root, "startTeam", club.startTeam.c_str());
+    yyjson_mut_obj_add_strcpy(d, root, "seed", std::to_string(club.seed).c_str());
+    yyjson_mut_obj_add_int(d, root, "coins", club.coins);
+    yyjson_mut_obj_add_int(d, root, "xp", club.xp);
+    yyjson_mut_obj_add_int(d, root, "exchangePoints", club.exchangePoints);
+    yyjson_mut_obj_add_int(d, root, "opened", club.opened);
+    yyjson_mut_val* owned = yyjson_mut_obj_add_obj(d, root, "owned");
+    for (const auto& [id, count] : club.owned) {
+        yyjson_mut_obj_add_int(d, owned, yyjson_mut_strcpy(d, id.c_str())->uni.str, count);
+    }
+    yyjson_mut_val* packs = yyjson_mut_obj_add_obj(d, root, "packs");
+    for (const auto& [id, count] : club.packs) {
+        yyjson_mut_obj_add_int(d, packs, yyjson_mut_strcpy(d, id.c_str())->uni.str, count);
+    }
+    yyjson_mut_val* cleared = yyjson_mut_obj_add_obj(d, root, "cleared");
+    for (const auto& [id, stage] : club.cleared) {
+        yyjson_mut_obj_add_int(d, cleared, yyjson_mut_strcpy(d, id.c_str())->uni.str, stage);
+    }
+    yyjson_mut_obj_add_int(d, root, "games", club.games);
+    yyjson_mut_obj_add_int(d, root, "wins", club.wins);
+    yyjson_mut_obj_add_int(d, root, "rotationSlot", club.rotationSlot);
+    yyjson_mut_val* progress = yyjson_mut_obj_add_obj(d, root, "progress");
+    for (const auto& [id, count] : club.progress) {
+        yyjson_mut_obj_add_int(d, progress, yyjson_mut_strcpy(d, id.c_str())->uni.str, count);
+    }
+    yyjson_mut_obj_add_int(d, root, "marketDay", club.marketDay);
+    auto AddTrades = [d, root](const char* key, const auto& list) {
+        yyjson_mut_val* arr = yyjson_mut_obj_add_arr(d, root, key);
+        for (const auto& o : list) {
+            yyjson_mut_val* one = yyjson_mut_arr_add_obj(d, arr);
+            yyjson_mut_obj_add_strcpy(d, one, "card", o.card.c_str());
+            yyjson_mut_obj_add_bool(d, one, "buy", o.buy);
+            yyjson_mut_obj_add_int(d, one, "price", o.price);
+            yyjson_mut_obj_add_int(d, one, "day", o.day);
+        }
+    };
+    AddTrades("orders", club.orders);
+    AddTrades("deals", club.deals);
+    yyjson_mut_val* lineup = yyjson_mut_obj_add_obj(d, root, "lineup");
+    auto Add = [d, lineup](const char* key, const auto& list) {
+        yyjson_mut_val* arr = yyjson_mut_obj_add_arr(d, lineup, key);
+        for (const std::string& s : list) {
+            yyjson_mut_arr_add_strcpy(d, arr, s.c_str());
+        }
+    };
+    Add("order", club.lineup.order);
+    Add("spot", club.lineup.spot);
+    Add("bench", club.lineup.bench);
+    Add("rotation", club.lineup.rotation);
+    Add("bullpen", club.lineup.bullpen);
+    std::size_t len = 0;
+    char* text = yyjson_mut_write(d, YYJSON_WRITE_PRETTY, &len);
+    if (text == nullptr) {
+        return MakeError(ErrorCode::Internal, "저장 내용을 만들지 못함");
+    }
+    // 새 파일에 쓴 뒤 바꿔 끼워, 쓰다가 꺼져도 예전 저장은 남는다
+    const std::filesystem::path temp = file.string() + ".tmp";
+    {
+        std::ofstream outFile(temp, std::ios::binary | std::ios::trunc);
+        outFile.write(text, static_cast<std::streamsize>(len));
+        free(text);
+        if (!outFile) {
+            return MakeError(ErrorCode::IoError, "저장하지 못함: " + temp.string());
+        }
+    }
+    std::error_code ec;
+    std::filesystem::rename(temp, file, ec);
+    if (ec) {
+        return MakeError(ErrorCode::IoError, "저장 파일을 바꾸지 못함: " + file.string());
+    }
+    return Status::Success();
+}
+
+Result<Club> LoadClub(const std::filesystem::path& file)
+{
+    auto doc = ReadJson(file);
+    if (!doc) {
+        return doc.GetError();
+    }
+    yyjson_val* root = yyjson_doc_get_root(doc.Value().get());
+    Club club;
+    club.name = Str(root, "name");
+    club.color = static_cast<std::uint32_t>(yyjson_get_uint(yyjson_obj_get(root, "color")));
+    club.stadium = Str(root, "stadium");
+    club.startTeam = Str(root, "startTeam");
+    club.seed = std::strtoull(Str(root, "seed").c_str(), nullptr, 10);
+    club.coins = yyjson_get_sint(yyjson_obj_get(root, "coins"));
+    club.xp = yyjson_get_sint(yyjson_obj_get(root, "xp"));
+    club.exchangePoints = Int(root, "exchangePoints");
+    club.opened = yyjson_get_sint(yyjson_obj_get(root, "opened"));
+    std::size_t i = 0;
+    std::size_t n = 0;
+    yyjson_val* key = nullptr;
+    yyjson_val* val = nullptr;
+    yyjson_obj_foreach(yyjson_obj_get(root, "owned"), i, n, key, val)
+    {
+        club.owned[yyjson_get_str(key)] = static_cast<int>(yyjson_get_sint(val));
+    }
+    yyjson_obj_foreach(yyjson_obj_get(root, "packs"), i, n, key, val)
+    {
+        club.packs[yyjson_get_str(key)] = static_cast<int>(yyjson_get_sint(val));
+    }
+    yyjson_obj_foreach(yyjson_obj_get(root, "cleared"), i, n, key, val)
+    {
+        club.cleared[yyjson_get_str(key)] = static_cast<int>(yyjson_get_sint(val));
+    }
+    club.games = Int(root, "games");
+    club.wins = Int(root, "wins");
+    club.rotationSlot = Int(root, "rotationSlot");
+    yyjson_obj_foreach(yyjson_obj_get(root, "progress"), i, n, key, val)
+    {
+        club.progress[yyjson_get_str(key)] = static_cast<int>(yyjson_get_sint(val));
+    }
+    club.marketDay = Int(root, "marketDay");
+    auto ReadTrades = [root](const char* key, auto& list) {
+        yyjson_val* arr = yyjson_obj_get(root, key);
+        std::size_t k = 0;
+        std::size_t m = 0;
+        yyjson_val* one = nullptr;
+        yyjson_arr_foreach(arr, k, m, one)
+        {
+            auto& o = list.emplace_back();
+            o.card = Str(one, "card");
+            o.buy = yyjson_get_bool(yyjson_obj_get(one, "buy"));
+            o.price = yyjson_get_sint(yyjson_obj_get(one, "price"));
+            o.day = Int(one, "day");
+        }
+    };
+    ReadTrades("orders", club.orders);
+    ReadTrades("deals", club.deals);
+    yyjson_val* lineup = yyjson_obj_get(root, "lineup");
+    auto Read = [lineup](const char* name, auto& list) {
+        yyjson_val* arr = yyjson_obj_get(lineup, name);
+        for (std::size_t k = 0; k < list.size(); ++k) {
+            const char* s = yyjson_get_str(yyjson_arr_get(arr, k));
+            list[k] = s != nullptr ? s : "";
+        }
+    };
+    Read("order", club.lineup.order);
+    Read("spot", club.lineup.spot);
+    Read("bench", club.lineup.bench);
+    Read("rotation", club.lineup.rotation);
+    Read("bullpen", club.lineup.bullpen);
+    if (club.name.empty() || club.owned.empty()) {
+        return MakeError(ErrorCode::ParseError, "다이아몬드 클럽 저장이 비었음: " + file.string());
+    }
+    return club;
+}
+
+} // namespace kbu::cards

@@ -3,6 +3,9 @@
 #include "Widgets/SCompoundWidget.h"
 
 #include "KbuSession.h"
+#include "kbu/cards/club_game.hpp"
+#include "kbu/cards/club_reward.hpp"
+#include "kbu/cards/club_market.hpp"
 
 class SBox;
 class SScrollBox;
@@ -127,7 +130,48 @@ private:
 	TSharedRef<SWidget> Friendly();
 	TSharedRef<SWidget> ClubCards();                  // 다이아몬드 클럽: 카드 목록 (KbuClubUi.inl)
 	TSharedRef<SWidget> ClubCard(int32 Index, float Tall); // 카드 그림 한 장
-	TSharedRef<SWidget> ClubLook(int32 Index);         // 고른 카드 자세히
+	TSharedRef<SWidget> ClubLook(int32 Index, bool bNarrow = false); // 고른 카드 자세히 (bNarrow: 좁은 칸용)
+	TSharedRef<SWidget> ClubScreen();                 // 시작하기·홈·카드·내 팀 중 지금 것
+	TSharedRef<SWidget> ClubStart();                  // 처음 한 번: 팀 이름·색·구장·구단
+	TSharedRef<SWidget> ClubHome();
+	TSharedRef<SWidget> ClubTeamPage();               // 내 팀: 라인업·투수진
+	TSharedRef<SWidget> ClubSlotLook(int32 Slot);     // 내 팀에서 고른 자리 자세히
+	TSharedRef<SWidget> ClubSlotBrief(int32 Slot, const FString& With = FString()); // 내 팀의 작은 자세히 (With: 바꿔 넣을 카드와 비교)
+	TSharedRef<SWidget> ClubShop();                   // 상점: 파는 팩·가진 팩 (KbuClubShop.inl)
+	TSharedRef<SWidget> ClubPackArt(const FString& Id, float Tall); // 팩 그림
+	TSharedRef<SWidget> ClubPackLook(const FString& Id); // 팩 자세히: 확률표·값
+	TSharedRef<SWidget> ClubOpenView();               // 팩 열기: 한 장씩 뒤집기
+	void ClubOpenPack(const FString& Id);             // 팩을 열고 바로 저장
+	void ClubFlip(bool bAll);
+	bool ClubOpenPad(EKbuPad Key);
+	void ClubShopTest();                              // 화면 확인용 명령줄
+	TSharedRef<SWidget> ClubGames();                  // 경기 고르기: 빠른 도전, 도전 길 10개
+	TSharedRef<SWidget> ClubPrep();                   // 경기 전 준비: 내 팀 대 상대, 경기 방식
+	TSharedRef<SWidget> ClubResult();                 // 결과와 받은 보상
+	void ClubPickGame(int32 Kind, const FString& Org, int32 Stage); // 상대 덱을 만들고 준비 화면으로
+	void ClubPlay(int32 How);                         // 0 직접 플레이, 1 관전, 2 자동 결과
+	void ClubGameTest();                              // 화면 확인용 명령줄
+	TSharedRef<SWidget> ClubPrograms();               // 프로그램: XP 보상 길·시리즈·구단 (KbuClubProgram.inl)
+	TSharedRef<SWidget> ClubCollections();            // 컬렉션: 라이브·원년 1982·새 유니폼
+	TSharedRef<SWidget> ClubCollectionLook(const kbu::cards::Collection& C, int32 Tier, int32 State);
+	TSharedRef<SWidget> ClubPrizeLook(const kbu::cards::Prize& P, const FString& Head, const FString& Note, int32 State);
+	void ClubReveal(const std::string& CardId, int32 BackTo); // 받은 카드 한 장 뒤집기
+	void ClubClaim(const FString& TrackId, int32 Step, const FString& Choice);
+	void ClubClaimTier(const FString& CollectionId, int32 Tier);
+	void ClubRewardTest();                            // 화면 확인용 명령줄
+	TSharedRef<SWidget> ClubMarket();                 // 시장: 둘러보기·팔기·내 주문 (KbuClubMarket.inl)
+	TSharedRef<SWidget> ClubMarketLook(int32 Index);  // 시세 자세히
+	TSharedRef<SWidget> ClubMarketRow(int32 Index, const FString& Right, const FString& Under, const FLinearColor& RightColor);
+	void ClubMarketBuy(int32 Index);
+	void ClubCancelOrder(int32 Index);
+	bool ClubMarketPad(EKbuPad Key);
+	TSharedRef<SWidget> ClubExchange();               // 교환소: 카드 넣기·점수로 받기
+	int32 ClubSpare(const FString& Id) const;         // 넣거나 팔 수 있는 장수 (편성의 마지막 한 장 빼고)
+	void ClubBasketAdd(int32 Index, int32 Delta);
+	void ClubTakeOffer(int32 K);
+	bool ClubExchangePad(EKbuPad Key);
+	bool ClubBack();                                  // B: 한 단계 뒤로. 타이틀로 가야 하면 false
+	bool ClubPad(EKbuPad Key);
 	TSharedRef<SWidget> PracticeRoom(); // 연습 설정
 	TSharedRef<SWidget> PracticeCard(); // 연습 중 기록과 방식 바꾸기
 	TSharedRef<SWidget> Search();       // 선수 찾기, 다른 구단 선수단
@@ -157,7 +201,7 @@ private:
 	TSharedRef<SWidget> Calendar();
 	TSharedRef<SWidget> Desk();
 	TSharedRef<SWidget> NextGame(); // 다음 경기 판의 내용
-	TSharedRef<SWidget> Full(TSharedRef<SWidget> Inside, const TArray<TPair<EKbuPad, FString>>& More = {}); // 안쪽 화면의 바탕
+	TSharedRef<SWidget> Full(TSharedRef<SWidget> Inside, const TArray<TPair<EKbuPad, FString>>& More = {}, TSharedRef<SWidget> Top = SNullWidget::NullWidget); // 안쪽 화면의 바탕 (Top: 맨 위에 덮는 창)
 	TSharedRef<SWidget> Stage(TSharedRef<SWidget> Head, TSharedRef<SWidget> Menu, TSharedRef<SWidget> Side_, TSharedRef<SWidget> Bar); // 구장 그림과 세로 메뉴
 	TSharedRef<SWidget> Hints(const TArray<TPair<EKbuPad, FString>>& Left, const TArray<TPair<EKbuPad, FString>>& Right, float Side_, const FString& Middle = FString(), bool bLight = false);
 	TSharedRef<SWidget> Cap(EKbuPad Key, bool bLight = false) const;
@@ -292,6 +336,50 @@ private:
 	int32 ClubPos = 0;
 	int32 ClubTeam = 0;
 	int32 ClubSort = 0;
+	int32 ClubMine = 1; // 0 모든 카드, 1 가진 카드
+	int32 ClubPage = 0; // 0 홈, 1 카드, 2 내 팀, 3 상점, 4 팩 열기, 5 경기, 6 경기 전, 7 결과, 8 프로그램, 9 컬렉션, 10 시장, 11 교환소
+	FString ClubBuying; // 상점에서 사기 확인 중인 팩
+	int32 ClubView = 0; // 내 팀: 0 필드(타순), 1 로테이션(투수)
+	int32 ClubEdit = -1; // 내 팀에서 바꾸는 자리: 0~8 타순, 9~13 후보, 14~18 선발, 19~26 불펜
+	int32 ClubPickTeam = 0; // 시작하기
+	int32 ClubPickColor = 0;
+	int32 ClubPickStadium = 0;
+	FString ClubName;
+	int32 ClubBackTo = 3;  // 팩 열기·보상 뒤집기를 다 본 뒤 돌아갈 곳 (3 상점, 8 프로그램, 9 컬렉션, 11 교환소)
+	int32 ClubProgTab = 0; // 프로그램: 0 XP 보상 길, 1 시리즈, 2 구단
+	int32 ClubColTab = 0;  // 컬렉션: 0 라이브, 1 원년 1982, 2 새 유니폼
+	int32 ClubMarketTab = 0; // 시장: 0 둘러보기, 1 내 카드 팔기, 2 내 주문·거래
+	int32 ClubMarketTier = 0;
+	int32 ClubMarketPos = 0;
+	int32 ClubMarketTeam = 0;
+	FString ClubMarketCard;  // 시세를 보고 있는 카드
+	int32 ClubOrderSide = 0; // 주문 걸기: 0 아님, 1 사려는, 2 팔려는
+	int64 ClubOrderPrice = 0;
+	int32 ClubExTab = 0;     // 교환소: 0 카드 넣기, 1 점수로 받기
+	TMap<FString, int32> ClubBasket; // 교환소에 담은 카드와 장수
+	bool bClubExSure = false;        // 넣기 확인을 한 번 받았다
+	int32 ClubKind = 0;  // 경기: 0 빠른 도전, 1 도전 길
+	FString ClubPath;    // 도전 길 구단 (org)
+	int32 ClubStage = 1;
+	FString ClubOppTeam; // 상대 덱의 구단
+	TOptional<kbu::cards::Opponent> ClubOpp;
+	struct FClubOutcome
+	{
+		bool bWon = false;
+		bool bTie = false;
+		bool bAuto = false;
+		bool bChallenge = false;
+		int32 Mine = 0;
+		int32 Their = 0;
+		int32 Innings = 0;
+		int32 Stage = 0;
+		FString Title;
+		FString Opp;
+		kbu::cards::GameReward Reward;
+		TArray<TPair<FString, int32>> Gains; // 오른 프로그램 점수 (길 이름, 점수)
+		int32 Filled = 0; // 이 경기로 하루가 가며 체결된 시장 주문 수
+	};
+	TOptional<FClubOutcome> ClubOutcome;
 
 	ETab Tab = ETab::Home;
 	ETab BuiltTab = ETab::Home;
@@ -397,6 +485,7 @@ private:
 	int32 ForeignAsia = 0;  // 외국인 시장: 0 미주권, 1 아시아권
 	int32 ForeignSort = 0;  // 0 추정 능력, 1 나이, 2 요구 연봉
 	int32 ForeignStep = 0;  // 제시 금액 단계
+	bool bDark = false;   // 다음 Full 한 번: 어두운 바탕 (팩 열기)
 	bool bAnew = false;   // 목록이 바뀌어 첫 줄부터 다시 고른다
 	kbu::PlayerId Looked; // 옆에 자세히 보고 있는 선수
 	TArray<TPair<EKbuPad, FString>> LeftMore; // 아래 안내에 더할 단추. Full 이 쓰고 비운다

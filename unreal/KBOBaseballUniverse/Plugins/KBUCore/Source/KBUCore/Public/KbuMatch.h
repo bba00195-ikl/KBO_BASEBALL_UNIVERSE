@@ -26,6 +26,8 @@ class KBUCORE_API FKbuMatch
 public:
 	// InPack: 구단 운영 경기는 유니버스의 팩(그날 능력치)을 쓴다. 이 객체보다 오래 살아 있어야 한다
 	explicit FKbuMatch(TSharedRef<FKbuCoreData> InData, const kbu::data::LoadedPack* InPack = nullptr);
+	// 다이아몬드 클럽: 카드 선수를 붙인 팩을 이 경기가 갖고, 그 팩으로 계산 모형을 새로 만든다. Rules 가 있으면 그 규정 (빠른 도전 3이닝)
+	FKbuMatch(TSharedRef<FKbuCoreData> InData, kbu::data::LoadedPack&& OwnedPack, const kbu::rules::RuleSet* InRules = nullptr);
 
 	bool Start(const kbu::match::GameSetup& Setup, const kbu::match::ControlConfig& Control, FString& OutError,
 		kbu::match::IEventSink* ExtraSink = nullptr);
@@ -51,7 +53,10 @@ public:
 
 private:
 	TSharedRef<FKbuCoreData> CoreData;
+	TUniquePtr<kbu::data::LoadedPack> OwnPack; // 다이아몬드 클럽 경기만
+	std::optional<kbu::rules::RuleSet> OwnRules;
 	const kbu::data::LoadedPack& GamePack;
+	TUniquePtr<kbu::match::StatisticalModel> OwnModel;
 	kbu::match::InteractiveGame Core;
 	FKbuReplay Player;
 	uint32 NewestPitch = 0;

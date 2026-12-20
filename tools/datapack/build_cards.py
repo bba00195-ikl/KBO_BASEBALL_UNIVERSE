@@ -11,7 +11,9 @@
   data/packs/kbo_2026/cards/<시리즈>/cards.json    시리즈별 카드
 
 카드 id: kbo:card:<시리즈>:<선수 id 의 p 번호>   예) kbo:card:live27:p76290
-시리즈: live27 (라이브 2027, 576장), captain (구단 주장, 20장), collection (컬렉션 보상, 13장)
+시리즈: live27 (라이브 2027, 576장), captain (CAPTAIN, 20장), collection (컬렉션 보상, 13장),
+        original82 (원년 1982, 14장), newuniform27 (새 유니폼, 26장) — 두 시리즈는 시즌 1 보상 (docs/31 §17)
+시즌 1 보상 길·프로그램·컬렉션·Chase 팩 목록: data/packs/kbo_2026/cards/season1.json
 
 OVR: 게임 코어(core/src/universe/world.cpp)와 같은 방식. 종합 가치(CompositeValue)를
 프로 구단 소속선수(1군+퓨처스, 육성 제외) 모집단 순위표로 바꾼다.
@@ -38,8 +40,11 @@ OUT = PACK / "cards"  # cards/series.json + cards/<시리즈>/cards.json
 
 SERIES = [
     {"id": "live27", "nameKo": "라이브 2027", "kind": "live"},
-    {"id": "captain", "nameKo": "구단 주장", "kind": "legend"},
+    {"id": "captain", "nameKo": "CAPTAIN", "kind": "legend"},
     {"id": "collection", "nameKo": "컬렉션 보상", "kind": "legend"},
+    # 시즌 1 주제 시리즈 (2026-12-20 사용자 결정, docs/31 §17). 더쇼 26 의 WBC / New Threads 자리
+    {"id": "original82", "nameKo": "원년 1982", "kind": "legend", "season": 1, "release": "출시일"},
+    {"id": "newuniform27", "nameKo": "새 유니폼", "kind": "special", "season": 1, "release": "2주차 (개막 직전)"},
 ]
 
 TIERS = [(95, "legendary", "레전더리"), (85, "epic", "에픽"), (75, "rare", "레어"),
@@ -71,7 +76,7 @@ LEGENDS = [
     ("collection", "kbo:team_kia", "김성한", 1988, "해태", "1루수", "우투우타", 94),
     ("collection", "kbo:team_lg", "서용빈", 1994, "LG", "1루수", "좌투좌타", 92),
     ("collection", "kbo:team_hanwha", "강석천", 1990, "빙그레", "3루수", "우투우타", 92),
-    ("collection", "kbo:team_kiwoom", "김수경", 1998, "현대", "투수", "우투우타", 93),
+    ("collection", "kbo:team_kiwoom", "김수경", 2000, "현대", "투수", "우투우타", 93),   # 2000 올스타 시즌 (2026-12-20)
     ("collection", "kbo:team_nc", "해커", 2015, "NC", "투수", "우투우타", 94),
     ("collection", "kbo:team_samsung", "김한수", 1999, "삼성", "3루수", "우투우타", 93),
     ("collection", "kbo:team_lotte", "전준호", 1995, "롯데", "중견수", "좌투좌타", 92),
@@ -83,6 +88,15 @@ LEGENDS = [
     ("collection", "all", "이승엽", 2003, "삼성", "1루수", "좌투좌타", 99),
 ]
 COLLECTION_NAME = {"dream": "드림 리그", "nanum": "나눔 리그", "all": "전체"}
+# 컬렉션 보상 카드가 보여 줄 레전드 시리즈 (2026-12-20 사용자 결정). 얻는 방법은 컬렉션, 카드 이름·모양은 이 시리즈.
+# 컬렉션 카드는 OVR 92~99 고정 + 대표 시즌 한 해 기록 (프라임 3~5년 평균, 마일스톤 통산 99 규칙의 예외)
+# 표시 이름: 전성기→프라임, 커리어→마일스톤, 대기록→레코드 (2026-12-20 사용자 결정)
+CARD_SERIES = {"record": "레코드", "awards": "KBO 시상식", "retired": "영구결번", "prime": "프라임",
+               "franchise": "프랜차이즈", "milestone": "마일스톤", "allstar": "올스타"}
+COLLECTION_SERIES = {"이승엽": "record", "박경완": "awards", "송진우": "retired",
+                     "김성한": "prime", "해커": "prime", "김한수": "prime",
+                     "장호연": "franchise", "강석천": "franchise", "박경수": "franchise",
+                     "전준호": "milestone", "김수경": "allstar", "조규제": "allstar", "서용빈": "allstar"}
 
 # 레전드 투수 구종 (2026-12-19 사용자 결정): (구종, 시속 km/h, 능력치, 무브먼트 배율, 주무기)
 # 주무기 변화구는 능력치를 올리고 무브먼트(1.00 = 보통)를 키웠다. 직구 계열 구속은 레전드에 맞게 올렸다.
@@ -105,9 +119,75 @@ LEGEND_ARSENAL = {
     "장호연": [("FF", 142, 80, 1.0, False), ("SI", 140, 97, 1.25, True), ("SL", 126, 84, 1.0, False), ("CU", 113, 78, 1.0, False),
             ("CH", 124, 74, 1.0, False)],
     "조규제": [("FF", 152, 92, 1.0, True), ("SL", 133, 95, 1.20, True), ("CU", 118, 70, 1.0, False)],
+    # 원년 1982 투수. 박철순: 직구·제구가 주무기, 팜볼(체인지업으로 둠)·포크 (위키백과·OSEN). 이선희·인호봉은 자료 없어 가정
+    "박철순": [("FF", 149, 92, 1.0, True), ("CH", 125, 88, 1.15, True), ("FO", 128, 78, 1.0, False), ("CU", 117, 72, 1.0, False)],
+    "이선희": [("FF", 145, 82, 1.0, True), ("CU", 117, 84, 1.15, True), ("SL", 128, 74, 1.0, False)],
+    "인호봉": [("FF", 144, 76, 1.0, True), ("CU", 117, 80, 1.10, True), ("SL", 128, 70, 1.0, False)],
     "송진우": [("FF", 144, 84, 1.0, False), ("CH", 124, 97, 1.20, True), ("CU", 114, 95, 1.20, True), ("SL", 127, 84, 1.0, False),
             ("FT", 141, 78, 1.0, False)],
 }
+# ------------------------------------------------------------------ 시즌 1 (docs/31 §17, 2026-12-20 사용자 결정)
+# 받는 곳 (acquire): xpPath = 1회 XP 보상 길 (xp), program = 시리즈 프로그램 (points), collection = 시리즈 컬렉션
+# 보상 (count 장 모으면), chase = Chase 팩 특집, exchange = 교환 미션, shop = 상점 팩에서만.
+# 시리즈 컬렉션에는 Chase 특집과 컬렉션 최종 보상을 넣지 않는다 (원년 12장, 새 유니폼 24장).
+XP_BOSS = {"type": "xpPath", "path": 1, "xp": 500000, "boss": True}
+# 원년 1982 (대표 시즌은 모두 1982). (이름, 기록상 팀명, 포지션, 투타, 고정 OVR, 받는 곳)
+# 김재박·이해창은 1982 기록이 없거나(3경기) 없어 이종도·이광은으로 바꿨다 (2026-12-20 사용자 확정)
+ORIGINAL82 = [
+    ("김용희", "롯데", "3루수", "우투우타", 88, {"type": "xpPath", "path": 1, "xp": 55000}),
+    ("김봉연", "해태", "1루수", "우투우타", 89, {"type": "xpPath", "path": 1, "xp": 140000}),
+    ("이종도", "MBC", "좌익수", "우투우타", 90, {"type": "xpPath", "path": 1, "xp": 275000}),
+    ("이만수", "삼성", "포수", "우투우타", 90, XP_BOSS),
+    ("김일권", "해태", "중견수", "우투우타", 86, {"type": "program", "program": "original82", "points": 20}),
+    ("윤동균", "OB", "좌익수", "좌투좌타", 87, {"type": "program", "program": "original82", "points": 40}),
+    ("이선희", "삼성", "투수", "좌투좌타", 88, {"type": "program", "program": "original82", "points": 60}),
+    ("김유동", "OB", "지명타자", "우투우타", 89, {"type": "program", "program": "original82", "points": 80}),
+    ("이광은", "MBC", "3루수", "우투우타", 90, {"type": "program", "program": "original82", "points": 100}),
+    ("김용철", "롯데", "지명타자", "우투우타", 87, {"type": "collection", "collection": "original82", "count": 4}),
+    ("조흥운", "삼미", "유격수", "우투우타", 89, {"type": "collection", "collection": "original82", "count": 8}),
+    ("박철순", "OB", "투수", "우투우타", 94, {"type": "collection", "collection": "original82", "count": 12}),
+    ("백인천", "MBC", "지명타자", "우투우타", 91, {"type": "chase", "pack": "chase1"}),
+    ("인호봉", "삼미", "투수", "우투우타", 87, {"type": "exchange"}),
+]
+# 투타·1982 포지션: 위키백과 1982 구단별 시즌 문서 명단·1982 베스트10 (2026-12-20 조사).
+# 엇갈리는 것: 김봉연 (베스트10 1루수 / 명단 지명타자), 윤동균 (명단 좌익수 / 베스트10 우익수), 김유동·김용철 (명단 지명타자)
+# 새 유니폼 (2027 소속, 대표 시즌 2027). (이름, 2027 구단, 전 구단, 이적 사유, 고정 OVR, 받는 곳)
+NEW_UNIFORM = [
+    ("구자욱", "kbo:team_ssg", "kbo:team_samsung", "FA 8년 308억", 91, {"type": "chase", "pack": "chase2"}),
+    ("홍창기", "kbo:team_kia", "kbo:team_lg", "FA 4년 100억", 91, {"type": "collection", "collection": "newuniform27", "count": 24}),
+    ("벡", "kbo:team_lg", None, "새 외국인", 90, XP_BOSS),
+    ("숄턴스", "kbo:team_hanwha", None, "새 외국인", 90, {"type": "program", "program": "newuniform27", "points": 100}),
+    ("페어차일드", "kbo:team_hanwha", None, "새 외국인", 90, {"type": "collection", "collection": "newuniform27", "count": 18}),
+    ("수아레즈", "kbo:team_doosan", None, "새 외국인", 89, {"type": "program", "program": "newuniform27", "points": 80}),
+    ("정철원", "kbo:team_kiwoom", "kbo:team_lotte", "트레이드", 89, {"type": "collection", "collection": "newuniform27", "count": 8}),
+    ("비벤스", "kbo:team_doosan", None, "새 외국인", 88, {"type": "xpPath", "path": 1, "xp": 210000}),
+    ("알렉산더", "kbo:team_nc", None, "새 외국인", 88, {"type": "program", "program": "newuniform27", "points": 60}),
+    ("손아섭", "kbo:team_nc", "kbo:team_doosan", "방출 후 계약", 87, {"type": "xpPath", "path": 1, "xp": 100000}),
+    ("임지열", "kbo:team_lotte", "kbo:team_kiwoom", "트레이드", 87, {"type": "program", "program": "newuniform27", "points": 40}),
+    ("함덕주", "kbo:team_kiwoom", "kbo:team_lg", "옵트아웃 후 계약", 86, {"type": "program", "program": "newuniform27", "points": 20}),
+    ("김호령", "kbo:team_kiwoom", "kbo:team_kia", "FA 4년 55억", 86, {"type": "shop"}),
+    ("하인즈", "kbo:team_ssg", None, "새 외국인", 86, {"type": "shop"}),
+    ("왓슨", "kbo:team_hanwha", None, "새 외국인", 86, {"type": "shop"}),
+    ("박민", "kbo:team_lg", "kbo:team_kia", "FA 보상선수", 85, {"type": "xpPath", "path": 1, "xp": 15000}),
+    ("리처드슨", "kbo:team_ssg", None, "새 외국인", 85, {"type": "shop"}),
+    ("줄리엔", "kbo:team_nc", None, "새 외국인", 85, {"type": "shop"}),
+    ("로클리어", "kbo:team_doosan", None, "새 외국인", 85, {"type": "shop"}),
+    ("마타", "kbo:team_samsung", None, "새 외국인", 85, {"type": "shop"}),
+    ("김민식", "kbo:team_lg", "kbo:team_ssg", "방출 후 계약", 82, {"type": "shop"}),
+    ("이와시타", "kbo:team_ssg", None, "아시아쿼터", 82, {"type": "shop"}),
+    ("소프", "kbo:team_kt", None, "아시아쿼터", 82, {"type": "shop"}),
+    ("김명신", "kbo:team_ssg", "kbo:team_doosan", "방출 후 계약", 81, {"type": "shop"}),
+    ("고종욱", "kbo:team_kiwoom", "kbo:team_kia", "방출 후 계약", 81, {"type": "shop"}),
+    ("후쿠타니", "kbo:team_kiwoom", None, "아시아쿼터", 80, {"type": "shop"}),
+]
+# 1회 XP 보상 길에서 카드 말고 주는 것 (선수 보상 칸만 적는다. 나머지 칸은 팩·스텁, 상점 시세와 함께 정한다)
+XP_PATH_EXTRA = [{"xp": 400000, "reward": {"type": "pack", "pack": "chase1", "count": 1}}]
+CHASE_PACKS = [
+    {"id": "chase1", "nameKo": "Chase 팩 1", "release": "출시일", "guarantee": "epic", "series": "original82"},
+    {"id": "chase2", "nameKo": "Chase 팩 2", "release": "2주차 (개막 직전)", "guarantee": "epic", "series": "newuniform27"},
+]
+PROGRAM_EXTRA = {95: {"type": "pack", "packKo": "디럭스 팩"}}
+
 PITCH_DEF = {}  # 구종 key → definitions.json 의 pitchTypes 항목 (이름·직구 대비 구속 비율)
 
 
@@ -500,7 +580,17 @@ def fit_to_ovr(p, target, curve):
         else:
             lo = mid
     q = apply(hi)
-    return q, ovr_of(curve, composite(q)), hi
+    o = ovr_of(curve, composite(q))
+    if o > target:  # 능력치가 정수라 한 칸 올릴 때 OVR 이 2 뛰는 경우: 비중 작은 능력치부터 1씩 내려 맞춘다
+        grp, keys = ("pitching", ["CMD", "BRK", "CTL", "STF"]) if base_p else \
+            ("batting", ["SPD", "POW_L", "CON_L", "EYE", "CON_R", "POW_R"])
+        for d in (1, 2):
+            for k in keys:
+                r = dict(q)
+                r[grp] = dict(q[grp], **{k: q[grp][k] - d})
+                if ovr_of(curve, composite(r)) == target:
+                    return r, target, hi
+    return q, o, hi
 
 
 def legend_cards(curve, ids):
@@ -515,7 +605,9 @@ def legend_cards(curve, ids):
     _, _, L26 = season_league(2026)
     now_lg["xbh"] = L26["xbh"]
     out, notes = [], []
-    for series, group, name, year, rec_team, pos, hand, target in LEGENDS:
+    rows = list(LEGENDS) + [("original82", acq, name, 1982, team, pos, hand, ovr)
+                            for name, team, pos, hand, ovr, acq in ORIGINAL82]
+    for series, group, name, year, rec_team, pos, hand, target in rows:
         rawp, kid, birth = legend_raw(name, year, rec_team, pos, hand, now_lg)
         team_id, org_id = record_team_id(ids, rec_team, year)
         if rawp["kind"] == "P":
@@ -528,6 +620,9 @@ def legend_cards(curve, ids):
             bat, positions, primary, throws, bats, _, _ = b.hitter(rawp, 0.0)
             p = {"nameKo": name, "role": "fielder", "primaryPosition": primary, "positions": positions,
                  "batting": bat, "pitching": None, "throws": throws, "bats": bats}
+            if pos == "지명타자":  # 기록 페이지에 수비 자리가 없어 내야로 잡히는 것을 막는다
+                p["primaryPosition"] = "DH"
+                p["positions"] = dict(positions, DH=max(positions.get("DH", 0), max(positions.values())))
         if rawp["kind"] == "P":
             if name not in LEGEND_ARSENAL:
                 raise SystemExit(f"레전드 구종표 없음: {name}")
@@ -542,12 +637,97 @@ def legend_cards(curve, ids):
                  "birthDate": birth, "sellable": False, "tradeable": False}
         if series == "captain":
             extra["program"] = {"type": "team", "teamId": group, "slot": "pitcher" if pos == "투수" else "hitter"}
+        elif series == "original82":
+            extra["acquire"] = group
+            extra["inCollection"] = in_series_collection(group, ORIGINAL82)
+            extra["sellable"] = group["type"] in ("chase", "shop")
+            extra["tradeable"] = extra["sellable"]
         else:
             extra["collection"] = {"type": "team", "teamId": group} if group.startswith("kbo:") else \
                 {"type": group, "nameKo": COLLECTION_NAME[group]}
+            cs = COLLECTION_SERIES[name]
+            extra["cardSeries"] = {"id": cs, "nameKo": CARD_SERIES[cs]}
         out.append(card_record(series, f"kbo:p{kid}", p, target, tk, tko, year, team_id, org_id, legend=extra,
                                hand_text=hand))
     return out, notes
+
+
+def in_series_collection(acq, rows):
+    """시리즈 컬렉션에 넣는 카드인가: Chase 특집과 컬렉션 최종 보상은 뺀다."""
+    if acq["type"] == "chase":
+        return False
+    if acq["type"] == "collection":
+        top = max(r[-1]["count"] for r in rows if r[-1]["type"] == "collection")
+        return acq["count"] < top
+    return True
+
+
+def new_uniform_cards(players, teams, curve):
+    """새 유니폼 26장: 2027 소속 구단 카드, 라이브 능력치를 정해 둔 OVR 로 올린다."""
+    club_of = {}
+    for t in teams:
+        if t.get("level") in ("first", "futures"):
+            for pid in t["roster"]:
+                club_of[pid] = t.get("parent") or t["id"]
+    out, notes = [], []
+    for name, club, prev, reason, target, acq in NEW_UNIFORM:
+        hits = [pid for pid, c in club_of.items() if c == club and players[pid]["nameKo"] == name]
+        if len(hits) != 1:
+            raise SystemExit(f"새 유니폼 선수 찾기 실패: {name} {club} ({len(hits)}명)")
+        pid = hits[0]
+        p = players[pid]
+        live_ovr = ovr_of(curve, composite(p))
+        q, ovr, shift = fit_to_ovr(p, target, curve)
+        if ovr != target:
+            notes.append(f"{name}: 목표 OVR {target} 못 맞춤 ({ovr})")
+        tk, tko = tier_of(ovr)
+        sell = acq["type"] in ("chase", "shop")
+        extra = {"liveOvr": live_ovr, "ovrShift": round(shift, 1),
+                 "move": {"fromTeamId": prev, "reasonKo": reason, "foreign": prev is None},
+                 "acquire": acq, "inCollection": in_series_collection(acq, NEW_UNIFORM),
+                 "sellable": sell, "tradeable": sell}
+        out.append(card_record("newuniform27", pid, q, ovr, tk, tko, 2027, club, club, legend=extra))
+    return out, notes
+
+
+def season1_doc(cards):
+    """시즌 1 보상 목록 (docs/31 §17): 1회 XP 보상 길, 시리즈 프로그램·컬렉션, Chase 팩."""
+    s1 = [c for c in cards if c["series"] in ("original82", "newuniform27")]
+    ref = lambda c: {"cardId": c["cardId"], "nameKo": c["nameKo"], "series": c["series"], "ovr": c["ovr"]}
+    path = []
+    for c in s1:
+        a = c["acquire"]
+        if a["type"] == "xpPath":
+            path.append({"xp": a["xp"], "boss": a.get("boss", False), "card": ref(c)})
+    for e in XP_PATH_EXTRA:
+        path.append({"xp": e["xp"], "boss": False, "reward": e["reward"]})
+    bosses = [p for p in path if p["boss"]]
+    path = sorted([p for p in path if not p["boss"]], key=lambda p: p["xp"])
+    path.append({"xp": bosses[0]["xp"], "boss": True, "choice": [b["card"] for b in bosses],
+                 "bossBonusKo": "보스 카드를 모두 가지면 2회 보상 길 XP 쿠폰"})
+    programs, collections = [], []
+    for sid in ("original82", "newuniform27"):
+        part = [c for c in s1 if c["series"] == sid]
+        steps = sorted(({"points": c["acquire"]["points"], "card": ref(c)} for c in part
+                        if c["acquire"]["type"] == "program"), key=lambda x: x["points"])
+        for pt, r in PROGRAM_EXTRA.items():
+            steps.append({"points": pt, "reward": dict(r, series=sid)})
+        programs.append({"series": sid, "maxPoints": 100, "steps": sorted(steps, key=lambda x: x["points"])})
+        members = [c["cardId"] for c in part if c["inCollection"]]
+        tiers = sorted(({"count": c["acquire"]["count"], "card": ref(c)} for c in part
+                        if c["acquire"]["type"] == "collection"), key=lambda x: x["count"])
+        if tiers[-1]["count"] != len(members):
+            raise SystemExit(f"{sid} 컬렉션 크기 {len(members)} ≠ 최종 단계 {tiers[-1]['count']}")
+        collections.append({"series": sid, "size": len(members), "cards": members, "tiers": tiers})
+    chase = []
+    for ch in CHASE_PACKS:
+        feat = [ref(c) for c in s1 if c["acquire"] == {"type": "chase", "pack": ch["id"]}]
+        chase.append(dict(ch, featured=feat))
+    exchange = [ref(c) for c in s1 if c["acquire"]["type"] == "exchange"]
+    shop = [ref(c) for c in s1 if c["acquire"]["type"] == "shop"]
+    return {"_note": "시즌 1 보상 (docs/31 §17). build_cards.py 가 만든다. 팩·스텁 칸은 상점 시세와 함께 정한다.",
+            "season": 1, "xpPath1": {"maxXp": 500000, "rewards": path}, "programs": programs,
+            "collections": collections, "chasePacks": chase, "exchange": exchange, "shopOnly": shop}
 
 
 # ------------------------------------------------------------------ main
@@ -570,7 +750,9 @@ def main():
     curve = build_curve(pop)
     live, skipped = live_cards(players, teams, curve, ids)
     legends, notes = legend_cards(curve, ids)
-    cards = live + legends
+    newu, notes2 = new_uniform_cards(players, teams, curve)
+    notes += notes2
+    cards = live + legends + newu
     seen = set()
     for c in cards:
         if c["cardId"] in seen:
@@ -591,6 +773,8 @@ def main():
     (OUT / "series.json").write_text(json.dumps({"_note": "시리즈 목록. 카드 id = kbo:card:<시리즈>:p<선수 번호>",
                                                  "population": len(pop), "series": index},
                                                 ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (OUT / "season1.json").write_text(json.dumps(season1_doc(cards), ensure_ascii=False, indent=1) + "\n",
+                                      encoding="utf-8")
     by = {}
     for c in cards:
         by.setdefault(c["series"], {}).setdefault(c["tierKo"], 0)

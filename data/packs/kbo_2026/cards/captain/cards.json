@@ -2,7 +2,7 @@
  "_note": "다이아몬드 클럽 카드 (docs/31). tools/datapack/build_cards.py 로 만든다. 카드 OVR 은 고정. symbol 은 data/cards/ 아래 이미지 (커밋하지 않음).",
  "series": {
   "id": "captain",
-  "nameKo": "구단 주장",
+  "nameKo": "CAPTAIN",
   "kind": "legend"
  },
  "cards": [
@@ -1213,7 +1213,7 @@
     "year": 2008,
     "team": "SK"
    },
-   "rawOvr": 70,
+   "rawOvr": 69,
    "ovrShift": 5.5,
    "birthDate": null,
    "sellable": false,
@@ -1275,7 +1275,7 @@
     "year": 1983,
     "team": "삼미"
    },
-   "rawOvr": 62,
+   "rawOvr": 61,
    "ovrShift": 10.5,
    "birthDate": null,
    "sellable": false,

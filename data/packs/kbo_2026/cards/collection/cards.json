@@ -65,6 +65,10 @@
    "collection": {
     "type": "team",
     "teamId": "kbo:team_kia"
+   },
+   "cardSeries": {
+    "id": "prime",
+    "nameKo": "프라임"
    }
   },
   {
@@ -126,6 +130,10 @@
    "collection": {
     "type": "team",
     "teamId": "kbo:team_lg"
+   },
+   "cardSeries": {
+    "id": "allstar",
+    "nameKo": "올스타"
    }
   },
   {
@@ -187,6 +195,10 @@
    "collection": {
     "type": "team",
     "teamId": "kbo:team_hanwha"
+   },
+   "cardSeries": {
+    "id": "franchise",
+    "nameKo": "프랜차이즈"
    }
   },
   {
@@ -194,7 +206,7 @@
    "series": "collection",
    "playerId": "kbo:p98330",
    "nameKo": "김수경",
-   "season": 1998,
+   "season": 2000,
    "teamId": "kbo:team_hyundai",
    "orgTeamId": "kbo:team_kiwoom",
    "symbol": "teams/team_hyundai/1996_2007.png",
@@ -234,11 +246,11 @@
     "LED": 18
    },
    "pitching": {
-    "STF": 78,
-    "CTL": 62,
-    "CMD": 66,
-    "BRK": 76,
-    "STA": 60,
+    "STF": 73,
+    "CTL": 65,
+    "CMD": 68,
+    "BRK": 72,
+    "STA": 72,
     "REC": 43,
     "CLU": 54,
     "HLD": 44,
@@ -288,17 +300,21 @@
     }
    ],
    "recordSeason": {
-    "year": 1998,
+    "year": 2000,
     "team": "현대"
    },
-   "rawOvr": 82,
-   "ovrShift": 14.5,
+   "rawOvr": 74,
+   "ovrShift": 16.5,
    "birthDate": "1979-08-20",
    "sellable": false,
    "tradeable": false,
    "collection": {
     "type": "team",
     "teamId": "kbo:team_kiwoom"
+   },
+   "cardSeries": {
+    "id": "allstar",
+    "nameKo": "올스타"
    }
   },
   {
@@ -420,6 +436,10 @@
    "collection": {
     "type": "team",
     "teamId": "kbo:team_nc"
+   },
+   "cardSeries": {
+    "id": "prime",
+    "nameKo": "프라임"
    }
   },
   {
@@ -481,6 +501,10 @@
    "collection": {
     "type": "team",
     "teamId": "kbo:team_samsung"
+   },
+   "cardSeries": {
+    "id": "prime",
+    "nameKo": "프라임"
    }
   },
   {
@@ -543,6 +567,10 @@
    "collection": {
     "type": "team",
     "teamId": "kbo:team_lotte"
+   },
+   "cardSeries": {
+    "id": "milestone",
+    "nameKo": "마일스톤"
    }
   },
   {
@@ -664,6 +692,10 @@
    "collection": {
     "type": "team",
     "teamId": "kbo:team_doosan"
+   },
+   "cardSeries": {
+    "id": "franchise",
+    "nameKo": "프랜차이즈"
    }
   },
   {
@@ -767,6 +799,10 @@
    "collection": {
     "type": "team",
     "teamId": "kbo:team_ssg"
+   },
+   "cardSeries": {
+    "id": "allstar",
+    "nameKo": "올스타"
    }
   },
   {
@@ -829,6 +865,10 @@
    "collection": {
     "type": "team",
     "teamId": "kbo:team_kt"
+   },
+   "cardSeries": {
+    "id": "franchise",
+    "nameKo": "프랜차이즈"
    }
   },
   {
@@ -890,6 +930,10 @@
    "collection": {
     "type": "dream",
     "nameKo": "드림 리그"
+   },
+   "cardSeries": {
+    "id": "awards",
+    "nameKo": "KBO 시상식"
    }
   },
   {
@@ -1011,6 +1055,10 @@
    "collection": {
     "type": "nanum",
     "nameKo": "나눔 리그"
+   },
+   "cardSeries": {
+    "id": "retired",
+    "nameKo": "영구결번"
    }
   },
   {
@@ -1072,6 +1120,10 @@
    "collection": {
     "type": "all",
     "nameKo": "전체"
+   },
+   "cardSeries": {
+    "id": "record",
+    "nameKo": "레코드"
    }
   }
  ]

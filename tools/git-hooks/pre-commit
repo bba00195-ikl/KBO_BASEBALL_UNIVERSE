@@ -1,0 +1,19 @@
+#!/bin/sh
+# 공개 저장소 보호 (docs/33 §8): 선수 얼굴·사진·구단 로고·마크가 커밋에 들어가면 멈춘다.
+# 설치: git config core.hooksPath tools/git-hooks
+bad=$(git diff --cached --name-only --diff-filter=ACMR | grep -E \
+  -e '^unreal/.*/Content/KBU/Players/' \
+  -e '^out/' \
+  -e '^data/logos/' \
+  -e '(^|/)metahuman_input/' \
+  -e '(^|/)photos/' \
+  -e '(^|/)photos_bald/' \
+  -e '(^|/)heads/' \
+  -e '^tools/stadium/[a-z]+_mark\.json$' \
+  -e '\.(jpg|jpeg|webp)$' | grep -v -E '^data/ui/')
+if [ -n "$bad" ]; then
+  echo "커밋 중단: 공개 저장소에 올리면 안 되는 파일이 있습니다 (docs/33 §8)."
+  echo "$bad"
+  exit 1
+fi
+exit 0

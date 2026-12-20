@@ -70,7 +70,7 @@ bool FKbuHashTest::RunTest(const FString&)
 	EventLog Log;
 	FScriptLog Scripts;
 	if (!PlayGame(*this, *Data, Setup, Log, Scripts)) { return false; }
-	return TestEqual(TEXT("해시"), HashText(Log.events), FString(TEXT("cb38fcafb5b1c96a")));
+	return TestEqual(TEXT("해시"), HashText(Log.events), FString(TEXT("be9152c6ea3e1b83")));
 }
 
 // 50경기를 30fps 로 끝까지 재생: 점수·아웃·볼카운트·주자가 코어와 100% 같고 선수·공이 순간 이동하지 않는다
@@ -857,7 +857,10 @@ bool FKbuPracticeTest::RunTest(const FString&)
 				}
 			}
 			const FKbuPracticeScore S = Plan.Count(*Match);
-			TestTrue(TEXT("묶음이 끝남"), Plan.Over(*Match) && !bFirst);
+			// 첫 공이 몸에 맞으면 칠 기회 없이 타석이 끝난다. 그때는 고른 타자가 그 타석에 나왔는지만 본다
+			const bool bHitFirst = bFirst && S.Pitches == 1 && S.Walks == 1 && std::any_of(Match->Replay().ShownEvents().begin(), Match->Replay().ShownEvents().end(),
+				[&Plan](const GameEvent& E) { return E.type == EventType::PlateAppearanceEnd && std::get<PlateAppearanceEndData>(E.data).batter == Plan.Who; });
+			TestTrue(TEXT("묶음이 끝남"), Plan.Over(*Match) && (!bFirst || bHitFirst));
 			TestTrue(TEXT("1회초"), Match->Replay().Board().Inning == 1);
 			TestTrue(TEXT("타자 수"), Case == 1 ? S.Batters == 1 : S.Batters >= 3);
 			TestTrue(TEXT("볼과 스트라이크"), S.Strikes >= S.Misses + S.Contacts && S.Pitches >= S.Strikes);

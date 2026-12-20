@@ -46,7 +46,9 @@ struct ModelParams
     double stuffStfCoef = 0.0;      // 구위 값에서 STF 편차의 배율 (1 = 예전과 같음)
     double contactPlatoonCoef = 0.0;
     double contactMistakeLogit = 0.0;
-    double contactVeloCoef = 0.0;     // 직구 구속 145km/h 대비 10km/h 당
+    double contactVeloCoef = 0.0;     // 직구 구속 기준(veloRefKmh) 대비 10km/h 당
+    double veloRefKmh = 145.0;        // 직구 구속 기준: 리그 평균 직구 근처 (구위·컨택·타구 방향이 이 값 대비로 계산됨)
+    double veloSdKmh = 1.2;           // 투구마다 구속 흔들림 (표준편차). 시즌 최고 구속 ≈ 평균 + 3.2 × 이 값
     double foulLogit = 0.0;
     double foulDisCoef = 0.0;         // 2스트라이크 커트 능력
     double foulTipShare = 0.0;        // 파울 중 포수 포구 파울팁 비율

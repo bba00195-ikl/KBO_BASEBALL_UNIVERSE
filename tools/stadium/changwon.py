@@ -23,16 +23,17 @@ REPO, OUT, *REST = sys.argv[sys.argv.index("--") + 1:]
 PREVIEW = REST[0] if REST else None
 FAST = bool(PREVIEW and os.environ.get("CHANGWON_FAST"))
 HERE = os.path.dirname(os.path.abspath(__file__))
+TEX = {k for k in ("cwtapt", "cwtapt2", "cwtoff", "cwtlow", "cwtlow2", "cwtroof") if os.path.exists(os.path.join(HERE, "cw_tex", k + ".png"))}   # [사용자 지시] 주변 건물 외벽·지붕 그림 (ChatGPT 로 실제 사진을 보고 만든 반복 그림)
 
-kit.COL.update(white="D9DCDD", steel="C4C8CA", net="20242A", rail="22282E", bench="8A5F41", lamp="F4F3E6", yellow="E0A91C", stripe="C9A93A", window="66737F", clear="C8D8DC",
+kit.COL.update(white="D9DCDD", steel="C4C8CA", net="20242A", rail="22282E", bench="8A5F41", lamp="F4F3E6", yellow="E0A91C", stripe="C9A93A", window="55616D", clear="C8D8DC",
                lawn="4E6B36", paving="7F7E7C",
-               cwstep="5E6266", cwaisle="C3C6C6", cwconc="B7B6B0", cwslab="CFCEC8", cwsoffit="A9ABAA", cwdark="1A1D22", cwroom="50555B", cwwarm="4C3D31", cwramp="1F3852", cwpenblue="2C5C9A", cwpad="1C2C50", cwnavy="16264A", cwblue="1F57A8", cwled="2C589C",
-               cwrail="D7DADC", cwtable="55504A", cwdesk="8F9397", cwcurb="D8D6CE", cwnet="101215", cwledb="356591", cwledc="2C5A86", cwledd="4475A0", cwpurple="6A5FA0", cwyellowb="C9A820", cwcourt="3E7A52", cwclay2="A8483C", cwbush="4C5A34", cwterrace="55753A", cwroof="C9CAC6", cwframe="ECEDEB", cwpanel="232A36", cwlampf="8E9396", cwtruss="DADCDB", cwglass="5B7486", cwmull="C9CCCE",
+               cwstep="5E6266", cwaisle="C3C6C6", cwconc="B7B6B0", cwslab="CFCEC8", cwsoffit="A9ABAA", cwdark="2B3036", cwroom="50555B", cwwarm="4C3D31", cwramp="1F3852", cwpenblue="2C5C9A", cwpad="1C2C50", cwnavy="16264A", cwblue="1F57A8", cwled="2C589C",
+               cwrail="D7DADC", cwtable="55504A", cwdesk="8F9397", cwcurb="D8D6CE", cwnet="101215", cwledb="34506E", cwledc="2A4866", cwledd="3A5A7A", cwpurple="6A5FA0", cwyellowb="C9A820", cwcourt="3E7A52", cwclay2="A8483C", cwbush="4C5A34", cwterrace="55753A", cwroof="C9CAC6", cwframe="ECEDEB", cwpanel="232A36", cwlampf="8E9396", cwtruss="DADCDB", cwglass="5B7486", cwmull="C9CCCE",
                cwtrack="7A4836", cwbox="59636B", cweye="33567A", cwband="6E4531", cwwalk="93938F", cwroofred="A5483A", cwroofblue="4A6C96", cwturf="2E6A3A", cwfloor="B2B3AE", cwfacade="AFACA4", cwlouver="A8A69E", cwsign="F2F3F1", cwboard="0B0D11", cwframed="20252E", cworange="D9642B", cwbronze="6A4A34",
-               cwasphalt="55585B", cwcity="8B8D8A", cwwood="34472B", cwfar="4A5F58", cwsea="5E7B8C", cwclay="A8744A", cwapt="BDBBB4", cwaptb="A8AEB4", cwaptc="B8AE9F", cwrooftop="4C8A70", cwroofgray="9A9C9B", cwbrick="A5705A",
-               cwteal="5FA394", cwgap="8C8F90", cwtan="C9BDA8", cwtand="8F8173", cwred="8E3A28", cwmart="E6E6E2", cwmartb="2E62A8", cwold="E4E6E6", cwolds="3A6CA0", cwplaza="A7A7A2", cwbark="5B4A3A", cwhedge="3E5A30", cwdry="8A6F47", cwwater="4A626A", cwbank="5B7040", cwpath="A8674E", cwflower="C9A42E", cwflowerb="B23A36", cwseatold="5F7188", cwfabric="DCDDDA", cwtower2="4A5056")
+               cwasphalt="55585B", cwtapt="C9C3B8", cwtapt2="BDB5A8", cwtoff="B9BBBA", cwtlow="BFB3A3", cwtlow2="9C9C98", cwtroof="8E918F", cwcity="8B8D8A", cwwood="34472B", cwfar="5F7480", cwsea="6A8093", cwclay="A8744A", cwapt="E2E1DC", cwaptb="CBD1D6", cwaptc="B8AE9F", cwrooftop="607A6A", cwroofgray="9A9C9B", cwbrick="A5705A",
+               cwteal="7FBBA6", cwgap="8C8F90", cwtan="C9BDA8", cwtand="8F8173", cwred="8E3A28", cwmart="E6E6E2", cwmartb="2E62A8", cwold="E4E6E6", cwolds="3A6CA0", cwplaza="A7A7A2", cwbark="5B4A3A", cwhedge="3E5A30", cwdry="8A6F47", cwwater="4A626A", cwbank="5B7040", cwpath="A8674E", cwflower="C9A42E", cwflowerb="B23A36", cwseatold="5F7188", cwfabric="DCDDDA", cwtower2="4A5056")
 
-kit.COL.update(cwdugled="3C6AA8", cwdugpic="7D97B2", cwdugpicb="8C949C", cwdeck="9A9EA0", cwhotel="C4C2BB", cwtowerw="CBC3B6", cwtowerd="8E8A84", cwball="ECEDEC", cwballin="D6D8DA", cwseam="B3262C", cwstatuea="A9C2EA", cwstatueb="5E8AE0", cwdmarka="4F86B0", cwdmarkb="0B1A38", cwdmarkc="B8925F", cwdmarkd="E6E5E0")
+kit.COL.update(cwdugled="3C6AA8", cwdugpic="7D97B2", cwdugpicb="8C949C", cwdeck="9A9EA0", cwhotel="D3C7B2", cwtowerw="CBC3B6", cwtowerd="8E8A84", cwball="ECEDEC", cwballin="D6D8DA", cwseam="B3262C", cwstatuea="A9C2EA", cwstatueb="5E8AE0", cwdmarka="4F86B0", cwdmarkb="0B1A38", cwdmarkc="B8925F", cwdmarkd="E6E5E0")
 for keys, k in (("cwcity", 0.50), ("cwplaza cwwalk", 0.56), ("cwasphalt", 0.82), ("cwfloor cwcurb", 0.68), ("cwapt cwaptb cwaptc cwmart cwtan cwtand cwbrick cwteal cwrooftop cwroofgray cwold cwmartb cworange", 0.68),
                 ("cwfacade cwroof cwslab cwsoffit cwconc cwaisle cwstep cwlouver cwframe cwtruss cwdry cwband cwtrack cwolds", 0.84), ("cwpad cwnavy cwblue cweye", 0.78)):
     for key in keys.split():                                           # 게임의 낮 빛에서 사진의 밝기가 되도록 낮춘다
@@ -221,7 +222,12 @@ BACK = [(-39.5, 0.0), (-39.4, 6.0), (-38.9, 12.0), (-37.6, 17.5), (-35.8, 22.0),
 B = Curve(mirror(BACK), 2.5)                                          # [위 사진] 1층 맨 뒤 경계는 곧은 사선: 홈 뒤만 둥글게(점을 촘촘히), 모서리는 짧게 다듬는다
 C = Curve([fence_at(-45), fence_at(-7.33), fence_at(7.33), fence_at(45)], 1.5)
 PITFIELD = [(x, y) for x, y in mirror(FOUL)] + outfield[::-1][1:-1]     # 그라운드
-ZC = 6.5                                                              # 한 바퀴 도는 통로의 높이 [자료: 360도 개방형 통로]
+# 굴착형 구장: 그라운드(높이 0)는 바깥 광장·도로보다 SUNK 만큼 낮다. 정문으로 들어오면 한 바퀴 도는 통로에 닿고,
+# 1층 관중석을 따라 그라운드로 내려간다 [자료: 지하 1층·지상 4층, 360도 개방형 통로, 클럽하우스는 지면보다 약 2 m 낮음].
+# SUNK 6.3 m 는 [추정값]: 정문·외야 통로 사진에서 사람 키와 계단 단수로 어림했다. 단면도·공사 사진으로 확인한 숫자가 아니다.
+# 바꾸면 바깥 땅(BASE), 외벽 밑단(ZG), 통로(ZC)와 1층 관중석이 함께 움직인다. 지형 지도(changwon_map.json)의 높이는 BASE 위에 더한다
+SUNK = 6.3
+ZC = SUNK + 0.2                                                        # 한 바퀴 도는 통로의 높이 [자료: 360도 개방형 통로]
 P1, R1, N1 = 0.85, 0.215, 34                                          # 1층: 줄 깊이, 단차, 줄 수. 첫 줄은 그라운드와 거의 같은 높이 [자료]
 UP0, UP1 = -106.0, 114.0                                              # 위층이 이어지는 범위. 3루 끝에는 유리 건물이 붙는다
 EYE = 10.0                                                            # 백스크린 반너비 [위 사진]
@@ -241,7 +247,7 @@ blocked = lambda x, y: inside(PITFIELD, x, y) or inside(DUGS[0], x, y) or inside
 RUN_GAP = 0.55                                                        # 의자 사이 [어림]
 
 
-def tier(curve, key, edges, n, spot, ok, paint, pitch, desk=lambda s, k: None, aisle=1.2, step_color="cwstep", front=None, cell=1.0):
+def tier(curve, key, edges, n, spot, ok, paint, pitch, desk=lambda s, k: None, aisle=1.2, step_color="cwstep", front=None, cell=1.0, seat=lambda s, k: True):
     """spot(줄) → (줄 앞의 바깥 거리, 높이). ok(s, 줄): 그 자리에 좌석이 있는가. front(s, 줄): 맨 앞줄 바닥이 닿는 벽까지의 거리"""
     for u, v in span(edges[0], edges[-1], cell):
         mid = (u + v) / 2
@@ -280,7 +286,7 @@ def tier(curve, key, edges, n, spot, ok, paint, pitch, desk=lambda s, k: None, a
             for i in range(many + 1):
                 s = e0 + (e1 - e0) * (0.5 + (i - (many - 1) / 2) * RUN_GAP / width)
                 tint = desk(s, k) if i < many else None
-                good = i < many and ok(s, k) and not (tint and k % 2 == 0)
+                good = i < many and ok(s, k) and seat(s, k) and not (tint and k % 2 == 0)
                 now = (paint(s, k), tint) if good else None
                 if chunk and (not good or now != kind or len(chunk) == (4 if kind[1] == "cwbronze" else 2 if kind[1] else 8)):
                     flush()
@@ -291,7 +297,7 @@ def tier(curve, key, edges, n, spot, ok, paint, pitch, desk=lambda s, k: None, a
     for e in edges[1:-1]:                                             # 통로 계단: 밝은 디딤판, 노란 줄눈 대신 어두운 모서리, 난간
         line = []
         for k in range(n):
-            if not ok(e, k):
+            if not ok(e, k) or not seat(e, k):
                 continue
             o, z = spot(k)
             a = curve.yaw(e)
@@ -328,8 +334,10 @@ def floor1(s):
     return next((spot1(k)[1] for k in range(N1) if ok1(s, k)), ZC)
 
 
-half = [5.6, 17.5, 29.5, 38.5, 47.0, 55.5, 64.0, 72.5, 80.5, 88.5, 96.5, 104.5, 113.0, 121.5, 130.0, 138.5, B.hi - 0.4]   # [위 사진] 홈 뒤를 지나면 계단이 약 8 m마다 있다
-edges1 = [-e for e in half[::-1]] + half
+half = [0.0, 8.0, 16.0, 23.5, 31.0, 38.5, 47.0, 55.5, 64.0, 72.5, 80.5, 88.5, 96.5, 104.5, 113.0, 121.5, 130.0, 138.5, B.hi - 0.4]   # [위 사진] 홈 뒤 가운데 계단부터 약 8 m마다 계단이 있다
+edges1 = [-e for e in half[::-1] if e > 0] + half
+CROSS = 8                                                              # [위 사진] 홈 뒤 곡선 구간은 앞에서 아홉째 줄이 가로 통로
+cross1 = lambda s, k: not (k == CROSS and abs(s) < 31.0)
 premium = lambda s: abs(s) < 5.6                                       # 113구역 앞쪽: 남색 가죽 특별석 180석 [자료]
 
 
@@ -345,7 +353,9 @@ def desk1(s, k):
     return None
 
 
-tier(B, "1층", edges1, N1, spot1, ok1, lambda s, k: 1 if premium(s) and k < 25 else 0, P1, desk1, 1.25, front=front1)
+tier(B, "1층", edges1, N1, spot1, ok1, lambda s, k: 1 if premium(s) and k < 25 else 0, P1, desk1, 1.25, front=front1, seat=cross1)
+strip(shell, B, -31.0, 31.0, (spot1(CROSS)[0], spot1(CROSS)[1] + 0.012), (spot1(CROSS)[0] + P1 + 0.02, spot1(CROSS)[1] + 0.012), "cwaisle", 1.0,
+      skip=lambda s: not ok1(s, CROSS))
 IN = dict(step=1.0)
 strip(shell, B, B.lo, B.hi, (-0.02, ZC - 0.05 - R1), (-0.02, ZC), "cwstep", 1.0)   # 맨 뒷줄 뒤의 턱
 strip(shell, B, B.lo, B.hi, (-0.02, ZC), (3.2, ZC), "cwfloor", 2.0)
@@ -574,8 +584,10 @@ for side in (1, -1):
         shell.box(g(PIT + (n - PIT) * q, 3.95, 2.66), (3.4, 2.2, 0.02), yaw, "cwdugpic" if q in (0.12, 0.70) else "cwdugpicb")   # [전경, 20차 채점] 지붕 화면의 사진: 흰 판처럼 밝지 않게, 파랑·회색 명암
     shell.flat("CHANGWON" if side > 0 else "GYEONGNAM", g(m, 3.95, 2.67), yaw + math.pi if side < 0 else yaw, 1.6, "cwsign")
     shell.box(g(m, 2.22, 2.36), (n - PIT, 0.18, 0.62), yaw, "cwnavy")
-    shell.box(g(n / 2, 5.1, 1.2), (n, 0.2, 2.4), yaw, "cwdark")     # [32차 채점] 안쪽 뒷벽은 그늘: 앞면과 깊이 차이가 보이게
-    shell.box(g(n / 2, 2.6, 0.06), (n, 5.0, 0.08), yaw, "cwdark")
+    shell.box(g(n / 2, 5.1, 1.2), (n, 0.2, 2.4), yaw, "cwroom")     # [37차 채점] 검은 구멍처럼 보이지 않게 회색 뒷벽 [32차 채점] 안쪽 뒷벽은 그늘: 앞면과 깊이 차이가 보이게
+    shell.box(g(n / 2, 2.6, 0.06), (n, 5.0, 0.08), yaw, "cwstep")
+    shell.box(g((PIT + n) / 2, 4.55, 0.45), (n - PIT - 1.0, 0.7, 0.12), yaw, "cwnavy")   # 뒷벽 앞 긴 의자
+    shell.box(g((PIT + n) / 2, 4.85, 0.75), (n - PIT - 1.0, 0.1, 0.5), yaw, "cwnavy")
     shell.box(g(n - 0.15, 2.6, 1.2), (0.3, 5.0, 2.4), yaw, "cwnavy")
     shell.box(g(PIT, 3.7, 1.2), (0.3, 2.8, 2.4), yaw, "cwnavy")
     shell.box(g(0.15, 2.6, 1.35), (0.3, 5.0, 2.7), yaw, "cwconc")
@@ -770,7 +782,7 @@ for side in (-1, 1):
         shell.beam((X0, y, WALL_H + 0.25), (EX1, y, EZ1), 0.05, "cweye")
 shell.box(((X0 + EX1) / 2, 0, 0.6), (EX1 - X0, 5.0, 1.2), 0, "cwdark")
 shell.box((EX1 - 0.4, 0, 2.3), (0.4, 5.0, 4.6), 0, "cwdark")              # [전경] 어두운 문은 아래쪽만, 그 위는 파란 벽
-shell.box((EX1 - 0.4, 0, 6.6), (0.4, 5.0, 4.0), 0, "cwramp")
+shell.box((EX1 - 0.4, 0, SUNK + 0.3), (0.4, 5.0, 4.0), 0, "cwramp")
 shell.box((EX1 + 1.2, 0, 5.6), (2.0, 2 * EYE + 9.0, 11.2), 0, "cweye")
 for side in (-1, 1):                                                  # 비탈 위 벽의 어두운 창과 가운데 문
     for k in range(2):
@@ -839,14 +851,14 @@ for s, o in ((-44.0, 19.5), (45.0, 19.0)):
             shell.quad(e(t0, ZC, 0.60), e(t1, ZC, 0.60), e(t1, 41.0, 0.42), e(t0, 41.0, 0.42), "cwsign")
     for z in (14.0, 20.0, 26.0, 32.0):
         shell.beam(g(0, -2.8, z), g(0, 2.8, z), 0.22, "cwsign")
-    shell.box(g(0.50, 0, 38.55), (0.12, 13.3, 7.7), a, "cwlampf")      # [34·35차 채점] 뒤판은 회색: 검은 격자가 두드러지지 않게
+    shell.box(g(0.50, 0, 38.55), (0.12, 13.3, 7.7), a, "cwdark")       # [41차 채점] 검은 바탕에 등기구가 하나하나 보이게 [34·35차 채점] 뒤판은 회색: 검은 격자가 두드러지지 않게
     for j in range(7):
         z = 35.4 + 1.05 * j
         shell.beam(g(0.55, -6.4, z - 0.5), g(0.55, 6.4, z - 0.5), 0.12, "cwtruss")
         for i in range(11):
             w = -5.85 + 1.17 * i
             shell.box(g(0.75, w, z), (0.40, 0.84, 0.80), a, "cwlampf")      # [35차 채점: 옅은 중간 회색] [21차 채점] 등기구 하나하나: 회색 틀, 사이의 어두운 틈
-            shell.box(g(0.97, w, z - 0.02), (0.05, 0.72, 0.68), a, "lamp")    # [34차 채점] 틀을 얇게: 등을 넓힌다
+            shell.box(g(0.97, w, z - 0.02), (0.05, 0.60, 0.58), a, "lamp")    # [41차 채점] 등 사이 틈을 조금 넓혀 명암이 갈리게
     for w in (-6.4, -2.8, 2.8, 6.4):
         shell.beam(g(0.5, w, 34.6), g(0.5, w, 42.4), 0.16, "cwtruss")
     for z in (34.6, 38.5, 42.4):
@@ -900,7 +912,7 @@ for w in (-6, 0, 6):
     shell.beam(g(-0.4, w, sz), g(-2.2, w, sz), 0.3, "cwtruss")
 
 # --- 바깥벽 [항공 사진, 위 사진]: 둥근 벽이 아니라 각진 면이 이어진다. 막힌 콘크리트 면, 트인 복도 면, 세로 창이 난 탑이 번갈아 나온다 ---
-FO, ZG = 15.0, 6.3
+FO, ZG = 15.0, SUNK                                                    # 외벽 밑단 = 바깥 땅 높이
 TOP = Z5 + 0.75
 strip(shell, B, UP0, UP1, (FO, Z5), (FO, ZG - 2), "cwconc", 2.0)
 FACETS = [((21.5, 91.5), (6.0, 84.0), "strip", 0), ((6.0, 84.0), (0.2, 89.0), "wall", 2.8), ((0.2, 89.0), (-26.0, 73.5), "tower", 2.8), ((-26.0, 73.5), (-33.5, 54.0), "open", 0), ((-33.5, 54.0), (-50.5, 53.0), "wall", 3.2),
@@ -928,7 +940,7 @@ def facet(p, q, kind, extra):
             shell.box(on(n * (a + b) / 2, 0.15, (top + 11.4) / 2), (n * (b - a), 0.5, top - 11.4), yaw, "cwfacade")
         shell.box(on(n / 2, 0.25, top - 0.25), (n + 0.5, 1.1, 0.5), yaw, "cwslab")
         shell.box(on(n / 2, 0.45, 10.9), (n, 1.3, 0.35), yaw, "cwslab")
-        shell.box(on(n / 2, 0.05, 6.9), (n, 0.3, 1.2), yaw, "cwlouver")
+        shell.box(on(n / 2, 0.05, ZG + 0.6), (n, 0.3, 1.2), yaw, "cwlouver")
         w = min(10.0, n * 0.45)                                        # [항공 사진, 17차 채점] 아래층 출입구와 튀어나온 작은 지붕
         shell.box(on(n / 2, 1.4, ZG + 3.85), (w, 2.8, 0.28), yaw, "cwslab")   # 바깥 땅 높이가 ZG
         shell.box(on(n / 2, 1.4, ZG + 4.0), (w - 0.3, 2.5, 0.04), yaw, "cwroof")
@@ -947,15 +959,18 @@ def facet(p, q, kind, extra):
         for k in range(4):
             shell.box(on(n * (0.09 + 0.126 * k), 0.12, 8.6), (0.7, 0.5, 4.6), yaw, "cwconc")
     if kind == "open":                                                 # 트인 복도: 바닥판, 난간벽, 안쪽 벽, 기둥
-        shell.box(on(n / 2, -7.0, (TOP + ZG) / 2), (n, 0.4, TOP - ZG), yaw, "cwdark")   # [21차 채점] 안쪽 벽을 7 m 뒤로, 어둡게   # [항공 사진] 안쪽은 그늘져 깊고 어둡다
+        for z0_, z1_ in ((ZG, 10.6), (10.6, 14.6), (14.6, 18.6), (18.6, 22.4), (22.4, TOP)):   # [41차 채점] 한 장짜리 검은 벽에 둥근 얼룩이 져 층마다 나눈 회색 벽으로
+            shell.box(on(n / 2, -7.0, (z0_ + z1_) / 2), (n, 0.4, z1_ - z0_), yaw, "cwroom")
+        # [21차 채점] 안쪽 벽을 7 m 뒤로, 어둡게   # [항공 사진] 안쪽은 그늘져 깊고 어둡다
         for j, z in enumerate((10.6, 14.6, 18.6, 22.4)):
             shell.box(on(n / 2, -3.5, z), (n, 7.0, 0.45), yaw, "cwslab")
             shell.box(on(n / 2, 0.15, z + 0.72), (n, 0.40, 1.25), yaw, "cwfacade")
             shell.box(on(n / 2, 0.16, z - 0.30), (n, 0.55, 0.22), yaw, "cwslab")
             for k in range(int(n / 5)):
                 shell.box(on(2.5 + 5 * k, -4.5, z - 0.27), (1.4, 0.22, 0.06), yaw, "lamp")
-            for k in range(int(n / 5)):
-                shell.box(on(2.5 + 5 * k, -6.75, z + 1.7), (1.8, 0.1, 2.3), yaw, "cwroom" if (j + k) % 3 else "cwglass")
+            for k in range(int(n / 5)):                                # [42차 채점] 문·창은 벽에 붙인 얇은 판으로: 떠 있는 상자는 둥근 그림자 얼룩을 남긴다
+                if (j + k) % 3 == 0:
+                    shell.box(on(2.5 + 5 * k, -6.79, z + 1.7), (1.8, 0.02, 2.3), yaw, "cwglass")
         shell.box(on(n / 2, -0.2, TOP - 0.4), (n, 0.4, 2.6), yaw, "cwfacade")
         for k in range(int(n / 7) + 1):
             shell.box(on(min(n - 0.4, 0.4 + 7 * k), 0.0, (TOP + ZG) / 2), (0.85, 1.1, TOP - ZG), yaw, "cwconc")
@@ -968,10 +983,59 @@ for p, q, kind, extra in FACETS:
     on, n, yaw, face = facet(p, q, kind, extra)
     if extra == 3.2 and kind == "tower":
         shell.text("CHANGWON NC PARK", on(n / 2, 0.45, TOP + 2.0), face, 1.9, "cwnavy")
-for tower in ([(6.0, 84.0), (0.2, 89.0), (-26.0, 73.5), (-19.0, 63.0)], [(-33.5, 54.0), (-50.5, 53.0), (-62.5, 31.0), (-48.0, 24.0)]):   # 탑의 옥상
+# [카카오 위성지도, 10 m = 78 화소, 북쪽 위] 홈 뒤 높은 탑 아래 4층 옥상(R/F)이 1루 관중석 지붕과 바깥벽 사이로 길게 이어진다.
+# 그 옥상 전체가 전동 카트장 '아이언카트'(2022~). 위성지도 화소 → 모형 좌표: 홈(1035, 260), 화면 아래 오른쪽이 중견수(+x), 아래 왼쪽이 1루(+y)
+def kakao_raw(px, py):
+    dx, dy = px - 1035, py - 260
+    return (dx + dy) / 11.03, (dy - dx) / 11.03
+
+
+def lerp_u(u, pts):
+    for (u0, v0), (u1, v1) in zip(pts, pts[1:]):
+        if u <= u1 or (u1, v1) == pts[-1]:
+            w = max(0.0, min(1.0, (u - u0) / (u1 - u0)))
+            return v0 + (v1 - v0) * w
+
+
+# 길이 방향 u = x + y, 너비 방향 v = x - y. 위성지도의 바깥벽·관중석 지붕 끝과 모형의 바깥벽·지붕 끝을 같은 u 에서 맞대어, 연석 줄을 모형 옥상 안에 비율대로 옮긴다
+REAL_OUT = [(-16.0, -101.0), (11.8, -101.6), (17.2, -91.6), (36.3, -91.6)]
+DECK = [(-56.2, 40.6), (-49.7, 52.1), (-32.7, 53.2), (-28.6, 64.7), (-22.4, 58.0), (-23.9, 56.2), (-27.5, 52.7), (-31.0, 49.2), (-34.6, 45.7), (-38.2, 42.2), (-42.1, 38.4), (-47.3, 31.4)]
+MODEL_OUT = [(x + y, x - y) for x, y in DECK[:4]]
+
+
+def kakao(px, py):
+    x, y = kakao_raw(px, py)
+    u, v = x + y, x - y
+    ro, mo = lerp_u(u, REAL_OUT), lerp_u(u, MODEL_OUT)
+    v = -80.3 + (v + 83.4) / (ro + 83.4) * (mo + 80.3)
+    return (u + v) / 2, (u - v) / 2
+
+
+KZ = TOP + 0.1                                                         # 카트장 바닥: 탑 지붕(TOP+3)보다 낮은 4층 옥상
+TOWER = [(-57.0, 41.0), (-62.5, 31.0), (-48.0, 24.0), (-47.3, 31.4)]   # 카트장 위쪽 끝을 막는 높은 탑 (원래 탑 모양에서 카트장 자리를 잘라 냄)
+for tower in ([(6.0, 84.0), (0.2, 89.0), (-26.0, 73.5), (-19.0, 63.0)], TOWER):   # 탑의 옥상과 안쪽 벽
     flat_poly(shell, tower, TOP + 3.0, "cwroof")
     for a, b in zip(tower[2:], tower[3:] + tower[:1]):
         both(shell, [(*a, TOP), (*b, TOP), (*b, TOP + 3.9), (*a, TOP + 3.9)], "cwfacade")
+a, b = TOWER[3], TOWER[0]                                               # 카트장 쪽 탑 벽 (위쪽에 흑백 체크 띠) [사진]
+both(shell, [(*a, TOP), (*b, TOP), (*b, TOP + 3.9), (*a, TOP + 3.9)], "cwfacade")
+n, ang = math.dist(a, b), math.atan2(b[1] - a[1], b[0] - a[0])
+for k in range(int(n / 0.5)):
+    f = (k + 0.5) / int(n / 0.5)
+    x, y = a[0] + (b[0] - a[0]) * f + 0.12, a[1] + (b[1] - a[1]) * f + 0.12
+    for v in range(2):
+        shell.box((x, y, TOP + 3.55 - 0.25 * v), (0.5, 0.04, 0.25), ang, "cwdark" if (k + v) % 2 else "cwball")
+for k, (a, b) in enumerate(zip(DECK, DECK[1:] + DECK[:1])):           # 관중석 지붕 쪽 가장자리: 낮은 벽 위의 유리 난간과 쇠 손잡이 (바깥벽 쪽과 탑 쪽은 빼고)
+    if k < 4 or k == len(DECK) - 1:
+        continue
+    n, ang = math.dist(a, b), math.atan2(b[1] - a[1], b[0] - a[0])
+    mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+    shell.box((*mid, KZ + 0.25), (n, 0.3, 0.5), ang, "cwfacade")
+    shell.box((*mid, KZ + 0.95), (n, 0.03, 0.9), ang, "clear")
+    shell.box((*mid, KZ + 1.42), (n, 0.08, 0.06), ang, "cwrail")
+    for q in range(int(n / 1.5) + 1):
+        f = min(1.0, q * 1.5 / n)
+        shell.box((a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, KZ + 0.95), (0.06, 0.06, 0.95), ang, "cwrail")
 EDGE = FRONT + [OFFICE[4], OFFICE[5], (6.0, -84.0), (30.0, -100.0)]
 
 
@@ -1035,11 +1099,11 @@ for xs, ys in (((83.6, 79.3, 74.6, 70.3), (-92.6, -88.3, -84.0)), ((62.1, 57.3, 
             shell.box((x, y, z + 0.38), (1.2, 2.6, 0.06), 0, "cwtable")
             for e in (-0.95, 0.95):
                 shell.box((x + e, y, z + 0.22), (0.35, 2.6, 0.44), 0, "cwdark")   # [위 사진] 1루 옥상 정원 가운데의 네모 틀
-for x, y, w, l, h, a in ((-40.0, 40.0, 7, 5, 2.4, 0.5), (-54.0, 14.0, 5, 9, 1.8, 0.1), (-60.5, 8.0, 3, 5, 2.6, 0.1), (-28.0, 62.0, 4, 6, 2.0, 0.9), (4.0, -98.0, 9, 4, 2.2, -0.5), (28.0, -100.0, 8, 6, 3.0, 0.0), (-52.0, -24.0, 4, 8, 2.2, -0.3)):   # 옥상 설비와 계단실 [항공 사진, 자리는 어림]
+for x, y, w, l, h, a in ((-54.0, 14.0, 5, 9, 1.8, 0.1), (-60.5, 8.0, 3, 5, 2.6, 0.1), (-28.0, 62.0, 4, 6, 2.0, 0.9), (4.0, -98.0, 9, 4, 2.2, -0.5), (28.0, -100.0, 8, 6, 3.0, 0.0), (-52.0, -24.0, 4, 8, 2.2, -0.3)):   # 옥상 설비와 계단실 [항공 사진, 자리는 어림]
     shell.box((x, y, TOP + h / 2), (w, l, h), a, "cwfacade")
     shell.box((x, y, TOP + h + 0.08), (w + 0.4, l + 0.4, 0.18), a, "cwslab")
 shell.box((-12.0, -79.0, TOP + 2.2), (17.0, 8.5, 4.4), math.radians(-27), "cwfacade")
-for p in ([(-31.0, 54.5), (-48.0, 51.5), (-43.0, 43.0), (-33.0, 46.0)], [(-58.0, -20.0), (-61.0, -6.0), (-54.0, -8.0), (-53.0, -19.0)], [(10.0, 77.7), (2.2, 89.0), (-26.8, 75.7), (-26.0, 61.6)]):
+for p in ([(-58.0, -20.0), (-61.0, -6.0), (-54.0, -8.0), (-53.0, -19.0)], [(10.0, 77.7), (2.2, 89.0), (-26.8, 75.7), (-26.0, 61.6)]):
     flat_poly(shell, p, TOP + 0.15, "cwdry")
 
 # --- 통로 바닥: 관중석 구덩이와 바깥 광장 사이 ---
@@ -1093,7 +1157,7 @@ if os.path.exists(MARK):
 
 # --- 주변 [지도]. 구장 밖 땅은 외야 통로와 높이가 거의 같다 ---
 GROUND, STEP, HALF = MAP["ground"], MAP["step"], MAP["half"]
-BASE = 6.3
+BASE = SUNK                                                            # 바깥 땅의 기준 높이 (굴착 깊이, 맨 위 SUNK 참고)
 
 
 def land(x, y):
@@ -1103,20 +1167,115 @@ def land(x, y):
     return BASE + (GROUND[i][j] * (1 - f) + GROUND[i + 1][j] * f) * (1 - g) + (GROUND[i][j + 1] * (1 - f) + GROUND[i + 1][j + 1] * f) * g
 
 
-# [30차 채점, 위 사진] 1루 쪽 홈 뒤 탑의 옥상: U자로 휜 길 세 겹과 점선 같은 낮은 난간. 열린 쪽은 1루 쪽
-def u_path(cx, cy, ang, r, leg):
-    ux, uy = math.cos(ang), math.sin(ang)
-    p = [(cx + r * math.cos(a_) * -uy - r * math.sin(a_) * ux, cy + r * math.cos(a_) * ux - r * math.sin(a_) * uy) for a_ in [math.pi * k / 16 for k in range(17)]]
-    return [(p[0][0] + ux * leg, p[0][1] + uy * leg)] + p + [(p[-1][0] + ux * leg, p[-1][1] + uy * leg)]
+hole_sign = 1 if area_of(HOLE) > 0 else -1                             # 통로 바닥(2 m 칸)과 바깥 땅(5 m 칸)이 만나는 곳의 톱니와 틈을 덮는 띠
+hole_n = []
+for a_, b_ in zip(HOLE, HOLE[1:] + HOLE[:1]):
+    n = max(1e-6, math.dist(a_, b_))
+    hole_n.append(((b_[1] - a_[1]) / n * hole_sign, -(b_[0] - a_[0]) / n * hole_sign))   # 바깥쪽
+for k, (a_, b_) in enumerate(zip(HOLE, HOLE[1:] + HOLE[:1])):
+    if math.dist(a_, b_) < 0.1:
+        continue
+    ox, oy = hole_n[k]
+    flat_poly(shell, [(a_[0] - ox * 2.5, a_[1] - oy * 2.5), (b_[0] - ox * 2.5, b_[1] - oy * 2.5), (b_[0] + ox * 9.0, b_[1] + oy * 9.0), (a_[0] + ox * 9.0, a_[1] + oy * 9.0)], ZC - 0.012, "cwfloor")
+    px_, py_ = hole_n[k - 1]                                           # 꺾이는 곳의 쐐기 틈을 세모로 메운다 (바깥 산책로 BASE+0.16 과 단차 없음)
+    tri = [a_, (a_[0] + px_ * 9.0, a_[1] + py_ * 9.0), (a_[0] + ox * 9.0, a_[1] + oy * 9.0)]
+    if abs(area_of(tri)) > 0.01:
+        flat_poly(shell, tri, ZC - 0.012, "cwfloor")
 
 
-for r in (2.4, 4.5, 6.6):                                                # [31차 채점] 사진보다 작다: 넓힌다
-    path = u_path(-50.5, 38.5, math.radians(60), r, 6.0)
-    for (x0, y0), (x1, y1) in zip(path, path[1:]):
-        n, a_ = math.dist((x0, y0), (x1, y1)), math.atan2(y1 - y0, x1 - x0)
-        for k in range(max(1, int(n / 1.1))):
-            f = (k + 0.3) / max(1, int(n / 1.1))
-            shell.box((x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, TOP + 3.35), (0.55, 0.12, 0.6), a_, "cwdark")   # 탑 옥상 위
+
+
+# [카카오 위성지도] 연석 세 줄을 화소 단위로 따라 그림: 위쪽 넓은 곳에서 같은 중심의 U자 세 겹, 아래 좁은 곳에서 두 줄이 나란히 곧게 내려간다
+KART_LINES = [
+    [(545, 180), (525, 195), (505, 215), (493, 240), (485, 270), (485, 300), (495, 320), (510, 335), (527, 347), (540, 358), (548, 373), (546, 395), (541, 415), (543, 435), (552, 448), (560, 455)],
+    [(572, 193), (547, 207), (523, 227), (507, 253), (505, 277), (510, 300), (527, 320), (543, 333), (557, 347), (566, 362), (569, 390), (568, 415), (567, 445)],
+    [(568, 222), (550, 235), (537, 253), (530, 272), (531, 292), (538, 310), (550, 327), (560, 343)],
+]
+kart_xy = kakao
+KROOF = DECK
+flat_poly(shell, KROOF, KZ + 0.012, "cwdeck")                              # [사진] 회색 보도블록 바닥
+for k, a0 in [(k, math.radians(60 + 90 * h)) for h in (0, 1) for k in range(-30, 31)]:   # 보도블록 줄눈 (1.2 m 간격, 옥상 안만, 두 방향)
+    pts = []
+    for s in (-25, 25):
+        x, y = -48.0 + math.cos(a0) * s - math.sin(a0) * k * 1.2, 39.0 + math.sin(a0) * s + math.cos(a0) * k * 1.2
+        pts.append((x, y))
+    seg = [(pts[0][0] + (pts[1][0] - pts[0][0]) * f / 80, pts[0][1] + (pts[1][1] - pts[0][1]) * f / 80) for f in range(81)]
+    run = [q for q in seg if inside(KROOF, *q)]
+    if len(run) > 1:
+        n = math.dist(run[0], run[-1])
+        shell.box(((run[0][0] + run[-1][0]) / 2, (run[0][1] + run[-1][1]) / 2, KZ + 0.016), (n, 0.03, 0.01), a0, "cwgap")
+
+
+def kart_block(x0, y0, x1, y1, j):
+    n, a_ = math.dist((x0, y0), (x1, y1)), math.atan2(y1 - y0, x1 - x0)
+    shell.box(((x0 + x1) / 2, (y0 + y1) / 2, KZ + 0.15), (n - 0.04, 0.34, 0.30), a_, "cwdark" if j % 2 else "cwball")
+
+
+j_ = 0
+for line in KART_LINES:                                                  # [사진] 연석: 길이 1 m 남짓한 흰 블록과 검은 블록이 번갈아
+    pts = [kart_xy(*q) for q in line]
+    total = sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
+    m = max(1, round(total / 1.1))
+    dense = []
+    for f in range(m + 1):
+        d, k = total * f / m, 0
+        while k < len(pts) - 2 and d > math.dist(pts[k], pts[k + 1]):
+            d -= math.dist(pts[k], pts[k + 1])
+            k += 1
+        w = min(1.0, d / max(0.01, math.dist(pts[k], pts[k + 1])))
+        dense.append((pts[k][0] + (pts[k + 1][0] - pts[k][0]) * w, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * w))
+    for a, b in zip(dense, dense[1:]):
+        kart_block(*a, *b, j_)
+        j_ += 1
+    for q in (dense[0], dense[-1]):                                      # 줄 끝마다 체크 깃발과 주황 고깔
+        shell.beam((q[0], q[1], KZ + 0.3), (q[0], q[1], KZ + 1.25), 0.025, "cwrail")
+        for u in range(3):
+            for v in range(2):
+                shell.box((q[0], q[1] + 0.05 + 0.1 * u, KZ + 1.18 - 0.1 * v), (0.01, 0.1, 0.1), 0, "cwdark" if (u + v) % 2 else "cwball")
+        shell.box((q[0] + 0.45, q[1], KZ + 0.04), (0.32, 0.32, 0.08), 0, "cwdark")
+        shell.box((q[0] + 0.45, q[1], KZ + 0.22), (0.16, 0.16, 0.30), 0, "cworange")
+
+
+def kart(cx_, cy_, a_):
+    """[사진] 아이언카트: 흰 몸체, 옆구리의 빨간 판, 검은 등받이, 검은 바퀴 넷, 앞의 흰 범퍼"""
+    fx, fy = math.cos(a_), math.sin(a_)
+    at = lambda p_, q_, z: (cx_ + fx * p_ - fy * q_, cy_ + fy * p_ + fx * q_, KZ + z)
+    shell.box(at(0.0, 0.0, 0.20), (1.30, 0.62, 0.14), a_, "cwball")
+    for q_ in (-0.36, 0.36):
+        shell.box(at(-0.05, q_, 0.27), (0.75, 0.16, 0.22), a_, "cwseam")
+    shell.box(at(0.70, 0.0, 0.14), (0.12, 0.95, 0.10), a_, "cwball")
+    shell.box(at(-0.30, 0.0, 0.48), (0.12, 0.44, 0.42), a_, "cwdark")
+    shell.box(at(-0.18, 0.0, 0.30), (0.34, 0.44, 0.06), a_, "cwdark")
+    shell.beam(at(0.25, 0.0, 0.28), at(0.08, 0.0, 0.62), 0.04, "cwdark")
+    shell.box(at(0.07, 0.0, 0.62), (0.05, 0.30, 0.05), a_, "cwdark")
+    for p_, q_ in ((0.45, 0.42), (0.45, -0.42), (-0.45, 0.43), (-0.45, -0.43)):
+        shell.box(at(p_, q_, 0.13), (0.26, 0.14, 0.26), a_, "cwdark")
+
+
+bx, by = kakao(497, 189)                                                  # [위성지도·사진] 탑 아래 왼쪽 구석: 남색 틀의 유리 매표소, 지붕 둘레에 체크 무늬 띠
+ba = -math.pi / 4
+bf = lambda p_, q_, z: (bx + math.cos(ba) * p_ - math.sin(ba) * q_, by + math.sin(ba) * p_ + math.cos(ba) * q_, KZ + z)
+shell.box(bf(0, 0, 1.30), (2.4, 3.4, 2.6), ba, "cwglass")
+for p_, q_ in ((1.2, 1.7), (1.2, -1.7), (-1.2, 1.7), (-1.2, -1.7), (1.2, 0.0)):
+    shell.box(bf(p_, q_, 1.30), (0.10, 0.10, 2.6), ba, "cwnavy")
+shell.box(bf(0, 0, 2.70), (2.7, 3.7, 0.22), ba, "cwnavy")
+for u in range(14):
+    for v in (-1, 1):
+        shell.box(bf(v * 1.36, -1.7 + 0.26 * (u + 0.5), 2.50), (0.02, 0.26, 0.18), ba, "cwdark" if u % 2 else "cwball")
+        shell.box(bf(-1.1 + 0.2 * (u % 11 + 0.5), v * 1.86, 2.50), (0.2, 0.02, 0.18), ba, "cwdark" if u % 2 else "cwball")
+for k_, q in enumerate(((517, 238), (506, 262), (503, 288), (511, 312))):   # 카트 네 대: 바깥 두 연석 사이 주로에 줄지어 [사진]
+    p0, p1 = kakao(*q), kakao(q[0] - 3, q[1] - 9)
+    kart(*p0, math.atan2(p1[1] - p0[1], p1[0] - p0[0]))
+poles = [kakao(*q) for q in ((482, 210), (572, 250), (480, 318), (572, 330))]   # 트랙 위를 가로지르는 삼각 깃발 줄 [사진]
+for q in poles:
+    shell.beam((q[0], q[1], KZ), (q[0], q[1], KZ + 3.4), 0.05, "cwrail")
+for a, b in ((poles[0], poles[1]), (poles[2], poles[3]), (poles[0], poles[2])):
+    n = math.dist(a, b)
+    ang = math.atan2(b[1] - a[1], b[0] - a[0])
+    for k in range(int(n / 0.5)):
+        f = (k + 0.5) / int(n / 0.5)
+        sag = 0.35 * math.sin(math.pi * f)
+        shell.box((a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, KZ + 3.2 - sag), (0.28, 0.01, 0.26), ang, "cwnavy" if k % 2 else "cwball")
 
 taken = {}                                                            # 10m 칸: 건물·길·주차장이 있는 자리
 
@@ -1234,14 +1393,17 @@ for b in MAP["buildings"]:
                 city.box(on(n / 2, 0.1, 5 + 3.6 * f), (n * 0.94, 0.3, tall), yaw, "cwdark")
             for f in range(13):                                        # 객실 창: 흰 테 안의 짙은 유리, 층마다 3.0 m
                 w = 54.0 + 3.0 * f
-                for k in range(int(n / 2.6)):
-                    u = (k + 0.5) * n / int(n / 2.6)
+                for k in range(int(n / 2.0)):                          # [38차 채점] 객실 창을 더 작고 촘촘하게
+                    u = (k + 0.5) * n / int(n / 2.0)
                     if n > 15 and 0.68 < u / n < 0.80:
                         continue
-                    city.box(on(u, 0.06, w), (1.9, 0.12, 2.1), yaw, "cwsign")
-                    city.box(on(u, 0.14, w), (1.5, 0.12, 1.7), yaw, "window" if (k * 7 + f * 3) % 5 else "cwdark")
+                    city.box(on(u, 0.06, w), (1.5, 0.12, 2.0), yaw, "cwtan")           # [전경] 창틀은 벽과 같은 베이지, 유리는 고른 짙은 회색 (얼룩지지 않게)
+                    city.box(on(u, 0.14, w), (1.1, 0.12, 1.6), yaw, "window")
             for w in (36.0, 42.5, 47.5):
                 city.box(on(n / 2, 0.05, w), (n, 0.15, 0.12), yaw, "cwtand")
+            if n > 15:                                                 # [41차 채점] 넓은 베이지 벽은 그대로, 돌출 기둥은 두 곳만
+                for u in (n * 0.30, n * 0.56):
+                    city.box(on(u, 0.45, 25.0), (1.2, 0.9, 50.0), yaw, "cwtand")
             if n > 15:
                 city.box(on(n * 0.74, 0.25, 72), (n * 0.10, 0.7, 42), yaw, "cworange")   # [전경] 붉은 세로 띠: 층마다 튀어나온 발코니 판
                 for f in range(14):
@@ -1252,31 +1414,45 @@ for b in MAP["buildings"]:
                     city.box(on(n * 0.90, 0.2, 16 + 10 * f), (n * 0.05, 0.5, 2.0), yaw, "window")
         continue
     if b["id"] == 1393929561:                                          # [전경] 우중간 뒤의 유리 건물: 푸른 유리에 흰 가로띠
-        h = 38.0
-        walls(city, p, z - 4, z + h, "cwglass")
+        h = 38.0                                                       # [38차 채점·전경] 왼쪽은 푸른 유리 벽, 오른쪽은 흰 벽에 세로 창
+        walls(city, p, z - 4, z + h, "cwtoff" if "cwtoff" in TEX else "cwglass")
         flat_poly(city, p, z + h, "cwroofgray")
         for a, c in zip(p, p[1:] + p[:1]):
             n = math.dist(a, c)
             ux, uy = (c[0] - a[0]) / n, (c[1] - a[1]) / n
-            for f in range(11):
-                city.box(((a[0] + c[0]) / 2 + uy * 0.1, (a[1] + c[1]) / 2 - ux * 0.1, z + 3.6 * f + 0.4), (n, 0.35, 0.8), math.atan2(uy, ux), "cwmart" if f % 5 == 0 else "cwteal")
+            yaw = math.atan2(uy, ux)
+            on = lambda u, o, w: (a[0] + ux * u + uy * o, a[1] + uy * u - ux * o, z + w)
+            city.box(on(n * 0.27, 0.25, h / 2 - 1), (n * 0.54, 0.5, h + 2), yaw, "cwglass")   # 유리 커튼월
+            for k in range(1, 6):                                      # 유리 벽의 세로 멀리언
+                city.box(on(n * 0.54 * k / 6, 0.55, h / 2 - 1), (0.25, 0.2, h + 2), yaw, "cwrail")
+            for f in (0, 5, 10):
+                city.box(on(n * 0.27, 0.55, 3.6 * f + 0.4), (n * 0.54, 0.25, 0.5), yaw, "cwrail")
+            city.box(on(n * 0.77, 0.1, h + 0.8), (n * 0.46, 0.4, 1.6), yaw, "cwmart")   # 흰 벽 쪽 꼭대기 테
         continue
     if b["id"] == TOWER:                                              # [2019년 노을 사진] 3루 뒤의 55층 건물: 회색 벽과 청록 세로 띠
         h = 170.0
-        walls(city, p, z - 4, z + h, "cwtowerw")                       # [2019년 노을 사진] 벽은 밝은 베이지, 청록은 모서리 띠뿐
+        tw = "cwtapt2" if "cwtapt2" in TEX else "cwtowerw"           # [37차 채점] 흰 벽이 넓고 평평하다: 베이지 아파트 외벽 그림을 입힌다
+        walls(city, p, z - 4, z + h, tw)                               # [2019년 노을 사진] 벽은 밝은 베이지, 청록은 모서리 띠뿐
         flat_poly(city, p, z + h, "cwroofgray")
-        windows(p, z + 12, 53, 2.95, True, 0)
+        if tw not in TEX:
+            windows(p, z + 12, 53, 2.95, True, 0)
         for k, (a, c) in enumerate(zip(p, p[1:] + p[:1])):
             n = math.dist(a, c)
             ux, uy = (c[0] - a[0]) / n, (c[1] - a[1]) / n
-            for f in range(1, 57):                                     # 층 바닥판
+            for f in (range(1, 57) if tw not in TEX else range(10, 57, 10)):   # 층 바닥판 (그림이 있으면 10층마다 띠만)
                 city.box((a[0] + ux * n / 2 + uy * 0.12, a[1] + uy * n / 2 - ux * 0.12, z + 2.95 * f), (n, 0.34, 0.45), math.atan2(uy, ux), "cwtowerd" if f % 10 == 0 else "cwtowerw")
-            for q in range(1, int(n / 3.6)):
+            for q in range(1, int(n / 3.6) if tw not in TEX else 1):
                 u = q / int(n / 3.6)
                 city.box((a[0] + ux * n * u + uy * 0.15, a[1] + uy * n * u - ux * 0.15, z + h / 2), (0.5, 0.4, h), math.atan2(uy, ux), "cwtowerw")
-            if n > 5 and k % 2 == 0:
-                for u in ((0.06,) if n > 12 else (0.5,)):
-                    city.box((a[0] + ux * n * u + uy * 0.2, a[1] + uy * n * u - ux * 0.2, z + h / 2 + 4), (1.9, 0.9, h + 8), math.atan2(uy, ux), "cwteal")
+            if n > 5 and k % 2 == 0:                                   # [3루 사진·36차 채점] 넓은 민트색 세로 면: 면 폭의 1/3쯤, 지붕 위로 계단처럼 솟는다
+                w_ = n * 0.36 if n > 12 else n * 0.8
+                u0 = 0.06 + 0.18 if n > 12 else 0.5
+                cxm, cym = a[0] + ux * n * u0 + uy * 0.35, a[1] + uy * n * u0 - ux * 0.35
+                yaw_t = math.atan2(uy, ux)
+                city.box((cxm, cym, z + h / 2 + 3), (w_, 0.9, h + 6), yaw_t, "cwteal")
+                city.box((cxm + uy * 0.4, cym - ux * 0.4, z + h + 8), (w_ * 0.6, 0.9, 4.0), yaw_t, "cwteal")
+                for f in range(4, 57):                                 # 민트 면 위의 창 줄
+                    city.box((cxm + uy * 0.5, cym - ux * 0.5, z + 2.95 * f + 1.4), (w_ * 0.86, 0.1, 1.5), yaw_t, "window")
         continue
     if b["id"] == MART:                                               # [2019년 사진] 흰 상가: 파란 세로 벽과 낮은 유리 뿔지붕. 상표는 넣지 않는다
         h = 24.0
@@ -1289,25 +1465,59 @@ for b in MAP["buildings"]:
             ux, uy = (c[0] - a[0]) / n, (c[1] - a[1]) / n
             yaw = math.atan2(uy, ux)
             on = lambda u, o, w: (a[0] + ux * u + uy * o, a[1] + uy * u - ux * o, z + w)
-            city.box(on(n / 2, 0.5, 13.5), (9.0, 1.6, 27.0), yaw, "cwmartb")
-            for u in (0.15, 0.30, 0.70, 0.85):
-                city.box(on(n * u, 0.1, 9.0), (5.5, 0.3, 9.0), yaw, "window")
-            city.box(on(n * 0.25, 0.2, 20.5), (12.0, 0.3, 2.2), yaw, "cwred")
-        top = [(cx - 11, cy - 11), (cx + 11, cy - 11), (cx + 11, cy + 11), (cx - 11, cy + 11)]
-        for a, c in zip(top, top[1:] + top[:1]):
-            both(city, [(*a, z + h), (*c, z + h), (cx, cy, z + h + 10), (cx, cy, z + h + 10)], "cwmartb")
+            city.box(on(n / 2, 1.2, 15.0), (14.0, 2.4, 30.0), yaw, "cwmart")      # [3루 사진·36차 채점] 가운데 튀어나온 흰 탑, 그 가운데 가는 파란 세로 띠와 둥근 표지
+            city.box(on(n / 2, 2.5, 13.0), (2.2, 0.3, 26.0), yaw, "cwmartb")
+            city.box(on(n / 2 + 4.0, 2.5, 22.0), (2.6, 0.3, 2.6), yaw, "cwmartb")
+            city.box(on(n / 2 + 4.0, 2.6, 22.0), (1.6, 0.3, 1.6), yaw, "cwsign")
+            for u in (0.12, 0.24, 0.76, 0.88):
+                city.box(on(n * u, 0.1, 6.0), (5.5, 0.3, 7.0), yaw, "window")
+            for k in range(int(n * 0.36 / 3.2)):                       # [38차 채점·3루 사진] 위층은 길고 짙은 세로 유리창 여러 개
+                for s0 in (0.05, 0.59):
+                    u = n * s0 + 1.6 + 3.2 * k
+                    city.box(on(u, 0.10, 15.2), (2.0, 0.3, 9.6), yaw, "cwrail")
+                    city.box(on(u, 0.22, 15.2), (1.5, 0.3, 9.0), yaw, "window")
+            city.box(on(n * 0.25, 0.2, 21.5), (12.0, 0.3, 2.0), yaw, "cwred")
+            city.box(on(n * 0.75, 0.2, 21.5), (12.0, 0.3, 2.0), yaw, "cwred")
+        R = 11.0                                                        # [3루 사진] 흰 바탕에 파란 가로줄의 둥근 뿔지붕: 파란 테 위로 층층이
+        for ring in range(6):
+            r0, r1 = R * (1 - ring / 6), R * (1 - (ring + 1) / 6)
+            z0, z1 = z + h + 1.2 + ring * 1.6, z + h + 1.2 + (ring + 1) * 1.6
+            col = "cwmartb" if ring % 2 else "cwmart"
+            for i in range(24):
+                t0, t1 = math.tau * i / 24, math.tau * (i + 1) / 24
+                both(city, [(cx + r0 * math.cos(t0), cy + r0 * math.sin(t0), z0), (cx + r0 * math.cos(t1), cy + r0 * math.sin(t1), z0),
+                            (cx + r1 * math.cos(t1), cy + r1 * math.sin(t1), z1), (cx + r1 * math.cos(t0), cy + r1 * math.sin(t0), z1)], col)
+        for i in range(24):
+            t0, t1 = math.tau * i / 24, math.tau * (i + 1) / 24
+            both(city, [(cx + R * math.cos(t0), cy + R * math.sin(t0), z + h), (cx + R * math.cos(t1), cy + R * math.sin(t1), z + h),
+                        (cx + R * math.cos(t1), cy + R * math.sin(t1), z + h + 1.2), (cx + R * math.cos(t0), cy + R * math.sin(t0), z + h + 1.2)], "cwmartb")
         continue
-    if not h:                                                         # 높이가 지도에 없는 건물: 종류와 넓이로 어림
+    if not h:                                                         # 높이가 지도에 없는 건물: 종류와 넓이로 어림 (같은 높이가 줄지어 서지 않게 층수를 흔든다) [36차 채점]
         h = 60 if kind == "apartments" else 14 if kind == "school" else 4 if kind == "roof" else 9 if size < 200 else 13 if size < 600 else 18
+        if kind not in ("apartments", "roof"):
+            h = 2.95 * max(2, round(h / 2.95 * rnd.uniform(0.7, 1.6)))
     high = h > 30
-    color = rnd.choice(("cwapt", "cwapt", "cwaptb", "cwaptc")) if high or kind == "apartments" else "cwbrick" if kind == "school" else rnd.choice(("cwapt", "cwaptb", "cwaptc", "cwcity", "cwmart"))
+    color = rnd.choice(("cwapt", "cwapt", "cwaptb", "cwaptc")) if high or kind == "apartments" else "cwbrick" if kind == "school" else rnd.choice(("cwmart", "cwmart", "cwapt", "cwaptb", "cwcity", "cwcity", "cwaptc", "cwbrick", "cwgap"))
+    if kind != "roof" and kind != "school":                           # 그림이 있으면 벽은 그림으로: 고층은 아파트, 크거나 높은 저층은 상가·사무, 나머지는 빌라
+        pick = ("cwtapt", "cwtapt2")[b["id"] % 2] if high or kind == "apartments" else "cwtoff" if size > 500 or h > 13 else ("cwtlow", "cwtlow2", "cwtlow2")[b["id"] % 3]   # [37차 채점] 같은 외벽이 되풀이되지 않게 두 가지를 섞고, 저층은 회색 위주
+        pick = pick if pick in TEX else pick.rstrip("2")
+        color = pick if pick in TEX else color
     walls(city, p, z - 14, z + h, color)
-    flat_poly(city, p, z + h, "cwroofgray" if high else rnd.choice(("cwrooftop", "cwroofgray", "cwroofgray")))
-    windows(p, z, max(1, int(h / 2.95)), 2.95, math.hypot(cx - 40, cy) < 750, b["id"] % 3)
+    flat_poly(city, p, z + h, "cwroofgray" if high else "cwtroof" if "cwtroof" in TEX and rnd.random() < 0.85 else rnd.choice(("cwroofgray", "cwroofgray", "cwroofgray", "cwrooftop", "cwslab", "cwgap")))   # [36차 채점] 파스텔 지붕이 되풀이되지 않게 회색 위주
+    if color not in TEX:
+        windows(p, z, max(1, int(h / 2.95)), 2.95, math.hypot(cx - 40, cy) < 750, b["id"] % 3)
     if not high:
+        if kind != "roof" and size > 60 and math.hypot(cx - 40, cy) < 600:   # [36차 채점] 옥상의 계단실·물탱크로 지붕 모양을 다르게
+            sx_, sy_ = cx + rnd.uniform(-0.25, 0.25) * math.sqrt(size), cy + rnd.uniform(-0.25, 0.25) * math.sqrt(size)
+            if inside(p, sx_, sy_):
+                a_ = rnd.uniform(0, math.pi)
+                city.box((sx_, sy_, z + h + 1.4), (rnd.uniform(3, 5), rnd.uniform(2.5, 4), 2.8), a_, color)
+                city.box((sx_, sy_, z + h + 2.85), (5.2, 4.2, 0.15), a_, "cwroofgray")
+                if rnd.random() < 0.6:
+                    city.box((sx_ + 3.5 * math.cos(a_), sy_ + 3.5 * math.sin(a_), z + h + 1.0), (1.8, 1.8, 2.0), a_, rnd.choice(("cwsign", "cwteal", "cwmartb")))
         continue
     near, look = math.hypot(cx - 40, cy) < 1200, b["id"] % 4
-    accent = ("cwroofgray", "cwteal", "cwaptc", "cwmartb")[look]
+    accent = ("cwroofgray", "cwgap", "cwaptc", "cwroofgray")[look]   # [70회] 파란·청록 세로 띠는 실제 아파트에 없다
     for a, c in zip(p, p[1:] + p[:1]):                                 # 난간벽, 발코니, 세대 사이의 홈과 승강기 탑
         n = math.dist(a, c)
         if n < 4:
@@ -1319,7 +1529,7 @@ for b in MAP["buildings"]:
         if n < 17:
             city.box(on(n / 2, 0.06, h / 2), (n * 0.30, 0.22, h), yaw, accent)
         elif near:
-            for k in range(1, int(h / 2.95)):
+            for k in range(1, int(h / 2.95) if color not in TEX else 0):
                 city.box(on(n / 2, 0.16, 2.95 * k), (n * 0.98, 0.42, 0.22), yaw, "cwmart" if look % 2 else color)
             m = max(1, round(n / 13))
             for i in range(m):
@@ -1348,6 +1558,10 @@ for i in range(72):
         city.quad(e(t0, 0.94, z + 0.5), e(t0, 1.005, z + 0.5), e(t1, 1.005, z + 0.5), e(t1, 0.94, z + 0.5), "cwold")
     if i % 2 == 0:
         city.beam(e(t0, 1.0, 0), e(t0, 1.0, zt), 0.9, "cwold")
+        t2 = math.tau * (i + 2) / 72                                   # [38차 채점·항공 사진] 바깥 기둥 사이 흰 철골 X 가새: 층마다 트인 입체감
+        for za, zb in ((0.5, 8.0), (8.5, zt - 0.5)):
+            city.beam(e(t0, 1.012, za), e(t2, 1.012, zb), 0.28, "cwold")
+            city.beam(e(t2, 1.012, za), e(t0, 1.012, zb), 0.28, "cwold")
         city.beam(e(t0 + 0.04, 0.93, zt), e(t0 + 0.04, 0.715, 2.2), 0.5, "cwold")                                       # 좌석 사이 통로
     for k in range(6):                                                 # 관중석 여섯 단
         f0, f1 = 0.94 - 0.038 * k, 0.94 - 0.038 * (k + 1)
@@ -1615,14 +1829,15 @@ for i in range(len(GROUND) - 1):
                     ground_quad(x + 15 * a, y + 15 * b, x + 15 * a + 15, y + 15 * b + 15, "cwcity", lift=0.03)
         else:
             ground_quad(x, y, x + STEP, y + STEP, "cwsea" if cx > 1500 and -900 < cy < 1400 and z < BASE + 4 else "cwcity", lift=0.03)
-for k, (far, high, color) in enumerate(((2900, 190, "cwwood"), (4300, 340, "cwfar"), (6400, 540, "cwsea"))):   # [전경] 바다 건너의 낮은 산줄기
-    ridge = lambda t: high * 1.5 * (0.45 + 0.22 * math.sin(t * 9 + k * 2) + 0.16 * math.sin(t * 23 + k) + 0.07 * math.sin(t * 61 + k * 5) + 0.035 * math.sin(t * 143 + k * 9))
+peak = lambda t, f, s: (1 - abs(math.sin(t * f + s))) ** 1.3                 # 봉우리: |sin| 을 뒤집는다 [39차 채점] 너무 뾰족하지 않게 1.3 제곱
+for k, (far, high, color) in enumerate(((2100, 150, "cwwood"), (2900, 250, "cwfar"), (4300, 430, "cwsea"), (6400, 620, "cwsea"))):   # [전경·36차 채점] 겹겹의 불규칙한 산줄기, 가까울수록 짙게
+    ridge = lambda t: high * 1.5 * (0.30 + 0.32 * peak(t, 4.5, k * 1.7) + 0.22 * peak(t, 11, k * 0.9 + 1) + 0.10 * peak(t, 23, k * 2.3) + 0.015 * math.sin(t * 61 + k * 3.1))   # [39차 채점] 깎아지른 면이 생기던 잔 봉우리를 줄여 완만하게
     for i in range(480):
         t0, t1 = [math.radians(-80 + i_ / 3) for i_ in (i, i + 1)]
         e = lambda t, f, z: (far * f * math.cos(t), far * f * math.sin(t), z)
         both(city, [e(t0, 1.0, 0), e(t1, 1.0, 0), e(t1, 1.18, ridge(t1)), e(t0, 1.18, ridge(t0))], color)
 
-ROOFS = ("cwrooftop", "cwroofgray", "cwroofgray", "cwrooftop", "cwcity", "cwroofred", "cwroofblue", "cwroofgray")
+ROOFS = ("cwroofgray", "cwroofgray", "cwroofgray", "cwrooftop", "cwcity", "cwslab", "cwgap", "cwroofred")   # [36차 채점] 파스텔 지붕이 되풀이되지 않게 회색 위주
 for i in range(-110, 190):                                            # 지도에 빠진 낮은 집들: 좁은 골목을 두고 빽빽하다 [항공 사진]
     for j in range(-150, 150):
         x, y = i * 10 + 5 + rnd.uniform(-0.8, 0.8), j * 10 + 5 + rnd.uniform(-0.8, 0.8)
@@ -1630,9 +1845,9 @@ for i in range(-110, 190):                                            # 지도�
         if (i, j) in taken or r < (238 if x > 60 else 290 if x > -100 else 200) or r > 1600 or land(x, y) > BASE + 25 or rnd.random() > (0.95 if r < 1000 else 0.6):
             continue
         w, l, yaw, h, z = rnd.uniform(7.0, 9.6), rnd.uniform(7.0, 9.6), rnd.choice((0.04, 0.09)), rnd.choice((4, 6, 6, 7, 9, 9, 12)), land(x, y)
-        city.box((x, y, z + h / 2 - 1), (w, l, h + 2), yaw, rnd.choice(("cwapt", "cwaptb", "cwaptc", "cwbrick", "cwmart", "cwapt")))
-        city.box((x, y, z + h + 0.05), (w - 0.5, l - 0.5, 0.14), yaw, rnd.choice(ROOFS))
-        if r < 700:
+        city.box((x, y, z + h / 2 - 1), (w, l, h + 2), yaw, rnd.choice([k for k in ("cwtlow", "cwtlow2", "cwtlow2") if k in TEX]) if "cwtlow" in TEX and rnd.random() < 0.85 else rnd.choice(("cwapt", "cwaptb", "cwgap", "cwbrick", "cwmart", "cwcity", "cwmart")))
+        city.box((x, y, z + h + 0.05), (w - 0.5, l - 0.5, 0.14), yaw, "cwtroof" if "cwtroof" in TEX and rnd.random() < 0.85 else rnd.choice(ROOFS))
+        if r < 700 and "cwtlow" not in TEX:
             for k in range(int(h / 3)):
                 city.box((x, y, z + 1.8 + 3 * k), (w + 0.14, l * 0.66, 1.2), yaw, "window")
             if rnd.random() < 0.4:
@@ -1797,6 +2012,12 @@ if PREVIEW:
             ("9_board", (60, 0, 9), (146, 0, 28), 30, 0),
             ("a_gate", (-110, 30, 8.2), (-40, 20, 17), 20, 0),
             ("c_statue", (112, -62, 26), (150, -102, 6), 50, 0),
+            ("u_gatein", (-44, 6, ZC + 1.6), (0, 0, 0.5), 16, 0),                     # 홈 뒤 출입구(바깥 땅 높이)에서 안쪽: 통로에서 관중석을 따라 그라운드로 내려간다
+            ("v_side", (128, 58, SUNK + 1.7), (0, 0, 0), 18, 0),
+            ("w_gap", (150, 75, SUNK + 30), (115, 45, SUNK), 18, 0),                      # 외야 바깥 광장(바깥 땅 높이)에서 옆으로 본 굴착 높이 차
+            ("k_kart", (-40.8, 50.8, TOP + 75), (-40.7, 50.8, TOP + 3), 30, 0),
+            ("l_kart", (-53.0, 43.5, TOP + 1.8), (-27.6, 60.3, TOP + 1.0), 22, 0),
+            ("m_kart", (-60, 75, TOP + 16), (-40, 50, TOP), 24, 0),                         # 탑 옥상의 카트장
             ("b_city", (-420, 160, 230), (120, 0, 0), 30, 0)):
         if only and name[0] not in only:
             continue
@@ -1805,6 +2026,10 @@ if PREVIEW:
         if name[0] == "2":
             cam.rotation_euler = (0, 0, -math.pi / 2)
         cam.data.lens, cam.data.shift_y = lens, shift
+        cam.data.type, cam.data.clip_start, cam.data.clip_end = "PERSP", 0.1, 5000.0
+        if name[0] == "s":                                             # 단면: 정사영 카메라의 앞 자르는 면을 홈-중견수 축(y=0)에 둔다
+            cam.data.type, cam.data.ortho_scale = "ORTHO", lens
+            cam.data.clip_start = math.dist(eye[:2], (eye[0], 0.0))
         scene.render.filepath = os.path.join(PREVIEW, name + ".png")
         bpy.ops.render.render(write_still=True)
         print("미리보기", name)

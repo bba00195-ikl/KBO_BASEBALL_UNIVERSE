@@ -74,6 +74,10 @@ PRIMARY_POS = {("NC", "줄리엔"): "1B"}
 ROOKIE_ADJ = {("HT", "이호민"): -5.0, ("LT", "박근서"): 5.0}
 # 타격 능력치 개별 보정 (사용자 지시 2026-12-18: 데이비슨 삼진 많아 컨택 과소 → +7)
 BAT_ADJ = {("WO", "데이비슨"): {"CON_L": 7, "CON_R": 7}}
+# 투수 능력치 개별 보정 (사용자 지시 2026-12-20: 롯데 OVR 지정 — 이이무라·박세웅 65, 김진욱 68, 박정민 67)
+# 구위·제구·변화구·커맨드를 같은 폭으로 올려 지정 OVR 에 맞춘다
+PIT_ADJ = {("LT", "이이무라"): {"STF": 3, "CTL": 2, "BRK": 2, "CMD": 1}, ("LT", "박세웅"): {"STF": 1, "CTL": 1, "BRK": 2, "CMD": 1}, ("LT", "김진욱"): 2,
+           ("LT", "박정민"): 2}
 
 # KBO 기록이 없는 2027 신규 외국인 (가정: 생년·신장은 보도 기준 또는 추정, 능력치는 계약 총액으로 추정)
 NEW_SIGNINGS = [
@@ -117,6 +121,8 @@ DRAFT_BONUS = {1: 25000, 2: 13000, 3: 10000, 4: 8000, 5: 7000, 6: 6000, 7: 5000,
 TWO_YEAR_COLLEGE = ("부산과학기술대", "동의과학대", "동원과학기술대", "강릉영동대", "김포대")
 DRAFT_EXISTING = {"최지만": ("UL", "KT")}   # 이미 데이터에 있는 선수는 새로 만들지 않고 옮긴다
 ROOKIE_IDS = set()
+# 확인된 신인 투타·생년 (2026-12-20 고교 기록 조사: 용석민 좌완, 김민준 2007-12-13)
+DRAFT_FACTS = {"용석민": {"hand": "좌투좌타", "birth": "2008-04-15"}, "김민준": {"birth": "2007-12-13"}}
 
 
 def draft_2027_records():
@@ -156,7 +162,8 @@ def draft_2027_records():
             ROOKIE_IDS.add(f"kbo:p{nid}")
             draft = f"27 {DRAFT_TEAM_KO[org]} {r}라운드 {overall}순위"
             recs.append({"id": nid, "org": org, "kind": "P" if pos == "투수" else "H", "top": [], "futures": [],
-                         "profile": {"name": name, "birth": birth, "position": pos, "handed": "우투우타",
+                         "profile": {"name": name, "birth": DRAFT_FACTS.get(name, {}).get("birth", birth),
+                                     "position": pos, "handed": DRAFT_FACTS.get(name, {}).get("hand", "우투우타"),
                                      "height": 182, "weight": 85, "bonus": bonus, "salary": 3000,
                                      "salaryUnit": "만원", "entry": draft, "draft": draft,
                                      "career": school.replace("얼리", "") + "-" + DRAFT_TEAM_KO[org]}})
@@ -408,6 +415,135 @@ def arm_slot(name: str, birth: str = "") -> str | None:
     if "submarine" in kinds:
         return "submarine"
     return "sidearm" if kinds else None
+
+
+STUFF_FILE = ROOT / "data" / "raw" / "kbostuff_2026.txt"
+FOREIGN_MIX_FILE = ROOT / "data" / "raw" / "foreign_pitch_mix_2027.txt"
+
+
+def _load_stuff() -> dict:
+    """data/raw/kbostuff_2026.txt → {선수번호: {"season", "n", "pitches": [(구종, 구사율, 투구수, Stuff+, 구속)]}}"""
+    out = {}
+    # 새 외국인은 해외 자료를 같은 형식으로 (data/raw/foreign_pitch_mix_2027.txt, 2026-12-20 사용자 지시)
+    lines = []
+    for f in (STUFF_FILE, FOREIGN_MIX_FILE):
+        if f.exists():
+            lines += f.read_text(encoding="utf-8").splitlines()
+    for line in lines:
+        if not line or line.startswith("#"):
+            continue
+        head, body = line.split("|", 1)
+        pid, season, n = head.split(":")
+        rows = []
+        for part in body.split(";"):
+            m = re.match(r"([A-Z]{2})([\d.]+),(\d+),([\d.]+),([\d.]+)$", part)
+            if m:
+                rows.append((m.group(1), float(m.group(2)), int(m.group(3)),
+                             float(m.group(4)) or 100.0, float(m.group(5))))  # Stuff+ 0 = 표본 부족 → 평균
+        out[pid] = {"season": int(season), "n": int(n), "pitches": rows}
+    return out
+
+
+VELO_RATIO = {"FF": 1.0, "FT": 0.985, "SI": 0.98}
+_STUFF = None
+
+
+def real_arsenal(pid: str, pit: dict, guess: list) -> tuple[float, list] | None:
+    """kbostuff.app 실측 구종 (2026-12-19 사용자 지시). 구사율 3% 이상 구종을 많이 던진 순으로 3~5개.
+    숙련도 = 기존 기준값(직구 계열 48+0.4·(STF−50), 변화구 BRK) + (K-Stuff+ − 100)×1.5, 최다 구종 +3.
+    직구 구속은 포심 실측(없으면 투심·싱커 실측 ÷ 구속 비율). 자료가 없거나 50구 미만이면 None."""
+    global _STUFF
+    if _STUFF is None:
+        _STUFF = _load_stuff()
+    r = _STUFF.get(str(pid).removeprefix("kbo:p"))
+    if not r or r.get("n", 0) < 30:   # 2026-12-20: 50 → 30 (통산 투구가 적은 젊은 투수도 실측 구종으로)
+        return None
+    rows = sorted(r["pitches"], key=lambda x: -x[1])
+    merged = {}
+    for tp, use, cnt, stf, kmh in rows:
+        if tp in merged:
+            merged[tp]["usage"] += use
+            continue
+        merged[tp] = {"type": tp, "usage": use, "count": cnt, "stuffPlus": stf, "kmh": kmh}
+    picks = [a for a in merged.values() if a["usage"] >= 3.0][:5]
+    for a in merged.values():
+        if len(picks) >= 3:
+            break
+        if a not in picks:
+            picks.append(a)
+    for g in guess:  # 실측 구종이 3개가 안 되면 추정 구종으로 채운다
+        if len(picks) >= 3:
+            break
+        if g["type"] not in merged:
+            picks.append({"type": g["type"], "usage": 0.0, "stuffPlus": 100.0, "kmh": None, "guess": g["proficiency"]})
+    fb = merged.get("FF")
+    if fb and fb["count"] >= 10:
+        velo = fb["kmh"]
+    else:
+        alt = [a for a in merged.values() if a["type"] in ("FT", "SI") and a["count"] >= 10]
+        velo = max((a["kmh"] / VELO_RATIO[a["type"]] for a in alt), default=None)
+        if velo is None:
+            return None
+    out = []
+    for i, a in enumerate(picks):
+        if "guess" in a:
+            out.append({"type": a["type"], "proficiency": a["guess"]})
+            continue
+        base = 48 + 0.4 * (pit["STF"] - 50) if a["type"] in VELO_RATIO else pit["BRK"]
+        prof = clamp(base + (a["stuffPlus"] - 100) * 1.5 + (3 if i == 0 else 0))
+        out.append({"type": a["type"], "proficiency": prof, "kmh": a["kmh"], "usage": round(a["usage"], 1),
+                    "stuffPlus": a["stuffPlus"]})
+    # 리그 균형 유지: 투수별 구종 숙련도 평균은 추정 구종 때와 같게 맞추고, 구종 사이의 차이만 실측을 따른다
+    shift = sum(g["proficiency"] for g in guess) / len(guess) - sum(o["proficiency"] for o in out) / len(out)
+    for o in out:
+        o["proficiency"] = clamp(o["proficiency"] + shift)
+    return round(max(120.0, min(165.0, velo)), 1), out
+
+
+SCOUT_FILE = ROOT / "data" / "raw" / "pitch_scouting_2027.txt"
+_SCOUT = None
+
+
+def scouted_arsenal(org: str, name: str, pit: dict, guess: list, velo: float) -> tuple[float, list] | None:
+    """실측 자료가 없는 신인·젊은 투수: 기사에 나온 구종·구속 (2026-12-20 사용자 지시).
+    기사 순서대로 넣고 주무기(*)는 +6, 직구 계열은 48+0.4·(STF−50), 변화구는 BRK 기준.
+    3개가 안 되면 추정 구종으로 채우고, 숙련도 평균은 추정 구종 때와 같게 맞춘다.
+    구속은 평균 직구(없으면 최고 − 5), 기사에 구속이 없으면 기존 값."""
+    global _SCOUT
+    if _SCOUT is None:
+        _SCOUT = {}
+        if SCOUT_FILE.exists():
+            for line in SCOUT_FILE.read_text(encoding="utf-8").splitlines():
+                if line and not line.startswith("#"):
+                    c = line.split("|")
+                    _SCOUT[(c[1], c[0])] = (c[2].split(","), c[3], c[4])
+    r = _SCOUT.get((org, name))
+    if not r:
+        return None
+    codes, vmax, vavg = r
+    out = []
+    for code in codes[:5]:
+        tp = code.rstrip("*")
+        base = 48 + 0.4 * (pit["STF"] - 50) if tp in VELO_RATIO else pit["BRK"]
+        e = {"type": tp, "proficiency": clamp(base + (6 if code.endswith("*") else 0))}
+        if code.endswith("*"):
+            e["main"] = True
+        out.append(e)
+    have = {o["type"] for o in out}
+    for g in guess:
+        if len(out) >= 3:
+            break
+        if g["type"] not in have:
+            out.append({"type": g["type"], "proficiency": g["proficiency"]})
+            have.add(g["type"])
+    shift = sum(g["proficiency"] for g in guess) / len(guess) - sum(o["proficiency"] for o in out) / len(out)
+    for o in out:
+        o["proficiency"] = clamp(o["proficiency"] + shift)
+    if vavg != "-":
+        velo = float(vavg)
+    elif vmax != "-":
+        velo = float(vmax) - 5
+    return round(velo, 1), out
 
 
 def clamp(v: float, lo: int = 10, hi: int = 99) -> int:
@@ -765,7 +901,14 @@ class Builder:
         arsenal = [{"type": "FF", "proficiency": clamp(48 + 0.4 * (pit["STF"] - 50) + n("ff", 4))}]
         for i, tp in enumerate(picks):
             arsenal.append({"type": tp, "proficiency": clamp(brk - i * 4 + n("p" + tp, 5))})
-        quality = (pit["STF"] + pit["CTL"] + pit["BRK"]) / 3 - 50
+        real = real_arsenal(p["id"], pit, arsenal)
+        if real:
+            velo, arsenal = real
+        else:
+            sc = scouted_arsenal(p["org"], prof["name"], pit, arsenal, velo)
+            if sc:
+                velo, arsenal = sc
+        quality =(pit["STF"] + pit["CTL"] + pit["BRK"]) / 3 - 50
         return pit, throws, bats, velo, arsenal, starter, quality, tbf
 
     # ---------------------------------------------- 공통
@@ -1132,6 +1275,10 @@ def adjust_2026(players):
                 p["positions"][pos] = max(p["positions"].get(pos, 0), main - gap)
         for a, dv in BAT_ADJ.get(key, {}).items():
             p["batting"][a] = max(20, min(99, p["batting"][a] + dv))
+        if key in PIT_ADJ and p.get("pitching"):
+            adj = PIT_ADJ[key] if isinstance(PIT_ADJ[key], dict) else dict.fromkeys(("STF", "CTL", "BRK", "CMD"), PIT_ADJ[key])
+            for a, dv in adj.items():
+                p["pitching"][a] = max(20, min(99, p["pitching"][a] + dv))
         if key in PRIMARY_POS and p["role"] == "fielder":
             p["primaryPosition"] = PRIMARY_POS[key]
         if p["nameKo"] in AG_EXEMPT and p["origin"] == "domestic" and p["_org"] != "SM":

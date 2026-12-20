@@ -32,6 +32,8 @@
   "contactPlatoonCoef": 0.25,
   "contactMistakeLogit": 0.8,
   "contactVeloCoef": 0.15,
+  "veloRefKmh": 145.0,
+  "veloSdKmh": 1.2,
   "foulLogit": 0.5893,
   "foulDisCoef": 0.4,
   "foulTipShare": 0.06,

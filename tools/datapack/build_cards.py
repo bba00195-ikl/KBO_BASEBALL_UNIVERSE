@@ -12,7 +12,7 @@
 
 카드 id: kbo:card:<시리즈>:<선수 id 의 p 번호>   예) kbo:card:live27:p76290
 시리즈: live27 (라이브 2027, 576장), captain (CAPTAIN, 20장), collection (컬렉션 보상, 13장),
-        original82 (원년 1982, 14장), newuniform27 (새 유니폼, 26장) — 두 시리즈는 시즌 1 보상 (docs/31 §17)
+        original82 (원년 1982, 14장), newuniform27 (새 유니폼, 27장) — 두 시리즈는 시즌 1 보상 (docs/31 §17)
 시즌 1 보상 길·프로그램·컬렉션·Chase 팩 목록: data/packs/kbo_2026/cards/season1.json
 
 OVR: 게임 코어(core/src/universe/world.cpp)와 같은 방식. 종합 가치(CompositeValue)를
@@ -129,7 +129,7 @@ LEGEND_ARSENAL = {
 # ------------------------------------------------------------------ 시즌 1 (docs/31 §17, 2026-12-20 사용자 결정)
 # 받는 곳 (acquire): xpPath = 1회 XP 보상 길 (xp), program = 시리즈 프로그램 (points), collection = 시리즈 컬렉션
 # 보상 (count 장 모으면), chase = Chase 팩 특집, exchange = 교환 미션, shop = 상점 팩에서만.
-# 시리즈 컬렉션에는 Chase 특집과 컬렉션 최종 보상을 넣지 않는다 (원년 12장, 새 유니폼 24장).
+# 시리즈 컬렉션에는 Chase 특집과 컬렉션 최종 보상을 넣지 않는다 (원년 12장, 새 유니폼 25장).
 XP_BOSS = {"type": "xpPath", "path": 1, "xp": 500000, "boss": True}
 # 원년 1982 (대표 시즌은 모두 1982). (이름, 기록상 팀명, 포지션, 투타, 고정 OVR, 받는 곳)
 # 김재박·이해창은 1982 기록이 없거나(3경기) 없어 이종도·이광은으로 바꿨다 (2026-12-20 사용자 확정)
@@ -154,7 +154,7 @@ ORIGINAL82 = [
 # 새 유니폼 (2027 소속, 대표 시즌 2027). (이름, 2027 구단, 전 구단, 이적 사유, 고정 OVR, 받는 곳)
 NEW_UNIFORM = [
     ("구자욱", "kbo:team_ssg", "kbo:team_samsung", "FA 8년 308억", 91, {"type": "chase", "pack": "chase2"}),
-    ("홍창기", "kbo:team_kia", "kbo:team_lg", "FA 4년 100억", 91, {"type": "collection", "collection": "newuniform27", "count": 24}),
+    ("홍창기", "kbo:team_kia", "kbo:team_lg", "FA 4년 100억", 91, {"type": "collection", "collection": "newuniform27", "count": 25}),
     ("벡", "kbo:team_lg", None, "새 외국인", 90, XP_BOSS),
     ("숄턴스", "kbo:team_hanwha", None, "새 외국인", 90, {"type": "program", "program": "newuniform27", "points": 100}),
     ("페어차일드", "kbo:team_hanwha", None, "새 외국인", 90, {"type": "collection", "collection": "newuniform27", "count": 18}),
@@ -178,6 +178,8 @@ NEW_UNIFORM = [
     ("소프", "kbo:team_kt", None, "아시아쿼터", 82, {"type": "shop"}),
     ("김명신", "kbo:team_ssg", "kbo:team_doosan", "방출 후 계약", 81, {"type": "shop"}),
     ("고종욱", "kbo:team_kiwoom", "kbo:team_kia", "방출 후 계약", 81, {"type": "shop"}),
+    # 구자욱 FA 보상선수 박시후 SSG → 삼성 (2026-12-12, 사용자 지시 2026-12-20). 27번째 카드, 컬렉션은 25장
+    ("박시후", "kbo:team_samsung", "kbo:team_ssg", "FA 보상선수", 81, {"type": "shop"}),
     ("후쿠타니", "kbo:team_kiwoom", None, "아시아쿼터", 80, {"type": "shop"}),
 ]
 # 1회 XP 보상 길에서 카드 말고 주는 것 (선수 보상 칸만 적는다. 나머지 칸은 팩·스텁, 상점 시세와 함께 정한다)
@@ -663,7 +665,7 @@ def in_series_collection(acq, rows):
 
 
 def new_uniform_cards(players, teams, curve):
-    """새 유니폼 26장: 2027 소속 구단 카드, 라이브 능력치를 정해 둔 OVR 로 올린다."""
+    """새 유니폼 27장: 2027 소속 구단 카드, 라이브 능력치를 정해 둔 OVR 로 올린다."""
     club_of = {}
     for t in teams:
         if t.get("level") in ("first", "futures"):

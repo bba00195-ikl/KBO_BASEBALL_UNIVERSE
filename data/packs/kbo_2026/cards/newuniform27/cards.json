@@ -128,7 +128,7 @@
    "acquire": {
     "type": "collection",
     "collection": "newuniform27",
-    "count": 24
+    "count": 25
    },
    "inCollection": false,
    "sellable": false,
@@ -2254,6 +2254,109 @@
    "move": {
     "fromTeamId": "kbo:team_kia",
     "reasonKo": "방출 후 계약",
+    "foreign": false
+   },
+   "acquire": {
+    "type": "shop"
+   },
+   "inCollection": true,
+   "sellable": true,
+   "tradeable": true
+  },
+  {
+   "cardId": "kbo:card:newuniform27:p50812",
+   "series": "newuniform27",
+   "playerId": "kbo:p50812",
+   "nameKo": "박시후",
+   "season": 2027,
+   "teamId": "kbo:team_samsung",
+   "orgTeamId": "kbo:team_samsung",
+   "symbol": "teams/team_samsung/2008_2026.png",
+   "teamColor": "#074CA1",
+   "ovr": 81,
+   "tier": "rare",
+   "tierKo": "레어",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 59
+   },
+   "throws": "L",
+   "bats": "L",
+   "armSlot": "overhand",
+   "handKo": "좌투좌타",
+   "batting": {
+    "CON_L": 28,
+    "CON_R": 31,
+    "POW_L": 17,
+    "POW_R": 35,
+    "EYE": 26,
+    "DIS": 29,
+    "SPD": 22,
+    "BRS": 31,
+    "STL": 21,
+    "FLD_RANGE": 29,
+    "FLD_HANDS": 20,
+    "FLD_REACT": 24,
+    "ARM_STR": 29,
+    "ARM_ACC": 16,
+    "BNT": 17,
+    "LAU": 17,
+    "PUL": 28,
+    "BLK": 28,
+    "POP": 27,
+    "LED": 23
+   },
+   "pitching": {
+    "STF": 56,
+    "CTL": 55,
+    "CMD": 57,
+    "BRK": 58,
+    "STA": 43,
+    "REC": 60,
+    "CLU": 44,
+    "HLD": 53,
+    "PFD": 60,
+    "DEC": 58,
+    "VS_L": 55,
+    "VS_R": 43
+   },
+   "fastballKmh": 145.5,
+   "fastballMaxKmh": 147.6,
+   "arsenal": [
+    {
+     "type": "SI",
+     "nameKo": "싱커",
+     "kmh": 142.6,
+     "maxKmh": 147.6,
+     "proficiency": 45,
+     "movement": 0.98,
+     "main": true
+    },
+    {
+     "type": "SL",
+     "nameKo": "슬라이더",
+     "kmh": 130.2,
+     "maxKmh": 133.2,
+     "proficiency": 41,
+     "movement": 0.98,
+     "main": true
+    },
+    {
+     "type": "CU",
+     "nameKo": "커브",
+     "kmh": 120.6,
+     "maxKmh": 123.6,
+     "proficiency": 44,
+     "movement": 1.0,
+     "main": false
+    }
+   ],
+   "liveOvr": 56,
+   "ovrShift": 11.5,
+   "move": {
+    "fromTeamId": "kbo:team_ssg",
+    "reasonKo": "FA 보상선수",
     "foreign": false
    },
    "acquire": {

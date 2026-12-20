@@ -706,6 +706,7 @@ void SKbuUi::Construct(const FArguments& Args)
 	FParse::Value(FCommandLine::Get(), TEXT("KbuTab="), First);
 	Tab = static_cast<ETab>(FMath::Clamp(First, 0, static_cast<int32>(ETab::Modes)));
 	FParse::Value(FCommandLine::Get(), TEXT("KbuMarket="), MarketKind); // 화면 확인용
+	FParse::Value(FCommandLine::Get(), TEXT("KbuClubSeries="), ClubSeries);
 	if (FString File; FParse::Value(FCommandLine::Get(), TEXT("KbuClicks="), File))
 	{
 		FFileHelper::LoadFileToStringArray(Clicks, *File);
@@ -1085,6 +1086,14 @@ void SKbuUi::Pad(EKbuPad Key, bool bGamepad)
 			return;
 		}
 	}
+	if ((Key == EKbuPad::Prev || Key == EKbuPad::Next) && !bHelp && Session->Screen() == EKbuScreen::DiamondClub) // 카드 목록의 시리즈
+	{
+		ClubSeries = (ClubSeries + (Key == EKbuPad::Next ? 1 : 5)) % 6;
+		Scrolls.Remove(TEXT("clubcards"));
+		bAnew = true;
+		Session->Touch();
+		return;
+	}
 	const auto F = Session->Franchise();
 	if ((Key == EKbuPad::Prev || Key == EKbuPad::Next) && (bHelp || (Session->Screen() == EKbuScreen::Franchise && F && Tab == ETab::Options))) // 설정의 분류
 	{
@@ -1152,6 +1161,7 @@ void SKbuUi::Back()
 	case EKbuScreen::NewFranchise:
 	case EKbuScreen::Friendly:
 	case EKbuScreen::Practice:
+	case EKbuScreen::DiamondClub:
 		Session->Message.Reset();
 		Session->Go(EKbuScreen::Title);
 		return;
@@ -1561,6 +1571,7 @@ TSharedRef<SWidget> SKbuUi::Build()
 	case EKbuScreen::Friendly: return Friendly();
 	case EKbuScreen::Practice: return PracticeRoom();
 	case EKbuScreen::Franchise: return Franchise();
+	case EKbuScreen::DiamondClub: return ClubCards();
 	case EKbuScreen::Game: return Session->Introducing() ? Intro() : Session->AtClutch() ? Clutch() : Session->Passing() ? PassBy() : bMatchMenu ? MatchMenu() : Session->Replaying() ? ClipBar() : bBuiltResult ? GameResult() : Game();
 	default: return Title();
 	}
@@ -2064,6 +2075,7 @@ TSharedRef<SWidget> SKbuUi::Title()
 	TSharedRef<SVerticalBox> Menu = SNew(SVerticalBox);
 	auto Add = [&Menu](const TCHAR* Name, const TCHAR* Sub, TFunction<void()> Run, bool bStart = false) { Menu->AddSlot().AutoHeight()[MenuItem(Name, Sub, FString(), MoveTemp(Run), 86, bStart)]; };
 	Add(TEXT("새 구단 운영"), TEXT("한 구단을 맡아 시즌을 치릅니다"), [S] { S->Go(EKbuScreen::NewFranchise); }, true);
+	Add(TEXT("다이아몬드 클럽"), TEXT("카드를 모아 나만의 팀으로 경기합니다"), [S] { S->Message.Reset(); S->Go(EKbuScreen::DiamondClub); });
 	Add(TEXT("친선 경기"), TEXT("두 팀을 골라 한 경기만 합니다"), [S] { S->Go(EKbuScreen::Friendly); });
 	Add(TEXT("투구·타격 연습"), TEXT("1회초만 되풀이하며 손에 익힙니다"), [S] { S->Message.Reset(); S->Go(EKbuScreen::Practice); });
 	Add(TEXT("설정"), TEXT("조작 방식, 화면, 소리, 조작 안내"), [this] { ShowHelp(true); });
@@ -9292,3 +9304,5 @@ TSharedRef<SWidget> SKbuUi::Commentary()
 	}
 	return Card(List);
 }
+
+#include "KbuClubUi.inl"

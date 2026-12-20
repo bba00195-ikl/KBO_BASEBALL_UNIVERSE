@@ -42,3 +42,12 @@ data/logos/
 
 # 외국인 시장: NPB 페이지 캐시 (정리본은 data/raw/kbo_foreign/npb_2023_2026.json)
 data/raw/kbo_foreign/npb_cache/
+
+# 메타휴먼 선수 에셋·참고 사진: 실명 얼굴이라 저장소에 넣지 않는다 (docs/33)
+unreal/**/Content/KBU/Players/
+**/metahuman_input/
+**/photos_bald/
+**/heads/
+
+# 카드 그림: 선수 사진·구단 마크가 들어 있어 저장소에 넣지 않는다 (out/card_assets 에서 복사)
+data/packs/*/cards/*/images/

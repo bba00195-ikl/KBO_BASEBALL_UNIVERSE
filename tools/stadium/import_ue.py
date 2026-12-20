@@ -546,6 +546,19 @@ if PARK == "Suwon":   # 게임이 까는 판: 천연잔디, 붉은 갈색 흙, �
             lib.save_loaded_asset(mi)
 
 
+if PARK == "Daegu":   # 게임이 까는 판: 채도 낮은 천연잔디, 밝은 모랫빛 흙 [사진 r5, dg_in2 채점]
+    for name, rgb, kind, over in (("dgfieldgrass", "426634", "grass", {"DetailAmount": 1.4, "BumpAmount": 1.3, "MacroAmount": 0.14, "MidAmount": 0.10, "CrossAmount": 0.08, "StripeAmount": 0.08, "StripeFreq": 1 / 9}),   # [dg_in3 채점] 얼룩 줄이고 고른 격자 깎기
+                                  ("dgfieldin", "466A37", "grass", {"StripeAmount": 0.06, "CrossAmount": 0.05, "StripeFreq": 1 / 4.5, "DetailAmount": 1.5, "BumpAmount": 1.4}),
+                                  ("dgfielddirt", "AA8A68", "dirt", {"DetailAmount": 1.3, "BumpAmount": 1.6, "MacroAmount": 0.14, "MidAmount": 0.16, "MidTiling": 0.21}), ("dgfieldmound", "A27F60", "dirt", {"MacroAmount": 0.25, "MidAmount": 0.25})):
+        mi = instance(name, base_world, linear(rgb), kind, **{"Specular": 0.15, "MacroAmount": 0.20, "FarAmount": 0.10, "MidAmount": 0.12, **over})
+        if kind == "grass":
+            mel.set_material_instance_vector_parameter_value(mi, "Warm", unreal.LinearColor(1.06, 1.02, 0.92, 1))
+            mel.set_material_instance_scalar_parameter_value(mi, "PatchAmount", 0.3)
+            mel.set_material_instance_vector_parameter_value(mi, "StripeWay", unreal.LinearColor(0, 1, 0, 0))
+            mel.update_material_instance(mi)
+            lib.save_loaded_asset(mi)
+
+
 if PARK in ("Daejeon", "Gwangju"):   # 게임이 까는 판: 천연잔디, 붉은 갈색 흙, 마운드 [사진 2025]
     for name, rgb, kind, over in (("djfieldgrass", "4C6331", "grass", {"DetailAmount": 1.4, "BumpAmount": 1.3, "MacroAmount": 0.32, "MidAmount": 0.25}), ("djfieldin", "4F6833", "grass", {"StripeAmount": 0.05, "CrossAmount": 0.03, "DetailAmount": 1.5, "BumpAmount": 1.4, "StripeFreq": 1 / 4.5}),
                                   ("djfielddirt", "86533A", "dirt", {"DetailAmount": 1.8, "BumpAmount": 1.9, "MacroAmount": 0.30, "MidAmount": 0.36, "MidTiling": 0.21}), ("djfieldmound", "8C5840", "dirt", {"MacroAmount": 0.25, "MidAmount": 0.25})):
@@ -886,7 +899,7 @@ def daegu_material(key, color):
     extra = {}
     if key.startswith("dgcard"):   # 나뭇잎
         kind = key[6:]
-        a, b = {"Broad": ((0.52, 0.58, 0.62), (0.84, 0.82, 0.74)), "Pine": ((0.60, 0.64, 0.68), (0.92, 0.90, 0.80))}[kind]
+        a, b = {"Broad": ((0.44, 0.52, 0.54), (0.98, 0.74, 0.44)), "Pine": ((0.52, 0.58, 0.62), (0.92, 0.88, 0.74))}[kind]   # [위성 사진, dg_top6 채점] 짙은 녹색에서 황갈색까지 나무마다 다르게
         mi = instance(key, leaf, unreal.LinearColor(*a, 1))
         mel.set_material_instance_vector_parameter_value(mi, "Other", unreal.LinearColor(*b, 1))
         mel.set_material_instance_vector_parameter_value(mi, "Through", unreal.LinearColor(0.60, 0.70, 0.26, 1))

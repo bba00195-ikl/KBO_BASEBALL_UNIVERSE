@@ -1,4 +1,4 @@
-#include "KbuStadium.h"
+﻿#include "KbuStadium.h"
 
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -366,6 +366,12 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 		InLook = Asset<UMaterialInterface>(TEXT("Materials/MI_gjfieldin"));
 		DirtLook = Asset<UMaterialInterface>(TEXT("Materials/MI_gjfielddirt"));
 	}
+	if (bDaegu) // 채도 낮은 천연잔디와 밝은 모랫빛 흙
+	{
+		GrassLook = LightLook = Asset<UMaterialInterface>(TEXT("Materials/MI_dgfieldgrass"));
+		InLook = Asset<UMaterialInterface>(TEXT("Materials/MI_dgfieldin"));
+		DirtLook = Asset<UMaterialInterface>(TEXT("Materials/MI_dgfielddirt"));
+	}
 	if (bDaejeon) // 천연잔디와 붉은 갈색 흙
 	{
 		GrassLook = LightLook = Asset<UMaterialInterface>(TEXT("Materials/MI_djfieldgrass"));
@@ -430,7 +436,7 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 	const auto First = kbu::match::BasePoint(1);
 	Slab(Cube, FVector2D(First.y, 0), 2440, 2440, 2, Light, 45.0, InLook);
 	Slab(Cylinder, FVector2D::ZeroVector, 800, 800, 3, Dirt);
-	Slab(Cylinder, FVector2D(1844, 0), 550, 550, 4, Dirt, 0.0, bLanders || bGocheok || bSuwon || bDaejeon || bGwangju ? Asset<UMaterialInterface>(bLanders ? TEXT("Materials/MI_lanfieldmound") : bSuwon ? TEXT("Materials/MI_swfieldmound") : bDaejeon ? TEXT("Materials/MI_djfieldmound") : bGwangju ? TEXT("Materials/MI_gjfieldmound") : TEXT("Materials/MI_gcfieldmound")) : nullptr);
+	Slab(Cylinder, FVector2D(1844, 0), 550, 550, 4, Dirt, 0.0, bLanders || bGocheok || bSuwon || bDaejeon || bGwangju || bDaegu ? Asset<UMaterialInterface>(bDaegu ? TEXT("Materials/MI_dgfieldmound") : bLanders ? TEXT("Materials/MI_lanfieldmound") : bSuwon ? TEXT("Materials/MI_swfieldmound") : bDaejeon ? TEXT("Materials/MI_djfieldmound") : bGwangju ? TEXT("Materials/MI_gjfieldmound") : TEXT("Materials/MI_gcfieldmound")) : nullptr);
 	Slab(Cube, FVector2D(1844, 0), 15, 61, 8, Chalk); // 투수판
 	for (int32 B = 1; B < 4; ++B)
 	{
@@ -857,7 +863,9 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		{
 			const int16 Flat[] = {T[0], T[1], T[3]};
 			const uint32 Pick = (T[0] * 73856093u ^ T[1] * 19349663u) >> 8; // 활엽수 두 가지와 소나무가 섞인 산
-			AddTree(Flat, T[2] * 100.0, Pick % 10 < 3 ? TEXT("SM_DaeguRedpine 0") : Pick % 2 ? TEXT("SM_DaeguLeafy 0") : TEXT("SM_DaeguLeafyB 0"));
+			const double X = T[0], Y = T[1]; // [dg_top10 채점] 소나무는 무리를 지어 모인다: 바닥의 갈색 무리와 같은 무늬
+			const bool bPineZone = FMath::Sin(X / 83.0 + FMath::Cos(Y / 57.0) * 2.1) * FMath::Cos(Y / 71.0 - X / 140.0) > 0.35;
+			AddTree(Flat, T[2] * 100.0, Pick % 10 < (bPineZone ? 8u : 1u) ? TEXT("SM_DaeguRedpine 0") : Pick % 2 ? TEXT("SM_DaeguLeafy 0") : TEXT("SM_DaeguLeafyB 0"));
 		}
 	}
 	else if (bSajik)
@@ -948,7 +956,7 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		Part->SetLightingChannels(!bPlant || C == 1, bPlant && C == 0, false);
 		if (!bPlant)
 		{
-			if ((bSuwon || bDaejeon || bGwangju) && !Name.Contains(TEXT("Fan"))) // 플라스틱 의자의 은은한 반사와 의자마다 다른 바랜 정도
+			if ((bSuwon || bDaejeon || bGwangju || bDaegu) && !Name.Contains(TEXT("Fan"))) // 플라스틱 의자의 은은한 반사와 의자마다 다른 바랜 정도
 			{
 				UMaterialInstanceDynamic* Seat = Part->CreateDynamicMaterialInstance(0);
 				Seat->SetScalarParameterValue(TEXT("InstanceAmount"), 0.10f);

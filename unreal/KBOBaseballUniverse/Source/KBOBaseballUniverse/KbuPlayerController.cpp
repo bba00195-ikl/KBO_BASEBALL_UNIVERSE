@@ -438,6 +438,8 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			{FVector(2600.0, 0.0, 420.0), FVector(-2000.0, 0.0, 750.0), 78.0},        // 포수 뒤
 			{FVector(4500.0, 2000.0, 400.0), FVector(9600.0, -4400.0, 1400.0), 52.0}, // 좌익수 쪽 루프탑
 			{FVector(2800.0, -6650.0, 1560.0), FVector(3360.0, -7760.0, 1710.0), 46.0}, // 영구결번판
+			{FVector(6000.0, 0.0, 60000.0), FVector(6100.0, 0.0, 0.0), 72.0},          // 바로 위: 위성 사진과 같은 범위
+			{FVector(6800.0, -6400.0, 2300.0), FVector(300.0, 2600.0, 700.0), 68.0},    // 3루 위층: 실제 사진 r5 와 같은 쪽, 지붕 철골이 보이게 낮춤
 		}, { // 사직야구장. 1 은 홈 뒤에서 찍은 사진, 2 는 외야 위 항공 사진과 같은 자리
 			{FVector(-6390.0, 0.0, 3340.0), FVector(10000.0, 0.0, 1640.0), 81.0},
 			{FVector(33000.0, -5500.0, 17800.0), FVector(2800.0, 400.0, 0.0), 62.0},
@@ -516,7 +518,7 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 		}};
 		const TActorIterator<AKbuStadium> Park(GetWorld());
 		const int32 Kind = Park ? Park->ModelKind() : 0;
-		const auto& Seat = Seats[FMath::Max(Kind, 1) - 1][FMath::Clamp(Tour, 1, Kind == 8 ? 14 : Kind == 9 ? 13 : Kind == 10 ? 12 : Kind == 4 || Kind == 7 ? 11 : Kind == 5 ? 9 : 10) - 1];
+		const auto& Seat = Seats[FMath::Max(Kind, 1) - 1][FMath::Clamp(Tour, 1, Kind == 8 ? 14 : Kind == 9 ? 13 : Kind == 10 ? 12 : Kind == 4 ? 13 : Kind == 7 ? 11 : Kind == 5 ? 9 : 10) - 1];
 		Shot = 101;
 		From = Seat.From;
 		To = Seat.To;

@@ -1,0 +1,452 @@
+{
+ "_note": "시즌 1 보상 (docs/31 §17). build_cards.py 가 만든다. 팩·스텁 칸은 상점 시세와 함께 정한다.",
+ "season": 1,
+ "xpPath1": {
+  "maxXp": 500000,
+  "rewards": [
+   {
+    "xp": 15000,
+    "boss": false,
+    "card": {
+     "cardId": "kbo:card:newuniform27:p50657",
+     "nameKo": "박민",
+     "series": "newuniform27",
+     "ovr": 85
+    }
+   },
+   {
+    "xp": 55000,
+    "boss": false,
+    "card": {
+     "cardId": "kbo:card:original82:p80020",
+     "nameKo": "김용희",
+     "series": "original82",
+     "ovr": 88
+    }
+   },
+   {
+    "xp": 100000,
+    "boss": false,
+    "card": {
+     "cardId": "kbo:card:newuniform27:p77532",
+     "nameKo": "손아섭",
+     "series": "newuniform27",
+     "ovr": 87
+    }
+   },
+   {
+    "xp": 140000,
+    "boss": false,
+    "card": {
+     "cardId": "kbo:card:original82:p82690",
+     "nameKo": "김봉연",
+     "series": "original82",
+     "ovr": 89
+    }
+   },
+   {
+    "xp": 210000,
+    "boss": false,
+    "card": {
+     "cardId": "kbo:card:newuniform27:p990011",
+     "nameKo": "비벤스",
+     "series": "newuniform27",
+     "ovr": 88
+    }
+   },
+   {
+    "xp": 275000,
+    "boss": false,
+    "card": {
+     "cardId": "kbo:card:original82:p82559",
+     "nameKo": "이종도",
+     "series": "original82",
+     "ovr": 90
+    }
+   },
+   {
+    "xp": 400000,
+    "boss": false,
+    "reward": {
+     "type": "pack",
+     "pack": "chase1",
+     "count": 1
+    }
+   },
+   {
+    "xp": 500000,
+    "boss": true,
+    "choice": [
+     {
+      "cardId": "kbo:card:original82:p82420",
+      "nameKo": "이만수",
+      "series": "original82",
+      "ovr": 90
+     },
+     {
+      "cardId": "kbo:card:newuniform27:p990001",
+      "nameKo": "벡",
+      "series": "newuniform27",
+      "ovr": 90
+     }
+    ],
+    "bossBonusKo": "보스 카드를 모두 가지면 2회 보상 길 XP 쿠폰"
+   }
+  ]
+ },
+ "programs": [
+  {
+   "series": "original82",
+   "maxPoints": 100,
+   "steps": [
+    {
+     "points": 20,
+     "card": {
+      "cardId": "kbo:card:original82:p82616",
+      "nameKo": "김일권",
+      "series": "original82",
+      "ovr": 86
+     }
+    },
+    {
+     "points": 40,
+     "card": {
+      "cardId": "kbo:card:original82:p80079",
+      "nameKo": "윤동균",
+      "series": "original82",
+      "ovr": 87
+     }
+    },
+    {
+     "points": 60,
+     "card": {
+      "cardId": "kbo:card:original82:p82667",
+      "nameKo": "이선희",
+      "series": "original82",
+      "ovr": 88
+     }
+    },
+    {
+     "points": 80,
+     "card": {
+      "cardId": "kbo:card:original82:p82004",
+      "nameKo": "김유동",
+      "series": "original82",
+      "ovr": 89
+     }
+    },
+    {
+     "points": 95,
+     "reward": {
+      "type": "pack",
+      "packKo": "디럭스 팩",
+      "series": "original82"
+     }
+    },
+    {
+     "points": 100,
+     "card": {
+      "cardId": "kbo:card:original82:p82121",
+      "nameKo": "이광은",
+      "series": "original82",
+      "ovr": 90
+     }
+    }
+   ]
+  },
+  {
+   "series": "newuniform27",
+   "maxPoints": 100,
+   "steps": [
+    {
+     "points": 20,
+     "card": {
+      "cardId": "kbo:card:newuniform27:p63248",
+      "nameKo": "함덕주",
+      "series": "newuniform27",
+      "ovr": 86
+     }
+    },
+    {
+     "points": 40,
+     "card": {
+      "cardId": "kbo:card:newuniform27:p64340",
+      "nameKo": "임지열",
+      "series": "newuniform27",
+      "ovr": 87
+     }
+    },
+    {
+     "points": 60,
+     "card": {
+      "cardId": "kbo:card:newuniform27:p990013",
+      "nameKo": "알렉산더",
+      "series": "newuniform27",
+      "ovr": 88
+     }
+    },
+    {
+     "points": 80,
+     "card": {
+      "cardId": "kbo:card:newuniform27:p990002",
+      "nameKo": "수아레즈",
+      "series": "newuniform27",
+      "ovr": 89
+     }
+    },
+    {
+     "points": 95,
+     "reward": {
+      "type": "pack",
+      "packKo": "디럭스 팩",
+      "series": "newuniform27"
+     }
+    },
+    {
+     "points": 100,
+     "card": {
+      "cardId": "kbo:card:newuniform27:p990008",
+      "nameKo": "숄턴스",
+      "series": "newuniform27",
+      "ovr": 90
+     }
+    }
+   ]
+  }
+ ],
+ "collections": [
+  {
+   "series": "original82",
+   "size": 12,
+   "cards": [
+    "kbo:card:original82:p80020",
+    "kbo:card:original82:p82690",
+    "kbo:card:original82:p82559",
+    "kbo:card:original82:p82420",
+    "kbo:card:original82:p82616",
+    "kbo:card:original82:p80079",
+    "kbo:card:original82:p82667",
+    "kbo:card:original82:p82004",
+    "kbo:card:original82:p82121",
+    "kbo:card:original82:p82514",
+    "kbo:card:original82:p80536",
+    "kbo:card:original82:p82954"
+   ],
+   "tiers": [
+    {
+     "count": 4,
+     "card": {
+      "cardId": "kbo:card:original82:p82514",
+      "nameKo": "김용철",
+      "series": "original82",
+      "ovr": 87
+     }
+    },
+    {
+     "count": 8,
+     "card": {
+      "cardId": "kbo:card:original82:p80536",
+      "nameKo": "조흥운",
+      "series": "original82",
+      "ovr": 89
+     }
+    },
+    {
+     "count": 12,
+     "card": {
+      "cardId": "kbo:card:original82:p82234",
+      "nameKo": "박철순",
+      "series": "original82",
+      "ovr": 94
+     }
+    }
+   ]
+  },
+  {
+   "series": "newuniform27",
+   "size": 25,
+   "cards": [
+    "kbo:card:newuniform27:p990001",
+    "kbo:card:newuniform27:p990008",
+    "kbo:card:newuniform27:p990014",
+    "kbo:card:newuniform27:p990002",
+    "kbo:card:newuniform27:p68242",
+    "kbo:card:newuniform27:p990011",
+    "kbo:card:newuniform27:p990013",
+    "kbo:card:newuniform27:p77532",
+    "kbo:card:newuniform27:p64340",
+    "kbo:card:newuniform27:p63248",
+    "kbo:card:newuniform27:p65653",
+    "kbo:card:newuniform27:p990004",
+    "kbo:card:newuniform27:p990007",
+    "kbo:card:newuniform27:p50657",
+    "kbo:card:newuniform27:p990003",
+    "kbo:card:newuniform27:p990015",
+    "kbo:card:newuniform27:p990012",
+    "kbo:card:newuniform27:p990010",
+    "kbo:card:newuniform27:p62864",
+    "kbo:card:newuniform27:p990005",
+    "kbo:card:newuniform27:p990009",
+    "kbo:card:newuniform27:p67246",
+    "kbo:card:newuniform27:p61353",
+    "kbo:card:newuniform27:p50812",
+    "kbo:card:newuniform27:p990006"
+   ],
+   "tiers": [
+    {
+     "count": 8,
+     "card": {
+      "cardId": "kbo:card:newuniform27:p68242",
+      "nameKo": "정철원",
+      "series": "newuniform27",
+      "ovr": 89
+     }
+    },
+    {
+     "count": 18,
+     "card": {
+      "cardId": "kbo:card:newuniform27:p990014",
+      "nameKo": "페어차일드",
+      "series": "newuniform27",
+      "ovr": 90
+     }
+    },
+    {
+     "count": 25,
+     "card": {
+      "cardId": "kbo:card:newuniform27:p66108",
+      "nameKo": "홍창기",
+      "series": "newuniform27",
+      "ovr": 91
+     }
+    }
+   ]
+  }
+ ],
+ "chasePacks": [
+  {
+   "id": "chase1",
+   "nameKo": "Chase 팩 1",
+   "release": "출시일",
+   "guarantee": "epic",
+   "series": "original82",
+   "featured": [
+    {
+     "cardId": "kbo:card:original82:p96480",
+     "nameKo": "백인천",
+     "series": "original82",
+     "ovr": 91
+    }
+   ]
+  },
+  {
+   "id": "chase2",
+   "nameKo": "Chase 팩 2",
+   "release": "2주차 (개막 직전)",
+   "guarantee": "epic",
+   "series": "newuniform27",
+   "featured": [
+    {
+     "cardId": "kbo:card:newuniform27:p62404",
+     "nameKo": "구자욱",
+     "series": "newuniform27",
+     "ovr": 91
+    }
+   ]
+  }
+ ],
+ "exchange": [
+  {
+   "cardId": "kbo:card:original82:p82954",
+   "nameKo": "인호봉",
+   "series": "original82",
+   "ovr": 87
+  }
+ ],
+ "shopOnly": [
+  {
+   "cardId": "kbo:card:newuniform27:p65653",
+   "nameKo": "김호령",
+   "series": "newuniform27",
+   "ovr": 86
+  },
+  {
+   "cardId": "kbo:card:newuniform27:p990004",
+   "nameKo": "하인즈",
+   "series": "newuniform27",
+   "ovr": 86
+  },
+  {
+   "cardId": "kbo:card:newuniform27:p990007",
+   "nameKo": "왓슨",
+   "series": "newuniform27",
+   "ovr": 86
+  },
+  {
+   "cardId": "kbo:card:newuniform27:p990003",
+   "nameKo": "리처드슨",
+   "series": "newuniform27",
+   "ovr": 85
+  },
+  {
+   "cardId": "kbo:card:newuniform27:p990015",
+   "nameKo": "줄리엔",
+   "series": "newuniform27",
+   "ovr": 85
+  },
+  {
+   "cardId": "kbo:card:newuniform27:p990012",
+   "nameKo": "로클리어",
+   "series": "newuniform27",
+   "ovr": 85
+  },
+  {
+   "cardId": "kbo:card:newuniform27:p990010",
+   "nameKo": "마타",
+   "series": "newuniform27",
+   "ovr": 85
+  },
+  {
+   "cardId": "kbo:card:newuniform27:p62864",
+   "nameKo": "김민식",
+   "series": "newuniform27",
+   "ovr": 82
+  },
+  {
+   "cardId": "kbo:card:newuniform27:p990005",
+   "nameKo": "이와시타",
+   "series": "newuniform27",
+   "ovr": 82
+  },
+  {
+   "cardId": "kbo:card:newuniform27:p990009",
+   "nameKo": "소프",
+   "series": "newuniform27",
+   "ovr": 82
+  },
+  {
+   "cardId": "kbo:card:newuniform27:p67246",
+   "nameKo": "김명신",
+   "series": "newuniform27",
+   "ovr": 81
+  },
+  {
+   "cardId": "kbo:card:newuniform27:p61353",
+   "nameKo": "고종욱",
+   "series": "newuniform27",
+   "ovr": 81
+  },
+  {
+   "cardId": "kbo:card:newuniform27:p50812",
+   "nameKo": "박시후",
+   "series": "newuniform27",
+   "ovr": 81
+  },
+  {
+   "cardId": "kbo:card:newuniform27:p990006",
+   "nameKo": "후쿠타니",
+   "series": "newuniform27",
+   "ovr": 80
+  }
+ ]
+}

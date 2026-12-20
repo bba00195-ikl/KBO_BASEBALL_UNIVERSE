@@ -1,17 +1,17 @@
 {
  "_note": "시리즈 목록. 카드 id = kbo:card:<시리즈>:p<선수 번호>",
- "population": 671,
+ "population": 670,
  "series": [
   {
    "id": "live27",
    "nameKo": "라이브 2027",
    "kind": "live",
-   "count": 576,
+   "count": 575,
    "file": "live27/cards.json"
   },
   {
    "id": "captain",
-   "nameKo": "구단 주장",
+   "nameKo": "CAPTAIN",
    "kind": "legend",
    "count": 20,
    "file": "captain/cards.json"
@@ -22,6 +22,24 @@
    "kind": "legend",
    "count": 13,
    "file": "collection/cards.json"
+  },
+  {
+   "id": "original82",
+   "nameKo": "원년 1982",
+   "kind": "legend",
+   "season": 1,
+   "release": "출시일",
+   "count": 14,
+   "file": "original82/cards.json"
+  },
+  {
+   "id": "newuniform27",
+   "nameKo": "새 유니폼",
+   "kind": "special",
+   "season": 1,
+   "release": "2주차 (개막 직전)",
+   "count": 27,
+   "file": "newuniform27/cards.json"
   }
  ]
 }

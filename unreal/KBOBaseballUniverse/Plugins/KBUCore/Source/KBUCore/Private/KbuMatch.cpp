@@ -45,6 +45,17 @@ FKbuMatch::FKbuMatch(TSharedRef<FKbuCoreData> InData, const kbu::data::LoadedPac
 {
 }
 
+FKbuMatch::FKbuMatch(TSharedRef<FKbuCoreData> InData, kbu::data::LoadedPack&& OwnedPack, const kbu::rules::RuleSet* InRules)
+	: CoreData(InData)
+	, OwnPack(MakeUnique<kbu::data::LoadedPack>(std::move(OwnedPack)))
+	, OwnRules(InRules ? std::optional<kbu::rules::RuleSet>(*InRules) : std::nullopt)
+	, GamePack(*OwnPack)
+	, OwnModel(MakeUnique<kbu::match::StatisticalModel>(*OwnPack, InData->Params))
+	, Core(GamePack, OwnRules ? *OwnRules : *InData->Rules, *OwnModel, InData->Params)
+	, Player(GamePack)
+{
+}
+
 bool FKbuMatch::Start(const kbu::match::GameSetup& Setup, const kbu::match::ControlConfig& Control, FString& OutError,
 	kbu::match::IEventSink* ExtraSink)
 {

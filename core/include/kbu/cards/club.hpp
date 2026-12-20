@@ -42,6 +42,17 @@ struct Card
     bool sellable = true;    // 시장·즉시 처분 가능 (보상 카드는 false)
     std::string acquireType; // shop, chase, xpPath, program, collection, exchange (라이브는 비어 있음)
     std::string acquirePack; // chase 카드의 팩 (chase1)
+    std::string collectionType; // 컬렉션 보상 카드: team, dream, nanum, all (아니면 비움)
+    std::string collectionTeam; // team 일 때 그 구단 (org)
+
+    // 경기에 나갈 때 쓰는 능력치 (cards.json 그대로, 경기 선수로 바꾸는 곳: club_game.hpp)
+    std::string throws = "R"; // R, L
+    std::string bats = "R";   // R, L, S
+    std::string birthDate;    // YYYY-MM-DD (없으면 비움)
+    std::vector<std::pair<std::string, int>> batting;  // CON_L … LED
+    std::vector<std::pair<std::string, int>> pitching; // STF … VS_R (야수는 비어 있음)
+    double fastballKmh = 0.0;
+    std::vector<std::pair<std::string, int>> arsenal; // 구종 키와 숙련도
 
     bool CanPlay(std::string_view pos) const;
 };
@@ -92,6 +103,12 @@ struct Club
     std::map<std::string, int, std::less<>> owned; // 카드 id → 장수
     std::map<std::string, int, std::less<>> packs; // 아직 안 연 팩 (normal → 10)
     Lineup lineup;
+    std::map<std::string, int, std::less<>> cleared; // 도전 길: 구단(org) → 이긴 가장 높은 단계
+    int games = 0;      // 친 경기 수
+    int wins = 0;
+    int rotationSlot = 0; // 다음 경기 선발 순번
+    // 프로그램·컬렉션 (club_reward.hpp): pts:<길> 점수, m:<길>:<미션> 해낸 횟수, got:<보상> 받음, win:* 경기 누적
+    std::map<std::string, int, std::less<>> progress;
 };
 
 // 시작 팀: 고른 구단의 라이브 카드 중 스페셜 5장 + 베이스·노말 22장을 무작위로 (2026-12-20 사용자 결정), 시작 팩 일반 팩 10개.

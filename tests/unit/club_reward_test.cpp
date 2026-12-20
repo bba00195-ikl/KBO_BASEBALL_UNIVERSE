@@ -1,0 +1,211 @@
+#include "kbu/cards/club_reward.hpp"
+
+#include <gtest/gtest.h>
+
+#include <filesystem>
+
+namespace {
+
+using namespace kbu;
+using namespace kbu::cards;
+
+const std::filesystem::path kPack = std::filesystem::path(KBU_SOURCE_DIR) / "data/packs/kbo_2026";
+
+const Catalog& Cat()
+{
+    static const Catalog c = [] {
+        auto r = Catalog::Load(kPack);
+        EXPECT_TRUE(r.Ok());
+        return std::move(r).Value();
+    }();
+    return c;
+}
+
+const Season& S()
+{
+    static const Season s = [] {
+        auto r = LoadSeason(kPack, Cat());
+        EXPECT_TRUE(r.Ok()) << (r.Ok() ? "" : r.GetError().message);
+        return std::move(r).Value();
+    }();
+    return s;
+}
+
+Club Fresh()
+{
+    auto c = StartClub(Cat(), "kbo:team_lotte", "부산 갈매기", 0x18212B, "", 11);
+    EXPECT_TRUE(c.Ok());
+    return std::move(c).Value();
+}
+
+// 시즌 1 보상표가 문서와 같다 (docs/31 §17, §7.1, §7.2)
+TEST(Cards_Reward, SeasonMatchesTables)
+{
+    ASSERT_EQ(S().tracks.size(), 13u); // XP 길 1 + 시리즈 2 + 구단 10
+    const Track* xp = S().FindTrack("xp1");
+    ASSERT_NE(xp, nullptr);
+    EXPECT_EQ(xp->maxPoints, 500000);
+    ASSERT_EQ(xp->steps.size(), 8u);
+    EXPECT_EQ(xp->steps.back().choice.size(), 2u);
+    EXPECT_EQ(xp->steps[6].prize.pack, "chase1");
+    for (const char* id : {"prog:original82", "prog:newuniform27"}) {
+        const Track* t = S().FindTrack(id);
+        ASSERT_NE(t, nullptr);
+        int full = 0;
+        for (const Mission& m : t->missions) {
+            full += m.points * m.times;
+        }
+        EXPECT_EQ(full, 100) << id; // 미션을 다 하면 딱 100점
+        EXPECT_EQ(t->steps.size(), 6u);
+    }
+    for (const Track& t : S().tracks) {
+        if (t.kind == "team") {
+            EXPECT_FALSE(t.steps[3].prize.card.empty()) << t.id; // 타자 주장
+            EXPECT_FALSE(t.steps[5].prize.card.empty()) << t.id; // 투수 주장
+        }
+    }
+    ASSERT_EQ(S().collections.size(), 15u); // 구단 10 + 드림·나눔·전체 + 원년 + 새 유니폼
+    const Collection* lotte = S().FindCollection("live:kbo:team_lotte");
+    ASSERT_NE(lotte, nullptr);
+    EXPECT_GT(lotte->cards.size(), 40u);
+    EXPECT_EQ(Cat().Find(lotte->tiers[0].card)->nameKo, "전준호");
+    EXPECT_EQ(Cat().Find(S().FindCollection("live:all")->tiers[0].card)->nameKo, "이승엽");
+    EXPECT_EQ(S().FindCollection("original82")->tiers.size(), 3u);
+    EXPECT_EQ(CollectionNeed(S(), *S().FindCollection("newuniform27")), 25);
+}
+
+// XP 길: XP 가 차면 받고, 두 번 못 받고, 보스는 둘 중 하나만
+TEST(Cards_Reward, XpPathClaims)
+{
+    Club club = Fresh();
+    const Track& xp = *S().FindTrack("xp1");
+    EXPECT_FALSE(StepReady(club, xp, 0));
+    EXPECT_FALSE(ClaimStep(club, xp, 0).Ok());
+    club.xp = 15000;
+    ASSERT_TRUE(StepReady(club, xp, 0));
+    auto got = ClaimStep(club, xp, 0);
+    ASSERT_TRUE(got.Ok());
+    EXPECT_EQ(Cat().Find(got.Value())->nameKo, "박민");
+    EXPECT_EQ(club.owned[got.Value()], 1);
+    EXPECT_FALSE(ClaimStep(club, xp, 0).Ok());
+    club.xp = 500000;
+    const int packs = club.packs["chase1"];
+    ASSERT_TRUE(ClaimStep(club, xp, 6).Ok());
+    EXPECT_EQ(club.packs["chase1"], packs + 1);
+    EXPECT_FALSE(ClaimStep(club, xp, 7, "kbo:card:live27:p62404").Ok()); // 보스가 아닌 카드
+    auto boss = ClaimStep(club, xp, 7, xp.steps[7].choice[1]);
+    ASSERT_TRUE(boss.Ok());
+    EXPECT_EQ(Cat().Find(boss.Value())->nameKo, "벡");
+    EXPECT_FALSE(StepReady(club, xp, 7));
+}
+
+// 시리즈 프로그램: 이기면 점수, 시리즈 카드를 선발에 넣으면 더, 모으기 미션은 카드를 얻으면
+TEST(Cards_Reward, SeriesProgramPoints)
+{
+    Club club = Fresh();
+    const Track& prog = *S().FindTrack("prog:newuniform27");
+    RecordGame(club, Cat(), S(), false);
+    EXPECT_EQ(TrackPoints(club, prog), 0);
+    for (int i = 0; i < 7; ++i) {
+        RecordGame(club, Cat(), S(), true);
+    }
+    EXPECT_EQ(TrackPoints(club, prog), 20); // 아무 경기 이기기는 5번까지 4점
+    ASSERT_TRUE(StepReady(club, prog, 0));
+    auto first = ClaimStep(club, prog, 0);
+    ASSERT_TRUE(first.Ok());
+    EXPECT_EQ(Cat().Find(first.Value())->nameKo, "함덕주");
+
+    // 함덕주를 타순 첫 자리에 넣고 이기면 5점 더
+    club.lineup.order[0] = first.Value();
+    RecordGame(club, Cat(), S(), true);
+    EXPECT_EQ(TrackPoints(club, prog), 25);
+
+    // 새 유니폼 카드 4장을 가지면 15점
+    int added = 0;
+    for (const Card& c : Cat().Cards()) {
+        if (c.series == "newuniform27" && added < 3 && club.owned[c.id] == 0) {
+            club.owned[c.id] = 1;
+            ++added;
+        }
+    }
+    RefreshOwnMissions(club, Cat(), S());
+    EXPECT_EQ(TrackPoints(club, prog), 40);
+    RefreshOwnMissions(club, Cat(), S()); // 다시 세도 두 번 주지 않는다
+    EXPECT_EQ(TrackPoints(club, prog), 40);
+}
+
+// 구단 프로그램: 이기면 그 구단 카드를 넣은 장수의 절반. 60점 타자 주장
+TEST(Cards_Reward, TeamProgramCaptain)
+{
+    Club club = Fresh();
+    const Track& lotte = *S().FindTrack("team:kbo:team_lotte");
+    const Track& kia = *S().FindTrack("team:kbo:team_kia");
+    RecordGame(club, Cat(), S(), true);
+    const auto pts = TrackPoints(club, lotte);
+    EXPECT_GE(pts, 4); // 롯데 카드 8~10장 → 이기면 4~5점
+    EXPECT_LE(pts, 5);
+    EXPECT_EQ(TrackPoints(club, kia), 0); // 롯데 카드만 넣었으니 KIA 는 그대로
+    while (TrackPoints(club, lotte) < 60) {
+        RecordGame(club, Cat(), S(), true);
+    }
+    const auto coins = club.coins;
+    ASSERT_TRUE(ClaimStep(club, lotte, 0).Ok());
+    EXPECT_EQ(club.coins, coins + 500);
+    auto cap = ClaimStep(club, lotte, 3);
+    ASSERT_TRUE(cap.Ok());
+    EXPECT_EQ(Cat().Find(cap.Value())->series, "captain");
+    EXPECT_EQ(Cat().Find(cap.Value())->nameKo, "조성환");
+}
+
+// 컬렉션: 구단 카드를 다 가지면 레전드, 구단 다섯을 채우면 드림, 둘을 채우면 전체
+TEST(Cards_Reward, CollectionsChain)
+{
+    Club club = Fresh();
+    const Collection& lotte = *S().FindCollection("live:kbo:team_lotte");
+    const Collection& dream = *S().FindCollection("live:dream");
+    const Collection& all = *S().FindCollection("live:all");
+    EXPECT_LT(CollectionHave(club, S(), lotte), CollectionNeed(S(), lotte));
+    EXPECT_FALSE(ClaimTier(club, S(), lotte, 0).Ok());
+    for (const std::string& id : lotte.cards) {
+        club.owned[id] = 1;
+    }
+    ASSERT_TRUE(TierReady(club, S(), lotte, 0));
+    auto got = ClaimTier(club, S(), lotte, 0);
+    ASSERT_TRUE(got.Ok());
+    EXPECT_EQ(Cat().Find(got.Value())->nameKo, "전준호");
+    EXPECT_FALSE(ClaimTier(club, S(), lotte, 0).Ok());
+    EXPECT_EQ(CollectionHave(club, S(), dream), 1);
+    for (const Collection& c : S().collections) {
+        for (const std::string& id : c.cards) {
+            if (c.tab == "live") {
+                club.owned[id] = 1;
+            }
+        }
+    }
+    EXPECT_EQ(CollectionHave(club, S(), dream), 5);
+    EXPECT_EQ(CollectionHave(club, S(), all), 2);
+    auto top = ClaimTier(club, S(), all, 0);
+    ASSERT_TRUE(top.Ok());
+    EXPECT_EQ(Cat().Find(top.Value())->ovr, 99);
+    EXPECT_GE(ReadyCount(club, S()), 11); // 구단 9 + 드림 + 나눔 (롯데·전체는 받음)
+}
+
+// 받은 보상과 점수가 저장·불러오기 뒤에도 남는다
+TEST(Cards_Reward, ProgressIsSaved)
+{
+    Club club = Fresh();
+    for (int i = 0; i < 3; ++i) {
+        RecordGame(club, Cat(), S(), true);
+    }
+    club.xp = 20000;
+    ASSERT_TRUE(ClaimStep(club, *S().FindTrack("xp1"), 0).Ok());
+    const auto file = std::filesystem::temp_directory_path() / "kbu_reward_test.kbc";
+    ASSERT_TRUE(SaveClub(file, club).Ok());
+    auto back = LoadClub(file);
+    ASSERT_TRUE(back.Ok());
+    EXPECT_EQ(back.Value().progress, club.progress);
+    EXPECT_TRUE(StepClaimed(back.Value(), *S().FindTrack("xp1"), 0));
+    std::filesystem::remove(file);
+}
+
+} // namespace

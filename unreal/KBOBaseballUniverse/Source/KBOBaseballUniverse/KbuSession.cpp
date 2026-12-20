@@ -232,6 +232,35 @@ bool UKbuSession::StartFriendly(kbu::TeamId Away, kbu::TeamId Home, int32 InSide
 	return true;
 }
 
+bool UKbuSession::StartClubMatch(TSharedRef<FKbuMatch> Next, int32 InSide, const GameSetup* Setup, TFunction<void(FKbuMatch&)> Leave)
+{
+	if (Setup)
+	{
+		ControlConfig C;
+		if (InSide < 2)
+		{
+			C.pitching[InSide] = bPitch;
+			C.batting[InSide] = bBat;
+			C.tactics[InSide] = bTactics;
+			C.running[InSide] = bRunning;
+			C.clutchOnly = bClutchOnly;
+			C.pace = true;
+		}
+		if (!Next->Start(*Setup, C, Message))
+		{
+			Touch();
+			return false;
+		}
+	}
+	bLive = false;
+	Message.Reset();
+	bNight = FriendlyTime != 0;
+	Enter(Next, Setup ? InSide : 2);
+	bIntro = Setup && bShowIntro;
+	ClubLeave = MoveTemp(Leave);
+	return true;
+}
+
 void UKbuSession::EndIntro()
 {
 	bIntro = false;
@@ -440,12 +469,19 @@ void UKbuSession::LeaveMatch()
 	}
 	Hands.Reset();
 	Clip.Reset();
+	const bool bClub = static_cast<bool>(ClubLeave);
+	if (bClub)
+	{
+		const TFunction<void(FKbuMatch&)> Leave = MoveTemp(ClubLeave);
+		ClubLeave.Reset();
+		Leave(*Playing);
+	}
 	Playing.Reset();
 	if (bLive && Club)
 	{
 		Club->FinishLiveMatch();
 	}
-	Go(bLive || bPast ? EKbuScreen::Franchise : Drill ? EKbuScreen::Practice : EKbuScreen::Title);
+	Go(bClub ? EKbuScreen::DiamondClub : bLive || bPast ? EKbuScreen::Franchise : Drill ? EKbuScreen::Practice : EKbuScreen::Title);
 	bLive = false;
 	Drill.Reset();
 }

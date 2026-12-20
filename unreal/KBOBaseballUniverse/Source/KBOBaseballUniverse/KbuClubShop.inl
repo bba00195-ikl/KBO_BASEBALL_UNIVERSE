@@ -312,6 +312,12 @@ void SKbuUi::ClubOpenPack(const FString& Id)
 	O.Cards = std::move(Got).Value();
 	O.RevealAt.Init(ClubNotYet, static_cast<int32>(O.Cards.size()));
 	O.Sold = -1;
+	ClubBackTo = 3;
+	if (const kbu::cards::Season* Season = ClubSeason())
+	{
+		kbu::cards::RefreshOwnMissions(*R.Mine, *R.Cat, *Season); // 모으기 미션
+		ClubKeep();
+	}
 	ClubPage = 4;
 	bAnew = true;
 	Session->Touch();
@@ -425,13 +431,14 @@ TSharedRef<SWidget> SKbuUi::ClubOpenView()
 	const TSharedRef<SBorder> Go = SNew(SBorder).BorderImage(White()).Padding(FMargin(56, 15));
 	const TWeakPtr<SWidget> Self = Go;
 	Go->SetBorderBackgroundColor(TAttribute<FSlateColor>::CreateLambda([Self] { return FSlateColor(Hot(Self) ? Hex(KbuYellow) : Hex(0xDCE1E6)); }));
-	Go->SetContent(SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 24)).ColorAndOpacity(FSlateColor(KbuInk)).Text_Lambda([More, Pack]
+	Go->SetContent(SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 24)).ColorAndOpacity(FSlateColor(KbuInk)).Text_Lambda([More, Pack, BackTo_ = ClubBackTo]
 	{
 		if (!ClubAllShown())
 		{
 			return FText::FromString(TEXT("한 장 뒤집기"));
 		}
-		return FText::FromString(More > 0 ? FString::Printf(TEXT("%s 하나 더 열기 (남은 %d)"), *ClubPackKo(Pack), More) : FString(TEXT("상점으로")));
+		const int32 Back = BackTo_;
+		return FText::FromString(More > 0 && !Pack.IsEmpty() ? FString::Printf(TEXT("%s 하나 더 열기 (남은 %d)"), *ClubPackKo(Pack), More) : FString(Back == 8 ? TEXT("프로그램으로") : Back == 9 ? TEXT("컬렉션으로") : TEXT("상점으로")));
 	}));
 	const TFunction<void()> Run = [this, More, Pack]
 	{
@@ -439,13 +446,13 @@ TSharedRef<SWidget> SKbuUi::ClubOpenView()
 		{
 			ClubFlip(false);
 		}
-		else if (More > 0)
+		else if (More > 0 && !Pack.IsEmpty())
 		{
 			ClubOpenPack(Pack);
 		}
 		else
 		{
-			ClubPage = 3;
+			ClubPage = ClubBackTo;
 			bAnew = true;
 			Session->Touch();
 		}
@@ -489,12 +496,12 @@ TSharedRef<SWidget> SKbuUi::ClubOpenView()
 	bDark = true;
 	return Full(SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom)[Text(TEXT("팩 열기"), 32, FLinearColor::White, true)]
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(18, 0, 0, 5)[Text(ClubPackKo(Pack), 18, Hex(KbuYellow), true)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom)[Text(Pack.IsEmpty() ? TEXT("보상 받기") : TEXT("팩 열기"), 32, FLinearColor::White, true)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(18, 0, 0, 5)[Text(Pack.IsEmpty() ? FString(ClubBackTo == 9 ? TEXT("컬렉션 보상") : TEXT("프로그램 보상")) : ClubPackKo(Pack), 18, Hex(KbuYellow), true)]
 			+ SHorizontalBox::Slot().FillWidth(1.0f)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(0, 0, 10, 7)[Text(TEXT("가진 코인"), 16, Hex(0xAEB8C4), true)]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom)[Text(R.Mine ? FText::AsNumber(R.Mine->coins).ToString() : FString(), 36, FLinearColor::White, true)]]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 0)[Text(TEXT("레어 이상은 뒤집기 전에 테두리가 등급 색으로 빛납니다"), 15, Hex(0xAEB8C4))]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 0)[Text(Pack.IsEmpty() ? TEXT("받은 카드는 바로 보관함에 들어갔습니다 · 보상 카드는 팔 수 없습니다") : TEXT("레어 이상은 뒤집기 전에 테두리가 등급 색으로 빛납니다"), 15, Hex(0xAEB8C4))]
 		+ SVerticalBox::Slot().FillHeight(1.0f).VAlign(VAlign_Center).Padding(0, 0, 0, N <= 1 ? 30 : 0)[SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[SNew(SOverlay)
 				// 한 장 팩: 카드 뒤에 등급 색 둥근 빛
@@ -502,7 +509,7 @@ TSharedRef<SWidget> SKbuUi::ClubOpenView()
 					[SNew(SImage).Image(Picture(TEXT("club/soft_radial.png"))).ColorAndOpacity(FLinearColor(Hex(ClubTierColor[static_cast<int32>(O.Cards[0].tier)]).R, Hex(ClubTierColor[static_cast<int32>(O.Cards[0].tier)]).G, Hex(ClubTierColor[static_cast<int32>(O.Cards[0].tier)]).B, 0.42f))]]
 				+ SOverlay::Slot().HAlign(HAlign_Center)[Grid]]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, bMany ? 10 : 20, 0, 0)[SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 20, 0)[SNew(SBox).Visibility_Lambda([] { return ClubAllShown() ? EVisibility::Visible : EVisibility::Collapsed; })[Summary]]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 20, 0)[SNew(SBox).Visibility_Lambda([bPack = !Pack.IsEmpty()] { return bPack && ClubAllShown() ? EVisibility::Visible : EVisibility::Collapsed; })[Summary]]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Go]]]);
 }
 

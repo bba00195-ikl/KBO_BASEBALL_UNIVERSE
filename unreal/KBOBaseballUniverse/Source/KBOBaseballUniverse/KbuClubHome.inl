@@ -1,6 +1,7 @@
 // 다이아몬드 클럽 2차례: 시작하기·홈·내 팀 (docs/34 §4.1·4.2·4.5). KbuClubUi.inl 다음에 KbuUi.cpp 끝에서 불러 쓴다.
 
 #include "kbu/cards/club.hpp"
+#include "kbu/cards/club_reward.hpp"
 
 namespace
 {
@@ -77,6 +78,28 @@ bool ClubKeep()
 	}
 	IFileManager::Get().MakeDirectory(*FPaths::GetPath(R.File), true);
 	return kbu::cards::SaveClub(std::filesystem::path(*R.File), *R.Mine).Ok();
+}
+
+// 시즌 1 보상표 (카드 목록을 읽은 뒤 한 번)
+const kbu::cards::Season* ClubSeason()
+{
+	static TOptional<kbu::cards::Season> Season;
+	static bool bTried = false;
+	FClubRun& R = ClubRun();
+	if (!bTried && R.Cat)
+	{
+		bTried = true;
+		auto Got = kbu::cards::LoadSeason(std::filesystem::path(*FPaths::ConvertRelativePathToFull(FKbuCoreData::FindPackDirectory())), *R.Cat);
+		if (Got)
+		{
+			Season.Emplace(std::move(Got).Value());
+		}
+		else
+		{
+			R.Error = KbuToFString(Got.GetError().message);
+		}
+	}
+	return Season.GetPtrOrNull();
 }
 
 int32 ClubIndexOf(const std::string& Id)
@@ -239,7 +262,10 @@ TSharedRef<SWidget> SKbuUi::ClubScreen()
 		return ClubStart();
 	}
 	ClubShopTest();
-	return ClubPage == 1 ? ClubCards() : ClubPage == 2 ? ClubTeamPage() : ClubPage == 3 ? ClubShop() : ClubPage == 4 ? ClubOpenView() : ClubHome();
+	ClubGameTest();
+	ClubRewardTest();
+	return ClubPage == 1 ? ClubCards() : ClubPage == 2 ? ClubTeamPage() : ClubPage == 3 ? ClubShop() : ClubPage == 4 ? ClubOpenView()
+		: ClubPage == 5 ? ClubGames() : ClubPage == 6 ? ClubPrep() : ClubPage == 7 ? ClubResult() : ClubPage == 8 ? ClubPrograms() : ClubPage == 9 ? ClubCollections() : ClubHome();
 }
 
 bool SKbuUi::ClubBack()
@@ -254,10 +280,19 @@ bool SKbuUi::ClubBack()
 		Session->Touch();
 		return true;
 	}
-	if (ClubPage == 4) // 팩 열기 → 상점 (결과는 이미 저장)
+	if (ClubPage == 4) // 팩 열기 → 상점 (결과는 이미 저장). 보상 카드면 프로그램·컬렉션으로
 	{
-		ClubPage = 3;
+		ClubPage = ClubBackTo;
 		bAnew = true;
+		Session->Touch();
+		return true;
+	}
+	if (ClubPage == 6 || ClubPage == 7) // 준비·결과 → 경기 목록
+	{
+		ClubPage = 5;
+		ClubOutcome.Reset();
+		bAnew = true;
+		Session->Message.Reset();
 		Session->Touch();
 		return true;
 	}
@@ -300,6 +335,16 @@ bool SKbuUi::ClubPad(EKbuPad Key)
 		ClubMine = 1 - ClubMine;
 		Scrolls.Remove(TEXT("clubcards"));
 		bAnew = true;
+		Session->Touch();
+		return true;
+	}
+	if ((Key == EKbuPad::Prev || Key == EKbuPad::Next) && R.Mine.IsSet() && (ClubPage == 8 || ClubPage == 9)) // 프로그램·컬렉션 탭
+	{
+		int32& Which = ClubPage == 8 ? ClubProgTab : ClubColTab;
+		Which = (Which + (Key == EKbuPad::Next ? 1 : 2)) % 3;
+		Scrolls.Reset();
+		bAnew = true;
+		Session->Message.Reset();
 		Session->Touch();
 		return true;
 	}
@@ -510,11 +555,13 @@ TSharedRef<SWidget> SKbuUi::ClubHome()
 	auto Later = [S](const TCHAR* Said) { return TFunction<void()>([S, Said] { S->Message = Said; S->Touch(); }); };
 	TSharedRef<SVerticalBox> Menu = SNew(SVerticalBox);
 	auto Add = [&Menu](const TCHAR* Name, const TCHAR* Sub, const FString& Count, TFunction<void()> Run, bool bStart = false) { Menu->AddSlot().AutoHeight()[MenuItem(Name, Sub, Count, MoveTemp(Run), 86, bStart)]; };
-	Add(TEXT("경기"), TEXT("도전 길, 리그, 이벤트, 빠른 도전"), FString(), Later(TEXT("경기는 4차례에 만듭니다")), true);
+	Add(TEXT("경기"), TEXT("빠른 도전, 도전 길 (리그·이벤트는 곧)"), FString::Printf(TEXT("%d승"), Mine.wins), [this] { ClubPage = 5; Session->Message.Reset(); Session->Touch(); }, true);
 	Add(TEXT("내 팀"), TEXT("라인업, 수비 위치, 선발 투수, 불펜"), FString::Printf(TEXT("%.1f"), Score), [this] { ClubPage = 2; ClubEdit = -1; Session->Message.Reset(); Session->Touch(); });
 	Add(TEXT("카드"), TEXT("가진 카드와 모든 카드"), FString::Printf(TEXT("%d장"), Owned), [this] { ClubPage = 1; ClubMine = 1; Scrolls.Remove(TEXT("clubcards")); Session->Message.Reset(); Session->Touch(); });
-	Add(TEXT("프로그램"), TEXT("1회 XP 보상 길, 원년 1982, 구단 프로그램"), FString(), Later(TEXT("프로그램은 5차례에 만듭니다")));
-	Add(TEXT("컬렉션"), TEXT("라이브 시리즈, 원년 1982, 새 유니폼"), FString(), Later(TEXT("컬렉션은 5차례에 만듭니다")));
+	const kbu::cards::Season* Season = ClubSeason();
+	const int32 Ready = Season ? kbu::cards::ReadyCount(Mine, *Season) : 0;
+	Add(TEXT("프로그램"), TEXT("1회 XP 보상 길, 시리즈, 구단 프로그램"), Ready > 0 ? FString::Printf(TEXT("받기 %d"), Ready) : FString(), [this] { ClubPage = 8; Session->Message.Reset(); Session->Touch(); });
+	Add(TEXT("컬렉션"), TEXT("라이브 시리즈, 원년 1982, 새 유니폼"), FString(), [this] { ClubPage = 9; Session->Message.Reset(); Session->Touch(); });
 	Add(TEXT("상점"), TEXT("팩 사기, 받은 팩 열기"), Packs > 0 ? FString::Printf(TEXT("팩 %d"), Packs) : FString(), [this] { ClubPage = 3; ClubBuying.Reset(); Session->Message.Reset(); Session->Touch(); });
 	Add(TEXT("시장"), TEXT("카드 사고팔기, 시세"), FString(), Later(TEXT("시장은 6차례에 만듭니다")));
 	Add(TEXT("교환소"), TEXT("남는 카드를 교환 점수로"), FString(), Later(TEXT("교환소는 6차례에 만듭니다")));
@@ -551,11 +598,12 @@ TSharedRef<SWidget> SKbuUi::ClubHome()
 			+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(0, 0, 30, 0)[SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 4)[Text(TEXT("지금 열린 것"), 17, KbuInk, true)]
 				+ SVerticalBox::Slot().AutoHeight()[ClubDot(TEXT("1회 XP 보상 길"), FString::Printf(TEXT("%s XP"), *FText::AsNumber(Mine.xp).ToString()), true)]
-				+ SVerticalBox::Slot().AutoHeight()[ClubDot(TEXT("원년 1982 프로그램"), TEXT("0 / 100점"), true)]
-				+ SVerticalBox::Slot().AutoHeight()[ClubDot(TEXT("새 유니폼"), TEXT("2주차에 열림"), false)]]
+				+ SVerticalBox::Slot().AutoHeight()[ClubDot(TEXT("원년 1982 프로그램"), FString::Printf(TEXT("%d / 100점"), Season ? static_cast<int32>(kbu::cards::TrackPoints(Mine, *Season->FindTrack("prog:original82"))) : 0), true)]
+				+ SVerticalBox::Slot().AutoHeight()[ClubDot(TEXT("새 유니폼 프로그램"), FString::Printf(TEXT("%d / 100점"), Season ? static_cast<int32>(kbu::cards::TrackPoints(Mine, *Season->FindTrack("prog:newuniform27"))) : 0), true)]]
 			+ SHorizontalBox::Slot().FillWidth(1.0f)[SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 4)[Text(TEXT("가장 가까운 보상"), 17, KbuInk, true)]
-				+ SVerticalBox::Slot().AutoHeight()[ClubDot(TEXT("원년 1982 컬렉션 4장"), FString::Printf(TEXT("%d / 4 · 김용철"), Old), true)]
+				+ SVerticalBox::Slot().AutoHeight()[ClubDot(TEXT("받을 수 있는 보상"), Ready > 0 ? FString::Printf(TEXT("%d개 · 프로그램에서"), Ready) : FString(TEXT("없음")), Ready > 0)]
+				+ SVerticalBox::Slot().AutoHeight()[ClubDot(TEXT("원년 1982 컬렉션 4장"), FString::Printf(TEXT("%d / 4 · 김용철"), FMath::Min(Old, 4)), true)]
 				+ SVerticalBox::Slot().AutoHeight()[ClubDot(TEXT("코인"), FText::AsNumber(Mine.coins).ToString(), true)]
 				+ SVerticalBox::Slot().AutoHeight()[ClubDot(TEXT("교환 점수"), FText::AsNumber(Mine.exchangePoints).ToString(), true)]]], Hex(0xEBEFF3, 0.95f), FMargin(28, 20))];
 	return Stage(SNew(SVerticalBox)

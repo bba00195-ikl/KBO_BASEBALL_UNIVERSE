@@ -3,6 +3,8 @@
 #include "Widgets/SCompoundWidget.h"
 
 #include "KbuSession.h"
+#include "kbu/cards/club_game.hpp"
+#include "kbu/cards/club_reward.hpp"
 
 class SBox;
 class SScrollBox;
@@ -142,6 +144,20 @@ private:
 	void ClubFlip(bool bAll);
 	bool ClubOpenPad(EKbuPad Key);
 	void ClubShopTest();                              // 화면 확인용 명령줄
+	TSharedRef<SWidget> ClubGames();                  // 경기 고르기: 빠른 도전, 도전 길 10개
+	TSharedRef<SWidget> ClubPrep();                   // 경기 전 준비: 내 팀 대 상대, 경기 방식
+	TSharedRef<SWidget> ClubResult();                 // 결과와 받은 보상
+	void ClubPickGame(int32 Kind, const FString& Org, int32 Stage); // 상대 덱을 만들고 준비 화면으로
+	void ClubPlay(int32 How);                         // 0 직접 플레이, 1 관전, 2 자동 결과
+	void ClubGameTest();                              // 화면 확인용 명령줄
+	TSharedRef<SWidget> ClubPrograms();               // 프로그램: XP 보상 길·시리즈·구단 (KbuClubProgram.inl)
+	TSharedRef<SWidget> ClubCollections();            // 컬렉션: 라이브·원년 1982·새 유니폼
+	TSharedRef<SWidget> ClubCollectionLook(const kbu::cards::Collection& C, int32 Tier, int32 State);
+	TSharedRef<SWidget> ClubPrizeLook(const kbu::cards::Prize& P, const FString& Head, const FString& Note, int32 State);
+	void ClubReveal(const std::string& CardId, int32 BackTo); // 받은 카드 한 장 뒤집기
+	void ClubClaim(const FString& TrackId, int32 Step, const FString& Choice);
+	void ClubClaimTier(const FString& CollectionId, int32 Tier);
+	void ClubRewardTest();                            // 화면 확인용 명령줄
 	bool ClubBack();                                  // B: 한 단계 뒤로. 타이틀로 가야 하면 false
 	bool ClubPad(EKbuPad Key);
 	TSharedRef<SWidget> PracticeRoom(); // 연습 설정
@@ -309,7 +325,7 @@ private:
 	int32 ClubTeam = 0;
 	int32 ClubSort = 0;
 	int32 ClubMine = 1; // 0 모든 카드, 1 가진 카드
-	int32 ClubPage = 0; // 0 홈, 1 카드, 2 내 팀, 3 상점, 4 팩 열기
+	int32 ClubPage = 0; // 0 홈, 1 카드, 2 내 팀, 3 상점, 4 팩 열기, 5 경기, 6 경기 전, 7 결과, 8 프로그램, 9 컬렉션
 	FString ClubBuying; // 상점에서 사기 확인 중인 팩
 	int32 ClubView = 0; // 내 팀: 0 필드(타순), 1 로테이션(투수)
 	int32 ClubEdit = -1; // 내 팀에서 바꾸는 자리: 0~8 타순, 9~13 후보, 14~18 선발, 19~26 불펜
@@ -317,6 +333,30 @@ private:
 	int32 ClubPickColor = 0;
 	int32 ClubPickStadium = 0;
 	FString ClubName;
+	int32 ClubBackTo = 3;  // 팩 열기·보상 뒤집기를 다 본 뒤 돌아갈 곳 (3 상점, 8 프로그램, 9 컬렉션)
+	int32 ClubProgTab = 0; // 프로그램: 0 XP 보상 길, 1 시리즈, 2 구단
+	int32 ClubColTab = 0;  // 컬렉션: 0 라이브, 1 원년 1982, 2 새 유니폼
+	int32 ClubKind = 0;  // 경기: 0 빠른 도전, 1 도전 길
+	FString ClubPath;    // 도전 길 구단 (org)
+	int32 ClubStage = 1;
+	FString ClubOppTeam; // 상대 덱의 구단
+	TOptional<kbu::cards::Opponent> ClubOpp;
+	struct FClubOutcome
+	{
+		bool bWon = false;
+		bool bTie = false;
+		bool bAuto = false;
+		bool bChallenge = false;
+		int32 Mine = 0;
+		int32 Their = 0;
+		int32 Innings = 0;
+		int32 Stage = 0;
+		FString Title;
+		FString Opp;
+		kbu::cards::GameReward Reward;
+		TArray<TPair<FString, int32>> Gains; // 오른 프로그램 점수 (길 이름, 점수)
+	};
+	TOptional<FClubOutcome> ClubOutcome;
 
 	ETab Tab = ETab::Home;
 	ETab BuiltTab = ETab::Home;

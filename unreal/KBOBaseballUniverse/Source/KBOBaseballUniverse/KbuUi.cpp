@@ -1476,8 +1476,10 @@ const FSlateBrush* SKbuUi::Logo(TeamId T, bool bBig) const
 	{
 		return nullptr;
 	}
-	const auto& Unit = Data->Pack.GetTeam(T);
-	const FString Id = KbuToFString((Unit.parent.IsValid() ? Data->Pack.GetTeam(Unit.parent) : Unit).sourceId).Replace(TEXT("kbo:"), TEXT(""));
+	const auto Playing = Session->Match(); // 다이아몬드 클럽 경기는 빌린 구단 칸의 로고 id 를 바꿔 둔다
+	const auto& Teams = Playing && T.value < Playing->Pack().teams.size() ? Playing->Pack() : Data->Pack;
+	const auto& Unit = Teams.GetTeam(T);
+	const FString Id = KbuToFString((Unit.parent.IsValid() ? Teams.GetTeam(Unit.parent) : Unit).sourceId).Replace(TEXT("kbo:"), TEXT(""));
 	TUniquePtr<FPair>& Kept = Cache.FindOrAdd(Id);
 	if (!Kept)
 	{
@@ -9317,3 +9319,5 @@ TSharedRef<SWidget> SKbuUi::Commentary()
 #include "KbuClubUi.inl"
 #include "KbuClubHome.inl"
 #include "KbuClubShop.inl"
+#include "KbuClubGame.inl"
+#include "KbuClubProgram.inl"

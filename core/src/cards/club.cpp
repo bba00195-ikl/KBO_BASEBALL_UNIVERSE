@@ -135,8 +135,42 @@ Result<Catalog> Catalog::Load(const std::filesystem::path& packDir)
                 card.acquireType = Str(got, "type");
                 card.acquirePack = Str(got, "pack");
             }
+            if (yyjson_val* col = yyjson_obj_get(c, "collection"); yyjson_is_obj(col)) {
+                card.collectionType = Str(col, "type");
+                card.collectionTeam = Str(col, "teamId");
+            }
             if (yyjson_val* pit = yyjson_obj_get(c, "pitching"); yyjson_is_obj(pit)) {
                 card.stamina = Int(pit, "STA");
+            }
+            card.throws = Str(c, "throws");
+            card.bats = Str(c, "bats");
+            card.birthDate = Str(c, "birthDate");
+            auto Block = [&](const char* name, std::vector<std::pair<std::string, int>>& out) {
+                yyjson_val* b = yyjson_obj_get(c, name);
+                std::size_t bi = 0;
+                std::size_t bn = 0;
+                yyjson_val* bk = nullptr;
+                yyjson_val* bv = nullptr;
+                if (yyjson_is_obj(b)) {
+                    yyjson_obj_foreach(b, bi, bn, bk, bv)
+                    {
+                        out.emplace_back(yyjson_get_str(bk), static_cast<int>(yyjson_get_num(bv)));
+                    }
+                }
+            };
+            Block("batting", card.batting);
+            Block("pitching", card.pitching);
+            if (yyjson_val* kmh = yyjson_obj_get(c, "fastballKmh"); yyjson_is_num(kmh)) {
+                card.fastballKmh = yyjson_get_num(kmh);
+            }
+            if (yyjson_val* ars = yyjson_obj_get(c, "arsenal"); yyjson_is_arr(ars)) {
+                std::size_t ai = 0;
+                std::size_t an = 0;
+                yyjson_val* a = nullptr;
+                yyjson_arr_foreach(ars, ai, an, a)
+                {
+                    card.arsenal.emplace_back(Str(a, "type"), Int(a, "proficiency"));
+                }
             }
             if (card.id.empty() || out.index.contains(card.id)) {
                 return MakeError(ErrorCode::ValidationError, "카드 id 가 비었거나 겹침: " + card.id);
@@ -442,6 +476,17 @@ Status SaveClub(const std::filesystem::path& file, const Club& club)
     for (const auto& [id, count] : club.packs) {
         yyjson_mut_obj_add_int(d, packs, yyjson_mut_strcpy(d, id.c_str())->uni.str, count);
     }
+    yyjson_mut_val* cleared = yyjson_mut_obj_add_obj(d, root, "cleared");
+    for (const auto& [id, stage] : club.cleared) {
+        yyjson_mut_obj_add_int(d, cleared, yyjson_mut_strcpy(d, id.c_str())->uni.str, stage);
+    }
+    yyjson_mut_obj_add_int(d, root, "games", club.games);
+    yyjson_mut_obj_add_int(d, root, "wins", club.wins);
+    yyjson_mut_obj_add_int(d, root, "rotationSlot", club.rotationSlot);
+    yyjson_mut_val* progress = yyjson_mut_obj_add_obj(d, root, "progress");
+    for (const auto& [id, count] : club.progress) {
+        yyjson_mut_obj_add_int(d, progress, yyjson_mut_strcpy(d, id.c_str())->uni.str, count);
+    }
     yyjson_mut_val* lineup = yyjson_mut_obj_add_obj(d, root, "lineup");
     auto Add = [d, lineup](const char* key, const auto& list) {
         yyjson_mut_val* arr = yyjson_mut_obj_add_arr(d, lineup, key);
@@ -505,6 +550,17 @@ Result<Club> LoadClub(const std::filesystem::path& file)
     yyjson_obj_foreach(yyjson_obj_get(root, "packs"), i, n, key, val)
     {
         club.packs[yyjson_get_str(key)] = static_cast<int>(yyjson_get_sint(val));
+    }
+    yyjson_obj_foreach(yyjson_obj_get(root, "cleared"), i, n, key, val)
+    {
+        club.cleared[yyjson_get_str(key)] = static_cast<int>(yyjson_get_sint(val));
+    }
+    club.games = Int(root, "games");
+    club.wins = Int(root, "wins");
+    club.rotationSlot = Int(root, "rotationSlot");
+    yyjson_obj_foreach(yyjson_obj_get(root, "progress"), i, n, key, val)
+    {
+        club.progress[yyjson_get_str(key)] = static_cast<int>(yyjson_get_sint(val));
     }
     yyjson_val* lineup = yyjson_obj_get(root, "lineup");
     auto Read = [lineup](const char* name, auto& list) {

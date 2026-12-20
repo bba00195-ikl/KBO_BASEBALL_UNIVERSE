@@ -89,6 +89,146 @@ const FParkLook& LookOf(const kbu::domain::Stadium& S)
 #include "KbuDaejeonSeats.inl"
 #include "KbuGwangjuSeats.inl"
 
+namespace
+{
+FLinearColor Hex(const TCHAR* S) { return FLinearColor(FColor::FromHex(S)); }
+
+// 타순 화면은 높이 900에 맞춰 짰다: 위젯 크기를 높이 900으로 바꾸고 그만큼 줄여 실제 크기는 그대로
+void FitBoard(UWidgetComponent* Screen)
+{
+	const FVector2D Size = Screen->GetDrawSize();
+	const double K = 900.0 / FMath::Max(Size.Y, 1.0);
+	Screen->SetDrawSize(Size * K);
+	Screen->SetRelativeScale3D(Screen->GetRelativeScale3D() / K);
+}
+
+// 구장별 전광판 타순 화면 (2024~2026 실제 사진을 따라). Kind = AKbuStadium::Kind, Size = 위젯 크기
+FKbuBoardLook ParkBoard(int32 Kind, const FVector2D& Size)
+{
+	FKbuBoardLook L;
+	L.Aspect = float(Size.X / FMath::Max(Size.Y, 1.0));
+	switch (Kind)
+	{
+	case 1: // 잠실: 맨 위 이닝 점수, 원정 왼쪽·홈 오른쪽, 가운데 투수와 타자, 검정·진홍
+	case 2: // New잠실도 같은 화면
+		L.Art = TEXT("jamsil.jpg");
+		L.Score = EKbuBoardScore::Top;
+		L.bPitcher = true;
+		L.Back = Hex(TEXT("0A0507"));
+		L.Panel = Hex(TEXT("2A0A12"));
+		L.PanelLine = Hex(TEXT("8A1832"));
+		L.CardBack = Hex(TEXT("1E0610"));
+		L.Label = Hex(TEXT("FF6E96"));
+		L.Mark = Hex(TEXT("FF9A3C"));
+		L.ArmMark = Hex(TEXT("FFB43C"));
+		L.Sky = Hex(TEXT("F2F2F2"));
+		break;
+	case 3: // 랜더스필드 빅보드: 빨강·검정, 아래 이닝 점수
+		L.Art = TEXT("landers.jpg");
+		L.Side = 0.22f;
+		L.Middle = 0.56f;
+		L.Back = Hex(TEXT("070506"));
+		L.Panel = Hex(TEXT("2E0A0C"));
+		L.PanelLine = Hex(TEXT("B01E24"));
+		L.CardBack = Hex(TEXT("200608"));
+		L.Head = Hex(TEXT("FFFFFF"));
+		L.Label = Hex(TEXT("FFC24A"));
+		L.Number = Hex(TEXT("FFD24A"));
+		break;
+	case 4: // 대구: 홈(삼성) 왼쪽, 가운데 위 투수·아래 이닝 점수, 파랑
+		L.Art = TEXT("daegu.jpg");
+		L.Side = 0.24f;
+		L.Middle = 0.52f;
+		L.bHomeLeft = true;
+		L.Score = EKbuBoardScore::CenterBottom;
+		L.bPitcher = true;
+		L.bBand = false;
+		L.Back = Hex(TEXT("030A1E"));
+		L.Panel = Hex(TEXT("0C2A6E"));
+		L.PanelLine = Hex(TEXT("3C6EC8"));
+		L.CardBack = Hex(TEXT("0A3080"));
+		L.Sky = Hex(TEXT("FFD21E"));
+		L.Label = Hex(TEXT("9CD8FF"));
+		L.Mark = Hex(TEXT("FFD21E"));
+		L.Number = Hex(TEXT("FFFFFF"));
+		break;
+	case 6: // 고척: 원정 왼쪽, 가운데 아래 이닝 점수, 버건디·마젠타
+		L.Art = TEXT("gocheok.jpg");
+		L.Score = EKbuBoardScore::CenterBottom;
+		L.Back = Hex(TEXT("0A0507"));
+		L.Panel = Hex(TEXT("3A0A22"));
+		L.PanelLine = Hex(TEXT("B0285E"));
+		L.CardBack = Hex(TEXT("4A0A2C"));
+		L.Label = Hex(TEXT("FF8CC0"));
+		L.ArmMark = Hex(TEXT("FF3C96"));
+		L.Mark = Hex(TEXT("FFB4D8"));
+		L.Number = Hex(TEXT("FFFFFF"));
+		break;
+	case 7: // 수원: 맨 위 이닝 점수, 왼쪽 수비 배치도(수비 팀), 가운데 투수와 타자, 오른쪽 원정 타순, 파랑·하늘
+		L.Art = TEXT("suwon.jpg");
+		L.Score = EKbuBoardScore::Top;
+		L.LeftPane = EKbuBoardPane::Defense;
+		L.bPitcher = true;
+		L.Back = Hex(TEXT("05070E"));
+		L.Panel = Hex(TEXT("1A3C9A"));
+		L.PanelLine = Hex(TEXT("6CB4FF"));
+		L.CardBack = Hex(TEXT("0A1640"));
+		L.Field = Hex(TEXT("0E1426"));
+		L.Head = Hex(TEXT("FFFFFF"));
+		L.Label = Hex(TEXT("9CD8FF"));
+		L.Sky = Hex(TEXT("FFD24A"));
+		L.Number = Hex(TEXT("FFFFFF"));
+		break;
+	case 8: // 대전: 왼쪽 원정 타순, 가운데 주황 사선, 오른쪽 수비 배치도, 가운데 아래 이닝 점수
+		L.Art = TEXT("daejeon.jpg");
+		L.Score = EKbuBoardScore::CenterBottom;
+		L.RightPane = EKbuBoardPane::Defense;
+		L.Back = Hex(TEXT("080605"));
+		L.Panel = Hex(TEXT("1A1410"));
+		L.PanelLine = Hex(TEXT("FF6A00"));
+		L.CardBack = Hex(TEXT("3A1600"));
+		L.Head = Hex(TEXT("FF7A14"));
+		L.Label = Hex(TEXT("FF8A28"));
+		L.Field = Hex(TEXT("15120F"));
+		L.ArmMark = Hex(TEXT("FF7A14"));
+		L.Number = Hex(TEXT("FF7A14"));
+		break;
+	case 9: // 창원: 왼쪽 원정 타순(OPS), 가운데 청록, 오른쪽 수비 배치도, 아래 이닝 점수와 큰 볼카운트
+		L.Art = TEXT("changwon.jpg");
+		L.Stat = TEXT("OPS");
+		L.RightPane = EKbuBoardPane::Defense;
+		L.bBand = false;
+		L.Back = Hex(TEXT("03070F"));
+		L.Panel = Hex(TEXT("0A1A33"));
+		L.PanelLine = Hex(TEXT("1EA0A8"));
+		L.CardBack = Hex(TEXT("06303A"));
+		L.Label = Hex(TEXT("D8B46A"));
+		L.Mark = Hex(TEXT("3CE0E8"));
+		L.Field = Hex(TEXT("0C2440"));
+		L.Number = Hex(TEXT("D8B46A"));
+		break;
+	case 10: // 광주: 홈(KIA) 왼쪽, 가운데 위 이닝 점수·아래 투수, 빨강·검정
+		L.Art = TEXT("gwangju.jpg");
+		L.bHomeLeft = true;
+		L.Score = EKbuBoardScore::CenterTop;
+		L.bPitcher = true;
+		L.bBand = false;
+		L.Back = Hex(TEXT("060404"));
+		L.Panel = Hex(TEXT("1E0A0A"));
+		L.PanelLine = Hex(TEXT("D01E24"));
+		L.CardBack = Hex(TEXT("2A0606"));
+		L.Label = Hex(TEXT("FF6A5A"));
+		break;
+	default: // 사직: 남색 칸, 가운데 남색 바탕에 빨간 붓자국, 원정 왼쪽·롯데 오른쪽, 아래 투구 띠와 이닝 점수
+		L.Art = TEXT("sajik.jpg");
+		L.Side = 0.235f;
+		L.Middle = 0.53f;
+		break;
+	}
+	return L;
+}
+} // namespace
+
 template <typename T>
 T* Asset(const FString& Path) // 없으면 nullptr: 그때는 기본 도형으로 그린다
 {
@@ -830,9 +970,10 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		Screen->SetDrawSize(FVector2D(2060.0, 942.0));
 		Screen->SetRelativeLocationAndRotation(FVector(GwangjuBoard[0], GwangjuBoard[1], GwangjuBoard[2]) + FRotator(0.0, GwangjuBoard[3], 0.0).Vector() * 5.0, FRotator(0.0, GwangjuBoard[3], 0.0));
 		Screen->SetRelativeScale3D(FVector(3500.0 / 2060.0));
+		FitBoard(Screen);
 		if (!Screen->GetSlateWidget())
 		{
-			Screen->SetSlateWidget(MakeKbuBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), true));
+			Screen->SetSlateWidget(MakeKbuLineupBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), ParkBoard(Kind, Screen->GetDrawSize())));
 		}
 		return;
 	}
@@ -841,9 +982,10 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		Screen->SetDrawSize(FVector2D(2060.0, 876.0));
 		Screen->SetRelativeLocationAndRotation(FVector(DaejeonBoard[0], DaejeonBoard[1], DaejeonBoard[2]) + FRotator(0.0, DaejeonBoard[3], 0.0).Vector() * 5.0, FRotator(0.0, DaejeonBoard[3], 0.0));
 		Screen->SetRelativeScale3D(FVector(4000.0 / 2060.0));
+		FitBoard(Screen);
 		if (!Screen->GetSlateWidget())
 		{
-			Screen->SetSlateWidget(MakeKbuBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), true));
+			Screen->SetSlateWidget(MakeKbuLineupBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), ParkBoard(Kind, Screen->GetDrawSize())));
 		}
 		return;
 	}
@@ -852,9 +994,10 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		Screen->SetDrawSize(FVector2D(1846.0, 593.0));
 		Screen->SetRelativeLocationAndRotation(FVector(SuwonBoard[0], SuwonBoard[1], SuwonBoard[2]) + FRotator(0.0, SuwonBoard[3], 0.0).Vector() * 5.0, FRotator(0.0, SuwonBoard[3], 0.0));
 		Screen->SetRelativeScale3D(FVector(2800.0 / 1846.0));
+		FitBoard(Screen);
 		if (!Screen->GetSlateWidget())
 		{
-			Screen->SetSlateWidget(MakeKbuBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), true));
+			Screen->SetSlateWidget(MakeKbuLineupBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), ParkBoard(Kind, Screen->GetDrawSize())));
 		}
 		return;
 	}
@@ -863,9 +1006,10 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		Screen->SetDrawSize(FVector2D(2068.0, 586.0));
 		Screen->SetRelativeLocationAndRotation(FVector(13910.0, 0.0, 2908.0), FRotator(0.0, 180.0, 0.0));
 		Screen->SetRelativeScale3D(FVector(1796.0 / 586.0));
+		FitBoard(Screen);
 		if (!Screen->GetSlateWidget())
 		{
-			Screen->SetSlateWidget(MakeKbuBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), true, true));
+			Screen->SetSlateWidget(MakeKbuLineupBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), ParkBoard(Kind, Screen->GetDrawSize())));
 		}
 		return;
 	}
@@ -874,9 +1018,10 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		Screen->SetDrawSize(FVector2D(1846.0, 1046.0));
 		Screen->SetRelativeLocationAndRotation(FVector(11938.0, 5999.0, 2660.0), FRotator(0.0, -135.0, 0.0));
 		Screen->SetRelativeScale3D(FVector(3600.0 / 1846.0));
+		FitBoard(Screen);
 		if (!Screen->GetSlateWidget())
 		{
-			Screen->SetSlateWidget(MakeKbuTallBoard(GetGameInstance()->GetSubsystem<UKbuSession>()));
+			Screen->SetSlateWidget(MakeKbuLineupBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), ParkBoard(Kind, Screen->GetDrawSize())));
 		}
 		return;
 	}
@@ -885,9 +1030,10 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		Screen->SetDrawSize(FVector2D(1846.0, 1046.0));
 		Screen->SetRelativeLocationAndRotation(FVector(14594.0, 0.0, 2360.0), FRotator(0.0, 180.0, 0.0));
 		Screen->SetRelativeScale3D(FVector(1.0, 3310.0 / 1846.0, 1800.0 / 1046.0));
+		FitBoard(Screen);
 		if (!Screen->GetSlateWidget())
 		{
-			Screen->SetSlateWidget(MakeKbuTallBoard(GetGameInstance()->GetSubsystem<UKbuSession>()));
+			Screen->SetSlateWidget(MakeKbuLineupBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), ParkBoard(Kind, Screen->GetDrawSize())));
 		}
 		return;
 	}
@@ -896,9 +1042,10 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		Screen->SetDrawSize(FVector2D(1846.0, 865.0));
 		Screen->SetRelativeLocationAndRotation(FVector(13006.0, 0.0, 2030.0), FRotator(0.0, 180.0, 0.0));
 		Screen->SetRelativeScale3D(FVector(3500.0 / 1846.0));
+		FitBoard(Screen);
 		if (!Screen->GetSlateWidget())
 		{
-			Screen->SetSlateWidget(MakeKbuBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), true));
+			Screen->SetSlateWidget(MakeKbuLineupBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), ParkBoard(Kind, Screen->GetDrawSize())));
 		}
 		return;
 	}
@@ -907,9 +1054,10 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		Screen->SetDrawSize(FVector2D(1600.0, 586.0));
 		Screen->SetRelativeLocationAndRotation(FVector(14900.0, 0.0, 2760.0), FRotator(0.0, 180.0, 0.0));
 		Screen->SetRelativeScale3D(FVector(2200.0 / 1600.0));
+		FitBoard(Screen);
 		if (!Screen->GetSlateWidget())
 		{
-			Screen->SetSlateWidget(MakeKbuBoard(GetGameInstance()->GetSubsystem<UKbuSession>()));
+			Screen->SetSlateWidget(MakeKbuLineupBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), ParkBoard(Kind, Screen->GetDrawSize())));
 		}
 		return;
 	}
@@ -918,17 +1066,19 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		Screen->SetDrawSize(FVector2D(1600.0, 586.0));
 		Screen->SetRelativeLocationAndRotation(FVector(13908.0, 0.0, 906.0), FRotator(0.0, 180.0, 0.0));
 		Screen->SetRelativeScale3D(FVector(1.25));
+		FitBoard(Screen);
 		if (!Screen->GetSlateWidget())
 		{
-			Screen->SetSlateWidget(MakeKbuBoard(GetGameInstance()->GetSubsystem<UKbuSession>()));
+			Screen->SetSlateWidget(MakeKbuLineupBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), ParkBoard(Kind, Screen->GetDrawSize())));
 		}
 		return;
 	}
 	Screen->SetDrawSize(FVector2D(1846.0, 586.0)); // 실제 화면 31.2m x 9.9m
 	Screen->SetRelativeLocationAndRotation(FVector(13965.0, 0.0, 1825.0), FRotator(0.0, 180.0, 0.0));
 	Screen->SetRelativeScale3D(FVector(990.0 / 586.0));
+	FitBoard(Screen);
 	if (!Screen->GetSlateWidget())
 	{
-		Screen->SetSlateWidget(MakeKbuBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), true));
+		Screen->SetSlateWidget(MakeKbuLineupBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), ParkBoard(Kind, Screen->GetDrawSize())));
 	}
 }

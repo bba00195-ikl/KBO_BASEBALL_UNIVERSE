@@ -2,6 +2,7 @@
 
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
+#include "Components/WidgetComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
@@ -520,6 +521,19 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 		From = Seat.From;
 		To = Seat.To;
 		Fov = Seat.Fov;
+		if (Tour == 99 && Park && Park->BoardScreen()) // 화면 확인용: 전광판 정면 (구장마다 전광판 화면 자리에서 계산)
+		{
+			const UWidgetComponent* Board = Park->BoardScreen();
+			const FVector Center = Board->GetComponentLocation();
+			const double Width = Board->GetDrawSize().X * Board->GetComponentScale().Y;
+			Fov = 55.0;
+			const double Height = Board->GetDrawSize().Y * Board->GetComponentScale().Z;
+			const double Half = FMath::Tan(FMath::DegreesToRadians(Fov * 0.5));
+			const double Distance = FMath::Max(Width * 0.5 / Half / 0.72, Height * 0.5 / (Half * 9.0 / 16.0) / 0.6);
+			const double Lift = Width / Height > 2.2 ? Height * 0.16 : 0.0; // 낮고 긴 전광판은 아래 안내 띠에 가리지 않게 화면 위쪽에
+			From = Center + Board->GetForwardVector() * Distance - FVector(0.0, 0.0, Distance * 0.12 + Lift);
+			To = Center - FVector(0.0, 0.0, Lift);
+		}
 		static const float Zoom = [] { float Z = 1.0f; FParse::Value(FCommandLine::Get(), TEXT("KbuZoom="), Z); return FMath::Max(Z, 1.0f); }(); // 화면 확인용: 같은 자리에서 당겨 보기
 		if (Zoom > 1.0f)
 		{

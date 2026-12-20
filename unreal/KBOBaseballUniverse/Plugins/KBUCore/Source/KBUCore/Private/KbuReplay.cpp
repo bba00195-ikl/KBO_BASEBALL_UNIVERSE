@@ -617,7 +617,8 @@ void FKbuReplay::Check(const GameEvent& E)
 		return; // 이 이벤트가 상태를 정한다
 	}
 	const EventSnapshot& S = E.snap;
-	const bool bBases = S.outs >= 3 || State.Bases == S.bases; // 3아웃 뒤의 주자는 코어가 옮기지 않는다
+	// 3아웃 뒤, 끝내기로 경기가 끝난 뒤의 주자는 코어가 옮기지 않는다 (끝내기 때 남은 주자는 코어 스냅샷에서 빠진다)
+	const bool bBases = S.outs >= 3 || E.type == EventType::GameEnd || State.Bases == S.bases;
 	if (State.Inning != S.inning || State.bTop != (S.half == Half::Top) || State.Outs != S.outs || State.Balls != S.balls ||
 		State.Strikes != S.strikes || State.Score[0] != S.scoreAway || State.Score[1] != S.scoreHome || !bBases)
 	{

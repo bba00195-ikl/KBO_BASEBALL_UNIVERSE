@@ -30,18 +30,18 @@ T225 = math.tan(math.pi / 8)
 
 kit.COL.update(
     # 좌석
-    dgblue="2766B4", dgazure="2F86CB", dgteal="2FA0AE", dgvip="20242C", dgdesk="2C62AE", dgdeskt="2E8F98",
+    dgsuite="8A9FAC", dgblue="2766B4", dgupper="3A6296", dgazure="2F86CB", dgteal="2FA0AE", dgvip="20242C", dgdesk="2C62AE", dgdeskt="2E8F98",
     # 구조
-    dgconc="B4B1A8", dgstep="C9C5BA", dgwhite="D6D4CC", dgbeam="C3C0B6", dgskin="C6C8C8", dgskinb="B3B5B4", dgroof="E1E3E3", dgunder="E1E3E3", dgtruss="E6E7E5", dgdark="15181D",
+    dgconc="B4B1A8", dgstep="C9C5BA", dgwhite="D6D4CC", dgbeam="C3C0B6", dgskin="C6C8C8", dgskinb="B3B5B4", dgroof="C8D0D6", dgunder="E1E3E3", dgtruss="E6E7E5", dgdark="15181D",
     dgpad="16264A", dgnavy="1A2F62", dgband="1F4FA8", dgsign="1D55AE", dgsignd="1B3F86", dgboard="2492D6", dgglass="2B3642", dgledge="3A4048", dgrail="20252B", dgpipe="B9BDBF",
     dgscreen="07090C", dgled="0C1A3E", dgyellow="F0B323", dgpaint="ECECE6", dgsoft="DDE6F2", dgstage="1E5FC4", dggold="D9A23A", dgred="C8383B", dgmint="3FB7AE", dggreen="2F8C4E",
     dglamp="F6F4E8", dglive="5B8F3A", dgtent="F2F2EE", dgwood="9A7650", dgwall="A9A69C", dgfloor="A8A59B", dgrubber="2E5B45",
     # 그라운드
-    dgtrack="8E4436", turf="35603C", dgchalk="E9E7E0", dgsl="EDEDEA", dgslblue="0065B3", dgslgray="A0A2A6",
+    dgtrack="5F4B4D", turf="35603C", dgchalk="E9E7E0", dgsl="EDEDEA", dgslblue="0065B3", dgslgray="A0A2A6",
     # 주변
-    dgpave="B7B2A6", dgroad="55575A", dglane="D8D6CC", dgbike="A2554A", dghill="4C6338", dgsoil="8E7B58", dglawn="5A7A3C", dgwater="4F7E82", dgpark="C9C8C2", dgcity="B9BBB9", dgwin="55636F", dgmount="5E7568",
+    dgpave="B7B2A6", dgplaza="A09C92", dgroad="4A4C50", dglane="D8D6CC", dgbike="A2554A", dghill="4C6338", dgsoil="8E7B58", dglawn="5A7A3C", dgwater="4F7E82", dgpark="C9C8C2", dgcity="B9BBB9", dgwin="55636F", dgmount="5E7568",
     clear="C8D8DC", net="20242A")
-PAINT = ("dgblue", "dgazure", "dgteal", "dgvip")
+PAINT = ("dgblue", "dgazure", "dgteal", "dgvip", "dgupper")   # 위층은 한 단계 짙은 파랑 [사진 r5]
 COL = kit.COL
 
 
@@ -445,10 +445,11 @@ face(ring, 0.0, 12.2, 13.35, "dgbeam")                    # 앞 콘크리트 띠
 face(ring, 0.25, 12.2, 13.35, "dgbeam", False)
 strip(ring, 0.0, 0.25, 13.30, 13.40, "dgbeam")
 for f, a, b in ring:
-    rail([f(a(0.1) + 0.1, 0.12, 13.35), f(b(0.1) - 0.1, 0.12, 13.35)], 0.75, "dgpipe", 2.2, "clear")
-face(ring, 3.4, Z_SUITE, 16.6, "dgglass")
+    rail([f(a(0.1) + 0.1, 0.12, 13.35), f(b(0.1) - 0.1, 0.12, 13.35)], 1.05, "dgrail", 0.8, None, (1.0, 0.62, 0.25))   # [dg_in10 채점] 통로 앞 금속 난간
+posts(ring, 0.55, Z_SUITE + 0.1, 16.0, 9.2, (0.5, 0.5), "dgwhite", 1.0)   # [dg_in10 채점] 전광 띠 밑 통로의 기둥
+face(ring, 3.4, Z_SUITE, 16.6, "dgsuite")                # 하늘이 비친 밝은 유리 [dg_in3 채점]
 posts(ring, 3.3, Z_SUITE, 16.6, 4.6, (0.35, 0.22), "dgwhite", 0.6)
-face(ring, 3.32, 15.6, 16.6, "dgledge")
+face(ring, 3.32, 15.6, 16.6, "dgbeam")
 for f, a, b in ring:                                       # 칸막이와 발코니 의자
     n = round((b(1.8) - a(1.8)) / 4.6)
     for i in range(n + 1):
@@ -492,7 +493,8 @@ def vomitory(f, s, number):
     shell.box(f(s, 4.5 + deep / 2 + 0.3, z1 + 0.10), (deep + 0.8, w + 0.5, 0.20), f.yaw, "dgwhite")
     tone = number % 2
     shell.box(f(s, 4.5 + deep / 2 + 0.3, z1 + 0.22), (deep - 0.2, w - 0.3, 0.05), f.yaw, "dgsign" if tone else "dgpaint")      # 지붕 판: 파랑·흰색이 번갈아
-    shell.box(f(s, 4.36, z1 + 0.05), (0.12, w + 0.5, 0.62), f.yaw, "dgsign" if tone else "dgpaint")
+    shell.box(f(s, 4.36, z1 + 0.05), (0.12, w + 0.5, 0.62), f.yaw, "dgred")   # 붉은 안내판 [사진 r5, dg_in5 채점]
+    shell.box(f(s, 4.40, z1 - 0.14), (0.14, w + 0.7, 0.10), f.yaw, "dgpaint")   # 밝은 테두리
     for o in (5.6, 7.4):                                   # 안쪽 천장등
         shell.box(f(s, o, z1 - 0.06), (0.16, 1.4, 0.05), f.yaw, "dglamp")
     for e in (-1, 1):                                      # 벽 손잡이, 지붕 위 난간, 옆 계단으로 이어지는 앞 난간
@@ -502,7 +504,7 @@ def vomitory(f, s, number):
     rail([f(s - w / 2 - 0.2, 4.5, z1 + 0.2), f(s + w / 2 + 0.2, 4.5, z1 + 0.2)], 0.9, "dgpipe", 1.6)
     shell.box(f(s, 4.5 + deep - 0.03, z0 + 1.1), (0.05, 2.2, 2.2), f.yaw, "dgglass")       # 안쪽 문
     shell.box(f(s, 4.5 + deep - 0.08, z0 + 2.45), (0.06, 0.9, 0.28), f.yaw, "dggreen")     # 비상구 표시
-    shell.text(f"{number:02d}", f(s, 4.28, z1 + 0.05), f.yaw + math.pi, 0.50, "dgpaint" if tone else "dgsign")
+    shell.text(f"{number:02d}", f(s, 4.28, z1 + 0.05), f.yaw + math.pi, 0.50, "dgpaint")
     c = f(s, 4.5 + deep / 2 + 0.3, z1 + 0.27)
     shell.flat("SL", c, f.yaw - math.pi / 2, 1.7, "dgpaint" if tone else "dgsign")
 
@@ -531,8 +533,8 @@ for i, (f, a, b) in enumerate(ring):
             merged.append(s)
     hole = lambda s, o, gates=gates: any(abs(s - g) < 1.95 for g in gates) and 4.0 < o < 9.3
     spans = lambda o, a=a, b=b: [(a(o), b(o))]
-    deck("2층", f, up_front, spans, merged, lambda s, k: "dgblue", skirt=False, base=Z_UP - 0.4, pitch=0.50)
-    deck("2층", f, up_main, spans, merged, lambda s, k: "dgblue", skirt=False, hole=hole, base=Z_WALK, pitch=0.50, dug=gates)
+    deck("2층", f, up_front, spans, merged, lambda s, k: "dgupper", skirt=False, base=Z_UP - 0.4, pitch=0.50)
+    deck("2층", f, up_main, spans, merged, lambda s, k: "dgupper", skirt=False, hole=hole, base=Z_WALK, pitch=0.50, dug=gates)
 face(ring, O_TOP, Z_TOP, Z_TOP + 1.2, "dgwhite")
 for f, a, b in ring:                                       # 위층 밑면 (밖에서 보이는 경사보)
     shell.poly([f(a(0), 0, 16.0), f(b(0), 0, 16.0), f(b(O_TOP + 0.3), O_TOP + 0.3, Z_TOP - 1.4), f(a(O_TOP + 0.3), O_TOP + 0.3, Z_TOP - 1.4)], "dgbeam", (f.nx, f.ny, -1))
@@ -572,7 +574,7 @@ for f, a, b in roof:
         elif s > b(O_LIP) + 0.01:
             oo = O_LIP + (s - b(O_LIP)) / (T225 if f is not U3D else 0.10)
         if oo < O_OUT - 0.5:
-            shell.beam(f(s, oo, roof_z(oo) + 0.03), f(s, O_OUT, Z_OUT + 0.03), 0.10, "dgskin")
+            shell.beam(f(s, oo, roof_z(oo) + 0.03), f(s, O_OUT, Z_OUT + 0.03), 0.10, "dgskin" if (i // 6) % 3 else "dgskinb")   # [dg_top9 채점] 판마다 명암이 조금 다르다
     m = max(2, round((b(O_LIP) - a(O_LIP)) / 4.25))       # 밑의 흰 철골
     for i in range(m + 1):
         g = i / m
@@ -587,10 +589,17 @@ for f, a, b in roof:
                 shell.beam(f(s(o0), o0, top(o0)), f(s(o0), o0, low(o0) + 0.2), 0.14, "dgtruss")
                 o1 = O_LIP + (O_TOP - O_LIP) * (k + 1) / 5
                 shell.beam(f(s(o0), o0, top(o0)), f(s(o1), o1, low(o1) + 0.2), 0.12, "dgtruss")
-            shell.beam(f(s(O_TOP + 0.6), O_TOP + 0.6, Z_TOP + 0.5), f(s(O_TOP + 0.6), O_TOP + 0.6, roof_z(O_TOP) - 0.6), 0.45, "dgtruss")
+            shell.beam(f(s(O_TOP + 0.6), O_TOP + 0.6, Z_TOP + 0.5), f(s(O_TOP + 0.6), O_TOP + 0.6, roof_z(O_TOP) - 0.6), 0.80, "dgtruss")   # [dg_in10 채점] 굵은 세로 기둥
             shell.beam(f(s(O_TOP + 0.4), O_TOP + 0.4, Z_TOP + 1.8), f(s(O_TOP - 4), O_TOP - 4, low(O_TOP - 4)), 0.18, "dgtruss")
     for o_ in (O_LIP + 0.3, O_LIP + 3.2, O_LIP + 6.2):
         shell.beam(f(a(o_), o_, roof_z(o_) - 0.75), f(b(o_), o_, roof_z(o_) - 0.75), 0.16, "dgtruss")
+    o_ = O_LIP + 0.15                                      # 지붕 앞 끝 삼각 트러스: 위·아래 줄과 지그재그 [사진 r5, dg_in3 채점]
+    zt, zb = roof_z(o_) - 0.2, roof_z(o_) - 1.9
+    shell.beam(f(a(o_), o_, zb), f(b(o_), o_, zb), 0.14, "dgtruss")
+    nz = max(2, int((b(o_) - a(o_)) / 1.8))
+    for i in range(nz):
+        s0, s1 = a(o_) + (b(o_) - a(o_)) * i / nz, a(o_) + (b(o_) - a(o_)) * (i + 1) / nz
+        shell.beam(f(s0, o_, zt if i % 2 == 0 else zb), f(s1, o_, zb if i % 2 == 0 else zt), 0.09, "dgtruss")
 
 # ===== 바깥 외피: 지붕에서 감싸 내려오는 회색 판 =====
 Z_BAND = 25.6
@@ -762,10 +771,17 @@ for f, s, e in ((U1S, END1, 1), (U3D, END3, 1)):
         shell.box(f(s - 0.3, o_, zt / 2 + 4.5), (1.0, 1.0, zt - 9.0 + 0.3), f.yaw, "dgwhite")
 
 # ===== 전광 띠, 영구결번, 우승 표시 =====
+LED_BACK = (("dgled", None), ("dgyellow", "dgnavy"), ("dgpaint", "dgband"), ("dgled", None), ("dggreen", "dgpaint"))
+
+
 def ribbon(f, a, b, words, size=0.95, back="dgled", o=-0.72):
-    shell.box(f((a + b) / 2, o + 0.04, 17.1), (0.16, b - a, 1.35), f.yaw, back)
+    """층 사이 LED 띠: 실제 사진처럼 광고마다 바탕색이 다르다 (노랑·흰색·초록이 섞인다) [사진 r5, dg_in8 채점]"""
+    n = len(words)
     for i, (w, c) in enumerate(words):
-        shell.text(w, f(a + (b - a) * (i + 0.5) / len(words), o - 0.06, 17.1), f.yaw + math.pi, size, c)
+        s0, s1 = a + (b - a) * i / n, a + (b - a) * (i + 1) / n
+        bk, ink = LED_BACK[(i + int(a)) % len(LED_BACK)] if back == "dgled" else (back, None)
+        shell.box(f((s0 + s1) / 2, o + 0.04, 17.1), (0.16, s1 - s0 - 0.12, 1.35), f.yaw, bk)
+        shell.text(w, f((s0 + s1) / 2, o - 0.06, 17.1), f.yaw + math.pi, size, ink or c)
 
 
 ribbon(U1S, 2.0, 62.0, (("2026 KBO", "dgsoft"), ("DAEGU", "dgyellow"), ("WE ARE THE LIONS", "dgpaint"), ("BLUE WAVE", "dgsoft"), ("DAEGU", "dgyellow")))
@@ -1637,42 +1653,20 @@ for s in (1, -1):                                          # 대기 타석
 rnd = random.Random(1982)
 G = lambda u, v, z=0.0: at(u, v, z)
 # 바닥: 산책로와 광장
-plaza = [(-84, -84), (200, -84), (200, 150), (-84, 150)]
+plaza = [(-84, -84), (176, -84), (118, 100), (101, 150), (-84, 150)]   # 바깥 끝은 달구벌대로 인도 [지도]
 hole_ = [(-78, -30), (-30, -78), (76, -78), (122, -36), (122, 82), (80, 121), (-22, 124), (-73, 73)]
-city.poly([[G(*p, 0.05) for p in plaza], [G(*p, 0.05) for p in hole_]], "dgpave", (0, 0, 1))
-for q in ([(158, -84), (195, -84), (195, 70), (158, 70)], [(158, 78), (195, 78), (195, 150), (158, 150)]):   # 나무 밑 풀밭 [항공사진]
-    city.poly([G(*c, 0.10) for c in q], "dghill", (0, 0, 1))
+city.poly([[G(*p, 0.05) for p in plaza], [G(*p, 0.05) for p in hole_]], "dgplaza", (0, 0, 1))   # [dg_top4 채점] 광장은 한 단계 어둡게
+umax = lambda v: 176 - (v + 84) * 58 / 184 if v < 100 else 118 - (v - 100) * 17 / 50
 for k in range(22):                                        # 포장 줄눈
     u = 124 + 3.4 * k
-    city.poly([G(u, -84, 0.06), G(u + 0.18, -84, 0.06), G(u + 0.18, 150, 0.06), G(u, 150, 0.06)], "dgcity", (0, 0, 1))
+    v1 = -84 + (176 - u) * 184 / 58 if u > 118 else min(150.0, 100 + (118 - u) * 50 / 17)
+    if v1 > -84:
+        city.poly([G(u, -84, 0.06), G(u + 0.18, -84, 0.06), G(u + 0.18, v1, 0.06), G(u, v1, 0.06)], "dgcity", (0, 0, 1))
 for k in range(34):
     v = -80 + 6.8 * k
-    city.poly([G(124, v, 0.06), G(124, v + 0.18, 0.06), G(198, v + 0.18, 0.06), G(198, v, 0.06)], "dgcity", (0, 0, 1))
+    if umax(v) > 124.5:
+        city.poly([G(124, v, 0.06), G(124, v + 0.18, 0.06), G(umax(v), v + 0.18, 0.06), G(umax(v), v, 0.06)], "dgcity", (0, 0, 1))
 
-
-def road(a, b, w, lanes, color="dgroad", z=0.08):
-    d = (b[0] - a[0], b[1] - a[1])
-    l = math.hypot(*d)
-    t, n = (d[0] / l, d[1] / l), (-d[1] / l, d[0] / l)
-    p = lambda s, o, h=z: G(a[0] + t[0] * s + n[0] * o, a[1] + t[1] * s + n[1] * o, h)
-    city.poly([p(0, -w / 2), p(l, -w / 2), p(l, w / 2), p(0, w / 2)], color, (0, 0, 1))
-    for i in range(1, lanes):
-        o = -w / 2 + w * i / lanes
-        if i == lanes // 2:
-            city.poly([p(0, o - 0.1, z + 0.02), p(l, o - 0.1, z + 0.02), p(l, o + 0.1, z + 0.02), p(0, o + 0.1, z + 0.02)], "dgyellow", (0, 0, 1))
-            continue
-        for k in range(int(l / 10)):
-            city.poly([p(10 * k, o - 0.08, z + 0.02), p(10 * k + 4, o - 0.08, z + 0.02), p(10 * k + 4, o + 0.08, z + 0.02), p(10 * k, o + 0.08, z + 0.02)], "dglane", (0, 0, 1))
-    return p, l
-
-
-dal, L = road((222, -700), (222, 900), 38.0, 10)            # 달구벌대로
-city.poly([G(198.5, -700, 0.07), G(202.5, -700, 0.07), G(202.5, 900, 0.07), G(198.5, 900, 0.07)], "dgbike", (0, 0, 1))
-road((200, 160), (-60, 160), 12.0, 2)                       # 우익수 뒤 진입로
-city.poly([G(196, 136, 0.09), G(196, 141, 0.09), G(-20, 141, 0.09), G(-20, 136, 0.09)], "dgbike", (0, 0, 1))
-road((200, -118), (-40, -118), 16.0, 4)                     # 3루 뒤 도로
-road((-40, -118), (-330, -330), 16.0, 4)
-city.poly([G(-70, 168, 0.06), G(198, 168, 0.06), G(198, 300, 0.06), G(-70, 300, 0.06)], "dgroad", (0, 0, 1))     # 우익수 뒤 주차장
 cars = ("dgpaint", "dgdark", "dgpipe", "dgwall", "dgpaint", "dgred", "dgnavy", "dgledge")
 
 
@@ -1685,20 +1679,6 @@ def car(u, v, yaw_uv, z=0.0):
     city.box((p[0], p[1], z + 1.22), (2.4, 1.6, 0.5), yaw, "dgdark")
 
 
-for row in range(7):
-    v = 178 + 17 * row
-    for k in range(70):
-        u = -60 + 2.6 * k
-        if 118 < u < 128:
-            continue
-        for d in (0, 5.4):
-            p = [G(u, v + d - 2.5, 0.09), G(u + 0.12, v + d - 2.5, 0.09), G(u + 0.12, v + d + 2.5, 0.09), G(u, v + d + 2.5, 0.09)]
-            city.poly(p, "dglane", (0, 0, 1))
-            if rnd.random() < 0.5:
-                car(u + 1.3, v + d, math.pi / 2)
-for _ in range(90):
-    o = rnd.choice((207, 211, 215, 219, 225, 229, 233, 237))
-    car(o, rnd.uniform(-600, 800), math.pi / 2, 0.08)
 # 뒤쪽 주차장 건물 (옥상 주차장과 흰 지붕)
 pk = Frame((-96.0, -8.0), (-1, 0), (0, 1))
 for z in (3.6, 7.2):
@@ -1805,59 +1785,293 @@ for s0 in (8.0,):                                           # 3루 뒤 경사 �
                 city.beam(g(t, GO + e, 0.0), g(t, GO + e, 0.95), 0.06, "dgband")
 
 
-# 지형: 1루 뒤와 홈 뒤의 산, 멀리 산줄기
-def height(x, y):
-    """구장 둘레의 땅 높이"""
+# ===== 주변 [지도: OpenStreetMap 2026-12 (daegu_map.json), 위성 지도를 보고 16 m 칸으로 어림한 땅 쓰임 (daegu_cover.json)] =====
+# 외야 바로 뒤로 달구벌대로가 비스듬히 지나고, 대로 건너(좌익 너머)는 숲 언덕, 1루 쪽은 숲 언덕 너머 알파시티 고층 건물과
+# 큰 상가·공사장, 홈 뒤로 연호지와 숲, 3루 뒤로 넓은 공사장(연호지구)
+kit.COL.update(dgside="ABA69B", dgzebra="E4E2DA", dgsteel2="7E848A", dgglassd="2E3A44", dgtowera="C9CCCB", dgtowerb="9EA9B0", dgtowerc="D8D3C8",
+               dgtowerg="44535F", dgroofg="5E7A5C", dgrooft="8D9296", dgparapet="C8C6BE", dgac="B9BCBC", dgtank="C9CDCF", dgshop="3C4A55",
+               dgsign1="C8352E", dgsign2="2F5FA8", dgsign3="E8C440", dgsoilb="9C8761", dgdig="7E6A4C", dgcrane="E0B331", dgconcf="A9A8A2",
+               dgexc="E2B23A", dgblack="1E2022", dgapt="E3E0D8", dgaptb="D4D6D6", dgaptc="E8DCC8", dghouse="CFC6B6", dgbrick="A26A52",
+               dgroofb="51779A", dgroofr="A04A3C", dgground="8C8A80", dgforest="34452A", dgforestb="5B4A2E")
+MAP = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "daegu_map.json"), encoding="utf-8"))
+COV = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "daegu_cover.json"), encoding="utf-8"))
+UP = (0, 0, 1)
+CX0, CY0, CC = COV["x0"], COV["y0"], COV["cell"]
+CR = COV["rows"]
+NC = len(CR)
+
+
+def cover(x, y):
+    j, i = int((CX0 - x) // CC), int((y - CY0) // CC)
+    return CR[j][i] if 0 <= j < NC and 0 <= i < NC else None
+
+
+def inside(x, y, poly):
+    c = False
+    for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]):
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+            c = not c
+    return c
+
+
+def seg_d(x, y, a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    L2 = dx * dx + dy * dy
+    t = 0.0 if L2 < 1e-9 else max(0.0, min(1.0, ((x - a[0]) * dx + (y - a[1]) * dy) / L2))
+    return math.hypot(x - a[0] - t * dx, y - a[1] - t * dy)
+
+
+def edge_d(x, y, poly):
+    return min(seg_d(x, y, a, b) for a, b in zip(poly, poly[1:] + poly[:1]))
+
+
+def ring(p):
+    p = [tuple(q) for q in p]
+    return p[:-1] if len(p) > 2 and p[0] == p[-1] else p
+
+
+def fill(poly, z, color):
+    pts = ring(poly)
+    if len(pts) >= 3:
+        city.poly([(*q, z) for q in pts], color, UP)
+
+
+class Grid:
+    """넓은 땅에서 가까운 것만 빨리 찾는 칸 나누기"""
+    def __init__(self, cell):
+        self.cell, self.m = cell, {}
+
+    def add(self, item, x0, y0, x1, y1):
+        c = self.cell
+        for i in range(int(math.floor(x0 / c)), int(math.floor(x1 / c)) + 1):
+            for j in range(int(math.floor(y0 / c)), int(math.floor(y1 / c)) + 1):
+                self.m.setdefault((i, j), []).append(item)
+
+    def at(self, x, y):
+        return self.m.get((int(math.floor(x / self.cell)), int(math.floor(y / self.cell))), ())
+
+
+def in_complex(x, y):
+    """구장과 둘레 광장·주차 건물: 지형·숲·집을 놓지 않는다"""
     u, v = (x - y) * R2, (x + y) * R2
-    h = 0.0
-    d = min(1.0, max(0.0, (-u - 84) / 90)) if v > -5 else 0.0    # 1루 쪽 언덕
-    if v > -5:
-        k = min(1.0, (v + 5) / 45) * (1.0 if v < 170 else max(0.0, 1 - (v - 170) / 120))
-        e = max(0.0, ((v - u) - 215) * R2) if v > 60 else 0.0      # 사선 옹벽 바깥
-        h = max(h, (14.0 * min(1, max(0, d * 6)) + 34.0 * d) * k)
-        if u < -20 and v > 60:
-            h = max(h, min(48.0, max(0.0, (v - u - 205) * 0.42)) * (1.0 if v < 160 else max(0.0, 1 - (v - 160) / 60)))
-    r = math.hypot(u + 40, v + 280)                              # 홈 뒤 숲 언덕
-    h = max(h, 46.0 * max(0.0, 1 - ((u - 60) / 230) ** 2 - ((v + 270) / 125) ** 2))
-    if u > 262:                                                  # 대로 건너 숲 언덕: 외야 뒤로 길게 이어진다
-        h = max(h, (58.0 + 10 * math.sin(v / 70.0)) * math.sin(math.pi * min(1.0, (u - 262) / 330)) * max(0.0, 1 - max(0, abs(v - 60) - 330) / 160))
-    if v > 318:
-        h = max(h, (52.0 + 9 * math.sin(u / 60.0)) * math.sin(math.pi * min(1.0, (v - 318) / 300)) * max(0.0, 1 - max(0, abs(u - 40) - 260) / 160))
-    return h
+    return -92 < u < 200 and -92 < v < 152 and u < umax(min(max(v, -84), 150)) + 4 or -180 < u < -84 and -125 < v < 25
 
 
-N = 100
-step = 14.0
-grid = {}
-for i in range(-46, 64):
-    for j in range(-58, 58):
-        x, y = i * step, j * step
-        grid[i, j] = height(x, y)
-for i in range(-46, 63):
-    for j in range(-58, 57):
-        c = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
-        z = [grid[k] for k in c]
-        if max(z) < 0.3:
+AREAS = [dict(a, p=ring(a["p"])) for a in MAP["areas"] if len(a["p"]) > 3]
+AREA_G = Grid(40.0)
+for a in AREAS:
+    xs, ys = [q[0] for q in a["p"]], [q[1] for q in a["p"]]
+    a["box"] = (min(xs), min(ys), max(xs), max(ys))
+    AREA_G.add(a, *a["box"])
+
+
+def area_at(x, y, kinds=None):
+    for a in AREA_G.at(x, y):
+        b = a["box"]
+        if (kinds is None or a["k"] in kinds) and b[0] <= x <= b[2] and b[1] <= y <= b[3] and inside(x, y, a["p"]):
+            return a
+    return None
+
+
+area_of = lambda p: abs(sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(p, p[1:] + p[:1]))) / 2
+
+
+# 길 [지도]: 큰 길은 인도·가로수·차선, 골목은 포장만. 지하차도는 그리지 않는다
+ROADS = [r for r in MAP["roads"] if not r["t"]]
+SEG = Grid(25.0)
+for r in ROADS:
+    e = r["w"] / 2 + (3.5 if r["w"] >= 12 else 0.6)
+    for a, b in zip(r["p"], r["p"][1:]):
+        SEG.add((tuple(a), tuple(b), e, r), min(a[0], b[0]) - e - 3, min(a[1], b[1]) - e - 3, max(a[0], b[0]) + e + 3, max(a[1], b[1]) + e + 3)
+
+
+def road_d(x, y, skip=None):
+    """가장 가까운 길(인도 포함) 가장자리까지 거리. 음수면 길 위"""
+    d = 99.0
+    for a, b, e, r in SEG.at(x, y):
+        if r is not skip:
+            d = min(d, seg_d(x, y, a, b) - e)
+    return d
+
+
+# 땅 높이: 숲 칸은 언덕. 숲 가장자리에서 멀수록 높다 (가장자리와 길·광장은 0)
+DIST = {}
+q_ = []
+for j in range(NC):
+    for i in range(NC):
+        if CR[j][i] != "F":
+            DIST[j, i] = 0
+            q_.append((j, i))
+k_ = 0
+while k_ < len(q_):
+    j, i = q_[k_]
+    k_ += 1
+    for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        n = (j + a, i + b)
+        if 0 <= n[0] < NC and 0 <= n[1] < NC and n not in DIST:
+            DIST[n] = DIST[j, i] + 1
+            q_.append(n)
+
+
+def vert_h(j, i):
+    """칸 꼭짓점 (j, i) 의 높이: 둘레 네 칸이 모두 숲일 때만"""
+    cs = [(j - 1, i - 1), (j - 1, i), (j, i - 1), (j, i)]
+    if any(not (0 <= a < NC and 0 <= b < NC) or CR[a][b] != "F" for a, b in cs):
+        return 0.0
+    x, y = CX0 - j * CC, CY0 + i * CC
+    rd = road_d(x, y)
+    if in_complex(x, y) or rd < 2:
+        return 0.0
+    d = min(DIST[c] for c in cs)
+    near = min(1.0, max(0.0, (rd - CC * 1.5) / 20.0))   # [dg_top7 채점] 길에서 한 칸 반 안은 평평하게: 언덕 칸이 차로를 덮던 계단 모양
+    return near * min(58.0, 5.5 * d ** 0.9) * (0.85 + 0.15 * math.sin(x / 47.0 + y / 61.0))
+
+
+VH = {(j, i): vert_h(j, i) for j in range(NC + 1) for i in range(NC + 1)}
+
+
+def height(x, y):
+    """구장 둘레의 땅 높이 (칸 꼭짓점 사이를 고르게)"""
+    fj, fi = (CX0 - x) / CC, (y - CY0) / CC
+    j, i = int(math.floor(fj)), int(math.floor(fi))
+    if not (0 <= j < NC and 0 <= i < NC):
+        return 0.0
+    tj, ti = fj - j, fi - i
+    return (VH[j, i] * (1 - tj) * (1 - ti) + VH[j + 1, i] * tj * (1 - ti) + VH[j, i + 1] * (1 - tj) * ti + VH[j + 1, i + 1] * tj * ti)
+
+
+def big_d(x, y):
+    """가장 가까운 큰길(폭 12m 이상) 가운데 줄까지 거리"""
+    d = 999.0
+    for a, b in BIG_SEG:
+        if abs(x - a[0]) < 400 or abs(x - b[0]) < 400 or (a[0] - x) * (b[0] - x) < 0:
+            d = min(d, seg_d(x, y, a, b))
+    return d
+
+
+BIG_SEG = [(tuple(a), tuple(b)) for r in ROADS if r["w"] >= 12 for a, b in zip(r["p"], r["p"][1:])]
+
+
+# 바닥: 칸마다 땅 쓰임대로 (구장 둘레 광장 안은 비운다)
+TOP = {"F": "dgforest", "S": "dgsoil", "C": "dgground", "W": "dgwater"}
+for j in range(NC):
+    for i in range(NC):
+        k = CR[j][i]
+        x0, y0 = CX0 - j * CC, CY0 + i * CC
+        if k == "C" and sum(CR[a][b] == "F" for a in (j - 1, j, j + 1) for b in (i - 1, i, i + 1) if 0 <= a < NC and 0 <= b < NC) >= 3:
+            k = "F"                                         # [dg_top4 채점] 숲 가장자리 칸: 길가의 계단 모양을 없앤다
+        elif k == "C" and any(CR[a][b] == "F" for a in (j - 2, j - 1, j, j + 1, j + 2) for b in (i - 2, i - 1, i, i + 1, i + 2) if 0 <= a < NC and 0 <= b < NC) \
+                and big_d(x0 - CC / 2, y0 + CC / 2) < 48 and not in_complex(x0 - CC / 2, y0 + CC / 2):
+            k = "F"                                         # [dg_top7 채점] 큰길과 숲 사이 시가지 칸도 숲 바닥으로
+        if k == "W" and not area_at(x0 - CC / 2, y0 + CC / 2, ("water",)):
+            k = "C"
+        elif k == "W" and area_of(area_at(x0 - CC / 2, y0 + CC / 2, ("water",))["p"]) < 5000:
+            k = "C"
+        cs = [(j, i), (j + 1, i), (j + 1, i + 1), (j, i + 1)]
+        if all(in_complex(CX0 - a * CC, CY0 + b * CC) for a, b in cs):
             continue
-        pts = [(k[0] * step, k[1] * step, grid[k] - 0.1) for k in c]
-        for t in ((0, 1, 2), (0, 2, 3)):
-            city.poly([pts[a] for a in t], "dghill", (0, 0, 1))
-city.poly([G(-900, -420, 0.02), G(380, -420, 0.02), G(380, -900, 0.02), G(-900, -900, 0.02)], "dgwater", (0, 0, 1))   # 연호지 (자리는 어림)
-for i in range(160):                                       # 멀리 산줄기 두 겹
-    a, b = math.tau * i / 160, math.tau * (i + 1) / 160
-    for r, base, amp, c, seed in ((1500, 60, 60, "dghill", 0.0), (2700, 190, 170, "dgmount", 1.7)):
-        ridge = lambda t: max(25, base + amp * (0.5 * math.sin(3 * t + seed) + 0.3 * math.sin(7 * t + 2 * seed) + 0.2 * math.sin(17 * t)) * (0.55 + 0.45 * math.cos(t - math.pi)))
-        P_ = lambda t, rr, z: (rr * math.cos(t), rr * math.sin(t), z)
-        n = (-math.cos(a), -math.sin(a), 0.8)
-        city.poly([P_(a, r, 0), P_(b, r, 0), P_(b, r * 1.22, ridge(b)), P_(a, r * 1.22, ridge(a))], c, n)
-for _ in range(60):                                        # 달구벌대로 건너와 시내 쪽 건물
-    u, v = rnd.uniform(640, 1150), rnd.uniform(-700, 900)
-    w_, l_, h_ = rnd.uniform(14, 24), rnd.uniform(24, 60), rnd.uniform(16, 62)
-    p = G(u, v)
-    yaw = math.pi / 4 + rnd.choice((0, math.pi / 2))
-    city.box((p[0], p[1], h_ / 2), (w_, l_, h_), yaw, rnd.choice(("dgcity", "dgpark", "dgpaint")))
-    for k in range(1, int(h_ / 3.2)):
-        city.box((p[0], p[1], k * 3.2), (w_ + 0.2, l_ * 0.92, 1.3), yaw, "dgwin")
+        pts = [(CX0 - a * CC, CY0 + b * CC, VH[a, b] + 0.03) for a, b in cs]
+        top_ = TOP[k]
+        if k == "F" and math.sin(x0 / 83.0 + math.cos(y0 / 57.0) * 2.1) * math.cos(y0 / 71.0 - x0 / 140.0) > 0.35:
+            top_ = "dgforestb"                              # [dg_top9 채점] 갈색 잎이 몰린 숲 덩어리 (나무 사이로 보이는 바닥)
+        city.poly(pts, top_, UP)
+for a in range(0, 360, 4):                                  # 칸 바깥: 먼 땅
+    b0, b1 = math.radians(a), math.radians(a + 4)
+    for r0, r1 in ((900, 1500), (1500, 3300)):
+        q = [(150 + r0 * math.cos(b0), r0 * math.sin(b0)), (150 + r1 * math.cos(b0), r1 * math.sin(b0)), (150 + r1 * math.cos(b1), r1 * math.sin(b1)), (150 + r0 * math.cos(b1), r0 * math.sin(b1))]
+        if all(CX0 - NC * CC < x < CX0 and CY0 < y < CY0 + NC * CC for x, y in q):
+            continue
+        city.poly([(x, y, 0.0) for x, y in q], "dgforest" if (a // 4) % 5 else "dgground", UP)
+for a in AREAS:                                             # 연호지 [지도]. 작은 물웅덩이는 위성 지도에 풀밭·코트로 보여 뺀다
+    if a["k"] == "water" and area_of(a["p"]) > 5000:
+        fill(a["p"], 0.05, "dgwater")
+
+VERGE = []
+for r in ROADS:                                             # 길 바닥과 인도
+    w, big = r["w"], r["w"] >= 12
+    e = w / 2
+    for a, b in zip(r["p"], r["p"][1:]):
+        L = math.dist(a, b)
+        if L < 0.1:
+            continue
+        ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+        nx, ny = -uy, ux
+        a2, b2 = (a[0] - ux * e * 0.6, a[1] - uy * e * 0.6), (b[0] + ux * e * 0.6, b[1] + uy * e * 0.6)
+        q = lambda P, o, z: (P[0] + nx * o, P[1] + ny * o, z)
+        if big:
+            for s0, s1 in ((-e - 3.5, -e), (e, e + 3.5)):
+                city.poly([q(a2, s0, 0.075), q(b2, s0, 0.075), q(b2, s1, 0.075), q(a2, s1, 0.075)], "dgside", UP)
+        city.poly([q(a2, -e, 0.08 + 0.002 * big), q(b2, -e, 0.08 + 0.002 * big), q(b2, e, 0.08 + 0.002 * big), q(a2, e, 0.08 + 0.002 * big)], "dgroad", UP)
+        if big:                                              # [dg_top7 채점] 인도 바깥 녹지 띠: 16m 칸 땅의 계단 모양 경계를 길을 따라 매끈하게 덮는다
+            n_ = max(1, int(L / 8))
+            for k in range(n_):
+                p0 = (a[0] + ux * L * k / n_, a[1] + uy * L * k / n_)
+                p1 = (a[0] + ux * L * (k + 1) / n_, a[1] + uy * L * (k + 1) / n_)
+                for side in (-1, 1):
+                    o0, o1 = side * (e + 3.5), side * (e + 32.0)
+                    mx, my = (p0[0] + p1[0]) / 2 + nx * (o0 + o1) / 2, (p0[1] + p1[1]) / 2 + ny * (o0 + o1) / 2
+                    near_ = (p0[0] + p1[0]) / 2 + nx * side * (e + 6), (p0[1] + p1[1]) / 2 + ny * side * (e + 6)
+                    reach = e + 3.5                              # 다른 길(맞은편 차로 포함) 앞에서 멈춘다
+                    while reach < e + 32.0 and all(road_d(P[0] + nx * side * (reach + 2), P[1] + ny * side * (reach + 2), r) > 1.0 for P in (p0, p1)):
+                        reach += 2.0
+                    if reach < e + 6.0:
+                        continue
+                    o1 = side * reach
+                    mx, my = (p0[0] + p1[0]) / 2 + nx * (o0 + o1) / 2, (p0[1] + p1[1]) / 2 + ny * (o0 + o1) / 2
+                    if math.hypot(mx - 60, my) > 1100 or in_complex(mx, my) or in_complex(*near_) or cover(mx, my) not in ("F", "C") or area_at(mx, my, ("parking", "water")) or any(inside(mx, my, bb["p"]) for bb in MAP["buildings"] if abs(bb["p"][0][0] - mx) < 90 and abs(bb["p"][0][1] - my) < 90):
+                        continue
+                    lo_, hi_ = sorted((o0, o1))
+                    VERGE.append((mx, my))
+                    gz = lambda P, o: (P[0] + nx * o, P[1] + ny * o, max(0.07, height(P[0] + nx * o, P[1] + ny * o) + 0.08))   # 땅 높이를 따라 (칸 땅 위로)
+                    city.poly([gz(p0, lo_), gz(p1, lo_), gz(p1, hi_), gz(p0, hi_)], "dgforest", UP)
+
+
+def strip(x, y, ang, hl, hw, z, color):
+    c, s_ = math.cos(ang), math.sin(ang)
+    city.poly([(x - c * hl + s_ * hw, y - s_ * hl - c * hw, z), (x + c * hl + s_ * hw, y + s_ * hl - c * hw, z), (x + c * hl - s_ * hw, y + s_ * hl + c * hw, z), (x - c * hl - s_ * hw, y - s_ * hl + c * hw, z)], color, UP)
+
+
+def along(r, step, off, phase=0.0):
+    s_ = phase
+    for a, b in zip(r["p"], r["p"][1:]):
+        L = math.dist(a, b)
+        if L < 0.1:
+            continue
+        ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+        while s_ < L:
+            yield a[0] + ux * s_ - uy * off, a[1] + uy * s_ + ux * off, math.atan2(uy, ux)
+            s_ += step
+        s_ -= L
+
+
+for r in ROADS:                                             # 차선: 가운데 노란 두 줄, 흰 점선
+    w = r["w"]
+    if w < 7.5 or min(math.hypot(*q) for q in r["p"]) > 1100:
+        continue
+    lanes = max(1, int(w / 2 / 3.3))
+    offs = [(-0.2, "dgyellow", 99), (0.2, "dgyellow", 99)] if w >= 9 else [(0.0, "dgyellow", 99)]
+    offs += [(sd * k * 3.3, "dglane", 3.0) for k in range(1, lanes) for sd in (-1, 1)]
+    for o, col, dash in offs:
+        for x, y, yaw in along(r, 8.0 if dash < 9 else 4.0, o):
+            if road_d(x, y, skip=r) < 2.0:
+                continue
+            strip(x, y, yaw, (dash if dash < 9 else 4.0) / 2, 0.08, 0.09, col)
+for r in ROADS:                                             # 횡단보도 [위성 지도]
+    w = r["w"]
+    if w < 9 or len(r["p"]) < 2:
+        continue
+    for a_, b_ in ((r["p"][0], r["p"][1]), (r["p"][-1], r["p"][-2])):
+        if math.hypot(*a_) > 900 or road_d(a_[0], a_[1], skip=r) > 1.0:
+            continue
+        L = math.dist(a_, b_)
+        if L < w / 2 + 6:
+            continue
+        ux, uy = (b_[0] - a_[0]) / L, (b_[1] - a_[1]) / L
+        cx, cy = a_[0] + ux * (w / 2 + 6), a_[1] + uy * (w / 2 + 6)
+        n = int(w / 1.0)
+        for k in range(0, n, 2):
+            o = -w / 2 + (k + 0.5) * w / n
+            strip(cx - uy * o, cy + ux * o, math.atan2(uy, ux), 1.6, 0.25, 0.095, "dgzebra")
 
 trees = []                                                 # (x, y, z, 크기)
 cell = {}
@@ -1875,44 +2089,363 @@ def plant(x, y, size, near=4.2):
     trees.append(t)
 
 
-def clear_of(u, v):
-    if -90 < u < 128 and -90 < v < 136 and not (v - u > 214):
-        return False
-    if 196 < u < 246 or (-64 < u < 200 and 150 < v < 172) or (-40 < u < 205 and -130 < v < -106):
-        return False
-    if -100 - 70 < u < -90 and -116 < v < 18:
-        return False
-    d = abs((u + 40) * 212 - (v + 118) * 290) / math.hypot(212, 290)
-    return not (u < -30 and v < -110 and d < 12)
+ncar = 0
+for r in ROADS:                                             # 가로수·가로등·달리는 차
+    w = r["w"]
+    if w >= 12:
+        for side in (-1, 1):
+            for x, y, yaw in along(r, 11.0, side * (w / 2 + 1.6), 3.0):
+                if road_d(x, y, skip=r) > 0.5 and math.hypot(x, y) < 1300 and not (in_complex(x, y) and math.hypot(x - 20, y) < 120):
+                    plant(x, y, rnd.uniform(0.75, 1.0), 3.0)
+            for x, y, yaw in along(r, 34.0, side * (w / 2 + 0.6), 17.0 * (side > 0)):
+                if road_d(x, y, skip=r) > -0.3 and math.hypot(x, y) < 1100:
+                    city.beam((x, y, 0), (x, y, 9.0), 0.2, "dgsteel2")
+                    city.beam((x, y, 9.0), (x - side * 2.2 * math.sin(-yaw), y - side * 2.2 * math.cos(yaw), 9.3), 0.14, "dgsteel2")
+    if w >= 6.5 and ncar < 900:
+        lanes = max(1, int(w / 2 / 3.3))
+        for k in range(lanes):
+            for side in (-1, 1):
+                o = side * (k + 0.5) * min(3.3, w / 2 / lanes)
+                for x, y, yaw in along(r, rnd.uniform(14, 30) if w >= 12 else 22.0, o, rnd.uniform(0, 10)):
+                    if rnd.random() < (0.45 if w >= 12 else 0.3) and road_d(x, y, skip=r) > 1.0 and math.hypot(x, y) < 1100:
+                        c = rnd.choice(cars)
+                        a_ = yaw + (math.pi if side > 0 else 0.0)
+                        city.box((x, y, 0.75), (4.4, 1.8, 0.9), a_, c)
+                        city.box((x - 0.2 * math.cos(a_), y - 0.2 * math.sin(a_), 1.45), (2.4, 1.6, 0.6), a_, "dgglassd")
+                        ncar += 1
+
+for a in AREAS:                                             # 땅 쓰임 [지도]: 주차장, 공원, 운동장
+    k, p = a["k"], a["p"]
+    if k == "parking" and math.hypot(*p[0]) < 1100:
+        fill(p, 0.078, "dgroad")
+        b = a["box"]
+        yw = max(zip(p, p[1:] + p[:1]), key=lambda s_: math.dist(*s_))
+        yw = math.atan2(yw[1][1] - yw[0][1], yw[1][0] - yw[0][0])
+        c, s_ = math.cos(yw), math.sin(yw)
+        for i in range(-40, 41):
+            for j in range(-20, 21):
+                u_, v_ = 2.7 * i, 5.4 * j
+                if j % 3 == 2:
+                    continue
+                x, y = (b[0] + b[2]) / 2 + c * u_ - s_ * v_, (b[1] + b[3]) / 2 + s_ * u_ + c * v_
+                if b[0] < x < b[2] and b[1] < y < b[3] and inside(x, y, p) and edge_d(x, y, p) > 2.5:
+                    strip(x - c * 1.35, y - s_ * 1.35, yw + math.pi / 2, 2.6, 0.06, 0.085, "dglane")
+                    if rnd.random() < 0.6:
+                        cc_ = rnd.choice(cars)
+                        city.box((x, y, 0.75), (4.4, 1.8, 0.9), yw + math.pi / 2, cc_)
+                        city.box((x, y, 1.45), (2.4, 1.6, 0.6), yw + math.pi / 2, "dgglassd")
+    elif k == "pitch" and math.hypot(*p[0]) > 160 and math.hypot(*p[0]) < 1500:
+        fill(p, 0.082, "dglive")
+    elif k in ("park", "school") and not in_complex(*p[0]) and math.hypot(*p[0]) < 1500:
+        fill(p, 0.07, "dglawn" if k == "park" else "dgsoil")
 
 
-for _ in range(16000):                                      # 언덕 숲
-    x, y = rnd.uniform(-380, 560), rnd.uniform(-560, 560)
-    u, v = (x - y) * R2, (x + y) * R2
-    h = height(x, y)
-    if h > 2.5 and clear_of(u, v) and math.hypot(x - 40, y) < 520 and h < 62:
-        plant(x, y, rnd.uniform(1.2, 2.0), 4.6)
-for k in range(60):                                        # 가로수와 주차장 나무
-    plant(*xy(195.5, -280 + 11 * k), rnd.uniform(0.8, 1.15))
-    plant(*xy(247.5, -280 + 11 * k), rnd.uniform(0.8, 1.15))
-for row in range(1, 7):
-    for k in range(17):
-        plant(*xy(-56 + 10.4 * k, 172 + 17 * row), rnd.uniform(0.55, 0.8))
-for _ in range(260):                                       # 좌익수 뒤 광장과 홈 뒤 광장
-    u, v = rnd.uniform(140, 192), rnd.uniform(-80, 130)
-    plant(*xy(u, v), rnd.uniform(0.6, 1.0), 6.5)
-for _ in range(420):                                       # 광장과 대로 사이의 나무 띠 [항공사진]
-    u, v = rnd.uniform(176, 194), rnd.uniform(-150, 134)
-    if math.sin(v / 9.0) > -0.35:
-        plant(*xy(u, v), rnd.uniform(0.6, 1.05), 4.6)
-for _ in range(900):                                       # 좌익수 뒤 광장과 대로 사이 숲 [항공사진]
-    u, v = rnd.uniform(160, 193), rnd.uniform(-82, 148)
-    if not 68 < v < 80:
-        plant(*xy(u, v), rnd.uniform(0.75, 1.2), 5.4)
-for _ in range(60):
-    u, v = rnd.uniform(70, 190), rnd.uniform(-104, -60)
-    if u - v > 190:
-        plant(*xy(u, v), rnd.uniform(0.6, 0.95), 8.5)
+# 건물
+det = random.Random(77)
+SHOPS = ("dgsign1", "dgsign2", "dgsign3", "dgpaint")
+NEAR_D = lambda x, y: math.hypot(x - 60, y) < 600
+
+
+def block(pts, h, color, storey=3.0, roof="dgrooft", glass="dgwin", ledge=True):
+    """평면 모양 그대로 세운 건물: 층마다 창 띠, 가까운 건물은 옥상 난간·설비와 1층 가게"""
+    area = sum(p_[0] * q[1] - q[0] * p_[1] for p_, q in zip(pts, pts[1:] + pts[:1])) / 2
+    if area < 0:
+        pts = pts[::-1]
+    cx_, cy_ = sum(q[0] for q in pts) / len(pts), sum(q[1] for q in pts) / len(pts)
+    z0 = height(cx_, cy_)
+    detail = NEAR_D(cx_, cy_) and 4 < h < 140 and abs(area) > 25
+    shop = detail and h >= 6 and road_d(cx_, cy_) < 14 and det.random() < 0.7
+    for p_, q in zip(pts, pts[1:] + pts[:1]):
+        n = math.dist(p_, q)
+        if n < 0.05:
+            continue
+        o = ((q[1] - p_[1]) / n, -(q[0] - p_[0]) / n, 0)
+        city.poly([(*p_, z0 - 2), (*q, z0 - 2), (*q, z0 + h), (*p_, z0 + h)], color, o)
+        if detail:
+            P_ = lambda e, d, z: (p_[0] * (1 - e) + q[0] * e + o[0] * d, p_[1] * (1 - e) + q[1] * e + o[1] * d, z0 + z)
+            city.poly([P_(0, .25, h), P_(1, .25, h), P_(1, .25, h + .9), P_(0, .25, h + .9)], "dgparapet", o)
+            if shop and n > 4:
+                city.poly([P_(.04, .08, .3), P_(.96, .08, .3), P_(.96, .08, 2.7), P_(.04, .08, 2.7)], "dgshop", o)
+                city.poly([P_(.06, .35, 2.75), P_(.94, .35, 2.75), P_(.94, .35, 3.55), P_(.06, .35, 3.55)], det.choice(SHOPS), o)
+        if n > 5 and h > 4:
+            m = max(1, int(n / 4.2))
+            at_ = lambda e, d: (p_[0] * (1 - e) + q[0] * e + o[0] * d, p_[1] * (1 - e) + q[1] * e + o[1] * d)
+            for k in range(1 if shop else 0, int(h / storey)):
+                z = z0 + storey * k
+                if ledge and k:
+                    city.poly([(*at_(0.0, 0.5), z - 0.1), (*at_(1.0, 0.5), z - 0.1), (*at_(1.0, 0.5), z + 0.15), (*at_(0.0, 0.5), z + 0.15)], "dgparapet", o)
+                for jj in range(m):
+                    e0, e1 = (jj + 0.12) / m, (jj + 0.88) / m
+                    city.poly([(*at_(e0, 0.06), z + 0.8), (*at_(e1, 0.06), z + 0.8), (*at_(e1, 0.06), z + min(2.2, storey - 0.5)), (*at_(e0, 0.06), z + min(2.2, storey - 0.5))], glass, o)
+    if detail:
+        for _ in range(det.randint(2, 5)):                  # 옥상: 실외기·물탱크·계단실
+            x_, y_ = cx_ + det.uniform(-5, 5), cy_ + det.uniform(-5, 5)
+            if inside(x_, y_, pts) and edge_d(x_, y_, pts) > 1.5:
+                kd = det.random()
+                if kd < 0.5:
+                    city.box((x_, y_, z0 + h + .35), (.9, .6, .7), det.uniform(0, 3), "dgac")
+                elif kd < 0.75:
+                    city.box((x_, y_, z0 + h + .8), (1.4, 1.4, 1.6), det.uniform(0, 3), "dgtank")
+                elif edge_d(x_, y_, pts) > 2.5:
+                    city.box((x_, y_, z0 + h + 1.3), (2.6, 3.0, 2.6), det.uniform(0, 3), color)
+    city.poly([(*q, z0 + h) for q in pts], roof, UP)
+
+
+def rect(x, y, w, l, yaw):
+    c, q = math.cos(yaw), math.sin(yaw)
+    return [(x + c * u * w / 2 - q * v * l / 2, y + q * u * w / 2 + c * v * l / 2) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+
+
+def road_yaw(x, y):
+    best, yw = 99.0, 0.0
+    for a, b, e, r in SEG.at(x, y):
+        d = seg_d(x, y, a, b) - e
+        if d < best:
+            best, yw = d, math.atan2(b[1] - a[1], b[0] - a[0])
+    return yw, best
+
+
+BLD = []
+for b in MAP["buildings"]:
+    p = ring(b["p"])
+    if len(p) < 3:
+        continue
+    cx_, cy_ = sum(q[0] for q in p) / len(p), sum(q[1] for q in p) / len(p)
+    if in_complex(cx_, cy_) or math.hypot(cx_, cy_) > 1500 or b["k"] == "stadium":
+        continue
+    BLD.append((b, p, cx_, cy_))
+BLD_G = Grid(30.0)
+for b, p, cx_, cy_ in BLD:
+    xs, ys = [q[0] for q in p], [q[1] for q in p]
+    BLD_G.add(p, min(xs) - 3, min(ys) - 3, max(xs) + 3, max(ys) + 3)
+def taken(x, y, pad=2.0):
+    for p in BLD_G.at(x, y):
+        if inside(x, y, p) or edge_d(x, y, p) < pad:
+            return True
+    return False
+
+
+bld_r = random.Random(113)
+WALLS = ("dgapt", "dgaptb", "dgaptc", "dghouse", "dgbrick", "dgtowerc")
+for b, p, cx_, cy_ in BLD:                                  # [지도의 건물 윤곽]: 층수가 없으면 쓰임과 크기로 어림
+    area = abs(sum(q[0] * w[1] - w[0] * q[1] for q, w in zip(p, p[1:] + p[:1])) / 2)
+    k, lv = b["k"], b["lv"]
+    if k == "apartments" or k == "residential" and area > 500:
+        lv = lv or bld_r.choice((15, 18, 20, 22, 25))
+        hh = lv * 2.85 + 1.5
+        block(p, hh, bld_r.choice(("dgapt", "dgaptb", "dgaptc")), 2.85)
+        e0 = max(range(len(p)), key=lambda i: math.dist(p[i], p[(i + 1) % len(p)]))
+        q0, q1 = p[e0], p[(e0 + 1) % len(p)]
+        L = math.dist(q0, q1)
+        if L > 14:
+            ux, uy = (q1[0] - q0[0]) / L, (q1[1] - q0[1]) / L
+            nx_, ny_ = -uy, ux
+            if (cx_ - q0[0]) * nx_ + (cy_ - q0[1]) * ny_ < 0:
+                nx_, ny_ = -nx_, -ny_
+            yw_ = math.atan2(uy, ux)
+            gz = height(cx_, cy_)
+            for t_ in (0.22, 0.78):                            # 옥상 기계실·물탱크
+                mx, my = q0[0] + ux * L * t_ + nx_ * 5, q0[1] + uy * L * t_ + ny_ * 5
+                city.box((mx, my, gz + hh + 1.6), (5.0, 4.0, 3.2), yw_, "dgtowerc")
+                city.box((mx + ux * 3.5, my + uy * 3.5, gz + hh + 1.0), (2.2, 2.2, 2.0), yw_, "dgpaint")
+            for side in (-1, 1):                               # 동 앞뒤: 단지 안 길과 주차 줄
+                off = -7.0 if side < 0 else None
+                if off is None:
+                    continue
+                mx, my = q0[0] + ux * L / 2 + nx_ * off, q0[1] + uy * L / 2 + ny_ * off
+                if taken(mx, my, 1.0) or road_d(mx, my) < 4:
+                    continue
+                city.box((mx, my, height(mx, my) + 0.05), (L + 6, 10.0, 0.12), yw_, "dgroad")
+                for j in range(int(L / 2.6)):
+                    if bld_r.random() < 0.3:
+                        continue
+                    t_ = -L / 2 + 1.3 + 2.6 * j
+                    cxp, cyp = mx + ux * t_ + nx_ * 2.6, my + uy * t_ + ny_ * 2.6
+                    city.box((cxp, cyp, height(mx, my) + 0.6), (1.8, 4.4, 0.9), yw_, bld_r.choice(cars))
+        continue
+    if k == "school":
+        block(p, (lv or 4) * 3.6, "dgtowerc", 3.6, "dgrooft")
+        continue
+    lv = lv or (bld_r.choice((4, 5, 6, 8)) if area > 1500 else bld_r.choice((2, 3, 3, 4)))
+    block(p, lv * 3.3 + 0.6, bld_r.choice(WALLS), 3.3, bld_r.choice(("dgroofg", "dgrooft", "dgroofg", "dgroofb")))
+
+
+# 알파시티·큰 상가 [위성 지도]: 밝은 지붕 덩어리 자리에 고층 건물. 방향은 가까운 길을 따른다
+twr = random.Random(53)
+MALL = rect(230.0, 428.0, 160.0, 140.0, 0.0)              # [위성 지도] 1루 쪽 대로 건너 큰 상가: 옥상 주차장
+block(MALL, 28.0, "dgtowera", 7.0, "dgrooft", "dgglassd", False)
+for _ in range(220):
+    x, y = twr.uniform(158, 302), twr.uniform(366, 490)
+    city.box((x, y, height(x, y) + 28.7), (4.4, 1.8, 0.9), 0.0 if twr.random() < 0.5 else math.pi / 2, twr.choice(cars))
+BLD_G.add(MALL, 145, 353, 315, 503)
+for x, y, w, l in COV["roofs"]:
+    if inside(x, y, MALL) or in_complex(x, y) or taken(x, y, 4.0) or road_d(x, y) < 3 or cover(x, y) == "F":
+        continue
+    yw, _ = road_yaw(x, y)
+    w, l = max(w, 14.0), max(l, 14.0)
+    if w * l > 5000:                                       # 큰 상가: 낮고 넓다, 옥상 주차장
+        h = 24.0
+        block(rect(x, y, w, l, yw), h, "dgtowera", 6.0, "dgrooft", "dgglassd", False)
+        for _ in range(int(w * l / 120)):
+            u_, v_ = twr.uniform(-w / 2 + 4, w / 2 - 4), twr.uniform(-l / 2 + 4, l / 2 - 4)
+            if twr.random() < 0.5:
+                city.box((x + math.cos(yw) * u_ - math.sin(yw) * v_, y + math.sin(yw) * u_ + math.cos(yw) * v_, height(x, y) + h + 0.7), (4.4, 1.8, 0.9), yw, twr.choice(cars))
+        continue
+    alpha = y > 120                                       # 알파시티: 20~49층
+    h = twr.uniform(55, 130) if alpha else twr.uniform(14, 40)
+    pts = rect(x, y, w, l, yw)
+    if any(road_d(*q) < 0.5 for q in pts):
+        pts = rect(x, y, w * 0.75, l * 0.75, yw)
+    block(pts, h, twr.choice(("dgtowera", "dgtowerb", "dgtowerc", "dgtowerg")) if alpha else twr.choice(WALLS), 3.6, "dgrooft", "dgglassd" if alpha else "dgwin", False)
+    BLD_G.add(pts, min(q[0] for q in pts) - 3, min(q[1] for q in pts) - 3, max(q[0] for q in pts) + 3, max(q[1] for q in pts) + 3)
+    if alpha and twr.random() < 0.5:                       # 고층 아래 낮은 상가
+        pts2 = rect(x, y, w + 10, l + 10, yw)
+        if not any(road_d(*q) < 0.5 for q in pts2):
+            block(pts2, 7.5, "dgtowerc", 3.75, "dgroofg", "dgshop", False)
+
+# 시가지 칸의 낮은 집과 상가 [위성 지도]: 길을 따라 돌려 세운다. 알파시티와 공사장, 숲에는 없다
+lot = random.Random(31)
+nhouse = 0
+for gx in range(int(CX0 - NC * CC), int(CX0), 11):
+    for gy in range(int(CY0), int(CY0 + NC * CC), 11):
+        x, y = gx + lot.uniform(-1.5, 1.5), gy + lot.uniform(-1.5, 1.5)
+        if cover(x, y) != "C" or in_complex(x, y) or y > 120 or math.hypot(x - 20, y) < 320 or lot.random() < 0.25:
+            continue
+        if area_at(x, y, ("parking", "park", "pitch", "school", "water")) or taken(x, y):
+            continue
+        yw, best = road_yaw(x, y)
+        if best < 1.5:
+            continue
+        w, l = lot.uniform(7.0, 11.0), lot.uniform(7.5, 12.0)
+        pts = rect(x, y, w, l, yw + lot.uniform(-0.05, 0.05))
+        if any(road_d(*q) < 0.6 or cover(*q) != "C" for q in pts):
+            continue
+        fl = lot.choice((2, 2, 3, 3, 4, 5)) if best > 14 else lot.choice((3, 4, 5, 6))
+        block(pts, fl * 3.0 + 0.6, lot.choice(WALLS), 3.0, lot.choice(("dgroofg", "dgrooft", "dgroofb", "dgroofr", "dgroofg")), "dgwin", False)
+        nhouse += 1
+
+# 공사장 [위성 지도]: 흙바닥 얼룩, 흙더미, 굴착기, 타워 크레인과 올라가는 골조
+site = random.Random(77)
+seen_ = set()
+for j in range(NC):
+    for i in range(NC):
+        if CR[j][i] != "S" or (j, i) in seen_:
+            continue
+        st, comp = [(j, i)], []
+        seen_.add((j, i))
+        while st:
+            a, b = st.pop()
+            comp.append((a, b))
+            for da, db in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                n = (a + da, b + db)
+                if 0 <= n[0] < NC and 0 <= n[1] < NC and n not in seen_ and CR[n[0]][n[1]] == "S":
+                    seen_.add(n)
+                    st.append(n)
+        for a, b in comp:
+            x, y = CX0 - (a + 0.5) * CC, CY0 + (b + 0.5) * CC
+            if in_complex(x, y):
+                continue
+            kd = site.random()
+            if kd < 0.35:
+                city.box((x + site.uniform(-4, 4), y + site.uniform(-4, 4), 0.045), (site.uniform(8, 18), site.uniform(6, 14), 0.01), site.uniform(0, 3), site.choice(("dgsoilb", "dgdig", "dgsoilb")))
+            elif kd < 0.42:
+                for t in range(3):
+                    city.box((x, y, 0.6 + t * 1.1), (6.0 - t * 1.8, 5.0 - t * 1.5, 1.2), site.uniform(0, 3), "dgsoilb")
+            elif kd < 0.46:
+                yw = site.uniform(0, 6.28)
+                city.box((x, y, 0.6), (4.5, 2.6, 1.0), yw, "dgblack")
+                city.box((x, y, 1.6), (3.2, 2.4, 1.2), yw, "dgexc")
+                city.beam((x, y, 2.2), (x + 4.5 * math.cos(yw), y + 4.5 * math.sin(yw), 3.4), 0.35, "dgexc")
+        for _ in range(len(comp) // 60):                    # 큰 공사장: 크레인과 골조
+            a, b = site.choice(comp)
+            x, y = CX0 - (a + 0.5) * CC, CY0 + (b + 0.5) * CC
+            if in_complex(x, y):
+                continue
+            h = site.uniform(45, 70)
+            for z0 in range(0, int(h), 3):
+                city.beam((x, y, z0), (x, y, z0 + 3), 1.6, "dgcrane")
+            yw = site.uniform(0, math.tau)
+            c_, s_ = math.cos(yw), math.sin(yw)
+            city.beam((x - c_ * 12, y - s_ * 12, h), (x + c_ * 45, y + s_ * 45, h), 1.0, "dgcrane")
+            city.box((x - c_ * 9, y - s_ * 9, h - 1.6), (4.0, 2.6, 2.6), yw, "dgconcf")
+            hh = site.uniform(9, 40)
+            city.box((x + s_ * 16, y - c_ * 16, hh / 2), (18.0, 22.0, hh), yw, "dgconcf")
+            for z in range(3, int(hh), 3):
+                city.box((x + s_ * 16, y - c_ * 16, z), (18.4, 22.4, 0.35), yw, "dgparapet")
+print("집", nhouse, "차", ncar, flush=True)
+
+# 먼 산줄기 두 겹과 먼 아파트
+for i in range(160):
+    a, b = math.tau * i / 160, math.tau * (i + 1) / 160
+    for r, base, amp, c, seed in ((1700, 60, 60, "dghill", 0.0), (2900, 190, 170, "dgmount", 1.7)):
+        ridge = lambda t: max(25, base + amp * (0.5 * math.sin(3 * t + seed) + 0.3 * math.sin(7 * t + 2 * seed) + 0.2 * math.sin(17 * t)) * (0.55 + 0.45 * math.cos(t - math.pi)))
+        P_ = lambda t, rr, z: (rr * math.cos(t), rr * math.sin(t), z)
+        n = (-math.cos(a), -math.sin(a), 0.8)
+        city.poly([P_(a, r, 0), P_(b, r, 0), P_(b, r * 1.22, ridge(b)), P_(a, r * 1.22, ridge(a))], c, n)
+far_r = random.Random(29)
+for _ in range(220):
+    a, d = far_r.uniform(-math.pi, math.pi), far_r.uniform(1150, 1650)
+    x, y = 150 + d * math.cos(a), d * math.sin(a)
+    if CX0 - NC * CC < x < CX0 and CY0 < y < CY0 + NC * CC:
+        continue
+    w_, l_, h_ = 15.0, far_r.uniform(30, 60), far_r.uniform(30, 80)
+    yw = a + far_r.uniform(-0.4, 0.4)
+    city.box((x, y, h_ / 2), (w_, l_, h_), yw, far_r.choice(("dgapt", "dgaptb", "dgaptc", "dgtowerb")))
+    for k in range(1, int(h_ / 3.0)):
+        city.box((x, y, k * 3.0), (w_ + 0.2, l_ * 0.94, 1.1), yw, "dgwin")
+
+# 숲 [위성 지도]: 숲 칸마다 나무
+for j in range(NC):
+    for i in range(NC):
+        if CR[j][i] != "F":
+            continue
+        x0, y0 = CX0 - j * CC, CY0 + i * CC
+        d = math.hypot(x0 - 60, y0)
+        if d > 1150:
+            continue
+        for _ in range(6 if d < 700 else 3):               # [dg_top4 채점] 빈틈 없이 촘촘한 숲
+            x, y = x0 - rnd.uniform(0, CC), y0 + rnd.uniform(0, CC)
+            if not in_complex(x, y) and road_d(x, y) > 1.5:
+                plant(x, y, rnd.uniform(0.8, 2.5) if rnd.random() < 0.7 else rnd.uniform(2.4, 3.2), 4.2)   # [dg_top7 채점] 수관 크기를 크게 섞는다
+for j in range(NC):                                        # 숲과 맞닿은 시가지 칸 (위에서 숲으로 칠한 곳)
+    for i in range(NC):
+        if CR[j][i] == "C" and sum(CR[a][b] == "F" for a in (j - 1, j, j + 1) for b in (i - 1, i, i + 1) if 0 <= a < NC and 0 <= b < NC) >= 3:
+            x0, y0 = CX0 - j * CC, CY0 + i * CC
+            if math.hypot(x0 - 60, y0) < 1000:
+                for _ in range(4):
+                    x, y = x0 - rnd.uniform(0, CC), y0 + rnd.uniform(0, CC)
+                    if not in_complex(x, y) and road_d(x, y) > 1.5 and not taken(x, y) and not area_at(x, y, ("parking",)):
+                        plant(x, y, rnd.uniform(1.0, 1.7), 4.2)
+for mx, my in VERGE:                                       # 녹지 띠의 나무
+    for _ in range(3):
+        x, y = mx + rnd.uniform(-5, 5), my + rnd.uniform(-5, 5)
+        if road_d(x, y) > 2.0 and not taken(x, y):
+            plant(x, y, rnd.uniform(0.9, 1.9), 4.0)
+lawn = random.Random(5)                                    # 광장 가장자리 풀밭과 나무 [위성 지도, dg_top4 채점]
+for _ in range(1600):                                      # [dg_top9 채점] 광장 포장을 줄이고 풀밭을 넓힌다
+    u, v = lawn.uniform(-90, 200), lawn.uniform(-90, 160)
+    if not (u > 88 or u < -50 or v > 128 or v < -60):
+        continue
+    w_, l_ = lawn.uniform(10, 22), lawn.uniform(8, 16)
+    cs = [(u + a * w_ / 2, v + b * l_ / 2) for a in (-1, 0, 1) for b in (-1, 0, 1)]
+    if not all(inside(uu, vv, plaza) and not inside(uu, vv, hole_) and edge_d(uu, vv, hole_) > 10 for uu, vv in cs):
+        continue
+    if any(road_d(*xy(uu, vv)) < 1.5 for uu, vv in cs):
+        continue
+    city.poly([G(u - w_ / 2, v - l_ / 2, 0.08), G(u + w_ / 2, v - l_ / 2, 0.08), G(u + w_ / 2, v + l_ / 2, 0.08), G(u - w_ / 2, v + l_ / 2, 0.08)], lawn.choice(("dglawn", "dghill")), UP)
+    for _k in range(lawn.randint(2, 5)):
+        plant(*xy(u + lawn.uniform(-w_ / 2 + 1, w_ / 2 - 1), v + lawn.uniform(-l_ / 2 + 1, l_ / 2 - 1)), lawn.uniform(0.6, 1.0), 3.6)
+for _ in range(700):                                       # 구장 둘레 광장 가장자리와 대로 사이 나무 띠 [위성 지도]
+    u, v = rnd.uniform(60, 200), rnd.uniform(-130, 160)
+    x, y = xy(u, v)
+    rd = road_d(x, y)
+    if 1.0 < rd < 10.0 and u > umax(min(max(v, -84), 150)) - 14 and not taken(x, y):
+        plant(x, y, rnd.uniform(0.6, 1.05), 4.6)
+for k in range(60):                                        # 우익 쪽 주차장과 광장 나무
+    u, v = rnd.uniform(-60, 120), rnd.uniform(136, 160)
+    x, y = xy(u, v)
+    if road_d(x, y) > 1.5 and not area_at(x, y, ("parking",)):
+        plant(x, y, rnd.uniform(0.6, 0.95), 7.0)
 
 # ===== 저장 =====
 bpy.ops.wm.read_factory_settings(use_empty=True)

@@ -2098,9 +2098,10 @@ TSharedRef<SWidget> SKbuUi::Title()
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 10)[Text(TEXT("저장한 구단"), 20, KbuInk, true)]
 			+ SVerticalBox::Slot().FillHeight(1.0f)[SNew(SScrollBox).Style(&Flat()) + SScrollBox::Slot()[Saves()]], Hex(0xEBEFF3, 0.94f), FMargin(22, 18))];
 	}
-	return Stage(SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("KBO PRIME"), 33, KbuInk, true)]
-			+ SVerticalBox::Slot().AutoHeight().Padding(2, 4, 0, 0)[Text(S->Data() ? TEXT("2026년 실제 구단과 선수로 시작합니다") : TEXT("데이터 팩을 읽지 못했습니다"), 15, KbuDim)],
+	// 공식 로고 (tools/logo/make_logo.py). 세로 메뉴 위에 들어가도록 머리 자리보다 조금 위에서 시작한다
+	return Stage(SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().Padding(0, -48, 0, 0)[SNew(SBox).WidthOverride(208).HeightOverride(208)[SNew(SImage).Image(Picture(TEXT("logo/kbo_prime.png")))]]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(20, 0, 0, 4)[Text(S->Data() ? TEXT("2026년 실제 구단과\n선수로 시작합니다") : TEXT("데이터 팩을\n읽지 못했습니다"), 15, KbuInk)],
 		Menu, Kept, Hints({{EKbuPad::Ok, TEXT("선택")}}, {}, 86));
 }
 

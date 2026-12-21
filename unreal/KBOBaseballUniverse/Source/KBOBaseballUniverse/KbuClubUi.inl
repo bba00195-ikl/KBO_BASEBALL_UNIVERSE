@@ -17,6 +17,9 @@ const uint32 ClubTierColor[] = {0x5C6168, 0x3A8DDE, 0xF08A24, 0xC8193C, 0x8E44C9
 const TCHAR* const ClubTeamIds[] = {TEXT("kbo:team_kia"), TEXT("kbo:team_lg"), TEXT("kbo:team_hanwha"), TEXT("kbo:team_kiwoom"), TEXT("kbo:team_nc"), TEXT("kbo:team_samsung"), TEXT("kbo:team_lotte"), TEXT("kbo:team_doosan"), TEXT("kbo:team_ssg"), TEXT("kbo:team_kt")};
 const TCHAR* const ClubTeamKo[] = {TEXT("KIA"), TEXT("LG"), TEXT("한화"), TEXT("키움"), TEXT("NC"), TEXT("삼성"), TEXT("롯데"), TEXT("두산"), TEXT("SSG"), TEXT("KT")};
 
+// 카드 목록의 시리즈 거르기 (0 은 전체)
+const TCHAR* const ClubSeriesIds[] = {TEXT(""), TEXT("live27"), TEXT("newuniform27"), TEXT("original82"), TEXT("captain"), TEXT("record"), TEXT("awards"), TEXT("retired"), TEXT("prime"), TEXT("franchise"), TEXT("allstar"), TEXT("milestone")};
+
 struct FClubCard
 {
 	FString Id;
@@ -30,7 +33,7 @@ struct FClubCard
 	FString Hand;   // 우투우타
 	FString Image;  // 카드 그림 파일. 없으면 화면에서 그린다
 	FString Get;    // 얻는 곳
-	FString Kind;   // 카드 종류 (프라임, 올스타 …)
+	FString Kind;   // 거르기에 쓰는 시리즈 (live27, record, prime …)
 	uint32 Color = 0x1F3A5F; // 구단 색
 	int32 Ovr = 0;
 	int32 Tier = 0;
@@ -184,6 +187,7 @@ const TArray<FClubCard>& ClubAll()
 			Card.Id = C->GetStringField(TEXT("cardId"));
 			Card.Series = Id;
 			Card.SeriesKo = SeriesKo;
+			Card.Kind = Id;
 			Card.Name = C->GetStringField(TEXT("nameKo"));
 			Card.Team = C->GetStringField(TEXT("teamId"));
 			Card.Org = C->GetStringField(TEXT("orgTeamId"));
@@ -213,7 +217,9 @@ const TArray<FClubCard>& ClubAll()
 			const TSharedPtr<FJsonObject>* Kind = nullptr;
 			if (C->TryGetObjectField(TEXT("cardSeries"), Kind) && Kind && Kind->IsValid())
 			{
-				Card.Kind = (*Kind)->GetStringField(TEXT("nameKo"));
+				// "컬렉션 보상"은 얻는 방법이고, 시리즈는 레코드·어워드처럼 카드마다 다르다
+				Card.Kind = (*Kind)->GetStringField(TEXT("id"));
+				Card.SeriesKo = (*Kind)->GetStringField(TEXT("nameKo"));
 			}
 			FString Player;
 			C->TryGetStringField(TEXT("playerId"), Player);
@@ -354,7 +360,7 @@ TSharedRef<SWidget> SKbuUi::ClubLook(int32 Index, bool bNarrow)
 	const FLinearColor Tone = Hex(ClubTierColor[C.Tier]);
 	TSharedRef<SVerticalBox> Info = SNew(SVerticalBox);
 	Info->AddSlot().AutoHeight().HAlign(HAlign_Left)[SNew(SHorizontalBox)
-		+ SHorizontalBox::Slot().AutoWidth()[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(KbuNavy)).Padding(FMargin(10, 3))[Text(C.SeriesKo + (C.Kind.IsEmpty() ? FString() : TEXT(" · ") + C.Kind), 14, FLinearColor::White, true)]]
+		+ SHorizontalBox::Slot().AutoWidth()[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(KbuNavy)).Padding(FMargin(10, 3))[Text(C.SeriesKo, 14, FLinearColor::White, true)]]
 		+ SHorizontalBox::Slot().AutoWidth().Padding(6, 0, 0, 0)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Tone).Padding(FMargin(10, 3))[Text(ClubTierKo[C.Tier], 14, FLinearColor::White, true)]]];
 	Info->AddSlot().AutoHeight().Padding(0, 10, 0, 0)[SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[SNew(SVerticalBox)
@@ -414,12 +420,11 @@ TSharedRef<SWidget> SKbuUi::ClubLook(int32 Index, bool bNarrow)
 TSharedRef<SWidget> SKbuUi::ClubCards()
 {
 	const TArray<FClubCard>& All = ClubAll();
-	static const TCHAR* const SeriesIds[] = {TEXT(""), TEXT("live27"), TEXT("newuniform27"), TEXT("original82"), TEXT("captain"), TEXT("collection")};
 	TArray<int32> Shown;
 	for (int32 I = 0; I < All.Num(); ++I)
 	{
 		const FClubCard& C = All[I];
-		if ((ClubMine == 1 && ClubOwns(C.Id) <= 0) || (ClubSeries > 0 && C.Series != SeriesIds[ClubSeries]) || (ClubTier > 0 && C.Tier != UE_ARRAY_COUNT(ClubTierIds) - ClubTier) || (ClubPos > 0 && ClubPosGroup(C.Pos) != ClubPos) || (ClubTeam > 0 && C.Org != ClubTeamIds[ClubTeam - 1]))
+		if ((ClubMine == 1 && ClubOwns(C.Id) <= 0) || (ClubSeries > 0 && C.Kind != ClubSeriesIds[ClubSeries]) || (ClubTier > 0 && C.Tier != UE_ARRAY_COUNT(ClubTierIds) - ClubTier) || (ClubPos > 0 && ClubPosGroup(C.Pos) != ClubPos) || (ClubTeam > 0 && C.Org != ClubTeamIds[ClubTeam - 1]))
 		{
 			continue;
 		}
@@ -445,7 +450,7 @@ TSharedRef<SWidget> SKbuUi::ClubCards()
 	TSharedRef<SHorizontalBox> Filters = SNew(SHorizontalBox);
 	auto Add = [&Filters](TSharedRef<SWidget> W) { Filters->AddSlot().AutoWidth().Padding(0, 0, 8, 0)[W]; };
 	Add(Spin(TEXT("보기"), {TEXT("모든 카드"), TEXT("가진 카드")}, ClubMine, Pick(ClubMine), false, 118));
-	Add(Spin(TEXT("시리즈"), {TEXT("전체"), TEXT("라이브 2027"), TEXT("새 유니폼"), TEXT("원년 1982"), TEXT("CAPTAIN"), TEXT("컬렉션 보상")}, ClubSeries, Pick(ClubSeries), false, 164));
+	Add(Spin(TEXT("시리즈"), {TEXT("전체"), TEXT("라이브 2027"), TEXT("새 유니폼"), TEXT("원년 1982"), TEXT("CAPTAIN"), TEXT("레코드"), TEXT("어워드"), TEXT("영구결번"), TEXT("프라임"), TEXT("프랜차이즈"), TEXT("올스타"), TEXT("마일스톤")}, ClubSeries, Pick(ClubSeries), false, 164));
 	Add(Spin(TEXT("등급"), {TEXT("전체"), TEXT("레전더리"), TEXT("에픽"), TEXT("레어"), TEXT("스페셜"), TEXT("노말"), TEXT("베이스")}, ClubTier, Pick(ClubTier), false, 92));
 	Add(Spin(TEXT("포지션"), {TEXT("전체"), TEXT("투수"), TEXT("포수"), TEXT("내야"), TEXT("외야"), TEXT("지명")}, ClubPos, Pick(ClubPos), false, 66));
 	Add(Spin(TEXT("구단"), Teams, ClubTeam, Pick(ClubTeam), false, 66));

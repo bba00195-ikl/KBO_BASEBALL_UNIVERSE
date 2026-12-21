@@ -68,7 +68,11 @@ TEST(Cards_Reward, SeasonMatchesTables)
     const Collection* lotte = S().FindCollection("live:kbo:team_lotte");
     ASSERT_NE(lotte, nullptr);
     EXPECT_GT(lotte->cards.size(), 40u);
-    EXPECT_EQ(Cat().Find(lotte->tiers[0].card)->nameKo, "전준호");
+    ASSERT_EQ(lotte->tiers.size(), 6u); // 10·20·30·40·50장 코인 + 전부
+    EXPECT_EQ(lotte->tiers[0].need, 10);
+    EXPECT_EQ(lotte->tiers[0].coins, 100);
+    EXPECT_EQ(lotte->tiers[4].coins, 500);
+    EXPECT_EQ(Cat().Find(lotte->tiers.back().card)->nameKo, "전준호");
     EXPECT_EQ(Cat().Find(S().FindCollection("live:all")->tiers[0].card)->nameKo, "이승엽");
     EXPECT_EQ(S().FindCollection("original82")->tiers.size(), 3u);
     EXPECT_EQ(CollectionNeed(S(), *S().FindCollection("newuniform27")), 25);
@@ -165,15 +169,17 @@ TEST(Cards_Reward, CollectionsChain)
     const Collection& dream = *S().FindCollection("live:dream");
     const Collection& all = *S().FindCollection("live:all");
     EXPECT_LT(CollectionHave(club, S(), lotte), CollectionNeed(S(), lotte));
-    EXPECT_FALSE(ClaimTier(club, S(), lotte, 0).Ok());
+    const int last = static_cast<int>(lotte.tiers.size()) - 1;
+    EXPECT_FALSE(ClaimTier(club, S(), lotte, last).Ok());
     for (const std::string& id : lotte.cards) {
         club.owned[id] = 1;
     }
-    ASSERT_TRUE(TierReady(club, S(), lotte, 0));
-    auto got = ClaimTier(club, S(), lotte, 0);
+    ASSERT_TRUE(TierReady(club, S(), lotte, last));
+    auto got = ClaimTier(club, S(), lotte, last);
     ASSERT_TRUE(got.Ok());
     EXPECT_EQ(Cat().Find(got.Value())->nameKo, "전준호");
-    EXPECT_FALSE(ClaimTier(club, S(), lotte, 0).Ok());
+    EXPECT_FALSE(ClaimTier(club, S(), lotte, last).Ok());
+    EXPECT_EQ(club.progress.count("got:col:live:kbo:team_lotte:0"), 1u); // 예전 저장과 같은 자리에 적는다
     EXPECT_EQ(CollectionHave(club, S(), dream), 1);
     for (const Collection& c : S().collections) {
         for (const std::string& id : c.cards) {
@@ -188,6 +194,37 @@ TEST(Cards_Reward, CollectionsChain)
     ASSERT_TRUE(top.Ok());
     EXPECT_EQ(Cat().Find(top.Value())->ovr, 99);
     EXPECT_GE(ReadyCount(club, S()), 11); // 구단 9 + 드림 + 나눔 (롯데·전체는 받음)
+}
+
+// 구단 컬렉션 중간 보상: 10장마다 코인, 한 번씩만
+TEST(Cards_Reward, TeamCollectionCoins)
+{
+    Club club = Fresh();
+    const Collection& lotte = *S().FindCollection("live:kbo:team_lotte");
+    for (const std::string& id : lotte.cards) {
+        club.owned.erase(id);
+    }
+    for (int i = 0; i < 9; ++i) {
+        club.owned[lotte.cards[static_cast<std::size_t>(i)]] = 3; // 같은 카드 여러 장은 한 장
+    }
+    EXPECT_FALSE(ClaimTier(club, S(), lotte, 0).Ok());
+    club.owned[lotte.cards[9]] = 1;
+    const auto coins = club.coins;
+    auto got = ClaimTier(club, S(), lotte, 0);
+    ASSERT_TRUE(got.Ok());
+    EXPECT_TRUE(got.Value().empty());
+    EXPECT_EQ(club.coins, coins + 100);
+    EXPECT_FALSE(ClaimTier(club, S(), lotte, 0).Ok());
+    EXPECT_FALSE(ClaimTier(club, S(), lotte, 1).Ok()); // 20장은 아직
+    EXPECT_EQ(club.coins, coins + 100);
+
+    // 코인 칸이 없던 때 레전드 카드를 받은 저장: 또 받지 않는다
+    for (const std::string& id : lotte.cards) {
+        club.owned[id] = 1;
+    }
+    club.progress["got:col:live:kbo:team_lotte:0"] = 1;
+    EXPECT_TRUE(TierClaimed(club, lotte, static_cast<int>(lotte.tiers.size()) - 1));
+    EXPECT_TRUE(TierReady(club, S(), lotte, 1));
 }
 
 // 받은 보상과 점수가 저장·불러오기 뒤에도 남는다

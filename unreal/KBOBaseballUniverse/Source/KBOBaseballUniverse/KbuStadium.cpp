@@ -226,7 +226,10 @@ FKbuBoardLook ParkBoard(int32 Kind, const FVector2D& Size)
 		L.Panel = Hex(TEXT("1E0A0A"));
 		L.PanelLine = Hex(TEXT("D01E24"));
 		L.CardBack = Hex(TEXT("2A0606"));
-		L.Label = Hex(TEXT("FF6A5A"));
+		L.Label = Hex(TEXT("BFEFFF"));
+		L.StatBox = Hex(TEXT("1E5FB4")) * FLinearColor(1, 1, 1, 0.88f); // 실제 광주: 기록 칸은 하늘색·파랑
+		L.StatTab = Hex(TEXT("2FA8E8"));
+		L.Number = Hex(TEXT("FFFFFF")); // 빨간 바탕이라 등번호는 흰색 (실제 광주도 흰 글자)
 		break;
 	default: // 사직: 남색 칸, 가운데 남색 바탕에 빨간 붓자국, 원정 왼쪽·롯데 오른쪽, 아래 투구 띠와 이닝 점수
 		L.Art = TEXT("sajik.jpg");

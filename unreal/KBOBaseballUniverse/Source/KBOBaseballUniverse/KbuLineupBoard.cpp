@@ -7,7 +7,12 @@
 #include "ImageCore.h"
 #include "ImageUtils.h"
 #include "KbuSession.h"
+#include "Math/RandomStream.h"
+#include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "Dom/JsonObject.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SBorder.h"
@@ -112,6 +117,107 @@ const FSlateBrush* Logo(const kbu::data::LoadedPack& Pack, kbu::TeamId T)
 		}
 	}
 	return Kept->DrawAs == ESlateBrushDrawType::Image ? Kept.Get() : nullptr;
+}
+
+// 선수 얼굴 사진 (data/ui/board/photos/p<KBO번호>.png, 배경 투명, 로컬만). 없으면 nullptr
+const FSlateBrush* Face(const std::string& SourceId)
+{
+	static TMap<FString, TUniquePtr<FSlateBrush>> Cache;
+	const FString Id = KbuToFString(SourceId).Replace(TEXT("kbo:"), TEXT(""));
+	if (Id.IsEmpty())
+	{
+		return nullptr;
+	}
+	TUniquePtr<FSlateBrush>& Kept = Cache.FindOrAdd(Id);
+	if (!Kept)
+	{
+		Kept = MakeUnique<FSlateBrush>();
+		Kept->DrawAs = ESlateBrushDrawType::NoDrawType;
+		for (const TCHAR* Up : {TEXT("../../ui/board/photos"), TEXT("../ui/board/photos")})
+		{
+			const FString File = FPaths::ConvertRelativePathToFull(FKbuCoreData::FindPackDirectory() / Up / Id + TEXT(".png"));
+			FImage Whole;
+			if (!FPaths::FileExists(File) || !FImageUtils::LoadImage(*File, Whole))
+			{
+				continue;
+			}
+			Whole.ChangeFormat(ERawImageFormat::BGRA8, EGammaSpace::sRGB);
+			if (UTexture2D* Made = FImageUtils::CreateTexture2DFromImage(Whole))
+			{
+				Made->AddToRoot();
+				Kept->SetResourceObject(Made);
+				Kept->ImageSize = FVector2D(Whole.SizeX, Whole.SizeY);
+				Kept->DrawAs = ESlateBrushDrawType::Image;
+			}
+			break;
+		}
+	}
+	return Kept->DrawAs == ESlateBrushDrawType::Image ? Kept.Get() : nullptr;
+}
+
+// 등번호 (data/ui/board/numbers.json, KBO 선수 페이지에서 모음). 없으면 -1
+int32 BackNumber(const std::string& SourceId)
+{
+	static TMap<FString, int32> Numbers;
+	static bool bRead = false;
+	if (!bRead)
+	{
+		bRead = true;
+		for (const TCHAR* Up : {TEXT("../../ui/board"), TEXT("../ui/board")})
+		{
+			FString Text;
+			if (!FFileHelper::LoadFileToString(Text, *FPaths::ConvertRelativePathToFull(FKbuCoreData::FindPackDirectory() / Up / TEXT("numbers.json"))))
+			{
+				continue;
+			}
+			TSharedPtr<FJsonObject> Root;
+			if (FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Root) && Root)
+			{
+				for (const auto& Pair : Root->Values)
+				{
+					Numbers.Add(FString(Pair.Key), static_cast<int32>(Pair.Value->AsNumber()));
+				}
+			}
+			break;
+		}
+	}
+	const int32* Found = Numbers.Find(KbuToFString(SourceId));
+	return Found ? *Found : -1;
+}
+
+// 2027 KBO 심판위원 (data/ui/board/umpires.json). 경기마다 4명(주심 CH, 1·2·3루심)을 정해 둔다
+TArray<FString> Crew(uint32 Game)
+{
+	static TArray<FString> All;
+	static bool bRead = false;
+	if (!bRead)
+	{
+		bRead = true;
+		for (const TCHAR* Up : {TEXT("../../ui/board"), TEXT("../ui/board")})
+		{
+			FString Text;
+			TSharedPtr<FJsonObject> Root;
+			if (FFileHelper::LoadFileToString(Text, *FPaths::ConvertRelativePathToFull(FKbuCoreData::FindPackDirectory() / Up / TEXT("umpires.json")))
+				&& FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Root) && Root)
+			{
+				Root->TryGetStringArrayField(TEXT("umpires"), All);
+				break;
+			}
+		}
+	}
+	TArray<FString> Out;
+	if (All.Num() < 4)
+	{
+		return Out;
+	}
+	FRandomStream Pick(static_cast<int32>(Game));
+	TArray<FString> Left = All;
+	for (int32 I = 0; I < 4; ++I)
+	{
+		Out.Add(Left[Pick.RandHelper(Left.Num())]);
+		Left.Remove(Out.Last());
+	}
+	return Out;
 }
 
 // 영문 구단 이름 (전광판 머리)
@@ -362,7 +468,7 @@ TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook
 		FSlateRoundedBoxBrush Mark, Arm, Panel, Box, Tab, None, Line;
 		FBrushes(const FKbuBoardLook& L)
 			: Mark(FLinearColor::Transparent, 10.0f, L.Mark, 3.0f), Arm(FLinearColor::Transparent, 10.0f, L.ArmMark, 3.0f), Panel(L.Panel, 6.0f, L.PanelLine, 2.0f),
-			  Box(FLinearColor(0.10f, 0.11f, 0.13f, 0.78f), 8.0f, FLinearColor(0.75f, 0.78f, 0.82f, 0.9f), 2.0f), Tab(FLinearColor(0.16f, 0.16f, 0.18f, 0.95f), 4.0f),
+			  Box(L.StatBox, 8.0f, FLinearColor(0.75f, 0.78f, 0.82f, 0.9f), 2.0f), Tab(L.StatTab, 4.0f),
 			  None(FLinearColor::Transparent, 0.0f), Line(FLinearColor::Transparent, 0.0f, FLinearColor(0.85f, 0.88f, 0.92f, 0.8f), 3.0f)
 		{
 		}
@@ -470,19 +576,29 @@ TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook
 			+ SVerticalBox::Slot().AutoHeight()[Num(MoveTemp(Get), 40, Look.Ink)];
 	};
 	const FSlateBrush* Back = Look.Art ? Art(Look.Art) : nullptr;
+	const FSlateBrush* Bare = Look.Art ? Art(FString(Look.Art).Replace(TEXT(".jpg"), TEXT("_bare.jpg"))) : nullptr; // 실루엣을 지운 배경
+	auto Source = [Session](PlayerId Id) { return Session->Match() && Id.IsValid() ? Session->Match()->Pack().GetPlayer(Id).sourceId : std::string(); };
+	auto Photo = [Source, Batter] { return Face(Source(Batter())); };
 	// 가운데 칸 너비 (좁은 전광판은 이름 글자와 기록 칸을 줄인다)
 	const float CardWidth = (900.0f * Look.Aspect - 20.0f) * Look.Middle / (2.0f * Look.Side + Look.Middle) - 16.0f;
 	const float StatWidth = FMath::Min(500.0f, CardWidth * 0.5f);
 	const int32 NameSize = CardWidth < 900.0f ? 64 : 84;
+	const float PhotoWidth = FMath::Min(CardWidth * 0.36f, 380.0f); // 얼굴 사진 (210x262), 아래에 붙여 크게
 	auto BattingClub = [TeamOf, Board] { return TeamOf(Board().BattingTeam()); };
 	const TSharedRef<SWidget> Card = SNew(SBorder).BorderImage(White).BorderBackgroundColor(Look.CardBack).Padding(0).Clipping(EWidgetClipping::ClipToBounds)[SNew(SOverlay)
-		+ SOverlay::Slot()[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Back)]]
+		+ SOverlay::Slot()[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image_Lambda([Photo, Back, Bare] { return Photo() && Bare ? Bare : Back; })]]
+		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(CardWidth * 0.05f, 0, 0, 0)[SNew(SBox).WidthOverride(PhotoWidth).HeightOverride(PhotoWidth * 262.0f / 210.0f)
+			[SNew(SImage).Image_Lambda([Photo] { return Photo(); }).Visibility_Lambda([Photo] { return Photo() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })]]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0, 14, 28, 0)[SNew(SBox).WidthOverride(150.0f).HeightOverride(96.0f)[SNew(SImage)
 			.Image_Lambda([Session, BattingClub] { return Session->Match() ? Logo(Session->Match()->Pack(), BattingClub()) : nullptr; })]]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(34, 0, 0, 22)[SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, -40)[SNew(SBox).RenderTransform(FSlateRenderTransform(FShear2D(-0.22f, 0.0f)))[Num([Now, Board]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, -40)[SNew(SBox).RenderTransform(FSlateRenderTransform(FShear2D(-0.22f, 0.0f)))[Num([Now, Board, Source]
 				{
 					const FKbuBoard B = Board();
+					if (const int32 No = BackNumber(Source(B.Batter)); No >= 0) // 등번호, 모르면 타순
+					{
+						return FString::FromInt(No);
+					}
 					const FTally& T = Now();
 					for (int32 I = 0; I < 9; ++I)
 					{
@@ -550,8 +666,14 @@ TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook
 	const TSharedRef<SWidget> Band = SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().FillWidth(Look.Side)[Count(Left)]
 		+ SHorizontalBox::Slot().FillWidth(Look.Middle).Padding(8, 0)[SNew(SBorder).BorderImage(&Brush->Panel).Padding(FMargin(20, 0)).VAlign(VAlign_Center)[SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[Text([Now, Board, Person]
+			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[Text([Now, Board, Person, Session]
 				{
+					// 실제 전광판처럼 그 경기 심판(CH 주심, 1·2·3루심). 명단이 없으면 다음 타자
+					const TArray<FString> Ump = Session->Match() ? Crew(GetTypeHash(Session->Match().Get())) : TArray<FString>();
+					if (Ump.Num() == 4)
+					{
+						return FString::Printf(TEXT("CH %s  1 %s  2 %s  3 %s"), *Ump[0], *Ump[1], *Ump[2], *Ump[3]);
+					}
 					const FKbuBoard B = Board();
 					const FTally& T = Now();
 					const int32 Team = B.BattingTeam();
@@ -567,8 +689,8 @@ TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook
 						Out += FString::Printf(TEXT("   %d %s"), S + 1, *Person(T.Order[Team][S]));
 					}
 					return Out;
-				}, Hangul(27), Look.Ink, ETextJustify::Left)]
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 18, 0)[Text([] { return FString(TEXT("경기시간")); }, Hangul(27), Look.Ink)]
+				}, Hangul(22), Look.Ink, ETextJustify::Left)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12, 0, 14, 0)[Text([] { return FString(TEXT("경기시간")); }, Hangul(22), Look.Ink)]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(170.0f)[Num([Now]
 				{
 					const int32 Minutes = Now().Pitches * 22 / 60; // 공 하나에 22초쯤

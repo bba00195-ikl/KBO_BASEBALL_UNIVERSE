@@ -51,6 +51,8 @@ struct FKbuBoardLook
 	FLinearColor ArmMark = FLinearColor(1.0f, 0.85f, 0.15f); // 지금 타자·투수 테두리
 	FLinearColor Number = FLinearColor(1.0f, 0.10f, 0.12f); // 가운데 타순 번호
 	FLinearColor Label = FLinearColor(1.0f, 0.70f, 0.25f); // 시즌기록 칸 이름
+	FLinearColor StatBox = FLinearColor(0.10f, 0.11f, 0.13f, 0.78f); // 오늘의 기록·시즌 기록 칸 바탕
+	FLinearColor StatTab = FLinearColor(0.16f, 0.16f, 0.18f, 0.95f); // 그 칸의 이름표
 };
 
 // 양옆 두 팀 타순(위치·기록), 가운데 지금 타자, 아래 투구 띠와 이닝 점수 (사직 등)

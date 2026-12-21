@@ -238,11 +238,11 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR, int)
     WNDCLASSEXW wc = {sizeof(wc), CS_CLASSDC, WndProc, 0L, 0L, hInst, nullptr, nullptr, nullptr, nullptr,
                       L"KbuPlay", nullptr};
     ::RegisterClassExW(&wc);
-    HWND hwnd = ::CreateWindowW(wc.lpszClassName, L"KBO BASEBALL UNIVERSE", WS_OVERLAPPEDWINDOW, 60, 40, 1440, 900,
+    HWND hwnd = ::CreateWindowW(wc.lpszClassName, L"KBO Prime", WS_OVERLAPPEDWINDOW, 60, 40, 1440, 900,
                                 nullptr, nullptr, wc.hInstance, nullptr);
     if (!CreateDevice(hwnd)) {
         CleanupDevice();
-        ::MessageBoxW(nullptr, L"DirectX 11 장치를 만들 수 없습니다.", L"KBO BASEBALL UNIVERSE", MB_OK);
+        ::MessageBoxW(nullptr, L"DirectX 11 장치를 만들 수 없습니다.", L"KBO Prime", MB_OK);
         return 1;
     }
     ::ShowWindow(hwnd, SW_SHOWDEFAULT);

@@ -53,7 +53,7 @@ void PlayApp::TitleScreen()
     if (opt.bigFont != nullptr) {
         ImGui::PushFont(opt.bigFont);
     }
-    ImGui::TextUnformatted("KBO BASEBALL UNIVERSE");
+    ImGui::TextUnformatted("KBO PRIME");
     if (opt.bigFont != nullptr) {
         ImGui::PopFont();
     }

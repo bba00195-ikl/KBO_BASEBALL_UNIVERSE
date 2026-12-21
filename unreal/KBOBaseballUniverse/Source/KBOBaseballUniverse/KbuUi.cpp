@@ -2099,7 +2099,7 @@ TSharedRef<SWidget> SKbuUi::Title()
 			+ SVerticalBox::Slot().FillHeight(1.0f)[SNew(SScrollBox).Style(&Flat()) + SScrollBox::Slot()[Saves()]], Hex(0xEBEFF3, 0.94f), FMargin(22, 18))];
 	}
 	return Stage(SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("KBO BASEBALL UNIVERSE"), 33, KbuInk, true)]
+			+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("KBO PRIME"), 33, KbuInk, true)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(2, 4, 0, 0)[Text(S->Data() ? TEXT("2026년 실제 구단과 선수로 시작합니다") : TEXT("데이터 팩을 읽지 못했습니다"), 15, KbuDim)],
 		Menu, Kept, Hints({{EKbuPad::Ok, TEXT("선택")}}, {}, 86));
 }

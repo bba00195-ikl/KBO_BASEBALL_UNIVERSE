@@ -80431,18 +80431,18 @@
    "tendencies": {
     "tempo": 0.48
    },
-   "throws": "R",
-   "bats": "R",
+   "throws": "L",
+   "bats": "L",
    "role": "pitcher",
    "primaryPosition": "P",
    "positions": {
     "P": 56
    },
    "batting": {
-    "CON_L": 27,
-    "CON_R": 21,
-    "POW_L": 26,
-    "POW_R": 23,
+    "CON_L": 21,
+    "CON_R": 27,
+    "POW_L": 23,
+    "POW_R": 26,
     "EYE": 26,
     "DIS": 19,
     "SPD": 23,
@@ -80471,8 +80471,8 @@
     "HLD": 41,
     "PFD": 63,
     "DEC": 50,
-    "VS_L": 43,
-    "VS_R": 52
+    "VS_L": 52,
+    "VS_R": 43
    },
    "fastballKmh": 139.0,
    "arsenal": [

@@ -364,6 +364,11 @@ def rookie_rounds():
 CURVE_FILE = PACK / "cards" / "ovr_curve.json"
 
 
+# 라이브 카드에서 뺀 선수 (사용자 지시 2026-12-21: 그림이 없거나 실루엣만 있음). 시즌 모드 선수로는 남는다
+LIVE_DROP = {"kbo:p50205",  # 박강민 두산 P (그림 없음)
+             "kbo:p53893",  # 김민준 SSG SS 51 (그림 없음, 63 김민준 p56840 과 다른 선수)
+             "kbo:p65269"}  # 김민혁 두산 1B 40 (실루엣)
+
 # 라이브 카드 그림(클라우드에서 만든 C:\live27_cards_20261221, 2026-12-21)에 찍힌 OVR 로 맞춘다 (사용자 지시 2026-12-21:
 # "게임 데이터를 카드 그림 OVR 에 맞춰 고쳐"). 그림을 만든 뒤 구속 기준 보정 등으로 1씩 달라진 39장. 능력치는 fit_to_ovr 로 같은 폭 조정.
 LIVE_PICTURE_OVR = {
@@ -414,7 +419,7 @@ def live_cards(players, teams, curve, ids):
     for k, r in raw.items():
         RAW_HANDED[k] = (r.get("profile") or {}).get("handed") or ""
     rnd = rookie_rounds()
-    out, skipped = [], {"rookie4+": 0, "no2026": 0}
+    out, skipped = [], {"rookie4+": 0, "no2026": 0, "dropped": 0}
     for t in teams:
         if t.get("level") not in ("first", "futures"):
             continue
@@ -422,6 +427,9 @@ def live_cards(players, teams, curve, ids):
         for pid in t["roster"]:
             p = players[pid]
             if p.get("career", {}).get("developmental"):
+                continue
+            if pid in LIVE_DROP:
+                skipped["dropped"] += 1
                 continue
             nm = p["nameKo"]
             r = rnd.get(pid, rnd.get(nm) if nm in rnd else None)

@@ -24,7 +24,7 @@ const Catalog& Cards()
 
 TEST(Cards_Catalog, LoadsEverySeries)
 {
-    EXPECT_GE(Cards().Cards().size(), 649u);
+    EXPECT_GE(Cards().Cards().size(), 646u);
     const Card* c = Cards().Find("kbo:card:live27:p62404");
     ASSERT_NE(c, nullptr);
     EXPECT_FALSE(c->pitcher);

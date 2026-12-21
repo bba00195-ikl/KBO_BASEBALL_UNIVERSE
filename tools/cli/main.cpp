@@ -393,7 +393,7 @@ int main(int argc, char** argv)
     }
     if (a.command.empty() || a.command == "help" || a.command == "--help") {
         const auto v = kbu::CoreVersion();
-        std::printf("KBO BASEBALL UNIVERSE core %.*s\n", static_cast<int>(v.size()), v.data());
+        std::printf("KBO Prime core %.*s\n", static_cast<int>(v.size()), v.data());
         Usage();
         return a.command.empty() ? kUsage : kOk;
     }

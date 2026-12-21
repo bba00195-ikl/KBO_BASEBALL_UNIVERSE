@@ -2,7 +2,7 @@
 	"FileVersion": 3,
 	"EngineAssociation": "5.9",
 	"Category": "",
-	"Description": "KBO BASEBALL UNIVERSE 3D client",
+	"Description": "KBO Prime 3D client",
 	"Modules": [
 		{ "Name": "KBOBaseballUniverse", "Type": "Runtime", "LoadingPhase": "Default" }
 	],

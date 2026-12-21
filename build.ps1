@@ -1,4 +1,4 @@
-﻿# KBO BASEBALL UNIVERSE 빌드·테스트 스크립트
+﻿# KBO Prime 빌드·테스트 스크립트
 # 사용법: .\build.ps1 [-Preset debug|release|relwithdebinfo] [-NoTest]
 param(
     [ValidateSet('debug', 'release', 'relwithdebinfo')]

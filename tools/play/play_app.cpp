@@ -291,7 +291,7 @@ void PlayApp::SetupScreen()
     if (opt.bigFont != nullptr) {
         ImGui::PushFont(opt.bigFont);
     }
-    ImGui::TextUnformatted("KBO BASEBALL UNIVERSE — 경기 설정");
+    ImGui::TextUnformatted("KBO PRIME — 경기 설정");
     if (opt.bigFont != nullptr) {
         ImGui::PopFont();
     }

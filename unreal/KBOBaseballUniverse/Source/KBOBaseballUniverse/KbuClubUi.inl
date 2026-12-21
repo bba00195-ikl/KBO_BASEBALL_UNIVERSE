@@ -402,7 +402,7 @@ TSharedRef<SWidget> SKbuUi::ClubLook(int32 Index, bool bNarrow)
 	if (bNarrow) // 좁은 칸: 카드 그림을 위에, 능력은 그 아래로
 	{
 		return Paper(SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 0, 0, 10)[ClubCard(Index, 236)]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 0, 0, 8)[ClubCard(Index, 168)]
 			+ SVerticalBox::Slot().AutoHeight()[Info], FMargin(22, 16));
 	}
 	return Paper(SNew(SHorizontalBox)

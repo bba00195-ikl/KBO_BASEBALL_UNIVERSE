@@ -361,6 +361,54 @@ def rookie_rounds():
     return rnd
 
 
+CURVE_FILE = PACK / "cards" / "ovr_curve.json"
+
+
+# 라이브 카드 그림(클라우드에서 만든 C:\live27_cards_20261221, 2026-12-21)에 찍힌 OVR 로 맞춘다 (사용자 지시 2026-12-21:
+# "게임 데이터를 카드 그림 OVR 에 맞춰 고쳐"). 그림을 만든 뒤 구속 기준 보정 등으로 1씩 달라진 39장. 능력치는 fit_to_ovr 로 같은 폭 조정.
+LIVE_PICTURE_OVR = {
+    "kbo:p990217": 46,  # 곽도현
+    "kbo:p69100": 64,  # 구본혁
+    "kbo:p63963": 65,  # 권희동
+    "kbo:p53554": 64,  # 김민석
+    "kbo:p990220": 44,  # 김민준
+    "kbo:p78603": 70,  # 김선빈
+    "kbo:p55167": 64,  # 김영우
+    "kbo:p68130": 46,  # 김영준
+    "kbo:p65898": 64,  # 김웅빈
+    "kbo:p50157": 48,  # 김윤식
+    "kbo:p53400": 48,  # 김재상
+    "kbo:p62931": 53,  # 노진혁
+    "kbo:p53036": 66,  # 류현인
+    "kbo:p990204": 64,  # 박근서
+    "kbo:p53204": 45,  # 박민준
+    "kbo:p55636": 65,  # 박재현
+    "kbo:p990227": 44,  # 박찬희
+    "kbo:p63145": 46,  # 배재준
+    "kbo:p53428": 46,  # 서현원
+    "kbo:p68159": 45,  # 성동현
+    "kbo:p51528": 70,  # 손성빈
+    "kbo:p67116": 53,  # 오석주
+    "kbo:p54702": 51,  # 원종혁
+    "kbo:p52868": 45,  # 이기순
+    "kbo:p51648": 49,  # 이의리
+    "kbo:p67644": 57,  # 이정훈
+    "kbo:p990218": 46,  # 이준우
+    "kbo:p990223": 46,  # 이현민
+    "kbo:p54236": 51,  # 임종성
+    "kbo:p990225": 44,  # 임준원
+    "kbo:p52902": 62,  # 임지민
+    "kbo:p990219": 46,  # 임호윤
+    "kbo:p68507": 66,  # 장두성
+    "kbo:p55743": 57,  # 정우주
+    "kbo:p53659": 46,  # 정해원
+    "kbo:p68036": 51,  # 최이준
+    "kbo:p990201": 66,  # 하현승
+    "kbo:p61643": 57,  # 홍건희
+    "kbo:p54795": 65,  # 황영묵
+}
+
+
 def live_cards(players, teams, curve, ids):
     raw = {f"kbo:p{r['id']}": r for r in load(RAW / "players.json")}
     for k, r in raw.items():
@@ -391,6 +439,8 @@ def live_cards(players, teams, curve, ids):
                     skipped["no2026"] += 1
                     continue
             ovr = ovr_of(curve, composite(p))
+            if pid in LIVE_PICTURE_OVR and ovr != LIVE_PICTURE_OVR[pid]:
+                p, ovr, _ = fit_to_ovr(p, LIVE_PICTURE_OVR[pid], curve)
             tk, tko = tier_of(ovr)
             out.append(card_record("live27", pid, p, ovr, tk, tko, 2027, club, club, entry=kind))
     return out, skipped
@@ -749,7 +799,14 @@ def main():
             p = players[pid]
             if not p.get("career", {}).get("developmental"):
                 pop.append(composite(p))
-    curve = build_curve(pop)
+    # 카드 OVR 기준선은 고정 파일을 쓴다 (2026-12-21): 라이브 카드 그림을 만든 뒤 39명 능력치를 그림 OVR 에 맞추자
+    # 순위로 정해지는 기준선이 움직여 다른 카드 26장이 1씩 내려갔다. 그림과 계속 맞도록 그때 기준선을 저장해 두고 쓴다.
+    # 새 시즌 카드처럼 기준선을 다시 정할 때만 파일을 지우고 돌린다.
+    if CURVE_FILE.exists():
+        curve = [tuple(k) for k in load(CURVE_FILE)["knots"]]
+    else:
+        curve = build_curve(pop)
+        CURVE_FILE.write_text(json.dumps({"note": "카드 OVR 기준선 (build_cards.py 가 만든 것, 지우면 다시 만든다)", "knots": curve}, ensure_ascii=False) + "\n", encoding="utf-8")
     live, skipped = live_cards(players, teams, curve, ids)
     legends, notes = legend_cards(curve, ids)
     newu, notes2 = new_uniform_cards(players, teams, curve)

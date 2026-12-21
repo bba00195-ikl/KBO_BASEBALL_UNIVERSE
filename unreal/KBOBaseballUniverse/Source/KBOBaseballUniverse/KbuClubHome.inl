@@ -286,6 +286,15 @@ bool SKbuUi::ClubBack()
 		Session->Touch();
 		return true;
 	}
+	if (ClubPage == 9 && !ClubColOpen.IsEmpty()) // 연 컬렉션 → 목록
+	{
+		ClubColOpen.Reset();
+		Scrolls.Remove(TEXT("clubcol"));
+		bAnew = true;
+		Session->Message.Reset();
+		Session->Touch();
+		return true;
+	}
 	if (ClubPage == 11 && bClubExSure)
 	{
 		bClubExSure = false;
@@ -356,6 +365,25 @@ bool SKbuUi::ClubPad(EKbuPad Key)
 		Scrolls.Remove(TEXT("clubcards"));
 		bAnew = true;
 		Session->Touch();
+		return true;
+	}
+	if ((Key == EKbuPad::Prev || Key == EKbuPad::Next) && R.Mine.IsSet() && ClubPage == 3 && ClubBuying.IsEmpty()) // 팩 사기 / 내 팩
+	{
+		ClubShopTab = 1 - ClubShopTab;
+		bAnew = true;
+		Session->Message.Reset();
+		Session->Touch();
+		return true;
+	}
+	if ((Key == EKbuPad::Prev || Key == EKbuPad::Next || Key == EKbuPad::RollUp || Key == EKbuPad::RollDown) && R.Mine.IsSet() && ClubPage == 9 && !ClubColOpen.IsEmpty()) // 연 컬렉션: 카드 한 줄씩 내리기
+	{
+		if (const TSharedPtr<SScrollBox> Box = ClubColScroll.Pin())
+		{
+			const bool bDown = Key == EKbuPad::Next || Key == EKbuPad::RollDown;
+			const float To = FMath::Clamp(Box->GetScrollOffset() + (bDown ? 338.0f : -338.0f), 0.0f, Box->GetScrollOffsetOfEnd());
+			Box->SetScrollOffset(To);
+			Scrolls.Add(TEXT("clubcol"), To);
+		}
 		return true;
 	}
 	if ((Key == EKbuPad::Prev || Key == EKbuPad::Next) && R.Mine.IsSet() && (ClubPage == 8 || ClubPage == 9)) // 프로그램·컬렉션 탭

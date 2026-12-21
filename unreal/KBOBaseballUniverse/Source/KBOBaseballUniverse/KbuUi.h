@@ -139,7 +139,7 @@ private:
 	TSharedRef<SWidget> ClubSlotBrief(int32 Slot, const FString& With = FString()); // 내 팀의 작은 자세히 (With: 바꿔 넣을 카드와 비교)
 	TSharedRef<SWidget> ClubShop();                   // 상점: 파는 팩·가진 팩 (KbuClubShop.inl)
 	TSharedRef<SWidget> ClubPackArt(const FString& Id, float Tall); // 팩 그림
-	TSharedRef<SWidget> ClubPackLook(const FString& Id); // 팩 자세히: 확률표·값
+	TSharedRef<SWidget> ClubPackLook(const FString& Id, bool bNarrow = false); // 팩 자세히: 확률표·값 (bNarrow: 그림 없이 좁게)
 	TSharedRef<SWidget> ClubOpenView();               // 팩 열기: 한 장씩 뒤집기
 	void ClubOpenPack(const FString& Id);             // 팩을 열고 바로 저장
 	void ClubFlip(bool bAll);
@@ -154,6 +154,8 @@ private:
 	TSharedRef<SWidget> ClubPrograms();               // 프로그램: XP 보상 길·시리즈·구단 (KbuClubProgram.inl)
 	TSharedRef<SWidget> ClubCollections();            // 컬렉션: 라이브·원년 1982·새 유니폼
 	TSharedRef<SWidget> ClubCollectionLook(const kbu::cards::Collection& C, int32 Tier, int32 State);
+	TSharedRef<SWidget> ClubCollectionDetail(const kbu::cards::Collection& C); // 더쇼식: 왼쪽 카드 4×2 페이지, 오른쪽 단계별 보상
+	TSharedRef<SWidget> ClubCollectionPeek(const kbu::cards::Collection& C);   // 목록에서 고른 컬렉션 미리 보기
 	TSharedRef<SWidget> ClubPrizeLook(const kbu::cards::Prize& P, const FString& Head, const FString& Note, int32 State);
 	void ClubReveal(const std::string& CardId, int32 BackTo); // 받은 카드 한 장 뒤집기
 	void ClubClaim(const FString& TrackId, int32 Step, const FString& Choice);
@@ -348,6 +350,9 @@ private:
 	int32 ClubBackTo = 3;  // 팩 열기·보상 뒤집기를 다 본 뒤 돌아갈 곳 (3 상점, 8 프로그램, 9 컬렉션, 11 교환소)
 	int32 ClubProgTab = 0; // 프로그램: 0 XP 보상 길, 1 시리즈, 2 구단
 	int32 ClubColTab = 0;  // 컬렉션: 0 라이브, 1 원년 1982, 2 새 유니폼
+	FString ClubColOpen;   // 연 컬렉션 (비면 목록)
+	int32 ClubColPage = 0;
+	TWeakPtr<SScrollBox> ClubColScroll; // 연 컬렉션 카드 칸 (패드로 내리기) // 연 컬렉션의 카드 페이지
 	int32 ClubMarketTab = 0; // 시장: 0 둘러보기, 1 내 카드 팔기, 2 내 주문·거래
 	int32 ClubMarketTier = 0;
 	int32 ClubMarketPos = 0;
@@ -356,6 +361,7 @@ private:
 	int32 ClubOrderSide = 0; // 주문 걸기: 0 아님, 1 사려는, 2 팔려는
 	int64 ClubOrderPrice = 0;
 	int32 ClubExTab = 0;     // 교환소: 0 카드 넣기, 1 점수로 받기
+	int32 ClubShopTab = 0;   // 상점: 0 팩 사기, 1 내 팩 보관함
 	TMap<FString, int32> ClubBasket; // 교환소에 담은 카드와 장수
 	bool bClubExSure = false;        // 넣기 확인을 한 번 받았다
 	int32 ClubKind = 0;  // 경기: 0 빠른 도전, 1 도전 길

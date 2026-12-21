@@ -431,7 +431,7 @@ void Bring(const FKbuSpot& S)
 	const auto Key = S.List->GetMetaData<FKbuListKey>();
 	if (!Key || Key->Step <= 0.0f || S.Pick->Top < 0.0f)
 	{
-		if (S.Box.Top < S.Clip.Top || S.Box.Bottom > S.Clip.Bottom)
+		if (S.Box.Top < S.Clip.Top || S.Box.Bottom > S.Clip.Bottom || S.Box.Left < S.Clip.Left - 1.0f || S.Box.Right > S.Clip.Right + 1.0f)
 		{
 			S.List->ScrollDescendantIntoView(S.Widget, false, EDescendantScrollDestination::IntoView, 40.0f);
 		}

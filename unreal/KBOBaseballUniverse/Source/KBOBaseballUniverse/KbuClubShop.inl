@@ -58,6 +58,20 @@ bool ClubAllShown()
 }
 } // namespace
 
+// 위쪽 탭 줄 (LB/RB 로 넘김)
+static TSharedRef<SWidget> ClubTabRow(const TArray<FString>& Names, int32 Now)
+{
+	TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
+	Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 10, 0)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(KbuNavy)).Padding(FMargin(8, 3))[Text(TEXT("LB"), 13, FLinearColor::White, true)]];
+	for (int32 I = 0; I < Names.Num(); ++I)
+	{
+		const bool bOn = I == Now;
+		Row->AddSlot().AutoWidth().Padding(0, 0, 6, 0)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(bOn ? Hex(KbuYellow) : Hex(0xDDE2E8)).Padding(FMargin(22, 9))[Text(Names[I], 18, KbuInk, bOn)]];
+	}
+	Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(4, 0, 0, 0)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(KbuNavy)).Padding(FMargin(8, 3))[Text(TEXT("RB"), 13, FLinearColor::White, true)]];
+	return Row;
+}
+
 TSharedRef<SWidget> SKbuUi::ClubPackArt(const FString& Id, float Tall)
 {
 	const kbu::cards::PackKind* K = kbu::cards::FindPack(KbuToUtf8(Id));
@@ -88,7 +102,7 @@ TSharedRef<SWidget> SKbuUi::ClubPackArt(const FString& Id, float Tall)
 }
 
 // 팩 하나 자세히: 큰 팩 그림, 확률표, 값과 코인
-TSharedRef<SWidget> SKbuUi::ClubPackLook(const FString& Id)
+TSharedRef<SWidget> SKbuUi::ClubPackLook(const FString& Id, bool bNarrow)
 {
 	const kbu::cards::PackKind* K = kbu::cards::FindPack(KbuToUtf8(Id));
 	const FClubRun& R = ClubRun();
@@ -152,6 +166,17 @@ TSharedRef<SWidget> SKbuUi::ClubPackLook(const FString& Id)
 	const TSharedRef<SWidget> PackPic = SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[ClubPackArt(Id, 560)]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 2, 0, 0)[SNew(SBox).WidthOverride(300).HeightOverride(18)[SNew(SImage).Image(Picture(TEXT("club/glow_bottom.png"))).ColorAndOpacity(Hex(0x0B1118, 0.35f))]];
+	if (bNarrow) // 보관함 줄에 그림이 크게 있으므로 글만
+	{
+		return Paper(SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()[Text(KbuToFString(K->nameKo), 30, KbuInk, true)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 0)[Wrap(KbuToFString(K->note), 15, KbuDim)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 14, 0, 14)[Rule(Hex(0xCFD5DB))]
+			+ SVerticalBox::Slot().AutoHeight()[Odds]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 20, 0, 0)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(0xEDF1F5)).Padding(FMargin(18, 12))[SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[Wrap(Price.IsEmpty() ? FString(TEXT("상점에서 팔지 않는 팩 · 보상으로 받습니다")) : Price, 18, K->price > Coins && !Price.IsEmpty() ? Hex(ClubFitColor[2]) : KbuInk, true)]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 0)[Text(Owned > 0 ? FString::Printf(TEXT("가진 팩 %d개"), Owned) : FString(TEXT("가진 팩 없음")), 15, KbuDim)]]], FMargin(24, 20));
+	}
 	return Paper(SNew(SBox).MinDesiredHeight(650)[SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[PackPic]
 		+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(30, 0, 0, 0)[SNew(SVerticalBox)
@@ -172,48 +197,72 @@ TSharedRef<SWidget> SKbuUi::ClubShop()
 	const kbu::cards::Club& Mine = *R.Mine;
 	UKbuSession* S = Session;
 	bool bFirst = ClubBuying.IsEmpty();
-	auto Row = [&](const FString& Id, const FString& Right, TFunction<void()> Run, bool bShort = false) -> TSharedRef<SWidget>
+	// FC·더쇼처럼 큰 팩 그림을 가로 한 줄로 늘어놓고 좌우로 넘긴다. LB·RB: 팩 사기 / 내 팩
+	constexpr float PackTall = 450.0f;
+	const TSharedRef<SScrollBar> ShelfBar = SNew(SScrollBar).Orientation(Orient_Horizontal).Thickness(FVector2D(8, 8)).Padding(0);
+	const FString ShelfKey = ClubShopTab == 0 ? TEXT("clubshop_buy") : TEXT("clubshop_mine");
+	const TSharedRef<SScrollBox> Shelf = SNew(SScrollBox).Style(&Flat()).Orientation(Orient_Horizontal).ExternalScrollbar(ShelfBar)
+		.OnUserScrolled_Lambda([this, ShelfKey](float Offset) { Scrolls.Add(ShelfKey, Offset); });
+	int32 Count = 0;
+	auto Put = [&](const FString& Id, const FString& Under, bool bShort, TFunction<void()> Run)
 	{
 		const kbu::cards::PackKind* K = kbu::cards::FindPack(KbuToUtf8(Id));
-		const TSharedRef<SWidget> Inside = SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12, 0, 16, 0)[ClubPackArt(Id, 122)]
-			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[Cut(K ? KbuToFString(K->nameKo) : Id, 23, KbuInk, true)]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 0)[Cut(K ? KbuToFString(K->note) : FString(), 15, KbuDim)]]
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10, 0, 20, 0)[SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Text(Right, 21, bShort ? Hex(ClubFitColor[2]) : KbuInk, true)]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Text(bShort ? TEXT("코인 모자람") : TEXT(""), 13, Hex(ClubFitColor[2]), true)]];
-		const TSharedRef<SWidget> B = Band(Inside, 135, 0, MoveTemp(Run), TEXT("club_pack_") + Id, [this, Id] { return ClubPackLook(Id); }, bFirst);
+		const TSharedRef<SBorder> Frame = SNew(SBorder).BorderImage(White()).Padding(FMargin(12, 12, 12, 10))[SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[ClubPackArt(Id, PackTall)]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 10, 0, 0)[SNew(SBox).WidthOverride(FMath::RoundToFloat(PackTall * 2.0f / 3.0f))[Cut(K ? KbuToFString(K->nameKo) : Id, 21, KbuInk, true)]]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Text(Under, 19, bShort ? Hex(ClubFitColor[2]) : Hex(0x3A5F86), true)]];
+		const TWeakPtr<SWidget> Self = Frame;
+		Frame->SetBorderBackgroundColor(TAttribute<FSlateColor>::CreateLambda([Self, this] { return FSlateColor(Hot(Self) ? Hex(KbuYellow) : PeekOf.Pin() == Self.Pin() ? Hex(KbuNavy, 0.25f) : Hex(0xF8FAFB, 0.75f)); }));
+		Frame->SetCursor(EMouseCursor::Hand);
+		Frame->SetOnMouseButtonDown(FPointerEventHandler::CreateLambda([Run](const FGeometry&, const FPointerEvent&) { Run(); return FReply::Handled(); }));
+		Pickable(Frame, Run, TEXT("club_pack_") + Id, bFirst);
+		Frame->GetMetaData<FKbuPick>()->Look = [this, Id] { return ClubPackLook(Id, true); };
 		bFirst = false;
-		return B;
+		Shelf->AddSlot().Padding(0, 6, 14, 6)[Frame];
+		++Count;
 	};
-	auto Head = [](const FString& Name, const FString& Note)
+	if (ClubShopTab == 0)
 	{
-		return SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(KbuNavy, 0.94f)).Padding(FMargin(14, 6))[SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth()[Text(Name, 17, FLinearColor::White, true)]
-			+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(14, 2, 0, 0)[Text(Note, 13, Hex(0xC9D3DD))]];
-	};
-	TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
-	List->AddSlot().AutoHeight().Padding(0, 0, 0, 6)[Head(TEXT("상점"), TEXT("출시일 · 세 가지"))];
-	for (const kbu::cards::PackKind& K : kbu::cards::PackKinds())
-	{
-		if (K.inShop && K.price > 0)
+		for (const kbu::cards::PackKind& K : kbu::cards::PackKinds())
 		{
+			if (K.inShop && K.price > 0)
+			{
+				const FString Id = KbuToFString(K.id);
+				Put(Id, FString::Printf(TEXT("%s 코인"), *FText::AsNumber(K.price).ToString()), Mine.coins < K.price, [this, S, Id] { ClubBuying = Id; bAnew = true; S->Message.Reset(); S->Touch(); });
+			}
+		}
+	}
+	else
+	{
+		for (const kbu::cards::PackKind& K : kbu::cards::PackKinds()) // 팩 목록 순서대로
+		{
+			const auto It = Mine.packs.find(K.id);
+			if (It == Mine.packs.end() || It->second <= 0)
+			{
+				continue;
+			}
 			const FString Id = KbuToFString(K.id);
-			List->AddSlot().AutoHeight().Padding(0, 0, 0, 4)[Row(Id, FString::Printf(TEXT("%s 코인"), *FText::AsNumber(K.price).ToString()), [this, S, Id] { ClubBuying = Id; bAnew = true; S->Message.Reset(); S->Touch(); }, Mine.coins < K.price)];
+			Put(Id, FString::Printf(TEXT("× %d"), It->second), false, [this, Id] { ClubOpenPack(Id); });
 		}
 	}
-	List->AddSlot().AutoHeight().Padding(0, 14, 0, 6)[Head(TEXT("가진 팩"), Mine.packs.empty() ? TEXT("없음 · 상점에서 사거나 보상으로 받습니다") : TEXT("골라서 열기"))];
-	for (const kbu::cards::PackKind& K : kbu::cards::PackKinds()) // 팩 목록 순서대로
+	if (const float* Kept = Scrolls.Find(ShelfKey))
 	{
-		const auto It = Mine.packs.find(K.id);
-		if (It == Mine.packs.end() || It->second <= 0)
-		{
-			continue;
-		}
-		const FString Id = KbuToFString(K.id);
-		List->AddSlot().AutoHeight().Padding(0, 0, 0, 4)[Row(Id, FString::Printf(TEXT("× %d"), It->second), [this, Id] { ClubOpenPack(Id); })];
+		Shelf->SetScrollOffset(*Kept);
 	}
+	int32 Owned = 0;
+	for (const auto& [Id, N] : Mine.packs)
+	{
+		Owned += FMath::Max(N, 0);
+	}
+	const TSharedRef<SWidget> ShelfArea = Count == 0
+		? StaticCastSharedRef<SWidget>(SNew(SBox).Padding(FMargin(6, 30))[Text(TEXT("가진 팩이 없습니다 · LB·RB 로 팩 사기"), 20, KbuDim)])
+		: StaticCastSharedRef<SWidget>(SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(PackTall + 112.0f)[Shelf]]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 8, 0, 0)[SNew(SBox).HeightOverride(8)[ShelfBar]]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 12, 0, 0)[Text(ClubShopTab == 0 ? FString::Printf(TEXT("%d가지 · ← → 로 넘기기 · Enter 사기"), Count) : FString::Printf(TEXT("%d가지 · 모두 %d개 · ← → 로 넘기기 · Enter 열기"), Count, Owned), 16, KbuDim)]);
+	const TSharedRef<SWidget> List = SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 12)[ClubTabRow({TEXT("팩 사기"), FString::Printf(TEXT("내 팩 %d"), Owned)}, ClubShopTab)]
+		+ SVerticalBox::Slot().AutoHeight()[ShelfArea];
 
 	TSharedRef<SWidget> Right = SAssignNew(PeekBox, SBox).VAlign(VAlign_Top);
 	TSharedRef<SWidget> Popup = SNullWidget::NullWidget;
@@ -254,7 +303,7 @@ TSharedRef<SWidget> SKbuUi::ClubShop()
 			}, false)];
 		}
 		Buttons->AddSlot().AutoWidth()[Button(TEXT("취소"), TEXT("club_buy_no"), [this, S] { ClubBuying.Reset(); bAnew = true; S->Touch(); }, true)];
-		Right = ClubPackLook(Id);
+		Right = ClubPackLook(Id, true);
 		const int64 Price = K ? K->price : 0;
 		const FString Name = ClubPackKo(Id);
 		auto Coin = [](const FString& Label, int64 V, const FLinearColor& C)
@@ -289,8 +338,8 @@ TSharedRef<SWidget> SKbuUi::ClubShop()
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom)[Text(FText::AsNumber(Mine.coins).ToString(), 36, KbuInk, true)]]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 18)[Text(TEXT("확률은 사기 전에 오른쪽에 보입니다 · 팩 결과는 여는 순간 저장됩니다"), 15, KbuDim)]
 		+ SVerticalBox::Slot().FillHeight(1.0f)[SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(620)[SNew(SScrollBox) + SScrollBox::Slot()[List]]]
-			+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(34, 0, 0, 0)[Right]], {}, Popup);
+			+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(1260)[List]]
+			+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(30, 0, 0, 0)[Right]], {{EKbuPad::Prev, TEXT("팩 사기 / 내 팩")}}, Popup);
 }
 
 void SKbuUi::ClubOpenPack(const FString& Id)

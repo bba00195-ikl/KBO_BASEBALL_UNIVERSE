@@ -2417,10 +2417,10 @@
     "LED": 26
    },
    "pitching": {
-    "STF": 41,
+    "STF": 42,
     "CTL": 36,
     "CMD": 44,
-    "BRK": 43,
+    "BRK": 44,
     "STA": 43,
     "REC": 58,
     "CLU": 54,
@@ -9819,13 +9819,13 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 53,
-    "CON_R": 53,
+    "CON_L": 54,
+    "CON_R": 54,
     "POW_L": 54,
     "POW_R": 50,
     "EYE": 44,
     "DIS": 49,
-    "SPD": 36,
+    "SPD": 35,
     "STL": 48,
     "BRS": 37,
     "BNT": 52,
@@ -10702,7 +10702,7 @@
    "pitching": {
     "STF": 48,
     "CTL": 29,
-    "CMD": 39,
+    "CMD": 40,
     "BRK": 48,
     "STA": 52,
     "REC": 59,
@@ -14221,7 +14221,7 @@
    "career": {
     "serviceDays": 4,
     "military": "pending",
-    "uniformNumber": 58,
+    "uniformNumber": 96,
     "developmental": false
    }
   },
@@ -18058,8 +18058,8 @@
    },
    "pitching": {
     "STF": 41,
-    "CTL": 33,
-    "CMD": 41,
+    "CTL": 34,
+    "CMD": 42,
     "BRK": 42,
     "STA": 51,
     "REC": 55,
@@ -18340,8 +18340,8 @@
    "pitching": {
     "STF": 54,
     "CTL": 40,
-    "CMD": 45,
-    "BRK": 53,
+    "CMD": 46,
+    "BRK": 54,
     "STA": 39,
     "REC": 58,
     "CLU": 61,
@@ -19503,9 +19503,9 @@
    "batting": {
     "CON_L": 52,
     "CON_R": 58,
-    "POW_L": 37,
+    "POW_L": 38,
     "POW_R": 44,
-    "EYE": 43,
+    "EYE": 44,
     "DIS": 49,
     "SPD": 54,
     "STL": 50,
@@ -20477,9 +20477,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 35,
+    "CON_L": 36,
     "CON_R": 32,
-    "POW_L": 39,
+    "POW_L": 40,
     "POW_R": 32,
     "EYE": 38,
     "DIS": 33,
@@ -20971,7 +20971,6 @@
    "career": {
     "serviceDays": 149,
     "military": "completed",
-    "uniformNumber": 27,
     "developmental": false
    }
   },
@@ -21487,11 +21486,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 35,
+    "CON_L": 36,
     "CON_R": 40,
     "POW_L": 32,
-    "POW_R": 37,
-    "EYE": 35,
+    "POW_R": 38,
+    "EYE": 36,
     "DIS": 35,
     "SPD": 47,
     "STL": 51,
@@ -21902,8 +21901,8 @@
     "LED": 24
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 39,
+    "STF": 40,
+    "CTL": 40,
     "CMD": 40,
     "BRK": 40,
     "STA": 37,
@@ -22538,12 +22537,12 @@
    },
    "batting": {
     "CON_L": 52,
-    "CON_R": 57,
-    "POW_L": 41,
-    "POW_R": 47,
-    "EYE": 51,
+    "CON_R": 58,
+    "POW_L": 42,
+    "POW_R": 48,
+    "EYE": 52,
     "DIS": 53,
-    "SPD": 54,
+    "SPD": 53,
     "STL": 45,
     "BRS": 50,
     "BNT": 43,
@@ -23736,7 +23735,7 @@
     "CON_L": 40,
     "CON_R": 40,
     "POW_L": 38,
-    "POW_R": 33,
+    "POW_R": 34,
     "EYE": 44,
     "DIS": 41,
     "SPD": 50,
@@ -25906,7 +25905,6 @@
    "career": {
     "serviceDays": 0,
     "military": "completed",
-    "uniformNumber": 96,
     "developmental": false
    }
   },
@@ -27288,13 +27286,13 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 43,
-    "CON_R": 39,
-    "POW_L": 45,
+    "CON_L": 44,
+    "CON_R": 40,
+    "POW_L": 46,
     "POW_R": 42,
     "EYE": 30,
     "DIS": 35,
-    "SPD": 50,
+    "SPD": 49,
     "STL": 49,
     "BRS": 55,
     "BNT": 50,
@@ -30614,10 +30612,10 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 43,
-    "CTL": 39,
-    "CMD": 43,
-    "BRK": 45,
+    "STF": 42,
+    "CTL": 40,
+    "CMD": 44,
+    "BRK": 46,
     "STA": 40,
     "REC": 65,
     "CLU": 59,
@@ -31171,11 +31169,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 48,
-    "CON_R": 54,
-    "POW_L": 40,
-    "POW_R": 46,
-    "EYE": 50,
+    "CON_L": 49,
+    "CON_R": 53,
+    "POW_L": 41,
+    "POW_R": 47,
+    "EYE": 51,
     "DIS": 54,
     "SPD": 50,
     "STL": 43,
@@ -34589,9 +34587,9 @@
    },
    "pitching": {
     "STF": 50,
-    "CTL": 51,
+    "CTL": 52,
     "CMD": 52,
-    "BRK": 51,
+    "BRK": 52,
     "STA": 34,
     "REC": 60,
     "CLU": 57,
@@ -39421,12 +39419,12 @@
    },
    "batting": {
     "CON_L": 50,
-    "CON_R": 53,
+    "CON_R": 54,
     "POW_L": 52,
-    "POW_R": 57,
+    "POW_R": 58,
     "EYE": 34,
     "DIS": 42,
-    "SPD": 58,
+    "SPD": 57,
     "STL": 64,
     "BRS": 53,
     "BNT": 52,
@@ -40247,7 +40245,7 @@
    },
    "pitching": {
     "STF": 50,
-    "CTL": 35,
+    "CTL": 36,
     "CMD": 42,
     "BRK": 50,
     "STA": 35,
@@ -55519,10 +55517,10 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 43,
-    "CTL": 45,
+    "STF": 44,
+    "CTL": 46,
     "CMD": 46,
-    "BRK": 45,
+    "BRK": 46,
     "STA": 33,
     "REC": 51,
     "CLU": 45,
@@ -56916,11 +56914,11 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 45,
+    "CON_L": 46,
     "CON_R": 46,
     "POW_L": 46,
     "POW_R": 50,
-    "EYE": 47,
+    "EYE": 48,
     "DIS": 47,
     "SPD": 33,
     "STL": 42,
@@ -57260,9 +57258,9 @@
    },
    "pitching": {
     "STF": 42,
-    "CTL": 33,
+    "CTL": 34,
     "CMD": 40,
-    "BRK": 43,
+    "BRK": 44,
     "STA": 37,
     "REC": 66,
     "CLU": 63,
@@ -58338,9 +58336,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 57,
+    "CON_L": 58,
     "CON_R": 52,
-    "POW_L": 51,
+    "POW_L": 52,
     "POW_R": 46,
     "EYE": 66,
     "DIS": 61,
@@ -59086,7 +59084,7 @@
    "career": {
     "serviceDays": 1351,
     "military": "completed",
-    "uniformNumber": 27,
+    "uniformNumber": 22,
     "developmental": false
    }
   },
@@ -62275,13 +62273,13 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 45,
-    "CON_R": 45,
+    "CON_L": 46,
+    "CON_R": 46,
     "POW_L": 44,
-    "POW_R": 53,
-    "EYE": 55,
+    "POW_R": 54,
+    "EYE": 56,
     "DIS": 49,
-    "SPD": 50,
+    "SPD": 49,
     "STL": 53,
     "BRS": 48,
     "BNT": 57,
@@ -62919,7 +62917,7 @@
    "career": {
     "serviceDays": 426,
     "military": "completed",
-    "uniformNumber": 22,
+    "uniformNumber": 27,
     "developmental": false
    }
   },
@@ -64587,9 +64585,9 @@
    },
    "pitching": {
     "STF": 44,
-    "CTL": 39,
-    "CMD": 46,
-    "BRK": 45,
+    "CTL": 40,
+    "CMD": 45,
+    "BRK": 46,
     "STA": 36,
     "REC": 63,
     "CLU": 49,
@@ -66461,9 +66459,9 @@
    },
    "batting": {
     "CON_L": 40,
-    "CON_R": 47,
-    "POW_L": 39,
-    "POW_R": 43,
+    "CON_R": 48,
+    "POW_L": 40,
+    "POW_R": 44,
     "EYE": 56,
     "DIS": 51,
     "SPD": 39,
@@ -67191,10 +67189,10 @@
     "LED": 14
    },
    "pitching": {
-    "STF": 43,
-    "CTL": 39,
-    "CMD": 43,
-    "BRK": 45,
+    "STF": 42,
+    "CTL": 40,
+    "CMD": 44,
+    "BRK": 46,
     "STA": 41,
     "REC": 55,
     "CLU": 45,
@@ -67841,8 +67839,8 @@
     "LED": 29
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 39,
+    "STF": 40,
+    "CTL": 40,
     "CMD": 40,
     "BRK": 40,
     "STA": 39,
@@ -67948,7 +67946,7 @@
    },
    "pitching": {
     "STF": 38,
-    "CTL": 39,
+    "CTL": 40,
     "CMD": 40,
     "BRK": 40,
     "STA": 46,
@@ -69543,10 +69541,10 @@
    },
    "batting": {
     "CON_L": 52,
-    "CON_R": 55,
+    "CON_R": 56,
     "POW_L": 36,
-    "POW_R": 43,
-    "EYE": 40,
+    "POW_R": 44,
+    "EYE": 39,
     "DIS": 45,
     "SPD": 61,
     "STL": 69,
@@ -71926,13 +71924,13 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 61,
-    "CON_R": 57,
-    "POW_L": 39,
-    "POW_R": 39,
+    "CON_L": 62,
+    "CON_R": 58,
+    "POW_L": 40,
+    "POW_R": 40,
     "EYE": 46,
     "DIS": 55,
-    "SPD": 49,
+    "SPD": 48,
     "STL": 50,
     "BRS": 50,
     "BNT": 61,
@@ -77955,9 +77953,9 @@
     "DH": 60
    },
    "batting": {
-    "CON_L": 63,
+    "CON_L": 64,
     "CON_R": 60,
-    "POW_L": 43,
+    "POW_L": 44,
     "POW_R": 40,
     "EYE": 58,
     "DIS": 64,
@@ -78433,8 +78431,8 @@
    "career": {
     "serviceDays": 1899,
     "military": "completed",
-    "uniformNumber": 27,
-    "developmental": false
+    "developmental": false,
+    "uniformNumber": 27
    }
   },
   {
@@ -80150,10 +80148,10 @@
     "LED": 25
    },
    "pitching": {
-    "STF": 51,
-    "CTL": 51,
+    "STF": 52,
+    "CTL": 52,
     "CMD": 52,
-    "BRK": 52,
+    "BRK": 50,
     "STA": 60,
     "REC": 52,
     "CLU": 58,
@@ -80378,8 +80376,8 @@
    "pitching": {
     "STF": 50,
     "CTL": 50,
-    "CMD": 51,
-    "BRK": 51,
+    "CMD": 52,
+    "BRK": 52,
     "STA": 60,
     "REC": 45,
     "CLU": 61,
@@ -81342,8 +81340,8 @@
     "LED": 11
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 39,
+    "STF": 40,
+    "CTL": 40,
     "CMD": 40,
     "BRK": 40,
     "STA": 38,
@@ -81434,8 +81432,8 @@
     "LED": 15
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 39,
+    "STF": 40,
+    "CTL": 40,
     "CMD": 40,
     "BRK": 40,
     "STA": 42,
@@ -81518,8 +81516,8 @@
     "LED": 22
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 39,
+    "STF": 40,
+    "CTL": 40,
     "CMD": 40,
     "BRK": 40,
     "STA": 44,
@@ -81602,10 +81600,10 @@
     "LED": 19
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 39,
-    "CMD": 40,
-    "BRK": 40,
+    "STF": 38,
+    "CTL": 38,
+    "CMD": 38,
+    "BRK": 38,
     "STA": 60,
     "REC": 53,
     "CLU": 44,
@@ -81826,8 +81824,8 @@
     "LED": 17
    },
    "pitching": {
-    "STF": 39,
-    "CTL": 39,
+    "STF": 40,
+    "CTL": 40,
     "CMD": 40,
     "BRK": 40,
     "STA": 39,
@@ -82000,8 +81998,8 @@
    "pitching": {
     "STF": 38,
     "CTL": 38,
-    "CMD": 39,
-    "BRK": 39,
+    "CMD": 40,
+    "BRK": 40,
     "STA": 37,
     "REC": 54,
     "CLU": 51,
@@ -82166,8 +82164,8 @@
    "pitching": {
     "STF": 38,
     "CTL": 38,
-    "CMD": 39,
-    "BRK": 39,
+    "CMD": 40,
+    "BRK": 40,
     "STA": 33,
     "REC": 51,
     "CLU": 46,
@@ -86346,7 +86344,7 @@
    "career": {
     "serviceDays": 0,
     "military": "pending",
-    "developmental": false,
+    "developmental": true,
     "uniformNumber": 81
    }
   },

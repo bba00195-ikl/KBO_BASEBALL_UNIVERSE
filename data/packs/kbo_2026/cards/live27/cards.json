@@ -39690,115 +39690,6 @@
    "entry": "played"
   },
   {
-   "cardId": "kbo:card:live27:p55912",
-   "series": "live27",
-   "playerId": "kbo:p55912",
-   "nameKo": "로건",
-   "season": 2027,
-   "teamId": "kbo:team_kt",
-   "orgTeamId": "kbo:team_kt",
-   "symbol": "teams/team_kt/2013_2026.png",
-   "teamColor": "#000000",
-   "ovr": 66,
-   "tier": "special",
-   "tierKo": "스페셜",
-   "role": "pitcher",
-   "primaryPosition": "P",
-   "positions": {
-    "P": 52
-   },
-   "throws": "L",
-   "bats": "R",
-   "armSlot": "overhand",
-   "handKo": "좌투우타",
-   "batting": {
-    "CON_L": 22,
-    "CON_R": 20,
-    "POW_L": 17,
-    "POW_R": 13,
-    "EYE": 16,
-    "DIS": 26,
-    "SPD": 17,
-    "BRS": 17,
-    "STL": 26,
-    "FLD_RANGE": 22,
-    "FLD_HANDS": 16,
-    "FLD_REACT": 18,
-    "ARM_STR": 19,
-    "ARM_ACC": 19,
-    "BNT": 16,
-    "LAU": 25,
-    "PUL": 19,
-    "BLK": 19,
-    "POP": 26,
-    "LED": 22
-   },
-   "pitching": {
-    "STF": 50,
-    "CTL": 54,
-    "CMD": 51,
-    "BRK": 50,
-    "STA": 63,
-    "REC": 51,
-    "CLU": 59,
-    "HLD": 58,
-    "PFD": 56,
-    "DEC": 41,
-    "VS_L": 56,
-    "VS_R": 47
-   },
-   "fastballKmh": 147.9,
-   "fastballMaxKmh": 152.9,
-   "arsenal": [
-    {
-     "type": "FF",
-     "nameKo": "포심 패스트볼",
-     "kmh": 147.9,
-     "maxKmh": 152.9,
-     "proficiency": 38,
-     "movement": 0.99,
-     "main": true
-    },
-    {
-     "type": "FC",
-     "nameKo": "커터",
-     "kmh": 139.8,
-     "maxKmh": 142.8,
-     "proficiency": 44,
-     "movement": 1.04,
-     "main": false
-    },
-    {
-     "type": "CH",
-     "nameKo": "체인지업",
-     "kmh": 135.9,
-     "maxKmh": 138.9,
-     "proficiency": 40,
-     "movement": 1.02,
-     "main": false
-    },
-    {
-     "type": "SL",
-     "nameKo": "슬라이더",
-     "kmh": 132.3,
-     "maxKmh": 135.3,
-     "proficiency": 44,
-     "movement": 1.05,
-     "main": true
-    },
-    {
-     "type": "CU",
-     "nameKo": "커브",
-     "kmh": 123.4,
-     "maxKmh": 126.4,
-     "proficiency": 56,
-     "movement": 1.12,
-     "main": false
-    }
-   ],
-   "entry": "played"
-  },
-  {
    "cardId": "kbo:card:live27:p50859",
    "series": "live27",
    "playerId": "kbo:p50859",
@@ -43684,6 +43575,115 @@
    },
    "pitching": null,
    "entry": "played"
+  },
+  {
+   "cardId": "kbo:card:live27:p990016",
+   "series": "live27",
+   "playerId": "kbo:p990016",
+   "nameKo": "로렌젠",
+   "season": 2027,
+   "teamId": "kbo:team_kt",
+   "orgTeamId": "kbo:team_kt",
+   "symbol": "teams/team_kt/2013_2026.png",
+   "teamColor": "#000000",
+   "ovr": 66,
+   "tier": "special",
+   "tierKo": "스페셜",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "positions": {
+    "P": 57
+   },
+   "throws": "R",
+   "bats": "R",
+   "armSlot": "overhand",
+   "handKo": "우투우타",
+   "batting": {
+    "CON_L": 20,
+    "CON_R": 22,
+    "POW_L": 20,
+    "POW_R": 17,
+    "EYE": 24,
+    "DIS": 25,
+    "SPD": 26,
+    "BRS": 20,
+    "STL": 18,
+    "FLD_RANGE": 22,
+    "FLD_HANDS": 19,
+    "FLD_REACT": 18,
+    "ARM_STR": 26,
+    "ARM_ACC": 19,
+    "BNT": 22,
+    "LAU": 17,
+    "PUL": 22,
+    "BLK": 18,
+    "POP": 22,
+    "LED": 23
+   },
+   "pitching": {
+    "STF": 49,
+    "CTL": 54,
+    "CMD": 52,
+    "BRK": 50,
+    "STA": 64,
+    "REC": 53,
+    "CLU": 45,
+    "HLD": 46,
+    "PFD": 59,
+    "DEC": 46,
+    "VS_L": 45,
+    "VS_R": 54
+   },
+   "fastballKmh": 151.3,
+   "fastballMaxKmh": 156.3,
+   "arsenal": [
+    {
+     "type": "CH",
+     "nameKo": "체인지업",
+     "kmh": 136.2,
+     "maxKmh": 139.2,
+     "proficiency": 49,
+     "movement": 1.0,
+     "main": true
+    },
+    {
+     "type": "SI",
+     "nameKo": "싱커",
+     "kmh": 150.3,
+     "maxKmh": 155.3,
+     "proficiency": 43,
+     "movement": 1.0,
+     "main": false
+    },
+    {
+     "type": "FF",
+     "nameKo": "포심 패스트볼",
+     "kmh": 151.3,
+     "maxKmh": 156.3,
+     "proficiency": 43,
+     "movement": 1.0,
+     "main": false
+    },
+    {
+     "type": "FC",
+     "nameKo": "커터",
+     "kmh": 145.1,
+     "maxKmh": 148.1,
+     "proficiency": 46,
+     "movement": 1.0,
+     "main": false
+    },
+    {
+     "type": "CU",
+     "nameKo": "커브",
+     "kmh": 133.1,
+     "maxKmh": 136.1,
+     "proficiency": 46,
+     "movement": 1.0,
+     "main": false
+    }
+   ],
+   "entry": "newForeign"
   }
  ]
 }

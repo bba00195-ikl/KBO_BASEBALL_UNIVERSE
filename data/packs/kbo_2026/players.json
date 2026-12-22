@@ -41240,109 +41240,109 @@
    }
   },
   {
-   "id": "kbo:p55912",
-   "nameKo": "로건",
-   "birthDate": "1997-05-23",
-   "heightCm": 186,
-   "weightKg": 105,
+   "id": "kbo:p990016",
+   "nameKo": "로렌젠",
+   "birthDate": "1992-01-04",
+   "heightCm": 185,
+   "weightKg": 95,
    "tendencies": {
-    "tempo": 0.36
+    "tempo": 0.68
    },
-   "throws": "L",
+   "throws": "R",
    "bats": "R",
    "role": "pitcher",
    "primaryPosition": "P",
    "positions": {
-    "P": 52
+    "P": 57
    },
    "batting": {
-    "CON_L": 22,
-    "CON_R": 20,
-    "POW_L": 17,
-    "POW_R": 13,
-    "EYE": 16,
-    "DIS": 26,
-    "SPD": 17,
-    "BRS": 17,
-    "STL": 26,
+    "CON_L": 20,
+    "CON_R": 22,
+    "POW_L": 20,
+    "POW_R": 17,
+    "EYE": 24,
+    "DIS": 25,
+    "SPD": 26,
+    "BRS": 20,
+    "STL": 18,
     "FLD_RANGE": 22,
-    "FLD_HANDS": 16,
+    "FLD_HANDS": 19,
     "FLD_REACT": 18,
-    "ARM_STR": 19,
+    "ARM_STR": 26,
     "ARM_ACC": 19,
-    "BNT": 16,
-    "LAU": 25,
-    "PUL": 19,
-    "BLK": 19,
-    "POP": 26,
-    "LED": 22
+    "BNT": 22,
+    "LAU": 17,
+    "PUL": 22,
+    "BLK": 18,
+    "POP": 22,
+    "LED": 23
    },
    "pitching": {
-    "STF": 50,
+    "STF": 49,
     "CTL": 54,
-    "CMD": 51,
+    "CMD": 52,
     "BRK": 50,
-    "STA": 63,
-    "REC": 51,
-    "CLU": 59,
-    "HLD": 58,
-    "PFD": 56,
-    "DEC": 41,
-    "VS_L": 56,
-    "VS_R": 47
+    "STA": 64,
+    "REC": 53,
+    "CLU": 45,
+    "HLD": 46,
+    "PFD": 59,
+    "DEC": 46,
+    "VS_L": 45,
+    "VS_R": 54
    },
-   "fastballKmh": 147.9,
+   "fastballKmh": 151.3,
    "arsenal": [
     {
+     "type": "CH",
+     "proficiency": 49,
+     "kmh": 136.2,
+     "usage": 20.4,
+     "stuffPlus": 100.0
+    },
+    {
+     "type": "SI",
+     "proficiency": 43,
+     "kmh": 150.3,
+     "usage": 20.3,
+     "stuffPlus": 100.0
+    },
+    {
      "type": "FF",
-     "proficiency": 38,
-     "kmh": 147.9,
-     "usage": 46.0,
-     "stuffPlus": 99.0
+     "proficiency": 43,
+     "kmh": 151.3,
+     "usage": 18.9,
+     "stuffPlus": 100.0
     },
     {
      "type": "FC",
-     "proficiency": 44,
-     "kmh": 139.8,
-     "usage": 19.0,
-     "stuffPlus": 104.0
-    },
-    {
-     "type": "CH",
-     "proficiency": 40,
-     "kmh": 135.9,
-     "usage": 14.0,
-     "stuffPlus": 102.0
-    },
-    {
-     "type": "SL",
-     "proficiency": 44,
-     "kmh": 132.3,
-     "usage": 13.0,
-     "stuffPlus": 105.0
+     "proficiency": 46,
+     "kmh": 145.1,
+     "usage": 14.4,
+     "stuffPlus": 100.0
     },
     {
      "type": "CU",
-     "proficiency": 56,
-     "kmh": 123.4,
-     "usage": 7.0,
-     "stuffPlus": 112.0
+     "proficiency": 46,
+     "kmh": 133.1,
+     "usage": 10.5,
+     "stuffPlus": 100.0
     }
    ],
    "hidden": {
-    "POT": 52,
-    "DUR": 66,
-    "WRK": 42,
-    "MEN": 33
+    "POT": 51,
+    "DUR": 58,
+    "WRK": 65,
+    "MEN": 63
    },
    "origin": "foreign",
    "entryPath": "foreign",
-   "entryYear": 2025,
+   "entryYear": 2026,
    "career": {
-    "serviceDays": 78,
+    "serviceDays": 0,
     "military": "exempt",
-    "uniformNumber": 43,
-    "developmental": false
+    "developmental": false,
+    "uniformNumber": 43
    }
   },
   {

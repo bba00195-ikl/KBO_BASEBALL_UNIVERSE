@@ -206,7 +206,7 @@ private:
 	TSharedRef<SWidget> Desk();
 	TSharedRef<SWidget> NextGame(); // 다음 경기 판의 내용
 	TSharedRef<SWidget> Full(TSharedRef<SWidget> Inside, const TArray<TPair<EKbuPad, FString>>& More = {}, TSharedRef<SWidget> Top = SNullWidget::NullWidget); // 안쪽 화면의 바탕 (Top: 맨 위에 덮는 창)
-	TSharedRef<SWidget> Stage(TSharedRef<SWidget> Head, TSharedRef<SWidget> Menu, TSharedRef<SWidget> Side_, TSharedRef<SWidget> Bar); // 구장 그림과 세로 메뉴
+	TSharedRef<SWidget> Stage(TSharedRef<SWidget> Head, TSharedRef<SWidget> Menu, TSharedRef<SWidget> Side_, TSharedRef<SWidget> Bar, const FString& Back = TEXT("new_jamsil_day.jpg")); // 구장 그림과 세로 메뉴
 	TSharedRef<SWidget> Hints(const TArray<TPair<EKbuPad, FString>>& Left, const TArray<TPair<EKbuPad, FString>>& Right, float Side_, const FString& Middle = FString(), bool bLight = false);
 	TSharedRef<SWidget> Cap(EKbuPad Key, bool bLight = false) const;
 	FString Glyph(EKbuPad Key) const;

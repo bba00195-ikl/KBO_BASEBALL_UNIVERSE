@@ -58,6 +58,10 @@ void AKbuPlayerController::BeginPlay()
 		{
 			Ui = SNew(SKbuUi).Session(GetGameInstance()->GetSubsystem<UKbuSession>());
 			Local->ViewportClient->AddViewportWidgetContent(Ui.ToSharedRef());
+			if (FParse::Param(FCommandLine::Get(), TEXT("KbuNoUi"))) // 화면 확인용: 글자·자막 없이 장면만
+			{
+				Ui->SetVisibility(EVisibility::Collapsed);
+			}
 		}
 	}
 }
@@ -523,6 +527,21 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 		From = Seat.From;
 		To = Seat.To;
 		Fov = Seat.Fov;
+		if (Tour == 98) // 화면 확인용: 포수 뒤 높은 하늘에서 전광판 쪽을 내려다보는 항공 (홈 배경 사진용)
+		{
+			FVector Dir(1.0, 0.0, 0.0);
+			if (Park && Park->BoardScreen())
+			{
+				Dir = Park->BoardScreen()->GetComponentLocation().GetSafeNormal2D();
+			}
+			static const double Back = [] { double V = 13000.0; FParse::Value(FCommandLine::Get(), TEXT("KbuAirBack="), V); return V; }();
+			static const double Up = [] { double V = 9000.0; FParse::Value(FCommandLine::Get(), TEXT("KbuAirUp="), V); return V; }();
+			static const double Ahead = [] { double V = 6500.0; FParse::Value(FCommandLine::Get(), TEXT("KbuAirAhead="), V); return V; }();
+			static const double Wide = [] { double V = 62.0; FParse::Value(FCommandLine::Get(), TEXT("KbuAirFov="), V); return V; }();
+			From = -Dir * Back + FVector(0.0, 0.0, Up);
+			To = Dir * Ahead;
+			Fov = Wide;
+		}
 		if (Tour == 99 && Park && Park->BoardScreen()) // 화면 확인용: 전광판 정면 (구장마다 전광판 화면 자리에서 계산)
 		{
 			const UWidgetComponent* Board = Park->BoardScreen();

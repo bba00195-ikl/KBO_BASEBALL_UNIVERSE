@@ -54,3 +54,6 @@ data/packs/*/cards/*/images/
 
 # 전광판 선수 얼굴 사진 (초상, 로컬만)
 data/ui/board/photos/
+
+# 클럽 홈 배경: 게임에서 찍은 구장 항공 화면, 구단 마크가 보여 로컬만 (unreal/shot.ps1 -KbuTour=2 -KbuNoUi)
+data/ui/home/

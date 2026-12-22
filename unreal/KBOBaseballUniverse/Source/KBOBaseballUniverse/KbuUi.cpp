@@ -2067,11 +2067,11 @@ TSharedRef<SWidget> SKbuUi::Settings(int32 Kind)
 // ---------------------------------------------------------------- 첫 화면·친선 경기
 
 // 구장 그림, 왼쪽의 밝은 막, 세로 메뉴. 첫 화면과 구단 홈이 함께 쓴다
-TSharedRef<SWidget> SKbuUi::Stage(TSharedRef<SWidget> Head, TSharedRef<SWidget> Menu, TSharedRef<SWidget> Side_, TSharedRef<SWidget> Bar)
+TSharedRef<SWidget> SKbuUi::Stage(TSharedRef<SWidget> Head, TSharedRef<SWidget> Menu, TSharedRef<SWidget> Side_, TSharedRef<SWidget> Bar, const FString& Back)
 {
 	return SNew(SOverlay)
 		+ SOverlay::Slot()[SNew(SImage).Image(White()).ColorAndOpacity(Hex(0xD9E0E7))]
-		+ SOverlay::Slot().Padding(FMargin(-22, -70, -170, -38))[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Picture(TEXT("new_jamsil_day.jpg")))]]
+		+ SOverlay::Slot().Padding(FMargin(-22, -70, -170, -38))[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Picture(Back))]]
 		+ SOverlay::Slot()[SNew(SImage).Image(Fade())]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(86, 72, 0, 0)[Head]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(0, 262, 0, 0)[Menu]

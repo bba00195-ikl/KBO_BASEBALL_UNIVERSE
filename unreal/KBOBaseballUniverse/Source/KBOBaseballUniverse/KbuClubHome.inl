@@ -247,6 +247,35 @@ TSharedRef<SWidget> ClubDot(const FString& Name, const FString& Note, bool bOn)
 		+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[Text(Name, 17, bOn ? KbuInk : KbuDim, bOn)]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Text(Note, 15, KbuDim)]];
 }
+
+// 홈 배경: 내 클럽 홈 구장을 게임에서 찍은 항공 화면 (data/ui/home/<구장>.jpg, 마크가 보여 로컬 전용).
+// 클럽에 구장이 없으면 구단 연고 구장, 그림이 없으면 New잠실 그림
+FString ClubHomeArt(const kbu::cards::Club& Mine)
+{
+	FString Park = KbuToFString(Mine.stadium);
+	if (Park.IsEmpty())
+	{
+		static const TMap<FString, FString> Homes = {{TEXT("kbo:team_kia"), TEXT("gwangju")}, {TEXT("kbo:team_lg"), TEXT("new_jamsil")}, {TEXT("kbo:team_hanwha"), TEXT("daejeon")},
+			{TEXT("kbo:team_kiwoom"), TEXT("gocheok")}, {TEXT("kbo:team_nc"), TEXT("changwon")}, {TEXT("kbo:team_samsung"), TEXT("daegu")}, {TEXT("kbo:team_lotte"), TEXT("sajik")},
+			{TEXT("kbo:team_doosan"), TEXT("new_jamsil")}, {TEXT("kbo:team_ssg"), TEXT("incheon")}, {TEXT("kbo:team_kt"), TEXT("suwon")}};
+		const FString* Home = Homes.Find(KbuToFString(Mine.startTeam));
+		Park = Home ? *Home : FString();
+	}
+	Park.RemoveFromStart(TEXT("kbo:stadium_"));
+	if (Park == TEXT("new_jamsil"))
+	{
+		return TEXT("new_jamsil_day.jpg");
+	}
+	const FString File = TEXT("home/") + Park + TEXT(".jpg");
+	for (const TCHAR* Up : {TEXT("../../ui"), TEXT("../ui")})
+	{
+		if (!Park.IsEmpty() && FPaths::FileExists(FPaths::ConvertRelativePathToFull(FKbuCoreData::FindPackDirectory() / Up / File)))
+		{
+			return File;
+		}
+	}
+	return TEXT("new_jamsil_day.jpg");
+}
 } // namespace
 
 TSharedRef<SWidget> SKbuUi::ClubScreen()
@@ -611,7 +640,7 @@ TSharedRef<SWidget> SKbuUi::ClubHome()
 	}
 	TSharedRef<SVerticalBox> Menu = SNew(SVerticalBox);
 	auto Add = [&Menu](const TCHAR* Name, const TCHAR* Sub, const FString& Count, TFunction<void()> Run, bool bStart = false) { Menu->AddSlot().AutoHeight()[MenuItem(Name, Sub, Count, MoveTemp(Run), 86, bStart)]; };
-	Add(TEXT("경기"), TEXT("빠른 도전, 도전 길 (리그·이벤트는 곧)"), FString::Printf(TEXT("%d승"), Mine.wins), [this] { ClubPage = 5; Session->Message.Reset(); Session->Touch(); }, true);
+	Add(TEXT("경기"), TEXT("빠른 도전, 리그, 도전 길 (이벤트는 곧)"), FString::Printf(TEXT("%d승"), Mine.wins), [this] { ClubPage = 5; Session->Message.Reset(); Session->Touch(); }, true);
 	Add(TEXT("내 팀"), TEXT("라인업, 수비 위치, 선발 투수, 불펜"), FString::Printf(TEXT("%.1f"), Score), [this] { ClubPage = 2; ClubEdit = -1; Session->Message.Reset(); Session->Touch(); });
 	Add(TEXT("카드"), TEXT("가진 카드와 모든 카드"), FString::Printf(TEXT("%d장"), Owned), [this] { ClubPage = 1; ClubMine = 1; Scrolls.Remove(TEXT("clubcards")); Session->Message.Reset(); Session->Touch(); });
 	const kbu::cards::Season* Season = ClubSeason();
@@ -664,7 +693,7 @@ TSharedRef<SWidget> SKbuUi::ClubHome()
 	return Stage(SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("다이아몬드 클럽"), 33, KbuInk, true)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(2, 4, 0, 0)[Text(FString::Printf(TEXT("%s · 코인 %s · 안 연 팩 %d"), *KbuToFString(Mine.name), *FText::AsNumber(Mine.coins).ToString(), Packs), 15, KbuDim)],
-		SNew(SBox).Padding(FMargin(0, -84, 0, 0))[Menu], Panel, Hints({{EKbuPad::Ok, TEXT("선택")}, {EKbuPad::Back, TEXT("타이틀로")}}, {}, 86));
+		SNew(SBox).Padding(FMargin(0, -84, 0, 0))[Menu], Panel, Hints({{EKbuPad::Ok, TEXT("선택")}, {EKbuPad::Back, TEXT("타이틀로")}}, {}, 86), ClubHomeArt(Mine));
 }
 
 // 내 팀에서 커서가 있는 자리: 카드 그림과 맞는 정도

@@ -640,7 +640,7 @@ TSharedRef<SWidget> SKbuUi::ClubHome()
 	}
 	TSharedRef<SVerticalBox> Menu = SNew(SVerticalBox);
 	auto Add = [&Menu](const TCHAR* Name, const TCHAR* Sub, const FString& Count, TFunction<void()> Run, bool bStart = false) { Menu->AddSlot().AutoHeight()[MenuItem(Name, Sub, Count, MoveTemp(Run), 86, bStart)]; };
-	Add(TEXT("경기"), TEXT("빠른 도전, 도전 길 (리그·이벤트는 곧)"), FString::Printf(TEXT("%d승"), Mine.wins), [this] { ClubPage = 5; Session->Message.Reset(); Session->Touch(); }, true);
+	Add(TEXT("경기"), TEXT("빠른 도전, 리그, 도전 길 (이벤트는 곧)"), FString::Printf(TEXT("%d승"), Mine.wins), [this] { ClubPage = 5; Session->Message.Reset(); Session->Touch(); }, true);
 	Add(TEXT("내 팀"), TEXT("라인업, 수비 위치, 선발 투수, 불펜"), FString::Printf(TEXT("%.1f"), Score), [this] { ClubPage = 2; ClubEdit = -1; Session->Message.Reset(); Session->Touch(); });
 	Add(TEXT("카드"), TEXT("가진 카드와 모든 카드"), FString::Printf(TEXT("%d장"), Owned), [this] { ClubPage = 1; ClubMine = 1; Scrolls.Remove(TEXT("clubcards")); Session->Message.Reset(); Session->Touch(); });
 	const kbu::cards::Season* Season = ClubSeason();

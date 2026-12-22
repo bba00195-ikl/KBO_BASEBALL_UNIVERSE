@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <map>
 
 namespace kbu::cards {
 
@@ -334,52 +335,40 @@ std::vector<MarketDeal> AdvanceMarket(const Catalog& catalog, Club& club)
     return done;
 }
 
-int ExchangeValue(Tier tier)
+int ExchangePoints(int ovr)
 {
-    switch (tier) {
-    case Tier::Base: return 10;
-    case Tier::Normal: return 25;
-    case Tier::Special: return 100;
-    case Tier::Rare: return 400;
-    default: return 0;
+    if (ovr <= 50) {
+        return 100;
     }
-}
-
-Status ExchangeCards(const Catalog& catalog, Club& club, std::string_view cardId, int count)
-{
-    const Card* card = catalog.Find(cardId);
-    const auto have = club.owned.find(cardId);
-    if (card == nullptr || have == club.owned.end() || count <= 0 || have->second < count) {
-        return MakeError(ErrorCode::InvalidArgument, "넣을 카드가 모자람");
-    }
-    if (ExchangeValue(card->tier) == 0) {
-        return MakeError(ErrorCode::RuleViolation, "에픽·레전더리는 교환소에 넣을 수 없음");
-    }
-    if (!card->sellable) {
-        return MakeError(ErrorCode::RuleViolation, "보상 카드는 교환소에 넣을 수 없음");
-    }
-    const Lineup& l = club.lineup;
-    const bool used = InList(l.order, cardId) || InList(l.bench, cardId) || InList(l.rotation, cardId) || InList(l.bullpen, cardId);
-    if (used && have->second - count < 1) {
-        return MakeError(ErrorCode::RuleViolation, "편성에 든 카드는 마지막 한 장을 넣을 수 없음");
-    }
-    Take(club, cardId, count);
-    club.exchangePoints += ExchangeValue(card->tier) * count;
-    return Status::Success();
+    return static_cast<int>(std::lround(100.0 * std::pow(1.12, ovr - 50) / 10.0)) * 10;
 }
 
 std::vector<ExchangeOffer> ExchangeOffers(const Season& season)
 {
-    // 초기안: 노말 팩 150, 스페셜 팩 600, 레어 팩 2,000, 교환 카드 3,000 (한 번만)
+    // 같은 등급 카드로 점수를 채워 한 단계 위 팩 하나. 몇 번이든 다시 할 수 있다
+    struct Step { const char* id; Tier from; const char* pack; int cost; };
+    static constexpr std::array<Step, 3> kSteps{{{"tier:base", Tier::Base, "tier_normal", 2250},
+                                                  {"tier:normal", Tier::Normal, "tier_special", 6000},
+                                                  {"tier:special", Tier::Special, "tier_rare", 20000}}};
     std::vector<ExchangeOffer> out;
-    for (const auto& [pack, cost] : std::array<std::pair<const char*, int>, 3>{{{"tier_normal", 150}, {"tier_special", 600}, {"tier_rare", 2000}}}) {
-        const PackKind* kind = FindPack(pack);
-        out.push_back({std::string("pack:") + pack, kind != nullptr ? kind->nameKo : pack, pack, "", cost});
+    for (const Step& s : kSteps) {
+        const PackKind* kind = FindPack(s.pack);
+        out.push_back({s.id, kind != nullptr ? kind->nameKo : s.pack, s.pack, "", s.cost, s.from});
     }
+    // 교환으로만 받는 카드: 베이스~레전더리 아무 카드로 20만 점, 한 번만
     for (const std::string& id : season.exchange) {
-        out.push_back({"card:" + id, "", "", id, 3000});
+        out.push_back({"card:" + id, "", "", id, 200000, std::nullopt});
     }
     return out;
+}
+
+bool ExchangeAccepts(const ExchangeOffer& offer, const Card& card)
+{
+    if (!card.sellable) {
+        return false;
+    }
+    // 등급 팩 교환은 그 등급만, 교환 카드는 베이스~레전더리 아무거나
+    return !offer.from.has_value() || card.tier == *offer.from;
 }
 
 bool OfferTaken(const Club& club, const ExchangeOffer& offer)
@@ -391,26 +380,53 @@ bool OfferTaken(const Club& club, const ExchangeOffer& offer)
     return it != club.progress.end() && it->second > 0;
 }
 
-Status TakeOffer(const Catalog& catalog, Club& club, const ExchangeOffer& offer)
+Status Exchange(const Catalog& catalog, Club& club, const ExchangeOffer& offer, const std::vector<std::pair<std::string, int>>& cards)
 {
     if (OfferTaken(club, offer)) {
         return MakeError(ErrorCode::RuleViolation, "이미 받은 교환 카드");
     }
-    if (club.exchangePoints < offer.cost) {
-        return MakeError(ErrorCode::RuleViolation, "교환 점수가 모자람");
+    std::map<std::string, int, std::less<>> want;
+    for (const auto& [id, n] : cards) {
+        if (n > 0) {
+            want[id] += n;
+        }
+    }
+    long long points = 0;
+    for (const auto& [id, n] : want) {
+        const Card* card = catalog.Find(id);
+        const auto have = club.owned.find(id);
+        if (card == nullptr || have == club.owned.end() || have->second < n) {
+            return MakeError(ErrorCode::InvalidArgument, "넣을 카드가 모자람");
+        }
+        if (!ExchangeAccepts(offer, *card)) {
+            return MakeError(ErrorCode::RuleViolation, "이 교환에 넣을 수 없는 카드: " + card->nameKo);
+        }
+        const Lineup& l = club.lineup;
+        const bool used = InList(l.order, id) || InList(l.bench, id) || InList(l.rotation, id) || InList(l.bullpen, id);
+        if (used && have->second - n < 1) {
+            return MakeError(ErrorCode::RuleViolation, "편성에 든 카드는 마지막 한 장을 넣을 수 없음");
+        }
+        points += static_cast<long long>(ExchangePoints(card->ovr)) * n;
+    }
+    if (points < offer.cost) {
+        return MakeError(ErrorCode::RuleViolation, "점수가 모자람");
     }
     if (!offer.card.empty()) {
         if (catalog.Find(offer.card) == nullptr) {
             return MakeError(ErrorCode::InvalidArgument, "없는 카드: " + offer.card);
         }
-        ++club.owned[offer.card];
-        club.progress["got:xch:" + offer.card] = 1;
-    } else if (FindPack(offer.pack) != nullptr) {
-        ++club.packs[offer.pack];
-    } else {
+    } else if (FindPack(offer.pack) == nullptr) {
         return MakeError(ErrorCode::InvalidArgument, "없는 팩: " + offer.pack);
     }
-    club.exchangePoints -= offer.cost;
+    for (const auto& [id, n] : want) {
+        Take(club, id, n);
+    }
+    if (!offer.card.empty()) {
+        ++club.owned[offer.card];
+        club.progress["got:xch:" + offer.card] = 1;
+    } else {
+        ++club.packs[offer.pack];
+    }
     return Status::Success();
 }
 

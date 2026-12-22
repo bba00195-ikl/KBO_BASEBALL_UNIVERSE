@@ -100,6 +100,7 @@ public:
 	bool Human() const { return Side < 2; }
 	FString Message;
 	float Speed = 1.0f;
+	double Ease = 1.0; // 지금 경기의 입력 오차 배율 (카드 모드 난이도. 경기를 떠나면 1 로)
 
 	// 조작 설정 (GameUserSettings.ini 에 저장)
 	UPROPERTY(Config)

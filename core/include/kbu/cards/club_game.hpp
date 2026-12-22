@@ -65,12 +65,20 @@ struct GameReward
     std::string pack;      // 받는 팩 id (없으면 비움)
     int packCount = 0;
     bool firstClear = false; // 이 단계 첫 승리
+    std::int64_t difficultyXp = 0; // xp 가운데 난이도로 더 받은 몫 (직접 플레이)
 };
+// 직접 플레이 난이도 (docs/31 §7.3). 능력치·확률은 그대로, 사람 입력의 허용 폭만 바꾼다 (Q08)
+inline constexpr int kDifficulties = 5;
+const char* DifficultyName(int difficulty); // 루키 · 베테랑 · 올스타 · 명예의 전당 · 레전드
+double DifficultyEase(int difficulty);      // 타이밍·커서·미터 오차에 곱하는 배율 (올스타 1 = 지금 판정)
+double DifficultyXpMult(int difficulty);    // 직접 플레이 경기 XP 배율
+
 // won: 이겼는가, autoResult: 자동 결과(코인 50%), firstClear: 도전 길 단계 첫 승리, stage: 도전 단계
 GameReward RewardFor(GameKind kind, bool won, bool autoResult, bool firstClear, int stage);
 
-// 끝난 경기를 구단에 반영한다: 코인·XP·팩, 도전 길 진행, 경기 수, 다음 선발. 받은 보상을 돌려준다 (부르고 나서 저장)
-GameReward FinishGame(Club& club, GameKind kind, std::string_view orgTeamId, int stage, bool won, bool autoResult);
+// 끝난 경기를 구단에 반영한다: 코인·XP·팩, 도전 길 진행, 경기 수, 다음 선발. 받은 보상을 돌려준다 (부르고 나서 저장).
+// direct: 직접 플레이 (club.difficulty 의 XP 배율을 붙인다)
+GameReward FinishGame(Club& club, GameKind kind, std::string_view orgTeamId, int stage, bool won, bool autoResult, bool direct = false);
 
 // 도전 길에서 지금 칠 수 있는 단계 (이긴 단계 + 1, 최대 10)
 int NextStage(const Club& club, std::string_view orgTeamId);

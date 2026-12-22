@@ -247,6 +247,35 @@ TSharedRef<SWidget> ClubDot(const FString& Name, const FString& Note, bool bOn)
 		+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[Text(Name, 17, bOn ? KbuInk : KbuDim, bOn)]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Text(Note, 15, KbuDim)]];
 }
+
+// 홈 배경: 내 클럽 홈 구장을 게임에서 찍은 항공 화면 (data/ui/home/<구장>.jpg, 마크가 보여 로컬 전용).
+// 클럽에 구장이 없으면 구단 연고 구장, 그림이 없으면 New잠실 그림
+FString ClubHomeArt(const kbu::cards::Club& Mine)
+{
+	FString Park = KbuToFString(Mine.stadium);
+	if (Park.IsEmpty())
+	{
+		static const TMap<FString, FString> Homes = {{TEXT("kbo:team_kia"), TEXT("gwangju")}, {TEXT("kbo:team_lg"), TEXT("new_jamsil")}, {TEXT("kbo:team_hanwha"), TEXT("daejeon")},
+			{TEXT("kbo:team_kiwoom"), TEXT("gocheok")}, {TEXT("kbo:team_nc"), TEXT("changwon")}, {TEXT("kbo:team_samsung"), TEXT("daegu")}, {TEXT("kbo:team_lotte"), TEXT("sajik")},
+			{TEXT("kbo:team_doosan"), TEXT("new_jamsil")}, {TEXT("kbo:team_ssg"), TEXT("incheon")}, {TEXT("kbo:team_kt"), TEXT("suwon")}};
+		const FString* Home = Homes.Find(KbuToFString(Mine.startTeam));
+		Park = Home ? *Home : FString();
+	}
+	Park.RemoveFromStart(TEXT("kbo:stadium_"));
+	if (Park == TEXT("new_jamsil"))
+	{
+		return TEXT("new_jamsil_day.jpg");
+	}
+	const FString File = TEXT("home/") + Park + TEXT(".jpg");
+	for (const TCHAR* Up : {TEXT("../../ui"), TEXT("../ui")})
+	{
+		if (!Park.IsEmpty() && FPaths::FileExists(FPaths::ConvertRelativePathToFull(FKbuCoreData::FindPackDirectory() / Up / File)))
+		{
+			return File;
+		}
+	}
+	return TEXT("new_jamsil_day.jpg");
+}
 } // namespace
 
 TSharedRef<SWidget> SKbuUi::ClubScreen()
@@ -665,7 +694,7 @@ TSharedRef<SWidget> SKbuUi::ClubHome()
 	return Stage(SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("다이아몬드 클럽"), 33, KbuInk, true)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(2, 4, 0, 0)[Text(FString::Printf(TEXT("%s · 코인 %s · 교환 점수 %d · 안 연 팩 %d"), *KbuToFString(Mine.name), *FText::AsNumber(Mine.coins).ToString(), Mine.exchangePoints, Packs), 15, KbuDim)],
-		SNew(SBox).Padding(FMargin(0, -84, 0, 0))[Menu], Panel, Hints({{EKbuPad::Ok, TEXT("선택")}, {EKbuPad::Back, TEXT("타이틀로")}}, {}, 86));
+		SNew(SBox).Padding(FMargin(0, -84, 0, 0))[Menu], Panel, Hints({{EKbuPad::Ok, TEXT("선택")}, {EKbuPad::Back, TEXT("타이틀로")}}, {}, 86), ClubHomeArt(Mine));
 }
 
 // 내 팀에서 커서가 있는 자리: 카드 그림과 맞는 정도

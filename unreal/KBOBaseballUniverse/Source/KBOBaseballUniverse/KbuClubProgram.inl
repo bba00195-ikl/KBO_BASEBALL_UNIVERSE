@@ -24,10 +24,10 @@ FString ClubPrizeKo(const kbu::cards::Prize& P)
 	return TEXT("코인 ") + ClubNumber(P.coins);
 }
 
-FString ClubSeriesKo(const std::string& Series)
+FString ClubSeriesKo(const kbu::cards::Card& C) // 레코드, 어워드 … (카드 파일에 적힌 시리즈)
 {
-	return Series == "original82" ? FString(TEXT("원년 1982")) : Series == "newuniform27" ? FString(TEXT("새 유니폼")) : Series == "captain" ? FString(TEXT("CAPTAIN"))
-		: Series == "collection" ? FString(TEXT("컬렉션 보상")) : FString(TEXT("라이브"));
+	const int32 I = ClubIndexOf(C.id);
+	return I != INDEX_NONE ? ClubAll()[I].SeriesKo : FString();
 }
 } // namespace
 
@@ -112,13 +112,20 @@ void SKbuUi::ClubClaimTier(const FString& CollectionId, int32 Tier)
 	auto Got = kbu::cards::ClaimTier(*R.Mine, *Season, *C, Tier);
 	if (!Got)
 	{
-		Session->Message = kbu::cards::TierClaimed(*R.Mine, *C, Tier) ? FString(TEXT("이미 받은 보상입니다")) : FString::Printf(TEXT("%d / %d · 다 모으면 받을 수 있습니다"), kbu::cards::CollectionHave(*R.Mine, *Season, *C), C->tiers[Tier].need);
+		Session->Message = kbu::cards::TierClaimed(*R.Mine, *C, Tier) ? FString(TEXT("이미 받은 보상입니다")) : FString::Printf(TEXT("%d / %d · 더 모으면 받을 수 있습니다"), kbu::cards::CollectionHave(*R.Mine, *Season, *C), C->tiers[Tier].need);
 		Session->Touch();
 		return;
 	}
 	kbu::cards::RefreshOwnMissions(*R.Mine, *R.Cat, *Season);
 	ClubKeep();
-	ClubReveal(Got.Value(), 9);
+	if (!Got.Value().empty())
+	{
+		ClubReveal(Got.Value(), 9);
+		return;
+	}
+	Session->Message = TEXT("코인 ") + ClubNumber(C->tiers[Tier].coins) + TEXT(" 받음");
+	bAnew = true;
+	Session->Touch();
 }
 
 // 보상 칸 하나: 왼쪽 필요 점수, 가운데 보상, 오른쪽 상태 (받음 / 받기 / 남은 양)
@@ -148,7 +155,7 @@ TSharedRef<SWidget> SKbuUi::ClubPrizeLook(const kbu::cards::Prize& P, const FStr
 		if (const kbu::cards::Card* C = ClubRun().Cat->Find(P.card))
 		{
 			Name = KbuToFString(C->nameKo);
-			Sub = FString::Printf(TEXT("%s %s · OVR %d · %s"), *ClubSeriesKo(C->series), ClubTierKo[static_cast<int32>(C->tier)], C->ovr, *ClubPosKo(KbuToFString(C->primaryPosition)));
+			Sub = FString::Printf(TEXT("%s %s · OVR %d · %s"), *ClubSeriesKo(*C), ClubTierKo[static_cast<int32>(C->tier)], C->ovr, *ClubPosKo(KbuToFString(C->primaryPosition)));
 		}
 	}
 	else if (!P.pack.empty())
@@ -225,7 +232,7 @@ TSharedRef<SWidget> SKbuUi::ClubPrograms()
 			{
 				if (const kbu::cards::Card* C = R.Cat->Find(Step.prize.card))
 				{
-					Sub = FString::Printf(TEXT("%s %s 카드"), *ClubSeriesKo(C->series), ClubTierKo[static_cast<int32>(C->tier)]);
+					Sub = FString::Printf(TEXT("%s %s 카드"), *ClubSeriesKo(*C), ClubTierKo[static_cast<int32>(C->tier)]);
 				}
 			}
 			else
@@ -489,12 +496,26 @@ TSharedRef<SWidget> SKbuUi::ClubCollectionPeek(const kbu::cards::Collection& C)
 	const int32 Have = kbu::cards::CollectionHave(*R.Mine, *Season, C);
 	const int32 Total = kbu::cards::CollectionNeed(*Season, C);
 	const int32 N = static_cast<int32>(C.tiers.size());
-	const float Tall = N >= 3 ? 300.0f : N == 2 ? 380.0f : 460.0f;
+	int32 Faces = 0;
+	for (const kbu::cards::CollectionTier& T : C.tiers)
+	{
+		Faces += T.card.empty() ? 0 : 1;
+	}
+	const float Tall = Faces >= 3 ? 300.0f : Faces == 2 ? 380.0f : Faces < N ? 400.0f : 460.0f;
+	TSharedRef<SVerticalBox> Coins = SNew(SVerticalBox);
 	TSharedRef<SHorizontalBox> Rewards = SNew(SHorizontalBox);
 	for (int32 K = 0; K < N; ++K)
 	{
 		const int32 Index = ClubIndexOf(C.tiers[K].card);
 		const bool bGot = kbu::cards::TierClaimed(*R.Mine, C, K);
+		if (C.tiers[K].card.empty()) // 중간 보상 코인
+		{
+			Coins->AddSlot().AutoHeight().Padding(0, 0, 0, 14)[SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(90)[Text(FString::Printf(TEXT("%d장"), C.tiers[K].need), 19, KbuDim, true)]]
+				+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(130)[Text(TEXT("코인 ") + ClubNumber(C.tiers[K].coins), 19, KbuInk, true)]]
+				+ SHorizontalBox::Slot().AutoWidth()[Text(bGot ? TEXT("✓ 받음") : TEXT(""), 16, Hex(0x2E8B57), true)]];
+			continue;
+		}
 		Rewards->AddSlot().AutoWidth().Padding(0, 0, 16, 0)[SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Index != INDEX_NONE ? ClubCard(Index, Tall) : SNullWidget::NullWidget]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 8, 0, 0)[Text(bGot ? FString(TEXT("✓ 받음")) : FString::FromInt(C.tiers[K].need) + (C.parts.empty() ? TEXT("장 모으면") : TEXT("개 완성하면")), 16, bGot ? Hex(0x2E8B57) : KbuDim, true)]];
@@ -506,7 +527,9 @@ TSharedRef<SWidget> SKbuUi::ClubCollectionPeek(const kbu::cards::Collection& C)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(6, 0, 0, 6)[Text(FString::Printf(TEXT("/ %d %s"), Total, C.parts.empty() ? TEXT("장") : TEXT("완성")), 18, KbuDim, true)]]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 6, 0, 18)[ClubMeterBar(FMath::Min(Have, Total), Total, {}, 0x3A8DDE, 12)]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 10)[Text(TEXT("보상"), 17, KbuInk, true)]
-		+ SVerticalBox::Slot().AutoHeight()[Rewards]
+		+ SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth()[Rewards]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(20, 0, 0, 0)[Coins]]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 16, 0, 0)[Text(TEXT("Enter  열기"), 18, KbuInk, true)], FMargin(28, 22));
 }
 
@@ -601,20 +624,23 @@ TSharedRef<SWidget> SKbuUi::ClubCollectionDetail(const kbu::cards::Collection& C
 		const int32 State = kbu::cards::TierClaimed(Mine, C, K) ? 2 : kbu::cards::TierReady(Mine, *Season, C, K) ? 1 : 0;
 		const int32 Index = ClubIndexOf(C.tiers[K].card);
 		const kbu::cards::Card* RC = R.Cat->Find(C.tiers[K].card);
+		const bool bCoin = C.tiers[K].card.empty(); // 중간 보상 코인: 낮은 칸
 		const TSharedRef<SWidget> Inside = SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14, 0, 0, 0)[SNew(SBox).WidthOverride(70)[SNew(SVerticalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14, 0, 0, 0)[bCoin
+				? StaticCastSharedRef<SWidget>(SNew(SBox).WidthOverride(70).HAlign(HAlign_Center)[Text(FString::Printf(TEXT("%d장"), Need), 22, KbuInk, true)])
+				: SNew(SBox).WidthOverride(70)[SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Text(C.parts.empty() ? TEXT("모으기") : TEXT("완성"), 14, KbuDim, true)]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Text(Need >= Total ? FString(TEXT("ALL")) : FString::FromInt(Need), Need >= Total ? 30 : 32, KbuInk, true)]]]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10, 0, 14, 0)[Index != INDEX_NONE ? ClubCard(Index, 112) : SNullWidget::NullWidget]
 			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[Cut(RC ? KbuToFString(RC->nameKo) : FString(), 20, KbuInk, true)]
-				+ SVerticalBox::Slot().AutoHeight()[Text(RC ? FString::Printf(TEXT("OVR %d"), RC->ovr) : FString(), 15, KbuDim, true)]]
+				+ SVerticalBox::Slot().AutoHeight()[Cut(RC ? KbuToFString(RC->nameKo) : TEXT("코인 ") + ClubNumber(C.tiers[K].coins), 20, KbuInk, true)]
+				+ SVerticalBox::Slot().AutoHeight()[RC ? Text(FString::Printf(TEXT("%s · OVR %d"), *ClubSeriesKo(*RC), RC->ovr), 15, KbuDim, true) : SNullWidget::NullWidget]]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8, 0, 14, 0)[State == 1
 				? StaticCastSharedRef<SWidget>(SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(0x2E8B57)).Padding(FMargin(14, 5))[Text(TEXT("받기"), 17, FLinearColor::White, true)])
 				: State == 2 ? StaticCastSharedRef<SWidget>(SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(0xDCEFE2)).Padding(FMargin(10, 4))[Text(TEXT("✓ 완료"), 15, Hex(0x2E8B57), true)])
 				: StaticCastSharedRef<SWidget>(Text(FString::Printf(TEXT("%d 남음"), FMath::Max(Need - Have, 0)), 15, KbuDim, true))];
 		const FString Id = KbuToFString(C.id);
-		Steps->AddSlot().AutoHeight().Padding(0, 0, 0, 6)[Band(Inside, 140, State == 1 ? 3 : 0, [this, Id, K] { ClubClaimTier(Id, K); }, TEXT("club_coltier_") + Id + FString::Printf(TEXT("_%d"), K), TFunction<TSharedRef<SWidget>()>(), K + 1 == static_cast<int32>(C.tiers.size()))];
+		Steps->AddSlot().AutoHeight().Padding(0, 0, 0, 6)[Band(Inside, bCoin ? 62 : 140, State == 1 ? 3 : 0, [this, Id, K] { ClubClaimTier(Id, K); }, TEXT("club_coltier_") + Id + FString::Printf(TEXT("_%d"), K), TFunction<TSharedRef<SWidget>()>(), K + 1 == static_cast<int32>(C.tiers.size()))];
 	}
 	const TSharedRef<SWidget> RightPanel = Paper(SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[Text(KbuToFString(C.nameKo) + TEXT(" 컬렉션"), 28, KbuInk, true)]

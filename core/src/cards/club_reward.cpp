@@ -59,7 +59,16 @@ bool Owns(const Club& club, std::string_view id)
 }
 
 std::string StepKey(const Track& track, int step) { return "got:" + track.id + ":" + std::to_string(step); }
-std::string TierKey(const Collection& c, int tier) { return "got:col:" + c.id + ":" + std::to_string(tier); }
+// 카드 보상은 카드 칸끼리 센 순서로, 코인 보상은 장수로 적는다 (코인 칸이 생기기 전 저장의 "받음"이 그대로 맞게)
+std::string TierKey(const Collection& c, int tier)
+{
+    const CollectionTier& t = c.tiers[static_cast<std::size_t>(tier)];
+    if (t.card.empty()) {
+        return "got:col:" + c.id + ":coin" + std::to_string(t.need);
+    }
+    const auto cards = std::count_if(c.tiers.begin(), c.tiers.begin() + tier, [](const CollectionTier& x) { return !x.card.empty(); });
+    return "got:col:" + c.id + ":" + std::to_string(cards);
+}
 std::string MissionKey(const Track& track, const Mission& m) { return "m:" + track.id + ":" + m.id; }
 
 // 시리즈 프로그램 95점 팩. 원년 1982 는 상점 판매 카드가 없어 디럭스 팩 대신 원년 Chase 팩 (초기안, 사용자 확인 필요)
@@ -255,6 +264,10 @@ Result<Season> LoadSeason(const std::filesystem::path& packDir, const Catalog& c
                 c.cards.push_back(card.id);
             }
         }
+        // 더쇼처럼 10장마다 코인 (10장 100, 20장 200 …), 다 모으면 레전드 카드
+        for (int need = 10; need < static_cast<int>(c.cards.size()); need += 10) {
+            c.tiers.push_back({need, {}, need * 10});
+        }
         c.tiers.push_back({static_cast<int>(c.cards.size()), RewardCard("team", c.org)});
         season.collections.push_back(std::move(c));
     }
@@ -336,7 +349,7 @@ Result<Season> LoadSeason(const std::filesystem::path& packDir, const Catalog& c
     }
     for (const Collection& c : season.collections) {
         for (const CollectionTier& tier : c.tiers) {
-            if (catalog.Find(tier.card) == nullptr) {
+            if (tier.coins <= 0 && catalog.Find(tier.card) == nullptr) {
                 return MakeError(ErrorCode::ValidationError, "컬렉션 보상 카드가 없음: " + c.id);
             }
         }
@@ -443,8 +456,12 @@ Result<std::string> ClaimTier(Club& club, const Season& season, const Collection
     if (!TierReady(club, season, collection, tier)) {
         return MakeError(ErrorCode::ValidationError, "아직 다 모으지 않음");
     }
-    const std::string card = collection.tiers[static_cast<std::size_t>(tier)].card;
-    club.owned[card] += 1;
+    const CollectionTier& reward = collection.tiers[static_cast<std::size_t>(tier)];
+    const std::string card = reward.card;
+    club.coins += reward.coins;
+    if (!card.empty()) {
+        club.owned[card] += 1;
+    }
     club.progress[TierKey(collection, tier)] = 1;
     return card;
 }

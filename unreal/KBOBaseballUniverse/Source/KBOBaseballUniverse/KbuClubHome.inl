@@ -363,7 +363,7 @@ bool SKbuUi::ClubPad(EKbuPad Key)
 	}
 	if ((Key == EKbuPad::Prev || Key == EKbuPad::Next) && bCards) // 카드 목록의 시리즈
 	{
-		ClubSeries = (ClubSeries + (Key == EKbuPad::Next ? 1 : 5)) % 6;
+		ClubSeries = (ClubSeries + (Key == EKbuPad::Next ? 1 : UE_ARRAY_COUNT(ClubSeriesIds) - 1)) % UE_ARRAY_COUNT(ClubSeriesIds);
 		Scrolls.Remove(TEXT("clubcards"));
 		bAnew = true;
 		Session->Touch();

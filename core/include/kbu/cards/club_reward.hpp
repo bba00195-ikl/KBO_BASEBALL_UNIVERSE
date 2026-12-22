@@ -63,7 +63,8 @@ struct Track
 struct CollectionTier
 {
     int need = 0;      // 모은 장수 (하위 컬렉션이면 완성한 하위 수)
-    std::string card;  // 보상 카드
+    std::string card;  // 보상 카드 (코인 보상이면 비움)
+    std::int64_t coins = 0; // 중간 보상 코인 (구단 컬렉션 10장마다)
 };
 
 struct Collection
@@ -105,6 +106,7 @@ int ReadyCount(const Club& club, const Season& season);
 
 // 보상 받기. choice 는 보스 칸에서 고른 카드 id. 받은 카드 id 를 돌려준다 (팩·코인이면 빈 값)
 Result<std::string> ClaimStep(Club& club, const Track& track, int step, std::string_view choice = {});
+// 받은 카드 id 를 돌려준다 (코인이면 빈 값)
 Result<std::string> ClaimTier(Club& club, const Season& season, const Collection& collection, int tier);
 
 // 경기 한 판의 결과로 미션 점수를 올린다 (FinishGame 다음에 부른다). 오른 길과 점수를 돌려준다

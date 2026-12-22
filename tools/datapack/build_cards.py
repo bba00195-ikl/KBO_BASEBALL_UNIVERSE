@@ -91,7 +91,7 @@ COLLECTION_NAME = {"dream": "드림 리그", "nanum": "나눔 리그", "all": "�
 # 컬렉션 보상 카드가 보여 줄 레전드 시리즈 (2026-12-20 사용자 결정). 얻는 방법은 컬렉션, 카드 이름·모양은 이 시리즈.
 # 컬렉션 카드는 OVR 92~99 고정 + 대표 시즌 한 해 기록 (프라임 3~5년 평균, 마일스톤 통산 99 규칙의 예외)
 # 표시 이름: 전성기→프라임, 커리어→마일스톤, 대기록→레코드 (2026-12-20 사용자 결정)
-CARD_SERIES = {"record": "레코드", "awards": "KBO 시상식", "retired": "영구결번", "prime": "프라임",
+CARD_SERIES = {"record": "레코드", "awards": "어워드", "retired": "영구결번", "prime": "프라임",
                "franchise": "프랜차이즈", "milestone": "마일스톤", "allstar": "올스타"}
 COLLECTION_SERIES = {"이승엽": "record", "박경완": "awards", "송진우": "retired",
                      "김성한": "prime", "해커": "prime", "김한수": "prime",

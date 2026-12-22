@@ -758,7 +758,7 @@ void SKbuUi::ClubRewardTest()
 		ClubProgTab = FMath::Clamp(Which, 0, 2);
 		ClubColTab = FMath::Clamp(Which, 0, 2);
 		ClubMarketTab = FMath::Clamp(Which, 0, 2);
-		ClubExTab = FMath::Clamp(Which, 0, 1);
+		ClubExTab = FMath::Clamp(Which, 0, 3);
 		ClubShopTab = FMath::Clamp(Which, 0, 1);
 	}
 	FString Col;
@@ -803,18 +803,23 @@ void SKbuUi::ClubRewardTest()
 	if (FParse::Value(FCommandLine::Get(), TEXT("KbuClubTrade="), Trade) && Trade > 0 && R.Mine)
 	{
 		R.Mine->coins = 60000;
-		R.Mine->exchangePoints = 2450;
 		int32 Given = 0;
 		for (const kbu::cards::Card& C : R.Cat->Cards())
 		{
 			if (C.series == "live27" && C.tier <= kbu::cards::Tier::Rare && R.Mine->owned.count(C.id) > 0 && Given < 6)
 			{
 				R.Mine->owned[C.id] += 1 + Given % 3;
-				if (Given < 3)
-				{
-					ClubBasket.Add(KbuToFString(C.id), 1 + Given % 2); // 교환소에 담아 둔 모습
-				}
 				++Given;
+			}
+		}
+		int32 Put = 0; // 교환소(베이스 → 노말)에 담아 둔 모습: 남는 베이스 카드를 몇 장씩
+		for (const kbu::cards::Card& C : R.Cat->Cards())
+		{
+			if (C.series == "live27" && C.tier == kbu::cards::Tier::Base && C.sellable && R.Mine->owned.count(C.id) > 0 && Put < 5)
+			{
+				R.Mine->owned[C.id] += 3;
+				ClubBasket.Add(KbuToFString(C.id), 2 + Put % 2);
+				++Put;
 			}
 		}
 		std::vector<std::string> Picks;

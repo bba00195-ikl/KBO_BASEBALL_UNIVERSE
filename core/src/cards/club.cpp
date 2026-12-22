@@ -466,7 +466,6 @@ Status SaveClub(const std::filesystem::path& file, const Club& club)
     yyjson_mut_obj_add_strcpy(d, root, "seed", std::to_string(club.seed).c_str());
     yyjson_mut_obj_add_int(d, root, "coins", club.coins);
     yyjson_mut_obj_add_int(d, root, "xp", club.xp);
-    yyjson_mut_obj_add_int(d, root, "exchangePoints", club.exchangePoints);
     yyjson_mut_obj_add_int(d, root, "difficulty", club.difficulty);
     yyjson_mut_obj_add_int(d, root, "opened", club.opened);
     yyjson_mut_val* owned = yyjson_mut_obj_add_obj(d, root, "owned");
@@ -611,7 +610,6 @@ Result<Club> LoadClub(const std::filesystem::path& file)
     club.seed = std::strtoull(Str(root, "seed").c_str(), nullptr, 10);
     club.coins = yyjson_get_sint(yyjson_obj_get(root, "coins"));
     club.xp = yyjson_get_sint(yyjson_obj_get(root, "xp"));
-    club.exchangePoints = Int(root, "exchangePoints");
     club.difficulty = yyjson_obj_get(root, "difficulty") != nullptr ? std::clamp(Int(root, "difficulty"), 0, 4) : 2; // 예전 저장은 올스타
     club.opened = yyjson_get_sint(yyjson_obj_get(root, "opened"));
     std::size_t i = 0;

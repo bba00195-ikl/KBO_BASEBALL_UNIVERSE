@@ -169,10 +169,10 @@ private:
 	void ClubMarketBuy(int32 Index);
 	void ClubCancelOrder(int32 Index);
 	bool ClubMarketPad(EKbuPad Key);
-	TSharedRef<SWidget> ClubExchange();               // 교환소: 카드 넣기·점수로 받기
+	TSharedRef<SWidget> ClubExchange();               // 교환소: 교환 하나를 골라 카드로 점수를 채운다
 	int32 ClubSpare(const FString& Id) const;         // 넣거나 팔 수 있는 장수 (편성의 마지막 한 장 빼고)
 	void ClubBasketAdd(int32 Index, int32 Delta);
-	void ClubTakeOffer(int32 K);
+	void ClubDoExchange();
 	bool ClubExchangePad(EKbuPad Key);
 	bool ClubBack();                                  // B: 한 단계 뒤로. 타이틀로 가야 하면 false
 	bool ClubPad(EKbuPad Key);
@@ -362,10 +362,10 @@ private:
 	FString ClubMarketCard;  // 시세를 보고 있는 카드
 	int32 ClubOrderSide = 0; // 주문 걸기: 0 아님, 1 사려는, 2 팔려는
 	int64 ClubOrderPrice = 0;
-	int32 ClubExTab = 0;     // 교환소: 0 카드 넣기, 1 점수로 받기
+	int32 ClubExTab = 0;     // 교환소: 고른 교환 (0 베이스 → 노말 … 마지막 교환 카드)
 	int32 ClubShopTab = 0;   // 상점: 0 팩 사기, 1 내 팩 보관함
 	TMap<FString, int32> ClubBasket; // 교환소에 담은 카드와 장수
-	bool bClubExSure = false;        // 넣기 확인을 한 번 받았다
+	bool bClubExSure = false;        // 교환 확인을 한 번 받았다
 	int32 ClubKind = 0;  // 경기: 0 빠른 도전, 1 도전 길, 2 리그
 	int32 ClubLeagueLen = 0; // 리그 만들기: 0 7경기, 1 18경기
 	int32 ClubLeagueInn = 1; // 0 3이닝, 1 9이닝

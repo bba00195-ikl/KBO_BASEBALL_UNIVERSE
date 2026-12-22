@@ -649,7 +649,7 @@ TSharedRef<SWidget> SKbuUi::ClubHome()
 	Add(TEXT("컬렉션"), TEXT("라이브 시리즈, 원년 1982, 새 유니폼"), FString(), [this] { ClubPage = 9; Session->Message.Reset(); Session->Touch(); });
 	Add(TEXT("상점"), TEXT("팩 사기, 받은 팩 열기"), Packs > 0 ? FString::Printf(TEXT("팩 %d"), Packs) : FString(), [this] { ClubPage = 3; ClubBuying.Reset(); Session->Message.Reset(); Session->Touch(); });
 	Add(TEXT("시장"), TEXT("카드 사고팔기, 시세, 주문 걸기"), Mine.orders.empty() ? FString() : FString::Printf(TEXT("주문 %d"), static_cast<int32>(Mine.orders.size())), [this] { ClubPage = 10; ClubOrderSide = 0; Session->Message.Reset(); Session->Touch(); });
-	Add(TEXT("교환소"), TEXT("남는 카드를 교환 점수로, 점수로 팩·카드"), FText::AsNumber(Mine.exchangePoints).ToString() + TEXT("점"), [this] { ClubPage = 11; ClubBasket.Reset(); bClubExSure = false; Session->Message.Reset(); Session->Touch(); });
+	Add(TEXT("교환소"), TEXT("같은 등급 카드로 점수를 채워 한 단계 위 팩"), FString(), [this] { ClubPage = 11; ClubBasket.Reset(); bClubExSure = false; Session->Message.Reset(); Session->Touch(); });
 	Add(TEXT("설정"), TEXT("조작 방식, 화면, 소리, 조작 안내"), FString(), [this] { ShowHelp(true); });
 
 	// 선발 9명: 작은 카드
@@ -689,11 +689,10 @@ TSharedRef<SWidget> SKbuUi::ClubHome()
 				+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 4)[Text(TEXT("가장 가까운 보상"), 17, KbuInk, true)]
 				+ SVerticalBox::Slot().AutoHeight()[ClubDot(TEXT("받을 수 있는 보상"), Ready > 0 ? FString::Printf(TEXT("%d개 · 프로그램에서"), Ready) : FString(TEXT("없음")), Ready > 0)]
 				+ SVerticalBox::Slot().AutoHeight()[ClubDot(TEXT("원년 1982 컬렉션 4장"), FString::Printf(TEXT("%d / 4 · 김용철"), FMath::Min(Old, 4)), true)]
-				+ SVerticalBox::Slot().AutoHeight()[ClubDot(TEXT("코인"), FText::AsNumber(Mine.coins).ToString(), true)]
-				+ SVerticalBox::Slot().AutoHeight()[ClubDot(TEXT("교환 점수"), FText::AsNumber(Mine.exchangePoints).ToString(), true)]]], Hex(0xEBEFF3, 0.95f), FMargin(28, 20))];
+				+ SVerticalBox::Slot().AutoHeight()[ClubDot(TEXT("코인"), FText::AsNumber(Mine.coins).ToString(), true)]]], Hex(0xEBEFF3, 0.95f), FMargin(28, 20))];
 	return Stage(SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("다이아몬드 클럽"), 33, KbuInk, true)]
-			+ SVerticalBox::Slot().AutoHeight().Padding(2, 4, 0, 0)[Text(FString::Printf(TEXT("%s · 코인 %s · 교환 점수 %d · 안 연 팩 %d"), *KbuToFString(Mine.name), *FText::AsNumber(Mine.coins).ToString(), Mine.exchangePoints, Packs), 15, KbuDim)],
+			+ SVerticalBox::Slot().AutoHeight().Padding(2, 4, 0, 0)[Text(FString::Printf(TEXT("%s · 코인 %s · 안 연 팩 %d"), *KbuToFString(Mine.name), *FText::AsNumber(Mine.coins).ToString(), Packs), 15, KbuDim)],
 		SNew(SBox).Padding(FMargin(0, -84, 0, 0))[Menu], Panel, Hints({{EKbuPad::Ok, TEXT("선택")}, {EKbuPad::Back, TEXT("타이틀로")}}, {}, 86), ClubHomeArt(Mine));
 }
 

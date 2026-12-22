@@ -260,32 +260,73 @@ TEST(Cards_Market, OrdersFillAndCancel)
     std::filesystem::remove(file);
 }
 
-TEST(Cards_Exchange, PointsAndOffers)
+TEST(Cards_Exchange, PointsByOvr)
 {
-    Club club = Fresh();
-    const Card& epic = Loose(club, Tier::Epic);
-    club.owned[epic.id] = 1;
-    EXPECT_FALSE(ExchangeCards(Cat(), club, epic.id, 1).Ok()); // 에픽은 넣을 수 없다
-    const Card& base = Loose(club, Tier::Base);
-    club.owned[base.id] = 3;
-    ASSERT_TRUE(ExchangeCards(Cat(), club, base.id, 3).Ok());
-    EXPECT_EQ(club.exchangePoints, 30);
-    EXPECT_EQ(club.owned.count(base.id), 0u);
-    EXPECT_FALSE(ExchangeCards(Cat(), club, club.lineup.order[0], 1).Ok()); // 편성의 마지막 한 장
+    EXPECT_EQ(ExchangePoints(40), 100);
+    EXPECT_EQ(ExchangePoints(50), 100);
+    EXPECT_EQ(ExchangePoints(51), 110);
+    EXPECT_EQ(ExchangePoints(60), 310);
+    EXPECT_EQ(ExchangePoints(70), 960);
+    for (int o = 50; o < 99; ++o) {
+        EXPECT_LE(ExchangePoints(o), ExchangePoints(o + 1));
+    }
+}
 
+TEST(Cards_Exchange, FillPointsForOnePack)
+{
     const std::vector<ExchangeOffer> offers = ExchangeOffers(S());
     ASSERT_EQ(offers.size(), 4u);
-    EXPECT_FALSE(TakeOffer(Cat(), club, offers[0]).Ok()); // 점수 모자람
-    club.exchangePoints = 10000;
-    ASSERT_TRUE(TakeOffer(Cat(), club, offers[0]).Ok());
-    EXPECT_EQ(club.packs["tier_normal"], 1);
-    EXPECT_EQ(club.exchangePoints, 10000 - offers[0].cost);
+    EXPECT_EQ(offers[0].pack, "tier_normal");
+    EXPECT_EQ(offers[0].cost, 2250);
+    EXPECT_EQ(offers[1].pack, "tier_special");
+    EXPECT_EQ(offers[2].pack, "tier_rare");
+    EXPECT_EQ(offers.back().cost, 200000);
+
+    Club club = Fresh();
+    const Card& base = Loose(club, Tier::Base);
+    const Card& normal = Loose(club, Tier::Normal);
+    const Card& epic = Loose(club, Tier::Epic);
+    const int per = ExchangePoints(base.ovr);
+    const int need = (2250 + per - 1) / per;
+    club.owned[base.id] = need + 2;
+    club.owned[normal.id] = 5;
+    club.owned[epic.id] = 1;
+    const int packs = club.packs["tier_normal"];
+
+    EXPECT_FALSE(ExchangeAccepts(offers[0], normal));  // 베이스 교환에 노말은 안 된다
+    EXPECT_FALSE(ExchangeAccepts(offers[2], epic));    // 등급 팩 교환에 에픽은 안 된다
+    EXPECT_TRUE(ExchangeAccepts(offers.back(), epic));  // 교환 카드는 베이스~레전더리 아무거나
+    EXPECT_TRUE(ExchangeAccepts(offers.back(), normal));
+    EXPECT_FALSE(Exchange(Cat(), club, offers[0], {{normal.id, 5}}).Ok());
+    EXPECT_FALSE(Exchange(Cat(), club, offers[0], {{base.id, need - 1}}).Ok()); // 점수 모자람
+    EXPECT_EQ(club.owned[base.id], need + 2); // 실패하면 아무것도 안 바뀐다
+    EXPECT_FALSE(Exchange(Cat(), club, offers[0], {{base.id, need + 3}}).Ok()); // 가진 것보다 많이
+
+    ASSERT_TRUE(Exchange(Cat(), club, offers[0], {{base.id, need}}).Ok());
+    EXPECT_EQ(club.owned[base.id], 2);
+    EXPECT_EQ(club.packs["tier_normal"], packs + 1);
+    EXPECT_FALSE(Exchange(Cat(), club, offers[0], {{base.id, 2}, {base.id, need - 2}}).Ok()); // 같은 카드를 합쳐 셈: 2장밖에 없음
+
+    // 편성에 든 마지막 한 장은 넣을 수 없다
+    const std::string used = club.lineup.order[0];
+    club.owned[used] = 1;
+    EXPECT_FALSE(Exchange(Cat(), club, offers.back(), {{used, 1}}).Ok());
+}
+
+TEST(Cards_Exchange, CardOfferOnlyOnce)
+{
+    const std::vector<ExchangeOffer> offers = ExchangeOffers(S());
     const ExchangeOffer& card = offers.back();
     ASSERT_FALSE(card.card.empty());
-    ASSERT_TRUE(TakeOffer(Cat(), club, card).Ok());
+    Club club = Fresh();
+    const Card& rare = Loose(club, Tier::Rare);
+    const int need = (200000 + ExchangePoints(rare.ovr) - 1) / ExchangePoints(rare.ovr);
+    club.owned[rare.id] = need * 2;
+    ASSERT_TRUE(Exchange(Cat(), club, card, {{rare.id, need}}).Ok());
     EXPECT_EQ(club.owned[card.card], 1);
     EXPECT_TRUE(OfferTaken(club, card));
-    EXPECT_FALSE(TakeOffer(Cat(), club, card).Ok()); // 교환 카드는 한 번만
+    EXPECT_FALSE(Exchange(Cat(), club, card, {{rare.id, need}}).Ok()); // 교환 카드는 한 번만
+    EXPECT_EQ(club.owned[rare.id], need);
 }
 
 } // namespace

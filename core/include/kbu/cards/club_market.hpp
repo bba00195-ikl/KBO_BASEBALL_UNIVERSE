@@ -7,11 +7,14 @@
 // 값이 튀지 않게: 기준값(등급·OVR·포지션)으로 돌아오려는 힘, 하루 ±15% 제한, 등급별 값 범위.
 // 내 주문은 구단에 저장하고, 하루가 갈 때 그날 값이 닿으면 체결한다. 팔면 수수료 10%.
 //
-// 교환소: 베이스·노말·스페셜·레어만 넣어 교환 점수를 받고, 점수로 팩·교환 카드를 받는다.
+// 교환소: 교환마다 넣을 수 있는 카드와 채울 점수가 있다. 카드 한 장 점수는 OVR 로 정한다.
+// 고른 카드를 한꺼번에 넣어 점수를 채우면 보상을 받는다 (베이스 → 노말 팩, 노말 → 스페셜 팩,
+// 스페셜 → 레어 팩, 아무 카드 20만 점 → 교환 카드). 따로 모아 두는 점수는 없다.
 
 #include "kbu/cards/club.hpp"
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -89,23 +92,25 @@ bool LastInLineup(const Club& club, std::string_view cardId);
 
 // ---- 교환소 ----
 
-// 넣으면 받는 교환 점수 (초기안): 베이스 10, 노말 25, 스페셜 100, 레어 400. 에픽·레전더리는 0 (넣을 수 없음)
-int ExchangeValue(Tier tier);
+// 카드 한 장 점수: OVR 50 이하 100점, 그 위로 OVR 1 마다 12%씩 (10점 단위)
+int ExchangePoints(int ovr);
 
-// 카드를 n장 넣는다. 보상 카드·에픽 이상·편성의 마지막 한 장은 안 된다
-Status ExchangeCards(const Catalog& catalog, Club& club, std::string_view cardId, int count);
-
-// 교환 점수로 받는 것
+// 교환 하나
 struct ExchangeOffer
 {
-    std::string id;     // pack:tier_normal, card:kbo:card:original82:p82954
-    std::string nameKo;
+    std::string id;     // tier:base, card:kbo:card:original82:p82954
+    std::string nameKo; // 받는 것 이름 (노말 팩, 인호봉)
     std::string pack;   // 팩이면 팩 id
     std::string card;   // 카드면 카드 id (한 번만 받는다)
-    int cost = 0;
+    int cost = 0;       // 채울 점수
+    std::optional<Tier> from; // 넣을 수 있는 등급 (없으면 베이스~레전더리 아무거나)
 };
 std::vector<ExchangeOffer> ExchangeOffers(const Season& season);
+// 이 교환에 넣을 수 있는 카드인가 (등급 팩 교환은 같은 등급만, 보상 카드는 안 됨)
+bool ExchangeAccepts(const ExchangeOffer& offer, const Card& card);
 bool OfferTaken(const Club& club, const ExchangeOffer& offer);
-Status TakeOffer(const Catalog& catalog, Club& club, const ExchangeOffer& offer);
+// 고른 카드(id, 장수)를 한꺼번에 넣고 보상을 받는다. 점수가 모자라면 아무것도 안 바뀐다.
+// 넣은 카드는 없어지고 넘친 점수는 돌려주지 않는다. 편성에 든 마지막 한 장은 넣을 수 없다
+Status Exchange(const Catalog& catalog, Club& club, const ExchangeOffer& offer, const std::vector<std::pair<std::string, int>>& cards);
 
 } // namespace kbu::cards

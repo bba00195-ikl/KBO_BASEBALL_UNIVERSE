@@ -149,6 +149,11 @@ Result<ClubGame> MakeClubGame(const data::LoadedPack& base, const Catalog& catal
         }
         const std::string& sp = side.lineup.rotation[static_cast<std::size_t>(std::clamp(side.rotationSlot, 0, 4))];
         ts.userStarter = made[sp];
+        for (const std::string& id : side.resting) {
+            if (const auto it = made.find(id); it != made.end() && id != sp) {
+                ts.unavailable.push_back(it->second);
+            }
+        }
         ts.rotationSlot = side.rotationSlot;
         return Status::Success();
     };
@@ -247,6 +252,10 @@ GameReward RewardFor(GameKind kind, bool won, bool autoResult, bool firstClear, 
     if (kind == GameKind::Quick) {
         r.coins = won ? 150 : 50;
         r.xp = won ? 100 : 40;
+    }
+    else if (kind == GameKind::League) {
+        r.coins = won ? 450 : 75; // 도전 길 5단계와 같은 값
+        r.xp = won ? 200 : 80;
     }
     else {
         r.coins = won ? 300 + 30 * std::clamp(stage, 1, kChallengeStages) : 75;

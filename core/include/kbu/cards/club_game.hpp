@@ -21,6 +21,7 @@ struct CardSide
     Lineup lineup;       // 27장 (타순 9 · 후보 5 · 선발 5 · 불펜 8)
     int rotationSlot = 0; // 오늘 선발 (lineup.rotation 순번)
     std::string nameKo;   // 경기 화면에 보일 이름 (비면 구단 이름)
+    std::vector<std::string> resting; // 오늘 쉬는 투수 카드 (리그 경기 사이 체력)
 };
 
 // 카드 선수를 붙인 팩 사본과 엔진에 넣을 설정. 팩은 경기가 끝날 때까지 살아 있어야 한다
@@ -55,6 +56,7 @@ enum class GameKind : std::uint8_t
 {
     Quick,     // 빠른 도전 3이닝
     Challenge, // 도전 길 단계
+    League,    // 리그 9이닝 경기 (3이닝 리그는 빠른 도전과 같은 보상)
 };
 struct GameReward
 {

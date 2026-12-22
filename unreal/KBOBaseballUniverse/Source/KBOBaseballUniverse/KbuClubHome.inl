@@ -263,9 +263,10 @@ TSharedRef<SWidget> SKbuUi::ClubScreen()
 	}
 	ClubShopTest();
 	ClubGameTest();
+	ClubLeagueTest();
 	ClubRewardTest();
 	return ClubPage == 1 ? ClubCards() : ClubPage == 2 ? ClubTeamPage() : ClubPage == 3 ? ClubShop() : ClubPage == 4 ? ClubOpenView()
-		: ClubPage == 5 ? ClubGames() : ClubPage == 6 ? ClubPrep() : ClubPage == 7 ? ClubResult() : ClubPage == 8 ? ClubPrograms() : ClubPage == 9 ? ClubCollections() : ClubPage == 10 ? ClubMarket() : ClubPage == 11 ? ClubExchange() : ClubHome();
+		: ClubPage == 5 ? ClubGames() : ClubPage == 6 ? ClubPrep() : ClubPage == 7 ? ClubResult() : ClubPage == 8 ? ClubPrograms() : ClubPage == 9 ? ClubCollections() : ClubPage == 10 ? ClubMarket() : ClubPage == 11 ? ClubExchange() : ClubPage == 12 ? ClubLeague() : ClubHome();
 }
 
 bool SKbuUi::ClubBack()
@@ -308,10 +309,19 @@ bool SKbuUi::ClubBack()
 		Session->Touch();
 		return true;
 	}
-	if (ClubPage == 6 || ClubPage == 7) // 준비·결과 → 경기 목록
+	if (ClubPage == 6 || ClubPage == 7) // 준비·결과 → 경기 목록 (리그 경기는 리그 화면)
+	{
+		ClubPage = ClubKind == 2 ? 12 : 5;
+		ClubOutcome.Reset();
+		bAnew = true;
+		Session->Message.Reset();
+		Session->Touch();
+		return true;
+	}
+	if (ClubPage == 12) // 리그 → 경기 목록
 	{
 		ClubPage = 5;
-		ClubOutcome.Reset();
+		bClubLeagueQuit = false;
 		bAnew = true;
 		Session->Message.Reset();
 		Session->Touch();

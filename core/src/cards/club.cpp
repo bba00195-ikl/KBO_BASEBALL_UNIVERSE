@@ -512,6 +512,66 @@ Status SaveClub(const std::filesystem::path& file, const Club& club)
     Add("bench", club.lineup.bench);
     Add("rotation", club.lineup.rotation);
     Add("bullpen", club.lineup.bullpen);
+    yyjson_mut_obj_add_int(d, root, "leagues", club.leagues);
+    const League& lg = club.league;
+    if (lg.active || lg.finished) {
+        yyjson_mut_val* lv = yyjson_mut_obj_add_obj(d, root, "league");
+        yyjson_mut_obj_add_bool(d, lv, "active", lg.active);
+        yyjson_mut_obj_add_bool(d, lv, "finished", lg.finished);
+        yyjson_mut_obj_add_int(d, lv, "length", lg.length);
+        yyjson_mut_obj_add_int(d, lv, "innings", lg.innings);
+        yyjson_mut_obj_add_strcpy(d, lv, "seed", std::to_string(lg.seed).c_str());
+        yyjson_mut_obj_add_int(d, lv, "round", lg.round);
+        yyjson_mut_obj_add_int(d, lv, "phase", lg.phase);
+        yyjson_mut_obj_add_int(d, lv, "place", lg.place);
+        yyjson_mut_val* teams = yyjson_mut_obj_add_arr(d, lv, "teams");
+        for (const LeagueTeam& t : lg.teams) {
+            yyjson_mut_val* tv = yyjson_mut_arr_add_obj(d, teams);
+            yyjson_mut_obj_add_strcpy(d, tv, "org", t.org.c_str());
+            yyjson_mut_obj_add_strcpy(d, tv, "name", t.nameKo.c_str());
+            yyjson_mut_obj_add_real(d, tv, "score", t.score);
+            yyjson_mut_obj_add_int(d, tv, "w", t.wins);
+            yyjson_mut_obj_add_int(d, tv, "l", t.losses);
+            yyjson_mut_obj_add_int(d, tv, "t", t.ties);
+            yyjson_mut_obj_add_int(d, tv, "rf", t.runsFor);
+            yyjson_mut_obj_add_int(d, tv, "ra", t.runsAgainst);
+            yyjson_mut_obj_add_int(d, tv, "slot", t.rotationSlot);
+            yyjson_mut_val* rest = yyjson_mut_obj_add_obj(d, tv, "rest");
+            for (const auto& [id, n] : t.rest) {
+                yyjson_mut_obj_add_int(d, rest, yyjson_mut_strcpy(d, id.c_str())->uni.str, n);
+            }
+            yyjson_mut_val* tl = yyjson_mut_obj_add_obj(d, tv, "lineup");
+            auto AddL = [d, tl](const char* key, const auto& list) {
+                yyjson_mut_val* arr = yyjson_mut_obj_add_arr(d, tl, key);
+                for (const std::string& s : list) {
+                    yyjson_mut_arr_add_strcpy(d, arr, s.c_str());
+                }
+            };
+            AddL("order", t.lineup.order);
+            AddL("spot", t.lineup.spot);
+            AddL("bench", t.lineup.bench);
+            AddL("rotation", t.lineup.rotation);
+            AddL("bullpen", t.lineup.bullpen);
+        }
+        yyjson_mut_val* games = yyjson_mut_obj_add_arr(d, lv, "schedule");
+        for (const LeagueGame& g : lg.schedule) {
+            yyjson_mut_val* gv = yyjson_mut_arr_add_arr(d, games);
+            for (const int v : {g.round, g.away, g.home, g.played ? 1 : 0, g.awayRuns, g.homeRuns}) {
+                yyjson_mut_arr_add_int(d, gv, v);
+            }
+        }
+        yyjson_mut_val* standing = yyjson_mut_obj_add_arr(d, lv, "standing");
+        for (const int t : lg.standing) {
+            yyjson_mut_arr_add_int(d, standing, t);
+        }
+        yyjson_mut_val* series = yyjson_mut_obj_add_arr(d, lv, "series");
+        for (const LeagueSeries& sr : lg.series) {
+            yyjson_mut_val* sv = yyjson_mut_arr_add_arr(d, series);
+            for (const int v : {sr.high, sr.low, sr.need, sr.highWins, sr.lowWins, sr.played}) {
+                yyjson_mut_arr_add_int(d, sv, v);
+            }
+        }
+    }
     std::size_t len = 0;
     char* text = yyjson_mut_write(d, YYJSON_WRITE_PRETTY, &len);
     if (text == nullptr) {
@@ -605,6 +665,71 @@ Result<Club> LoadClub(const std::filesystem::path& file)
     Read("bench", club.lineup.bench);
     Read("rotation", club.lineup.rotation);
     Read("bullpen", club.lineup.bullpen);
+    club.leagues = Int(root, "leagues");
+    if (yyjson_val* lv = yyjson_obj_get(root, "league"); yyjson_is_obj(lv)) {
+        League& lg = club.league;
+        lg.active = yyjson_get_bool(yyjson_obj_get(lv, "active"));
+        lg.finished = yyjson_get_bool(yyjson_obj_get(lv, "finished"));
+        lg.length = Int(lv, "length");
+        lg.innings = Int(lv, "innings");
+        lg.seed = std::strtoull(Str(lv, "seed").c_str(), nullptr, 10);
+        lg.round = Int(lv, "round");
+        lg.phase = Int(lv, "phase");
+        lg.place = Int(lv, "place");
+        std::size_t k = 0;
+        std::size_t m = 0;
+        yyjson_val* one = nullptr;
+        yyjson_arr_foreach(yyjson_obj_get(lv, "teams"), k, m, one)
+        {
+            LeagueTeam& t = lg.teams.emplace_back();
+            t.org = Str(one, "org");
+            t.nameKo = Str(one, "name");
+            t.score = yyjson_get_num(yyjson_obj_get(one, "score"));
+            t.wins = Int(one, "w");
+            t.losses = Int(one, "l");
+            t.ties = Int(one, "t");
+            t.runsFor = Int(one, "rf");
+            t.runsAgainst = Int(one, "ra");
+            t.rotationSlot = Int(one, "slot");
+            std::size_t a = 0;
+            std::size_t b = 0;
+            yyjson_val* rk = nullptr;
+            yyjson_val* rv = nullptr;
+            yyjson_obj_foreach(yyjson_obj_get(one, "rest"), a, b, rk, rv)
+            {
+                t.rest[yyjson_get_str(rk)] = static_cast<int>(yyjson_get_sint(rv));
+            }
+            yyjson_val* tl = yyjson_obj_get(one, "lineup");
+            auto ReadL = [tl](const char* name, auto& list) {
+                yyjson_val* arr = yyjson_obj_get(tl, name);
+                for (std::size_t q = 0; q < list.size(); ++q) {
+                    const char* s = yyjson_get_str(yyjson_arr_get(arr, q));
+                    list[q] = s != nullptr ? s : "";
+                }
+            };
+            ReadL("order", t.lineup.order);
+            ReadL("spot", t.lineup.spot);
+            ReadL("bench", t.lineup.bench);
+            ReadL("rotation", t.lineup.rotation);
+            ReadL("bullpen", t.lineup.bullpen);
+        }
+        auto At = [](yyjson_val* arr, std::size_t q) { return static_cast<int>(yyjson_get_sint(yyjson_arr_get(arr, q))); };
+        yyjson_arr_foreach(yyjson_obj_get(lv, "schedule"), k, m, one)
+        {
+            lg.schedule.push_back(LeagueGame{At(one, 0), At(one, 1), At(one, 2), At(one, 3) != 0, At(one, 4), At(one, 5)});
+        }
+        yyjson_arr_foreach(yyjson_obj_get(lv, "standing"), k, m, one)
+        {
+            lg.standing.push_back(static_cast<int>(yyjson_get_sint(one)));
+        }
+        yyjson_arr_foreach(yyjson_obj_get(lv, "series"), k, m, one)
+        {
+            lg.series.push_back(LeagueSeries{At(one, 0), At(one, 1), At(one, 2), At(one, 3), At(one, 4), At(one, 5)});
+        }
+        if (lg.teams.size() != 10 && (lg.active || lg.finished)) {
+            club.league = League{}; // 깨진 리그는 버린다 (클럽은 그대로)
+        }
+    }
     if (club.name.empty() || club.owned.empty()) {
         return MakeError(ErrorCode::ParseError, "다이아몬드 클럽 저장이 비었음: " + file.string());
     }

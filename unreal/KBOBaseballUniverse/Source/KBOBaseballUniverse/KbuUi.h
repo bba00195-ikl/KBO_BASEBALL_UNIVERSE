@@ -151,6 +151,8 @@ private:
 	void ClubPickGame(int32 Kind, const FString& Org, int32 Stage); // 상대 덱을 만들고 준비 화면으로
 	void ClubPlay(int32 How);                         // 0 직접 플레이, 1 관전, 2 자동 결과
 	void ClubGameTest();                              // 화면 확인용 명령줄
+	TSharedRef<SWidget> ClubLeague();                 // 리그: 만들기·순위표·다음 경기·포스트시즌 (KbuClubLeague.inl)
+	void ClubLeagueTest();                            // 화면 확인용 명령줄
 	TSharedRef<SWidget> ClubPrograms();               // 프로그램: XP 보상 길·시리즈·구단 (KbuClubProgram.inl)
 	TSharedRef<SWidget> ClubCollections();            // 컬렉션: 라이브·원년 1982·새 유니폼
 	TSharedRef<SWidget> ClubCollectionLook(const kbu::cards::Collection& C, int32 Tier, int32 State);
@@ -339,7 +341,7 @@ private:
 	int32 ClubTeam = 0;
 	int32 ClubSort = 0;
 	int32 ClubMine = 1; // 0 모든 카드, 1 가진 카드
-	int32 ClubPage = 0; // 0 홈, 1 카드, 2 내 팀, 3 상점, 4 팩 열기, 5 경기, 6 경기 전, 7 결과, 8 프로그램, 9 컬렉션, 10 시장, 11 교환소
+	int32 ClubPage = 0; // 0 홈, 1 카드, 2 내 팀, 3 상점, 4 팩 열기, 5 경기, 6 경기 전, 7 결과, 8 프로그램, 9 컬렉션, 10 시장, 11 교환소, 12 리그
 	FString ClubBuying; // 상점에서 사기 확인 중인 팩
 	int32 ClubView = 0; // 내 팀: 0 필드(타순), 1 로테이션(투수)
 	int32 ClubEdit = -1; // 내 팀에서 바꾸는 자리: 0~8 타순, 9~13 후보, 14~18 선발, 19~26 불펜
@@ -364,7 +366,10 @@ private:
 	int32 ClubShopTab = 0;   // 상점: 0 팩 사기, 1 내 팩 보관함
 	TMap<FString, int32> ClubBasket; // 교환소에 담은 카드와 장수
 	bool bClubExSure = false;        // 넣기 확인을 한 번 받았다
-	int32 ClubKind = 0;  // 경기: 0 빠른 도전, 1 도전 길
+	int32 ClubKind = 0;  // 경기: 0 빠른 도전, 1 도전 길, 2 리그
+	int32 ClubLeagueLen = 0; // 리그 만들기: 0 7경기, 1 18경기
+	int32 ClubLeagueInn = 1; // 0 3이닝, 1 9이닝
+	bool bClubLeagueQuit = false; // 리그 그만두기 확인을 한 번 받았다
 	FString ClubPath;    // 도전 길 구단 (org)
 	int32 ClubStage = 1;
 	FString ClubOppTeam; // 상대 덱의 구단
@@ -375,6 +380,11 @@ private:
 		bool bTie = false;
 		bool bAuto = false;
 		bool bChallenge = false;
+		bool bLeague = false;
+		bool bLeagueEnd = false; // 이 경기로 리그가 끝났다
+		int32 LeaguePlace = 0;
+		kbu::cards::GameReward LeaguePrize;
+		FString LeagueNote; // 리그 진행 한 줄
 		int32 Mine = 0;
 		int32 Their = 0;
 		int32 Innings = 0;

@@ -107,6 +107,63 @@ struct MarketDeal
     int day = 0;
 };
 
+// 리그 (club_league.hpp, docs/34 §4.11): 나와 AI 9팀, 7·18경기 정규시즌 + 상위 4팀 포스트시즌.
+// 팀 0 은 늘 나 (편성은 Club::lineup 을 쓴다)
+struct LeagueTeam
+{
+    std::string org;    // 상대가 먼저 쓰는 구단 카드 (kbo:team_kia). 나는 시작 구단
+    std::string nameKo; // KIA 카드 팀 (나는 클럽 이름)
+    Lineup lineup;      // AI 편성 (나는 비어 있음)
+    double score = 0.0;
+    int wins = 0;
+    int losses = 0;
+    int ties = 0;
+    int runsFor = 0;
+    int runsAgainst = 0;
+    int rotationSlot = 0;
+    std::map<std::string, int, std::less<>> rest; // 불펜 투수 카드 → 쉬어야 할 남은 경기 (경기 사이 체력)
+};
+
+struct LeagueGame
+{
+    int round = 0;
+    int away = 0;
+    int home = 0;
+    bool played = false;
+    int awayRuns = 0;
+    int homeRuns = 0;
+};
+
+// 포스트시즌 시리즈: 준결승 3판 2선승, 결승 5판 3선승. high 가 정규시즌 순위가 높은 팀
+struct LeagueSeries
+{
+    int high = 0;
+    int low = 0;
+    int need = 2;
+    int highWins = 0;
+    int lowWins = 0;
+    int played = 0; // 무승부 포함 친 경기 수
+    bool Done() const { return highWins >= need || lowWins >= need; }
+    int Winner() const { return highWins >= need ? high : low; }
+    int Loser() const { return highWins >= need ? low : high; }
+};
+
+struct League
+{
+    bool active = false;   // 진행 중
+    bool finished = false; // 마지막 리그가 끝났고 결과를 볼 수 있음
+    int length = 7;        // 팀당 정규시즌 경기 수 (7 또는 18)
+    int innings = 9;       // 3 또는 9
+    std::uint64_t seed = 0;
+    std::vector<LeagueTeam> teams;
+    std::vector<LeagueGame> schedule;
+    int round = 0; // 정규시즌에서 다음에 칠 라운드
+    int phase = 0; // 0 정규시즌, 1 준결승, 2 결승, 3 끝
+    std::vector<int> standing; // 정규시즌 최종 순위 (팀 번호, 1위부터). 정규시즌이 끝나면 채운다
+    std::vector<LeagueSeries> series; // 준결승 2개, 결승 1개
+    int place = 0; // 최종 순위 (1 우승, 2 준우승, 3·4 준결승 탈락, 5~ 정규시즌 순위)
+};
+
 struct Club
 {
     std::string name;
@@ -131,6 +188,8 @@ struct Club
     int marketDay = 0;
     std::vector<MarketOrder> orders;
     std::vector<MarketDeal> deals;
+    League league;
+    int leagues = 0; // 시작한 리그 수 (리그 시드)
 };
 
 // 시작 팀: 고른 구단의 라이브 카드 중 스페셜 5장 + 베이스·노말 22장을 무작위로 (2026-12-20 사용자 결정), 시작 팩 일반 팩 10개.

@@ -723,6 +723,11 @@ void SKbuUi::Construct(const FArguments& Args)
 void SKbuUi::Tick(const FGeometry& Geometry, const double Time, const float Delta)
 {
 	SCompoundWidget::Tick(Geometry, Time, Delta);
+	if (ClubOpenAt > 0.0 && FPlatformTime::Seconds() >= ClubOpenAt) // 팩 열기: 마지막 카드가 뒤집히면 단추를 바꾼다
+	{
+		ClubOpenAt = 0.0;
+		Session->Touch();
+	}
 	const auto Match = Session->Match();
 	const bool bResult = Match && Match->Done();
 	if (Session->Introducing())
@@ -943,6 +948,10 @@ void SKbuUi::Pad(EKbuPad Key, bool bGamepad)
 		return;
 	}
 	bKbuMouse = false;
+	if ((Key == EKbuPad::Prev2 || Key == EKbuPad::Next2) && (bHelp || Session->Screen() != EKbuScreen::DiamondClub)) // 방아쇠는 클럽 큰 메뉴에만
+	{
+		return;
+	}
 	if (InMatchMenu() && Key >= EKbuPad::Back)
 	{
 		if (Key == EKbuPad::Back || Key == EKbuPad::Menu)
@@ -1336,13 +1345,13 @@ void SKbuUi::Roll(float By)
 
 FString SKbuUi::Glyph(EKbuPad Key) const
 {
-	static const TCHAR* Names[4][7] = {
-		{TEXT("A"), TEXT("B"), TEXT("X"), TEXT("Y"), TEXT("LB"), TEXT("RB"), TEXT("≡")},
-		{TEXT("×"), TEXT("○"), TEXT("□"), TEXT("△"), TEXT("L1"), TEXT("R1"), TEXT("≡")},
-		{TEXT("A"), TEXT("B"), TEXT("Y"), TEXT("X"), TEXT("L"), TEXT("R"), TEXT("+")},
-		{TEXT("Enter"), TEXT("Esc"), TEXT("X"), TEXT("Y"), TEXT("Q"), TEXT("E"), TEXT("Tab")}};
+	static const TCHAR* Names[4][9] = {
+		{TEXT("A"), TEXT("B"), TEXT("X"), TEXT("Y"), TEXT("LB"), TEXT("RB"), TEXT("≡"), TEXT("LT"), TEXT("RT")},
+		{TEXT("×"), TEXT("○"), TEXT("□"), TEXT("△"), TEXT("L1"), TEXT("R1"), TEXT("≡"), TEXT("L2"), TEXT("R2")},
+		{TEXT("A"), TEXT("B"), TEXT("Y"), TEXT("X"), TEXT("L"), TEXT("R"), TEXT("+"), TEXT("ZL"), TEXT("ZR")},
+		{TEXT("Enter"), TEXT("Esc"), TEXT("X"), TEXT("Y"), TEXT("Q"), TEXT("E"), TEXT("Tab"), TEXT("1"), TEXT("3")}};
 	const int32 Kind = Session->PadLook > 0 ? Session->PadLook - 1 : bPad ? 0 : 3;
-	return Names[FMath::Clamp(Kind, 0, 3)][FMath::Clamp(static_cast<int32>(Key) - static_cast<int32>(EKbuPad::Ok), 0, 6)];
+	return Names[FMath::Clamp(Kind, 0, 3)][FMath::Clamp(static_cast<int32>(Key) - static_cast<int32>(EKbuPad::Ok), 0, 8)];
 }
 
 // 단추 그림 하나. 얼굴 단추는 동그라미, 어깨 단추와 자판은 네모
@@ -1369,9 +1378,9 @@ TSharedRef<SWidget> SKbuUi::Hints(const TArray<TPair<EKbuPad, FString>>& Left, c
 		{
 			const TSharedRef<SButton> Button = Click([this, K = Key] { Pad(K, bPad); bKbuMouse = true; });
 			TSharedRef<SHorizontalBox> Inside = SNew(SHorizontalBox);
-			if (Key == EKbuPad::Next) // LB RB 를 나란히
+			if (Key == EKbuPad::Next || Key == EKbuPad::Next2) // LB RB 를 나란히
 			{
-				Inside->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)[Cap(EKbuPad::Prev, bLight)];
+				Inside->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)[Cap(Key == EKbuPad::Next ? EKbuPad::Prev : EKbuPad::Prev2, bLight)];
 			}
 			Inside->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 11, 0)[Cap(Key, bLight)];
 			Inside->AddSlot().AutoWidth().VAlign(VAlign_Center)[Text(Label, 16, bLight ? FLinearColor::White : Hex(KbuNavy), bLight)];
@@ -1380,7 +1389,7 @@ TSharedRef<SWidget> SKbuUi::Hints(const TArray<TPair<EKbuPad, FString>>& Left, c
 		}
 	};
 	Add(Left, false);
-	Line->AddSlot().FillWidth(1.0f).HAlign(HAlign_Center).VAlign(VAlign_Center)[SNew(SBox).Visibility_Lambda([this] { return FPlatformTime::Seconds() - NoticeAt < 5.0 ? EVisibility::HitTestInvisible : EVisibility::Hidden; })[Cut(Middle, 16, KbuInk, true)]];
+	Line->AddSlot().FillWidth(1.0f).HAlign(HAlign_Center).VAlign(VAlign_Center)[SNew(SBox).Visibility_Lambda([this] { return FPlatformTime::Seconds() - NoticeAt < 5.0 ? EVisibility::HitTestInvisible : EVisibility::Hidden; })[Cut(Middle, 16, bLight ? FLinearColor::White : KbuInk, true)]];
 	Add(Right, true);
 	return SNew(SBox).HeightOverride(77)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(0xF0F3F6, bLight ? 0.0f : 0.96f)).VAlign(VAlign_Center).Padding(FMargin(Side_, 0))[Line]];
 }
@@ -1400,6 +1409,39 @@ TSharedRef<SWidget> SKbuUi::Full(TSharedRef<SWidget> Inside, const TArray<TPair<
 	Left.Append(LeftMore);
 	Left.Add({EKbuPad::Back, TEXT("뒤로")});
 	LeftMore.Reset();
+	if (const TSharedPtr<SWidget> Band_ = ClubTop) // 다이아몬드 클럽: 위 띠, 밝은 그라데이션 배경, 단추 안내는 모두 왼쪽
+	{
+		ClubTop.Reset();
+		const FString Foot = ClubFoot;
+		ClubFoot.Reset();
+		bClubFlat = false;
+		const FLinearColor Solid = ClubSolid;
+		ClubSolid = FLinearColor::Transparent;
+		const bool bSolid = Solid.A > 0.0f;
+		const bool bSolidDark = bSolid && Solid.GetLuminance() < 0.3f; // 어두운 단색이면 단추 안내를 흰 글자로
+		for (const TPair<EKbuPad, FString>& M : More) // 선택·뒤로는 이름만 바꾼다
+		{
+			TPair<EKbuPad, FString>* Same = Left.FindByPredicate([&M](const TPair<EKbuPad, FString>& L) { return L.Key == M.Key; });
+			if (Same)
+			{
+				Same->Value = M.Value;
+			}
+			else
+			{
+				Left.Add(M);
+			}
+		}
+		return SNew(SOverlay)
+			// 배경은 사진 대신 밝은 그라데이션 그림 (옅은 사선·마름모 무늬, tools/logo/make_club_art.py). ClubSolid 를 주면 그 단색
+			+ SOverlay::Slot()[bSolid ? StaticCastSharedRef<SWidget>(SNew(SImage).Image(White()).ColorAndOpacity(Solid)) : StaticCastSharedRef<SWidget>(SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Picture(TEXT("club/bg_light.png")))])]
+			+ SOverlay::Slot()[SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().Padding(86, 10, 86, 0)[Band_.ToSharedRef()]
+				+ SVerticalBox::Slot().FillHeight(1.0f).Padding(86, 40, 86, 22)[Inside]
+				+ SVerticalBox::Slot().AutoHeight()[SNew(SOverlay)
+					+ SOverlay::Slot()[Hints(Left, {}, 86, Notice(), bSolidDark)]
+					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(0, 0, 86, 0)[SNew(SBox).Visibility(EVisibility::HitTestInvisible)[Text(Foot, 19, bSolidDark ? Hex(0x9AA6B4) : Hex(0x3A4656), true)]]]]
+			+ SOverlay::Slot()[Top];
+	}
 	const TSharedRef<SWidget> Veil = SNew(SImage).Image(White()).ColorAndOpacity(bNight ? Hex(0x0C1522, 0.96f) : Hex(0xEBEFF3, Wide > 0.0f ? 0.95f : Haze));
 	return SNew(SOverlay)
 		+ SOverlay::Slot()[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Picture(Back_))]]
@@ -9324,3 +9366,4 @@ TSharedRef<SWidget> SKbuUi::Commentary()
 #include "KbuClubLeague.inl"
 #include "KbuClubProgram.inl"
 #include "KbuClubMarket.inl"
+#include "KbuClubFront.inl"

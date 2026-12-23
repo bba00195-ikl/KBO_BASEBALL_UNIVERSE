@@ -6,6 +6,7 @@
   docs/logo/kbo_prime_logo_light_2048.png     투명 배경, 글자 남색 (밝은 화면용)
   docs/logo/kbo_prime_logo_tile_2048.png      검정 판
   data/ui/logo/kbo_prime.png                  게임 첫 화면용 검정 판
+  data/ui/logo/kbo_prime_cut(_light).png      게임용 누끼 (판 없음, 글자 흰색 / 남색)
 """
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -86,3 +87,5 @@ if __name__ == "__main__":
     png(2048, INK, False).save(docs / "kbo_prime_logo_light_2048.png", optimize=True)
     png(2048, WHITE, True).save(docs / "kbo_prime_logo_tile_2048.png", optimize=True)
     png(400, WHITE, True).save(ui / "kbo_prime.png", optimize=True)
+    png(400, WHITE, False).save(ui / "kbo_prime_cut.png", optimize=True)        # 판 없는 누끼 (어두운 바탕용)
+    png(400, INK, False).save(ui / "kbo_prime_cut_light.png", optimize=True)    # 판 없는 누끼, 글자 남색 (밝은 바탕용)

@@ -80,7 +80,7 @@ TSharedRef<SWidget> SKbuUi::ClubHome()
 		}
 		if (Lg.active)
 		{
-			return Lg.phase == 1 ? TEXT("포스트시즌 준결승") : TEXT("포스트시즌 결승");
+			return FString(TEXT("포스트시즌 ")) + ClubStageName(Lg.phase - 1);
 		}
 		return Lg.finished ? (Lg.place == 1 ? FString(TEXT("지난 리그 우승")) : FString::Printf(TEXT("지난 리그 %d위"), Lg.place)) : FString(TEXT("새 리그 열기"));
 	};
@@ -91,7 +91,7 @@ TSharedRef<SWidget> SKbuUi::ClubHome()
 		F.Mode = 1;
 		F.Title = TEXT("다이아몬드 클럽 리그");
 		const int32 Len = Lg.active || Lg.finished ? Lg.length : 7;
-		F.Facts = Lg.active ? FString::Printf(TEXT("%d경기 · %d이닝 · 상위 4팀 포스트시즌"), Lg.length, Lg.innings) : FString(TEXT("7·18경기 · 3·9이닝 · 상위 4팀 포스트시즌"));
+		F.Facts = Lg.active ? FString::Printf(TEXT("%d경기 · %d이닝 · 상위 5팀 포스트시즌"), Lg.length, Lg.innings) : FString(TEXT("7·18경기 · 3·9이닝 · 상위 5팀 포스트시즌"));
 		F.Desc = TEXT("나와 AI 9팀이 겨룹니다. 순위에 따라 리그가 끝나면 팩과 XP를 받습니다.");
 		if (Lg.active && Lg.phase == 0)
 		{
@@ -102,7 +102,7 @@ TSharedRef<SWidget> SKbuUi::ClubHome()
 		}
 		else if (Lg.active)
 		{
-			F.Stats.Add({TEXT("진행"), Lg.phase == 1 ? TEXT("준결승") : TEXT("결승")});
+			F.Stats.Add({TEXT("진행"), ClubStageName(Lg.phase - 1)});
 			F.Stats.Add({TEXT("정규시즌"), FString::Printf(TEXT("%d승 %d패"), Lg.teams[0].wins, Lg.teams[0].losses)});
 		}
 		else
@@ -129,7 +129,7 @@ TSharedRef<SWidget> SKbuUi::ClubHome()
 		F.Pack = KbuToFString(Win.pack);
 		F.Prize = ClubPrizeLine(Win);
 		auto Short = [Len](int32 Place) { const kbu::cards::GameReward G = kbu::cards::LeaguePrize(Len, Place); return G.pack.empty() ? FString::Printf(TEXT("XP %s"), *FText::AsNumber(G.xp).ToString()) : ClubPackKo(KbuToFString(G.pack)) + (G.packCount > 1 ? FString::Printf(TEXT(" %d"), G.packCount) : FString()); };
-		F.Chips = {TEXT("우승"), TEXT("준우승 ") + Short(2), TEXT("4강 ") + Short(3), TEXT("5위 이하 ") + Short(5)};
+		F.Chips = {TEXT("우승"), TEXT("준우승 ") + Short(2), TEXT("3~5위 ") + Short(3), TEXT("6위 이하 ") + Short(6)};
 		const kbu::cards::GameReward Game = kbu::cards::RewardFor(Lg.active && Lg.innings < 9 ? kbu::cards::GameKind::Quick : kbu::cards::GameKind::League, true, false, false, 0);
 		F.Under = TEXT("경기 보상 (이기면)");
 		F.UnderValue = ClubPrizeLine(Game);

@@ -567,10 +567,11 @@ Status SaveClub(const std::filesystem::path& file, const Club& club)
         yyjson_mut_val* series = yyjson_mut_obj_add_arr(d, lv, "series");
         for (const LeagueSeries& sr : lg.series) {
             yyjson_mut_val* sv = yyjson_mut_arr_add_arr(d, series);
-            for (const int v : {sr.high, sr.low, sr.need, sr.highWins, sr.lowWins, sr.played}) {
+            for (const int v : {sr.high, sr.low, sr.need, sr.highWins, sr.lowWins, sr.played, sr.bonus}) {
                 yyjson_mut_arr_add_int(d, sv, v);
             }
         }
+        yyjson_mut_obj_add_int(d, lv, "post", 2); // 포스트시즌 방식: 2 = 5팀 사다리 (없으면 예전 4팀 준결승·결승)
     }
     std::size_t len = 0;
     char* text = yyjson_mut_write(d, YYJSON_WRITE_PRETTY, &len);
@@ -730,7 +731,30 @@ Result<Club> LoadClub(const std::filesystem::path& file)
         }
         yyjson_arr_foreach(yyjson_obj_get(lv, "series"), k, m, one)
         {
-            lg.series.push_back(LeagueSeries{At(one, 0), At(one, 1), At(one, 2), At(one, 3), At(one, 4), At(one, 5)});
+            LeagueSeries& sr = lg.series.emplace_back();
+            sr.high = At(one, 0);
+            sr.low = At(one, 1);
+            sr.need = At(one, 2);
+            sr.highWins = At(one, 3);
+            sr.lowWins = At(one, 4);
+            sr.played = At(one, 5);
+            sr.bonus = At(one, 6);
+        }
+        if (Int(lv, "post") < 2 && lg.phase >= 1) { // 예전 4팀 방식으로 저장된 리그
+            if (lg.phase >= 3) {
+                lg.phase = 5; // 끝난 리그는 그대로 (순위·보상은 이미 정해짐)
+            }
+            else if (lg.standing.size() >= 5) { // 포스트시즌 중이면 정규시즌 순위로 사다리를 처음부터
+                lg.series.clear();
+                LeagueSeries wc;
+                wc.high = lg.standing[3];
+                wc.low = lg.standing[4];
+                wc.need = 2;
+                wc.bonus = 1;
+                wc.highWins = 1;
+                lg.series.push_back(wc);
+                lg.phase = 1;
+            }
         }
         if (lg.teams.size() != 10 && (lg.active || lg.finished)) {
             club.league = League{}; // 깨진 리그는 버린다 (클럽은 그대로)

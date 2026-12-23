@@ -496,7 +496,7 @@ TSharedRef<SWidget> SKbuUi::ClubLook(int32 Index, bool bNarrow)
 	}
 	const int32 Have = ClubOwns(C.Id);
 	const int64 Sell = C.bTrade ? ClubSellPrice(C.Id) : -1;
-	const FString Price = Sell >= 0 ? FText::AsNumber(Sell).ToString() + TEXT(" 코인") : FString(TEXT("팔 수 없음"));
+	const FString Price = Sell >= 0 ? FText::AsNumber(Sell).ToString() + TEXT(" 코인") : FString(TEXT("판매 불가"));
 	auto Row = [](const FString& L, const FString& V)
 	{
 		return SNew(SBox).HeightOverride(30)[SNew(SHorizontalBox)
@@ -504,8 +504,8 @@ TSharedRef<SWidget> SKbuUi::ClubLook(int32 Index, bool bNarrow)
 			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center).HAlign(HAlign_Right).Padding(16, 0, 0, 0)[Cut(V, 16, KbuInk, true)]];
 	};
 	Info->AddSlot().AutoHeight().Padding(0, 22, 0, 0)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(0xE9EDF1)).Padding(FMargin(18, 10))[SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight()[Row(TEXT("얻는 곳"), C.Get)]
-		+ SVerticalBox::Slot().AutoHeight()[Row(TEXT("가진 장수"), Have > 0 ? FString::Printf(TEXT("%d장"), Have) : FString(TEXT("없음")))]
+		+ SVerticalBox::Slot().AutoHeight()[Row(TEXT("획득처"), C.Get)]
+		+ SVerticalBox::Slot().AutoHeight()[Row(TEXT("보유 수량"), Have > 0 ? FString::Printf(TEXT("%d장"), Have) : FString(TEXT("없음")))]
 		+ SVerticalBox::Slot().AutoHeight()[Row(TEXT("시장 시세"), Price)]]];
 	return Info;
 }
@@ -584,11 +584,11 @@ TSharedRef<SWidget> SKbuUi::ClubCards()
 	TSharedRef<SWidget> Grid = Shown.IsEmpty() ? StaticCastSharedRef<SWidget>(SNew(SBox).Padding(FMargin(6, 20))[Text(TEXT("조건에 맞는 카드가 없습니다"), 20, KbuDim, true)]) : Listed(Rows, TEXT("clubcards"), -1, nullptr, Step);
 	Pane = 0.0f;
 	Art = TEXT("field_soft.jpg");
-	ClubFoot = FString::Printf(TEXT("%s장 중 %s장%s"), *FText::AsNumber(All.Num()).ToString(), *FText::AsNumber(Shown.Num()).ToString(), ClubMine == 1 ? TEXT(" · 가진 카드") : TEXT(""));
+	ClubFoot = FString::Printf(TEXT("%s장 중 %s장%s"), *FText::AsNumber(All.Num()).ToString(), *FText::AsNumber(Shown.Num()).ToString(), ClubMine == 1 ? TEXT(" · 보유 카드") : TEXT(""));
 	return Full(SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(Columns * (FMath::RoundToFloat(Tall * 0.75f) + 28.0f) + 14.0f)[SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 16)[SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly).HAlign(HAlign_Left)[Filters]]
 			+ SVerticalBox::Slot().FillHeight(1.0f)[Grid]]]
 		+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(30, 0, 0, 0)[ClubPanel(SAssignNew(PeekBox, SBox).VAlign(VAlign_Top), FMargin(34, 30), true)],
-		{{EKbuPad::Y, ClubMine == 1 ? TEXT("모든 카드 보기") : TEXT("가진 카드만")}});
+		{{EKbuPad::Y, ClubMine == 1 ? TEXT("모든 카드 보기") : TEXT("보유 카드만")}});
 }

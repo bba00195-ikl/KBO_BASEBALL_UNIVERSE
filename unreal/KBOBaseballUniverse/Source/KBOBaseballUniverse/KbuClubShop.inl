@@ -137,23 +137,23 @@ TSharedRef<SWidget> SKbuUi::ClubPackLook(const FString& Id, bool bNarrow)
 	FString Short;
 	if (bMine)
 	{
-		Buttons = ClubDeed(Owned > 0 ? FString::Printf(TEXT("열기 · 남은 %d개"), Owned) : FString(TEXT("가진 팩 없음")), [this, Id] { ClubOpenPack(Id); }, TEXT("club_look_open"), Owned > 0, false, FString(), 60);
+		Buttons = ClubDeed(Owned > 0 ? FString::Printf(TEXT("열기 · 남은 %d개"), Owned) : FString(TEXT("보유 팩 없음")), [this, Id] { ClubOpenPack(Id); }, TEXT("club_look_open"), Owned > 0, false, FString(), 60);
 	}
 	else if (K->price > 0 && K->inShop)
 	{
 		auto Buy = [this, Id](int32 N) { return TFunction<void()>([this, Id, N] { ClubBuying = Id; ClubBuyCount = N; bAnew = true; Session->Message.Reset(); Session->Touch(); }); };
 		Buttons = SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(0, 0, 10, 0)[ClubDeed(FString::Printf(TEXT("%s · 1개"), *FText::AsNumber(K->price).ToString()), Buy(1), TEXT("club_look_buy1"), Coins >= K->price, false, FString(), 60)]
-			+ SHorizontalBox::Slot().FillWidth(1.0f)[ClubDeed(FString::Printf(TEXT("%s · 5개"), *FText::AsNumber(K->price * 5).ToString()), Buy(5), TEXT("club_look_buy5"), false, false, FString(), 60)];
-		Short = Coins >= K->price ? (Coins >= K->price * 5 ? FString::Printf(TEXT("5개를 사도 %s 코인이 남습니다"), *FText::AsNumber(Coins - K->price * 5).ToString()) : FString::Printf(TEXT("5개는 코인이 %s 모자랍니다"), *FText::AsNumber(K->price * 5 - Coins).ToString()))
+			+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(0, 0, 10, 0)[ClubDeed(FString::Printf(TEXT("1개 구매 · %s"), *FText::AsNumber(K->price).ToString()), Buy(1), TEXT("club_look_buy1"), Coins >= K->price, false, FString(), 60)]
+			+ SHorizontalBox::Slot().FillWidth(1.0f)[ClubDeed(FString::Printf(TEXT("5개 구매 · %s"), *FText::AsNumber(K->price * 5).ToString()), Buy(5), TEXT("club_look_buy5"), false, false, FString(), 60)];
+		Short = Coins >= K->price ? (Coins >= K->price * 5 ? FString::Printf(TEXT("5개 구매 후 %s 코인이 남습니다"), *FText::AsNumber(Coins - K->price * 5).ToString()) : FString::Printf(TEXT("5개는 코인이 %s 모자랍니다"), *FText::AsNumber(K->price * 5 - Coins).ToString()))
 			: FString::Printf(TEXT("코인이 %s 모자랍니다"), *FText::AsNumber(K->price - Coins).ToString());
 	}
 	else
 	{
-		Short = TEXT("상점에서 팔지 않는 팩 · 보상으로 받습니다");
+		Short = TEXT("상점에서 판매하지 않는 팩 · 보상으로 받습니다");
 	}
 	return SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight()[Text(bMine ? TEXT("내 팩") : TEXT("팩 사기"), 16, Hex(0x5B6878), true)]
+		+ SVerticalBox::Slot().AutoHeight()[Text(bMine ? TEXT("내 팩") : TEXT("팩 구매"), 16, Hex(0x5B6878), true)]
 		+ SVerticalBox::Slot().AutoHeight()[Cut(KbuToFString(K->nameKo), 40, KbuInk, true)]
 		+ SVerticalBox::Slot().AutoHeight()[Wrap(KbuToFString(K->note), 17, Hex(0x3A4656), true)]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 16, 0, 0)[ClubPackArt(Id, 250)]
@@ -163,7 +163,7 @@ TSharedRef<SWidget> SKbuUi::ClubPackLook(const FString& Id, bool bNarrow)
 		+ SVerticalBox::Slot().AutoHeight()[Guard.IsEmpty() ? SNullWidget::NullWidget : Wrap(Guard, 15, Hex(0x3A4656), true)]
 		+ SVerticalBox::Slot().FillHeight(1.0f)
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 18, 0, 10)[SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().FillWidth(1.0f)[Text(bMine ? TEXT("가진 팩") : TEXT("가진 코인"), 18, KbuInk, true)]
+			+ SHorizontalBox::Slot().FillWidth(1.0f)[Text(bMine ? TEXT("보유 팩") : TEXT("보유 코인"), 18, KbuInk, true)]
 			+ SHorizontalBox::Slot().AutoWidth()[Text(bMine ? FString::Printf(TEXT("%d개"), Owned) : FText::AsNumber(Coins).ToString(), 18, KbuInk, true)]]
 		+ SVerticalBox::Slot().AutoHeight()[Buttons]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 8, 0, 0)[Short.IsEmpty() ? SNullWidget::NullWidget : Text(Short, 15, Hex(0x3A4656), true)];
@@ -250,7 +250,7 @@ TSharedRef<SWidget> SKbuUi::ClubShop()
 		Line->AddSlot().FillWidth(1.0f).Padding(0, 0, I % Columns + 1 < Columns ? 18 : 0, 0)[SNew(SBox)];
 	}
 	const TSharedRef<SWidget> Grid = Items.IsEmpty()
-		? StaticCastSharedRef<SWidget>(SNew(SBox).Padding(FMargin(6, 30))[Text(TEXT("가진 팩이 없습니다 · 팩 사기에서 삽니다"), 22, KbuDim, true)])
+		? StaticCastSharedRef<SWidget>(SNew(SBox).Padding(FMargin(6, 30))[Text(TEXT("보유한 팩이 없습니다 · 팩 구매에서 구매하세요"), 22, KbuDim, true)])
 		: Listed(Rows, ClubShopTab == 0 ? TEXT("clubshop_buy") : TEXT("clubshop_mine"), -1, nullptr, TileTall + 24.0f);
 
 	TSharedRef<SWidget> Popup = SNullWidget::NullWidget;
@@ -264,7 +264,7 @@ TSharedRef<SWidget> SKbuUi::ClubShop()
 		TSharedRef<SHorizontalBox> Buttons = SNew(SHorizontalBox);
 		if (bCan)
 		{
-			Buttons->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[SNew(SBox).WidthOverride(220)[ClubDeed(TEXT("사기"), [this, S, Id, N] {
+			Buttons->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[SNew(SBox).WidthOverride(220)[ClubDeed(TEXT("구매"), [this, S, Id, N] {
 				FClubRun& Run = ClubRun();
 				int32 Bought = 0;
 				FString Why;
@@ -283,7 +283,7 @@ TSharedRef<SWidget> SKbuUi::ClubShop()
 				if (Bought > 0 && ClubKeep())
 				{
 					const kbu::cards::PackKind* P = kbu::cards::FindPack(KbuToUtf8(Id));
-					S->Message = FString::Printf(TEXT("%s %d개를 샀습니다%s · 남은 코인 %s · 내 팩에서 엽니다"), *ClubPackKo(Id), Bought, P && !P->bonus.empty() ? *FString::Printf(TEXT(" (덤 %s)"), *ClubPackKo(KbuToFString(P->bonus))) : TEXT(""),
+					S->Message = FString::Printf(TEXT("%s %d개를 구매했습니다%s · 남은 코인 %s · 내 팩에서 열 수 있습니다"), *ClubPackKo(Id), Bought, P && !P->bonus.empty() ? *FString::Printf(TEXT(" (덤 %s)"), *ClubPackKo(KbuToFString(P->bonus))) : TEXT(""),
 						*FText::AsNumber(Run.Mine->coins).ToString());
 				}
 				else
@@ -308,13 +308,13 @@ TSharedRef<SWidget> SKbuUi::ClubShop()
 			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[SNew(SBox).WidthOverride(860)[ClubPanel(SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth()[ClubPackArt(Id, 300)]
 				+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(34, 0, 0, 0).VAlign(VAlign_Center)[SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("팩 사기"), 16, Hex(0x5B6878), true)]
-					+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 0)[Wrap(bCan ? FString::Printf(TEXT("%s%s%s %s 코인에 살까요?"), *Name, *Count, N > 1 ? TEXT("를") : ClubObj(Name), *FText::AsNumber(Price).ToString())
-						: FString::Printf(TEXT("코인이 %s 모자라 %s%s%s 살 수 없습니다"), *FText::AsNumber(Price - Mine.coins).ToString(), *Name, *Count, N > 1 ? TEXT("를") : ClubObj(Name)), 26, KbuInk, true)]
+					+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("팩 구매"), 16, Hex(0x5B6878), true)]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 0)[Wrap(bCan ? FString::Printf(TEXT("%s%s%s %s 코인에 구매할까요?"), *Name, *Count, N > 1 ? TEXT("를") : ClubObj(Name), *FText::AsNumber(Price).ToString())
+						: FString::Printf(TEXT("코인이 %s 모자라 %s%s%s 구매할 수 없습니다"), *FText::AsNumber(Price - Mine.coins).ToString(), *Name, *Count, N > 1 ? TEXT("를") : ClubObj(Name)), 26, KbuInk, true)]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0, 22, 0, 22)[SNew(SHorizontalBox)
-						+ SHorizontalBox::Slot().AutoWidth()[Coin(TEXT("가진 코인"), Mine.coins, KbuInk)]
+						+ SHorizontalBox::Slot().AutoWidth()[Coin(TEXT("보유 코인"), Mine.coins, KbuInk)]
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(26, 14, 26, 0)[Text(TEXT("→"), 30, KbuDim, true)]
-						+ SHorizontalBox::Slot().AutoWidth()[Coin(TEXT("사고 나면"), Mine.coins - Price, bCan ? Hex(0x2E8B57) : Hex(ClubFitColor[2]))]]
+						+ SHorizontalBox::Slot().AutoWidth()[Coin(TEXT("구매 후"), Mine.coins - Price, bCan ? Hex(0x2E8B57) : Hex(ClubFitColor[2]))]]
 					+ SVerticalBox::Slot().AutoHeight()[Buttons]], FMargin(34, 30), true)]];
 	}
 
@@ -325,11 +325,11 @@ TSharedRef<SWidget> SKbuUi::ClubShop()
 	}
 	Pane = 0.0f;
 	Mist = 0.9f;
-	ClubFoot = FString::Printf(TEXT("안 연 팩 %d"), Owned);
+	ClubFoot = FString::Printf(TEXT("미개봉 팩 %d"), Owned);
 	return Full(SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().FillWidth(1.0f)[Grid]
 		+ SHorizontalBox::Slot().AutoWidth().Padding(30, 0, 0, 0)[SNew(SBox).WidthOverride(540)[ClubPanel(SAssignNew(PeekBox, SBox).VAlign(VAlign_Fill), FMargin(34, 28), true)]],
-		{{EKbuPad::Ok, ClubShopTab == 0 ? TEXT("사기") : TEXT("열기")}}, Popup);
+		{{EKbuPad::Ok, ClubShopTab == 0 ? TEXT("구매") : TEXT("열기")}}, Popup);
 }
 
 void SKbuUi::ClubOpenPack(const FString& Id)
@@ -456,7 +456,7 @@ TSharedRef<SWidget> SKbuUi::ClubOpenView()
 					+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([Shown] { return Shown() ? EVisibility::Visible : EVisibility::Collapsed; })[Face]]]]]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, bTiny ? 0 : 6, 0, 0)[SNew(SBox).Visibility_Lambda([Shown] { return Shown() ? EVisibility::Visible : EVisibility::Hidden; })[SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[bTiny ? SNullWidget::NullWidget : Cut(F ? F->Name : FString(), 24, KbuInk, true)]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[bTiny ? SNullWidget::NullWidget : Text(bFresh || P.featured ? Sub : Sub + TEXT(" · 겹침"), 16, Hex(0x4A5868), true)]]]]];
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[bTiny ? SNullWidget::NullWidget : Text(bFresh || P.featured ? Sub : Sub + TEXT(" · 중복"), 16, Hex(0x4A5868), true)]]]]];
 	}
 
 	// 왼쪽 위: 팩 이름과 장수 (위 메뉴 띠 대신)
@@ -503,10 +503,10 @@ TSharedRef<SWidget> SKbuUi::ClubOpenView()
 	After->AddSlot().AutoWidth().Padding(0, 0, 14, 0)[SNew(SBox).MinDesiredWidth(220)[ClubDeed(More > 0 && !Pack.IsEmpty() ? FString::Printf(TEXT("다음 팩 열기 (남은 %d)"), More) : BackKo, Next, TEXT("club_open_go"), true, ClubAllShown(), FString(), 56)]];
 	if (!Pack.IsEmpty() && N - Fresh > 0)
 	{
-		After->AddSlot().AutoWidth().Padding(0, 0, 14, 0)[ClubDeed(TEXT("겹친 카드 교환소로"), [this] { ClubGoBig(5); ClubGoSub(3); }, TEXT("club_open_ex"), false, false, FString(), 56)];
+		After->AddSlot().AutoWidth().Padding(0, 0, 14, 0)[ClubDeed(TEXT("중복 카드 교환소로"), [this] { ClubGoBig(5); ClubGoSub(3); }, TEXT("club_open_ex"), false, false, FString(), 56)];
 		if (O.Sold < 0)
 		{
-			After->AddSlot().AutoWidth()[ClubDeed(FString::Printf(TEXT("겹친 카드 팔기 +%s"), *FText::AsNumber(Dup).ToString()), [this] { ClubOpenPad(EKbuPad::Y); }, TEXT("club_open_sell"), false, false, FString(), 56)];
+			After->AddSlot().AutoWidth()[ClubDeed(FString::Printf(TEXT("중복 카드 판매 +%s"), *FText::AsNumber(Dup).ToString()), [this] { ClubOpenPad(EKbuPad::Y); }, TEXT("club_open_sell"), false, false, FString(), 56)];
 		}
 	}
 	const bool bDone = ClubAllShown();
@@ -517,9 +517,9 @@ TSharedRef<SWidget> SKbuUi::ClubOpenView()
 		Pending = T < ClubNotYet && T > FPlatformTime::Seconds() ? FMath::Max(Pending, T) : Pending;
 	}
 	ClubOpenAt = Pending;
-	const FString Note = O.Sold >= 0 ? FString::Printf(TEXT("겹친 카드를 팔아 %s 코인을 받았습니다"), *FText::AsNumber(O.Sold).ToString())
-		: Pack.IsEmpty() ? FString(TEXT("받은 카드는 바로 보관함에 들어갔습니다 · 보상 카드는 팔 수 없습니다"))
-		: FString::Printf(TEXT("새 카드 %d · 겹침 %d"), Fresh, N - Fresh);
+	const FString Note = O.Sold >= 0 ? FString::Printf(TEXT("중복 카드를 판매해 %s 코인을 받았습니다"), *FText::AsNumber(O.Sold).ToString())
+		: Pack.IsEmpty() ? FString(TEXT("받은 카드는 바로 보관함에 들어갔습니다 · 보상 카드는 판매할 수 없습니다"))
+		: FString::Printf(TEXT("새 카드 %d · 중복 %d"), Fresh, N - Fresh);
 	LeftMore.Reset();
 	if (N > 1 && !ClubAllShown())
 	{
@@ -527,7 +527,7 @@ TSharedRef<SWidget> SKbuUi::ClubOpenView()
 	}
 	if (O.Sold < 0 && Dup > 0)
 	{
-		LeftMore.Add({EKbuPad::Y, TEXT("겹친 카드 팔기")});
+		LeftMore.Add({EKbuPad::Y, TEXT("중복 카드 판매")});
 	}
 	const int32 BestTier = static_cast<int32>(O.Cards[Best].tier);
 	return Full(SNew(SVerticalBox)
@@ -559,7 +559,7 @@ bool SKbuUi::ClubOpenPad(EKbuPad Key)
 		{
 			O.Sold = kbu::cards::SellDuplicates(*R.Cat, *R.Mine, O.Cards);
 			ClubKeep();
-			Session->Message = O.Sold > 0 ? FString::Printf(TEXT("중복 카드를 팔아 %s 코인을 받았습니다"), *FText::AsNumber(O.Sold).ToString()) : FString(TEXT("팔 중복 카드가 없습니다"));
+			Session->Message = O.Sold > 0 ? FString::Printf(TEXT("중복 카드를 판매해 %s 코인을 받았습니다"), *FText::AsNumber(O.Sold).ToString()) : FString(TEXT("판매할 중복 카드가 없습니다"));
 			bAnew = true;
 			Session->Touch();
 		}

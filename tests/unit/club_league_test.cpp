@@ -6,6 +6,8 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <tuple>
 #include <map>
 #include <set>
@@ -207,11 +209,11 @@ TEST(Cards_League, PlaysToTheEnd)
     const League& l = a.league;
     EXPECT_FALSE(l.active);
     EXPECT_TRUE(l.finished);
-    EXPECT_EQ(l.phase, 3);
+    EXPECT_EQ(l.phase, kLeagueDone);
     EXPECT_GE(l.place, 1);
     EXPECT_LE(l.place, 10);
     EXPECT_GE(gamesA, 7);
-    EXPECT_LE(gamesA, 7 + 3 + 5 + 4); // 정규 7 + 준결승 최대 3 + 결승 최대 5 (+무승부 재경기 여유)
+    EXPECT_LE(gamesA, 7 + 2 + 3 + 3 + 5 + 6); // 정규 7 + 와일드카드 2 + 준PO 3 + PO 3 + 한국시리즈 5 (+무승부 재경기 여유)
     // 정규시즌: 모든 경기를 쳤고 승패 합이 맞다
     int w = 0;
     int lo = 0;
@@ -227,18 +229,24 @@ TEST(Cards_League, PlaysToTheEnd)
     for (const LeagueGame& g : l.schedule) {
         EXPECT_TRUE(g.played);
     }
-    // 포스트시즌: 1·4위, 2·3위 준결승, 승자끼리 결승
+    // 포스트시즌 사다리: 와일드카드 4·5위 (4위 1승 안고), 준PO 3위, PO 2위, 한국시리즈 1위가 앞 단계 승자를 기다린다
     ASSERT_EQ(l.standing.size(), 10u);
-    ASSERT_EQ(l.series.size(), 3u);
-    EXPECT_EQ(l.series[0].high, l.standing[0]);
-    EXPECT_EQ(l.series[0].low, l.standing[3]);
-    EXPECT_EQ(l.series[1].high, l.standing[1]);
-    EXPECT_EQ(l.series[1].low, l.standing[2]);
+    ASSERT_EQ(l.series.size(), 4u);
+    EXPECT_EQ(l.series[0].high, l.standing[3]);
+    EXPECT_EQ(l.series[0].low, l.standing[4]);
+    EXPECT_EQ(l.series[0].bonus, 1);
+    EXPECT_EQ(l.series[0].need, 2);
+    for (std::size_t i = 1; i < 4; ++i) {
+        EXPECT_EQ(l.series[i].high, l.standing[3 - i]);
+        EXPECT_EQ(l.series[i].low, l.series[i - 1].Winner());
+        EXPECT_EQ(l.series[i].need, i == 3 ? 3 : 2);
+        EXPECT_EQ(l.series[i].bonus, 0);
+    }
     for (const LeagueSeries& s : l.series) {
         EXPECT_TRUE(s.Done());
     }
-    const std::set<int> finalists = {l.series[2].high, l.series[2].low};
-    EXPECT_EQ(finalists, (std::set<int>{l.series[0].Winner(), l.series[1].Winner()}));
+    // 와일드카드는 많아야 2경기 (4위가 한 번 이기거나 비기면 끝)
+    EXPECT_LE(l.series[0].played, 2);
     // 순위 보상은 클럽에 들어갔다
     const GameReward prize = LeaguePrize(7, l.place);
     EXPECT_GE(a.xp - xpA, prize.xp);
@@ -323,12 +331,82 @@ TEST(Cards_League, TiredRelieversRest)
     EXPECT_GT(checked, 0); // 8경기 동안 쉰 투수가 한 번은 나온다
 }
 
+// 최종 순위는 사다리에서 진 단계로 정한다: 한국시리즈 승자 1, 진 팀 2, PO 3, 준PO 4, 와일드카드 5, 나머지는 정규시즌 순위
+TEST(Cards_League, PlaceFollowsLadder)
+{
+    std::set<int> seen;
+    for (std::uint64_t seed = 51; seed < 57; ++seed) {
+        Club club = NewClub(seed);
+        ASSERT_TRUE(StartLeague(club, E().catalog, 7, 3).Ok());
+        PlayOut(club);
+        const League& l = club.league;
+        ASSERT_EQ(l.phase, kLeagueDone);
+        ASSERT_EQ(l.series.size(), 4u);
+        int expect = static_cast<int>(std::find(l.standing.begin(), l.standing.end(), 0) - l.standing.begin()) + 1;
+        if (l.series[3].Winner() == 0) {
+            expect = 1;
+        }
+        else {
+            for (int i = 3; i >= 0; --i) {
+                if (l.series[static_cast<std::size_t>(i)].Loser() == 0) {
+                    expect = 5 - i;
+                    break;
+                }
+            }
+        }
+        EXPECT_EQ(l.place, expect) << seed;
+        seen.insert(l.place);
+    }
+    EXPECT_GE(seen.size(), 2u);
+}
+
+// 예전 4팀 방식으로 저장된 포스트시즌은 정규시즌 순위로 와일드카드부터 다시 시작한다
+TEST(Cards_League, OldPostseasonSaveStartsLadder)
+{
+    Club club = NewClub(61);
+    ASSERT_TRUE(StartLeague(club, E().catalog, 7, 3).Ok());
+    for (int i = 0; i < 7; ++i) {
+        ASSERT_TRUE(FinishLeagueGame(club, Sim(), PlayMine(club), true).Ok());
+    }
+    ASSERT_GE(club.league.phase, 1);
+    const auto file = std::filesystem::temp_directory_path() / "kbu_league_old.json";
+    ASSERT_TRUE(SaveClub(file, club).Ok());
+    std::string text;
+    {
+        std::ifstream in(file, std::ios::binary);
+        text.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+    }
+    const auto at = text.find("\"post\": 2");
+    ASSERT_NE(at, std::string::npos);
+    text.replace(at, 9, "\"post\": 0");
+    {
+        std::ofstream out(file, std::ios::binary);
+        out << text;
+    }
+    auto back = LoadClub(file);
+    ASSERT_TRUE(back.Ok());
+    const League& b = back.Value().league;
+    if (club.league.active) {
+        EXPECT_EQ(b.phase, 1);
+        ASSERT_EQ(b.series.size(), 1u);
+        EXPECT_EQ(b.series[0].high, b.standing[3]);
+        EXPECT_EQ(b.series[0].low, b.standing[4]);
+        EXPECT_EQ(b.series[0].highWins, 1);
+    }
+    else {
+        EXPECT_EQ(b.phase, kLeagueDone);
+    }
+    std::filesystem::remove(file);
+}
+
 TEST(Cards_League, PrizeTable)
 {
     EXPECT_EQ(LeaguePrize(7, 1).pack, "tier_rare");
     EXPECT_EQ(LeaguePrize(7, 1).xp, 5000);
     EXPECT_EQ(LeaguePrize(7, 2).pack, "tier_special");
     EXPECT_EQ(LeaguePrize(7, 4).packCount, 3);
+    EXPECT_EQ(LeaguePrize(7, 5).packCount, 3); // 와일드카드에서 진 5위도 포스트시즌 보상
+    EXPECT_EQ(LeaguePrize(7, 6).packCount, 1);
     EXPECT_EQ(LeaguePrize(7, 7).packCount, 1);
     EXPECT_EQ(LeaguePrize(18, 1).xp, 10000);
     EXPECT_EQ(LeaguePrize(18, 3).packCount, 6);

@@ -219,11 +219,11 @@ Status BuyNow(const Catalog& catalog, Club& club, std::string_view cardId)
 {
     const Card* card = catalog.Find(cardId);
     if (card == nullptr || !Tradable(*card)) {
-        return MakeError(ErrorCode::RuleViolation, "시장에서 살 수 없는 카드: " + std::string(cardId));
+        return MakeError(ErrorCode::RuleViolation, "시장에서 구매할 수 없는 카드입니다: " + std::string(cardId));
     }
     const std::int64_t price = BookOf(*card, club.seed, club.marketDay).BestSell();
     if (price <= 0) {
-        return MakeError(ErrorCode::RuleViolation, "팔려는 주문이 없음");
+        return MakeError(ErrorCode::RuleViolation, "판매 주문이 없습니다");
     }
     if (club.coins < price) {
         return MakeError(ErrorCode::RuleViolation, "코인이 모자람");
@@ -238,17 +238,17 @@ Status SellNow(const Catalog& catalog, Club& club, std::string_view cardId)
 {
     const Card* card = catalog.Find(cardId);
     if (card == nullptr || !Tradable(*card)) {
-        return MakeError(ErrorCode::RuleViolation, "보상 카드는 팔 수 없음");
+        return MakeError(ErrorCode::RuleViolation, "보상 카드는 판매할 수 없습니다");
     }
     if (club.owned.find(cardId) == club.owned.end()) {
         return MakeError(ErrorCode::InvalidArgument, "가진 카드가 아님");
     }
     if (LastInLineup(club, cardId)) {
-        return MakeError(ErrorCode::RuleViolation, "편성에 든 카드는 마지막 한 장을 팔 수 없음");
+        return MakeError(ErrorCode::RuleViolation, "편성에 든 카드는 마지막 한 장을 판매할 수 없습니다");
     }
     const std::int64_t price = BookOf(*card, club.seed, club.marketDay).BestBuy();
     if (price <= 0) {
-        return MakeError(ErrorCode::RuleViolation, "사려는 주문이 없음");
+        return MakeError(ErrorCode::RuleViolation, "구매 주문이 없습니다");
     }
     Take(club, cardId, 1);
     club.coins += AfterFee(price);
@@ -260,7 +260,7 @@ Status PlaceOrder(const Catalog& catalog, Club& club, std::string_view cardId, b
 {
     const Card* card = catalog.Find(cardId);
     if (card == nullptr || !Tradable(*card)) {
-        return MakeError(ErrorCode::RuleViolation, "시장에서 사고팔 수 없는 카드");
+        return MakeError(ErrorCode::RuleViolation, "시장에서 거래할 수 없는 카드입니다");
     }
     const PriceRange r = RangeOf(card->tier);
     if (price < r.low || price > r.high) {
@@ -284,7 +284,7 @@ Status PlaceOrder(const Catalog& catalog, Club& club, std::string_view cardId, b
             return MakeError(ErrorCode::InvalidArgument, "가진 카드가 아님");
         }
         if (LastInLineup(club, cardId)) {
-            return MakeError(ErrorCode::RuleViolation, "편성에 든 카드는 마지막 한 장을 팔 수 없음");
+            return MakeError(ErrorCode::RuleViolation, "편성에 든 카드는 마지막 한 장을 판매할 수 없습니다");
         }
         Take(club, cardId, 1);
     }

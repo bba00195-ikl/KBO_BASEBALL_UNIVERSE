@@ -230,6 +230,13 @@ public:
 	float Tall = 0.0f;
 };
 
+// 덮는 창이 떠 있을 때 그 뒤 화면: 이 표가 달린 위젯 안에서는 고를 것을 찾지 않는다
+class FKbuBlock : public ISlateMetaData
+{
+public:
+	SLATE_METADATA_TYPE(FKbuBlock, ISlateMetaData)
+};
+
 // 목록의 위치를 기억할 이름
 class FKbuListKey : public ISlateMetaData
 {
@@ -405,6 +412,10 @@ struct FKbuSpot
 
 void Collect(const TSharedRef<SWidget>& At, const FGeometry& Geo, FSlateRect Clip, TSharedPtr<SScrollBox> List, TArray<FKbuSpot>& Out, TArray<TPair<TSharedRef<SScrollBox>, FSlateRect>>& Lists)
 {
+	if (At->GetMetaData<FKbuBlock>())
+	{
+		return;
+	}
 	const FSlateRect Box = Geo.GetLayoutBoundingRect();
 	if (At->GetType() == TEXT("SScrollBox"))
 	{
@@ -1431,15 +1442,24 @@ TSharedRef<SWidget> SKbuUi::Full(TSharedRef<SWidget> Inside, const TArray<TPair<
 				Left.Add(M);
 			}
 		}
+		const bool bCover = Top != SNullWidget::NullWidget; // 덮는 창이 있으면 뒤 화면은 고르지 않는다
+		const TSharedRef<SBox> Behind = SNew(SBox);
+		if (bCover)
+		{
+			Behind->AddMetadata(MakeShared<FKbuBlock>());
+		}
+		Behind->SetContent(SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(86, 10, 86, 0)[Band_.ToSharedRef()]
+			+ SVerticalBox::Slot().FillHeight(1.0f).Padding(86, 40, 86, 22)[Inside]);
 		return SNew(SOverlay)
 			// 배경은 사진 대신 밝은 그라데이션 그림 (옅은 사선·마름모 무늬, tools/logo/make_club_art.py). ClubSolid 를 주면 그 단색
 			+ SOverlay::Slot()[bSolid ? StaticCastSharedRef<SWidget>(SNew(SImage).Image(White()).ColorAndOpacity(Solid)) : StaticCastSharedRef<SWidget>(SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Picture(TEXT("club/bg_light.png")))])]
 			+ SOverlay::Slot()[SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().Padding(86, 10, 86, 0)[Band_.ToSharedRef()]
-				+ SVerticalBox::Slot().FillHeight(1.0f).Padding(86, 40, 86, 22)[Inside]
+				+ SVerticalBox::Slot().FillHeight(1.0f)[Behind]
 				+ SVerticalBox::Slot().AutoHeight()[SNew(SOverlay)
 					+ SOverlay::Slot()[Hints(Left, {}, 86, Notice(), bSolidDark)]
-					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(0, 0, 86, 0)[SNew(SBox).Visibility(EVisibility::HitTestInvisible)[Text(Foot, 19, bSolidDark ? Hex(0x9AA6B4) : Hex(0x3A4656), true)]]]]
+					// 가운데 알림이 떠 있는 동안은 오른쪽 글을 숨겨 겹치지 않게
+					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(0, 0, 86, 0)[SNew(SBox).Visibility_Lambda([this, bSaid = !Notice().IsEmpty()] { return bSaid && FPlatformTime::Seconds() - NoticeAt < 5.0 ? EVisibility::Hidden : EVisibility::HitTestInvisible; })[Text(Foot, 19, bSolidDark ? Hex(0x9AA6B4) : Hex(0x3A4656), true)]]]]
 			+ SOverlay::Slot()[Top];
 	}
 	const TSharedRef<SWidget> Veil = SNew(SImage).Image(White()).ColorAndOpacity(bNight ? Hex(0x0C1522, 0.96f) : Hex(0xEBEFF3, Wide > 0.0f ? 0.95f : Haze));
@@ -7935,6 +7955,12 @@ void SKbuUi::RunClicks()
 		const auto W = KbuCursor.Pin();
 		const auto Pick = W ? W->GetMetaData<FKbuPick>() : nullptr;
 		Log(TEXT("패드 ") + Line + TEXT(" → ") + (Pick ? Pick->Name : FString(TEXT("없음"))));
+		Next();
+		return;
+	}
+	if (Line == TEXT("!msg")) // 지금 아래에 뜬 알림을 기록에 남긴다
+	{
+		Log(TEXT("알림: ") + Session->Message);
 		Next();
 		return;
 	}

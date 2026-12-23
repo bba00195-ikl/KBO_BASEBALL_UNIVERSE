@@ -632,9 +632,15 @@ Result<Club> LoadClub(const std::filesystem::path& file)
     club.games = Int(root, "games");
     club.wins = Int(root, "wins");
     club.rotationSlot = Int(root, "rotationSlot");
+    // 8칸 XP 길 때의 "받음"(got:xp1:0 … 7, 칸 순서)은 그 칸의 XP 로 옮긴다 (박민 1만 5천 → 2만 2천 5백, 비벤스 21만 → 20만)
+    static constexpr int kOldXpSteps[] = {22500, 55000, 100000, 140000, 200000, 275000, 400000, 500000};
     yyjson_obj_foreach(yyjson_obj_get(root, "progress"), i, n, key, val)
     {
-        club.progress[yyjson_get_str(key)] = static_cast<int>(yyjson_get_sint(val));
+        std::string id = yyjson_get_str(key);
+        if (id.size() == 9 && id.rfind("got:xp1:", 0) == 0 && id[8] >= '0' && id[8] <= '7') {
+            id = "got:xp1:x" + std::to_string(kOldXpSteps[id[8] - '0']);
+        }
+        club.progress[id] = static_cast<int>(yyjson_get_sint(val));
     }
     club.marketDay = Int(root, "marketDay");
     auto ReadTrades = [root](const char* key, auto& list) {

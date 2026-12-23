@@ -1,4 +1,5 @@
 #include "kbu/cards/club_reward.hpp"
+#include "kbu/cards/packs.hpp"
 
 #include <gtest/gtest.h>
 
@@ -45,9 +46,30 @@ TEST(Cards_Reward, SeasonMatchesTables)
     const Track* xp = S().FindTrack("xp1");
     ASSERT_NE(xp, nullptr);
     EXPECT_EQ(xp->maxPoints, 500000);
-    ASSERT_EQ(xp->steps.size(), 8u);
+    ASSERT_EQ(xp->steps.size(), 40u); // 더쇼 26 1st Inning 처럼 40칸
     EXPECT_EQ(xp->steps.back().choice.size(), 2u);
-    EXPECT_EQ(xp->steps[6].prize.pack, "chase1");
+    int cards = 0;
+    std::int64_t coins = 0;
+    for (std::size_t i = 0; i < xp->steps.size(); ++i) {
+        const RewardStep& s = xp->steps[i];
+        if (i > 0) {
+            EXPECT_GT(s.need, xp->steps[i - 1].need); // XP 가 늘어나는 순서
+        }
+        const int kinds = (s.prize.card.empty() ? 0 : 1) + (s.prize.pack.empty() ? 0 : 1) + (s.prize.coins > 0 ? 1 : 0) + (s.choice.empty() ? 0 : 1);
+        EXPECT_EQ(kinds, 1) << s.need; // 빈칸 없이 한 칸에 보상 하나
+        if (!s.prize.pack.empty()) {
+            EXPECT_NE(FindPack(s.prize.pack), nullptr) << s.prize.pack;
+            EXPECT_NE(s.prize.pack, "chase1"); // Chase 팩은 길에서 뺐다
+        }
+        cards += s.prize.card.empty() ? 0 : 1;
+        coins += s.prize.coins;
+    }
+    EXPECT_EQ(cards, 6);      // 원년 3 + 새 유니폼 3, 보스는 따로
+    EXPECT_EQ(coins, 7750);   // 더쇼 스텁 합과 같다
+    EXPECT_EQ(xp->steps[4].need, 22500);
+    EXPECT_EQ(Cat().Find(xp->steps[4].prize.card)->nameKo, "박민");
+    EXPECT_EQ(xp->steps[24].need, 200000);
+    EXPECT_EQ(Cat().Find(xp->steps[24].prize.card)->nameKo, "비벤스");
     for (const char* id : {"prog:original82", "prog:newuniform27"}) {
         const Track* t = S().FindTrack(id);
         ASSERT_NE(t, nullptr);
@@ -85,22 +107,28 @@ TEST(Cards_Reward, XpPathClaims)
     const Track& xp = *S().FindTrack("xp1");
     EXPECT_FALSE(StepReady(club, xp, 0));
     EXPECT_FALSE(ClaimStep(club, xp, 0).Ok());
-    club.xp = 15000;
-    ASSERT_TRUE(StepReady(club, xp, 0));
-    auto got = ClaimStep(club, xp, 0);
+    club.xp = 3000;
+    const int normal = club.packs["normal"];
+    ASSERT_TRUE(ClaimStep(club, xp, 0).Ok()); // 3,000 일반 팩
+    EXPECT_EQ(club.packs["normal"], normal + 1);
+    EXPECT_FALSE(ClaimStep(club, xp, 0).Ok());
+    EXPECT_FALSE(StepReady(club, xp, 4));
+    club.xp = 22500;
+    auto got = ClaimStep(club, xp, 4);
     ASSERT_TRUE(got.Ok());
     EXPECT_EQ(Cat().Find(got.Value())->nameKo, "박민");
     EXPECT_EQ(club.owned[got.Value()], 1);
-    EXPECT_FALSE(ClaimStep(club, xp, 0).Ok());
+    const std::int64_t coins = club.coins;
+    ASSERT_TRUE(ClaimStep(club, xp, 3).Ok()); // 17,500 코인 500
+    EXPECT_EQ(club.coins, coins + 500);
     club.xp = 500000;
-    const int packs = club.packs["chase1"];
-    ASSERT_TRUE(ClaimStep(club, xp, 6).Ok());
-    EXPECT_EQ(club.packs["chase1"], packs + 1);
-    EXPECT_FALSE(ClaimStep(club, xp, 7, "kbo:card:live27:p62404").Ok()); // 보스가 아닌 카드
-    auto boss = ClaimStep(club, xp, 7, xp.steps[7].choice[1]);
+    const int last = static_cast<int>(xp.steps.size()) - 1;
+    EXPECT_FALSE(ClaimStep(club, xp, last, "kbo:card:live27:p62404").Ok()); // 보스가 아닌 카드
+    auto boss = ClaimStep(club, xp, last, xp.steps[static_cast<std::size_t>(last)].choice[1]);
     ASSERT_TRUE(boss.Ok());
     EXPECT_EQ(Cat().Find(boss.Value())->nameKo, "벡");
-    EXPECT_FALSE(StepReady(club, xp, 7));
+    EXPECT_FALSE(StepReady(club, xp, last));
+    EXPECT_FALSE(StepClaimed(club, xp, last + 1));
 }
 
 // 시리즈 프로그램: 이기면 점수, 시리즈 카드를 선발에 넣으면 더, 모으기 미션은 카드를 얻으면
@@ -243,6 +271,23 @@ TEST(Cards_Reward, ProgressIsSaved)
     EXPECT_EQ(back.Value().progress, club.progress);
     EXPECT_TRUE(StepClaimed(back.Value(), *S().FindTrack("xp1"), 0));
     std::filesystem::remove(file);
+}
+
+// 8칸 XP 길 때 저장한 "받음"은 같은 보상 칸으로 옮겨 온다 (박민 0번 → 2만 2천 5백, 보스 7번 → 50만)
+TEST(Cards_Reward, OldXpPathSaveMoves)
+{
+    Club club = Fresh();
+    club.progress["got:xp1:0"] = 1;
+    club.progress["got:xp1:7"] = 1;
+    const auto file = std::filesystem::temp_directory_path() / "kbu_reward_old_test.kbc";
+    ASSERT_TRUE(SaveClub(file, club).Ok());
+    auto back = LoadClub(file);
+    std::filesystem::remove(file);
+    ASSERT_TRUE(back.Ok());
+    const Track& xp = *S().FindTrack("xp1");
+    EXPECT_FALSE(StepClaimed(back.Value(), xp, 0)); // 새 0번(3,000 일반 팩)은 아직
+    EXPECT_TRUE(StepClaimed(back.Value(), xp, 4));  // 박민
+    EXPECT_TRUE(StepClaimed(back.Value(), xp, static_cast<int>(xp.steps.size()) - 1));
 }
 
 } // namespace

@@ -1,17 +1,87 @@
 {
- "_note": "시즌 1 보상 (docs/31 §17). build_cards.py 가 만든다. 팩·스텁 칸은 상점 시세와 함께 정한다.",
+ "_note": "시즌 1 보상 (docs/31 §17). build_cards.py 가 만든다.",
  "season": 1,
  "xpPath1": {
   "maxXp": 500000,
   "rewards": [
    {
-    "xp": 15000,
+    "xp": 3000,
+    "boss": false,
+    "reward": {
+     "type": "pack",
+     "pack": "normal",
+     "count": 1
+    }
+   },
+   {
+    "xp": 7500,
+    "boss": false,
+    "reward": {
+     "type": "pack",
+     "pack": "tier_rare",
+     "count": 1
+    }
+   },
+   {
+    "xp": 12500,
+    "boss": false,
+    "reward": {
+     "type": "pack",
+     "pack": "normal",
+     "count": 1
+    }
+   },
+   {
+    "xp": 17500,
+    "boss": false,
+    "reward": {
+     "type": "coins",
+     "amount": 500
+    }
+   },
+   {
+    "xp": 22500,
     "boss": false,
     "card": {
      "cardId": "kbo:card:newuniform27:p50657",
      "nameKo": "박민",
      "series": "newuniform27",
      "ovr": 85
+    }
+   },
+   {
+    "xp": 27500,
+    "boss": false,
+    "reward": {
+     "type": "pack",
+     "pack": "tier_rare",
+     "count": 1
+    }
+   },
+   {
+    "xp": 32500,
+    "boss": false,
+    "reward": {
+     "type": "coins",
+     "amount": 500
+    }
+   },
+   {
+    "xp": 40000,
+    "boss": false,
+    "reward": {
+     "type": "pack",
+     "pack": "normal",
+     "count": 1
+    }
+   },
+   {
+    "xp": 47500,
+    "boss": false,
+    "reward": {
+     "type": "pack",
+     "pack": "tier_rare",
+     "count": 1
     }
    },
    {
@@ -25,6 +95,50 @@
     }
    },
    {
+    "xp": 62500,
+    "boss": false,
+    "reward": {
+     "type": "pack",
+     "pack": "normal",
+     "count": 1
+    }
+   },
+   {
+    "xp": 70000,
+    "boss": false,
+    "reward": {
+     "type": "pack",
+     "pack": "tier_rare",
+     "count": 1
+    }
+   },
+   {
+    "xp": 77500,
+    "boss": false,
+    "reward": {
+     "type": "coins",
+     "amount": 750
+    }
+   },
+   {
+    "xp": 85000,
+    "boss": false,
+    "reward": {
+     "type": "pack",
+     "pack": "tier_rare",
+     "count": 1
+    }
+   },
+   {
+    "xp": 92500,
+    "boss": false,
+    "reward": {
+     "type": "pack",
+     "pack": "normal",
+     "count": 5
+    }
+   },
+   {
     "xp": 100000,
     "boss": false,
     "card": {
@@ -32,6 +146,32 @@
      "nameKo": "손아섭",
      "series": "newuniform27",
      "ovr": 87
+    }
+   },
+   {
+    "xp": 110000,
+    "boss": false,
+    "reward": {
+     "type": "pack",
+     "pack": "tier_rare",
+     "count": 1
+    }
+   },
+   {
+    "xp": 120000,
+    "boss": false,
+    "reward": {
+     "type": "coins",
+     "amount": 750
+    }
+   },
+   {
+    "xp": 130000,
+    "boss": false,
+    "reward": {
+     "type": "pack",
+     "pack": "normal",
+     "count": 1
     }
    },
    {
@@ -45,13 +185,83 @@
     }
    },
    {
-    "xp": 210000,
+    "xp": 150000,
+    "boss": false,
+    "reward": {
+     "type": "pack",
+     "pack": "tier_rare",
+     "count": 1
+    }
+   },
+   {
+    "xp": 160000,
+    "boss": false,
+    "reward": {
+     "type": "pack",
+     "pack": "normal",
+     "count": 1
+    }
+   },
+   {
+    "xp": 170000,
+    "boss": false,
+    "reward": {
+     "type": "coins",
+     "amount": 750
+    }
+   },
+   {
+    "xp": 185000,
+    "boss": false,
+    "reward": {
+     "type": "pack",
+     "pack": "normal",
+     "count": 5
+    }
+   },
+   {
+    "xp": 200000,
     "boss": false,
     "card": {
      "cardId": "kbo:card:newuniform27:p990011",
      "nameKo": "비벤스",
      "series": "newuniform27",
      "ovr": 88
+    }
+   },
+   {
+    "xp": 215000,
+    "boss": false,
+    "reward": {
+     "type": "pack",
+     "pack": "normal",
+     "count": 1
+    }
+   },
+   {
+    "xp": 230000,
+    "boss": false,
+    "reward": {
+     "type": "coins",
+     "amount": 1000
+    }
+   },
+   {
+    "xp": 245000,
+    "boss": false,
+    "reward": {
+     "type": "pack",
+     "pack": "headliner01",
+     "count": 1
+    }
+   },
+   {
+    "xp": 260000,
+    "boss": false,
+    "reward": {
+     "type": "pack",
+     "pack": "normal",
+     "count": 1
     }
    },
    {
@@ -65,12 +275,82 @@
     }
    },
    {
-    "xp": 400000,
+    "xp": 295000,
     "boss": false,
     "reward": {
      "type": "pack",
-     "pack": "chase1",
+     "pack": "normal",
      "count": 1
+    }
+   },
+   {
+    "xp": 315000,
+    "boss": false,
+    "reward": {
+     "type": "pack",
+     "pack": "headliner01",
+     "count": 1
+    }
+   },
+   {
+    "xp": 335000,
+    "boss": false,
+    "reward": {
+     "type": "pack",
+     "pack": "deluxe_newuniform27",
+     "count": 1
+    }
+   },
+   {
+    "xp": 355000,
+    "boss": false,
+    "reward": {
+     "type": "pack",
+     "pack": "normal",
+     "count": 1
+    }
+   },
+   {
+    "xp": 375000,
+    "boss": false,
+    "reward": {
+     "type": "pack",
+     "pack": "headliner01",
+     "count": 1
+    }
+   },
+   {
+    "xp": 400000,
+    "boss": false,
+    "reward": {
+     "type": "coins",
+     "amount": 1500
+    }
+   },
+   {
+    "xp": 425000,
+    "boss": false,
+    "reward": {
+     "type": "pack",
+     "pack": "deluxe_newuniform27",
+     "count": 2
+    }
+   },
+   {
+    "xp": 450000,
+    "boss": false,
+    "reward": {
+     "type": "pack",
+     "pack": "normal",
+     "count": 1
+    }
+   },
+   {
+    "xp": 475000,
+    "boss": false,
+    "reward": {
+     "type": "coins",
+     "amount": 2000
     }
    },
    {

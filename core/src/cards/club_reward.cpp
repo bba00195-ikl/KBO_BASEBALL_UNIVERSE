@@ -58,7 +58,14 @@ bool Owns(const Club& club, std::string_view id)
     return it != club.owned.end() && it->second > 0;
 }
 
-std::string StepKey(const Track& track, int step) { return "got:" + track.id + ":" + std::to_string(step); }
+// XP 길은 칸이 늘거나 줄어도 받은 칸이 밀리지 않게 XP 로 적는다 (got:xp1:x15000), 프로그램은 칸 순서로
+std::string StepKey(const Track& track, int step)
+{
+    if (track.kind == "xp") {
+        return "got:" + track.id + ":x" + std::to_string(track.steps[static_cast<std::size_t>(step)].need);
+    }
+    return "got:" + track.id + ":" + std::to_string(step);
+}
 // 카드 보상은 카드 칸끼리 센 순서로, 코인 보상은 장수로 적는다 (코인 칸이 생기기 전 저장의 "받음"이 그대로 맞게)
 std::string TierKey(const Collection& c, int tier)
 {
@@ -167,8 +174,13 @@ Result<Season> LoadSeason(const std::filesystem::path& packDir, const Catalog& c
                 s.prize = CardPrize(card);
             }
             else if (yyjson_val* pr = yyjson_obj_get(r, "reward"); yyjson_is_obj(pr)) {
-                s.prize.pack = Str(pr, "pack");
-                s.prize.packCount = std::max(1, Int(pr, "count"));
+                if (Str(pr, "type") == "coins") {
+                    s.prize.coins = Int(pr, "amount");
+                }
+                else {
+                    s.prize.pack = Str(pr, "pack");
+                    s.prize.packCount = std::max(1, Int(pr, "count"));
+                }
             }
             std::size_t j = 0;
             std::size_t m = 0;
@@ -367,7 +379,10 @@ std::int64_t TrackPoints(const Club& club, const Track& track)
 
 int MissionDone(const Club& club, const Track& track, const Mission& mission) { return Get(club, MissionKey(track, mission)); }
 
-bool StepClaimed(const Club& club, const Track& track, int step) { return Get(club, StepKey(track, step)) > 0; }
+bool StepClaimed(const Club& club, const Track& track, int step)
+{
+    return step >= 0 && step < static_cast<int>(track.steps.size()) && Get(club, StepKey(track, step)) > 0;
+}
 
 bool StepReady(const Club& club, const Track& track, int step)
 {

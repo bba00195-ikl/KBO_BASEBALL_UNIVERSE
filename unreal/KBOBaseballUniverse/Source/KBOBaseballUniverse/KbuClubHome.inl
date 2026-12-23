@@ -285,7 +285,8 @@ int32 SKbuUi::ClubBig() const
 	case 5:
 	case 6:
 	case 7:
-	case 12: return 1;
+	case 12:
+	case 13: return 1;
 	case 2: return 2;
 	case 1: return 3;
 	case 8:
@@ -311,7 +312,7 @@ TArray<FString> SKbuUi::ClubSubs(int32& On) const
 		{
 			return {};
 		}
-		On = ClubPage == 12 ? 1 : ClubGameTab;
+		On = ClubPage == 12 ? 1 : ClubPage == 13 ? 4 : ClubGameTab;
 		return {TEXT("전체"), TEXT("리그"), TEXT("도전 길"), TEXT("빠른 도전"), TEXT("이벤트")};
 	case 2:
 		On = ClubView;
@@ -336,7 +337,7 @@ FString SKbuUi::ClubTitle() const
 {
 	if (ClubPage == 6)
 	{
-		return ClubKind == 2 ? TEXT("리그 경기") : ClubKind == 1 ? TEXT("도전 길 경기") : TEXT("빠른 도전");
+		return ClubKind == 3 ? TEXT("이벤트 경기") : ClubKind == 2 ? TEXT("리그 경기") : ClubKind == 1 ? TEXT("도전 길 경기") : TEXT("빠른 도전");
 	}
 	return ClubPage == 7 ? TEXT("경기 결과") : ClubPage == 4 ? (ClubBackTo == 3 ? TEXT("팩 열기") : TEXT("보상 받기")) : FString();
 }
@@ -379,6 +380,10 @@ void SKbuUi::ClubGoSub(int32 Sub)
 		if (Sub == 1)
 		{
 			ClubPage = 12;
+		}
+		else if (Sub == 4)
+		{
+			ClubPage = 13;
 		}
 		else
 		{
@@ -522,12 +527,13 @@ TSharedRef<SWidget> SKbuUi::ClubScreen()
 	ClubShopTest();
 	ClubGameTest();
 	ClubLeagueTest();
+	ClubEventTest();
 	ClubRewardTest();
 	ClubBackdrop = ClubHomeArt(*R.Mine);
 	ClubFoot = FString::Printf(TEXT("%s   ·   내 팀 %.1f"), *KbuToFString(R.Mine->name), kbu::cards::TeamScore(*R.Cat, R.Mine->lineup));
 	ClubTop = ClubTopBar();
 	const TSharedRef<SWidget> Page = ClubPage == 1 ? ClubCards() : ClubPage == 2 ? ClubTeamPage() : ClubPage == 3 ? ClubShop() : ClubPage == 4 ? ClubOpenView()
-		: ClubPage == 5 ? ClubGames() : ClubPage == 6 ? ClubPrep() : ClubPage == 7 ? ClubResult() : ClubPage == 8 ? ClubPrograms() : ClubPage == 9 ? ClubCollections() : ClubPage == 10 ? ClubMarket() : ClubPage == 11 ? ClubExchange() : ClubPage == 12 ? ClubLeague() : ClubHome();
+		: ClubPage == 5 ? ClubGames() : ClubPage == 6 ? ClubPrep() : ClubPage == 7 ? ClubResult() : ClubPage == 8 ? ClubPrograms() : ClubPage == 9 ? ClubCollections() : ClubPage == 10 ? ClubMarket() : ClubPage == 11 ? ClubExchange() : ClubPage == 12 ? ClubLeague() : ClubPage == 13 ? ClubEvents() : ClubHome();
 	ClubTop.Reset(); // 틀을 안 쓴 화면이 남긴 것을 다른 화면이 쓰지 않게
 	ClubFoot.Reset();
 	bClubFlat = false;
@@ -577,14 +583,14 @@ bool SKbuUi::ClubBack()
 	}
 	if (ClubPage == 6 || ClubPage == 7) // 준비·결과 → 경기 목록 (리그 경기는 리그 화면)
 	{
-		ClubPage = ClubKind == 2 ? 12 : 5;
+		ClubPage = ClubKind == 2 ? 12 : ClubKind == 3 ? 13 : 5;
 		ClubOutcome.Reset();
 		bAnew = true;
 		Session->Message.Reset();
 		Session->Touch();
 		return true;
 	}
-	if (ClubPage == 12) // 리그 → 경기 목록
+	if (ClubPage == 12 || ClubPage == 13) // 리그·이벤트 → 경기 목록
 	{
 		ClubPage = 5;
 		bClubLeagueQuit = false;

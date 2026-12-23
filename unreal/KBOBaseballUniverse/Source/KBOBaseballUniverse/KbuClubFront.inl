@@ -188,11 +188,32 @@ TSharedRef<SWidget> SKbuUi::ClubHome()
 		FClubFeature F;
 		F.Mode = 4;
 		F.Title = TEXT("이벤트");
-		F.Facts = TEXT("곧 열림");
-		F.Desc = TEXT("조건이 붙은 기간 한정 대회입니다. 아직 열리지 않았습니다.");
-		F.Head = TEXT("이벤트");
-		F.Sub = TEXT("곧 열림");
-		F.Picture_ = TEXT("new_jamsil_night.jpg");
+		F.Facts = FString::Printf(TEXT("조건 경기 %d개 · 3이닝 · 한 판에 2패면 처음부터"), static_cast<int32>(kbu::cards::Events().size()));
+		F.Desc = TEXT("조건에 맞는 카드로만 겨룹니다. 연승할수록 상대가 강해지고, 한 판에서 1·3·5·8·12승에 처음 닿으면 팩과 코인을 받습니다.");
+		int32 Best = 0;
+		int32 Done = 0;
+		for (const kbu::cards::EventDef& E : kbu::cards::Events())
+		{
+			const int32 W = kbu::cards::EventBest(Mine, E);
+			Best = FMath::Max(Best, W);
+			Done += W >= kbu::cards::kEventGoal ? 1 : 0;
+		}
+		F.Stats.Add({TEXT("최고 기록"), FString::Printf(TEXT("%d / %d승"), FMath::Min(Best, kbu::cards::kEventGoal), kbu::cards::kEventGoal)});
+		F.Stats.Add({TEXT("모두 받은 이벤트"), FString::Printf(TEXT("%d개"), Done)});
+		F.Go = TEXT("이벤트 목록");
+		F.Run = [this] { ClubGoBig(1); ClubGoSub(4); };
+		const kbu::cards::EventStep& Last = kbu::cards::EventSteps().back();
+		F.Head = FString::Printf(TEXT("%d승 보상"), Last.wins);
+		F.Sub = TEXT("이벤트마다 한 번");
+		F.Pack = KbuToFString(Last.reward.pack);
+		F.Prize = ClubPrizeLine(Last.reward);
+		for (const kbu::cards::EventStep& S : kbu::cards::EventSteps())
+		{
+			F.Chips.Add(FString::Printf(TEXT("%d승"), S.wins));
+		}
+		const kbu::cards::GameReward Game = kbu::cards::RewardFor(kbu::cards::GameKind::Event, true, false, false, 0);
+		F.Under = TEXT("경기 보상 (이기면, 첫 승)");
+		F.UnderValue = ClubPrizeLine(Game);
 		return F;
 	};
 	ClubHomeTab = FMath::Clamp(ClubHomeTab, 0, 4);
@@ -257,7 +278,7 @@ TSharedRef<SWidget> SKbuUi::ClubHome()
 	Tiles->AddSlot().FillWidth(1.0f).Padding(0, 0, 12, 0)[Tile(TEXT("리그"), LeagueStatus(), SNew(SImage).Image(Picture(ClubHomeArt(Mine))), [this] { ClubGoSub(1); }, TEXT("club_home_t1"), false)];
 	Tiles->AddSlot().FillWidth(1.0f).Padding(0, 0, 12, 0)[Tile(FString::Printf(TEXT("%s 도전 길"), *PathTeam), FString::Printf(TEXT("%d / 10단계 · 상대 %.0f"), PathDone, kbu::cards::ChallengeTarget(PathNext)), CardArt(PathOrg, false), [this] { ClubGoBig(1); ClubGoSub(2); }, TEXT("club_home_t2"), false)];
 	Tiles->AddSlot().FillWidth(1.0f).Padding(0, 0, 12, 0)[Tile(TEXT("빠른 도전"), TEXT("내 팀 점수에 맞춘 3이닝"), CardArt(FString(), true), [this] { ClubPickGame(0, FString(), 0); }, TEXT("club_home_t3"), false)];
-	Tiles->AddSlot().FillWidth(1.0f)[Tile(TEXT("이벤트"), TEXT("조건 붙은 기간 한정 대회"), SNew(SImage).Image(Picture(TEXT("new_jamsil_night.jpg"))), [this] { ClubHomeTab = 4; bAnew = true; Session->Touch(); }, TEXT("club_home_t4"), true)];
+	Tiles->AddSlot().FillWidth(1.0f)[Tile(TEXT("이벤트"), TEXT("조건 경기 · 이길수록 강해지는 상대"), CardArt(FString(), false), [this] { ClubGoBig(1); ClubGoSub(4); }, TEXT("club_home_t4"), false)];
 
 	int32 Packs = 0;
 	for (const auto& [Id, N] : Mine.packs)

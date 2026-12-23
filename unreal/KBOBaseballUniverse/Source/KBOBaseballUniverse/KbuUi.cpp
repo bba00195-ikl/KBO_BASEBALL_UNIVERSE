@@ -9392,6 +9392,7 @@ TSharedRef<SWidget> SKbuUi::Commentary()
 #include "KbuClubShop.inl"
 #include "KbuClubGame.inl"
 #include "KbuClubLeague.inl"
+#include "KbuClubEvent.inl"
 #include "KbuClubProgram.inl"
 #include "KbuClubMarket.inl"
 #include "KbuClubFront.inl"

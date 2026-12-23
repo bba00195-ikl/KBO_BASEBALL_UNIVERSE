@@ -8,6 +8,7 @@
 #include "kbu/match/engine.hpp"
 
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -44,8 +45,12 @@ struct Opponent
 {
     Lineup lineup;
     double score = 0.0;
+    bool full = true; // 27장을 모두 채웠다
 };
 Opponent MakeOpponent(const Catalog& catalog, std::string_view orgTeamId, double target, std::uint64_t seed);
+// allow 를 통과한 카드로만 (이벤트 조건)
+Opponent MakeOpponentIf(const Catalog& catalog, std::string_view orgTeamId, double target, std::uint64_t seed,
+                        const std::function<bool(const Card&)>& allow);
 
 // 도전 길 (docs/31 §7): 구단마다 10단계, 상대 팀 점수 55 → 85
 inline constexpr int kChallengeStages = 10;
@@ -57,6 +62,7 @@ enum class GameKind : std::uint8_t
     Quick,     // 빠른 도전 3이닝
     Challenge, // 도전 길 단계
     League,    // 리그 9이닝 경기 (3이닝 리그는 빠른 도전과 같은 보상)
+    Event,     // 이벤트 3이닝 (stage 에 그때까지 이긴 수: 이길수록 보상이 커진다)
 };
 struct GameReward
 {

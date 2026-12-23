@@ -199,7 +199,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 63,
-    "1B": 49,
     "DH": 60
    },
    "throws": "R",
@@ -365,8 +364,6 @@
    "primaryPosition": "2B",
    "positions": {
     "2B": 66,
-    "SS": 52,
-    "1B": 52,
     "DH": 60
    },
    "throws": "R",
@@ -882,7 +879,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 68,
-    "1B": 54,
     "DH": 60
    },
    "throws": "R",
@@ -1416,7 +1412,7 @@
    "primaryPosition": "1B",
    "positions": {
     "1B": 67,
-    "LF": 53,
+    "3B": 53,
     "DH": 60
    },
    "throws": "R",

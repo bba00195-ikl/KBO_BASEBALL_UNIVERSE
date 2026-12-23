@@ -88,7 +88,6 @@
    "primaryPosition": "1B",
    "positions": {
     "1B": 66,
-    "LF": 52,
     "DH": 60
    },
    "throws": "R",
@@ -214,7 +213,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 64,
-    "1B": 50,
     "DH": 60
    },
    "throws": "R",
@@ -509,10 +507,9 @@
    "role": "fielder",
    "primaryPosition": "DH",
    "positions": {
-    "SS": 74,
-    "2B": 60,
-    "3B": 60,
-    "DH": 62
+    "DH": 62,
+    "LF": 60,
+    "RF": 60
    },
    "throws": "R",
    "bats": "R",
@@ -637,7 +634,6 @@
    "primaryPosition": "DH",
    "positions": {
     "2B": 66,
-    "SS": 52,
     "1B": 52,
     "DH": 60
    },
@@ -878,10 +874,9 @@
    "role": "fielder",
    "primaryPosition": "DH",
    "positions": {
-    "2B": 66,
-    "SS": 52,
-    "1B": 52,
-    "DH": 61
+    "DH": 61,
+    "LF": 66,
+    "1B": 52
    },
    "throws": "R",
    "bats": "R",

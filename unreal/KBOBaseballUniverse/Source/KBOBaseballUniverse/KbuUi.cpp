@@ -1462,9 +1462,12 @@ TSharedRef<SWidget> SKbuUi::Full(TSharedRef<SWidget> Inside, const TArray<TPair<
 					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(0, 0, 86, 0)[SNew(SBox).Visibility_Lambda([this, bSaid = !Notice().IsEmpty()] { return bSaid && FPlatformTime::Seconds() - NoticeAt < 5.0 ? EVisibility::Hidden : EVisibility::HitTestInvisible; })[Text(Foot, 19, bSolidDark ? Hex(0x9AA6B4) : Hex(0x3A4656), true)]]]]
 			+ SOverlay::Slot()[Top];
 	}
-	const TSharedRef<SWidget> Veil = SNew(SImage).Image(White()).ColorAndOpacity(bNight ? Hex(0x0C1522, 0.96f) : Hex(0xEBEFF3, Wide > 0.0f ? 0.95f : Haze));
+	// 구장 사진 대신 클럽과 같은 밝은 그라데이션 바탕 (2026-12-23 사용자 결정, 더쇼식). 작전판·라커처럼 그림이 내용인 화면은 따로 그린다
+	(void)Back_;
+	(void)Haze;
+	const TSharedRef<SWidget> Veil = SNew(SImage).Image(White()).ColorAndOpacity(bNight ? Hex(0x0C1522, 0.96f) : Hex(0xFFFFFF, Wide > 0.0f ? 0.55f : 0.0f));
 	return SNew(SOverlay)
-		+ SOverlay::Slot()[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Picture(Back_))]]
+		+ SOverlay::Slot()[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Picture(TEXT("club/bg_light.png")))]]
 		+ SOverlay::Slot().HAlign(Wide > 0.0f ? HAlign_Left : HAlign_Fill)[Wide > 0.0f ? StaticCastSharedRef<SWidget>(SNew(SBox).WidthOverride(Wide)[Veil]) : Veil]
 		+ SOverlay::Slot()[SNew(SVerticalBox)
 			+ SVerticalBox::Slot().FillHeight(1.0f).Padding(64, 30, 64, 14)[Inside]
@@ -2131,10 +2134,10 @@ TSharedRef<SWidget> SKbuUi::Settings(int32 Kind)
 // 구장 그림, 왼쪽의 밝은 막, 세로 메뉴. 첫 화면과 구단 홈이 함께 쓴다
 TSharedRef<SWidget> SKbuUi::Stage(TSharedRef<SWidget> Head, TSharedRef<SWidget> Menu, TSharedRef<SWidget> Side_, TSharedRef<SWidget> Bar, const FString& Back)
 {
+	(void)Back;
 	return SNew(SOverlay)
-		+ SOverlay::Slot()[SNew(SImage).Image(White()).ColorAndOpacity(Hex(0xD9E0E7))]
-		+ SOverlay::Slot().Padding(FMargin(-22, -70, -170, -38))[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Picture(Back))]]
-		+ SOverlay::Slot()[SNew(SImage).Image(Fade())]
+		// 구장 사진 대신 클럽과 같은 밝은 그라데이션 바탕 (2026-12-23 사용자 결정)
+		+ SOverlay::Slot()[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Picture(TEXT("club/bg_light.png")))]]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(86, 72, 0, 0)[Head]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(0, 262, 0, 0)[Menu]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0, 0, 82, 92)[Side_]
@@ -2162,7 +2165,7 @@ TSharedRef<SWidget> SKbuUi::Title()
 	}
 	// 공식 로고 (tools/logo/make_logo.py). 세로 메뉴 위에 들어가도록 머리 자리보다 조금 위에서 시작한다
 	return Stage(SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().Padding(0, -48, 0, 0)[SNew(SBox).WidthOverride(208).HeightOverride(208)[SNew(SImage).Image(Picture(TEXT("logo/kbo_prime.png")))]]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(0, -48, 0, 0)[SNew(SBox).WidthOverride(208).HeightOverride(208)[SNew(SImage).Image(Picture(TEXT("logo/kbo_prime_cut_light.png")))]]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(20, 0, 0, 4)[Text(S->Data() ? TEXT("2026년 실제 구단과\n선수로 시작합니다") : TEXT("데이터 팩을\n읽지 못했습니다"), 15, KbuInk)],
 		Menu, Kept, Hints({{EKbuPad::Ok, TEXT("선택")}}, {}, 86));
 }
@@ -3288,7 +3291,7 @@ TSharedRef<SWidget> SKbuUi::IntroTeams(const std::array<FCrew, 2>& Crews)
 		}
 	}
 	return SNew(SOverlay)
-		+ SOverlay::Slot()[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Picture(TEXT("new_jamsil_day.jpg")))]]
+		+ SOverlay::Slot()[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Picture(TEXT("club/bg_light.png")))]]
 		+ SOverlay::Slot()[SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(80, 64, 0, 0).HAlign(HAlign_Left)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(KbuNavy)).Padding(FMargin(34, 12, 40, 14))[SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Text(IntroName(), 27, FLinearColor::White, true)]
@@ -3357,8 +3360,7 @@ TSharedRef<SWidget> SKbuUi::IntroArms(const std::array<FCrew, 2>& Crews)
 		return Plate(Box, FMargin(48, 32));
 	};
 	return SNew(SOverlay)
-		+ SOverlay::Slot()[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Picture(TEXT("field_soft.jpg")))]]
-		+ SOverlay::Slot()[SNew(SImage).Image(White()).ColorAndOpacity(Hex(0xEBEFF3, 0.35f))]
+		+ SOverlay::Slot()[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Picture(TEXT("club/bg_light.png")))]]
 		+ SOverlay::Slot()[SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(86, 46, 0, 0).HAlign(HAlign_Left)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(KbuNavy)).Padding(FMargin(34, 12, 40, 14))[SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Text(TEXT("선발투수"), 27, FLinearColor::White, true)]

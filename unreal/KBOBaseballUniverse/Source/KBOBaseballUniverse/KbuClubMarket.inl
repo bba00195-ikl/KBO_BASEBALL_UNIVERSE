@@ -177,7 +177,7 @@ TSharedRef<SWidget> SKbuUi::ClubMarketLook(int32 Index)
 		const FString Id = FC.Id;
 		Act = SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(0, 0, 12, 0)[ClubDeed(TEXT("구매"), [this, Index] { ClubMarketBuy(Index); }, TEXT("club_mk_buy"), bCanBuy, false, bCanBuy ? FString() : FString(TEXT("코인 모자람")), 64)]
-			+ SHorizontalBox::Slot().FillWidth(1.0f)[ClubDeed(TEXT("판매"), [this] { ClubMarketPad(EKbuPad::X); }, TEXT("club_mk_sell"), false, false, bCanSell ? FString() : FString(bLast ? TEXT("편성의 마지막 한 장") : TEXT("보유 카드 없음")), 64)];
+			+ SHorizontalBox::Slot().FillWidth(1.0f)[ClubDeed(TEXT("판매"), [this, Index] { ClubMarketAsk = 2; ClubMarketAskAt = Index; bAnew = true; Session->Message.Reset(); Session->Touch(); }, TEXT("club_mk_sell"), bCanSell, false, bCanSell ? FString() : FString(bLast ? TEXT("편성의 마지막 한 장") : TEXT("보유 카드 없음")), 64)];
 	}
 	return SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox)
@@ -339,15 +339,88 @@ TSharedRef<SWidget> SKbuUi::ClubMarket()
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 16, 0, 6)[Head]
 		+ SVerticalBox::Slot().FillHeight(ClubMarketTab == 2 ? 0.6f : 1.0f)[Rows.IsEmpty() ? StaticCastSharedRef<SWidget>(SNew(SBox)) : Listed(Rows, TEXT("clubmarket"), -1, nullptr, RowTall)]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 10, 0, 0)[Under]];
+	// 즉시 구매·판매 확인 창 (상점 팩 구매 창과 같은 모양)
+	TSharedRef<SWidget> Popup = SNullWidget::NullWidget;
+	const kbu::cards::Card* AskCard = ClubMarketAsk != 0 && All.IsValidIndex(ClubMarketAskAt) ? R.Cat->Find(KbuToUtf8(All[ClubMarketAskAt].Id)) : nullptr;
+	if (AskCard)
+	{
+		const bool bBuy = ClubMarketAsk == 1;
+		const kbu::cards::OrderBook Book = kbu::cards::BookOf(*AskCard, Mine.seed, Mine.marketDay);
+		const int64 Price = bBuy ? Book.BestSell() : kbu::cards::AfterFee(Book.BestBuy());
+		const bool bCan = bBuy ? Mine.coins >= Price : ClubOwns(All[ClubMarketAskAt].Id) > 0 && !kbu::cards::LastInLineup(Mine, AskCard->id);
+		const FString Name = All[ClubMarketAskAt].Name;
+		const FString Verb = bBuy ? TEXT("구매") : TEXT("판매");
+		TSharedRef<SHorizontalBox> Buttons = SNew(SHorizontalBox);
+		if (bCan)
+		{
+			Buttons->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[SNew(SBox).WidthOverride(220)[ClubDeed(Verb, [this] { ClubMarketDeal(); }, TEXT("club_mk_yes"), true, false, FString(), 60)]];
+		}
+		Buttons->AddSlot().AutoWidth()[SNew(SBox).WidthOverride(220)[ClubDeed(TEXT("취소"), [this] { ClubMarketAsk = 0; bAnew = true; Session->Touch(); }, TEXT("club_mk_no"), false, true, FString(), 60)]];
+		const FString Ask = bCan ? FString::Printf(TEXT("%s 카드를 %s 코인에 %s할까요?"), *Name, *ClubCoins(Price), *Verb)
+			: bBuy ? FString::Printf(TEXT("코인이 %s 모자라 %s 카드를 구매할 수 없습니다"), *ClubCoins(Price - Mine.coins), *Name)
+			: FString::Printf(TEXT("%s 카드는 판매할 수 없습니다 (편성의 마지막 한 장이거나 보유하지 않음)"), *Name);
+		Popup = SNew(SOverlay)
+			+ SOverlay::Slot()[SNew(SImage).Image(White()).ColorAndOpacity(Hex(0x0B1118, 0.55f))]
+			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[SNew(SBox).WidthOverride(900)[ClubPanel(SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth()[ClubCard(ClubMarketAskAt, 300)]
+				+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(34, 0, 0, 0).VAlign(VAlign_Center)[SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight()[Text(bBuy ? TEXT("시장 · 즉시 구매") : TEXT("시장 · 즉시 판매"), 16, Hex(0x5B6878), true)]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 0)[Wrap(Ask, 26, KbuInk, true)]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 28, 0, 0)[Buttons]], FMargin(34, 30), true)]];
+	}
 	return Full(SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().FillWidth(1.0f)[Table]
-		+ SHorizontalBox::Slot().AutoWidth().Padding(46, 0, 0, 0)[SNew(SBox).WidthOverride(580)[ClubPanel(SAssignNew(PeekBox, SBox).VAlign(VAlign_Fill), FMargin(34, 28), true)]], More);
+		+ SHorizontalBox::Slot().AutoWidth().Padding(46, 0, 0, 0)[SNew(SBox).WidthOverride(580)[ClubPanel(SAssignNew(PeekBox, SBox).VAlign(VAlign_Fill), FMargin(34, 28), true)]], More, Popup);
 }
 
+// 구매는 확인 창부터 (Enter 한 번에 바로 사지 않게)
 void SKbuUi::ClubMarketBuy(int32 Index)
 {
+	ClubMarketAsk = 1;
+	ClubMarketAskAt = Index;
+	bAnew = true;
+	Session->Message.Reset();
+	Session->Touch();
+}
+
+void SKbuUi::ClubMarketDeal()
+{
 	FClubRun& R = ClubRun();
+	const int32 Index = ClubMarketAskAt;
+	const bool bBuy = ClubMarketAsk == 1;
+	ClubMarketAsk = 0;
+	bAnew = true;
+	if (!ClubAll().IsValidIndex(Index))
+	{
+		Session->Touch();
+		return;
+	}
 	const FClubCard& FC = ClubAll()[Index];
+	if (!bBuy)
+	{
+		const kbu::cards::Card* SC = R.Cat->Find(KbuToUtf8(FC.Id));
+		if (!SC)
+		{
+			return;
+		}
+		const int64 Got = kbu::cards::AfterFee(kbu::cards::BookOf(*SC, R.Mine->seed, R.Mine->marketDay).BestBuy());
+		const auto S = kbu::cards::SellNow(*R.Cat, *R.Mine, SC->id);
+		if (S.Ok())
+		{
+			if (const kbu::cards::Season* Season = ClubSeason())
+			{
+				kbu::cards::RefreshOwnMissions(*R.Mine, *R.Cat, *Season);
+			}
+			ClubKeep();
+			Session->Message = FString::Printf(TEXT("%s 카드를 판매해 %s 코인을 받았습니다 (수수료 10%%)"), *FC.Name, *ClubCoins(Got));
+		}
+		else
+		{
+			Session->Message = KbuToFString(S.GetError().message);
+		}
+		Session->Touch();
+		return;
+	}
 	const kbu::cards::Card* C = R.Cat->Find(KbuToUtf8(FC.Id));
 	if (!C)
 	{
@@ -385,6 +458,10 @@ void SKbuUi::ClubCancelOrder(int32 Index)
 bool SKbuUi::ClubMarketPad(EKbuPad Key)
 {
 	FClubRun& R = ClubRun();
+	if (ClubMarketAsk != 0) // 확인 창: Enter 는 창 단추가, Esc 는 창 닫기가 받는다
+	{
+		return Key == EKbuPad::X || Key == EKbuPad::Y;
+	}
 	if (ClubMarketTab >= 2 || ClubMarketCard.IsEmpty())
 	{
 		return false;
@@ -446,8 +523,18 @@ bool SKbuUi::ClubMarketPad(EKbuPad Key)
 	}
 	if (Key == EKbuPad::X)
 	{
-		const int64 Got = kbu::cards::AfterFee(Book.BestBuy());
-		Done(kbu::cards::SellNow(*R.Cat, *R.Mine, C->id), FString::Printf(TEXT("%s 카드를 판매해 %s 코인을 받았습니다 (수수료 10%%)"), *KbuToFString(C->nameKo), *ClubCoins(Got)));
+		const int32 At = ClubAll().IndexOfByPredicate([this](const FClubCard& X_) { return X_.Id == ClubMarketCard; });
+		if (At == INDEX_NONE || ClubOwns(ClubMarketCard) <= 0)
+		{
+			Session->Message = TEXT("판매할 보유 카드가 없습니다");
+			Session->Touch();
+			return true;
+		}
+		ClubMarketAsk = 2;
+		ClubMarketAskAt = At;
+		bAnew = true;
+		Session->Message.Reset();
+		Session->Touch();
 		return true;
 	}
 	if (Key == EKbuPad::Y)

@@ -348,6 +348,7 @@ void SKbuUi::ClubGoBig(int32 Big)
 	ClubBuying.Reset();
 	ClubColOpen.Reset();
 	ClubOrderSide = 0;
+	ClubMarketAsk = 0;
 	bClubExSure = false;
 	bClubLeagueQuit = false;
 	ClubBasket.Reset();
@@ -407,6 +408,7 @@ void SKbuUi::ClubGoSub(int32 Sub)
 	default:
 		ClubBuying.Reset();
 		ClubOrderSide = 0;
+		ClubMarketAsk = 0;
 		bClubExSure = false;
 		ClubBasket.Reset();
 		ClubPage = Sub <= 1 ? 3 : Sub == 2 ? 10 : 11;
@@ -479,7 +481,7 @@ TSharedRef<SWidget> SKbuUi::ClubTopBar()
 		+ SHorizontalBox::Slot().AutoWidth()[Purse(TEXT("club/icon_xp.png"), TEXT("XP"), FText::AsNumber(Mine.xp).ToString())]];
 
 	return SNew(SBox).HeightOverride(110)[SNew(SHorizontalBox)
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(0, 0, 30, 5)[SNew(SBox).WidthOverride(70).HeightOverride(70)[SNew(SImage).Image(Picture(TEXT("logo/kbo_prime.png")))]]
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(0, 0, 30, 5)[SNew(SBox).WidthOverride(70).HeightOverride(70)[SNew(SImage).Image(Picture(TEXT("logo/kbo_prime_cut_light.png")))]]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(0, 0, 0, 14)[Menu]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(26, 0, 26, 14)[SNew(SBox).WidthOverride(2).HeightOverride(50)[SNew(SImage).Image(White()).ColorAndOpacity(Hex(0xC9D1D9))]]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(0, 0, 0, 16)[Second]
@@ -588,6 +590,13 @@ bool SKbuUi::ClubBack()
 		bClubLeagueQuit = false;
 		bAnew = true;
 		Session->Message.Reset();
+		Session->Touch();
+		return true;
+	}
+	if (ClubPage == 10 && ClubMarketAsk != 0) // 시장 확인 창 닫기
+	{
+		ClubMarketAsk = 0;
+		bAnew = true;
 		Session->Touch();
 		return true;
 	}

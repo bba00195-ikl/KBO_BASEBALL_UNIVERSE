@@ -378,6 +378,9 @@ private:
 	int32 ClubMarketPos = 0;
 	int32 ClubMarketTeam = 0;
 	FString ClubMarketCard;  // 시세를 보고 있는 카드
+	int32 ClubMarketAsk = 0;    // 시장 확인 창: 0 없음, 1 즉시 구매, 2 즉시 판매
+	int32 ClubMarketAskAt = -1; // 확인 중인 카드 (ClubAll 번호)
+	void ClubMarketDeal();      // 확인 창에서 구매·판매를 실제로
 	int32 ClubOrderSide = 0; // 주문 걸기: 0 아님, 1 사려는, 2 팔려는
 	int64 ClubOrderPrice = 0;
 	int32 ClubExTab = 0;     // 교환소: 고른 교환 (0 베이스 → 노말 … 마지막 교환 카드)

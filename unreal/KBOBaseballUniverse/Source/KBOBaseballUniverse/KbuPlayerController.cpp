@@ -197,6 +197,10 @@ void AKbuPlayerController::MenuInput(float DeltaTime)
 		{EKbuPad::Next, EKeys::Gamepad_RightShoulder, true},
 		{EKbuPad::Menu, EKeys::Tab, false},
 		{EKbuPad::Menu, EKeys::Gamepad_Special_Right, true},
+		{EKbuPad::Prev2, EKeys::One, false},
+		{EKbuPad::Prev2, EKeys::Gamepad_LeftTrigger, true},
+		{EKbuPad::Next2, EKeys::Three, false},
+		{EKbuPad::Next2, EKeys::Gamepad_RightTrigger, true},
 		{EKbuPad::RollUp, EKeys::PageUp, false},
 		{EKbuPad::RollDown, EKeys::PageDown, false},
 	};

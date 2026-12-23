@@ -64,7 +64,7 @@ void SKbuUi::ClubClaim(const FString& TrackId, int32 Step, const FString& Choice
 	auto Got = kbu::cards::ClaimStep(*R.Mine, *T, Step, KbuToUtf8(Choice));
 	if (!Got)
 	{
-		Session->Message = kbu::cards::StepClaimed(*R.Mine, *T, Step) ? FString(TEXT("이미 받은 보상입니다")) : FString::Printf(TEXT("%s 까지 모으면 받을 수 있습니다"), *ClubNumber(T->steps[Step].need));
+		Session->Message = kbu::cards::StepClaimed(*R.Mine, *T, Step) ? FString(TEXT("이미 받은 보상입니다")) : FString::Printf(TEXT("%s까지 모으면 받을 수 있습니다"), *ClubNumber(T->steps[Step].need));
 		Session->Touch();
 		return;
 	}
@@ -361,8 +361,8 @@ TSharedRef<SWidget> SKbuUi::ClubPrograms()
 				+ SVerticalBox::Slot().AutoHeight()[Road]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0, 6, 0, 0)[SNew(SBox).HeightOverride(6)[RoadBar]]]
 			+ SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 14, 0)[How(TEXT("빠른 도전 승리 100"), TEXT("져도 40"))]
-				+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 14, 0)[How(TEXT("도전 길·리그 경기 승리 200"), TEXT("져도 80"))]
+				+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 14, 0)[How(TEXT("빠른 도전 승리 100"), TEXT("패배 시 40"))]
+				+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 14, 0)[How(TEXT("도전 길·리그 경기 승리 200"), TEXT("패배 시 80"))]
 				+ SHorizontalBox::Slot().AutoWidth()[How(TEXT("리그 우승 5,000"), TEXT("준우승 3,000 · 4강 2,000"))]]);
 	}
 
@@ -610,7 +610,7 @@ TSharedRef<SWidget> SKbuUi::ClubCollectionPeek(const kbu::cards::Collection& C)
 		+ SHorizontalBox::Slot().FillWidth(1.0f)[SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 14)[SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom)[Text(Head, 24, KbuInk, true)]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(14, 0, 0, 3)[Text(TEXT("흐린 카드는 아직 없음 · Enter 로 열기"), 15, Hex(0x3A4656), true)]]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(14, 0, 0, 3)[Text(TEXT("흐린 카드는 아직 없는 카드 · Enter로 열기"), 15, Hex(0x3A4656), true)]]
 			+ SVerticalBox::Slot().FillHeight(1.0f)[SNew(SScrollBox).Style(&Flat()) + SScrollBox::Slot()[Grid]]]
 		+ SHorizontalBox::Slot().AutoWidth().Padding(24, 0, 0, 0)[SNew(SBox).WidthOverride(450)[SidePanel]];
 }
@@ -692,11 +692,11 @@ TSharedRef<SWidget> SKbuUi::ClubCollectionDetail(const kbu::cards::Collection& C
 	const TSharedRef<SWidget> Left = SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 12)[SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Text(FString::Printf(TEXT("카드 %d"), Items.Num()) + (C.parts.empty() ? TEXT("장") : TEXT("개 구단")), 22, KbuInk, true)]
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14, 0, 0, 0)[Text(Rows > 2 ? FString(TEXT("아래로 스크롤하면 전부 보입니다 · LB·RB 로 한 줄씩")) : FString(), 16, KbuDim)]]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14, 0, 0, 0)[Text(Rows > 2 ? FString(TEXT("아래로 스크롤하면 전부 보입니다 · LB·RB로 한 줄씩")) : FString(), 16, KbuDim)]]
 		+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(Tall * 2.0f + Gap)[SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth()[ColBox]
 			+ SHorizontalBox::Slot().AutoWidth().Padding(10, 0, 0, 0)[SNew(SBox).WidthOverride(8)[ColBar]]]]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0, 14, 0, 0)[Text(TEXT("카드를 가지고만 있으면 됩니다 (내지 않음) · 받은 보상 카드는 팔 수 없습니다"), 15, KbuDim)];
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 14, 0, 0)[Text(TEXT("카드를 보유하기만 하면 됩니다 (카드는 사라지지 않음) · 보상 카드는 판매할 수 없습니다"), 15, KbuDim)];
 
 	// 오른쪽: 목표, 모은 정도, 단계별 보상 (Enter 로 받기)
 	TSharedRef<SVerticalBox> Steps = SNew(SVerticalBox);

@@ -62,14 +62,26 @@ FString ClubLeagueName(const kbu::cards::League& L, const kbu::cards::Club& Mine
 	return T == 0 ? KbuToFString(Mine.name) : ClubTeamName(KbuToFString(L.teams[static_cast<size_t>(T)].org)) + TEXT(" 카드 팀");
 }
 
-// 리그 3 / 7라운드 · 준결승 2차전 · 결승 1차전
+// 포스트시즌 단계 이름 (시리즈 번호 0 와일드카드, 1 준플레이오프, 2 플레이오프, 3 한국시리즈)
+const TCHAR* ClubStageName(int32 Series)
+{
+	switch (Series)
+	{
+	case 0: return TEXT("와일드카드 결정전");
+	case 1: return TEXT("준플레이오프");
+	case 2: return TEXT("플레이오프");
+	default: return TEXT("한국시리즈");
+	}
+}
+
+// 리그 3 / 7라운드 · 준플레이오프 2차전 · 한국시리즈 1차전
 FString ClubLeagueTitle(const kbu::cards::League& L, const kbu::cards::LeagueMatch& M)
 {
 	if (!M.postseason)
 	{
 		return FString::Printf(TEXT("리그 %d / %d라운드"), L.round + 1, L.length);
 	}
-	return FString::Printf(TEXT("%s %d차전"), M.series < 2 ? TEXT("준결승") : TEXT("결승"), M.game);
+	return FString::Printf(TEXT("%s %d차전"), ClubStageName(M.series), M.game);
 }
 
 FString ClubCardName(const std::string& Id)
@@ -141,7 +153,7 @@ void SKbuUi::ClubPlay(int32 How)
 	const auto LM = bLeague ? kbu::cards::NextLeagueMatch(Mine.league) : std::nullopt;
 	if (bLeague && !LM)
 	{
-		Session->Message = TEXT("칠 리그 경기가 없습니다");
+		Session->Message = TEXT("진행할 리그 경기가 없습니다");
 		Session->Touch();
 		return;
 	}
@@ -274,7 +286,7 @@ void SKbuUi::ClubPlay(int32 How)
 					const kbu::cards::LeagueSeries& Sr = Lg.series[static_cast<size_t>(Next->series)];
 					const int32 W = Sr.high == 0 ? Sr.highWins : Sr.lowWins;
 					const int32 Lo = Sr.high == 0 ? Sr.lowWins : Sr.highWins;
-					O.LeagueNote = FString::Printf(TEXT("%s · 시리즈 %d승 %d패"), Next->series < 2 ? TEXT("준결승") : TEXT("결승"), W, Lo);
+					O.LeagueNote = FString::Printf(TEXT("%s · 시리즈 %d승 %d패"), ClubStageName(Next->series), W, Lo);
 				}
 			}
 		}
@@ -391,9 +403,9 @@ TSharedRef<SWidget> SKbuUi::ClubGames()
 		const kbu::cards::League& L = ClubRun().Mine->league;
 		if (!L.active)
 		{
-			return Detail(TEXT("다이아몬드 클럽 리그"), TEXT("나와 AI 9팀이 7경기나 18경기를 치릅니다. 상위 4팀은 포스트시즌, 최종 순위대로 팩과 XP를 받습니다."),
+			return Detail(TEXT("다이아몬드 클럽 리그"), TEXT("나와 AI 9팀이 7경기나 18경기를 치릅니다. 상위 5팀이 KBO처럼 포스트시즌에 나가고, 최종 순위대로 팩과 XP를 받습니다."),
 				{{TEXT("팀"), TEXT("10")}, {TEXT("경기"), TEXT("7 · 18")}, {TEXT("이닝"), TEXT("3 · 9")}},
-				Reward(TEXT("우승 보상 (7경기)"), kbu::cards::LeaguePrize(7, 1), TEXT("18경기는 팩 수와 XP 가 두 배")), TEXT("새 리그 만들기"), false);
+				Reward(TEXT("우승 보상 (7경기)"), kbu::cards::LeaguePrize(7, 1), TEXT("18경기는 팩과 XP가 두 배")), TEXT("새 리그 만들기"), false);
 		}
 		const auto M = kbu::cards::NextLeagueMatch(L);
 		FString Stage;
@@ -407,7 +419,7 @@ TSharedRef<SWidget> SKbuUi::ClubGames()
 		}
 		else
 		{
-			Stage = L.phase == 1 ? TEXT("준결승") : TEXT("결승");
+			Stage = ClubStageName(L.phase - 1);
 			Place = FString::Printf(TEXT("정규 %d승 %d패"), L.teams[0].wins, L.teams[0].losses);
 		}
 		TSharedRef<SWidget> Next = SNullWidget::NullWidget;
@@ -423,7 +435,7 @@ TSharedRef<SWidget> SKbuUi::ClubGames()
 					+ SVerticalBox::Slot().AutoHeight()[Cut(TEXT("다음 상대 ") + ClubLeagueName(L, Mine, Opp), 22, KbuInk, true)]
 					+ SVerticalBox::Slot().AutoHeight()[Cut(FString::Printf(TEXT("팀 점수 %.1f · %s · 선발 %s vs %s"), O.score, M->home == 0 ? TEXT("우리 홈") : TEXT("원정"), *MyStarter, *OppStarter), 15, Hex(0x5B6878), true)]]);
 		}
-		return Detail(TEXT("다이아몬드 클럽 리그"), FString::Printf(TEXT("나와 AI 9팀이 %d경기를 치릅니다. 상위 4팀은 포스트시즌, 우승하면 %s."), L.length, *ClubPackKo(KbuToFString(kbu::cards::LeaguePrize(L.length, 1).pack))),
+		return Detail(TEXT("다이아몬드 클럽 리그"), FString::Printf(TEXT("나와 AI 9팀이 %d경기를 치릅니다. 상위 5팀이 포스트시즌에 나가고, 우승하면 %s."), L.length, *ClubPackKo(KbuToFString(kbu::cards::LeaguePrize(L.length, 1).pack))),
 			{{TEXT("진행"), Stage}, {TEXT("순위"), Place}, {TEXT("이닝"), FString::Printf(TEXT("%d이닝"), L.innings)}}, Next, M ? TEXT("경기 준비") : TEXT("순위표 보기"), true);
 	};
 	auto PathLook = [this, Detail, Reward](const FString& Org) -> TSharedRef<SWidget>
@@ -461,7 +473,7 @@ TSharedRef<SWidget> SKbuUi::ClubGames()
 	}
 	else if (Lg.active)
 	{
-		LeagueSub = Lg.phase == 1 ? TEXT("포스트시즌 준결승") : TEXT("포스트시즌 결승");
+		LeagueSub = FString(TEXT("포스트시즌 ")) + ClubStageName(Lg.phase - 1);
 	}
 	FString PathOrg = KbuToFString(Mine.startTeam);
 	if (PathOrg.IsEmpty())
@@ -614,9 +626,9 @@ TSharedRef<SWidget> SKbuUi::ClubPrep()
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 20, 0, 0)[SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[ClubPanel(Reward, FMargin(26, 14))]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(26, 0, 0, 0)[Level]
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(26, 0, 12, 0)[ClubDeed(TEXT("직접 플레이"), [this] { ClubPlay(0); }, TEXT("club_play_0"), true, true, TEXT("치고 던지기"), 72.0f)]
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 12, 0)[ClubDeed(TEXT("관전"), [this] { ClubPlay(1); }, TEXT("club_play_1"), false, false, TEXT("AI 끼리 3D 로"), 72.0f)]
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[ClubDeed(TEXT("자동 결과"), [this] { ClubPlay(2); }, TEXT("club_play_2"), false, false, TEXT("바로 끝내기 · 코인 절반"), 72.0f)]]);
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(26, 0, 12, 0)[ClubDeed(TEXT("직접 플레이"), [this] { ClubPlay(0); }, TEXT("club_play_0"), true, true, TEXT("직접 타격·투구"), 72.0f)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 12, 0)[ClubDeed(TEXT("관전"), [this] { ClubPlay(1); }, TEXT("club_play_1"), false, false, TEXT("AI끼리 3D로 진행"), 72.0f)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[ClubDeed(TEXT("자동 결과"), [this] { ClubPlay(2); }, TEXT("club_play_2"), false, false, TEXT("바로 결과 보기 · 코인 절반"), 72.0f)]]);
 }
 
 // 결과·보상

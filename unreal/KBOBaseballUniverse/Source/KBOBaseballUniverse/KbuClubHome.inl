@@ -328,7 +328,7 @@ TArray<FString> SKbuUi::ClubSubs(int32& On) const
 			return {};
 		}
 		On = ClubPage == 4 ? 1 : ClubPage == 10 ? 2 : ClubPage == 11 ? 3 : ClubShopTab;
-		return {TEXT("팩 사기"), TEXT("내 팩"), TEXT("시장"), TEXT("교환소")};
+		return {TEXT("팩 구매"), TEXT("내 팩"), TEXT("시장"), TEXT("교환소")};
 	}
 }
 
@@ -791,13 +791,13 @@ TSharedRef<SWidget> SKbuUi::ClubStart()
 			ClubKeep();
 			ClubPage = 0;
 			bAnew = true;
-			Session->Message = TEXT("시작 팀 27장과 일반 팩 10개를 받았습니다. 팩은 상점에서 엽니다");
+			Session->Message = TEXT("시작 팀 카드 27장과 일반 팩 10개를 받았습니다. 팩은 상점의 내 팩에서 열 수 있습니다");
 			Session->Touch();
 		};
 
 	TSharedRef<SVerticalBox> Form = SNew(SVerticalBox);
 	Form->AddSlot().AutoHeight()[Text(TEXT("다이아몬드 클럽 시작하기"), 34, KbuInk, true)];
-	Form->AddSlot().AutoHeight().Padding(2, 4, 0, 30)[Text(TEXT("셋을 정하면 시작 팀 27장과 일반 팩 10개를 받습니다"), 16, KbuDim)];
+	Form->AddSlot().AutoHeight().Padding(2, 4, 0, 30)[Text(TEXT("세 가지를 정하면 시작 팀 카드 27장과 일반 팩 10개를 받습니다"), 16, KbuDim)];
 	Form->AddSlot().AutoHeight().Padding(0, 0, 0, 8)[Step(TEXT("1"), TEXT("팀 이름"))];
 	Form->AddSlot().AutoHeight().Padding(0, 0, 0, 30).HAlign(HAlign_Left)[SNew(SBox).WidthOverride(590).HeightOverride(56)[Field(NameBox, TEXT("club_name"))]];
 	Form->AddSlot().AutoHeight().Padding(0, 0, 0, 8)[Step(TEXT("2"), TEXT("유니폼 색과 홈 구장"))];
@@ -863,12 +863,12 @@ TSharedRef<SWidget> SKbuUi::ClubStart()
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14, 0, 4, 0)[SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("× 10"), 34, KbuInk, true)]
 					+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("일반 팩 · 팩마다 3장"), 15, KbuDim)]]]]]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0, 12, 0, 0)[Gift(TEXT("받자마자 자동 편성"), Some)]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0, 18, 0, 10)[Text(FString::Printf(TEXT("%s 스페셜 카드 %d장 중 OVR 높은 넷"), ClubTeamKo[ClubPickTeam], Specials), 16, KbuDim, true)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 12, 0, 0)[Gift(TEXT("받으면 바로 자동 편성"), Some)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 18, 0, 10)[Text(FString::Printf(TEXT("%s 스페셜 카드 %d장 중 OVR 상위 4장"), ClubTeamKo[ClubPickTeam], Specials), 16, KbuDim, true)]
 		+ SVerticalBox::Slot().AutoHeight()[Samples], FMargin(30, 26));
 	Pane = 0.0f;
-	Mist = 0.9f;
-	Art = TEXT("field_soft.jpg");
+	Mist = 0.0f; // 사진 대신 클럽 공통 밝은 배경 그대로 (막 없음)
+	Art = TEXT("club/bg_light.png");
 	return Full(SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[SNew(SBox).WidthOverride(640)[Form]]
 		+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Top).Padding(60, 0, 0, 0)[Preview], {});
@@ -945,7 +945,7 @@ TSharedRef<SWidget> SKbuUi::ClubSlotLook(int32 Slot)
 			+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(28, 0, 0, 0)[Info]]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 18, 0, 10)[Rule(Hex(0xCFD5DB))]
 		+ SVerticalBox::Slot().AutoHeight()[Others]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0, 12, 0, 0)[Pair(TEXT("얻는 곳"), F.Get)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 12, 0, 0)[Pair(TEXT("획득처"), F.Get)]
 		+ SVerticalBox::Slot().AutoHeight()[Pair(TEXT("바꾸려면"), TEXT("A로 이 자리에 넣을 카드 고르기 · X 자동 편성"))], FMargin(28, 24));
 }
 
@@ -1146,7 +1146,7 @@ TSharedRef<SWidget> SKbuUi::ClubTeamPage()
 		}
 		const FString NowKo = NowCard ? FString::Printf(TEXT("지금 %s · %s · OVR %d"), *KbuToFString(NowCard->nameKo), *KbuToFString(NowCard->primaryPosition), NowCard->ovr) : FString(TEXT("지금 비어 있음"));
 		return ClubPanel(SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("선수 바꾸기"), 16, Hex(0x5B6878), true)]
+			+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("선수 교체"), 16, Hex(0x5B6878), true)]
 			+ SVerticalBox::Slot().AutoHeight()[Cut(FString::Printf(TEXT("%s · %s"), *ClubSlotName(ClubEdit), *ClubSlotKind(Mine.lineup, ClubEdit)), 34, KbuInk, true)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 0)[Cut(NowKo, 17, Hex(0x3A4656), true)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 8, 0, 12)[Text(TEXT("● 주 포지션  ○ 할 수 있는 자리  ▲ 다른 자리(감점)"), 14, KbuDim)]
@@ -1416,10 +1416,10 @@ TSharedRef<SWidget> SKbuUi::ClubTeamPage()
 		Right = bEditing ? Swaps() : ClubPanel(SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("점수 올리기"), 16, Hex(0x5B6878), true)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 6)[Text(TEXT("한 자리만 바꾸면"), 34, KbuInk, true)]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 18)[Text(TEXT("가진 카드 가운데 편성 밖 카드로 · Enter 그 자리 바꾸기"), 15, Hex(0x3A4656), true)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 18)[Text(TEXT("보유 카드 중 편성 밖 카드 · Enter로 교체"), 15, Hex(0x3A4656), true)]
 			+ SVerticalBox::Slot().AutoHeight()[UpList]
 			+ SVerticalBox::Slot().FillHeight(1.0f)
-			+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("Y 자동 짜기: 팀 점수가 가장 높게 다시 편성합니다"), 15, Hex(0x3A4656), true)], FMargin(34, 28), true);
+			+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("Y 자동 편성: 팀 점수가 가장 높게 다시 편성합니다"), 15, Hex(0x3A4656), true)], FMargin(34, 28), true);
 	}
 
 	if (bEditing) // 바꾸는 중: 넣을 카드와 지금 선수의 능력 비교를 가운데 위에
@@ -1432,5 +1432,5 @@ TSharedRef<SWidget> SKbuUi::ClubTeamPage()
 	Art = TEXT("field_soft.jpg");
 	return Full(SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().FillWidth(1.0f)[Stage_]
-		+ SHorizontalBox::Slot().AutoWidth().Padding(40, 0, 0, 0)[SNew(SBox).WidthOverride(640.0f)[Right]], bEditing ? TArray<TPair<EKbuPad, FString>>() : TArray<TPair<EKbuPad, FString>>{{EKbuPad::Y, TEXT("자동 짜기")}});
+		+ SHorizontalBox::Slot().AutoWidth().Padding(40, 0, 0, 0)[SNew(SBox).WidthOverride(640.0f)[Right]], bEditing ? TArray<TPair<EKbuPad, FString>>() : TArray<TPair<EKbuPad, FString>>{{EKbuPad::Y, TEXT("자동 편성")}});
 }

@@ -115,9 +115,12 @@ void Apply(League& league, const Club& club, int away, int home, const match::Ga
     }
 }
 
-// 시리즈 한 경기의 홈: 준결승(2선승) 1·3차전, 결승(3선승) 1·2·5차전은 순위가 높은 팀 홈
+// 시리즈 한 경기의 홈: 와일드카드는 모두 4위 홈, 준PO·PO(2선승) 1·3차전, 한국시리즈(3선승) 1·2·5차전은 순위가 높은 팀 홈
 bool HighIsHome(const LeagueSeries& s, int game)
 {
+    if (s.bonus > 0) {
+        return true;
+    }
     if (s.need <= 2) {
         return game != 2;
     }
@@ -128,7 +131,8 @@ void ScoreSeries(LeagueSeries& s, int away, const match::GameSummary& g)
 {
     ++s.played;
     if (g.awayRuns == g.homeRuns) {
-        if (s.played >= s.need * 2 + 3) { // 무승부가 끝없이 이어지면 순위가 높은 팀이 올라간다
+        // 무승부: 와일드카드는 2경기 안에 5위가 2승 못 하면 4위가 올라가고, 다른 시리즈도 끝없이 비기면 순위가 높은 팀이 올라간다
+        if ((s.bonus > 0 && s.played >= 2) || s.played >= s.need * 2 + 3) {
             s.highWins = s.need;
         }
         return;
@@ -137,9 +141,11 @@ void ScoreSeries(LeagueSeries& s, int away, const match::GameSummary& g)
     (winner == s.high ? s.highWins : s.lowWins) += 1;
 }
 
+// 단계마다 시리즈 하나 (와일드카드 0, 준PO 1, PO 2, 한국시리즈 3)
 std::pair<std::size_t, std::size_t> PhaseSeries(int phase)
 {
-    return phase == 1 ? std::pair<std::size_t, std::size_t>{0, 2} : std::pair<std::size_t, std::size_t>{2, 3};
+    const std::size_t at = phase >= 1 ? static_cast<std::size_t>(phase - 1) : 0;
+    return {at, at + 1};
 }
 
 std::uint64_t PostSeed(const League& league, std::size_t series, int played)
@@ -188,23 +194,29 @@ Status PlayPostDay(League& league, const Club& club, const LeagueSim& sim, bool 
     return Status::Success();
 }
 
-// 단계가 끝났으면 다음 단계로 (준결승 → 결승 → 끝)
+// 와일드카드: 4위가 1승을 안고 시작 (4위는 1승, 5위는 2승이 필요)
+LeagueSeries WildCard(const std::vector<int>& standing)
+{
+    LeagueSeries s{standing[3], standing[4], 2};
+    s.bonus = 1;
+    s.highWins = 1;
+    return s;
+}
+
+// 단계가 끝났으면 다음 단계로: 위 순위 팀이 사다리에서 기다린다 (WC → 준PO 3위 → PO 2위 → 한국시리즈 1위 → 끝)
 void Advance(League& league)
 {
-    if (league.phase == 1 && league.series.size() >= 2 && league.series[0].Done() && league.series[1].Done()) {
-        const int a = league.series[0].Winner();
-        const int b = league.series[1].Winner();
-        const auto rank = [&league](int t) { return std::find(league.standing.begin(), league.standing.end(), t) - league.standing.begin(); };
-        LeagueSeries f;
-        f.high = rank(a) < rank(b) ? a : b;
-        f.low = f.high == a ? b : a;
-        f.need = 3;
-        league.series.push_back(f);
-        league.phase = 2;
+    const std::size_t at = static_cast<std::size_t>(league.phase - 1);
+    if (league.phase < 1 || league.phase >= kLeagueDone || league.series.size() <= at || !league.series[at].Done()) {
+        return;
     }
-    else if (league.phase == 2 && league.series.size() >= 3 && league.series[2].Done()) {
-        league.phase = 3;
+    if (league.phase == 4) {
+        league.phase = kLeagueDone;
+        return;
     }
+    LeagueSeries next{league.standing[static_cast<std::size_t>(3 - league.phase)], league.series[at].Winner(), league.phase == 3 ? 3 : 2};
+    league.series.push_back(next);
+    ++league.phase;
 }
 
 bool StillIn(const League& league)
@@ -224,19 +236,15 @@ bool StillIn(const League& league)
 
 int PlaceOf(const League& league, int team)
 {
-    if (league.series.size() >= 3 && league.series[2].Done()) {
-        if (league.series[2].Winner() == team) {
+    if (league.series.size() >= 4 && league.series[3].Done()) {
+        if (league.series[3].Winner() == team) {
             return 1;
         }
-        if (league.series[2].Loser() == team) {
-            return 2;
-        }
-        const int l0 = league.series[0].Loser();
-        const int l1 = league.series[1].Loser();
-        if (team == l0 || team == l1) {
-            const auto rank = [&league](int t) { return std::find(league.standing.begin(), league.standing.end(), t) - league.standing.begin(); };
-            const int other = team == l0 ? l1 : l0;
-            return rank(team) < rank(other) ? 3 : 4;
+        // 한국시리즈 진 팀 2위, PO 3위, 준PO 4위, 와일드카드 5위
+        for (int i = 3; i >= 0; --i) {
+            if (league.series[static_cast<std::size_t>(i)].Loser() == team) {
+                return 5 - i;
+            }
         }
     }
     const auto it = std::find(league.standing.begin(), league.standing.end(), team);
@@ -368,7 +376,7 @@ std::optional<LeagueMatch> NextLeagueMatch(const League& league)
         }
         return std::nullopt;
     }
-    if (league.phase >= 3) {
+    if (league.phase >= kLeagueDone) {
         return std::nullopt;
     }
     const auto [from, to] = PhaseSeries(league.phase);
@@ -526,9 +534,7 @@ Result<LeagueOutcome> FinishLeagueGame(Club& club, const LeagueSim& sim, const m
             league.standing = LeagueStanding(league);
             league.phase = 1;
             league.series.clear();
-            const auto& st = league.standing;
-            league.series.push_back(LeagueSeries{st[0], st[3], 2});
-            league.series.push_back(LeagueSeries{st[1], st[2], 2});
+            league.series.push_back(WildCard(league.standing));
         }
     }
     else {
@@ -539,13 +545,13 @@ Result<LeagueOutcome> FinishLeagueGame(Club& club, const LeagueSim& sim, const m
         Advance(league);
     }
     // 내가 떨어졌으면 남은 포스트시즌은 모두 자동으로
-    for (int guard = 0; league.phase >= 1 && league.phase < 3 && !StillIn(league) && guard < 64; ++guard) {
+    for (int guard = 0; league.phase >= 1 && league.phase < kLeagueDone && !StillIn(league) && guard < 64; ++guard) {
         if (auto s = PlayPostDay(league, club, sim, false); !s) {
             return s.GetError();
         }
         Advance(league);
     }
-    if (league.phase >= 3) {
+    if (league.phase >= kLeagueDone) {
         out.finished = true;
         out.place = league.place = PlaceOf(league, 0);
         out.finish = LeaguePrize(league.length, league.place);

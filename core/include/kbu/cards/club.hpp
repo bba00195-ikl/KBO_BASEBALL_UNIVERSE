@@ -140,6 +140,7 @@ struct LeagueSeries
     int high = 0;
     int low = 0;
     int need = 2;
+    int bonus = 0;  // 순위가 높은 팀이 안고 시작하는 승 (와일드카드 4위 1승). highWins 에 이미 들어 있다
     int highWins = 0;
     int lowWins = 0;
     int played = 0; // 무승부 포함 친 경기 수
@@ -158,10 +159,10 @@ struct League
     std::vector<LeagueTeam> teams;
     std::vector<LeagueGame> schedule;
     int round = 0; // 정규시즌에서 다음에 칠 라운드
-    int phase = 0; // 0 정규시즌, 1 준결승, 2 결승, 3 끝
+    int phase = 0; // 0 정규시즌, 1 와일드카드, 2 준플레이오프, 3 플레이오프, 4 한국시리즈, 5 끝 (kLeagueDone)
     std::vector<int> standing; // 정규시즌 최종 순위 (팀 번호, 1위부터). 정규시즌이 끝나면 채운다
-    std::vector<LeagueSeries> series; // 준결승 2개, 결승 1개
-    int place = 0; // 최종 순위 (1 우승, 2 준우승, 3·4 준결승 탈락, 5~ 정규시즌 순위)
+    std::vector<LeagueSeries> series; // 단계마다 하나: 와일드카드 · 준플레이오프 · 플레이오프 · 한국시리즈
+    int place = 0; // 최종 순위 (1 우승, 2 준우승, 3 PO 탈락, 4 준PO 탈락, 5 와일드카드 탈락, 6~ 정규시즌 순위)
 };
 
 struct Club

@@ -225,13 +225,13 @@ Status QuickSell(const Catalog& catalog, Club& club, std::string_view cardId, in
         return MakeError(ErrorCode::InvalidArgument, "팔 카드가 모자람: " + std::string(cardId));
     }
     if (!card->sellable) {
-        return MakeError(ErrorCode::RuleViolation, "보상 카드는 팔 수 없음");
+        return MakeError(ErrorCode::RuleViolation, "보상 카드는 판매할 수 없습니다");
     }
     const Lineup& l = club.lineup;
     auto In = [&](const auto& list) { return std::find(list.begin(), list.end(), card->id) != list.end(); };
     const bool used = In(l.order) || In(l.bench) || In(l.rotation) || In(l.bullpen);
     if (used && have->second - count < 1) {
-        return MakeError(ErrorCode::RuleViolation, "편성에 든 카드는 마지막 한 장을 팔 수 없음");
+        return MakeError(ErrorCode::RuleViolation, "편성에 든 카드는 마지막 한 장을 판매할 수 없습니다");
     }
     have->second -= count;
     if (have->second == 0) {

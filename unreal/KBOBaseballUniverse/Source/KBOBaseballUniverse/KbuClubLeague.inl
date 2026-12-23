@@ -49,7 +49,8 @@ TSharedRef<SWidget> SKbuUi::ClubLeague()
 		TSharedRef<SVerticalBox> Rules = SNew(SVerticalBox);
 		for (const FString& Rule_ : {
 				 FString::Printf(TEXT("나와 AI 9팀, 10팀 리그입니다. AI 팀 점수는 내 팀(%.1f)의 -4 ~ +4 에 맞춥니다."), Score),
-				 FString(TEXT("정규시즌 상위 4팀이 포스트시즌에 나갑니다. 준결승 3판 2선승, 결승 5판 3선승.")),
+				 FString(TEXT("정규시즌 상위 5팀이 KBO처럼 사다리로 올라갑니다. 와일드카드는 4위가 1승을 안고 시작해 4위는 1승, 5위는 2승이 필요합니다.")),
+				 FString(TEXT("준플레이오프(3위)와 플레이오프(2위)는 3판 2선승, 한국시리즈(1위)는 5판 3선승입니다.")),
 				 FString(TEXT("선발은 5명이 돌아가고, 불펜은 많이 던지면 다음 경기를 쉽니다.")),
 				 FString::Printf(TEXT("경기마다 이기면 코인 %s · XP %s, 지면 코인 %s · XP %s (자동 결과는 코인 절반)."), *FText::AsNumber(Win.coins).ToString(), *FText::AsNumber(Win.xp).ToString(), *FText::AsNumber(Lose.coins).ToString(), *FText::AsNumber(Lose.xp).ToString()),
 				 FString(TEXT("경기와 경기 사이에 저장되어, 게임을 꺼도 이어서 합니다."))})
@@ -59,7 +60,7 @@ TSharedRef<SWidget> SKbuUi::ClubLeague()
 				+ SHorizontalBox::Slot().FillWidth(1.0f)[Wrap(Rule_, 18, Hex(0x3A4656))]];
 		}
 		TSharedRef<SVerticalBox> Prizes = SNew(SVerticalBox);
-		const TPair<int32, const TCHAR*> PlaceRows[] = {{1, TEXT("우승")}, {2, TEXT("준우승")}, {3, TEXT("4강")}, {5, TEXT("5위 이하")}};
+		const TPair<int32, const TCHAR*> PlaceRows[] = {{1, TEXT("우승")}, {2, TEXT("준우승")}, {3, TEXT("3~5위")}, {6, TEXT("6위 이하")}};
 		for (const auto& [Place, Label] : PlaceRows)
 		{
 			const auto P = kbu::cards::LeaguePrize(Len, Place);
@@ -98,7 +99,7 @@ TSharedRef<SWidget> SKbuUi::ClubLeague()
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)[ClubDeed(TEXT("리그 시작"), Start, TEXT("club_league_start"), true, false, FString::Printf(TEXT("%d경기 · %d이닝"), Len, Inn), 70.0f)]);
 		const TSharedRef<SWidget> Right = ClubPanel(SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("최종 순위 보상"), 28, KbuInk, true)]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 20)[Text(Len == 18 ? TEXT("18경기 리그는 팩 수와 XP 가 7경기의 두 배") : TEXT("리그가 끝나면 바로 받습니다"), 16, Hex(0x5B6878))]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 20)[Text(Len == 18 ? TEXT("18경기 리그는 팩과 XP가 7경기의 두 배") : TEXT("리그가 끝나면 바로 받습니다"), 16, Hex(0x5B6878))]
 			+ SVerticalBox::Slot().AutoHeight()[Prizes], FMargin(36, 30), true);
 		return Full(SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.0f)[Left]
@@ -155,8 +156,8 @@ TSharedRef<SWidget> SKbuUi::ClubLeague()
 		}
 	}
 	const FString Sub = L.finished ? FString::Printf(TEXT("%d경기 · %d이닝 · 끝"), L.length, L.innings)
-		: L.phase == 0 ? FString::Printf(TEXT("%d / %d라운드 · %d이닝 · 상위 4팀 포스트시즌"), FMath::Min(L.round + 1, L.length), L.length, L.innings)
-		: FString::Printf(TEXT("%d경기 · %d이닝 · 포스트시즌 %s"), L.length, L.innings, L.phase == 1 ? TEXT("준결승") : TEXT("결승"));
+		: L.phase == 0 ? FString::Printf(TEXT("%d / %d라운드 · %d이닝 · 상위 5팀 포스트시즌"), FMath::Min(L.round + 1, L.length), L.length, L.innings)
+		: FString::Printf(TEXT("%d경기 · %d이닝 · 포스트시즌 %s"), L.length, L.innings, ClubStageName(L.phase - 1));
 	const TSharedRef<SWidget> Left = ClubPanel(SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 16)[SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom)[Text(L.phase == 0 ? TEXT("정규시즌 순위") : TEXT("정규시즌 최종 순위"), 26, KbuInk, true)]
@@ -182,7 +183,8 @@ TSharedRef<SWidget> SKbuUi::ClubLeague()
 		if (M->postseason)
 		{
 			const kbu::cards::LeagueSeries& S = L.series[static_cast<size_t>(M->series)];
-			Series = FString::Printf(TEXT("시리즈 %d승 %d패 · %d승 먼저"), S.high == 0 ? S.highWins : S.lowWins, S.high == 0 ? S.lowWins : S.highWins, S.need);
+			const int32 MyW = S.high == 0 ? S.highWins : S.lowWins;
+			Series = FString::Printf(TEXT("시리즈 %d승 %d패 · %d승 더 하면 %s"), MyW, S.high == 0 ? S.lowWins : S.highWins, FMath::Max(1, S.need - MyW), M->series >= 3 ? TEXT("우승") : TEXT("다음 단계 진출"));
 		}
 		auto Logo = [this, Data](const FString& Org) -> TSharedRef<SWidget>
 		{
@@ -251,7 +253,7 @@ TSharedRef<SWidget> SKbuUi::ClubLeague()
 			const bool bDone = S.Done();
 			const bool bMine = S.high == 0 || S.low == 0;
 			Below->AddSlot().AutoHeight().Padding(0, 0, 0, 8)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(bMine ? Hex(KbuYellow) : FLinearColor::Transparent).Padding(3)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(0xECEFF3)).Padding(FMargin(16, 8))[SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 4)[Text(FString::Printf(TEXT("%s · %d승 먼저%s"), I < 2 ? TEXT("준결승") : TEXT("결승"), S.need, bDone ? TEXT(" · 끝") : TEXT("")), 14, Dim, true)]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 4)[Text(FString::Printf(TEXT("%s · %s%s"), ClubStageName(I), S.bonus > 0 ? TEXT("4위 1승 안고 시작") : S.need >= 3 ? TEXT("5판 3선승") : TEXT("3판 2선승"), bDone ? TEXT(" · 끝") : TEXT("")), 14, Dim, true)]
 				+ SVerticalBox::Slot().AutoHeight()[Side_(S.high, S.highWins, bDone && S.Winner() == S.high)]
 				+ SVerticalBox::Slot().AutoHeight()[Side_(S.low, S.lowWins, bDone && S.Winner() == S.low)]]]];
 		}

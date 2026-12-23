@@ -51,6 +51,7 @@ struct FKbuPlaySettings
 	EKbuBatKind Bat = EKbuBatKind::Timing;
 	double Slow = 1.0;      // 타격 때 공을 몇 배 느리게 보여 줄지 (1, 1.5, 2)
 	double LatencyMs = 0.0; // 화면 지연 보정: 원격 화면으로 할 때 그만큼 일찍 친 것으로 본다
+	double Ease = 1.0;      // 난이도: 타이밍·커서·미터 오차에 곱한다 (1 = 올스타, 작을수록 너그럽다. 카드 모드 docs/31 §7.3)
 };
 
 // 사람이 직접 한 투구·스윙의 솜씨 (연습 화면)

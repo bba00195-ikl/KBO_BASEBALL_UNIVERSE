@@ -18,6 +18,9 @@ if (-not (Get-Command cl -ErrorAction SilentlyContinue)) {
     Enter-VsDevShell -VsInstallPath $vsPath -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64' | Out-Null
 }
 
+# cl 이 한국어로 "참고: 포함 파일:" 을 찍으면 ninja 가 헤더 의존성을 못 읽어 헤더를 바꿔도 다시 컴파일하지 않는다. 영어로 찍게 한다
+$env:VSLANG = '1033'
+
 Push-Location $PSScriptRoot
 try {
     cmake --preset $Preset

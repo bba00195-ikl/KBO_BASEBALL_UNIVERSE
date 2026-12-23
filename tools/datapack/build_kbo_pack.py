@@ -67,9 +67,16 @@ TRANSLATE_EXCLUDE = {"하인즈"}
 # 구단 명단에서 빠졌지만 게임에 무소속(자유계약) 선수로 남기는 외국인 (사용자 지시 2026-12-18)
 FREE_AGENT_FOREIGN = {("NC", "블레인")}
 # 멀티 포지션: (구단, 이름) → {추가 포지션: 주 포지션 수비 대비 차이} (사용자 지시 2026-12-18: 줄리엔 1루·2루)
-MULTI_POS = {("NC", "줄리엔"): {"1B": 0}}
+# 2026-12-23: 고승민 SS→LF, 노진혁 LF→SS, 조세진 CF 추가, KT 이정훈 C 추가, 포수 중 박세혁·김재성만 1B 유지
+MULTI_POS = {("NC", "줄리엔"): {"1B": 0}, ("LT", "고승민"): {"LF": 6}, ("LT", "노진혁"): {"SS": 8},
+             ("LT", "조세진"): {"CF": 7}, ("KT", "이정훈"): {"C": 10}, ("SS", "박세혁"): {"1B": 14},
+             ("SS", "김재성"): {"1B": 14}}
+# 멀티 포지션 빼기 (사용자 지시 2026-12-23)
+DROP_POS = {("LT", "고승민"): ["SS"], ("LT", "노진혁"): ["LF"], ("LT", "전준우"): ["RF"]}
+# 주 포지션 수비 값 맞바꾸기: 김세민은 3루가 주 포지션 (사용자 지시 2026-12-23)
+SWAP_POS = {("LT", "김세민"): ("SS", "3B")}
 # 주 포지션 지정 (사용자 지시 2026-12-18: 줄리엔은 1루수 기준, 2루는 보조)
-PRIMARY_POS = {("NC", "줄리엔"): "1B"}
+PRIMARY_POS = {("NC", "줄리엔"): "1B", ("LT", "전준우"): "DH", ("LT", "김세민"): "3B"}
 # 기록 없는 신인 개별 보정 (사용자 지시 2026-12-18: 이호민 낮추고 박근서 올림)
 ROOKIE_ADJ = {("HT", "이호민"): -5.0, ("LT", "박근서"): 5.0}
 # 타격 능력치 개별 보정 (사용자 지시 2026-12-18: 데이비슨 삼진 많아 컨택 과소 → +7)
@@ -814,6 +821,8 @@ class Builder:
                "RF": ["LF"], "C": ["1B"]}.get(primary, [])
         for a in alt:
             positions.setdefault(a, clamp(core - 14, 25, 85))
+        if primary == "C":  # 포수는 멀티 포지션 없음 (사용자 지시 2026-12-23, 예외는 MULTI_POS 로 되살린다)
+            positions = {"C": positions["C"]}
         positions["DH"] = 60
         quality = (con + pw + eye) / 3 - 50
         return b, positions, primary, throws, bats, quality, pa
@@ -1293,6 +1302,11 @@ def adjust_2026(players):
             main = p["positions"][p["primaryPosition"]]
             for pos, gap in MULTI_POS[key].items():
                 p["positions"][pos] = max(p["positions"].get(pos, 0), main - gap)
+        for pos in DROP_POS.get(key, []):
+            p["positions"].pop(pos, None)
+        if key in SWAP_POS:
+            a, c = SWAP_POS[key]
+            p["positions"][a], p["positions"][c] = p["positions"][c], p["positions"][a]
         for a, dv in BAT_ADJ.get(key, {}).items():
             p["batting"][a] = max(20, min(99, p["batting"][a] + dv))
         if key in PIT_ADJ and p.get("pitching"):

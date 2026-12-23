@@ -653,6 +653,26 @@ def fit_to_ovr(p, target, curve):
     return q, o, hi
 
 
+# 레전드 카드 멀티 포지션 빼기: (시리즈, 이름) → 뺄 포지션 (사용자 지시 2026-12-23)
+LEGEND_DROP_POS = {("captain", "조성환"): ["SS", "1B"], ("original82", "김용철"): ["SS"]}
+
+
+# 카드별 포지션 지정: (시리즈, 이름) → (주 포지션, 포지션 수비 값) (사용자 지시 2026-12-23, 라이브 카드는 건드리지 않음)
+CARD_POS = {
+    ("captain", "모창민"): ("1B", {"1B": 67, "3B": 53, "DH": 60}),
+    ("original82", "백인천"): ("DH", {"DH": 61, "LF": 66, "1B": 52}),
+    ("original82", "김유동"): ("DH", {"DH": 62, "LF": 60, "RF": 60}),
+    ("original82", "김봉연"): ("1B", {"1B": 66, "DH": 60}),
+    ("collection", "이승엽"): ("1B", {"1B": 73, "DH": 60}),
+    ("collection", "김성한"): ("1B", {"1B": 71, "DH": 60}),
+    ("newuniform27", "홍창기"): ("RF", {"RF": 74, "CF": 67, "DH": 60}),
+    ("newuniform27", "페어차일드"): ("CF", {"CF": 67, "LF": 53, "RF": 53, "DH": 60}),
+    ("newuniform27", "하인즈"): ("LF", {"LF": 62, "RF": 48, "DH": 60}),
+    ("newuniform27", "줄리엔"): ("1B", {"1B": 65, "DH": 60}),
+    ("newuniform27", "구자욱"): ("LF", {"LF": 77, "RF": 73, "DH": 60}),
+}
+
+
 def legend_cards(curve, ids):
     raw26 = [p for p in load(RAW / "players.json") if "error" not in p]
     b = bk.Builder(raw26, load(RAW / "defense.json"))
@@ -683,6 +703,8 @@ def legend_cards(curve, ids):
             if pos == "지명타자":  # 기록 페이지에 수비 자리가 없어 내야로 잡히는 것을 막는다
                 p["primaryPosition"] = "DH"
                 p["positions"] = dict(positions, DH=max(positions.get("DH", 0), max(positions.values())))
+            for k in LEGEND_DROP_POS.get((series, name), []):  # 사용자 지시 2026-12-23
+                p["positions"].pop(k, None)
         if rawp["kind"] == "P":
             if name not in LEGEND_ARSENAL:
                 raise SystemExit(f"레전드 구종표 없음: {name}")
@@ -820,6 +842,10 @@ def main():
     newu, notes2 = new_uniform_cards(players, teams, curve)
     notes += notes2
     cards = live + legends + newu
+    for c in cards:
+        if (c["series"], c["nameKo"]) in CARD_POS:
+            c["primaryPosition"], pos = CARD_POS[(c["series"], c["nameKo"])]
+            c["positions"] = dict(pos)
     seen = set()
     for c in cards:
         if c["cardId"] in seen:

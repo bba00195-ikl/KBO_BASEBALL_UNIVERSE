@@ -57,6 +57,7 @@ FKbuPlaySettings UKbuSession::PlaySettings() const
 	S.Bat = static_cast<EKbuBatKind>(FMath::Clamp(BatKind, 0, 2));
 	S.Slow = Slow[FMath::Clamp(SlowIndex, 0, 2)];
 	S.LatencyMs = FMath::Clamp(LatencyMs, 0, 300);
+	S.Ease = FMath::Clamp(Ease, 0.25, 2.0);
 	return S;
 }
 

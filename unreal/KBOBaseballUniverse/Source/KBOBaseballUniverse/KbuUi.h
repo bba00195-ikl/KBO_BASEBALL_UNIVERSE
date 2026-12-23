@@ -404,6 +404,7 @@ private:
 		bool bWon = false;
 		bool bTie = false;
 		bool bAuto = false;
+		FString Level; // 직접 플레이 난이도 이름 (아니면 비움)
 		bool bChallenge = false;
 		bool bLeague = false;
 		bool bLeagueEnd = false; // 이 경기로 리그가 끝났다

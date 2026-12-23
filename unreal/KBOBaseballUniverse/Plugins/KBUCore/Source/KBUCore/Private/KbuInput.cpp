@@ -500,7 +500,7 @@ void FKbuInput::SubmitPitch(double Quality)
 	H.decision.arsenalIndex = static_cast<decltype(H.decision.arsenalIndex)>(Arsenal);
 	H.decision.targetX = Cursor.X;
 	H.decision.targetZ = Cursor.Y;
-	H.input.meterQuality = FMath::Clamp(Quality, 0.0, 1.0);
+	H.input.meterQuality = FMath::Clamp(1.0 - (1.0 - FMath::Clamp(Quality, 0.0, 1.0)) * Settings.Ease, 0.0, 1.0); // 난이도: 미터 오차 배율
 	H.input.fullEffort = bFullEffort;
 	Meter = EMeter::Done;
 	++Done.Pitches;
@@ -596,7 +596,7 @@ void FKbuInput::SubmitSwing(SwingChoice Choice, double TimingMs)
 	HumanSwing H;
 	H.choice = Choice;
 	H.input.type = static_cast<kbu::match::SwingType>(SwingType);
-	H.input.timingMs = TimingMs;
+	H.input.timingMs = TimingMs * Settings.Ease; // 난이도: 타이밍 오차 배율 (솜씨 기록은 실제 오차)
 	if (Choice == SwingChoice::Bunt)
 	{
 		H.input.buntDir = BuntDir();
@@ -613,8 +613,8 @@ void FKbuInput::SubmitSwing(SwingChoice Choice, double TimingMs)
 			const bool bZone = Settings.Bat == EKbuBatKind::Zone;
 			const double X = bZone ? (ZoneGuess - 1) * P.zone.halfWidthCm * 2.0 / 3.0 : Cursor.X; // 존 타격은 높이를 보지 않는다
 			H.input.hasCursor = true;
-			H.input.cursorDxCm = FMath::Clamp(X - P.pitch.plateX, -80.0, 80.0);
-			H.input.cursorDzCm = bZone ? 0.0 : FMath::Clamp(Cursor.Y - P.pitch.plateZ, -80.0, 80.0);
+			H.input.cursorDxCm = FMath::Clamp((X - P.pitch.plateX) * Settings.Ease, -80.0, 80.0);
+			H.input.cursorDzCm = bZone ? 0.0 : FMath::Clamp((Cursor.Y - P.pitch.plateZ) * Settings.Ease, -80.0, 80.0);
 		}
 	}
 	bSwingDone = true;

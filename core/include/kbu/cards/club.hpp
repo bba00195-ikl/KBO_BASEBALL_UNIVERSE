@@ -173,6 +173,7 @@ struct Club
     std::uint64_t seed = 0;
     std::int64_t coins = 0;
     std::int64_t xp = 0;
+    int difficulty = 2; // 직접 플레이 난이도: 0 루키, 1 베테랑, 2 올스타, 3 명예의 전당, 4 레전드 (club_game.hpp)
     std::int64_t opened = 0; // 지금까지 연 팩 수 (팩 결과 시드)
     std::map<std::string, int, std::less<>> owned; // 카드 id → 장수
     std::map<std::string, int, std::less<>> packs; // 아직 안 연 팩 (normal → 10)

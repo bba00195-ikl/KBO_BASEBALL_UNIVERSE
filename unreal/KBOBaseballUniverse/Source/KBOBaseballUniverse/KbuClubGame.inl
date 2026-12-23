@@ -32,6 +32,9 @@ FString ClubPrizeKo(const kbu::cards::Prize& P)
 
 namespace
 {
+// 난이도 한 줄 설명 (kbu::cards::DifficultyEase 와 맞춘다)
+const TCHAR* const ClubLevelNote[] = {TEXT("타이밍·조준을 크게 봐 줍니다"), TEXT("조금 봐 줍니다"), TEXT("기본 판정"), TEXT("조금 엄격합니다"), TEXT("가장 엄격합니다")};
+
 FString ClubTeamName(const FString& Org)
 {
 	for (int32 I = 0; I < UE_ARRAY_COUNT(ClubTeamIds); ++I)
@@ -208,8 +211,11 @@ void SKbuUi::ClubPlay(int32 How)
 	{
 		Next = MakeShared<FKbuMatch>(Core.ToSharedRef(), std::move(Game.Value().pack), &Rules);
 	}
-	auto Leave = [this, Kind, Org, Stage, bAuto, Pre, PreBox, Title, OppName, bLeague, bMineHome, Core](FKbuMatch& M)
+	const bool bDirect = How == 0; // 직접 플레이만 난이도 (입력 허용 폭·XP 배율)
+	const FString Level = UTF8_TO_TCHAR(kbu::cards::DifficultyName(Mine.difficulty));
+	auto Leave = [this, Kind, Org, Stage, bAuto, bDirect, Level, Pre, PreBox, Title, OppName, bLeague, bMineHome, Core](FKbuMatch& M)
 	{
+		Session->Ease = 1.0;
 		kbu::match::GameSummary S;
 		bool bOk = false;
 		if (Pre)
@@ -235,7 +241,7 @@ void SKbuUi::ClubPlay(int32 How)
 		if (bLeague) // 순위·시리즈·같은 날 다른 경기·리그 끝 보상까지
 		{
 			const kbu::cards::LeagueSim Sim{Core->Pack, *Run.Cat, *Core->Rules, Core->Params};
-			auto Got = kbu::cards::FinishLeagueGame(*Run.Mine, Sim, S, bAuto);
+			auto Got = kbu::cards::FinishLeagueGame(*Run.Mine, Sim, S, bAuto, bDirect);
 			if (!Got)
 			{
 				Session->Message = KbuToFString(Got.GetError().message);
@@ -274,7 +280,7 @@ void SKbuUi::ClubPlay(int32 How)
 		}
 		else
 		{
-			O.Reward = kbu::cards::FinishGame(*Run.Mine, Kind, Org, Stage, bWon, bAuto);
+			O.Reward = kbu::cards::FinishGame(*Run.Mine, Kind, Org, Stage, bWon, bAuto, bDirect);
 		}
 		O.bWon = bWon;
 		O.bMineHome = bMineHome;
@@ -305,6 +311,7 @@ void SKbuUi::ClubPlay(int32 How)
 		O.Their = TheirRuns;
 		O.Innings = S.innings;
 		O.bAuto = bAuto;
+		O.Level = bDirect ? Level : FString();
 		O.Title = Title;
 		O.Opp = OppName;
 		O.Stage = Stage;
@@ -324,6 +331,7 @@ void SKbuUi::ClubPlay(int32 How)
 		ClubPage = 7;
 		bAnew = true;
 	};
+	Session->Ease = bDirect ? kbu::cards::DifficultyEase(Mine.difficulty) : 1.0;
 	Session->StartClubMatch(Next.ToSharedRef(), How == 0 ? 1 : 2, bAuto ? nullptr : &Setup, Leave);
 }
 
@@ -585,7 +593,14 @@ TSharedRef<SWidget> SKbuUi::ClubPrep()
 	Reward->AddSlot().FillWidth(1.0f).VAlign(VAlign_Center)[SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[Text(bFirst ? TEXT("이기면 · 이 단계 첫 승리") : TEXT("이기면"), 15, Dim, true)]
 		+ SVerticalBox::Slot().AutoHeight()[Text(ClubRewardLine(Win), 28, KbuInk, true)]
-		+ SVerticalBox::Slot().AutoHeight()[Text(FString::Printf(TEXT("지면 %s · 자동 결과는 코인 절반"), *ClubRewardLine(Lose)), 15, Dim)]];
+		+ SVerticalBox::Slot().AutoHeight()[Text(FString::Printf(TEXT("지면 %s · 자동 결과는 코인 절반"), *ClubRewardLine(Lose)), 15, Dim)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 0)[Text(FString::Printf(TEXT("직접 플레이 XP ×%.2f · %s"), kbu::cards::DifficultyXpMult(Mine.difficulty), ClubLevelNote[FMath::Clamp(Mine.difficulty, 0, 4)]), 15, Dim, true)]];
+	TArray<FString> Levels;
+	for (int32 I = 0; I < kbu::cards::kDifficulties; ++I)
+	{
+		Levels.Add(UTF8_TO_TCHAR(kbu::cards::DifficultyName(I)));
+	}
+	const TSharedRef<SWidget> Level = Spin(TEXT("난이도"), Levels, Mine.difficulty, [this](int32 I) { ClubRun().Mine->difficulty = I; ClubKeep(); Session->Touch(); }, false, 170);
 	Pane = 0.0f;
 	Mist = 0.9f;
 	return Full(SNew(SVerticalBox)
@@ -598,6 +613,7 @@ TSharedRef<SWidget> SKbuUi::ClubPrep()
 			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Top)[Team(bHome ? TEXT("상대 · 원정 (AI)") : TEXT("상대 · 홈 (AI)"), false, OppName, ClubOppTeam, ClubOpp->score, ClubOpp->lineup, OppSlot)]]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 20, 0, 0)[SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[ClubPanel(Reward, FMargin(26, 14))]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(26, 0, 0, 0)[Level]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(26, 0, 12, 0)[ClubDeed(TEXT("직접 플레이"), [this] { ClubPlay(0); }, TEXT("club_play_0"), true, true, TEXT("치고 던지기"), 72.0f)]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 12, 0)[ClubDeed(TEXT("관전"), [this] { ClubPlay(1); }, TEXT("club_play_1"), false, false, TEXT("AI 끼리 3D 로"), 72.0f)]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[ClubDeed(TEXT("자동 결과"), [this] { ClubPlay(2); }, TEXT("club_play_2"), false, false, TEXT("바로 끝내기 · 코인 절반"), 72.0f)]]);
@@ -751,7 +767,7 @@ TSharedRef<SWidget> SKbuUi::ClubResult()
 	Got->AddSlot().AutoHeight()[Text(TEXT("받은 것"), 26, KbuInk, true)];
 	Got->AddSlot().AutoHeight().Padding(0, 14, 0, 0)[SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().FillWidth(1.0f)[ClubStat(TEXT("코인"), TEXT("+") + FText::AsNumber(O.Reward.coins).ToString(), 42)]
-		+ SHorizontalBox::Slot().FillWidth(1.0f)[ClubStat(TEXT("XP"), TEXT("+") + FText::AsNumber(O.Reward.xp).ToString(), 42)]];
+		+ SHorizontalBox::Slot().FillWidth(1.0f)[ClubStat(O.Reward.difficultyXp > 0 ? FString::Printf(TEXT("XP · %s +%s"), *O.Level, *FText::AsNumber(O.Reward.difficultyXp).ToString()) : FString(TEXT("XP")), TEXT("+") + FText::AsNumber(O.Reward.xp).ToString(), 42)]];
 	if (!O.Reward.pack.empty())
 	{
 		Got->AddSlot().AutoHeight().Padding(0, 16, 0, 0)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(0xECEFF3)).Padding(FMargin(16, 10))[SNew(SHorizontalBox)

@@ -24,8 +24,8 @@
    "role": "fielder",
    "primaryPosition": "LF",
    "positions": {
-    "LF": 57,
-    "RF": 43,
+    "LF": 77,
+    "RF": 73,
     "DH": 60
    },
    "throws": "R",
@@ -88,7 +88,6 @@
    "positions": {
     "RF": 74,
     "CF": 67,
-    "LF": 60,
     "DH": 60
    },
    "throws": "R",
@@ -386,10 +385,11 @@
    "tier": "epic",
    "tierKo": "에픽",
    "role": "fielder",
-   "primaryPosition": "RF",
+   "primaryPosition": "CF",
    "positions": {
-    "RF": 67,
+    "CF": 67,
     "LF": 53,
+    "RF": 53,
     "DH": 60
    },
    "throws": "R",
@@ -1217,10 +1217,10 @@
    "tier": "epic",
    "tierKo": "에픽",
    "role": "fielder",
-   "primaryPosition": "RF",
+   "primaryPosition": "LF",
    "positions": {
-    "RF": 62,
-    "LF": 48,
+    "LF": 62,
+    "RF": 48,
     "DH": 60
    },
    "throws": "R",
@@ -1586,8 +1586,6 @@
    "role": "fielder",
    "primaryPosition": "1B",
    "positions": {
-    "2B": 65,
-    "SS": 51,
     "1B": 65,
     "DH": 60
    },
@@ -1831,7 +1829,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 68,
-    "1B": 54,
     "DH": 60
    },
    "throws": "R",

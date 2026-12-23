@@ -136,3 +136,36 @@ TEST(Cards_Game, RewardsAndProgress)
 }
 
 } // namespace
+
+// 난이도: 직접 플레이만 XP 배율, 자동 결과·관전은 그대로, 저장하고 다시 읽어도 남는다
+TEST(Cards_Game, DifficultyRaisesDirectXp)
+{
+    EXPECT_EQ(std::string(DifficultyName(0)), "루키");
+    EXPECT_EQ(std::string(DifficultyName(4)), "레전드");
+    EXPECT_DOUBLE_EQ(DifficultyEase(2), 1.0); // 올스타 = 지금 판정
+    EXPECT_LT(DifficultyEase(0), DifficultyEase(4));
+    for (int d = 1; d < kDifficulties; ++d) {
+        EXPECT_GE(DifficultyXpMult(d), DifficultyXpMult(d - 1));
+    }
+    auto made = StartClub(E().catalog, "kbo:team_kia", "시험", 0x18212B, "kbo:stadium_gwangju", 3);
+    ASSERT_TRUE(made.Ok());
+    Club club = made.Value();
+    EXPECT_EQ(club.difficulty, 2);
+    club.difficulty = 4;
+    const auto base = RewardFor(GameKind::Quick, true, false, false, 0);
+    const auto watched = FinishGame(club, GameKind::Quick, "", 0, true, false, false);
+    EXPECT_EQ(watched.xp, base.xp);
+    EXPECT_EQ(watched.difficultyXp, 0);
+    const auto played = FinishGame(club, GameKind::Quick, "", 0, true, false, true);
+    EXPECT_EQ(played.xp, static_cast<std::int64_t>(std::llround(base.xp * DifficultyXpMult(4))));
+    EXPECT_EQ(played.difficultyXp, played.xp - base.xp);
+    const auto autoGame = FinishGame(club, GameKind::Quick, "", 0, true, true, true);
+    EXPECT_EQ(autoGame.difficultyXp, 0);
+
+    const auto file = std::filesystem::temp_directory_path() / "kbu_club_difficulty.kbc";
+    ASSERT_TRUE(SaveClub(file, club).Ok());
+    auto back = LoadClub(file);
+    ASSERT_TRUE(back.Ok());
+    EXPECT_EQ(back.Value().difficulty, 4);
+    std::filesystem::remove(file);
+}

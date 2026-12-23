@@ -1305,7 +1305,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 63,
-    "1B": 49,
     "DH": 60
    },
    "throws": "R",
@@ -1952,7 +1951,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 56,
-    "1B": 42,
     "DH": 60
    },
    "throws": "R",
@@ -5846,7 +5844,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 63,
-    "1B": 49,
     "DH": 60
    },
    "throws": "R",
@@ -6548,7 +6545,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 59,
-    "1B": 45,
     "DH": 60
    },
    "throws": "R",
@@ -6597,7 +6593,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 62,
-    "1B": 48,
     "DH": 60
    },
    "throws": "R",
@@ -7086,7 +7081,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 61,
-    "1B": 47,
     "DH": 60
    },
    "throws": "R",
@@ -7344,7 +7338,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 67,
-    "1B": 53,
     "DH": 60
    },
    "throws": "R",
@@ -7491,7 +7484,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 64,
-    "1B": 50,
     "DH": 60
    },
    "throws": "R",
@@ -8587,7 +8579,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 64,
-    "1B": 50,
     "DH": 60
    },
    "throws": "R",
@@ -9985,7 +9976,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 61,
-    "1B": 47,
     "DH": 60
    },
    "throws": "R",
@@ -10034,7 +10024,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 60,
-    "1B": 46,
     "DH": 60
    },
    "throws": "R",
@@ -12410,7 +12399,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 64,
-    "1B": 50,
     "DH": 60
    },
    "throws": "R",
@@ -14533,7 +14521,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 61,
-    "1B": 47,
     "DH": 60
    },
    "throws": "R",
@@ -14582,7 +14569,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 59,
-    "1B": 45,
     "DH": 60
    },
    "throws": "R",
@@ -16647,7 +16633,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 58,
-    "1B": 44,
     "DH": 60
    },
    "throws": "R",
@@ -19030,7 +19015,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 66,
-    "1B": 49,
     "DH": 60
    },
    "throws": "R",
@@ -19079,7 +19063,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 65,
-    "1B": 51,
     "DH": 60
    },
    "throws": "R",
@@ -19975,7 +19958,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 62,
-    "1B": 48,
     "DH": 60
    },
    "throws": "R",
@@ -21525,7 +21507,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 64,
-    "1B": 50,
     "DH": 60
    },
    "throws": "R",
@@ -23264,7 +23245,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 60,
-    "1B": 46,
     "DH": 60
    },
    "throws": "R",
@@ -23313,7 +23293,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 57,
-    "1B": 43,
     "DH": 60
    },
    "throws": "R",
@@ -25179,7 +25158,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 64,
-    "1B": 50,
     "DH": 60
    },
    "throws": "R",
@@ -25825,7 +25803,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 61,
-    "1B": 47,
     "DH": 60
    },
    "throws": "R",
@@ -27192,7 +27169,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 58,
-    "1B": 44,
     "DH": 60
    },
    "throws": "R",
@@ -27241,7 +27217,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 61,
-    "1B": 47,
     "DH": 60
    },
    "throws": "R",
@@ -29537,7 +29512,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 60,
-    "1B": 46,
     "DH": 60
    },
    "throws": "R",
@@ -31566,7 +31540,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 63,
-    "1B": 49,
     "DH": 60
    },
    "throws": "R",
@@ -31615,7 +31588,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 63,
-    "1B": 49,
     "DH": 60
    },
    "throws": "R",
@@ -31813,7 +31785,7 @@
     "2B": 65,
     "1B": 62,
     "RF": 59,
-    "SS": 51,
+    "LF": 59,
     "DH": 60
    },
    "throws": "R",
@@ -32010,10 +31982,9 @@
    "tier": "normal",
    "tierKo": "노말",
    "role": "fielder",
-   "primaryPosition": "LF",
+   "primaryPosition": "DH",
    "positions": {
     "LF": 58,
-    "RF": 44,
     "DH": 60
    },
    "throws": "R",
@@ -32115,7 +32086,7 @@
    "positions": {
     "1B": 57,
     "3B": 50,
-    "LF": 43,
+    "SS": 49,
     "DH": 60
    },
    "throws": "R",
@@ -32593,10 +32564,10 @@
    "tier": "normal",
    "tierKo": "노말",
    "role": "fielder",
-   "primaryPosition": "SS",
+   "primaryPosition": "3B",
    "positions": {
-    "SS": 59,
-    "3B": 52,
+    "3B": 59,
+    "SS": 52,
     "2B": 45,
     "DH": 60
    },
@@ -32647,6 +32618,7 @@
    "positions": {
     "RF": 65,
     "LF": 58,
+    "CF": 58,
     "DH": 60
    },
    "throws": "R",
@@ -34577,7 +34549,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 63,
-    "1B": 49,
     "DH": 60
    },
    "throws": "R",
@@ -36148,7 +36119,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 62,
-    "1B": 48,
     "DH": 60
    },
    "throws": "R",
@@ -36197,7 +36167,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 61,
-    "1B": 47,
     "DH": 60
    },
    "throws": "R",
@@ -40570,7 +40539,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 60,
-    "1B": 46,
     "DH": 60
    },
    "throws": "R",
@@ -40619,7 +40587,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 64,
-    "1B": 50,
     "DH": 60
    },
    "throws": "R",
@@ -41015,6 +40982,7 @@
    "primaryPosition": "LF",
    "positions": {
     "LF": 58,
+    "C": 48,
     "RF": 44,
     "DH": 60
    },
@@ -41315,7 +41283,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 59,
-    "1B": 45,
     "DH": 60
    },
    "throws": "R",
@@ -42814,7 +42781,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 58,
-    "1B": 44,
     "DH": 60
    },
    "throws": "R",
@@ -43495,7 +43461,6 @@
    "primaryPosition": "C",
    "positions": {
     "C": 60,
-    "1B": 46,
     "DH": 60
    },
    "throws": "R",

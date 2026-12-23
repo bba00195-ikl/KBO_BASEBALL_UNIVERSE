@@ -282,12 +282,35 @@ GameReward RewardFor(GameKind kind, bool won, bool autoResult, bool firstClear, 
     return r;
 }
 
-GameReward FinishGame(Club& club, GameKind kind, std::string_view orgTeamId, int stage, bool won, bool autoResult)
+const char* DifficultyName(int difficulty)
+{
+    static const char* const kNames[kDifficulties] = {"루키", "베테랑", "올스타", "명예의 전당", "레전드"};
+    return kNames[std::clamp(difficulty, 0, kDifficulties - 1)];
+}
+
+double DifficultyEase(int difficulty)
+{
+    static constexpr double kEase[kDifficulties] = {0.5, 0.75, 1.0, 1.25, 1.5};
+    return kEase[std::clamp(difficulty, 0, kDifficulties - 1)];
+}
+
+double DifficultyXpMult(int difficulty)
+{
+    static constexpr double kMult[kDifficulties] = {1.0, 1.0, 1.1, 1.25, 1.5}; // 초기안: 보상 속도 시험으로 맞춘다
+    return kMult[std::clamp(difficulty, 0, kDifficulties - 1)];
+}
+
+GameReward FinishGame(Club& club, GameKind kind, std::string_view orgTeamId, int stage, bool won, bool autoResult, bool direct)
 {
     const auto it = club.cleared.find(orgTeamId);
     const int before = it == club.cleared.end() ? 0 : it->second;
     const bool first = kind == GameKind::Challenge && won && stage > before;
     GameReward r = RewardFor(kind, won, autoResult, first, stage);
+    if (direct && !autoResult) {
+        const auto boosted = static_cast<std::int64_t>(std::llround(static_cast<double>(r.xp) * DifficultyXpMult(club.difficulty)));
+        r.difficultyXp = boosted - r.xp;
+        r.xp = boosted;
+    }
     club.coins += r.coins;
     club.xp += r.xp;
     if (!r.pack.empty()) {

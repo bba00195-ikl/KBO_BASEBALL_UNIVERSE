@@ -485,7 +485,7 @@ std::vector<int> LeagueStanding(const League& league)
     return order;
 }
 
-Result<LeagueOutcome> FinishLeagueGame(Club& club, const LeagueSim& sim, const match::GameSummary& summary, bool autoResult)
+Result<LeagueOutcome> FinishLeagueGame(Club& club, const LeagueSim& sim, const match::GameSummary& summary, bool autoResult, bool direct)
 {
     League& league = club.league;
     const auto m = NextLeagueMatch(league);
@@ -498,7 +498,7 @@ Result<LeagueOutcome> FinishLeagueGame(Club& club, const LeagueSim& sim, const m
     const int theirRuns = mineHome ? summary.awayRuns : summary.homeRuns;
     // 결과를 반영하기 전에 휴식을 정한다 (FinishGame 이 내 로테이션을 돌리기 전 편성 그대로)
     Apply(league, club, m->away, m->home, summary, sim.pack.players.size(), m->postseason);
-    out.game = FinishGame(club, league.innings < 9 ? GameKind::Quick : GameKind::League, "", 0, mineRuns > theirRuns, autoResult);
+    out.game = FinishGame(club, league.innings < 9 ? GameKind::Quick : GameKind::League, "", 0, mineRuns > theirRuns, autoResult, direct);
     if (!m->postseason) {
         for (std::size_t i = 0; i < league.schedule.size(); ++i) {
             LeagueGame& g = league.schedule[i];

@@ -64,7 +64,7 @@ struct LeagueOutcome
 
 // 내 경기 결과를 넣는다: 순위·시리즈, 투수 휴식, 같은 날 다른 경기 계산, 다음 라운드·포스트시즌·끝. 부르고 나서 저장.
 // summary 는 LeagueSide 로 만든 그 경기의 결과 (투구 수로 휴식을 정한다)
-Result<LeagueOutcome> FinishLeagueGame(Club& club, const LeagueSim& sim, const match::GameSummary& summary, bool autoResult);
+Result<LeagueOutcome> FinishLeagueGame(Club& club, const LeagueSim& sim, const match::GameSummary& summary, bool autoResult, bool direct = false);
 
 // 순위 보상 (끝났을 때 자동으로 준다): 우승 레어 팩 + XP 5,000, 준우승 스페셜 팩 + 3,000, 4강 일반 팩 3 + 2,000,
 // 그 밖 일반 팩 1 + 1,000. 18경기 리그는 팩 수와 XP 두 배

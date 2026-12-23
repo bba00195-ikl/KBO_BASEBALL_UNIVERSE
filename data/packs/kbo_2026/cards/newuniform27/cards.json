@@ -780,7 +780,7 @@
    "acquire": {
     "type": "xpPath",
     "path": 1,
-    "xp": 210000
+    "xp": 200000
    },
    "inCollection": true,
    "sellable": false,
@@ -1443,7 +1443,7 @@
    "acquire": {
     "type": "xpPath",
     "path": 1,
-    "xp": 15000
+    "xp": 22500
    },
    "inCollection": true,
    "sellable": false,

@@ -160,7 +160,7 @@ NEW_UNIFORM = [
     ("페어차일드", "kbo:team_hanwha", None, "새 외국인", 90, {"type": "collection", "collection": "newuniform27", "count": 18}),
     ("수아레즈", "kbo:team_doosan", None, "새 외국인", 89, {"type": "program", "program": "newuniform27", "points": 80}),
     ("정철원", "kbo:team_kiwoom", "kbo:team_lotte", "트레이드", 89, {"type": "collection", "collection": "newuniform27", "count": 8}),
-    ("비벤스", "kbo:team_doosan", None, "새 외국인", 88, {"type": "xpPath", "path": 1, "xp": 210000}),
+    ("비벤스", "kbo:team_doosan", None, "새 외국인", 88, {"type": "xpPath", "path": 1, "xp": 200000}),
     ("알렉산더", "kbo:team_nc", None, "새 외국인", 88, {"type": "program", "program": "newuniform27", "points": 60}),
     ("손아섭", "kbo:team_nc", "kbo:team_doosan", "방출 후 계약", 87, {"type": "xpPath", "path": 1, "xp": 100000}),
     ("임지열", "kbo:team_lotte", "kbo:team_kiwoom", "트레이드", 87, {"type": "program", "program": "newuniform27", "points": 40}),
@@ -168,7 +168,7 @@ NEW_UNIFORM = [
     ("김호령", "kbo:team_kiwoom", "kbo:team_kia", "FA 4년 55억", 86, {"type": "shop"}),
     ("하인즈", "kbo:team_ssg", None, "새 외국인", 86, {"type": "shop"}),
     ("왓슨", "kbo:team_hanwha", None, "새 외국인", 86, {"type": "shop"}),
-    ("박민", "kbo:team_lg", "kbo:team_kia", "FA 보상선수", 85, {"type": "xpPath", "path": 1, "xp": 15000}),
+    ("박민", "kbo:team_lg", "kbo:team_kia", "FA 보상선수", 85, {"type": "xpPath", "path": 1, "xp": 22500}),
     ("리처드슨", "kbo:team_ssg", None, "새 외국인", 85, {"type": "shop"}),
     ("줄리엔", "kbo:team_nc", None, "새 외국인", 85, {"type": "shop"}),
     ("로클리어", "kbo:team_doosan", None, "새 외국인", 85, {"type": "shop"}),
@@ -183,7 +183,45 @@ NEW_UNIFORM = [
     ("후쿠타니", "kbo:team_kiwoom", None, "아시아쿼터", 80, {"type": "shop"}),
 ]
 # 1회 XP 보상 길에서 카드 말고 주는 것 (선수 보상 칸만 적는다. 나머지 칸은 팩·스텁, 상점 시세와 함께 정한다)
-XP_PATH_EXTRA = [{"xp": 400000, "reward": {"type": "pack", "pack": "chase1", "count": 1}}]
+# 1회 XP 보상 길의 카드 아닌 칸 (docs/31 §17.1): 더쇼 26 1st Inning 40칸을 따라 팩·코인으로 채운다
+# The Show 팩 → normal, Ballin' 팩 → tier_rare (24만 5천·31만 5천·37만 5천은 headliner01), WBC 골드 선수 팩 → tier_rare, WBC 디럭스·프리미어 → deluxe_newuniform27, 스텁 → 코인
+_P = lambda pack, n=1: {"type": "pack", "pack": pack, "count": n}
+_C = lambda n: {"type": "coins", "amount": n}
+XP_PATH_EXTRA = [
+    {"xp": 3000, "reward": _P("normal")},
+    {"xp": 7500, "reward": _P("tier_rare")},
+    {"xp": 12500, "reward": _P("normal")},
+    {"xp": 17500, "reward": _C(500)},
+    {"xp": 27500, "reward": _P("tier_rare")},
+    {"xp": 32500, "reward": _C(500)},
+    {"xp": 40000, "reward": _P("normal")},
+    {"xp": 47500, "reward": _P("tier_rare")},
+    {"xp": 62500, "reward": _P("normal")},
+    {"xp": 70000, "reward": _P("tier_rare")},
+    {"xp": 77500, "reward": _C(750)},
+    {"xp": 85000, "reward": _P("tier_rare")},
+    {"xp": 92500, "reward": _P("normal", 5)},
+    {"xp": 110000, "reward": _P("tier_rare")},
+    {"xp": 120000, "reward": _C(750)},
+    {"xp": 130000, "reward": _P("normal")},
+    {"xp": 150000, "reward": _P("tier_rare")},
+    {"xp": 160000, "reward": _P("normal")},
+    {"xp": 170000, "reward": _C(750)},
+    {"xp": 185000, "reward": _P("normal", 5)},
+    {"xp": 215000, "reward": _P("normal")},
+    {"xp": 230000, "reward": _C(1000)},
+    {"xp": 245000, "reward": _P("headliner01")},
+    {"xp": 260000, "reward": _P("normal")},
+    {"xp": 295000, "reward": _P("normal")},
+    {"xp": 315000, "reward": _P("headliner01")},
+    {"xp": 335000, "reward": _P("deluxe_newuniform27")},
+    {"xp": 355000, "reward": _P("normal")},
+    {"xp": 375000, "reward": _P("headliner01")},
+    {"xp": 400000, "reward": _C(1500)},
+    {"xp": 425000, "reward": _P("deluxe_newuniform27", 2)},
+    {"xp": 450000, "reward": _P("normal")},
+    {"xp": 475000, "reward": _C(2000)},
+]
 CHASE_PACKS = [
     {"id": "chase1", "nameKo": "Chase 팩 1", "release": "출시일", "guarantee": "epic", "series": "original82"},
     {"id": "chase2", "nameKo": "Chase 팩 2", "release": "2주차 (개막 직전)", "guarantee": "epic", "series": "newuniform27"},
@@ -807,7 +845,7 @@ def season1_doc(cards):
         chase.append(dict(ch, featured=feat))
     exchange = [ref(c) for c in s1 if c["acquire"]["type"] == "exchange"]
     shop = [ref(c) for c in s1 if c["acquire"]["type"] == "shop"]
-    return {"_note": "시즌 1 보상 (docs/31 §17). build_cards.py 가 만든다. 팩·스텁 칸은 상점 시세와 함께 정한다.",
+    return {"_note": "시즌 1 보상 (docs/31 §17). build_cards.py 가 만든다.",
             "season": 1, "xpPath1": {"maxXp": 500000, "rewards": path}, "programs": programs,
             "collections": collections, "chasePacks": chase, "exchange": exchange, "shopOnly": shop}
 

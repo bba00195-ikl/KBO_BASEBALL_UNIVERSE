@@ -449,7 +449,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "nameKo": "포심 패스트볼",
+     "nameKo": "포심",
      "kmh": 145.0,
      "maxKmh": 150.0,
      "proficiency": 82,
@@ -807,7 +807,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "nameKo": "포심 패스트볼",
+     "nameKo": "포심",
      "kmh": 149.0,
      "maxKmh": 154.0,
      "proficiency": 92,
@@ -983,7 +983,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "nameKo": "포심 패스트볼",
+     "nameKo": "포심",
      "kmh": 144.0,
      "maxKmh": 149.0,
      "proficiency": 76,

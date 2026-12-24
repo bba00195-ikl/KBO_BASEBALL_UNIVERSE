@@ -550,7 +550,7 @@ private:
 
 	TSharedRef<SWidget> KeyLine(const FString& Line) const; // "[F] 전력 투구" 를 단추 그림과 글로
 	FString KeyName(const FString& Key) const; // 패드를 쓰면 같은 자리의 패드 단추 이름
-	TSharedPtr<class SWrapBox> PitchBox;
+	TSharedPtr<class SConstraintCanvas> PitchBox; // 시안 4 그대로: 동그란 구종 단추를 정해진 자리에 띄운다
 	TSharedPtr<class SVerticalBox> KeyBox;
 	TArray<FString> ShownLines;
 	TArray<FKbuPitchChip> ShownTypes;

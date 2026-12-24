@@ -18,6 +18,40 @@
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 
+namespace
+{
+// 직접 칠 때·던질 때 고르는 카메라 (더쇼 26 의 Hitting View·Pitching View 를 따른다). UE 좌표: X 가 홈플레이트(0)에서 투수 쪽, Z 는 높이(cm)
+struct FKbuCam
+{
+	const TCHAR* Name;
+	FVector From;
+	FVector To;
+	double Fov;
+	double Offset; // 0 이 아니면 타자 반대쪽으로 이만큼 옮긴다 (Offset 계열)
+	bool bHigh;    // 중계석: 홈 뒤 높은 곳에서 내려다본다
+};
+// 값은 더쇼 25 카메라 화면(Operation Sports 의 카메라별 사진)에서 존·투수·타자의 화면 위치와 크기를 재서 거꾸로 계산했다.
+// Pitcher 계열은 투수 뒤 15~75m 에서 망원으로, Strike Zone 계열은 존 높이에서 거의 수평으로 본다.
+const FKbuCam KbuBatCams[] = {
+	{TEXT("Catcher"), FVector(-380.0, 0.0, 115.0), FVector(1840.0, 0.0, 53.0), 66.0, 0.0, false},          // 포수 뒤 (기본): 타자 전신, 존은 가운데 작게
+	{TEXT("Strike Zone"), FVector(-307.0, 0.0, 87.0), FVector(1840.0, 0.0, 32.0), 36.0, 0.0, false},        // 존이 화면 높이의 절반, 투수는 존 위쪽 안
+	{TEXT("Strike Zone 2"), FVector(-377.0, 0.0, 86.0), FVector(1840.0, 0.0, 6.0), 36.0, 0.0, false},       // 조금 물러나 존이 작게
+	{TEXT("Strike Zone 3"), FVector(-230.0, 0.0, 105.0), FVector(1840.0, 0.0, 40.0), 60.0, 0.0, false},     // 홈 바로 뒤: 타자가 오른쪽에 크게 걸리고 홈플레이트가 아래에
+	{TEXT("Strike Zone High"), FVector(-350.0, 0.0, 100.0), FVector(1840.0, 0.0, -56.0), 36.0, 0.0, false}, // 조금 높여 마운드를 내려다본다
+	{TEXT("Strike Zone Offset"), FVector(-307.0, 0.0, 87.0), FVector(1840.0, 0.0, 32.0), 36.0, -10.0, false},// 타자 쪽으로 조금 비켜 투수를 본다 (존이 왼쪽으로 살짝)
+	{TEXT("중계석"), FVector::ZeroVector, FVector::ZeroVector, 0.0, 0.0, true},
+};
+const FKbuCam KbuPitchCams[] = {
+	{TEXT("Pitcher"), FVector(3550.0, -95.0, 183.0), FVector(0.0, -95.0, 56.0), 16.0, 0.0, false},          // 투수 뒤 17m 망원: 투수 전신이 왼쪽, 타자·포수는 가운데 (기본)
+	{TEXT("Pitcher Offset"), FVector(2550.0, -40.0, 260.0), FVector(0.0, -110.0, 30.0), 36.0, 0.0, false},  // 투수 뒤 7m 에서 비켜 본다: 투수가 왼쪽 앞에 크게, 타자·포수는 위 가운데
+	{TEXT("Pitcher Wide"), FVector(7660.0, 570.0, 461.0), FVector(0.0, -40.0, 68.0), 7.5, 0.0, false},      // 외야 멀리서 옆으로 비켜: 투수가 오른쪽, 타자가 왼쪽
+	{TEXT("Pitcher Zoom"), FVector(2675.0, -87.0, 155.0), FVector(0.0, -87.0, -20.0), 26.0, 0.0, false},      // 투수 뒤 8m: 투수 상체가 왼쪽에 크게
+	{TEXT("Catcher"), FVector(-380.0, 0.0, 115.0), FVector(1840.0, 0.0, 53.0), 66.0, 0.0, false},           // 홈 뒤에서 던지기
+	{TEXT("Strike Zone"), FVector(-339.0, 0.0, 115.0), FVector(1840.0, 0.0, -46.0), 36.0, 0.0, false},      // 던지기 쪽은 존이 조금 아래, 투수는 위
+	{TEXT("중계석"), FVector::ZeroVector, FVector::ZeroVector, 0.0, 0.0, true},
+};
+} // namespace
+
 AKbuPlayerController::AKbuPlayerController()
 {
 	bShowMouseCursor = true;
@@ -50,6 +84,12 @@ void AKbuPlayerController::BeginPlay()
 	Post.FilmToe = 0.42f;
 	Post.ColorSaturation = FVector4(1.0, 1.0, 1.0, 1.0);
 	SetViewTarget(Lens);
+	if (int32 Pick = 0; FParse::Value(FCommandLine::Get(), TEXT("KbuView="), Pick)) // 화면 확인용: 처음 카메라 (치기·던지기 표의 차례, 관전은 0~2)
+	{
+		BatView = FMath::Clamp(Pick, 0, static_cast<int32>(UE_ARRAY_COUNT(KbuBatCams)) - 1);
+		PitchView = FMath::Clamp(Pick, 0, static_cast<int32>(UE_ARRAY_COUNT(KbuPitchCams)) - 1);
+		ViewMode = FMath::Clamp(Pick, 0, 2);
+	}
 	SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
 	if (const ULocalPlayer* Local = GetLocalPlayer())
 	{
@@ -86,14 +126,15 @@ void AKbuPlayerController::SetupInputComponent()
 		return;
 	}
 	const TArray<TTuple<EKbuButton, FKey, FKey>> Keys = {
-		{EKbuButton::Action, EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom},
+		// 구종 키: 주 구종부터 S D A W Z = 패드 아래·오른쪽·왼쪽·위·RB (패드 아래 버튼은 OnPadBottom 이 나눈다)
+		{EKbuButton::Action, EKeys::SpaceBar, EKeys::Invalid},
 		{EKbuButton::Slot1, EKeys::W, EKeys::Gamepad_FaceButton_Top},
 		{EKbuButton::Slot2, EKeys::A, EKeys::Gamepad_FaceButton_Left},
-		{EKbuButton::Slot3, EKeys::S, EKeys::Gamepad_FaceButton_Right},
-		{EKbuButton::Slot4, EKeys::D, EKeys::Gamepad_RightShoulder},
-		{EKbuButton::Slot5, EKeys::Z, EKeys::Gamepad_LeftShoulder},
-		{EKbuButton::Slot6, EKeys::X, EKeys::Gamepad_RightTrigger},
-		{EKbuButton::Slot7, EKeys::C, EKeys::Gamepad_LeftTrigger},
+		{EKbuButton::Slot3, EKeys::S, EKeys::Invalid},
+		{EKbuButton::Slot4, EKeys::D, EKeys::Gamepad_FaceButton_Right},
+		{EKbuButton::Slot5, EKeys::Z, EKeys::Gamepad_RightShoulder},
+		{EKbuButton::Slot6, EKeys::X, EKeys::Gamepad_LeftShoulder},
+		{EKbuButton::Slot7, EKeys::C, EKeys::Gamepad_RightTrigger},
 		{EKbuButton::Modifier, EKeys::F, EKeys::Gamepad_LeftThumbstick},
 		{EKbuButton::Ai, EKeys::R, EKeys::Gamepad_RightThumbstick},
 		{EKbuButton::Type1, EKeys::One, EKeys::Invalid},
@@ -119,6 +160,10 @@ void AKbuPlayerController::SetupInputComponent()
 		Input->BindAction(Action, ETriggerEvent::Started, this, &AKbuPlayerController::OnButton, Button);
 	}
 	Mapping->MapKey(Actions.Last(), EKeys::Escape); // 마지막은 경기 메뉴
+	auto* Bottom = NewObject<UInputAction>(this);
+	Actions.Add(Bottom);
+	Mapping->MapKey(Bottom, EKeys::Gamepad_FaceButton_Bottom);
+	Input->BindAction(Bottom, ETriggerEvent::Started, this, &AKbuPlayerController::OnPadBottom);
 	auto* View = NewObject<UInputAction>(this);
 	Actions.Add(View);
 	Mapping->MapKey(View, EKeys::V);
@@ -152,8 +197,33 @@ void AKbuPlayerController::OnButton(EKbuButton Button)
 	}
 }
 
+// 패드 아래 버튼 (Xbox A, PS ×): 던지기 전 구종을 안 골랐으면 주 구종, 그 밖에는 스페이스와 같다 (더쇼처럼 고르고 한 번 더 눌러 시작)
+void AKbuPlayerController::OnPadBottom()
+{
+	auto* Session = GetGameInstance()->GetSubsystem<UKbuSession>();
+	const auto Hands = Session->Input();
+	const bool bPick = !(Ui && Ui->MenuOpen()) && !Session->Replaying() && Hands && Session->Screen() == EKbuScreen::Game && Hands->WantsPick();
+	OnButton(bPick ? FKbuInput::PitchButton(0) : EKbuButton::Action);
+}
+
 void AKbuPlayerController::OnView()
 {
+	const auto* Session = GetGameInstance()->GetSubsystem<UKbuSession>();
+	const FKbuReplay* Stage = Session->Stage();
+	if (Stage && Session->Human() && !Session->Replaying()) // 직접 하는 경기: 치는 중이면 치기 카메라, 던지는 중이면 던지기 카메라만 바꾼다
+	{
+		if (Stage->Board().BattingTeam() == Session->MySide())
+		{
+			BatView = (BatView + 1) % UE_ARRAY_COUNT(KbuBatCams);
+			UE_LOG(LogTemp, Display, TEXT("치기 카메라: %s"), KbuBatCams[BatView].Name);
+		}
+		else
+		{
+			PitchView = (PitchView + 1) % UE_ARRAY_COUNT(KbuPitchCams);
+			UE_LOG(LogTemp, Display, TEXT("던지기 카메라: %s"), KbuPitchCams[PitchView].Name);
+		}
+		return;
+	}
 	ViewMode = (ViewMode + 1) % 3;
 }
 
@@ -343,7 +413,20 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			To = View.bBall ? KbuToUe(View.Ball.X, View.Ball.Y, FMath::Min(View.Ball.Z, 2500.0) * 0.7 + 60.0) : FVector(1800.0, 0.0, 100.0);
 			Fov = FMath::Clamp(60.0 - (To - From).Size() / 250.0, 20.0, 52.0);
 		}
-		else if (ViewMode == 1 || (ViewMode == 0 && (Replay.PlayRunning() || Replay.SceneIsCut())))
+		else if (const FKbuCam* Cam = Session->Human() && !Session->Replaying() ? (bBatting ? &KbuBatCams[BatView] : &KbuPitchCams[PitchView]) : nullptr; Cam && !Cam->bHigh && !Replay.PlayRunning() && !Replay.SceneIsCut())
+		{
+			// 직접 하는 경기의 투구 전·투구 중: 고른 카메라 (공이 맞으면 아래 중계석이 공을 따라간다)
+			Shot = 20 + (bBatting ? BatView : 10 + PitchView);
+			From = Cam->From;
+			To = Cam->To;
+			Fov = Cam->Fov;
+			if (Cam->Offset != 0.0) // 양수면 타자 반대쪽, 음수면 타자 쪽으로
+			{
+				const double Away = View.Batter.bVisible && KbuToUe(View.Batter.Pos.X, View.Batter.Pos.Y, 0.0).Y > 0.0 ? -1.0 : 1.0;
+				From.Y += Away * Cam->Offset;
+			}
+		}
+		else if (ViewMode == 1 || (Session->Human() && !Session->Replaying()) || (ViewMode == 0 && (Replay.PlayRunning() || Replay.SceneIsCut())))
 		{
 			// 중계석: 공을 따라간다
 			Shot = 1;
@@ -351,19 +434,12 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			To = FMath::Lerp(FVector(2200.0, 0.0, 0.0), To, 0.75);
 			Fov = FMath::Clamp(62.0 - (To - From).Size() / 260.0, 24.0, 55.0);
 		}
-		else if (ViewMode == 2 || bBatting)
+		else if (ViewMode == 2)
 		{
-			Shot = 2; // 포수 뒤: 타격
+			Shot = 2; // 포수 뒤 (관전)
 			From = FVector(-540.0, 0.0, 172.0);
 			To = FVector(900.0, 0.0, 50.0);
 			Fov = 50.0;
-		}
-		else if (Session->Human() && !Session->Replaying())
-		{
-			Shot = 3; // 투수 뒤: 투구
-			From = FVector(2420.0, -120.0, 245.0);
-			To = FVector(0.0, 5.0, 85.0);
-			Fov = 36.0;
 		}
 		else
 		{

@@ -165,6 +165,18 @@ void SKbuUi::ClubPickGame(int32 Kind, const FString& Org, int32 Stage)
 		Session->Touch();
 		return;
 	}
+	if (Kind == 4) // 컨퀘스트 본거지: 그 구단 카드 팀, 빼앗은 본거지만큼 세게
+	{
+		const double Score = kbu::cards::TeamScore(*R.Cat, Mine.lineup);
+		ClubOppTeam = Org;
+		const uint64 Seed = kbu::random::DeriveSeed(Mine.seed, static_cast<uint64>(Mine.games) * 100 + 91);
+		ClubOpp = kbu::cards::MakeOpponent(*R.Cat, KbuToUtf8(Org), kbu::cards::ConquestTarget(Score, Mine.conquest), Seed);
+		ClubPage = 6;
+		bAnew = true;
+		Session->Message.Reset();
+		Session->Touch();
+		return;
+	}
 	if (Kind == 3) // 이벤트: 조건 편성, 상대는 같은 조건으로 이긴 수만큼 세게
 	{
 		const kbu::cards::EventDef* E = kbu::cards::FindEvent(KbuToUtf8(ClubEventId));
@@ -261,7 +273,8 @@ void SKbuUi::ClubPlay(int32 How)
 		return;
 	}
 	kbu::rules::RuleSet Rules = *Core->Rules;
-	if (ClubKind == 0 || bEvent) // 빠른 도전·이벤트 3이닝
+	const bool bConquest = ClubKind == 4;
+	if (ClubKind == 0 || bEvent || bConquest) // 빠른 도전·이벤트·컨퀘스트 3이닝
 	{
 		Rules.game.regulationInnings = 3;
 		Rules.game.maxInnings = 5;
@@ -270,13 +283,13 @@ void SKbuUi::ClubPlay(int32 How)
 	{
 		Rules = kbu::cards::LeagueRules(Mine.league, *Core->Rules, LM->postseason);
 	}
-	const kbu::cards::GameKind Kind = bEvent ? kbu::cards::GameKind::Event : ClubKind == 0 ? kbu::cards::GameKind::Quick : kbu::cards::GameKind::Challenge;
+	const kbu::cards::GameKind Kind = bEvent ? kbu::cards::GameKind::Event : (ClubKind == 0 || bConquest) ? kbu::cards::GameKind::Quick : kbu::cards::GameKind::Challenge;
 	const FString EventId = ClubEventId;
 	const kbu::cards::EventDef* EventDef = bEvent ? kbu::cards::FindEvent(KbuToUtf8(EventId)) : nullptr;
 	const std::string Org = KbuToUtf8(ClubPath);
 	const int32 Stage = ClubStage;
 	const bool bAuto = How == 2;
-	const FString Title = EventDef ? FString::Printf(TEXT("이벤트 · %s%s · %d승째 도전"), *KbuToFString(EventDef->nameKo), EventDef->kind == kbu::cards::EventRule::PickTeam ? *(TEXT(" ") + ClubTeamName(ClubPath)) : TEXT(""), ClubStage + 1)
+	const FString Title = bConquest ? FString::Printf(TEXT("컨퀘스트 · %s 본거지"), *ClubTeamName(ClubPath)) : EventDef ? FString::Printf(TEXT("이벤트 · %s%s · %d승째 도전"), *KbuToFString(EventDef->nameKo), EventDef->kind == kbu::cards::EventRule::PickTeam ? *(TEXT(" ") + ClubTeamName(ClubPath)) : TEXT(""), ClubStage + 1)
 		: bLeague ? ClubLeagueTitle(Mine.league, *LM) : ClubKind == 0 ? FString(TEXT("빠른 도전")) : FString::Printf(TEXT("%s 도전 길 %d단계"), *ClubTeamName(ClubPath), Stage);
 	const FString OppName = ClubTeamName(ClubOppTeam);
 	TOptional<kbu::match::GameSummary> Pre;
@@ -312,7 +325,7 @@ void SKbuUi::ClubPlay(int32 How)
 	}
 	const bool bDirect = How == 0; // 직접 플레이만 난이도 (입력 허용 폭·XP 배율)
 	const FString Level = UTF8_TO_TCHAR(kbu::cards::DifficultyName(Mine.difficulty));
-	auto Leave = [this, Kind, Org, Stage, bAuto, bDirect, Level, Pre, PreBox, Title, OppName, bLeague, bMineHome, Core, EventDef, EventId](FKbuMatch& M)
+	auto Leave = [this, Kind, Org, Stage, bAuto, bDirect, Level, Pre, PreBox, Title, OppName, bLeague, bMineHome, Core, EventDef, EventId, bConquest](FKbuMatch& M)
 	{
 		Session->Ease = 1.0;
 		kbu::match::GameSummary S;
@@ -375,6 +388,18 @@ void SKbuUi::ClubPlay(int32 How)
 					const int32 Lo = Sr.high == 0 ? Sr.lowWins : Sr.highWins;
 					O.LeagueNote = FString::Printf(TEXT("%s · 시리즈 %d승 %d패"), ClubStageName(Next->series), W, Lo);
 				}
+			}
+		}
+		else if (bConquest) // 본거지 차지 또는 보낸 팬 절반 잃음, 목표 보상
+		{
+			const kbu::cards::ConquestOutcome Got = kbu::cards::FinishConquestBattle(*Run.Mine, bWon, bAuto, bDirect);
+			O.Reward = Got.game;
+			O.bConquest = true;
+			O.CqNote = Got.captured ? FString::Printf(TEXT("%s 본거지를 빼앗았습니다 · 본거지 %d / 9"), *ClubTeamName(KbuToFString(Org)), kbu::cards::ConquestHomesTaken(Run.Mine->conquest))
+				: FString::Printf(TEXT("본거지를 지켜냈습니다 · 보낸 팬 %d 잃음"), Got.lost);
+			for (const int G : Got.goals)
+			{
+				O.CqNote += FString::Printf(TEXT(" · 목표 보상: %s"), *ClubRewardLine(kbu::cards::ConquestGoals()[static_cast<size_t>(G)].reward));
 			}
 		}
 		else if (EventDef) // 이긴 수·승리 단계 보상
@@ -699,7 +724,7 @@ TSharedRef<SWidget> SKbuUi::ClubPrep()
 		return ClubLeague();
 	}
 	const bool bEvent = ClubKind == 3;
-	const bool bQuick = ClubKind == 0 || bEvent || (bLeague && Mine.league.innings < 9);
+	const bool bQuick = ClubKind == 0 || bEvent || ClubKind == 4 || (bLeague && Mine.league.innings < 9);
 	const auto It = Mine.cleared.find(KbuToUtf8(ClubPath));
 	const bool bFirst = ClubKind == 1 && (It == Mine.cleared.end() || It->second < ClubStage);
 	const kbu::cards::GameKind GK = bEvent ? kbu::cards::GameKind::Event : bQuick ? kbu::cards::GameKind::Quick : bLeague ? kbu::cards::GameKind::League : kbu::cards::GameKind::Challenge;
@@ -716,7 +741,7 @@ TSharedRef<SWidget> SKbuUi::ClubPrep()
 		Reward->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 20, 0)[ClubPackArt(KbuToFString(Win.pack), 96)];
 	}
 	Reward->AddSlot().FillWidth(1.0f).VAlign(VAlign_Center)[SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight()[Text(bFirst ? TEXT("이기면 · 이 단계 첫 승리") : bEvent ? *FString::Printf(TEXT("이기면 · 이벤트 %d승째"), ClubStage + 1) : TEXT("이기면"), 15, Dim, true)]
+		+ SVerticalBox::Slot().AutoHeight()[Text(bFirst ? TEXT("이기면 · 이 단계 첫 승리") : ClubKind == 4 ? TEXT("이기면 · 본거지 차지 (지면 보낸 팬 절반 잃음)") : bEvent ? *FString::Printf(TEXT("이기면 · 이벤트 %d승째"), ClubStage + 1) : TEXT("이기면"), 15, Dim, true)]
 		+ SVerticalBox::Slot().AutoHeight()[Text(ClubRewardLine(Win), 28, KbuInk, true)]
 		+ SVerticalBox::Slot().AutoHeight()[Text(FString::Printf(TEXT("지면 %s · 자동 결과는 코인 절반"), *ClubRewardLine(Lose)), 15, Dim)]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 0)[Text(FString::Printf(TEXT("직접 플레이 XP ×%.2f · %s"), kbu::cards::DifficultyXpMult(Mine.difficulty), ClubLevelNote[FMath::Clamp(Mine.difficulty, 0, 4)]), 15, Dim, true)]];
@@ -779,6 +804,10 @@ TSharedRef<SWidget> SKbuUi::ClubResult()
 		Add(ClubDeed(O.bEventOver ? FString(TEXT("새 판 시작 (0승부터)")) : FString::Printf(TEXT("다음 경기 (%d승째 도전)"), O.EventWins + 1), [this, Id, EOrg] { ClubOutcome.Reset(); ClubEventId = Id; ClubPickGame(3, EOrg, 0); }, TEXT("club_event_again"), true, true));
 		Add(ClubDeed(TEXT("이벤트 목록"), [this] { ClubPage = 13; ClubOutcome.Reset(); bAnew = true; Session->Touch(); }, TEXT("club_to_events"), false));
 	}
+	else if (O.bConquest)
+	{
+		Add(ClubDeed(TEXT("지도로"), [this] { ClubPage = 14; ClubCqFrom = -1; ClubOutcome.Reset(); bAnew = true; Session->Touch(); }, TEXT("club_to_conquest"), true, true));
+	}
 	else if (O.bChallenge && O.bWon && Next > O.Stage)
 	{
 		Add(ClubDeed(FString::Printf(TEXT("다음 단계 (%d단계)"), Next), [this, Path, Next] { ClubPickGame(1, Path, Next); }, TEXT("club_next_stage"), true, true));
@@ -789,7 +818,7 @@ TSharedRef<SWidget> SKbuUi::ClubResult()
 		const int32 Again = O.Stage;
 		Add(ClubDeed(TEXT("다시 하기"), [this, Kind, Path, Again] { ClubPickGame(Kind, Path, Again); }, TEXT("club_again"), true, true));
 	}
-	if (!O.bLeague && !O.bEvent)
+	if (!O.bLeague && !O.bEvent && !O.bConquest)
 	{
 		Add(ClubDeed(TEXT("경기 목록"), [this] { ClubPage = 5; ClubOutcome.Reset(); bAnew = true; Session->Touch(); }, TEXT("club_to_games"), false));
 	}
@@ -849,6 +878,10 @@ TSharedRef<SWidget> SKbuUi::ClubResult()
 	if (O.bLeague)
 	{
 		Progress = SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(0xECEFF3)).Padding(FMargin(18, 12))[Text(O.LeagueNote, 19, KbuInk, true)];
+	}
+	else if (O.bConquest)
+	{
+		Progress = SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(0xECEFF3)).Padding(FMargin(18, 12))[Wrap(O.CqNote, 19, KbuInk, true)];
 	}
 	else if (O.bEvent)
 	{

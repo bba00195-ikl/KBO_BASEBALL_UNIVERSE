@@ -286,7 +286,8 @@ int32 SKbuUi::ClubBig() const
 	case 6:
 	case 7:
 	case 12:
-	case 13: return 1;
+	case 13:
+	case 14: return 1;
 	case 2: return 2;
 	case 1: return 3;
 	case 8:
@@ -312,8 +313,8 @@ TArray<FString> SKbuUi::ClubSubs(int32& On) const
 		{
 			return {};
 		}
-		On = ClubPage == 12 ? 1 : ClubPage == 13 ? 4 : ClubGameTab;
-		return {TEXT("전체"), TEXT("리그"), TEXT("도전 길"), TEXT("빠른 도전"), TEXT("이벤트")};
+		On = ClubPage == 12 ? 1 : ClubPage == 13 ? 4 : ClubPage == 14 ? 5 : ClubGameTab;
+		return {TEXT("전체"), TEXT("리그"), TEXT("도전 길"), TEXT("빠른 도전"), TEXT("이벤트"), TEXT("컨퀘스트")};
 	case 2:
 		On = ClubView;
 		return {TEXT("라인업"), TEXT("투수진"), TEXT("벤치"), TEXT("팀 점수")};
@@ -337,7 +338,7 @@ FString SKbuUi::ClubTitle() const
 {
 	if (ClubPage == 6)
 	{
-		return ClubKind == 3 ? TEXT("이벤트 경기") : ClubKind == 2 ? TEXT("리그 경기") : ClubKind == 1 ? TEXT("도전 길 경기") : TEXT("빠른 도전");
+		return ClubKind == 4 ? TEXT("컨퀘스트 본거지 경기") : ClubKind == 3 ? TEXT("이벤트 경기") : ClubKind == 2 ? TEXT("리그 경기") : ClubKind == 1 ? TEXT("도전 길 경기") : TEXT("빠른 도전");
 	}
 	return ClubPage == 7 ? TEXT("경기 결과") : ClubPage == 4 ? (ClubBackTo == 3 ? TEXT("팩 열기") : TEXT("보상 받기")) : FString();
 }
@@ -384,6 +385,11 @@ void SKbuUi::ClubGoSub(int32 Sub)
 		else if (Sub == 4)
 		{
 			ClubPage = 13;
+		}
+		else if (Sub == 5)
+		{
+			ClubPage = 14;
+			ClubCqFrom = -1;
 		}
 		else
 		{
@@ -528,12 +534,13 @@ TSharedRef<SWidget> SKbuUi::ClubScreen()
 	ClubGameTest();
 	ClubLeagueTest();
 	ClubEventTest();
+	ClubConquestTest();
 	ClubRewardTest();
 	ClubBackdrop = ClubHomeArt(*R.Mine);
 	ClubFoot = FString::Printf(TEXT("%s   ·   내 팀 %.1f"), *KbuToFString(R.Mine->name), kbu::cards::TeamScore(*R.Cat, R.Mine->lineup));
 	ClubTop = ClubTopBar();
 	const TSharedRef<SWidget> Page = ClubPage == 1 ? ClubCards() : ClubPage == 2 ? ClubTeamPage() : ClubPage == 3 ? ClubShop() : ClubPage == 4 ? ClubOpenView()
-		: ClubPage == 5 ? ClubGames() : ClubPage == 6 ? ClubPrep() : ClubPage == 7 ? ClubResult() : ClubPage == 8 ? ClubPrograms() : ClubPage == 9 ? ClubCollections() : ClubPage == 10 ? ClubMarket() : ClubPage == 11 ? ClubExchange() : ClubPage == 12 ? ClubLeague() : ClubPage == 13 ? ClubEvents() : ClubHome();
+		: ClubPage == 5 ? ClubGames() : ClubPage == 6 ? ClubPrep() : ClubPage == 7 ? ClubResult() : ClubPage == 8 ? ClubPrograms() : ClubPage == 9 ? ClubCollections() : ClubPage == 10 ? ClubMarket() : ClubPage == 11 ? ClubExchange() : ClubPage == 12 ? ClubLeague() : ClubPage == 13 ? ClubEvents() : ClubPage == 14 ? ClubConquest() : ClubHome();
 	ClubTop.Reset(); // 틀을 안 쓴 화면이 남긴 것을 다른 화면이 쓰지 않게
 	ClubFoot.Reset();
 	bClubFlat = false;
@@ -581,16 +588,33 @@ bool SKbuUi::ClubBack()
 		Session->Touch();
 		return true;
 	}
+	if (ClubPage == 14 && bClubCqGoals) // 목표 창 닫기
+	{
+		bClubCqGoals = false;
+		Session->Touch();
+		return true;
+	}
+	if (ClubPage == 14 && ClubCqFrom >= 0) // 고른 칸 풀기
+	{
+		ClubCqFrom = -1;
+		Session->Touch();
+		return true;
+	}
+	if (ClubPage == 6 && ClubKind == 4) // 본거지 경기를 안 하고 나가면 공격 취소 (팬은 그대로)
+	{
+		ClubRun().Mine->conquest.battle = kbu::cards::ConquestBattle{};
+		ClubKeep();
+	}
 	if (ClubPage == 6 || ClubPage == 7) // 준비·결과 → 경기 목록 (리그 경기는 리그 화면)
 	{
-		ClubPage = ClubKind == 2 ? 12 : ClubKind == 3 ? 13 : 5;
+		ClubPage = ClubKind == 2 ? 12 : ClubKind == 3 ? 13 : ClubKind == 4 ? 14 : 5;
 		ClubOutcome.Reset();
 		bAnew = true;
 		Session->Message.Reset();
 		Session->Touch();
 		return true;
 	}
-	if (ClubPage == 12 || ClubPage == 13) // 리그·이벤트 → 경기 목록
+	if (ClubPage == 12 || ClubPage == 13 || ClubPage == 14) // 리그·이벤트·컨퀘스트 → 경기 목록
 	{
 		ClubPage = 5;
 		bClubLeagueQuit = false;
@@ -636,6 +660,17 @@ bool SKbuUi::ClubPad(EKbuPad Key)
 	if (R.Mine.IsSet() && ClubPage == 12 && Key == EKbuPad::X && R.Mine->league.active) // 리그 그만두기 (두 번)
 	{
 		ClubLeagueQuit();
+		return true;
+	}
+	if (R.Mine.IsSet() && ClubPage == 14 && Key == EKbuPad::Y) // 컨퀘스트: 다음 단계
+	{
+		ClubCqNext();
+		return true;
+	}
+	if (R.Mine.IsSet() && ClubPage == 14 && Key == EKbuPad::X) // 컨퀘스트: 목표·규칙 창
+	{
+		bClubCqGoals = !bClubCqGoals;
+		Session->Touch();
 		return true;
 	}
 	if (R.Mine.IsSet() && (ClubPage == 0 || ClubPage == 5) && Key == EKbuPad::Y) // 홈·경기: 리그 순위표

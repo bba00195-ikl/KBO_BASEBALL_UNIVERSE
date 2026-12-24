@@ -4,6 +4,7 @@
 
 #include "KbuSession.h"
 #include "kbu/cards/club_event.hpp"
+#include "kbu/cards/club_conquest.hpp"
 #include "kbu/cards/club_reward.hpp"
 #include "kbu/cards/club_market.hpp"
 
@@ -160,6 +161,10 @@ private:
 	TSharedRef<SWidget> ClubEvents();                 // 이벤트 목록 (KbuClubEvent.inl)
 	void ClubLeagueTest();                            // 화면 확인용 명령줄
 	void ClubEventTest();
+	TSharedRef<SWidget> ClubConquest();              // 컨퀘스트 지도 (KbuClubConquest.inl)
+	void ClubConquestTest();
+	void ClubCqTap(int32 Cell);  // 지도 칸을 눌렀다
+	void ClubCqNext();           // 다음 단계
 	TSharedRef<SWidget> ClubPrograms();               // 프로그램: XP 보상 길·시리즈·구단 (KbuClubProgram.inl)
 	TSharedRef<SWidget> ClubCollections();            // 컬렉션: 라이브·원년 1982·새 유니폼
 	TSharedRef<SWidget> ClubCollectionLook(const kbu::cards::Collection& C, int32 Tier, int32 State);
@@ -396,7 +401,9 @@ private:
 	FLinearColor ClubSolid = FLinearColor::Transparent; // 클럽 배경을 사진 대신 이 단색으로 (불투명하면). 단추 안내도 어두운 바탕용
 	TMap<FString, int32> ClubBasket; // 교환소에 담은 카드와 장수
 	bool bClubExSure = false;        // 교환 확인을 한 번 받았다
-	int32 ClubKind = 0;  // 경기: 0 빠른 도전, 1 도전 길, 2 리그, 3 이벤트
+	int32 ClubKind = 0;  // 경기: 0 빠른 도전, 1 도전 길, 2 리그, 3 이벤트, 4 컨퀘스트 본거지
+	int32 ClubCqFrom = -1; // 컨퀘스트: 고른 내 칸 (공격·이동 출발)
+	bool bClubCqGoals = false; // 컨퀘스트: 목표·규칙 창을 열었다 (X)
 	FString ClubEventId; // 이벤트 id (ClubPath 에 구단 대항전 구단)
 	kbu::cards::Lineup ClubEventLineup; // 이벤트 경기에 나가는 조건 편성
 	double ClubEventScore = 0.0;
@@ -427,6 +434,8 @@ private:
 		int32 EventBest = 0;
 		bool bEventOver = false; // 이 패배로 판이 끝났다
 		TArray<kbu::cards::EventStep> EventGot; // 이번 승리로 받은 승리 단계 보상
+		bool bConquest = false;
+		FString CqNote; // 컨퀘스트 결과 한 줄 (차지·잃은 팬·받은 목표)
 		int32 Mine = 0;
 		int32 Their = 0;
 		int32 Innings = 0;

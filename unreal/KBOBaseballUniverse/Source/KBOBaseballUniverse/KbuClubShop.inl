@@ -296,12 +296,6 @@ TSharedRef<SWidget> SKbuUi::ClubShop()
 		}
 		Buttons->AddSlot().AutoWidth()[SNew(SBox).WidthOverride(220)[ClubDeed(TEXT("취소"), [this, S] { ClubBuying.Reset(); ClubBuyCount = 1; bAnew = true; S->Touch(); }, TEXT("club_buy_no"), false, true, FString(), 60)]];
 		const FString Name = ClubPackKo(Id);
-		auto Coin = [](const FString& Label, int64 V, const FLinearColor& C)
-		{
-			return SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Text(Label, 15, Hex(0x5B6878), true)]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Text(FText::AsNumber(V).ToString(), 34, C, true)];
-		};
 		const FString Count = N > 1 ? FString::Printf(TEXT(" %d개"), N) : FString();
 		Popup = SNew(SOverlay)
 			+ SOverlay::Slot()[SNew(SImage).Image(White()).ColorAndOpacity(Hex(0x0B1118, 0.55f))]
@@ -311,11 +305,7 @@ TSharedRef<SWidget> SKbuUi::ClubShop()
 					+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("팩 구매"), 16, Hex(0x5B6878), true)]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 0)[Wrap(bCan ? FString::Printf(TEXT("%s%s%s %s 코인에 구매할까요?"), *Name, *Count, N > 1 ? TEXT("를") : ClubObj(Name), *FText::AsNumber(Price).ToString())
 						: FString::Printf(TEXT("코인이 %s 모자라 %s%s%s 구매할 수 없습니다"), *FText::AsNumber(Price - Mine.coins).ToString(), *Name, *Count, N > 1 ? TEXT("를") : ClubObj(Name)), 26, KbuInk, true)]
-					+ SVerticalBox::Slot().AutoHeight().Padding(0, 22, 0, 22)[SNew(SHorizontalBox)
-						+ SHorizontalBox::Slot().AutoWidth()[Coin(TEXT("보유 코인"), Mine.coins, KbuInk)]
-						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(26, 14, 26, 0)[Text(TEXT("→"), 30, KbuDim, true)]
-						+ SHorizontalBox::Slot().AutoWidth()[Coin(TEXT("구매 후"), Mine.coins - Price, bCan ? Hex(0x2E8B57) : Hex(ClubFitColor[2]))]]
-					+ SVerticalBox::Slot().AutoHeight()[Buttons]], FMargin(34, 30), true)]];
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 28, 0, 0)[Buttons]], FMargin(34, 30), true)]];
 	}
 
 	int32 Owned = 0;

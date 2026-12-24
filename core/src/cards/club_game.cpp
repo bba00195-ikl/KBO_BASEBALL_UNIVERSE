@@ -170,11 +170,17 @@ Result<ClubGame> MakeClubGame(const data::LoadedPack& base, const Catalog& catal
 
 Opponent MakeOpponent(const Catalog& catalog, std::string_view orgTeamId, double target, std::uint64_t seed)
 {
+    return MakeOpponentIf(catalog, orgTeamId, target, seed, [](const Card&) { return true; });
+}
+
+Opponent MakeOpponentIf(const Catalog& catalog, std::string_view orgTeamId, double target, std::uint64_t seed,
+                        const std::function<bool(const Card&)>& allow)
+{
     // 보상으로만 받는 전체 컬렉션 카드(99)는 상대로도 쓰지 않는다
     std::vector<const Card*> bats;
     std::vector<const Card*> arms;
     for (const Card& c : catalog.Cards()) {
-        if (c.series == "collection") {
+        if (c.series == "collection" || !allow(c)) {
             continue;
         }
         (c.pitcher ? arms : bats).push_back(&c);
@@ -221,6 +227,9 @@ Opponent MakeOpponent(const Catalog& catalog, std::string_view orgTeamId, double
             full &= Pick(arms, [](const Card& c) { return c.stamina < kStarterStamina; }, i < 4 ? want : want - 6.0) != nullptr;
         }
         if (!full) {
+            if (round == 0) {
+                best.full = false; // 조건으로는 27장을 못 채운다
+            }
             break;
         }
         for (const std::string& id : used) {
@@ -231,6 +240,7 @@ Opponent MakeOpponent(const Catalog& catalog, std::string_view orgTeamId, double
         if (round == 0 || std::abs(score - target) < std::abs(best.score - target)) {
             best.lineup = l;
             best.score = score;
+            best.full = true;
         }
         if (std::abs(score - target) <= 1.0) {
             break;
@@ -252,6 +262,11 @@ GameReward RewardFor(GameKind kind, bool won, bool autoResult, bool firstClear, 
     if (kind == GameKind::Quick) {
         r.coins = won ? 150 : 50;
         r.xp = won ? 100 : 40;
+    }
+    else if (kind == GameKind::Event) {
+        const int w = std::clamp(stage, 0, 12);
+        r.coins = won ? 150 + 25 * w : 50;
+        r.xp = won ? 100 + 10 * w : 40;
     }
     else if (kind == GameKind::League) {
         r.coins = won ? 450 : 75; // 도전 길 5단계와 같은 값

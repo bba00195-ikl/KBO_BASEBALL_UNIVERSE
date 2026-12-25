@@ -49,6 +49,7 @@ public:
 	TSharedPtr<FKbuReplay> MakeClip(uint32 PitchSeq) const;
 	TArray<FKbuHighlight> Highlights() const; // 홈런·득점·병살·만루 삼진 (일어난 순서)
 	uint32 LastPlayPitch() const;             // 마지막으로 끝난 타석의 마지막 투구 (0 = 없음)
+	bool HomeBatsOnly() const { return OwnRules && OwnRules->game.homeBatsOnly; } // 쇼다운: 홈만 공격
 	bool Done() const { return bCoreDone && Player.CaughtUp(); } // 강우 중단처럼 GameEnd 없이 끝나기도 한다
 
 private:

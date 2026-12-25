@@ -514,6 +514,30 @@ Status SaveClub(const std::filesystem::path& file, const Club& club)
     Add("rotation", club.lineup.rotation);
     Add("bullpen", club.lineup.bullpen);
     yyjson_mut_obj_add_int(d, root, "leagues", club.leagues);
+    yyjson_mut_obj_add_int(d, root, "showdowns", club.showdowns);
+    if (const ShowdownRun& sd = club.showdown; sd.active) {
+        yyjson_mut_val* sv = yyjson_mut_obj_add_obj(d, root, "showdown");
+        yyjson_mut_obj_add_strcpy(d, sv, "id", sd.id.c_str());
+        yyjson_mut_obj_add_strcpy(d, sv, "seed", std::to_string(sd.seed).c_str());
+        yyjson_mut_val* spots = yyjson_mut_obj_add_arr(d, sv, "spot");
+        yyjson_mut_val* drafted = yyjson_mut_obj_add_arr(d, sv, "drafted");
+        for (std::size_t k = 0; k < sd.spot.size(); ++k) {
+            yyjson_mut_arr_add_strcpy(d, spots, sd.spot[k].c_str());
+            yyjson_mut_arr_add_bool(d, drafted, sd.drafted[k]);
+        }
+        yyjson_mut_obj_add_int(d, sv, "picks", sd.picks);
+        yyjson_mut_obj_add_int(d, sv, "draws", sd.draws);
+        yyjson_mut_obj_add_int(d, sv, "stage", sd.stage);
+        yyjson_mut_obj_add_int(d, sv, "won", sd.won);
+        yyjson_mut_obj_add_bool(d, sv, "choosing", sd.choosing);
+        yyjson_mut_obj_add_int(d, sv, "bonus", sd.bonus);
+        yyjson_mut_val* perks = yyjson_mut_obj_add_arr(d, sv, "perks");
+        for (const auto& [key, add] : sd.perks) {
+            yyjson_mut_val* one = yyjson_mut_arr_add_arr(d, perks);
+            yyjson_mut_arr_add_strcpy(d, one, key.c_str());
+            yyjson_mut_arr_add_int(d, one, add);
+        }
+    }
     const League& lg = club.league;
     if (lg.active || lg.finished) {
         yyjson_mut_val* lv = yyjson_mut_obj_add_obj(d, root, "league");
@@ -697,6 +721,32 @@ Result<Club> LoadClub(const std::filesystem::path& file)
     Read("rotation", club.lineup.rotation);
     Read("bullpen", club.lineup.bullpen);
     club.leagues = Int(root, "leagues");
+    club.showdowns = Int(root, "showdowns");
+    if (yyjson_val* sv = yyjson_obj_get(root, "showdown"); yyjson_is_obj(sv)) {
+        ShowdownRun& sd = club.showdown;
+        sd.active = true;
+        sd.id = Str(sv, "id");
+        sd.seed = std::strtoull(Str(sv, "seed").c_str(), nullptr, 10);
+        for (std::size_t k = 0; k < sd.spot.size(); ++k) {
+            const char* id = yyjson_get_str(yyjson_arr_get(yyjson_obj_get(sv, "spot"), k));
+            sd.spot[k] = id != nullptr ? id : "";
+            sd.drafted[k] = yyjson_get_bool(yyjson_arr_get(yyjson_obj_get(sv, "drafted"), k));
+        }
+        sd.picks = Int(sv, "picks");
+        sd.draws = Int(sv, "draws");
+        sd.stage = Int(sv, "stage");
+        sd.won = Int(sv, "won");
+        sd.choosing = yyjson_get_bool(yyjson_obj_get(sv, "choosing"));
+        sd.bonus = Int(sv, "bonus");
+        std::size_t k = 0;
+        std::size_t m = 0;
+        yyjson_val* one = nullptr;
+        yyjson_arr_foreach(yyjson_obj_get(sv, "perks"), k, m, one)
+        {
+            const char* perk = yyjson_get_str(yyjson_arr_get(one, 0));
+            sd.perks.emplace_back(perk != nullptr ? perk : "", static_cast<int>(yyjson_get_sint(yyjson_arr_get(one, 1))));
+        }
+    }
     if (yyjson_val* lv = yyjson_obj_get(root, "league"); yyjson_is_obj(lv)) {
         League& lg = club.league;
         lg.active = yyjson_get_bool(yyjson_obj_get(lv, "active"));

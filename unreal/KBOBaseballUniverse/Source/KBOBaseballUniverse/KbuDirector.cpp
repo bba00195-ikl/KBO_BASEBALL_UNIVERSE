@@ -113,7 +113,13 @@ void AKbuDirector::BeginPlay()
 {
 	Super::BeginPlay();
 	// 마네킹은 엔진 템플릿에서 build.ps1 이 복사한다 (저장소에는 넣지 않는다)
-	Body = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	// 사람 모형은 마네킹 뼈대(SK_Mannequin)를 그대로 써서 같은 애니메이션이 돈다
+	Body = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Characters/KbuHuman/SKM_KbuHuman.SKM_KbuHuman"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	bHuman = Body != nullptr;
+	if (!Body)
+	{
+		Body = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	}
 	Moves = LoadObject<UBlendSpace>(nullptr, TEXT("/Game/Characters/Mannequins/Anims/Unarmed/BS_Idle_Walk_Run.BS_Idle_Walk_Run"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 
 	auto Solid = [this](UStaticMesh* Mesh, USceneComponent* Parent, FName Socket, const FVector& Scale, const FLinearColor& Color)
@@ -179,22 +185,33 @@ void AKbuDirector::BeginPlay()
 		};
 		const FLinearColor Black(0.012f, 0.012f, 0.014f);
 		const bool bHelmet = I == 1 || I >= 9;
-		Wear(Sphere, TEXT("head"), FVector(0, 1.5, 12), bHelmet ? FVector(0.27, 0.285, 0.25) : FVector(0.25, 0.25, 0.21), FLinearColor::White, true);
+		// 사람 모형 머리: 정수리 180.5cm, 머리뼈 가운데가 head 뼈보다 3cm 앞, 폭 ±8.3cm·앞뒤 ±10.3cm, 귀는 ±9.8cm
+		if (bHuman)
+		{
+			Wear(Sphere, TEXT("head"), bHelmet ? FVector(0, 2.9, 11.6) : FVector(0, 2.9, 12.4), bHelmet ? FVector(0.21, 0.25, 0.16) : FVector(0.20, 0.24, 0.14), FLinearColor::White, true);
+		}
+		else
+		{
+			Wear(Sphere, TEXT("head"), FVector(0, 1.5, 12), bHelmet ? FVector(0.27, 0.285, 0.25) : FVector(0.25, 0.25, 0.21), FLinearColor::White, true);
+		}
 		if (I != 1)
 		{
-			Wear(Cylinder, TEXT("head"), FVector(0, 16, 9.5), FVector(0.18, 0.18, 0.015), FLinearColor::White, true, FRotator(0.0, 0.0, -8.0)); // 챙
+			Wear(Cylinder, TEXT("head"), bHuman ? FVector(0, 15.5, 10.0) : FVector(0, 16, 9.5), bHuman ? FVector(0.17, 0.17, 0.012) : FVector(0.18, 0.18, 0.015), FLinearColor::White, true, FRotator(0.0, 0.0, -8.0)); // 챙
 		}
-		if (I >= 9) // 타자·주자 헬멧의 귀 덮개
+		if (I >= 9) // 타자·주자 헬멧의 귀 덮개: 헬멧 껍질에 붙여 납작하게
 		{
-			Wear(Sphere, TEXT("head"), FVector(11.0, 0, 3), FVector(0.05, 0.13, 0.15), FLinearColor::White, true);
-			Wear(Sphere, TEXT("head"), FVector(-11.0, 0, 3), FVector(0.05, 0.13, 0.15), FLinearColor::White, true);
+			for (const double Side : {1.0, -1.0})
+			{
+				Wear(Sphere, TEXT("head"), bHuman ? FVector(9.3 * Side, 4.0, 5.0) : FVector(11.0 * Side, 0, 3), bHuman ? FVector(0.035, 0.13, 0.13) : FVector(0.05, 0.13, 0.15), FLinearColor::White, true);
+			}
 		}
 		if (I == 1) // 포수 장비: 마스크, 가슴 보호대, 정강이 보호대
 		{
-			Wear(Sphere, TEXT("head"), FVector(0, 11, 2), FVector(0.21, 0.10, 0.25), Black);
+			const double Face = bHuman ? 3.5 : 0.0; // 사람 얼굴은 마네킹보다 앞으로 나와 있다
+			Wear(Sphere, TEXT("head"), FVector(0, 11 + Face, 2), FVector(0.21, 0.10, 0.25), Black);
 			for (const double Z : {-4.0, 1.0, 6.0})
 			{
-				Wear(Cube, TEXT("head"), FVector(0, 16.5, Z), FVector(0.16, 0.012, 0.012), FLinearColor(0.5f, 0.5f, 0.52f));
+				Wear(Cube, TEXT("head"), FVector(0, 16.5 + Face, Z), FVector(0.16, 0.012, 0.012), FLinearColor(0.5f, 0.5f, 0.52f));
 			}
 			Wear(Sphere, TEXT("spine_04"), FVector(0, 9, -3), FVector(0.37, 0.14, 0.50), FLinearColor::White, true);
 			for (const TCHAR* Leg : {TEXT("calf_r"), TEXT("calf_l")})
@@ -203,14 +220,45 @@ void AKbuDirector::BeginPlay()
 				Wear(Cylinder, Leg, FVector(0, 4, -19), FVector(0.125, 0.11, 0.34), FLinearColor::White, true);
 			}
 		}
-		Wear(Cylinder, TEXT("pelvis"), FVector(0, 1, 5), FVector(0.335, 0.235, 0.04), Black); // 허리띠
+		if (bHuman) // 허리띠: 윗옷과 바지가 만나는 100cm 높이, 허리 둘레(±19.6cm·±14.3cm)보다 조금 크게
+		{
+			Wear(Cylinder, TEXT("pelvis"), FVector(0, 0.3, 4.1), FVector(0.404, 0.298, 0.045), Black);
+		}
+		else
+		{
+			Wear(Cylinder, TEXT("pelvis"), FVector(0, 1, 5), FVector(0.335, 0.235, 0.04), Black); // 허리띠
+		}
 		for (const TCHAR* Foot : {TEXT("foot_r"), TEXT("foot_l")})
 		{
+			if (bHuman) // 사람 모형은 신발까지 있다
+			{
+				break;
+			}
 			Wear(Sphere, Foot, FVector(0, 7, -5), FVector(0.12, 0.30, 0.11), Black);
 		}
 		if (I < 9)
 		{
-			Gloves.Add(Solid(Sphere, Pawn, TEXT("hand_l"), FVector(0.26, 0.11, 0.24), FLinearColor(0.20f, 0.085f, 0.03f)));
+			// 포지션별 글러브: 투수, 포수 미트, 1루수 미트, 내야(2·3루·유격), 외야
+			static const TCHAR* const Kind[9] = {TEXT("Pitcher"), TEXT("Catcher"), TEXT("First"), TEXT("Infield"), TEXT("Infield"), TEXT("Infield"), TEXT("Outfield"), TEXT("Outfield"), TEXT("Outfield")};
+			UStaticMesh* Glove = bHuman ? LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Characters/KbuGlove/SM_Glove%s.SM_Glove%s"), Kind[I], Kind[I]), nullptr, LOAD_NoWarn | LOAD_Quiet) : nullptr;
+			if (Glove)
+			{
+				bGloveMesh = true;
+				HandRest[0] = Rest(TEXT("hand_l"));
+				HandRest[1] = Rest(TEXT("hand_r"));
+				auto* Out = Solid(Glove, Pawn, TEXT("hand_l"), FVector::OneVector, FLinearColor::White);
+				Out->SetMaterial(0, nullptr); // 글러브 모형의 가죽 그림 재질을 그대로 쓴다
+				Out->SetRelativeTransform(FTransform::Identity.GetRelativeTransform(HandRest[0]));
+				Gloves.Add(Out);
+				GloveLeftHand.Add(Glove);
+				GloveRightHand.Add(LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Characters/KbuGlove/SM_Glove%sL.SM_Glove%sL"), Kind[I], Kind[I]), nullptr, LOAD_NoWarn | LOAD_Quiet));
+			}
+			else
+			{
+				GloveLeftHand.Add(nullptr);
+				GloveRightHand.Add(nullptr);
+				Gloves.Add(Solid(Sphere, Pawn, TEXT("hand_l"), FVector(0.26, 0.11, 0.24), FLinearColor(0.20f, 0.085f, 0.03f)));
+			}
 		}
 		// 등 한가운데, 뒤(-Y)를 보게. 한글은 TextRender 로 못 써서 위젯으로 그린다
 		auto* Label = NewObject<UWidgetComponent>(this);
@@ -223,7 +271,7 @@ void AKbuDirector::BeginPlay()
 		Label->SetRedrawTime(0.2f);
 		Label->SetCastShadow(false);
 		Label->SetupAttachment(Pawn, TEXT("spine_04"));
-		Label->SetRelativeTransform(FTransform(FRotator(0.0, -90.0, 0.0), FVector(0.0, -17.0, 123.0), FVector(0.18)).GetRelativeTransform(Rest(TEXT("spine_04"))));
+		Label->SetRelativeTransform(FTransform(FRotator(0.0, -90.0, 0.0), FVector(0.0, bHuman ? -12.0 : -17.0, bHuman ? 125.0 : 123.0), FVector(0.18)).GetRelativeTransform(Rest(TEXT("spine_04"))));
 		Label->RegisterComponent();
 		auto Name = SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 40)).Justification(ETextJustify::Center);
 		auto Number = SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 96)).Justification(ETextJustify::Center);
@@ -248,12 +296,42 @@ void AKbuDirector::BeginPlay()
 			Anim->SetPlaying(true);
 			Anim->SetPosition(0.31f * I, false);
 		}
+		const TArray<FName> Slots = Judge->GetMaterialSlotNames();
 		for (int32 M = 0; M < Judge->GetNumMaterials(); ++M)
 		{
-			Judge->CreateDynamicMaterialInstance(M, Judge->GetMaterial(M))->SetVectorParameterValue(TEXT("Paint Tint"), FLinearColor(0.012f, 0.014f, 0.02f));
+			const FString Slot = Slots.IsValidIndex(M) ? Slots[M].ToString() : FString();
+			if (bHuman && Slot != TEXT("M_Jersey") && Slot != TEXT("M_Pants") && Slot != TEXT("M_Socks"))
+			{
+				continue; // 피부·머리·눈·신발은 그대로
+			}
+			auto* Dynamic = Judge->CreateDynamicMaterialInstance(M, Judge->GetMaterial(M));
+			if (!Dynamic)
+			{
+				continue;
+			}
+			const FLinearColor Ink = Slot == TEXT("M_Pants") ? FLinearColor(0.16f, 0.16f, 0.17f) : FLinearColor(0.012f, 0.014f, 0.02f); // 심판: 남색 윗옷, 회색 바지
+			Dynamic->SetVectorParameterValue(TEXT("Paint Tint"), Ink);
+			Dynamic->SetVectorParameterValue(TEXT("Color"), Ink);
 		}
-		auto* Cap = Solid(Sphere, Judge, TEXT("head"), FVector(0.25, 0.25, 0.21), FLinearColor(0.01f, 0.01f, 0.015f));
-		Cap->SetRelativeLocation(FVector(12.0, 1.0, 0.0));
+		const FLinearColor Navy(0.01f, 0.01f, 0.015f);
+		if (bHuman) // 사람 머리에 맞춘 모자와 챙 (선수 모자와 같은 자리)
+		{
+			const FReferenceSkeleton& Bones = Body->GetRefSkeleton();
+			FTransform Head = FTransform::Identity;
+			for (int32 Bone = Bones.FindBoneIndex(TEXT("head")); Bone != INDEX_NONE; Bone = Bones.GetParentIndex(Bone))
+			{
+				Head = Head * Bones.GetRefBonePose()[Bone];
+			}
+			auto* Cap = Solid(Sphere, Judge, TEXT("head"), FVector::OneVector, Navy);
+			Cap->SetRelativeTransform(FTransform(FRotator::ZeroRotator, Head.GetLocation() + FVector(0, 2.9, 12.4), FVector(0.20, 0.24, 0.14)).GetRelativeTransform(Head));
+			auto* Brim = Solid(Cylinder, Judge, TEXT("head"), FVector::OneVector, Navy);
+			Brim->SetRelativeTransform(FTransform(FRotator(0.0, 0.0, -8.0), Head.GetLocation() + FVector(0, 15.5, 10.0), FVector(0.17, 0.17, 0.012)).GetRelativeTransform(Head));
+		}
+		else
+		{
+			auto* Cap = Solid(Sphere, Judge, TEXT("head"), FVector(0.25, 0.25, 0.21), Navy);
+			Cap->SetRelativeLocation(FVector(12.0, 1.0, 0.0));
+		}
 		Judge->SetVisibility(false, true);
 		Umpires.Add(Judge);
 	}
@@ -721,7 +799,28 @@ void AKbuDirector::SetNumber(int32 I, kbu::PlayerId Player)
 	{
 		const bool bLeft = P.throws == kbu::domain::Hand::Left;
 		Gloves[I]->AttachToComponent(Pawns[I], FAttachmentTransformRules::SnapToTargetNotIncludingScale, bLeft ? TEXT("hand_r") : TEXT("hand_l"));
-		Gloves[I]->SetRelativeLocation(FVector(bLeft ? -11.0 : 11.0, 0.0, 0.0)); // 손 뼈의 X 가 손가락 쪽 (오른손은 반대)
+		if (bGloveMesh)
+		{
+			// 글러브 모형은 기본 자세의 손 자리에 있다. 좌투는 오른손용 모형(투수·1루·외야), 없으면 왼손용을 좌우(X)로 뒤집어
+			UStaticMesh* Right = GloveRightHand.IsValidIndex(I) ? GloveRightHand[I].Get() : nullptr;
+			Gloves[I]->SetStaticMesh(bLeft && Right ? Right : GloveLeftHand[I].Get());
+			Gloves[I]->SetMaterial(0, nullptr);
+			const FTransform Place(FQuat::Identity, FVector::ZeroVector, FVector(bLeft && !Right ? -1.0 : 1.0, 1.0, 1.0));
+			Gloves[I]->SetRelativeTransform(Place.GetRelativeTransform(HandRest[bLeft ? 1 : 0]));
+			// 글러브 낀 손의 손가락은 접어 숨긴다 (글러브 밖으로 삐져나오지 않게)
+			if (auto* Skin = Cast<USkeletalMeshComponent>(Pawns[I]))
+			{
+				for (const TCHAR* Finger : {TEXT("thumb_02"), TEXT("index_01"), TEXT("middle_01"), TEXT("ring_01"), TEXT("pinky_01")})
+				{
+					Skin->UnHideBoneByName(FName(FString::Printf(TEXT("%s_%s"), Finger, bLeft ? TEXT("l") : TEXT("r"))));
+					Skin->HideBoneByName(FName(FString::Printf(TEXT("%s_%s"), Finger, bLeft ? TEXT("r") : TEXT("l"))), PBO_None);
+				}
+			}
+		}
+		else
+		{
+			Gloves[I]->SetRelativeLocation(FVector(bLeft ? -11.0 : 11.0, 0.0, 0.0)); // 손 뼈의 X 가 손가락 쪽 (오른손은 반대)
+		}
 	}
 	// 실제 키·몸무게로 체격을 맞춘다
 	const double Tall = FMath::Clamp(P.heightCm / PlayerHeight, 0.88, 1.12);
@@ -828,12 +927,34 @@ void AKbuDirector::DressTeams(int32 Batting)
 		// 홈은 흰 유니폼, 원정은 구단 색 유니폼. 모자는 둘 다 구단 색
 		const FLinearColor Shirt = Team == 1 ? FLinearColor(0.80f, 0.80f, 0.78f) : Colors[0] * 0.8f + FLinearColor(0.02f, 0.02f, 0.02f);
 		auto* Mesh = Cast<UMeshComponent>(Pawns[I]);
+		const TArray<FName> Slots = Mesh->GetMaterialSlotNames();
 		for (int32 M = 0; M < Mesh->GetNumMaterials(); ++M)
 		{
+			FLinearColor Paint = Shirt;
+			if (bHuman) // 유니폼·바지·양말만. 원정 바지는 회색, 양말은 구단 색을 어둡게
+			{
+				const FString Slot = Slots.IsValidIndex(M) ? Slots[M].ToString() : FString();
+				if (Slot == TEXT("M_Pants"))
+				{
+					Paint = Team == 1 ? FLinearColor(0.80f, 0.80f, 0.78f) : FLinearColor(0.42f, 0.42f, 0.43f);
+				}
+				else if (Slot == TEXT("M_Socks"))
+				{
+					Paint = Colors[Team] * 0.55f;
+				}
+				else if (Slot != TEXT("M_Jersey"))
+				{
+					continue;
+				}
+			}
 			auto* Dynamic = Cast<UMaterialInstanceDynamic>(Mesh->GetMaterial(M));
 			if (!Dynamic)
 			{
 				Dynamic = Mesh->CreateDynamicMaterialInstance(M, Body ? Mesh->GetMaterial(M) : Material.Get());
+				if (!Dynamic)
+				{
+					continue;
+				}
 				if (I == 0)
 				{
 					TArray<FMaterialParameterInfo> Infos;
@@ -845,8 +966,8 @@ void AKbuDirector::DressTeams(int32 Batting)
 					}
 				}
 			}
-			Dynamic->SetVectorParameterValue(TEXT("Color"), Shirt);
-			Dynamic->SetVectorParameterValue(TEXT("Paint Tint"), Shirt);
+			Dynamic->SetVectorParameterValue(TEXT("Color"), Paint);
+			Dynamic->SetVectorParameterValue(TEXT("Paint Tint"), Paint);
 		}
 		if (Labels.IsValidIndex(I))
 		{

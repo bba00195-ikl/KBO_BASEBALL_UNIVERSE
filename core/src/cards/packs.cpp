@@ -33,11 +33,19 @@ const std::vector<PackKind>& PackKinds()
         std::vector<PackKind> v;
         // 출시일 상점 (docs/31 §5.2 "처음엔 적게 연다")
         v.push_back(Kind("normal", "일반 팩", "카드 3장 · 기본 확률", 3, std::nullopt, 1000, true));
+        v.back().legendOdds = kLegendOdds;
         PackKind forty = Kind("normal40", "일반 팩 40", "선수 카드 40장 · Chase 팩 1개 덤", 40, std::nullopt, 12000, true);
         forty.bonus = "chase1";
+        forty.legendOdds = kLegendOdds;
         v.push_back(forty);
-        // 헤드라이너 01 특집 카드는 아직 정하지 않았다 (docs/31 §5.2 정할 것) → 특집 없이 레어 이상 1장
-        v.push_back(Kind("headliner01", "헤드라이너 팩 01", "카드 3장 · 레어 이상 1장 보장", 3, Tier::Rare, 5000, true));
+        // 헤드라이너: 한 장짜리 특집 대신 레전드 시리즈 39장이 보장 칸에서 5% (2026-12-25 사용자 결정)
+        auto Headliner = [](std::string id, std::string nameKo, bool inShop) {
+            PackKind k = Kind(std::move(id), std::move(nameKo), "카드 3장 · 레어 이상 1장 보장", 3, Tier::Rare, 5000, inShop);
+            k.legendOdds = kLegendOdds;
+            k.legendGuardOdds = kLegendGuardOdds;
+            return k;
+        };
+        v.push_back(Headliner("headliner01", "헤드라이너 팩 01", true));
         // 보상으로만 받는 팩
         v.push_back(Kind("tier_normal", "노말 팩", "카드 3장 · 노말 이상 1장 보장", 3, Tier::Normal, 0, false));
         v.push_back(Kind("tier_special", "스페셜 팩", "카드 3장 · 스페셜 이상 1장 보장", 3, Tier::Special, 0, false));
@@ -51,7 +59,7 @@ const std::vector<PackKind>& PackKinds()
         chase2.featuredOdds = 0.02;
         v.push_back(chase2);
         // 2주차부터 상점 (지금은 목록에만)
-        v.push_back(Kind("headliner02", "헤드라이너 팩 02", "카드 3장 · 레어 이상 1장 보장", 3, Tier::Rare, 5000, false));
+        v.push_back(Headliner("headliner02", "헤드라이너 팩 02", false));
         PackKind series = Kind("series_newuniform27", "새 유니폼 팩", "카드 3장 · 새 유니폼 판매 카드 1장", 3, std::nullopt, 3000, false);
         series.guaranteeSeries = "newuniform27";
         v.push_back(series);
@@ -106,13 +114,17 @@ Result<std::vector<PulledCard>> DrawPack(const Catalog& catalog, std::uint64_t s
     thread_local const Catalog* cachedFor = nullptr;
     thread_local std::size_t cachedSize = 0;
     thread_local std::array<std::vector<const Card*>, 6> pool;
+    thread_local std::vector<const Card*> legends;
     if (cachedFor != &catalog || cachedSize != catalog.Cards().size()) {
         for (auto& p : pool) {
             p.clear();
         }
+        legends.clear();
         for (const Card& c : catalog.Cards()) {
             if (InBasePool(c)) {
                 pool[TierIndex(c.tier)].push_back(&c);
+            } else if (c.acquireType == "pack") {
+                legends.push_back(&c);
             }
         }
         cachedFor = &catalog;
@@ -151,6 +163,11 @@ Result<std::vector<PulledCard>> DrawPack(const Catalog& catalog, std::uint64_t s
         } else if (last && !kind->featured.empty() && rng.Bernoulli(kind->featuredOdds)) {
             card = catalog.Find(kind->featured);
             featured = card != nullptr;
+        }
+        const double legend = last ? kind->legendGuardOdds : kind->legendOdds;
+        if (card == nullptr && legend > 0.0 && !legends.empty() && rng.Bernoulli(legend)) {
+            card = legends[rng.NextBelow(static_cast<std::uint32_t>(legends.size()))];
+            featured = true;
         }
         if (card == nullptr) {
             card = FromTier(SlotOdds(last ? kind->guarantee : std::nullopt));

@@ -16,6 +16,10 @@ namespace kbu::cards {
 // 보장 칸이 아닌 장의 기본 확률 (에픽 1%, 레어 5%, 스페셜 15%, 노말 35%, 베이스 44%; 레전더리 0%)
 inline constexpr std::array<double, 6> kBaseOdds = {0.44, 0.35, 0.15, 0.05, 0.01, 0.0};
 
+// 레전드 시리즈 39장 (docs/31 §5.2, acquire.type = "pack"): 일반 팩에서는 뜻밖에, 헤드라이너에서는 더 자주
+inline constexpr double kLegendOdds = 0.002;
+inline constexpr double kLegendGuardOdds = 0.05;
+
 struct PackKind
 {
     std::string id;     // normal, normal40, tier_normal, headliner01, chase1, series_newuniform27 …
@@ -26,6 +30,8 @@ struct PackKind
     std::string guaranteeSeries;   // 보장 칸을 이 시리즈 판매 카드에서 뽑는다 (시리즈 팩)
     std::string featured;          // 보장 칸에서 낮은 확률로 나오는 특집 카드 id
     double featuredOdds = 0.0;
+    double legendOdds = 0.0;       // 보장 칸이 아닌 장마다 레전드 시리즈 카드가 뜰 확률
+    double legendGuardOdds = 0.0;  // 보장 칸에서 레전드 시리즈 카드가 뜰 확률
     std::int64_t price = 0;   // 상점 값 (0 이면 팔지 않음)
     bool inShop = false;      // 지금(출시일) 상점에 있는가
     std::string bonus;        // 사면 덤으로 주는 팩 (일반 팩 40 → chase1)
@@ -43,7 +49,7 @@ struct PulledCard
     std::string id;
     Tier tier = Tier::Base;
     bool fresh = false;  // 열기 전에 없던 카드
-    bool featured = false;
+    bool featured = false; // 특집 카드나 레전드 시리즈 카드
 };
 
 // 팩을 산다: 코인을 빼고 가진 팩에 더한다 (덤 팩 포함)

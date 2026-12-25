@@ -107,9 +107,9 @@ FString ClubWhere(const TSharedPtr<FJsonObject>& C, const FString& Series)
 		{
 			return TEXT("시리즈 팩, 시장");
 		}
-		if (Type == TEXT("tbd"))
+		if (Type == TEXT("pack"))
 		{
-			return TEXT("받는 곳 미정");
+			return TEXT("일반·헤드라이너 팩, 시장");
 		}
 	}
 	const TSharedPtr<FJsonObject>* P = nullptr;

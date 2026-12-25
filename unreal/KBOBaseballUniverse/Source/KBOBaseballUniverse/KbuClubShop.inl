@@ -132,6 +132,14 @@ TSharedRef<SWidget> SKbuUi::ClubPackLook(const FString& Id, bool bNarrow)
 	{
 		Guard = TEXT("보장 칸 1장은 새 유니폼 판매 카드 14장 중 하나 (에픽 7 · 레어 7)");
 	}
+	if (K->legendOdds > 0.0)
+	{
+		Guard += (Guard.IsEmpty() ? FString() : FString(TEXT("\n"))) + FString::Printf(TEXT("레전드 시리즈: 한 장마다 %.1f%%"), K->legendOdds * 100.0);
+		if (K->legendGuardOdds > 0.0)
+		{
+			Guard += FString::Printf(TEXT(", 보장 칸은 %.0f%%"), K->legendGuardOdds * 100.0);
+		}
+	}
 	const int64 Coins = R.Mine->coins;
 	TSharedRef<SWidget> Buttons = SNullWidget::NullWidget;
 	FString Short;
@@ -143,8 +151,8 @@ TSharedRef<SWidget> SKbuUi::ClubPackLook(const FString& Id, bool bNarrow)
 	{
 		auto Buy = [this, Id](int32 N) { return TFunction<void()>([this, Id, N] { ClubBuying = Id; ClubBuyCount = N; bAnew = true; Session->Message.Reset(); Session->Touch(); }); };
 		Buttons = SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(0, 0, 10, 0)[ClubDeed(FString::Printf(TEXT("1개 구매 · %s"), *FText::AsNumber(K->price).ToString()), Buy(1), TEXT("club_look_buy1"), Coins >= K->price, false, FString(), 60)]
-			+ SHorizontalBox::Slot().FillWidth(1.0f)[ClubDeed(FString::Printf(TEXT("5개 구매 · %s"), *FText::AsNumber(K->price * 5).ToString()), Buy(5), TEXT("club_look_buy5"), false, false, FString(), 60)];
+			+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(0, 0, 10, 0)[ClubDeed(FString::Printf(TEXT("1개 %s"), *FText::AsNumber(K->price).ToString()), Buy(1), TEXT("club_look_buy1"), Coins >= K->price, false, FString(), 60)]
+			+ SHorizontalBox::Slot().FillWidth(1.0f)[ClubDeed(FString::Printf(TEXT("5개 %s"), *FText::AsNumber(K->price * 5).ToString()), Buy(5), TEXT("club_look_buy5"), false, false, FString(), 60)];
 		Short = Coins >= K->price ? (Coins >= K->price * 5 ? FString::Printf(TEXT("5개 구매 후 %s 코인이 남습니다"), *FText::AsNumber(Coins - K->price * 5).ToString()) : FString::Printf(TEXT("5개는 코인이 %s 모자랍니다"), *FText::AsNumber(K->price * 5 - Coins).ToString()))
 			: FString::Printf(TEXT("코인이 %s 모자랍니다"), *FText::AsNumber(K->price - Coins).ToString());
 	}
@@ -156,7 +164,7 @@ TSharedRef<SWidget> SKbuUi::ClubPackLook(const FString& Id, bool bNarrow)
 		+ SVerticalBox::Slot().AutoHeight()[Text(bMine ? TEXT("내 팩") : TEXT("팩 구매"), 16, Hex(0x5B6878), true)]
 		+ SVerticalBox::Slot().AutoHeight()[Cut(KbuToFString(K->nameKo), 40, KbuInk, true)]
 		+ SVerticalBox::Slot().AutoHeight()[Wrap(KbuToFString(K->note), 17, Hex(0x3A4656), true)]
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 16, 0, 0)[ClubPackArt(Id, 250)]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 16, 0, 0)[ClubPackArt(Id, 210)]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 24, 0, 10)[Text(TEXT("한 장마다 나올 확률"), 16, Hex(0x5B6878), true)]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 14)[Bar]
 		+ SVerticalBox::Slot().AutoHeight()[Legend]

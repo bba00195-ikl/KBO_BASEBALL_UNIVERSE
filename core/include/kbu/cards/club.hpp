@@ -41,7 +41,7 @@ struct Card
     bool pitcher = false;
     int stamina = 0; // 투수 체력 (선발·불펜 나누기)
     bool sellable = true;    // 시장·즉시 처분 가능 (보상 카드는 false)
-    std::string acquireType; // shop, chase, xpPath, program, collection, exchange (라이브는 비어 있음)
+    std::string acquireType; // pack(레전드 시리즈), shop, chase, xpPath, program, collection, exchange (라이브는 비어 있음)
     std::string acquirePack; // chase 카드의 팩 (chase1)
     std::string collectionType; // 컬렉션 보상 카드: team, dream, nanum, all (아니면 비움)
     std::string collectionTeam; // team 일 때 그 구단 (org)

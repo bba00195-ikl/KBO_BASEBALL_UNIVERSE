@@ -62,10 +62,10 @@
    "rawOvr": 64,
    "ovrShift": 14.5,
    "birthDate": "1982-06-21",
-   "sellable": false,
-   "tradeable": false,
+   "sellable": true,
+   "tradeable": true,
    "acquire": {
-    "type": "tbd"
+    "type": "pack"
    }
   }
  ]

@@ -1,9 +1,11 @@
+#include "kbu/cards/club_market.hpp"
 #include "kbu/cards/packs.hpp"
 
 #include <gtest/gtest.h>
 
 #include <cmath>
 #include <filesystem>
+#include <set>
 
 namespace {
 
@@ -73,11 +75,63 @@ TEST(Cards_Pack, EverySlotOfNormalPack)
         auto cards = DrawPack(Cards(), 99, i, "normal");
         ASSERT_TRUE(cards.Ok());
         for (const PulledCard& p : cards.Value()) {
+            if (p.featured) { // 뜻밖의 레전드 시리즈 카드는 따로 센다
+                continue;
+            }
             ++seen[static_cast<int>(p.tier)];
         }
     }
     for (int t = 0; t < 6; ++t) {
         EXPECT_NEAR(seen[t] / (kOpens * 3.0), kBaseOdds[t], 0.003) << t;
+    }
+}
+
+// 레전드 시리즈 39장: 일반 팩은 장마다 0.2%, 헤드라이너 보장 칸은 5%. 39장이 모두 나오고 다른 팩에서는 안 나온다
+TEST(Cards_Pack, LegendSeriesOdds)
+{
+    std::size_t legends = 0;
+    for (const Card& c : Cards().Cards()) {
+        legends += c.acquireType == "pack" ? 1 : 0;
+    }
+    EXPECT_EQ(legends, 39u);
+    std::set<std::string> found;
+    auto Count = [&](const char* pack, int opens, int from, int to) {
+        int hit = 0;
+        for (int i = 0; i < opens; ++i) {
+            auto cards = DrawPack(Cards(), 31, i, pack);
+            EXPECT_TRUE(cards.Ok());
+            for (int k = from; k < to; ++k) {
+                const PulledCard& p = cards.Value()[static_cast<std::size_t>(k)];
+                if (Cards().Find(p.id)->acquireType == "pack") {
+                    EXPECT_TRUE(p.featured);
+                    found.insert(p.id);
+                    ++hit;
+                }
+            }
+        }
+        return hit / static_cast<double>(opens * (to - from));
+    };
+    EXPECT_NEAR(Count("normal", 100000, 0, 3), 0.002, 0.0005);
+    EXPECT_NEAR(Count("normal40", 5000, 0, 40), 0.002, 0.0005);
+    EXPECT_NEAR(Count("headliner01", 50000, 0, 2), 0.002, 0.0007);
+    EXPECT_NEAR(Count("headliner01", 50000, 2, 3), 0.05, 0.004);
+    EXPECT_EQ(found.size(), 39u);
+    EXPECT_EQ(Count("tier_rare", 20000, 0, 3), 0.0);
+}
+
+// 레전드 시리즈 카드는 이적시장에서 바로 사고 팔 수 있다
+TEST(Cards_Pack, LegendSeriesOnMarket)
+{
+    Club club = Fresh();
+    for (const Card& c : Cards().Cards()) {
+        if (c.acquireType != "pack") {
+            continue;
+        }
+        club.coins = 100000;
+        ASSERT_TRUE(BuyNow(Cards(), club, c.id).Ok()) << c.nameKo;
+        EXPECT_LT(club.coins, 100000);
+        EXPECT_EQ(club.owned[c.id], 1);
+        EXPECT_TRUE(SellNow(Cards(), club, c.id).Ok()) << c.nameKo;
     }
 }
 

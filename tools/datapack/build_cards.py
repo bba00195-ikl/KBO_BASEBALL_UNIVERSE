@@ -913,8 +913,9 @@ def legend_cards(curve, ids):
                  "birthDate": birth, "sellable": False, "tradeable": False}
         if series == "captain":
             extra["program"] = {"type": "team", "teamId": group, "slot": "pitcher" if pos == "투수" else "hitter"}
-        elif group is None:  # 더쇼 대응 레전드 시리즈: 받는 곳은 아직 정하지 않음
-            extra["acquire"] = {"type": "tbd"}
+        elif group is None:  # 더쇼 대응 레전드 시리즈: 일반·헤드라이너 팩과 이적시장 (2026-12-25 사용자 결정)
+            extra["acquire"] = {"type": "pack"}
+            extra["sellable"] = extra["tradeable"] = True
         elif series == "original82":
             extra["acquire"] = group
             extra["inCollection"] = in_series_collection(group, ORIGINAL82)

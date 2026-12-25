@@ -62,10 +62,10 @@
    "rawOvr": 71,
    "ovrShift": 14.5,
    "birthDate": "1975-05-05",
-   "sellable": false,
-   "tradeable": false,
+   "sellable": true,
+   "tradeable": true,
    "acquire": {
-    "type": "tbd"
+    "type": "pack"
    }
   },
   {
@@ -124,10 +124,10 @@
    "rawOvr": 63,
    "ovrShift": 13.5,
    "birthDate": "1965-10-19",
-   "sellable": false,
-   "tradeable": false,
+   "sellable": true,
+   "tradeable": true,
    "acquire": {
-    "type": "tbd"
+    "type": "pack"
    }
   },
   {
@@ -186,10 +186,10 @@
    "rawOvr": 61,
    "ovrShift": 13.5,
    "birthDate": "1981-07-21",
-   "sellable": false,
-   "tradeable": false,
+   "sellable": true,
+   "tradeable": true,
    "acquire": {
-    "type": "tbd"
+    "type": "pack"
    }
   },
   {
@@ -308,10 +308,10 @@
    "rawOvr": 72,
    "ovrShift": 5.5,
    "birthDate": null,
-   "sellable": false,
-   "tradeable": false,
+   "sellable": true,
+   "tradeable": true,
    "acquire": {
-    "type": "tbd"
+    "type": "pack"
    }
   },
   {
@@ -430,10 +430,10 @@
    "rawOvr": 58,
    "ovrShift": 13.5,
    "birthDate": "1975-01-02",
-   "sellable": false,
-   "tradeable": false,
+   "sellable": true,
+   "tradeable": true,
    "acquire": {
-    "type": "tbd"
+    "type": "pack"
    }
   }
  ]

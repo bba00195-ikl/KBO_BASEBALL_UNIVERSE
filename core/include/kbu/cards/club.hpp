@@ -34,6 +34,7 @@ struct Card
     std::string teamId;    // 그 시즌 구단
     std::string orgTeamId; // 지금 구단
     std::string primaryPosition; // P, C, 1B …
+    std::string pitcherRole;     // 투수 역할 SP 선발 / RP 중계 / CP 마무리 (야수는 빈 값)
     std::vector<std::pair<std::string, int>> positions; // 수비할 수 있는 자리와 숙련도
     int ovr = 0;
     Tier tier = Tier::Base;

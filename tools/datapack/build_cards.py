@@ -36,6 +36,7 @@ PACK = ROOT / "data" / "packs" / "kbo_2026"
 RAW = ROOT / "data" / "raw" / "kbo_2026"
 HIST = ROOT / "data" / "raw" / "kbo_history" / "html"
 TEAM_IDS = ROOT / "data" / "records" / "kbo_team_ids.json"
+TEAM_COLORS = ROOT / "data" / "records" / "kbo_team_colors.json"  # 구단·연도별 유니폼 색
 OUT = PACK / "cards"  # cards/series.json + cards/<시리즈>/cards.json
 
 SERIES = [
@@ -45,6 +46,18 @@ SERIES = [
     # 시즌 1 주제 시리즈 (2026-12-20 사용자 결정, docs/31 §17). 더쇼 26 의 WBC / New Threads 자리
     {"id": "original82", "nameKo": "원년 1982", "kind": "legend", "season": 1, "release": "출시일"},
     {"id": "newuniform27", "nameKo": "새 유니폼", "kind": "special", "season": 1, "release": "2주차 (개막 직전)"},
+    # 더쇼 26 시리즈 대응 레전드 시리즈 (2026-12-25 사용자 결정, 메모: 더쇼 Rookie·Breakout·All-Star·Veteran·Contributor·
+    # 2nd Half Heroes·Postseason·Last Ride·Awards·Cornerstone). 받는 곳은 아직 정하지 않았다.
+    {"id": "rookie", "nameKo": "루키", "kind": "legend"},
+    {"id": "breakout", "nameKo": "브레이크스루", "kind": "legend"},
+    {"id": "allstar", "nameKo": "올스타", "kind": "legend"},
+    {"id": "veteran", "nameKo": "베테랑", "kind": "legend"},
+    {"id": "franchise", "nameKo": "프랜차이즈", "kind": "legend"},
+    {"id": "halfhero", "nameKo": "후반기 영웅", "kind": "legend"},
+    {"id": "postseason", "nameKo": "포스트시즌", "kind": "legend"},
+    {"id": "lastdance", "nameKo": "라스트 댄스", "kind": "legend"},
+    {"id": "awards", "nameKo": "어워드", "kind": "legend"},
+    {"id": "foundation", "nameKo": "파운데이션", "kind": "legend"},
 ]
 
 TIERS = [(95, "legendary", "레전더리"), (85, "epic", "에픽"), (75, "rare", "레어"),
@@ -87,6 +100,49 @@ LEGENDS = [
     ("collection", "nanum", "송진우", 2002, "한화", "투수", "좌투좌타", 96),
     ("collection", "all", "이승엽", 2003, "삼성", "1루수", "좌투좌타", 99),
 ]
+# 더쇼 대응 레전드 시리즈 39장 (2026-12-25 사용자와 정함). (시리즈, 이름, 대표 시즌, 기록상 팀명, 포지션, 투타, 고정 OVR)
+# 포지션·투타는 직접 적었다. 김동기 포수·김상호 외야 우투우타는 Baseball-Reference, 나머지는 알려진 값 (확인 필요)
+THEME_LEGENDS = [
+    ("rookie", "김동기", 1987, "청보", "포수", "우투우타", 88),
+    ("rookie", "양준혁", 1993, "삼성", "좌익수", "우투좌타", 88),
+    ("rookie", "염종석", 1992, "롯데", "투수", "우투우타", 88),
+    ("rookie", "허인서", 2026, "한화", "포수", "우투우타", 84),
+    ("breakout", "우즈", 1998, "OB", "1루수", "우투우타", 91),
+    ("breakout", "장종훈", 1991, "빙그레", "유격수", "우투우타", 91),
+    ("breakout", "배영수", 2004, "삼성", "투수", "우투우타", 90),
+    ("breakout", "김상현", 2009, "KIA", "3루수", "우투우타", 89),
+    ("breakout", "김현욱", 1997, "쌍방울", "투수", "우사우타", 88),
+    ("allstar", "윤석민", 2011, "KIA", "투수", "우투우타", 92),
+    ("allstar", "장명부", 1983, "삼미", "투수", "우투우타", 91),
+    ("allstar", "로하스", 2020, "KT", "좌익수", "우투양타", 90),
+    ("allstar", "김용수", 1994, "LG", "투수", "우투우타", 89),
+    ("allstar", "박한이", 2003, "삼성", "중견수", "좌투좌타", 88),
+    ("allstar", "이정훈", 1991, "빙그레", "중견수", "좌투좌타", 88),
+    ("allstar", "정근우", 2009, "SK", "2루수", "우투우타", 88),
+    ("allstar", "박명환", 2004, "두산", "투수", "우투우타", 88),
+    ("allstar", "김재박", 1985, "MBC", "유격수", "우투우타", 87),
+    ("veteran", "박용택", 2018, "LG", "좌익수", "우투좌타", 88),  # 사용자 확정 2026-12-25: 지명타자는 이호준 한 명
+    ("veteran", "이호준", 2013, "NC", "지명타자", "우투우타", 87),
+    ("veteran", "이진영", 2016, "KT", "우익수", "좌투좌타", 87),
+    ("franchise", "장효조", 1987, "삼성", "좌익수", "좌투좌타", 92),
+    ("franchise", "니퍼트", 2016, "두산", "투수", "우투우타", 92),
+    ("franchise", "이병규", 1999, "LG", "중견수", "좌투좌타", 92),
+    ("franchise", "김태균", 2008, "한화", "1루수", "우투우타", 91),
+    ("franchise", "정민태", 1999, "현대", "투수", "우투우타", 91),
+    ("franchise", "호세", 1999, "롯데", "우익수", "우투양타", 91),
+    ("franchise", "나지완", 2009, "KIA", "좌익수", "우투우타", 89),
+    ("halfhero", "심정수", 2007, "삼성", "우익수", "우투우타", 91),
+    ("halfhero", "김상호", 1995, "OB", "좌익수", "우투우타", 89),
+    ("halfhero", "박정권", 2009, "SK", "1루수", "좌투좌타", 88),
+    ("halfhero", "쿠에바스", 2021, "KT", "투수", "우투우타", 87),
+    ("halfhero", "손민한", 2015, "NC", "투수", "우투우타", 86),
+    ("postseason", "최동원", 1984, "롯데", "투수", "우투우타", 94),
+    ("postseason", "정명원", 1996, "현대", "투수", "우투우타", 90),
+    ("postseason", "김정수", 1986, "해태", "투수", "좌투좌타", 89),
+    ("lastdance", "이대호", 2022, "롯데", "1루수", "우투우타", 90),
+    ("awards", "테임즈", 2015, "NC", "1루수", "좌투좌타", 93),
+    ("foundation", "김강민", 2010, "SK", "중견수", "우투우타", 88),
+]
 COLLECTION_NAME = {"dream": "드림 리그", "nanum": "나눔 리그", "all": "전체"}
 # 컬렉션 보상 카드가 보여 줄 레전드 시리즈 (2026-12-20 사용자 결정). 얻는 방법은 컬렉션, 카드 이름·모양은 이 시리즈.
 # 컬렉션 카드는 OVR 92~99 고정 + 대표 시즌 한 해 기록 (프라임 3~5년 평균, 마일스톤 통산 99 규칙의 예외)
@@ -123,6 +179,22 @@ LEGEND_ARSENAL = {
     "박철순": [("FF", 149, 92, 1.0, True), ("CH", 125, 88, 1.15, True), ("FO", 128, 78, 1.0, False), ("CU", 117, 72, 1.0, False)],
     "이선희": [("FF", 145, 82, 1.0, True), ("CU", 117, 84, 1.15, True), ("SL", 128, 74, 1.0, False)],
     "인호봉": [("FF", 144, 76, 1.0, True), ("CU", 117, 80, 1.10, True), ("SL", 128, 70, 1.0, False)],
+    # 더쇼 대응 시리즈 투수 (2026-12-25, 알려진 주무기 기준 · 확인 필요)
+    "염종석": [("FF", 146, 82, 1.0, False), ("SL", 135, 90, 1.20, True), ("CU", 118, 70, 1.0, False), ("FO", 128, 66, 1.0, False)],
+    "배영수": [("FF", 150, 86, 1.0, True), ("SL", 135, 86, 1.15, True), ("FO", 130, 70, 1.0, False), ("CU", 119, 64, 1.0, False)],
+    "김현욱": [("FF", 140, 78, 1.0, False), ("SI", 136, 86, 1.20, True), ("SL", 124, 88, 1.20, True), ("CH", 122, 62, 1.0, False)],
+    "윤석민": [("FF", 151, 88, 1.0, True), ("SL", 138, 94, 1.20, True), ("CU", 120, 74, 1.0, False), ("CH", 130, 74, 1.0, False)],
+    "장명부": [("FF", 142, 78, 1.0, False), ("SI", 137, 88, 1.15, True), ("SL", 127, 86, 1.15, True), ("CU", 116, 76, 1.0, False),
+            ("FO", 127, 70, 1.0, False)],
+    "김용수": [("FF", 147, 86, 1.0, True), ("FO", 131, 90, 1.20, True), ("SL", 130, 72, 1.0, False)],
+    "박명환": [("FF", 150, 86, 1.0, True), ("SL", 136, 90, 1.20, True), ("FO", 130, 72, 1.0, False)],
+    "니퍼트": [("FF", 155, 94, 1.0, True), ("CH", 132, 86, 1.15, True), ("CU", 122, 76, 1.0, False), ("SL", 136, 74, 1.0, False)],
+    "정민태": [("FF", 148, 86, 1.0, False), ("SL", 134, 90, 1.20, True), ("CU", 119, 80, 1.0, False), ("CH", 128, 70, 1.0, False)],
+    "쿠에바스": [("FF", 148, 82, 1.0, False), ("FC", 140, 88, 1.15, True), ("CU", 122, 76, 1.0, False), ("CH", 131, 76, 1.0, False)],
+    "손민한": [("FF", 141, 78, 1.0, False), ("FT", 139, 82, 1.0, False), ("SL", 128, 84, 1.10, False), ("CH", 125, 94, 1.20, True)],  # 2026-12-25 사용자: 체인지업이 주무기
+    "최동원": [("FF", 152, 95, 1.0, True), ("TC", 120, 96, 1.25, True), ("SL", 131, 76, 1.0, False)],  # 2026-12-25 사용자: 커브는 12-6 커브
+    "정명원": [("FF", 150, 88, 1.0, True), ("FO", 132, 92, 1.20, True), ("SL", 131, 72, 1.0, False)],
+    "김정수": [("FF", 144, 82, 1.0, False), ("CU", 117, 90, 1.20, True), ("SL", 127, 80, 1.0, False), ("CH", 125, 68, 1.0, False)],
     "송진우": [("FF", 144, 84, 1.0, False), ("CH", 124, 97, 1.20, True), ("CU", 114, 95, 1.20, True), ("SL", 127, 84, 1.0, False),
             ("FT", 141, 78, 1.0, False)],
 }
@@ -226,6 +298,48 @@ CHASE_PACKS = [
     {"id": "chase1", "nameKo": "Chase 팩 1", "release": "출시일", "guarantee": "epic", "series": "original82"},
     {"id": "chase2", "nameKo": "Chase 팩 2", "release": "2주차 (개막 직전)", "guarantee": "epic", "series": "newuniform27"},
 ]
+# 새 시리즈 투수 구종 (2026-12-25 사용자 표): 제1구종부터 순서대로, 주무기는 제1·제2구종.
+# 무브먼트는 직구 계열 1.00, 변화구는 숙련 82 넘는 만큼 키움 (최대 1.25). 위 표의 같은 선수 줄을 덮어쓴다.
+LEGEND_ARSENAL.update({
+    "염종석": [("FF", 146, 82, 1.0, True), ("SL", 135, 90, 1.14, True), ("SW", 129, 84, 1.03, False), ("CU", 118, 65, 1.0, False)],
+    "배영수": [("FF", 150, 86, 1.0, True), ("SL", 138, 88, 1.1, True), ("FO", 135, 80, 1.0, False), ("CH", 130, 72, 1.0, False), ("CU", 119, 64, 1.0, False)],
+    "김현욱": [("FF", 140, 78, 1.0, True), ("SI", 134, 88, 1.0, True), ("CU", 117, 86, 1.07, False)],
+    "윤석민": [("FF", 151, 88, 1.0, True), ("SL", 138, 94, 1.21, True), ("CC", 130, 80, 1.0, False), ("CU", 120, 74, 1.0, False)],
+    "장명부": [("FF", 142, 78, 1.0, True), ("CU", 116, 88, 1.1, True), ("SL", 127, 86, 1.07, False), ("TC", 109, 84, 1.03, False)],
+    "김용수": [("FF", 147, 86, 1.0, True), ("FS", 131, 90, 1.14, True), ("SL", 130, 72, 1.0, False)],
+    "박명환": [("FF", 150, 86, 1.0, True), ("SL", 139, 90, 1.14, True), ("SW", 130, 82, 1.0, False), ("CH", 130, 72, 1.0, False)],
+    "니퍼트": [("FF", 155, 94, 1.0, True), ("SL", 136, 86, 1.07, True), ("CH", 132, 84, 1.03, False), ("CU", 122, 76, 1.0, False)],
+    "정민태": [("FF", 148, 86, 1.0, True), ("SL", 134, 90, 1.14, True), ("FS", 133, 82, 1.0, False), ("CU", 119, 80, 1.0, False), ("CH", 128, 70, 1.0, False)],
+    "쿠에바스": [("FF", 148, 82, 1.0, True), ("FC", 140, 88, 1.1, True), ("FT", 145, 80, 1.0, False), ("CH", 131, 76, 1.0, False), ("CU", 124, 85, 1.05, False)],
+    "손민한": [("FT", 139, 88, 1.0, True), ("SL", 128, 85, 1.05, True), ("FF", 141, 78, 1.0, False), ("FO", 127, 88, 1.1, False), ("CU", 116, 70, 1.0, False)],
+    "최동원": [("FF", 152, 95, 1.0, True), ("CU", 120, 96, 1.25, True), ("TC", 113, 92, 1.18, False), ("SL", 131, 76, 1.0, False)],
+    "정명원": [("FF", 150, 88, 1.0, True), ("FO", 132, 92, 1.18, True), ("SL", 127, 72, 1.0, False)],
+    "김정수": [("FF", 144, 82, 1.0, True), ("CU", 117, 90, 1.14, True), ("SL", 127, 80, 1.0, False)],
+})
+
+# 투수 역할 (SP 선발 / RP 중계 / CP 마무리, 2026-12-25 사용자 지시). 카드에 pitcherRole 로 적는다.
+# 사용자가 정한 선수는 아래 표, 나머지는 기록 시즌의 경기당 이닝(3.3 이상 선발)과 세이브로 정한다.
+PITCHER_ROLE_FIX = {"김현욱": "RP", "정명원": "CP", "김용수": "CP", "김정수": "RP",
+                    "염종석": "SP", "배영수": "SP", "윤석민": "SP", "장명부": "SP", "박명환": "SP", "니퍼트": "SP",
+                    "정민태": "SP", "쿠에바스": "SP", "손민한": "SP", "최동원": "SP"}
+ROLE_BY_CARD = {}  # (선수 id, 시즌) → 기록으로 정한 역할
+
+
+def role_from_lines(lines):
+    """기록 줄들에서 역할: 경기당 3.3이닝 이상이면 SP, 아니면 세이브 10개 이상이고 홀드보다 많으면 CP, 나머지 RP."""
+    g = sum(r.get("G", 0) or 0 for r in lines)
+    if not g:
+        return None
+    ip = sum(r.get("IP", 0) or 0 for r in lines)
+    sv = sum(r.get("SV", 0) or 0 for r in lines)
+    hld = sum(r.get("HLD", 0) or 0 for r in lines)
+    if ip / g >= 3.3:
+        return "SP"
+    if sv >= 10 and sv > hld:
+        return "CP"
+    return "RP"
+
+
 PROGRAM_EXTRA = {95: {"type": "pack", "packKo": "디럭스 팩"}}
 
 PITCH_DEF = {}  # 구종 key → definitions.json 의 pitchTypes 항목 (이름·직구 대비 구속 비율)
@@ -339,14 +453,25 @@ def tier_of(ovr):
 
 # ------------------------------------------------------------------ 구단·심볼
 
-TEAM_COLOR = {}  # team_id → 카드 구단 색 띠 색 (kbo_team_ids.json 의 teamColor)
+TEAM_COLOR = {}  # team_id → 기본 구단 색 (kbo_team_ids.json 의 teamColor, 연도별 색이 없을 때만)
+TEAM_COLOR_ERAS = {}  # team_id → [{years, color, accent, note}] 그 시절 유니폼 색 (kbo_team_colors.json)
 
 
 def team_tables():
     ids = load(TEAM_IDS)["teams"]
     for t in ids:
         TEAM_COLOR[t["team_id"]] = t["teamColor"]
+    if TEAM_COLORS.exists():
+        TEAM_COLOR_ERAS.update(load(TEAM_COLORS)["teams"])
     return ids
+
+
+def team_colors(team_id, season):
+    """카드 연도에 그 팀이 입던 유니폼 색 (색, 보조색). 연도별 표에 없으면 기본 구단 색."""
+    for era in TEAM_COLOR_ERAS.get(team_id, []):
+        if era["years"][0] <= season <= era["years"][1]:
+            return era["color"], era.get("accent")
+    return TEAM_COLOR.get(team_id), None
 
 
 def record_team_id(ids, rec_name, year):
@@ -459,6 +584,14 @@ LIVE_PICTURE_OVR = {
 def live_cards(players, teams, curve, ids):
     raw = {f"kbo:p{r['id']}": r for r in load(RAW / "players.json")}
     for k, r in raw.items():
+        if "error" not in r:
+            # 가장 최근 1군 시즌(2026, 없으면 2025), 1군 기록이 없으면 2026·2025 퓨처스 (마무리는 구단당 1명 꼴)
+            rl = next((ls for ls in ([x for x in r.get("top", []) if x.get("year") == y] for y in (2026, 2025)) if ls),
+                      [x for x in r.get("futures", []) if x.get("year") in (2025, 2026)])
+            role = role_from_lines(rl)
+            if role:
+                ROLE_BY_CARD[(k, 2027)] = role
+    for k, r in raw.items():
         RAW_HANDED[k] = (r.get("profile") or {}).get("handed") or ""
     rnd = rookie_rounds()
     out, skipped = [], {"rookie4+": 0, "no2026": 0, "dropped": 0}
@@ -521,6 +654,18 @@ def hand_ko(p, slot):
     return f"{HAND_KO[p['throws']]}{mid}{HAND_KO[p['bats']]}타"
 
 
+def pitcher_role(pid, p, season):
+    """투수 카드 역할 SP/RP/CP. 야수는 None. 정한 표 → 기록 → 체력(STA 55 이상 선발) 순."""
+    if p["role"] != "pitcher":
+        return None
+    if p["nameKo"] in PITCHER_ROLE_FIX:
+        return PITCHER_ROLE_FIX[p["nameKo"]]
+    r = ROLE_BY_CARD.get((pid, season))
+    if r:
+        return r
+    return "SP" if (p.get("pitching") or {}).get("STA", 0) >= 55 else "RP"
+
+
 def card_record(series, pid, p, ovr, tier, tier_ko, season, team_id, org_id, entry=None, legend=None, hand_text=""):
     num = pid.split(":p", 1)[1]
     slot = arm_slot_of(pid, p, hand_text)
@@ -533,12 +678,14 @@ def card_record(series, pid, p, ovr, tier, tier_ko, season, team_id, org_id, ent
         "teamId": team_id,
         "orgTeamId": org_id,
         "symbol": symbol_file(team_id, season),
-        "teamColor": TEAM_COLOR.get(team_id),
+        "teamColor": team_colors(team_id, season)[0],
+        "teamAccent": team_colors(team_id, season)[1],
         "ovr": ovr,
         "tier": tier,
         "tierKo": tier_ko,
         "role": p["role"],
         "primaryPosition": p["primaryPosition"],
+        "pitcherRole": pitcher_role(pid, p, season),
         "positions": p["positions"],
         "throws": p["throws"],
         "bats": p["bats"],
@@ -696,7 +843,8 @@ def fit_to_ovr(p, target, curve):
 
 
 # 레전드 카드 멀티 포지션 빼기: (시리즈, 이름) → 뺄 포지션 (사용자 지시 2026-12-23)
-LEGEND_DROP_POS = {("captain", "조성환"): ["SS", "1B"], ("original82", "김용철"): ["SS"]}
+LEGEND_DROP_POS = {("captain", "조성환"): ["SS", "1B"], ("original82", "김용철"): ["SS"],
+                   ("veteran", "이호준"): ["2B", "SS"]}  # 이호준: 기록에 수비 자리가 없어 내야로 잡힘, 1루·지명만
 
 
 # 카드별 포지션 지정: (시리즈, 이름) → (주 포지션, 포지션 수비 값) (사용자 지시 2026-12-23, 라이브 카드는 건드리지 않음)
@@ -728,7 +876,8 @@ def legend_cards(curve, ids):
     now_lg["xbh"] = L26["xbh"]
     out, notes = [], []
     rows = list(LEGENDS) + [("original82", acq, name, 1982, team, pos, hand, ovr)
-                            for name, team, pos, hand, ovr, acq in ORIGINAL82]
+                            for name, team, pos, hand, ovr, acq in ORIGINAL82] + \
+        [(sid, None, name, year, team, pos, hand, ovr) for sid, name, year, team, pos, hand, ovr in THEME_LEGENDS]
     for series, group, name, year, rec_team, pos, hand, target in rows:
         rawp, kid, birth = legend_raw(name, year, rec_team, pos, hand, now_lg)
         team_id, org_id = record_team_id(ids, rec_team, year)
@@ -748,6 +897,9 @@ def legend_cards(curve, ids):
             for k in LEGEND_DROP_POS.get((series, name), []):  # 사용자 지시 2026-12-23
                 p["positions"].pop(k, None)
         if rawp["kind"] == "P":
+            role = role_from_lines(rawp["top"])
+            if role:
+                ROLE_BY_CARD[(f"kbo:p{kid}", year)] = role
             if name not in LEGEND_ARSENAL:
                 raise SystemExit(f"레전드 구종표 없음: {name}")
             p["arsenal"] = [pitch_entry(*a) for a in LEGEND_ARSENAL[name]]
@@ -761,6 +913,8 @@ def legend_cards(curve, ids):
                  "birthDate": birth, "sellable": False, "tradeable": False}
         if series == "captain":
             extra["program"] = {"type": "team", "teamId": group, "slot": "pitcher" if pos == "투수" else "hitter"}
+        elif group is None:  # 더쇼 대응 레전드 시리즈: 받는 곳은 아직 정하지 않음
+            extra["acquire"] = {"type": "tbd"}
         elif series == "original82":
             extra["acquire"] = group
             extra["inCollection"] = in_series_collection(group, ORIGINAL82)

@@ -116,6 +116,7 @@ Result<Catalog> Catalog::Load(const std::filesystem::path& packDir)
             card.teamId = Str(c, "teamId");
             card.orgTeamId = Str(c, "orgTeamId");
             card.primaryPosition = Str(c, "primaryPosition");
+            card.pitcherRole = Str(c, "pitcherRole");
             card.ovr = Int(c, "ovr");
             card.tier = TierOf(Str(c, "tier"));
             card.pitcher = Str(c, "role") == "pitcher";

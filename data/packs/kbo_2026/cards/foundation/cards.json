@@ -1,0 +1,73 @@
+{
+ "_note": "다이아몬드 클럽 카드 (docs/31). tools/datapack/build_cards.py 로 만든다. 카드 OVR 은 고정. symbol 은 data/cards/ 아래 이미지 (커밋하지 않음).",
+ "series": {
+  "id": "foundation",
+  "nameKo": "파운데이션",
+  "kind": "legend"
+ },
+ "cards": [
+  {
+   "cardId": "kbo:card:foundation:p71837",
+   "series": "foundation",
+   "playerId": "kbo:p71837",
+   "nameKo": "김강민",
+   "season": 2010,
+   "teamId": "kbo:team_sk",
+   "orgTeamId": "kbo:team_ssg",
+   "symbol": "teams/team_sk/2006_2019.png",
+   "teamColor": "#D7141A",
+   "teamAccent": "#1A1A1A",
+   "ovr": 88,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "fielder",
+   "primaryPosition": "CF",
+   "pitcherRole": null,
+   "positions": {
+    "CF": 69,
+    "LF": 55,
+    "RF": 55,
+    "DH": 60
+   },
+   "throws": "R",
+   "bats": "R",
+   "armSlot": null,
+   "handKo": "우투우타",
+   "batting": {
+    "CON_L": 67,
+    "CON_R": 62,
+    "POW_L": 57,
+    "POW_R": 53,
+    "EYE": 49,
+    "DIS": 56,
+    "SPD": 56,
+    "STL": 55,
+    "BRS": 56,
+    "BNT": 64,
+    "LAU": 51,
+    "PUL": 42,
+    "FLD_RANGE": 53,
+    "FLD_HANDS": 53,
+    "FLD_REACT": 49,
+    "ARM_STR": 57,
+    "ARM_ACC": 47,
+    "BLK": 29,
+    "POP": 26,
+    "LED": 34
+   },
+   "pitching": null,
+   "recordSeason": {
+    "year": 2010,
+    "team": "SK"
+   },
+   "rawOvr": 66,
+   "ovrShift": 9.0,
+   "birthDate": "1982-09-13",
+   "sellable": false,
+   "tradeable": false,
+   "acquire": {
+    "type": "tbd"
+   }
+  }
+ ]
+}

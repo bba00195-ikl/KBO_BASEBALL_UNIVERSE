@@ -95,7 +95,15 @@ int MissionDone(const Club& club, const Track& track, const Mission& mission);
 bool StepClaimed(const Club& club, const Track& track, int step);
 bool StepReady(const Club& club, const Track& track, int step);
 
-// 컬렉션에서 모은 수 (하위 컬렉션이면 완성한 수)
+// 컬렉션 등록 (2026-12-26 사용자 결정): 등록한 카드 1장은 보관함에서 사라지고 되돌릴 수 없다. 다시 팔 수도 쓸 수도 없다.
+// 등록한 카드는 progress "reg:<카드>". No Sell 카드가 있으면 그것부터 쓴다
+bool Registered(const Club& club, std::string_view cardId);
+// 지금 등록할 수 있는 카드: 가졌고, 아직 등록하지 않았고, 편성에 든 마지막 한 장이 아닌 것
+std::vector<std::string> Registrable(const Club& club, const Collection& collection);
+Status RegisterCard(Club& club, const Collection& collection, std::string_view cardId);
+int RegisterAll(Club& club, const Collection& collection); // 등록한 장수
+
+// 컬렉션에 등록한 수 (하위 컬렉션이면 완성한 수)
 int CollectionHave(const Club& club, const Season& season, const Collection& collection);
 int CollectionNeed(const Season& season, const Collection& collection); // 다 모으는 데 필요한 수
 bool TierClaimed(const Club& club, const Collection& collection, int tier);
@@ -110,6 +118,9 @@ Result<std::string> ClaimStep(Club& club, const Track& track, int step, std::str
 Result<std::string> ClaimTier(Club& club, const Season& season, const Collection& collection, int tier);
 
 // 경기 한 판의 결과로 미션 점수를 올린다 (FinishGame 다음에 부른다). 오른 길과 점수를 돌려준다
+// 프로그램 점수 1점마다 XP 길에 더하는 XP (2026-12-24 보상 속도 시험: 프로그램 12개 1,200점 = 24만 XP)
+inline constexpr std::int64_t kProgramXpPerPoint = 200;
+
 struct Gain
 {
     std::string track;

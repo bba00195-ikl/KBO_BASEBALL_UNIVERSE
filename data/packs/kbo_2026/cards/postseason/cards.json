@@ -1,0 +1,331 @@
+{
+ "_note": "다이아몬드 클럽 카드 (docs/31). tools/datapack/build_cards.py 로 만든다. 카드 OVR 은 고정. symbol 은 data/cards/ 아래 이미지 (커밋하지 않음).",
+ "series": {
+  "id": "postseason",
+  "nameKo": "포스트시즌",
+  "kind": "legend"
+ },
+ "cards": [
+  {
+   "cardId": "kbo:card:postseason:p83540",
+   "series": "postseason",
+   "playerId": "kbo:p83540",
+   "nameKo": "최동원",
+   "season": 1984,
+   "teamId": "kbo:team_lotte",
+   "orgTeamId": "kbo:team_lotte",
+   "symbol": "teams/team_lotte/1982_1992.png",
+   "teamColor": "#5DA9DD",
+   "teamAccent": "#D7282F",
+   "ovr": 94,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "pitcherRole": "SP",
+   "positions": {
+    "P": 55
+   },
+   "throws": "R",
+   "bats": "R",
+   "armSlot": "overhand",
+   "handKo": "우투우타",
+   "batting": {
+    "CON_L": 27,
+    "CON_R": 20,
+    "POW_L": 24,
+    "POW_R": 27,
+    "EYE": 21,
+    "DIS": 21,
+    "SPD": 25,
+    "BRS": 26,
+    "STL": 13,
+    "FLD_RANGE": 20,
+    "FLD_HANDS": 14,
+    "FLD_REACT": 21,
+    "ARM_STR": 23,
+    "ARM_ACC": 21,
+    "BNT": 24,
+    "LAU": 21,
+    "PUL": 17,
+    "BLK": 14,
+    "POP": 29,
+    "LED": 14
+   },
+   "pitching": {
+    "STF": 77,
+    "CTL": 70,
+    "CMD": 65,
+    "BRK": 73,
+    "STA": 64,
+    "REC": 43,
+    "CLU": 36,
+    "HLD": 46,
+    "PFD": 29,
+    "DEC": 49,
+    "VS_L": 48,
+    "VS_R": 57
+   },
+   "fastballKmh": 152.0,
+   "fastballMaxKmh": 157.0,
+   "arsenal": [
+    {
+     "type": "FF",
+     "nameKo": "포심",
+     "kmh": 152.0,
+     "maxKmh": 157.0,
+     "proficiency": 95,
+     "movement": 1.0,
+     "main": true
+    },
+    {
+     "type": "CU",
+     "nameKo": "커브",
+     "kmh": 120.0,
+     "maxKmh": 123.0,
+     "proficiency": 96,
+     "movement": 1.25,
+     "main": true
+    },
+    {
+     "type": "TC",
+     "nameKo": "12-6 커브",
+     "kmh": 113.0,
+     "maxKmh": 116.0,
+     "proficiency": 92,
+     "movement": 1.18,
+     "main": false
+    },
+    {
+     "type": "SL",
+     "nameKo": "슬라이더",
+     "kmh": 131.0,
+     "maxKmh": 134.0,
+     "proficiency": 76,
+     "movement": 1.0,
+     "main": false
+    }
+   ],
+   "recordSeason": {
+    "year": 1984,
+    "team": "롯데"
+   },
+   "rawOvr": 88,
+   "ovrShift": 10.5,
+   "birthDate": "1958-05-24",
+   "sellable": true,
+   "tradeable": true,
+   "acquire": {
+    "type": "pack"
+   }
+  },
+  {
+   "cardId": "kbo:card:postseason:p89351",
+   "series": "postseason",
+   "playerId": "kbo:p89351",
+   "nameKo": "정명원",
+   "season": 1996,
+   "teamId": "kbo:team_hyundai",
+   "orgTeamId": "kbo:team_kiwoom",
+   "symbol": "teams/team_hyundai/1996_2007.png",
+   "teamColor": "#1A1A1A",
+   "teamAccent": "#F5C518",
+   "ovr": 90,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "pitcherRole": "CP",
+   "positions": {
+    "P": 50
+   },
+   "throws": "R",
+   "bats": "R",
+   "armSlot": "overhand",
+   "handKo": "우투우타",
+   "batting": {
+    "CON_L": 19,
+    "CON_R": 21,
+    "POW_L": 23,
+    "POW_R": 25,
+    "EYE": 23,
+    "DIS": 18,
+    "SPD": 29,
+    "BRS": 27,
+    "STL": 23,
+    "FLD_RANGE": 16,
+    "FLD_HANDS": 19,
+    "FLD_REACT": 29,
+    "ARM_STR": 27,
+    "ARM_ACC": 24,
+    "BNT": 21,
+    "LAU": 20,
+    "PUL": 18,
+    "BLK": 26,
+    "POP": 17,
+    "LED": 25
+   },
+   "pitching": {
+    "STF": 66,
+    "CTL": 62,
+    "CMD": 66,
+    "BRK": 66,
+    "STA": 40,
+    "REC": 51,
+    "CLU": 60,
+    "HLD": 48,
+    "PFD": 41,
+    "DEC": 52,
+    "VS_L": 42,
+    "VS_R": 49
+   },
+   "fastballKmh": 150.0,
+   "fastballMaxKmh": 155.0,
+   "arsenal": [
+    {
+     "type": "FF",
+     "nameKo": "포심",
+     "kmh": 150.0,
+     "maxKmh": 155.0,
+     "proficiency": 88,
+     "movement": 1.0,
+     "main": true
+    },
+    {
+     "type": "FO",
+     "nameKo": "포크볼",
+     "kmh": 132.0,
+     "maxKmh": 135.0,
+     "proficiency": 92,
+     "movement": 1.18,
+     "main": true
+    },
+    {
+     "type": "SL",
+     "nameKo": "슬라이더",
+     "kmh": 127.0,
+     "maxKmh": 130.0,
+     "proficiency": 72,
+     "movement": 1.0,
+     "main": false
+    }
+   ],
+   "recordSeason": {
+    "year": 1996,
+    "team": "현대"
+   },
+   "rawOvr": 73,
+   "ovrShift": 10.5,
+   "birthDate": "1966-06-14",
+   "sellable": true,
+   "tradeable": true,
+   "acquire": {
+    "type": "pack"
+   }
+  },
+  {
+   "cardId": "kbo:card:postseason:p86612",
+   "series": "postseason",
+   "playerId": "kbo:p86612",
+   "nameKo": "김정수",
+   "season": 1986,
+   "teamId": "kbo:team_haitai",
+   "orgTeamId": "kbo:team_kia",
+   "symbol": "teams/team_haitai/1982_1995.png",
+   "teamColor": "#C8102E",
+   "teamAccent": "#1A1A1A",
+   "ovr": 89,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "pitcherRole": "RP",
+   "positions": {
+    "P": 60
+   },
+   "throws": "L",
+   "bats": "L",
+   "armSlot": "overhand",
+   "handKo": "좌투좌타",
+   "batting": {
+    "CON_L": 20,
+    "CON_R": 20,
+    "POW_L": 19,
+    "POW_R": 24,
+    "EYE": 12,
+    "DIS": 22,
+    "SPD": 25,
+    "BRS": 22,
+    "STL": 29,
+    "FLD_RANGE": 22,
+    "FLD_HANDS": 26,
+    "FLD_REACT": 23,
+    "ARM_STR": 17,
+    "ARM_ACC": 26,
+    "BNT": 21,
+    "LAU": 22,
+    "PUL": 19,
+    "BLK": 30,
+    "POP": 19,
+    "LED": 12
+   },
+   "pitching": {
+    "STF": 74,
+    "CTL": 46,
+    "CMD": 60,
+    "BRK": 72,
+    "STA": 51,
+    "REC": 53,
+    "CLU": 52,
+    "HLD": 52,
+    "PFD": 44,
+    "DEC": 51,
+    "VS_L": 52,
+    "VS_R": 46
+   },
+   "fastballKmh": 144.0,
+   "fastballMaxKmh": 149.0,
+   "arsenal": [
+    {
+     "type": "FF",
+     "nameKo": "포심",
+     "kmh": 144.0,
+     "maxKmh": 149.0,
+     "proficiency": 82,
+     "movement": 1.0,
+     "main": true
+    },
+    {
+     "type": "CU",
+     "nameKo": "커브",
+     "kmh": 117.0,
+     "maxKmh": 120.0,
+     "proficiency": 90,
+     "movement": 1.14,
+     "main": true
+    },
+    {
+     "type": "SL",
+     "nameKo": "슬라이더",
+     "kmh": 127.0,
+     "maxKmh": 130.0,
+     "proficiency": 80,
+     "movement": 1.0,
+     "main": false
+    }
+   ],
+   "recordSeason": {
+    "year": 1986,
+    "team": "해태"
+   },
+   "rawOvr": 62,
+   "ovrShift": 14.5,
+   "birthDate": null,
+   "sellable": true,
+   "tradeable": true,
+   "acquire": {
+    "type": "pack"
+   }
+  }
+ ]
+}

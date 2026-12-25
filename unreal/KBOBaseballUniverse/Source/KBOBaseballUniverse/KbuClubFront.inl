@@ -90,8 +90,8 @@ TSharedRef<SWidget> SKbuUi::ClubHome()
 		FClubFeature F;
 		F.Mode = 1;
 		F.Title = TEXT("다이아몬드 클럽 리그");
-		const int32 Len = Lg.active || Lg.finished ? Lg.length : 7;
-		F.Facts = Lg.active ? FString::Printf(TEXT("%d경기 · %d이닝 · 상위 5팀 포스트시즌"), Lg.length, Lg.innings) : FString(TEXT("7·18경기 · 3·9이닝 · 상위 5팀 포스트시즌"));
+		const int32 Len = Lg.active || Lg.finished ? Lg.length : 9;
+		F.Facts = Lg.active ? FString::Printf(TEXT("%d경기 · %d이닝 · 상위 5팀 포스트시즌"), Lg.length, Lg.innings) : FString(TEXT("9·18경기 · 3·9이닝 · 상위 5팀 포스트시즌"));
 		F.Desc = TEXT("나와 AI 9팀이 겨룹니다. 순위에 따라 리그가 끝나면 팩과 XP를 받습니다.");
 		if (Lg.active && Lg.phase == 0)
 		{
@@ -108,7 +108,7 @@ TSharedRef<SWidget> SKbuUi::ClubHome()
 		else
 		{
 			F.Stats.Add({TEXT("팀"), TEXT("나 + AI 9팀")});
-			F.Stats.Add({TEXT("경기"), TEXT("7 · 18경기")});
+			F.Stats.Add({TEXT("경기"), TEXT("9 · 18경기")});
 		}
 		if (const auto M = Lg.active ? kbu::cards::NextLeagueMatch(Lg) : std::nullopt)
 		{
@@ -119,7 +119,7 @@ TSharedRef<SWidget> SKbuUi::ClubHome()
 		}
 		else
 		{
-			F.Stats.Add({TEXT("우승 보상"), ClubPackKo(KbuToFString(kbu::cards::LeaguePrize(7, 1).pack))});
+			F.Stats.Add({TEXT("우승 보상"), ClubPackKo(KbuToFString(kbu::cards::LeaguePrize(9, 1).pack))});
 			F.Go = TEXT("새 리그 열기");
 			F.Run = [this] { ClubGoSub(1); };
 		}
@@ -128,7 +128,7 @@ TSharedRef<SWidget> SKbuUi::ClubHome()
 		F.Sub = FString::Printf(TEXT("다이아몬드 클럽 리그 · %d경기"), Len);
 		F.Pack = KbuToFString(Win.pack);
 		F.Prize = ClubPrizeLine(Win);
-		auto Short = [Len](int32 Place) { const kbu::cards::GameReward G = kbu::cards::LeaguePrize(Len, Place); return G.pack.empty() ? FString::Printf(TEXT("XP %s"), *FText::AsNumber(G.xp).ToString()) : ClubPackKo(KbuToFString(G.pack)) + (G.packCount > 1 ? FString::Printf(TEXT(" %d"), G.packCount) : FString()); };
+		auto Short = [Len](int32 Place) { const kbu::cards::GameReward G = kbu::cards::LeaguePrize(Len, Place); return G.packCount <= 0 ? FString(TEXT("없음")) : ClubPackKo(KbuToFString(G.pack)) + (G.packCount > 1 ? FString::Printf(TEXT(" %d"), G.packCount) : FString()); };
 		F.Chips = {TEXT("우승"), TEXT("준우승 ") + Short(2), TEXT("3~5위 ") + Short(3), TEXT("6위 이하 ") + Short(6)};
 		const kbu::cards::GameReward Game = kbu::cards::RewardFor(Lg.active && Lg.innings < 9 ? kbu::cards::GameKind::Quick : kbu::cards::GameKind::League, true, false, false, 0);
 		F.Under = TEXT("경기 보상 (이기면)");

@@ -1,9 +1,13 @@
+#include "kbu/cards/club_market.hpp"
 #include "kbu/cards/packs.hpp"
 
 #include <gtest/gtest.h>
 
 #include <cmath>
 #include <filesystem>
+#include <cstdio>
+#include <map>
+#include <set>
 
 namespace {
 
@@ -73,11 +77,95 @@ TEST(Cards_Pack, EverySlotOfNormalPack)
         auto cards = DrawPack(Cards(), 99, i, "normal");
         ASSERT_TRUE(cards.Ok());
         for (const PulledCard& p : cards.Value()) {
+            if (p.featured) { // 뜻밖의 레전드 시리즈 카드는 따로 센다
+                continue;
+            }
             ++seen[static_cast<int>(p.tier)];
         }
     }
     for (int t = 0; t < 6; ++t) {
         EXPECT_NEAR(seen[t] / (kOpens * 3.0), kBaseOdds[t], 0.003) << t;
+    }
+}
+
+// 레전드 시리즈 39장: 일반 팩은 장마다 0.2%, 헤드라이너 보장 칸은 5%. 39장이 모두 나오고 다른 팩에서는 안 나온다
+TEST(Cards_Pack, LegendSeriesOdds)
+{
+    std::size_t legends = 0;
+    for (const Card& c : Cards().Cards()) {
+        legends += c.acquireType == "pack" ? 1 : 0;
+    }
+    EXPECT_EQ(legends, 39u);
+    std::set<std::string> found;
+    auto Count = [&](const char* pack, int opens, int from, int to) {
+        int hit = 0;
+        for (int i = 0; i < opens; ++i) {
+            auto cards = DrawPack(Cards(), 31, i, pack);
+            EXPECT_TRUE(cards.Ok());
+            for (int k = from; k < to; ++k) {
+                const PulledCard& p = cards.Value()[static_cast<std::size_t>(k)];
+                if (Cards().Find(p.id)->acquireType == "pack") {
+                    EXPECT_TRUE(p.featured);
+                    found.insert(p.id);
+                    ++hit;
+                }
+            }
+        }
+        return hit / static_cast<double>(opens * (to - from));
+    };
+    EXPECT_NEAR(Count("normal", 100000, 0, 3), 0.002, 0.0005);
+    EXPECT_NEAR(Count("normal40", 40000, 0, 40), 0.002, 0.0005);
+    EXPECT_NEAR(Count("headliner01", 50000, 0, 2), 0.002, 0.0007);
+    EXPECT_NEAR(Count("headliner01", 50000, 2, 3), 0.05, 0.004);
+    EXPECT_EQ(found.size(), 39u);
+    EXPECT_EQ(Count("tier_rare", 20000, 0, 3), 0.0);
+}
+
+// 팩을 사서 나온 카드를 모두 팔아도 평균으로는 손해다 (코인이 저절로 불어나지 않게). 너무 비싸지도 않다
+TEST(Cards_Pack, ResellingPacksLosesCoins)
+{
+    std::map<std::string, double> net; // 카드 → 바로 팔아 받는 값
+    for (const Card& c : Cards().Cards()) {
+        net[c.id] = Tradable(c) ? static_cast<double>(AfterFee(BookOf(c, 77, 0).BestBuy())) : 0.0;
+    }
+    auto Worth = [&](const std::string& pack, int opens) {
+        double sum = 0;
+        for (int i = 0; i < opens; ++i) {
+            auto cards = DrawPack(Cards(), 4242, i, pack);
+            EXPECT_TRUE(cards.Ok());
+            for (const PulledCard& p : cards.Value()) {
+                sum += net[p.id];
+            }
+        }
+        return sum / opens;
+    };
+    for (const PackKind& k : PackKinds()) {
+        if (k.price <= 0) {
+            continue;
+        }
+        const double worth = Worth(k.id, k.cards > 10 ? 6000 : 60000) + (k.bonus.empty() ? 0.0 : Worth(k.bonus, 60000));
+        RecordProperty(k.id, std::to_string(static_cast<int>(worth)));
+        std::printf("[팩 되팔기] %s 값 %lld, 평균 %.0f (%.0f%%)\n", k.id.c_str(), static_cast<long long>(k.price), worth, 100.0 * worth / static_cast<double>(k.price));
+        EXPECT_LT(worth, 0.95 * static_cast<double>(k.price)) << k.id;
+        if (k.inShop) {
+            EXPECT_GT(worth, 0.60 * static_cast<double>(k.price)) << k.id;
+        }
+    }
+}
+
+// 레전드 시리즈 카드는 이적시장에서 바로 사고 팔 수 있다
+TEST(Cards_Pack, LegendSeriesOnMarket)
+{
+    Club club = Fresh();
+    for (const Card& c : Cards().Cards()) {
+        if (c.acquireType != "pack") {
+            continue;
+        }
+        club.coins = 1000000;
+        ASSERT_TRUE(BuyNow(Cards(), club, c.id).Ok()) << c.nameKo;
+        EXPECT_LT(club.coins, 1000000);
+        EXPECT_EQ(club.owned[c.id], 1);
+        EXPECT_TRUE(SellNow(Cards(), club, c.id).Ok()) << c.nameKo;
     }
 }
 
@@ -99,12 +187,12 @@ TEST(Cards_Pack, BuyOpenAndSell)
     EXPECT_EQ(club.coins, kStartCoins);
     EXPECT_EQ(club.packs["normal"], 10);
     ASSERT_TRUE(BuyPack(club, "normal").Ok());
-    EXPECT_EQ(club.coins, kStartCoins - 1000);
+    EXPECT_EQ(club.coins, kStartCoins - 1500);
     EXPECT_EQ(club.packs["normal"], 11);
     EXPECT_FALSE(BuyPack(club, "chase1").Ok()); // 상점에 없음
-    club.coins = 11999;
+    club.coins = 49999;
     EXPECT_FALSE(BuyPack(club, "normal40").Ok()); // 코인 모자람
-    club.coins = 12000;
+    club.coins = 50000;
     ASSERT_TRUE(BuyPack(club, "normal40").Ok());
     EXPECT_EQ(club.packs["chase1"], 1); // 덤
 

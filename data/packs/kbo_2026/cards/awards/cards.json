@@ -1,0 +1,72 @@
+{
+ "_note": "다이아몬드 클럽 카드 (docs/31). tools/datapack/build_cards.py 로 만든다. 카드 OVR 은 고정. symbol 은 data/cards/ 아래 이미지 (커밋하지 않음).",
+ "series": {
+  "id": "awards",
+  "nameKo": "어워드",
+  "kind": "legend"
+ },
+ "cards": [
+  {
+   "cardId": "kbo:card:awards:p64914",
+   "series": "awards",
+   "playerId": "kbo:p64914",
+   "nameKo": "테임즈",
+   "season": 2015,
+   "teamId": "kbo:team_nc",
+   "orgTeamId": "kbo:team_nc",
+   "symbol": "teams/team_nc/2011_2018.png",
+   "teamColor": "#071D49",
+   "teamAccent": "#B8945F",
+   "ovr": 93,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "fielder",
+   "primaryPosition": "1B",
+   "pitcherRole": null,
+   "positions": {
+    "1B": 66,
+    "LF": 52,
+    "DH": 60
+   },
+   "throws": "L",
+   "bats": "L",
+   "armSlot": null,
+   "handKo": "좌투좌타",
+   "batting": {
+    "CON_L": 60,
+    "CON_R": 64,
+    "POW_L": 80,
+    "POW_R": 86,
+    "EYE": 84,
+    "DIS": 71,
+    "SPD": 58,
+    "STL": 57,
+    "BRS": 55,
+    "BNT": 47,
+    "LAU": 69,
+    "PUL": 60,
+    "FLD_RANGE": 52,
+    "FLD_HANDS": 49,
+    "FLD_REACT": 52,
+    "ARM_STR": 44,
+    "ARM_ACC": 47,
+    "BLK": 29,
+    "POP": 25,
+    "LED": 26
+   },
+   "pitching": null,
+   "recordSeason": {
+    "year": 2015,
+    "team": "NC"
+   },
+   "rawOvr": 89,
+   "ovrShift": 8.5,
+   "birthDate": "1986-11-10",
+   "sellable": true,
+   "tradeable": true,
+   "acquire": {
+    "type": "pack"
+   }
+  }
+ ]
+}

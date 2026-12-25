@@ -1,5 +1,7 @@
 #include "kbu/cards/club_reward.hpp"
 
+#include "kbu/cards/club_market.hpp"
+
 #include <yyjson.h>
 
 #include <algorithm>
@@ -392,13 +394,62 @@ bool StepReady(const Club& club, const Track& track, int step)
     return TrackPoints(club, track) >= track.steps[static_cast<std::size_t>(step)].need;
 }
 
+bool Registered(const Club& club, std::string_view cardId) { return Get(club, "reg:" + std::string(cardId)) > 0; }
+
+std::vector<std::string> Registrable(const Club& club, const Collection& collection)
+{
+    std::vector<std::string> out;
+    for (const std::string& id : collection.cards) {
+        if (Owns(club, id) && !Registered(club, id) && !LastInLineup(club, id)) {
+            out.push_back(id);
+        }
+    }
+    return out;
+}
+
+Status RegisterCard(Club& club, const Collection& collection, std::string_view cardId)
+{
+    const std::string id(cardId);
+    if (std::find(collection.cards.begin(), collection.cards.end(), id) == collection.cards.end()) {
+        return MakeError(ErrorCode::InvalidArgument, "이 컬렉션의 카드가 아님");
+    }
+    if (Registered(club, id)) {
+        return MakeError(ErrorCode::RuleViolation, "이미 등록한 카드입니다");
+    }
+    if (!Owns(club, id)) {
+        return MakeError(ErrorCode::InvalidArgument, "가진 카드가 아님");
+    }
+    if (LastInLineup(club, id)) {
+        return MakeError(ErrorCode::RuleViolation, "편성에 든 카드는 마지막 한 장을 등록할 수 없습니다");
+    }
+    if (--club.owned[id] <= 0) {
+        club.owned.erase(id);
+    }
+    if (const auto held = club.progress.find("nosell:" + id); held != club.progress.end() && --held->second <= 0) {
+        club.progress.erase(held);
+    }
+    club.progress["reg:" + id] = 1;
+    return Status::Success();
+}
+
+int RegisterAll(Club& club, const Collection& collection)
+{
+    int n = 0;
+    for (const std::string& id : Registrable(club, collection)) {
+        n += RegisterCard(club, collection, id).Ok() ? 1 : 0;
+    }
+    return n;
+}
+
 int CollectionHave(const Club& club, const Season& season, const Collection& collection)
 {
     if (!collection.parts.empty()) {
         int done = 0;
         for (const std::string& id : collection.parts) {
             const Collection* part = season.FindCollection(id);
-            if (part != nullptr && CollectionHave(club, season, *part) >= CollectionNeed(season, *part)) {
+            // 등록이 생기기 전에 완성 보상을 받은 저장은 그대로 완성으로 본다
+            if (part != nullptr && (CollectionHave(club, season, *part) >= CollectionNeed(season, *part) ||
+                                    (!part->tiers.empty() && TierClaimed(club, *part, static_cast<int>(part->tiers.size()) - 1)))) {
                 ++done;
             }
         }
@@ -406,7 +457,7 @@ int CollectionHave(const Club& club, const Season& season, const Collection& col
     }
     int have = 0;
     for (const std::string& id : collection.cards) {
-        have += Owns(club, id) ? 1 : 0;
+        have += Registered(club, id) ? 1 : 0;
     }
     return have;
 }
@@ -456,7 +507,7 @@ Result<std::string> ClaimStep(Club& club, const Track& track, int step, std::str
         card = std::string(choice);
     }
     if (!card.empty()) {
-        club.owned[card] += 1;
+        GrantCard(club, card);
     }
     if (!s.prize.pack.empty()) {
         club.packs[s.prize.pack] += std::max(1, s.prize.packCount);
@@ -469,13 +520,13 @@ Result<std::string> ClaimStep(Club& club, const Track& track, int step, std::str
 Result<std::string> ClaimTier(Club& club, const Season& season, const Collection& collection, int tier)
 {
     if (!TierReady(club, season, collection, tier)) {
-        return MakeError(ErrorCode::ValidationError, "아직 다 모으지 않음");
+        return MakeError(ErrorCode::ValidationError, "아직 다 등록하지 않음");
     }
     const CollectionTier& reward = collection.tiers[static_cast<std::size_t>(tier)];
     const std::string card = reward.card;
     club.coins += reward.coins;
     if (!card.empty()) {
-        club.owned[card] += 1;
+        GrantCard(club, card);
     }
     club.progress[TierKey(collection, tier)] = 1;
     return card;
@@ -494,6 +545,7 @@ void Add(Club& club, const Track& track, const Mission& m, int times, int points
     club.progress[key] = std::min(before + points, track.maxPoints);
     const int gained = club.progress[key] - before;
     if (gained > 0) {
+        club.xp += static_cast<std::int64_t>(gained) * kProgramXpPerPoint; // 프로그램 점수도 XP 길로 (2026-12-24)
         out.push_back({track.id, gained});
     }
 }
@@ -546,9 +598,8 @@ std::vector<Gain> RefreshOwnMissions(Club& club, const Catalog& catalog, const S
                 continue;
             }
             int have = 0;
-            for (const auto& [id, count] : club.owned) {
-                const Card* c = catalog.Find(id);
-                have += c != nullptr && count > 0 && c->series == t.series ? 1 : 0;
+            for (const Card& c : catalog.Cards()) { // 컬렉션에 등록해 사라진 카드도 모은 것으로 센다
+                have += c.series == t.series && (Owns(club, c.id) || Registered(club, c.id)) ? 1 : 0;
             }
             if (have >= m.count) {
                 Add(club, t, m, 1, m.points, out);

@@ -1,0 +1,72 @@
+{
+ "_note": "다이아몬드 클럽 카드 (docs/31). tools/datapack/build_cards.py 로 만든다. 카드 OVR 은 고정. symbol 은 data/cards/ 아래 이미지 (커밋하지 않음).",
+ "series": {
+  "id": "lastdance",
+  "nameKo": "라스트 댄스",
+  "kind": "legend"
+ },
+ "cards": [
+  {
+   "cardId": "kbo:card:lastdance:p71564",
+   "series": "lastdance",
+   "playerId": "kbo:p71564",
+   "nameKo": "이대호",
+   "season": 2022,
+   "teamId": "kbo:team_lotte",
+   "orgTeamId": "kbo:team_lotte",
+   "symbol": "teams/team_lotte/2018_2022.png",
+   "teamColor": "#041E42",
+   "teamAccent": "#D00F31",
+   "ovr": 90,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "fielder",
+   "primaryPosition": "1B",
+   "pitcherRole": null,
+   "positions": {
+    "1B": 67,
+    "LF": 53,
+    "DH": 60
+   },
+   "throws": "R",
+   "bats": "R",
+   "armSlot": null,
+   "handKo": "우투우타",
+   "batting": {
+    "CON_L": 75,
+    "CON_R": 75,
+    "POW_L": 75,
+    "POW_R": 73,
+    "EYE": 56,
+    "DIS": 64,
+    "SPD": 35,
+    "STL": 42,
+    "BRS": 45,
+    "BNT": 47,
+    "LAU": 46,
+    "PUL": 60,
+    "FLD_RANGE": 46,
+    "FLD_HANDS": 49,
+    "FLD_REACT": 40,
+    "ARM_STR": 42,
+    "ARM_ACC": 55,
+    "BLK": 22,
+    "POP": 27,
+    "LED": 26
+   },
+   "pitching": null,
+   "recordSeason": {
+    "year": 2022,
+    "team": "롯데"
+   },
+   "rawOvr": 64,
+   "ovrShift": 14.5,
+   "birthDate": "1982-06-21",
+   "sellable": true,
+   "tradeable": true,
+   "acquire": {
+    "type": "pack"
+   }
+  }
+ ]
+}

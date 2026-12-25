@@ -34,13 +34,14 @@ struct Card
     std::string teamId;    // 그 시즌 구단
     std::string orgTeamId; // 지금 구단
     std::string primaryPosition; // P, C, 1B …
+    std::string pitcherRole;     // 투수 역할 SP 선발 / RP 중계 / CP 마무리 (야수는 빈 값)
     std::vector<std::pair<std::string, int>> positions; // 수비할 수 있는 자리와 숙련도
     int ovr = 0;
     Tier tier = Tier::Base;
     bool pitcher = false;
     int stamina = 0; // 투수 체력 (선발·불펜 나누기)
     bool sellable = true;    // 시장·즉시 처분 가능 (보상 카드는 false)
-    std::string acquireType; // shop, chase, xpPath, program, collection, exchange (라이브는 비어 있음)
+    std::string acquireType; // pack(레전드 시리즈), shop, chase, xpPath, program, collection, exchange (라이브는 비어 있음)
     std::string acquirePack; // chase 카드의 팩 (chase1)
     std::string collectionType; // 컬렉션 보상 카드: team, dream, nanum, all (아니면 비움)
     std::string collectionTeam; // team 일 때 그 구단 (org)
@@ -107,7 +108,7 @@ struct MarketDeal
     int day = 0;
 };
 
-// 리그 (club_league.hpp, docs/34 §4.11): 나와 AI 9팀, 7·18경기 정규시즌 + 상위 4팀 포스트시즌.
+// 리그 (club_league.hpp, docs/34 §4.11): 나와 AI 9팀, 9·18경기 정규시즌 + 상위 4팀 포스트시즌.
 // 팀 0 은 늘 나 (편성은 Club::lineup 을 쓴다)
 struct LeagueTeam
 {
@@ -153,7 +154,7 @@ struct League
 {
     bool active = false;   // 진행 중
     bool finished = false; // 마지막 리그가 끝났고 결과를 볼 수 있음
-    int length = 7;        // 팀당 정규시즌 경기 수 (7 또는 18)
+    int length = 9;        // 팀당 정규시즌 경기 수 (9 = 다른 9팀과 한 번씩, 18 = 두 번씩. 예전 저장은 7 도 있음)
     int innings = 9;       // 3 또는 9
     std::uint64_t seed = 0;
     std::vector<LeagueTeam> teams;
@@ -242,6 +243,12 @@ struct Club
     int showdowns = 0; // 시작한 쇼다운 판 수 (판 시드)
     Conquest conquest;
 };
+
+// 보상으로 받은 카드는 No Sell: 시장·즉시 처분·교환소에 내놓을 수 없다 (2026-12-26 사용자 결정).
+// 팩이나 시장에서도 얻는 카드일 수 있어 받은 장수를 따로 센다 (progress "nosell:<카드>")
+void GrantCard(Club& club, const std::string& cardId);
+int NoSellCount(const Club& club, std::string_view cardId);
+int SellableCount(const Club& club, std::string_view cardId); // 가진 장수에서 No Sell 을 뺀 수
 
 // 시작 팀: 고른 구단의 라이브 카드 중 스페셜 5장 + 베이스·노말 22장을 무작위로 (2026-12-20 사용자 결정), 시작 팩 일반 팩 10개.
 // 같은 시드면 같은 팀. 포지션마다 수비할 사람이 있게 고른다.

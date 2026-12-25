@@ -116,6 +116,7 @@ Result<Catalog> Catalog::Load(const std::filesystem::path& packDir)
             card.teamId = Str(c, "teamId");
             card.orgTeamId = Str(c, "orgTeamId");
             card.primaryPosition = Str(c, "primaryPosition");
+            card.pitcherRole = Str(c, "pitcherRole");
             card.ovr = Int(c, "ovr");
             card.tier = TierOf(Str(c, "tier"));
             card.pitcher = Str(c, "role") == "pitcher";
@@ -180,6 +181,24 @@ Result<Catalog> Catalog::Load(const std::filesystem::path& packDir)
         }
     }
     return out;
+}
+
+void GrantCard(Club& club, const std::string& cardId)
+{
+    ++club.owned[cardId];
+    ++club.progress["nosell:" + cardId];
+}
+
+int NoSellCount(const Club& club, std::string_view cardId)
+{
+    const auto it = club.progress.find("nosell:" + std::string(cardId));
+    return it == club.progress.end() ? 0 : it->second;
+}
+
+int SellableCount(const Club& club, std::string_view cardId)
+{
+    const auto it = club.owned.find(cardId);
+    return it == club.owned.end() ? 0 : std::max(it->second - NoSellCount(club, cardId), 0);
 }
 
 Result<Club> StartClub(const Catalog& catalog, std::string_view orgTeamId, std::string name, std::uint32_t color, std::string stadium,

@@ -1,4 +1,4 @@
-#include "kbu/cards/club_league.hpp"
+﻿#include "kbu/cards/club_league.hpp"
 #include "kbu/match/events.hpp"
 #include "kbu/rules/ruleset.hpp"
 
@@ -96,7 +96,7 @@ int PlayOut(Club& club)
 // 일정: 10팀, 라운드마다 모든 팀이 한 경기, 팀당 정해진 경기 수, 18경기면 모든 상대와 홈·원정 한 번씩
 TEST(Cards_League, ScheduleIsFair)
 {
-    for (const int length : {7, 18}) {
+    for (const int length : {9, 18}) {
         Club club = NewClub();
         ASSERT_TRUE(StartLeague(club, E().catalog, length, 9).Ok());
         const League& l = club.league;
@@ -131,8 +131,8 @@ TEST(Cards_League, ScheduleIsFair)
                 EXPECT_EQ(homes[t], 9);
             }
             else {
-                EXPECT_GE(homes[t], 3);
-                EXPECT_LE(homes[t], 4);
+                EXPECT_GE(homes[t], 4); // 9경기면 홈 4~5번
+                EXPECT_LE(homes[t], 5);
             }
         }
         for (const auto& [pair, n] : met) {
@@ -163,21 +163,21 @@ TEST(Cards_League, ScheduleIsFair)
     }
 }
 
-// 시드가 달라도 7경기 리그의 홈 경기는 팀마다 3~4번
+// 시드가 달라도 9경기 리그의 홈 경기는 팀마다 4~5번
 TEST(Cards_League, HomeGamesBalancedForAnySeed)
 {
     Club club = NewClub();
     for (int k = 0; k < 30; ++k) {
         club.league = League{};
         club.leagues = k;
-        ASSERT_TRUE(StartLeague(club, E().catalog, 7, 3).Ok());
+        ASSERT_TRUE(StartLeague(club, E().catalog, 9, 3).Ok());
         std::map<int, int> homes;
         for (const LeagueGame& g : club.league.schedule) {
             ++homes[g.home];
         }
         for (int t = 0; t < 10; ++t) {
-            EXPECT_GE(homes[t], 3) << "리그 " << k << " 팀 " << t;
-            EXPECT_LE(homes[t], 4) << "리그 " << k << " 팀 " << t;
+            EXPECT_GE(homes[t], 4) << "리그 " << k << " 팀 " << t;
+            EXPECT_LE(homes[t], 5) << "리그 " << k << " 팀 " << t;
         }
     }
 }
@@ -186,12 +186,13 @@ TEST(Cards_League, RejectsBadStart)
 {
     Club club = NewClub();
     EXPECT_FALSE(StartLeague(club, E().catalog, 10, 9).Ok());
-    EXPECT_FALSE(StartLeague(club, E().catalog, 7, 5).Ok());
-    ASSERT_TRUE(StartLeague(club, E().catalog, 7, 3).Ok());
-    EXPECT_FALSE(StartLeague(club, E().catalog, 7, 3).Ok()); // 진행 중
+    EXPECT_FALSE(StartLeague(club, E().catalog, 9, 5).Ok());
+    EXPECT_FALSE(StartLeague(club, E().catalog, 7, 3).Ok()); // 10구단이라 9경기(한 번씩)·18경기(두 번씩)만
+    ASSERT_TRUE(StartLeague(club, E().catalog, 9, 3).Ok());
+    EXPECT_FALSE(StartLeague(club, E().catalog, 9, 3).Ok()); // 진행 중
     QuitLeague(club);
     EXPECT_FALSE(club.league.active);
-    EXPECT_TRUE(StartLeague(club, E().catalog, 7, 3).Ok());
+    EXPECT_TRUE(StartLeague(club, E().catalog, 9, 3).Ok());
 }
 
 // 7경기 3이닝 리그를 끝까지: 순위·포스트시즌·순위 보상, 같은 시드면 같은 결과
@@ -199,7 +200,7 @@ TEST(Cards_League, PlaysToTheEnd)
 {
     auto Run = [] {
         Club club = NewClub(21);
-        EXPECT_TRUE(StartLeague(club, E().catalog, 7, 3).Ok());
+        EXPECT_TRUE(StartLeague(club, E().catalog, 9, 3).Ok());
         const std::int64_t xp0 = club.xp;
         const int games = PlayOut(club);
         return std::tuple{club, games, xp0};
@@ -212,7 +213,7 @@ TEST(Cards_League, PlaysToTheEnd)
     EXPECT_EQ(l.phase, kLeagueDone);
     EXPECT_GE(l.place, 1);
     EXPECT_LE(l.place, 10);
-    EXPECT_GE(gamesA, 7);
+    EXPECT_GE(gamesA, 9);
     EXPECT_LE(gamesA, 7 + 2 + 3 + 3 + 5 + 6); // 정규 7 + 와일드카드 2 + 준PO 3 + PO 3 + 한국시리즈 5 (+무승부 재경기 여유)
     // 정규시즌: 모든 경기를 쳤고 승패 합이 맞다
     int w = 0;
@@ -222,7 +223,7 @@ TEST(Cards_League, PlaysToTheEnd)
         w += x.wins;
         lo += x.losses;
         t += x.ties;
-        EXPECT_EQ(x.wins + x.losses + x.ties, 7);
+        EXPECT_EQ(x.wins + x.losses + x.ties, 9);
     }
     EXPECT_EQ(w, lo);
     EXPECT_EQ(t % 2, 0);
@@ -248,7 +249,7 @@ TEST(Cards_League, PlaysToTheEnd)
     // 와일드카드는 많아야 2경기 (4위가 한 번 이기거나 비기면 끝)
     EXPECT_LE(l.series[0].played, 2);
     // 순위 보상은 클럽에 들어갔다
-    const GameReward prize = LeaguePrize(7, l.place);
+    const GameReward prize = LeaguePrize(9, l.place);
     EXPECT_GE(a.xp - xpA, prize.xp);
     EXPECT_GE(a.packs[prize.pack], prize.packCount);
     // 결정론
@@ -258,14 +259,14 @@ TEST(Cards_League, PlaysToTheEnd)
     EXPECT_EQ(a.xp, b.xp);
     EXPECT_EQ(a.coins, b.coins);
     // 끝나면 새 리그를 열 수 있다
-    EXPECT_TRUE(StartLeague(a, E().catalog, 7, 3).Ok());
+    EXPECT_TRUE(StartLeague(a, E().catalog, 9, 3).Ok());
 }
 
 // 리그 도중에 저장하고 읽어도 그대로 이어진다
 TEST(Cards_League, SurvivesSaveAndLoad)
 {
     Club club = NewClub(31);
-    ASSERT_TRUE(StartLeague(club, E().catalog, 7, 3).Ok());
+    ASSERT_TRUE(StartLeague(club, E().catalog, 9, 3).Ok());
     for (int i = 0; i < 3; ++i) {
         ASSERT_TRUE(FinishLeagueGame(club, Sim(), PlayMine(club), true).Ok());
     }
@@ -337,7 +338,7 @@ TEST(Cards_League, PlaceFollowsLadder)
     std::set<int> seen;
     for (std::uint64_t seed = 51; seed < 57; ++seed) {
         Club club = NewClub(seed);
-        ASSERT_TRUE(StartLeague(club, E().catalog, 7, 3).Ok());
+        ASSERT_TRUE(StartLeague(club, E().catalog, 9, 3).Ok());
         PlayOut(club);
         const League& l = club.league;
         ASSERT_EQ(l.phase, kLeagueDone);
@@ -364,8 +365,8 @@ TEST(Cards_League, PlaceFollowsLadder)
 TEST(Cards_League, OldPostseasonSaveStartsLadder)
 {
     Club club = NewClub(61);
-    ASSERT_TRUE(StartLeague(club, E().catalog, 7, 3).Ok());
-    for (int i = 0; i < 7; ++i) {
+    ASSERT_TRUE(StartLeague(club, E().catalog, 9, 3).Ok());
+    for (int i = 0; i < 9; ++i) {
         ASSERT_TRUE(FinishLeagueGame(club, Sim(), PlayMine(club), true).Ok());
     }
     ASSERT_GE(club.league.phase, 1);
@@ -401,15 +402,101 @@ TEST(Cards_League, OldPostseasonSaveStartsLadder)
 
 TEST(Cards_League, PrizeTable)
 {
-    EXPECT_EQ(LeaguePrize(7, 1).pack, "tier_rare");
-    EXPECT_EQ(LeaguePrize(7, 1).xp, 5000);
-    EXPECT_EQ(LeaguePrize(7, 2).pack, "tier_special");
-    EXPECT_EQ(LeaguePrize(7, 4).packCount, 3);
-    EXPECT_EQ(LeaguePrize(7, 5).packCount, 3); // 와일드카드에서 진 5위도 포스트시즌 보상
-    EXPECT_EQ(LeaguePrize(7, 6).packCount, 1);
-    EXPECT_EQ(LeaguePrize(7, 7).packCount, 1);
-    EXPECT_EQ(LeaguePrize(18, 1).xp, 10000);
-    EXPECT_EQ(LeaguePrize(18, 3).packCount, 6);
+    // 반복 미션 합: 포스트시즌 일반 팩 1, 한국시리즈 진출 +3, 우승 +10 (2026-12-24)
+    EXPECT_EQ(LeaguePrize(9, 1).pack, "normal");
+    EXPECT_EQ(LeaguePrize(9, 1).packCount, 14);
+    EXPECT_EQ(LeaguePrize(9, 2).packCount, 4);
+    EXPECT_EQ(LeaguePrize(9, 3).packCount, 1);
+    EXPECT_EQ(LeaguePrize(9, 5).packCount, 1); // 와일드카드에서 진 5위도 포스트시즌 진출
+    EXPECT_EQ(LeaguePrize(9, 6).packCount, 0);
+    EXPECT_EQ(LeaguePrize(18, 1).packCount, 14);
+    EXPECT_EQ(LeaguePrize(9, 1).xp, 0);
+}
+
+TEST(Cards_League, MiniMissionsRepeatAndFirst)
+{
+    EXPECT_EQ(MiniMissions().size(), 20u);
+    Club club = NewClub(71);
+    const auto xp0 = club.xp;
+    const int rare0 = club.packs["tier_rare"];
+    const int normal0 = club.packs["normal"];
+    std::vector<MiniGot> got;
+    MiniStats add;
+    add[MiniStat::Hits] = 50;
+    AddMini(club, add, got);
+    // 시즌 안타 45마다 레어 1, 처음 안타 30 일반 1
+    EXPECT_EQ(club.packs["tier_rare"] - rare0, 1);
+    EXPECT_EQ(club.packs["normal"] - normal0, 1);
+    EXPECT_EQ(got.size(), 2u);
+    got.clear();
+    AddMini(club, add, got); // 안타 100: 모든 리그 100마다 레어 3, 시즌 90 → 45마다 한 번 더
+    EXPECT_EQ(club.packs["tier_rare"] - rare0, 1 + 1 + 3);
+    EXPECT_EQ(club.packs["normal"] - normal0, 1); // 처음 보상은 다시 주지 않는다
+    // 새 시즌: 시즌 기록만 지운다
+    ResetMiniSeason(club);
+    EXPECT_EQ(MiniCount(club, MiniStat::Hits, true), 0);
+    EXPECT_EQ(MiniCount(club, MiniStat::Hits, false), 100);
+    // 세이브 3 은 시즌마다 한 번
+    MiniStats sv;
+    sv[MiniStat::Saves] = 3;
+    got.clear();
+    AddMini(club, sv, got);
+    AddMini(club, sv, got);
+    EXPECT_EQ(got.size(), 1u);
+    ResetMiniSeason(club);
+    AddMini(club, sv, got);
+    EXPECT_EQ(got.size(), 2u);
+    // 처음 7승: XP 7,000 + 코인 500, 5승마다 일반 팩
+    MiniStats w;
+    w[MiniStat::Wins] = 7;
+    const auto coins0 = club.coins;
+    got.clear();
+    AddMini(club, w, got);
+    EXPECT_EQ(club.xp - xp0, 7000);
+    EXPECT_EQ(club.coins - coins0, 500);
+    EXPECT_EQ(got.size(), 2u);
+}
+
+TEST(Cards_League, MiniMissionsFromBoxScore)
+{
+    Club club = NewClub(81);
+    ASSERT_TRUE(StartLeague(club, E().catalog, 9, 3).Ok());
+    int wins = 0;
+    int hits = 0;
+    int got = 0;
+    for (int games = 0; club.league.active && games < 60; ++games) {
+        const auto m = NextLeagueMatch(club.league);
+        ASSERT_TRUE(m.has_value());
+        auto game = MakeClubGame(E().pack, E().catalog, LeagueSide(club.league, club, m->away), LeagueSide(club.league, club, m->home),
+                                 LeagueStadium(club, *m), m->seed);
+        ASSERT_TRUE(game.Ok());
+        match::StatisticalModel model(game.Value().pack, E().params);
+        match::MatchEngine engine(game.Value().pack, LeagueRules(club.league, E().rules, m->postseason), model, E().params);
+        match::EventLog log;
+        auto r = engine.Play(game.Value().setup, &log);
+        ASSERT_TRUE(r.Ok());
+        const match::BoxScore box = match::BuildBoxScore(log.events);
+        const int side = m->home == 0 ? match::kHome : match::kAway;
+        hits += MiniStatsOf(box, side)[MiniStat::Hits];
+        const bool won = (side == match::kHome ? r.Value().homeRuns > r.Value().awayRuns : r.Value().awayRuns > r.Value().homeRuns);
+        wins += won ? 1 : 0;
+        auto out = FinishLeagueGame(club, Sim(), r.Value(), false, true, &box);
+        ASSERT_TRUE(out.Ok());
+        got += static_cast<int>(out.Value().missions.size());
+    }
+    EXPECT_FALSE(club.league.active);
+    EXPECT_GT(hits, 0);
+    EXPECT_EQ(MiniCount(club, MiniStat::Hits, true), hits);
+    EXPECT_EQ(MiniCount(club, MiniStat::Wins, false), wins);
+    EXPECT_EQ(MiniCount(club, MiniStat::AllStarWins, false), wins); // 처음 난이도는 올스타
+    EXPECT_EQ(MiniCount(club, MiniStat::Postseason, true), club.league.place <= kLeaguePlayoffTeams ? 1 : 0);
+    EXPECT_EQ(MiniCount(club, MiniStat::KoreanSeries, true), club.league.place <= 2 ? 1 : 0);
+    EXPECT_EQ(MiniCount(club, MiniStat::Champion, true), club.league.place == 1 ? 1 : 0);
+    EXPECT_GT(got, 0);
+    // 새 리그는 시즌 기록을 지운다
+    ASSERT_TRUE(StartLeague(club, E().catalog, 9, 3).Ok());
+    EXPECT_EQ(MiniCount(club, MiniStat::Hits, true), 0);
+    EXPECT_EQ(MiniCount(club, MiniStat::Wins, false), wins);
 }
 
 } // namespace

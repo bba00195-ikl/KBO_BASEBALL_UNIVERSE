@@ -19,7 +19,7 @@ const TCHAR* const ClubTeamIds[] = {TEXT("kbo:team_kia"), TEXT("kbo:team_lg"), T
 const TCHAR* const ClubTeamKo[] = {TEXT("KIA"), TEXT("LG"), TEXT("한화"), TEXT("키움"), TEXT("NC"), TEXT("삼성"), TEXT("롯데"), TEXT("두산"), TEXT("SSG"), TEXT("KT")};
 
 // 카드 목록의 시리즈 거르기 (0 은 전체)
-const TCHAR* const ClubSeriesIds[] = {TEXT(""), TEXT("live27"), TEXT("newuniform27"), TEXT("original82"), TEXT("captain"), TEXT("record"), TEXT("awards"), TEXT("retired"), TEXT("prime"), TEXT("franchise"), TEXT("allstar"), TEXT("milestone"), TEXT("reward")}; // reward: 라이브·새 유니폼·원년 밖의 보상 카드
+const TCHAR* const ClubSeriesIds[] = {TEXT(""), TEXT("live27"), TEXT("newuniform27"), TEXT("original82"), TEXT("captain"), TEXT("record"), TEXT("awards"), TEXT("retired"), TEXT("prime"), TEXT("franchise"), TEXT("allstar"), TEXT("milestone"), TEXT("reward"), TEXT("rookie"), TEXT("breakout"), TEXT("veteran"), TEXT("halfhero"), TEXT("postseason"), TEXT("lastdance"), TEXT("foundation")}; // reward: 구단 프로그램·컬렉션 보상 카드. 13~ 더쇼 대응 레전드 시리즈 (2026-12-25)
 
 struct FClubCard
 {
@@ -107,6 +107,10 @@ FString ClubWhere(const TSharedPtr<FJsonObject>& C, const FString& Series)
 		{
 			return TEXT("시리즈 팩, 시장");
 		}
+		if (Type == TEXT("pack"))
+		{
+			return TEXT("일반·헤드라이너 팩, 시장");
+		}
 	}
 	const TSharedPtr<FJsonObject>* P = nullptr;
 	if (C->TryGetObjectField(TEXT("program"), P) && P && P->IsValid())
@@ -128,6 +132,8 @@ FString ClubWhere(const TSharedPtr<FJsonObject>& C, const FString& Series)
 	return Entry == TEXT("rookie") ? TEXT("2027 신인. 팩, 시장") : Entry == TEXT("newForeign") ? TEXT("새 외국인. 팩, 시장") : TEXT("팩, 시장");
 }
 
+int32 ClubSellable(const FString& Id); // 그중 팔 수 있는 장수 (KbuClubHome.inl)
+bool ClubInCollection(const std::string& Id); // 컬렉션에 등록했는가 (KbuClubHome.inl)
 int32 ClubOwns(const FString& Id); // 내 구단이 가진 장수 (KbuClubHome.inl)
 int64 ClubSellPrice(const FString& Id); // 시장에서 바로 사는 값, 못 팔면 -1 (KbuClubHome.inl)
 
@@ -496,7 +502,7 @@ TSharedRef<SWidget> SKbuUi::ClubLook(int32 Index, bool bNarrow)
 	}
 	const int32 Have = ClubOwns(C.Id);
 	const int64 Sell = C.bTrade ? ClubSellPrice(C.Id) : -1;
-	const FString Price = Sell >= 0 ? FText::AsNumber(Sell).ToString() + TEXT(" 코인") : FString(TEXT("판매 불가"));
+	const FString Price = Sell >= 0 ? FText::AsNumber(Sell).ToString() + TEXT(" 코인") : FString(TEXT("No Sell"));
 	auto Row = [](const FString& L, const FString& V)
 	{
 		return SNew(SBox).HeightOverride(30)[SNew(SHorizontalBox)
@@ -505,7 +511,7 @@ TSharedRef<SWidget> SKbuUi::ClubLook(int32 Index, bool bNarrow)
 	};
 	Info->AddSlot().AutoHeight().Padding(0, 22, 0, 0)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(0xE9EDF1)).Padding(FMargin(18, 10))[SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[Row(TEXT("획득처"), C.Get)]
-		+ SVerticalBox::Slot().AutoHeight()[Row(TEXT("보유 수량"), Have > 0 ? FString::Printf(TEXT("%d장"), Have) : FString(TEXT("없음")))]
+		+ SVerticalBox::Slot().AutoHeight()[Row(TEXT("보유 수량"), (Have > 0 ? FString::Printf(TEXT("%d장"), Have) : FString(TEXT("없음"))) + (C.bTrade && Have > ClubSellable(C.Id) ? FString::Printf(TEXT(" (No Sell %d장)"), Have - ClubSellable(C.Id)) : FString()) + (ClubInCollection(KbuToUtf8(C.Id)) ? TEXT(" · 컬렉션 등록됨") : TEXT("")))]
 		+ SVerticalBox::Slot().AutoHeight()[Row(TEXT("시장 시세"), Price)]]];
 	return Info;
 }
@@ -518,7 +524,7 @@ TSharedRef<SWidget> SKbuUi::ClubCards()
 	for (int32 I = 0; I < All.Num(); ++I)
 	{
 		const FClubCard& C = All[I];
-		if ((ClubMine == 1 && ClubOwns(C.Id) <= 0) || (ClubSeries == 12 ? (C.Kind == TEXT("live27") || C.Kind == TEXT("newuniform27") || C.Kind == TEXT("original82")) : ClubSeries > 0 && C.Kind != ClubSeriesIds[ClubSeries]) || (ClubTier > 0 && C.Tier != UE_ARRAY_COUNT(ClubTierIds) - ClubTier) || (ClubPos > 0 && ClubPosGroup(C.Pos) != ClubPos) || (ClubTeam > 0 && C.Org != ClubTeamIds[ClubTeam - 1]))
+		if ((ClubMine == 1 && ClubOwns(C.Id) <= 0) || (ClubSeries == 12 ? !(C.Series == TEXT("captain") || C.Series == TEXT("collection")) : ClubSeries > 0 && C.Kind != ClubSeriesIds[ClubSeries]) || (ClubTier > 0 && C.Tier != UE_ARRAY_COUNT(ClubTierIds) - ClubTier) || (ClubPos > 0 && ClubPosGroup(C.Pos) != ClubPos) || (ClubTeam > 0 && C.Org != ClubTeamIds[ClubTeam - 1]))
 		{
 			continue;
 		}
@@ -543,7 +549,7 @@ TSharedRef<SWidget> SKbuUi::ClubCards()
 	}
 	TSharedRef<SHorizontalBox> Filters = SNew(SHorizontalBox);
 	auto Add = [&Filters](TSharedRef<SWidget> W) { Filters->AddSlot().AutoWidth().Padding(0, 0, 10, 0)[W]; };
-	Add(Spin(TEXT("시리즈"), {TEXT("전체"), TEXT("라이브 2027"), TEXT("새 유니폼"), TEXT("원년 1982"), TEXT("CAPTAIN"), TEXT("레코드"), TEXT("어워드"), TEXT("영구결번"), TEXT("프라임"), TEXT("프랜차이즈"), TEXT("올스타"), TEXT("마일스톤"), TEXT("보상 카드")}, ClubSeries, Pick(ClubSeries), false, 164));
+	Add(Spin(TEXT("시리즈"), {TEXT("전체"), TEXT("라이브 2027"), TEXT("새 유니폼"), TEXT("원년 1982"), TEXT("CAPTAIN"), TEXT("레코드"), TEXT("어워드"), TEXT("영구결번"), TEXT("프라임"), TEXT("프랜차이즈"), TEXT("올스타"), TEXT("마일스톤"), TEXT("보상 카드"), TEXT("루키"), TEXT("브레이크스루"), TEXT("베테랑"), TEXT("후반기 영웅"), TEXT("포스트시즌"), TEXT("라스트 댄스"), TEXT("파운데이션")}, ClubSeries, Pick(ClubSeries), false, 164));
 	Add(Spin(TEXT("등급"), {TEXT("전체"), TEXT("레전더리"), TEXT("에픽"), TEXT("레어"), TEXT("스페셜"), TEXT("노말"), TEXT("베이스")}, ClubTier, Pick(ClubTier), false, 92));
 	Add(Spin(TEXT("포지션"), {TEXT("전체"), TEXT("투수"), TEXT("포수"), TEXT("내야"), TEXT("외야"), TEXT("지명")}, ClubPos, Pick(ClubPos), false, 66));
 	Add(Spin(TEXT("구단"), Teams, ClubTeam, Pick(ClubTeam), false, 66));

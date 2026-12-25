@@ -427,7 +427,7 @@ ShowdownOutcome FinishShowdownGame(Club& club, const ShowdownDef& def, int runs,
             club.packs[out.clear.pack] += out.clear.packCount;
         }
         if (out.firstClear) {
-            club.owned[st.boss] += 1;
+            GrantCard(club, st.boss);
             out.clearCard = st.boss;
         }
     }

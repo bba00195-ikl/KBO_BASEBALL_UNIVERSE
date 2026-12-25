@@ -1,4 +1,4 @@
-#include "kbu/cards/club_league.hpp"
+﻿#include "kbu/cards/club_league.hpp"
 
 #include "kbu/match/engine.hpp"
 #include "kbu/match/events.hpp"
@@ -258,8 +258,8 @@ Status StartLeague(Club& club, const Catalog& catalog, int length, int innings)
     if (club.league.active) {
         return MakeError(ErrorCode::ValidationError, "진행 중인 리그가 있습니다");
     }
-    if ((length != 7 && length != 18) || (innings != 3 && innings != 9)) {
-        return MakeError(ErrorCode::ValidationError, "리그는 7·18경기, 3·9이닝만 고를 수 있습니다");
+    if ((length != 9 && length != 18) || (innings != 3 && innings != 9)) {
+        return MakeError(ErrorCode::ValidationError, "리그는 9·18경기, 3·9이닝만 고를 수 있습니다");
     }
     std::set<std::string> orgSet;
     for (const Card& c : catalog.Cards()) {
@@ -303,10 +303,14 @@ Status StartLeague(Club& club, const Catalog& catalog, int length, int innings)
         l.teams.push_back(std::move(t));
     }
     // 일정: 원형 돌리기 (팀 0 고정)로 9라운드에 모두 한 번씩 만나고, 18경기는 홈·원정을 바꿔 한 번 더.
-    // 홈은 지금까지 홈 경기가 적은 팀에 준다 (같으면 지난 라운드 원정이었던 팀, 그래도 같으면 시드)
-    std::array<int, kLeagueTeams> homes{};
-    std::array<int, kLeagueTeams> lastHome{};
-    lastHome.fill(-1);
+    // 홈: 팀 순서를 시드로 섞은 자리 x<y 에서 x+y 가 홀수면 x, 짝수면 y 가 홈 → 9경기에 팀마다 홈 4~5번 (2026-12-25, 9경기로 바꾸며)
+    std::array<int, kLeagueTeams> pos{};
+    for (int t = 0; t < kLeagueTeams; ++t) {
+        pos[static_cast<std::size_t>(t)] = t;
+    }
+    for (int t = kLeagueTeams - 1; t > 0; --t) {
+        std::swap(pos[static_cast<std::size_t>(t)], pos[static_cast<std::size_t>(rng.NextBelow(static_cast<std::uint32_t>(t + 1)))]);
+    }
     std::vector<LeagueGame> first;
     for (int r = 0; r < std::min(length, kLeagueTeams - 1); ++r) {
         std::array<int, kLeagueTeams> arr{};
@@ -316,24 +320,14 @@ Status StartLeague(Club& club, const Catalog& catalog, int length, int innings)
         for (int i = 0; i < kLeagueTeams / 2; ++i) {
             const int a = arr[static_cast<std::size_t>(i)];
             const int b = arr[static_cast<std::size_t>(kLeagueTeams - 1 - i)];
-            const auto ua = static_cast<std::size_t>(a);
-            const auto ub = static_cast<std::size_t>(b);
-            bool aHome = false;
-            if (homes[ua] != homes[ub]) {
-                aHome = homes[ua] < homes[ub];
-            }
-            else if ((lastHome[ua] == r - 1) != (lastHome[ub] == r - 1)) {
-                aHome = lastHome[ub] == r - 1;
-            }
-            else {
-                aHome = rng.NextBelow(2) == 0;
-            }
+            const int pa = pos[static_cast<std::size_t>(a)];
+            const int pb = pos[static_cast<std::size_t>(b)];
+            const bool odd = (pa + pb) % 2 == 1;
+            const bool aHome = (pa < pb) == odd;
             LeagueGame g;
             g.round = r;
             g.home = aHome ? a : b;
             g.away = aHome ? b : a;
-            ++homes[static_cast<std::size_t>(g.home)];
-            lastHome[static_cast<std::size_t>(g.home)] = r;
             first.push_back(g);
         }
     }
@@ -349,6 +343,7 @@ Status StartLeague(Club& club, const Catalog& catalog, int length, int innings)
         }
     }
     ++club.leagues;
+    ResetMiniSeason(club); // 시즌 한정 미션 기록은 새 리그마다 처음부터
     club.league = std::move(l);
     return Status::Success();
 }
@@ -438,35 +433,6 @@ rules::RuleSet LeagueRules(const League& league, const rules::RuleSet& base, boo
     return r;
 }
 
-GameReward LeaguePrize(int length, int place)
-{
-    const int mult = length >= 18 ? 2 : 1;
-    GameReward r;
-    if (place == 1) {
-        r.pack = "tier_rare";
-        r.packCount = 1;
-        r.xp = 5000;
-    }
-    else if (place == 2) {
-        r.pack = "tier_special";
-        r.packCount = 1;
-        r.xp = 3000;
-    }
-    else if (place <= kLeaguePlayoffTeams) {
-        r.pack = "normal";
-        r.packCount = 3;
-        r.xp = 2000;
-    }
-    else {
-        r.pack = "normal";
-        r.packCount = 1;
-        r.xp = 1000;
-    }
-    r.packCount *= mult;
-    r.xp *= mult;
-    return r;
-}
-
 std::vector<int> LeagueStanding(const League& league)
 {
     std::vector<int> order;
@@ -493,7 +459,8 @@ std::vector<int> LeagueStanding(const League& league)
     return order;
 }
 
-Result<LeagueOutcome> FinishLeagueGame(Club& club, const LeagueSim& sim, const match::GameSummary& summary, bool autoResult, bool direct)
+Result<LeagueOutcome> FinishLeagueGame(Club& club, const LeagueSim& sim, const match::GameSummary& summary, bool autoResult, bool direct,
+                                       const match::BoxScore* box)
 {
     League& league = club.league;
     const auto m = NextLeagueMatch(league);
@@ -507,6 +474,12 @@ Result<LeagueOutcome> FinishLeagueGame(Club& club, const LeagueSim& sim, const m
     // 결과를 반영하기 전에 휴식을 정한다 (FinishGame 이 내 로테이션을 돌리기 전 편성 그대로)
     Apply(league, club, m->away, m->home, summary, sim.pack.players.size(), m->postseason);
     out.game = FinishGame(club, league.innings < 9 ? GameKind::Quick : GameKind::League, "", 0, mineRuns > theirRuns, autoResult, direct);
+    // 미니시즌 미션: 이 경기 내 팀 기록 (포스트시즌·한국시리즈·우승은 아래에서 상태를 보고 더한다)
+    MiniStats mini = box ? MiniStatsOf(*box, mineHome ? match::kHome : match::kAway) : MiniStats{};
+    if (mineRuns > theirRuns) {
+        mini[MiniStat::Wins] = 1;
+        mini[MiniStat::AllStarWins] = direct && club.difficulty >= 2 ? 1 : 0;
+    }
     if (!m->postseason) {
         for (std::size_t i = 0; i < league.schedule.size(); ++i) {
             LeagueGame& g = league.schedule[i];
@@ -555,13 +528,22 @@ Result<LeagueOutcome> FinishLeagueGame(Club& club, const LeagueSim& sim, const m
         out.finished = true;
         out.place = league.place = PlaceOf(league, 0);
         out.finish = LeaguePrize(league.length, league.place);
-        club.xp += out.finish.xp;
-        if (!out.finish.pack.empty()) {
-            club.packs[out.finish.pack] += out.finish.packCount;
-        }
         league.active = false;
         league.finished = true;
     }
+    if (league.phase >= 1 && MiniCount(club, MiniStat::Postseason, true) == 0 && !league.standing.empty()) {
+        const auto at = std::find(league.standing.begin(), league.standing.end(), 0) - league.standing.begin();
+        if (at < kLeaguePlayoffTeams) {
+            mini[MiniStat::Postseason] = 1;
+        }
+    }
+    if (league.series.size() >= 4 && (league.series[3].high == 0 || league.series[3].low == 0) && MiniCount(club, MiniStat::KoreanSeries, true) == 0) {
+        mini[MiniStat::KoreanSeries] = 1;
+    }
+    if (out.finished && out.place == 1) {
+        mini[MiniStat::Champion] = 1;
+    }
+    AddMini(club, mini, out.missions);
     return out;
 }
 

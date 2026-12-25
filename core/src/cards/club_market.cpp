@@ -7,6 +7,7 @@
 #include <array>
 #include <cmath>
 #include <map>
+#include <string_view>
 
 namespace kbu::cards {
 
@@ -38,7 +39,26 @@ double Unit(std::uint64_t seed, std::uint64_t card, int day, std::uint64_t salt)
 
 // 등급별 OVR 구간 (tools/datapack/build_cards.py 의 TIERS)
 constexpr std::array<std::pair<int, int>, 6> kBands = {{{40, 54}, {55, 64}, {65, 74}, {75, 84}, {85, 94}, {95, 99}}};
-constexpr std::array<PriceRange, 6> kRanges = {{{5, 200}, {25, 1000}, {100, 3000}, {500, 15000}, {3000, 60000}, {10000, 250000}}};
+constexpr std::array<PriceRange, 6> kRanges = {{{5, 200}, {25, 1000}, {100, 3000}, {500, 15000}, {3000, 1000000}, {50000, 3000000}}};
+// 에픽 기준값 (OVR 85~94). 라이브는 더쇼 26 출시 첫 주 스타 값 그대로 (오타니 573,000 · 저지 381,000 · 라미레즈 170,000 …, 2026-12-26 사용자 지시).
+// 컬렉션에 꼭 필요해 같은 OVR 의 시리즈 카드보다 비싸다
+constexpr std::array<std::int64_t, 10> kEpicLive = {8000, 20000, 90000, 110000, 140000, 170000, 381000, 573000, 700000, 850000};
+constexpr std::array<std::int64_t, 10> kEpicSeries = {7000, 11000, 18000, 30000, 50000, 80000, 120000, 200000, 350000, 500000};
+// OVR 말고 값을 올리는 것: 스위치 타자, Chase 특집 카드, 인기 선수
+constexpr double kSwitchHitter = 1.3;
+constexpr double kChaseCard = 1.5;
+constexpr std::array<std::pair<std::string_view, double>, 5> kPopular = {
+    {{"구자욱", 1.6}, {"이대호", 1.6}, {"양준혁", 1.6}, {"김태균", 1.6}, {"이병규", 1.6}}};
+
+double Demand(const Card& card)
+{
+    double x = !card.pitcher && card.bats == "S" ? kSwitchHitter : 1.0;
+    x *= card.acquireType == "chase" ? kChaseCard : 1.0;
+    for (const auto& [name, more] : kPopular) {
+        x *= card.tier == Tier::Epic && card.nameKo == name ? more : 1.0;
+    }
+    return x;
+}
 // 주문장 한 줄의 장수 (드문 등급일수록 적게 나온다)
 constexpr std::array<int, 6> kDepth = {12, 9, 6, 4, 2, 1};
 
@@ -126,6 +146,10 @@ std::int64_t BaseValue(const Card& card)
 {
     const auto t = static_cast<std::size_t>(card.tier);
     const PriceRange r = kRanges[t];
+    if (card.tier == Tier::Epic) {
+        const auto at = static_cast<std::size_t>(std::clamp(card.ovr - 85, 0, 9));
+        return Clamp(card, static_cast<double>(card.series == "live27" ? kEpicLive[at] : kEpicSeries[at]) * Demand(card));
+    }
     const auto [lo, hi] = kBands[t];
     const double where = std::clamp(static_cast<double>(card.ovr - lo) / static_cast<double>(std::max(hi - lo, 1)), 0.0, 1.0);
     double value = static_cast<double>(r.low) * std::pow(static_cast<double>(r.high) / static_cast<double>(r.low), 0.08 + 0.5 * where);
@@ -134,7 +158,7 @@ std::int64_t BaseValue(const Card& card)
     if (card.primaryPosition == "C" || card.primaryPosition == "SS" || starter) {
         value *= 1.15;
     }
-    return Clamp(card, value);
+    return Clamp(card, value * Demand(card));
 }
 
 std::int64_t RoundPrice(std::int64_t price)
@@ -243,6 +267,9 @@ Status SellNow(const Catalog& catalog, Club& club, std::string_view cardId)
     if (club.owned.find(cardId) == club.owned.end()) {
         return MakeError(ErrorCode::InvalidArgument, "가진 카드가 아님");
     }
+    if (SellableCount(club, cardId) <= 0) {
+        return MakeError(ErrorCode::RuleViolation, "보상으로 받은 카드는 판매할 수 없습니다 (No Sell)");
+    }
     if (LastInLineup(club, cardId)) {
         return MakeError(ErrorCode::RuleViolation, "편성에 든 카드는 마지막 한 장을 판매할 수 없습니다");
     }
@@ -282,6 +309,9 @@ Status PlaceOrder(const Catalog& catalog, Club& club, std::string_view cardId, b
     } else {
         if (club.owned.find(cardId) == club.owned.end()) {
             return MakeError(ErrorCode::InvalidArgument, "가진 카드가 아님");
+        }
+        if (SellableCount(club, cardId) <= 0) {
+            return MakeError(ErrorCode::RuleViolation, "보상으로 받은 카드는 판매할 수 없습니다 (No Sell)");
         }
         if (LastInLineup(club, cardId)) {
             return MakeError(ErrorCode::RuleViolation, "편성에 든 카드는 마지막 한 장을 판매할 수 없습니다");
@@ -401,6 +431,9 @@ Status Exchange(const Catalog& catalog, Club& club, const ExchangeOffer& offer, 
         if (!ExchangeAccepts(offer, *card)) {
             return MakeError(ErrorCode::RuleViolation, "이 교환에 넣을 수 없는 카드: " + card->nameKo);
         }
+        if (SellableCount(club, id) < n) {
+            return MakeError(ErrorCode::RuleViolation, "보상으로 받은 카드는 넣을 수 없음 (No Sell): " + card->nameKo);
+        }
         const Lineup& l = club.lineup;
         const bool used = InList(l.order, id) || InList(l.bench, id) || InList(l.rotation, id) || InList(l.bullpen, id);
         if (used && have->second - n < 1) {
@@ -422,7 +455,7 @@ Status Exchange(const Catalog& catalog, Club& club, const ExchangeOffer& offer, 
         Take(club, id, n);
     }
     if (!offer.card.empty()) {
-        ++club.owned[offer.card];
+        GrantCard(club, offer.card);
         club.progress["got:xch:" + offer.card] = 1;
     } else {
         ++club.packs[offer.pack];

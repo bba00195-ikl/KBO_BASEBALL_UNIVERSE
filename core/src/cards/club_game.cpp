@@ -276,12 +276,12 @@ GameReward RewardFor(GameKind kind, bool won, bool autoResult, bool firstClear, 
     GameReward r;
     if (kind == GameKind::Quick) {
         r.coins = won ? 150 : 50;
-        r.xp = won ? 100 : 40;
+        r.xp = won ? 300 : 120; // 2026-12-24 보상 속도 시험: 경기 XP ×3 (XP 길 50만이 약 100시간)
     }
     else if (kind == GameKind::Event) {
         const int w = std::clamp(stage, 0, 12);
         r.coins = won ? 150 + 25 * w : 50;
-        r.xp = won ? 100 + 10 * w : 40;
+        r.xp = won ? 300 + 30 * w : 120;
     }
     else if (kind == GameKind::Showdown) {
         const int st = std::clamp(stage, 0, 9);
@@ -290,11 +290,11 @@ GameReward RewardFor(GameKind kind, bool won, bool autoResult, bool firstClear, 
     }
     else if (kind == GameKind::League) {
         r.coins = won ? 450 : 75; // 도전 길 5단계와 같은 값
-        r.xp = won ? 200 : 80;
+        r.xp = won ? 600 : 240;
     }
     else {
         r.coins = won ? 300 + 30 * std::clamp(stage, 1, kChallengeStages) : 75;
-        r.xp = won ? 200 : 80;
+        r.xp = won ? 600 : 240;
         if (won && firstClear) {
             r.firstClear = true;
             if (stage >= kChallengeStages) {

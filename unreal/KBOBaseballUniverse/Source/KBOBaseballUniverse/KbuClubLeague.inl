@@ -31,7 +31,7 @@ TSharedRef<SWidget> SKbuUi::ClubLeague()
 	const double Score = kbu::cards::TeamScore(*R.Cat, Mine.lineup);
 	auto PrizeLine = [](const kbu::cards::GameReward& P)
 	{
-		return FString::Printf(TEXT("%s %d개 · XP %s"), *ClubPackKo(KbuToFString(P.pack)), P.packCount, *FText::AsNumber(P.xp).ToString());
+		return ClubGotLine(P);
 	};
 	auto Box = [](TSharedRef<SWidget> Inside) -> TSharedRef<SWidget>
 	{
@@ -42,7 +42,7 @@ TSharedRef<SWidget> SKbuUi::ClubLeague()
 	// 리그 만들기: 경기 수·이닝, 진행 방식, 순위 보상
 	if (!L.active && !L.finished)
 	{
-		const int32 Len = ClubLeagueLen == 1 ? 18 : 7;
+		const int32 Len = ClubLeagueLen == 1 ? 18 : 9;
 		const int32 Inn = ClubLeagueInn == 0 ? 3 : 9;
 		const auto Win = kbu::cards::RewardFor(Inn < 9 ? kbu::cards::GameKind::Quick : kbu::cards::GameKind::League, true, false, false, 0);
 		const auto Lose = kbu::cards::RewardFor(Inn < 9 ? kbu::cards::GameKind::Quick : kbu::cards::GameKind::League, false, false, false, 0);
@@ -52,6 +52,7 @@ TSharedRef<SWidget> SKbuUi::ClubLeague()
 				 FString(TEXT("정규시즌 상위 5팀이 KBO처럼 사다리로 올라갑니다. 와일드카드는 4위가 1승을 안고 시작해 4위는 1승, 5위는 2승이 필요합니다.")),
 				 FString(TEXT("준플레이오프(3위)와 플레이오프(2위)는 3판 2선승, 한국시리즈(1위)는 5판 3선승입니다.")),
 				 FString(TEXT("선발은 5명이 돌아가고, 불펜은 많이 던지면 다음 경기를 쉽니다.")),
+				 FString(TEXT("미니시즌 미션: 5승마다 일반 팩, 시즌 안타 45개마다 레어 팩 같은 기록 보상과 처음 7승·처음 우승 같은 한 번 보상을 경기 결과에서 바로 받습니다.")),
 				 FString::Printf(TEXT("경기마다 이기면 코인 %s · XP %s, 지면 코인 %s · XP %s (자동 결과는 코인 절반)."), *FText::AsNumber(Win.coins).ToString(), *FText::AsNumber(Win.xp).ToString(), *FText::AsNumber(Lose.coins).ToString(), *FText::AsNumber(Lose.xp).ToString()),
 				 FString(TEXT("경기와 경기 사이에 저장되어, 게임을 꺼도 이어서 합니다."))})
 		{
@@ -66,7 +67,7 @@ TSharedRef<SWidget> SKbuUi::ClubLeague()
 			const auto P = kbu::cards::LeaguePrize(Len, Place);
 			Prizes->AddSlot().AutoHeight().Padding(0, 0, 0, 8)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Place == 1 ? Hex(KbuYellow, 0.35f) : Hex(0xECEFF3)).Padding(FMargin(18, 0))[SNew(SBox).HeightOverride(96)[SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(120)[Text(Label, 22, KbuInk, true)]]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 18, 0)[ClubPackArt(KbuToFString(P.pack), 78)]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 18, 0)[P.packCount <= 0 ? StaticCastSharedRef<SWidget>(SNew(SBox).WidthOverride(78)) : ClubPackArt(KbuToFString(P.pack), 78)]
 				+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[Text(PrizeLine(P), 20, KbuInk, true)]]]];
 		}
 		const TFunction<void()> Start = [this, Len, Inn]
@@ -92,14 +93,14 @@ TSharedRef<SWidget> SKbuUi::ClubLeague()
 		const TSharedRef<SWidget> Left = ClubPanel(SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 4)[Text(TEXT("새 리그"), 30, KbuInk, true)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 20)[Text(TEXT("경기 수와 이닝을 고르고 시작합니다"), 17, Hex(0x5B6878))]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 8)[Spin(TEXT("경기 수 (팀당 정규시즌)"), {TEXT("7경기"), TEXT("18경기")}, ClubLeagueLen, [this](int32 I) { ClubLeagueLen = I; Session->Touch(); }, true, 260, nullptr, true)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 8)[Spin(TEXT("경기 수 (팀당 정규시즌)"), {TEXT("9경기"), TEXT("18경기")}, ClubLeagueLen, [this](int32 I) { ClubLeagueLen = I; Session->Touch(); }, true, 260, nullptr, true)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 24)[Spin(TEXT("이닝"), {TEXT("3이닝"), TEXT("9이닝")}, ClubLeagueInn, [this](int32 I) { ClubLeagueInn = I; Session->Touch(); }, true, 260)]
 			+ SVerticalBox::Slot().AutoHeight()[Rules]
 			+ SVerticalBox::Slot().FillHeight(1.0f)
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)[ClubDeed(TEXT("리그 시작"), Start, TEXT("club_league_start"), true, false, FString::Printf(TEXT("%d경기 · %d이닝"), Len, Inn), 70.0f)]);
 		const TSharedRef<SWidget> Right = ClubPanel(SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("최종 순위 보상"), 28, KbuInk, true)]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 20)[Text(Len == 18 ? TEXT("18경기 리그는 팩과 XP가 7경기의 두 배") : TEXT("리그가 끝나면 바로 받습니다"), 16, Hex(0x5B6878))]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 20)[Text(TEXT("포스트시즌·한국시리즈·우승이 정해지면 바로 받습니다. 처음 진출·처음 우승은 XP와 코인을 더 줍니다"), 16, Hex(0x5B6878))]
 			+ SVerticalBox::Slot().AutoHeight()[Prizes], FMargin(36, 30), true);
 		return Full(SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.0f)[Left]
@@ -220,7 +221,7 @@ TSharedRef<SWidget> SKbuUi::ClubLeague()
 			+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("리그 최종 순위"), 16, Dim, true)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6, 0, 0)[SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Text(PlaceKo, 60, KbuInk, true)]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(30, 0, 16, 0)[ClubPackArt(KbuToFString(P.pack), 110)]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(30, 0, 16, 0)[P.packCount <= 0 ? SNullWidget::NullWidget : ClubPackArt(KbuToFString(P.pack), 110)]
 				+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("받은 보상"), 15, Dim, true)]
 					+ SVerticalBox::Slot().AutoHeight()[Wrap(PrizeLine(P), 21, KbuInk, true)]]]
@@ -298,7 +299,7 @@ void SKbuUi::ClubLeagueTest()
 	}
 	bDone = true;
 	int32 Len = 0;
-	if (!FParse::Value(FCommandLine::Get(), TEXT("KbuClubLeague="), Len) || (Len != 7 && Len != 18))
+	if (!FParse::Value(FCommandLine::Get(), TEXT("KbuClubLeague="), Len) || (Len != 9 && Len != 18))
 	{
 		return;
 	}

@@ -57,6 +57,25 @@ FString ClubRewardLine(const kbu::cards::GameReward& R)
 	return Out;
 }
 
+// 0 인 것은 빼고 "일반 팩 3개 · XP 7,000 · 코인 500" (미니시즌 미션)
+FString ClubGotLine(const kbu::cards::GameReward& R)
+{
+	TArray<FString> Parts;
+	if (!R.pack.empty() && R.packCount > 0)
+	{
+		Parts.Add(FString::Printf(TEXT("%s %d개"), *ClubPackKo(KbuToFString(R.pack)), R.packCount));
+	}
+	if (R.xp > 0)
+	{
+		Parts.Add(TEXT("XP ") + FText::AsNumber(R.xp).ToString());
+	}
+	if (R.coins > 0)
+	{
+		Parts.Add(TEXT("코인 ") + FText::AsNumber(R.coins).ToString());
+	}
+	return Parts.IsEmpty() ? FString(TEXT("없음")) : FString::Join(Parts, TEXT(" · "));
+}
+
 FString ClubLeagueName(const kbu::cards::League& L, const kbu::cards::Club& Mine, int32 T)
 {
 	return T == 0 ? KbuToFString(Mine.name) : ClubTeamName(KbuToFString(L.teams[static_cast<size_t>(T)].org)) + TEXT(" 카드 팀");
@@ -353,7 +372,8 @@ void SKbuUi::ClubPlay(int32 How)
 		if (bLeague) // 순위·시리즈·같은 날 다른 경기·리그 끝 보상까지
 		{
 			const kbu::cards::LeagueSim Sim{Core->Pack, *Run.Cat, *Core->Rules, Core->Params};
-			auto Got = kbu::cards::FinishLeagueGame(*Run.Mine, Sim, S, bAuto, bDirect);
+			const kbu::match::BoxScore LBox = PreBox ? *PreBox : M.Replay().Today(); // 미니시즌 미션 기록 (안타·홈런·삼진…)
+			auto Got = kbu::cards::FinishLeagueGame(*Run.Mine, Sim, S, bAuto, bDirect, bOk ? &LBox : nullptr);
 			if (!Got)
 			{
 				Session->Message = KbuToFString(Got.GetError().message);
@@ -364,6 +384,10 @@ void SKbuUi::ClubPlay(int32 How)
 				O.bLeagueEnd = Got.Value().finished;
 				O.LeaguePlace = Got.Value().place;
 				O.LeaguePrize = Got.Value().finish;
+				for (const kbu::cards::MiniGot& G : Got.Value().missions)
+				{
+					O.LeagueMini.Add(G);
+				}
 			}
 			O.bLeague = true;
 			const kbu::cards::League& Lg = Run.Mine->league;
@@ -531,9 +555,9 @@ TSharedRef<SWidget> SKbuUi::ClubGames()
 		const kbu::cards::League& L = ClubRun().Mine->league;
 		if (!L.active)
 		{
-			return Detail(TEXT("다이아몬드 클럽 리그"), TEXT("나와 AI 9팀이 7경기나 18경기를 치릅니다. 상위 5팀이 KBO처럼 포스트시즌에 나가고, 최종 순위대로 팩과 XP를 받습니다."),
-				{{TEXT("팀"), TEXT("10")}, {TEXT("경기"), TEXT("7 · 18")}, {TEXT("이닝"), TEXT("3 · 9")}},
-				Reward(TEXT("우승 보상 (7경기)"), kbu::cards::LeaguePrize(7, 1), TEXT("18경기는 팩과 XP가 두 배")), TEXT("새 리그 만들기"), false);
+			return Detail(TEXT("다이아몬드 클럽 리그"), TEXT("나와 AI 9팀이 9경기(한 번씩)나 18경기(두 번씩)를 치릅니다. 상위 5팀이 KBO처럼 포스트시즌에 나가고, 안타·홈런·삼진 같은 기록과 순위로 미션 보상을 받습니다."),
+				{{TEXT("팀"), TEXT("10")}, {TEXT("경기"), TEXT("9 · 18")}, {TEXT("이닝"), TEXT("3 · 9")}},
+				Reward(TEXT("우승 보상"), kbu::cards::LeaguePrize(9, 1), TEXT("처음 우승하면 XP 10,000 · 코인 3,000 더")), TEXT("새 리그 만들기"), false);
 		}
 		const auto M = kbu::cards::NextLeagueMatch(L);
 		FString Stage;
@@ -563,7 +587,7 @@ TSharedRef<SWidget> SKbuUi::ClubGames()
 					+ SVerticalBox::Slot().AutoHeight()[Cut(TEXT("다음 상대 ") + ClubLeagueName(L, Mine, Opp), 22, KbuInk, true)]
 					+ SVerticalBox::Slot().AutoHeight()[Cut(FString::Printf(TEXT("팀 점수 %.1f · %s · 선발 %s vs %s"), O.score, M->home == 0 ? TEXT("우리 홈") : TEXT("원정"), *MyStarter, *OppStarter), 15, Hex(0x5B6878), true)]]);
 		}
-		return Detail(TEXT("다이아몬드 클럽 리그"), FString::Printf(TEXT("나와 AI 9팀이 %d경기를 치릅니다. 상위 5팀이 포스트시즌에 나가고, 우승하면 %s."), L.length, *ClubPackKo(KbuToFString(kbu::cards::LeaguePrize(L.length, 1).pack))),
+		return Detail(TEXT("다이아몬드 클럽 리그"), FString::Printf(TEXT("나와 AI 9팀이 %d경기를 치릅니다. 상위 5팀이 포스트시즌에 나가고, 우승하면 %s."), L.length, *ClubGotLine(kbu::cards::LeaguePrize(L.length, 1))),
 			{{TEXT("진행"), Stage}, {TEXT("순위"), Place}, {TEXT("이닝"), FString::Printf(TEXT("%d이닝"), L.innings)}}, Next, M ? TEXT("경기 준비") : TEXT("순위표 보기"), true);
 	};
 	auto PathLook = [this, Detail, Reward](const FString& Org) -> TSharedRef<SWidget>
@@ -962,13 +986,19 @@ TSharedRef<SWidget> SKbuUi::ClubResult()
 				+ SVerticalBox::Slot().AutoHeight()[Text(FString::Printf(TEXT("이벤트 %d승 보상"), St.wins), 15, Dim, true)]
 				+ SVerticalBox::Slot().AutoHeight()[Wrap(ClubStepLine(St.reward), 20, KbuInk, true)]]]];
 	}
-	if (O.bLeagueEnd)
+	for (const kbu::cards::MiniGot& G : O.LeagueMini) // 미니시즌 미션 보상 (포스트시즌·우승 포함)
 	{
-		Got->AddSlot().AutoHeight().Padding(0, 12, 0, 0)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(O.LeaguePlace == 1 ? Hex(KbuYellow, 0.45f) : Hex(0xECEFF3)).Padding(FMargin(16, 10))[SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 16, 0)[ClubPackArt(KbuToFString(O.LeaguePrize.pack), 96)]
+		const kbu::cards::MiniMission& Ms = kbu::cards::MiniMissions()[static_cast<size_t>(G.mission)];
+		kbu::cards::GameReward MR = Ms.reward;
+		MR.xp *= G.times;
+		MR.coins *= G.times;
+		MR.packCount *= G.times;
+		const bool bFirst = Ms.kind == kbu::cards::MiniKind::First;
+		Got->AddSlot().AutoHeight().Padding(0, 12, 0, 0)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(bFirst ? Hex(KbuYellow, 0.45f) : Hex(0xECEFF3)).Padding(FMargin(16, 10))[SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, MR.pack.empty() ? 0 : 16, 0)[MR.pack.empty() ? SNullWidget::NullWidget : ClubPackArt(KbuToFString(MR.pack), 96)]
 			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("리그 순위 보상"), 15, Dim, true)]
-				+ SVerticalBox::Slot().AutoHeight()[Wrap(FString::Printf(TEXT("%s %d개 · XP %s"), *ClubPackKo(KbuToFString(O.LeaguePrize.pack)), O.LeaguePrize.packCount, *FText::AsNumber(O.LeaguePrize.xp).ToString()), 20, KbuInk, true)]]]];
+				+ SVerticalBox::Slot().AutoHeight()[Text(FString(TEXT("미니시즌 미션 · ")) + UTF8_TO_TCHAR(kbu::cards::MiniMissionName(Ms).c_str()), 15, Dim, true)]
+				+ SVerticalBox::Slot().AutoHeight()[Wrap(ClubGotLine(MR), 20, KbuInk, true)]]]];
 	}
 	Got->AddSlot().AutoHeight().Padding(0, 8, 0, 0)[Text(O.bAuto ? TEXT("자동 결과라 코인은 절반입니다") : FString::Printf(TEXT("지금 코인 %s · %d경기 %d승"), *FText::AsNumber(Mine.coins).ToString(), Mine.games, Mine.wins), 15, Dim)];
 	if (const kbu::cards::Season* Season = ClubSeason())

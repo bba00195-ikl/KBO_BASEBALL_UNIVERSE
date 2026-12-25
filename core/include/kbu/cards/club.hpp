@@ -108,7 +108,7 @@ struct MarketDeal
     int day = 0;
 };
 
-// 리그 (club_league.hpp, docs/34 §4.11): 나와 AI 9팀, 7·18경기 정규시즌 + 상위 4팀 포스트시즌.
+// 리그 (club_league.hpp, docs/34 §4.11): 나와 AI 9팀, 9·18경기 정규시즌 + 상위 4팀 포스트시즌.
 // 팀 0 은 늘 나 (편성은 Club::lineup 을 쓴다)
 struct LeagueTeam
 {
@@ -154,7 +154,7 @@ struct League
 {
     bool active = false;   // 진행 중
     bool finished = false; // 마지막 리그가 끝났고 결과를 볼 수 있음
-    int length = 7;        // 팀당 정규시즌 경기 수 (7 또는 18)
+    int length = 9;        // 팀당 정규시즌 경기 수 (9 = 다른 9팀과 한 번씩, 18 = 두 번씩. 예전 저장은 7 도 있음)
     int innings = 9;       // 3 또는 9
     std::uint64_t seed = 0;
     std::vector<LeagueTeam> teams;

@@ -494,6 +494,7 @@ void Add(Club& club, const Track& track, const Mission& m, int times, int points
     club.progress[key] = std::min(before + points, track.maxPoints);
     const int gained = club.progress[key] - before;
     if (gained > 0) {
+        club.xp += static_cast<std::int64_t>(gained) * kProgramXpPerPoint; // 프로그램 점수도 XP 길로 (2026-12-24)
         out.push_back({track.id, gained});
     }
 }

@@ -110,6 +110,9 @@ Result<std::string> ClaimStep(Club& club, const Track& track, int step, std::str
 Result<std::string> ClaimTier(Club& club, const Season& season, const Collection& collection, int tier);
 
 // 경기 한 판의 결과로 미션 점수를 올린다 (FinishGame 다음에 부른다). 오른 길과 점수를 돌려준다
+// 프로그램 점수 1점마다 XP 길에 더하는 XP (2026-12-24 보상 속도 시험: 프로그램 12개 1,200점 = 24만 XP)
+inline constexpr std::int64_t kProgramXpPerPoint = 200;
+
 struct Gain
 {
     std::string track;

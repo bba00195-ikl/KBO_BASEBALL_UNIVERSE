@@ -4,6 +4,7 @@
 
 #include "KbuSession.h"
 #include "kbu/cards/club_event.hpp"
+#include "kbu/cards/club_league.hpp"
 #include "kbu/cards/club_conquest.hpp"
 #include "kbu/cards/club_reward.hpp"
 #include "kbu/cards/club_market.hpp"
@@ -425,6 +426,7 @@ private:
 		bool bLeagueEnd = false; // 이 경기로 리그가 끝났다
 		int32 LeaguePlace = 0;
 		kbu::cards::GameReward LeaguePrize;
+		TArray<kbu::cards::MiniGot> LeagueMini; // 이 경기로 받은 미니시즌 미션 보상
 		FString LeagueNote; // 리그 진행 한 줄
 		bool bEvent = false;
 		FString EventId;

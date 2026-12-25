@@ -109,6 +109,9 @@ AKbuDirector::AKbuDirector()
 	Sky->SetIntensity(2.8f);
 }
 
+// 사람 모형의 기본 자세에서 왼손의 실제 손목 (메시 좌표 cm). 글러브 모형의 기준점도 여기다 (tools/human/glove.py)
+static const FVector HumanWrist(40.75, 8.83, 94.98);
+
 void AKbuDirector::BeginPlay()
 {
 	Super::BeginPlay();
@@ -171,6 +174,25 @@ void AKbuDirector::BeginPlay()
 			}
 			return At;
 		};
+		if (bHuman) // 사람 모형의 실제 손 자리 (tools/human/glove.py 가 몸 메시에서 잰 값, 메시 좌표 cm). 왼손을 좌우로 뒤집으면 오른손
+		{
+			if (auto* Anim = Cast<UKbuAnim>(Pawn->GetAnimInstance()))
+			{
+				const FVector Wrist = HumanWrist, Finger(0.396, 0.204, -0.895), Palm(-0.898, -0.115, -0.424);
+				for (int32 Side = 0; Side < 2; ++Side) // 0 오른손, 1 왼손
+				{
+					const FVector Flip(Side == 1 ? 1.0 : -1.0, 1.0, 1.0);
+					const FTransform Lower = Rest(Side == 1 ? TEXT("lowerarm_l") : TEXT("lowerarm_r"));
+					const FTransform Hand = Rest(Side == 1 ? TEXT("hand_l") : TEXT("hand_r"));
+					Anim->Grip.WristInLower[Side] = Lower.InverseTransformPosition(Wrist * Flip);
+					Anim->Grip.WristInHand[Side] = Hand.InverseTransformPosition(Wrist * Flip);
+					Anim->Grip.CenterInHand[Side] = Hand.InverseTransformPosition((Wrist + Finger * 8.0) * Flip);
+					Anim->Grip.FingerInHand[Side] = Hand.InverseTransformVectorNoScale(Finger * Flip).GetSafeNormal();
+					Anim->Grip.PalmInHand[Side] = Hand.InverseTransformVectorNoScale(Palm * Flip).GetSafeNormal();
+				}
+				Anim->Grip.bValid = true;
+			}
+		}
 		auto Wear = [&](UStaticMesh* Mesh, const TCHAR* Bone, const FVector& Offset, const FVector& Size, const FLinearColor& Color, bool bTeam = false, const FRotator& Turn = FRotator::ZeroRotator)
 		{
 			const FTransform At = Rest(Bone);
@@ -248,7 +270,7 @@ void AKbuDirector::BeginPlay()
 				HandRest[1] = Rest(TEXT("hand_r"));
 				auto* Out = Solid(Glove, Pawn, TEXT("hand_l"), FVector::OneVector, FLinearColor::White);
 				Out->SetMaterial(0, nullptr); // 글러브 모형의 가죽 그림 재질을 그대로 쓴다
-				Out->SetRelativeTransform(FTransform::Identity.GetRelativeTransform(HandRest[0]));
+				Out->SetRelativeTransform(FTransform(HumanWrist).GetRelativeTransform(HandRest[0]));
 				Gloves.Add(Out);
 				GloveLeftHand.Add(Glove);
 				GloveRightHand.Add(LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Characters/KbuGlove/SM_Glove%sL.SM_Glove%sL"), Kind[I], Kind[I]), nullptr, LOAD_NoWarn | LOAD_Quiet));
@@ -801,12 +823,23 @@ void AKbuDirector::SetNumber(int32 I, kbu::PlayerId Player)
 		Gloves[I]->AttachToComponent(Pawns[I], FAttachmentTransformRules::SnapToTargetNotIncludingScale, bLeft ? TEXT("hand_r") : TEXT("hand_l"));
 		if (bGloveMesh)
 		{
-			// 글러브 모형은 기본 자세의 손 자리에 있다. 좌투는 오른손용 모형(투수·1루·외야), 없으면 왼손용을 좌우(X)로 뒤집어
+			// 글러브 모형은 기준점이 손목이고 방향은 기본 자세의 손과 같다. 좌투는 오른손용 모형(투수·1루·외야), 없으면 왼손용을 좌우(X)로 뒤집어
 			UStaticMesh* Right = GloveRightHand.IsValidIndex(I) ? GloveRightHand[I].Get() : nullptr;
 			Gloves[I]->SetStaticMesh(bLeft && Right ? Right : GloveLeftHand[I].Get());
 			Gloves[I]->SetMaterial(0, nullptr);
-			const FTransform Place(FQuat::Identity, FVector::ZeroVector, FVector(bLeft && !Right ? -1.0 : 1.0, 1.0, 1.0));
-			Gloves[I]->SetRelativeTransform(Place.GetRelativeTransform(HandRest[bLeft ? 1 : 0]));
+			const FTransform Place(FQuat::Identity, HumanWrist * FVector(bLeft ? -1.0 : 1.0, 1.0, 1.0), FVector(bLeft && !Right ? -1.0 : 1.0, 1.0, 1.0));
+			FTransform On = Place.GetRelativeTransform(HandRest[bLeft ? 1 : 0]);
+			auto* Skinned = Cast<USkeletalMeshComponent>(Pawns[I]);
+			if (auto* Anim = Skinned ? Cast<UKbuAnim>(Skinned->GetAnimInstance()) : nullptr; Anim && Anim->Grip.bValid)
+			{
+				// 글러브 속 손은 손목을 기준으로 줄어 있다: 글러브는 그만큼 되키워 제 크기·제자리로
+				const int32 Side = bLeft ? 0 : 1;
+				Anim->Grip.GloveHand = Side;
+				const FVector Wrist = Anim->Grip.WristInHand[Side];
+				On.SetLocation(Wrist + (On.GetLocation() - Wrist) / FKbuGrip::GloveHandSize);
+				On.SetScale3D(On.GetScale3D() / FKbuGrip::GloveHandSize);
+			}
+			Gloves[I]->SetRelativeTransform(On);
 			// 글러브 낀 손의 손가락은 접어 숨긴다 (글러브 밖으로 삐져나오지 않게)
 			if (auto* Skin = Cast<USkeletalMeshComponent>(Pawns[I]))
 			{
@@ -1147,6 +1180,20 @@ FKbuPose AKbuDirector::Act(int32 I, FMotion& M, const FTransform& Frame, float D
 		return FKbuPose::Throwing(M.SinceThrow, bLeft);
 	}
 	P = FKbuPose::Running(M.Speed);
+	P.Palm[Glove] = FVector(-GloveX, 0.0, 0.0); // 서 있을 땐 글러브 주머니가 허벅지 쪽 (더쇼 26)
+	P.PalmWeight[Glove] = 0.8;
+	const double Still = bHuman ? 1.0 - FMath::Clamp(M.Speed / 60.0, 0.0, 1.0) : 0.0;
+	for (int32 Side = 0; Side < 2; ++Side) // 서 있을 땐 손이 허벅지에 묻히지 않게 바깥 앞으로. 뛰면 팔 동작 그대로
+	{
+		const double X = Side == 1 ? 1.0 : -1.0;
+		P.Hand[Side] = Side == Glove ? FVector(X * 37.0, 14.0, 86.0) : FVector(X * 32.0, 10.0, 86.0);
+		P.HandWeight[Side] = Still;
+		if (Side != Glove)
+		{
+			P.Palm[Side] = FVector(-X, 0.0, 0.0);
+			P.PalmWeight[Side] = 0.8 * Still;
+		}
+	}
 	const bool bReady = !Replay.PlayRunning() && M.Speed < 60.0 && Replay.PitchClock() < 0.6;
 	if (I == 1 && !Replay.PlayRunning() && M.Speed < 60.0) // 포수: 쪼그려 앉아 공을 받는다
 	{
@@ -1155,11 +1202,15 @@ FKbuPose AKbuDirector::Act(int32 I, FMotion& M, const FTransform& Frame, float D
 		P.Foot[0] = FVector(-16, 0, 0);
 		P.Foot[1] = FVector(16, 0, 0);
 		P.HandWeight[0] = P.HandWeight[1] = 1.0;
-		P.Hand[Glove] = FVector(GloveX * 8.0, 52, 62);
-		P.Hand[1 - Glove] = FVector(-GloveX * 16.0, 12, 48);
+		P.Hand[Glove] = bHuman ? FVector(GloveX * 24.0, 34, 84) : FVector(GloveX * 8.0, 52, 62);
+		P.Hand[1 - Glove] = FVector(-GloveX * 20.0, -6, 50); // 맨손은 다치지 않게 몸 뒤로
+		P.Fingers[Glove] = FVector(GloveX * 0.4, 0, 1);
+		P.Palm[Glove] = FVector(0, 1, 0.1); // 미트 주머니가 투수 쪽, 손가락은 위로
+		P.PalmWeight[Glove] = 1.0;
 		if (Replay.PitchClock() > 0.0 && View.bBall && Near.Y < 500.0)
 		{
-			P.Hand[Glove] = FVector(FMath::Clamp(Near.X, -55.0, 55.0), 52, FMath::Clamp(Near.Z, 15.0, 150.0));
+			P.Hand[Glove] = FVector(FMath::Clamp(Near.X, -55.0, 55.0), bHuman ? 40.0 : 52.0, FMath::Clamp(Near.Z, 15.0, 150.0));
+			P.Fingers[Glove] = FVector(GloveX * 0.4, 0, Near.Z < 45.0 ? -1 : 1); // 바닥에 가까운 공은 미트를 아래로 대고 막는다
 		}
 		return P;
 	}
@@ -1172,6 +1223,11 @@ FKbuPose AKbuDirector::Act(int32 I, FMotion& M, const FTransform& Frame, float D
 		P.HandWeight[0] = P.HandWeight[1] = 1.0;
 		P.Hand[0] = FVector(-18, 46, 72);
 		P.Hand[1] = FVector(18, 46, 72);
+		P.Fingers[0] = P.Fingers[1] = FVector(0, 0.5, -1);
+		P.Palm[1 - Glove] = FVector(GloveX * 0.6, 0.8, 0.3);
+		P.PalmWeight[1 - Glove] = 1.0;
+		P.Palm[Glove] = FVector(0, 1, 0.5); // 글러브를 열어 타자 쪽으로
+		P.PalmWeight[Glove] = 1.0;
 		return P;
 	}
 	if (bHold)
@@ -1179,12 +1235,21 @@ FKbuPose AKbuDirector::Act(int32 I, FMotion& M, const FTransform& Frame, float D
 		P.HandWeight[0] = P.HandWeight[1] = 1.0;
 		P.Hand[Glove] = FVector(GloveX * 5.0, 30, 122);
 		P.Hand[1 - Glove] = FVector(-GloveX * 5.0, 27, 122);
+		P.Fingers[0] = P.Fingers[1] = FVector(0, 0.5, 1);
+		P.Palm[1 - Glove] = FVector(GloveX, 0.3, 0.0);
+		P.PalmWeight[1 - Glove] = 1.0;
+		P.Palm[Glove] = FVector(-GloveX, 0.3, 0.0); // 공 쥔 손 쪽으로
+		P.PalmWeight[Glove] = 1.0;
 	}
 	else if (Replay.PlayRunning() && View.bBall && Near.Size() < 320.0) // 공으로 글러브를 뻗는다
 	{
 		const FVector Reach(FMath::Clamp(Near.X, -60.0, 60.0), FMath::Clamp(Near.Y, 25.0, 65.0), FMath::Clamp(Near.Z, 5.0, 215.0));
 		P.Hand[Glove] = Reach;
 		P.HandWeight[Glove] = 1.0;
+		P.HandWeight[1 - Glove] = 0.0;
+		P.Fingers[Glove] = FVector(0, 0.2, Reach.Z > 95.0 ? 1.0 : -1.0); // 낮은 공은 손가락을 아래로, 높은 공은 위로
+		P.Palm[Glove] = FVector(0, 1, Reach.Z > 160.0 ? 0.3 : 0.0); // 주머니를 공 오는 쪽으로
+		P.PalmWeight[Glove] = 1.0;
 		const double Low = FMath::Clamp((95.0 - Reach.Z) / 90.0, 0.0, 1.0);
 		P.Pelvis = FVector(0, -18, -42) * Low;
 		P.Lean = 48.0 * Low;

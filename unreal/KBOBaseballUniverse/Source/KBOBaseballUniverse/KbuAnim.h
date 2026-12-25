@@ -17,6 +17,9 @@ struct FKbuPose
 	double Side = 0.0;                    // 윗몸을 왼쪽으로 기울임 (도)
 	FVector Hand[2] = {FVector(-25, 20, 90), FVector(25, 20, 90)}; // 0 오른손, 1 왼손
 	double HandWeight[2] = {0.0, 0.0};
+	FVector Palm[2] = {FVector::ZeroVector, FVector::ZeroVector}; // 손바닥(글러브 주머니)이 볼 방향. 0 이면 동작 그대로
+	FVector Fingers[2] = {FVector(0, 0.25, -1), FVector(0, 0.25, -1)}; // 그때 손가락이 향할 방향 (Palm 이 있을 때만)
+	double PalmWeight[2] = {0.0, 0.0};
 	FVector Foot[2] = {FVector::ZeroVector, FVector::ZeroVector}; // 발 이동
 	FVector BatDir = FVector(0, 0, 1);
 	double Tilt = 0.0; // 온몸을 발을 축으로 기울임 (도). + 앞으로 엎드림, - 뒤로 누움
@@ -40,6 +43,21 @@ struct FKbuPose
 	static constexpr double ContactSec = 0.17;
 };
 
+// 사람 모형은 손 메시가 손 뼈에서 14cm 쯤 떨어져 있다 (팔 방향만 마네킹에 맞춰서). 뼈 기준 좌표로 실제 손목·손 가운데·손바닥 방향
+// 이게 있으면: 손 목표 = 실제 손 가운데, 손목을 돌려도 손이 팔뚝 끝(눈에 보이는 손목)에 붙어 있게 손 뼈를 옮긴다
+struct FKbuGrip
+{
+	bool bValid = false;
+	FVector WristInLower[2]; // 0 오른손, 1 왼손. 아래팔 뼈 기준 실제 손목
+	FVector WristInHand[2];  // 손 뼈 기준 실제 손목
+	FVector CenterInHand[2]; // 손 뼈 기준 손(글러브) 가운데
+	FVector PalmInHand[2];   // 손 뼈 기준 손바닥 방향
+	FVector FingerInHand[2]; // 손 뼈 기준 손가락 방향
+	int32 GloveHand = INDEX_NONE; // 글러브 낀 손: 손목을 기준으로 줄여 글러브 속에 숨긴다
+	static constexpr double GloveHandSize = 0.4;
+	static constexpr double MaxBend = 55.0; // 손목이 꺾이는 한계 (도)
+};
+
 struct FKbuAnimProxy : public FAnimSingleNodeInstanceProxy
 {
 	using FAnimSingleNodeInstanceProxy::FAnimSingleNodeInstanceProxy;
@@ -47,6 +65,7 @@ struct FKbuAnimProxy : public FAnimSingleNodeInstanceProxy
 	virtual bool Evaluate(FPoseContext& Output) override;
 
 	FKbuPose Pose;
+	FKbuGrip Grip;
 };
 
 UCLASS(Transient, NotBlueprintable)
@@ -56,6 +75,7 @@ class UKbuAnim : public UAnimSingleNodeInstance
 
 public:
 	FKbuPose Pose;
+	FKbuGrip Grip; // 사람 모형의 실제 손 자리 (감독이 넣는다)
 
 protected:
 	virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override { return new FKbuAnimProxy(this); }

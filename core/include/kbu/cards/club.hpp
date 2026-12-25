@@ -166,6 +166,23 @@ struct League
     int place = 0; // 최종 순위 (1 우승, 2 준우승, 3 PO 탈락, 4 준PO 탈락, 5 와일드카드 탈락, 6~ 정규시즌 순위)
 };
 
+// 쇼다운 (club_showdown.hpp, docs/31 §7): 한 판 동안만 쓰는 드래프트 타선과 진행. 뽑은 카드는 내 것이 되지 않는다
+struct ShowdownRun
+{
+    bool active = false;
+    std::string id;         // starter
+    std::uint64_t seed = 0;
+    std::array<std::string, 9> spot; // kFieldSpots 자리마다 카드
+    std::array<bool, 9> drafted{};   // 드래프트로 뽑은 자리 (아니면 처음 채운 기본 선수)
+    int picks = 0;  // 남은 드래프트
+    int draws = 0;  // 지금까지 보인 후보 묶음 수 (후보 시드)
+    int stage = 0;  // 다음에 칠 관문 (0부터, 마지막이 보스)
+    int won = 0;    // 이긴 관문 (비트)
+    bool choosing = false; // 관문을 이겨 보상을 고르는 중
+    int bonus = 0;  // 보스전에서 안고 시작하는 점수
+    std::vector<std::pair<std::string, int>> perks; // 혜택: 능력치 키 앞부분과 더할 값
+};
+
 // 컨퀘스트 (club_conquest.hpp, docs/35)
 enum class ConquestPhase : std::uint8_t
 {
@@ -222,6 +239,8 @@ struct Club
     std::vector<MarketDeal> deals;
     League league;
     int leagues = 0; // 시작한 리그 수 (리그 시드)
+    ShowdownRun showdown;
+    int showdowns = 0; // 시작한 쇼다운 판 수 (판 시드)
     Conquest conquest;
 };
 

@@ -125,12 +125,27 @@ Result<ClubGame> MakeClubGame(const data::LoadedPack& base, const Catalog& catal
         ts.roster.clear();
         std::map<std::string, PlayerId, std::less<>> made;
         for (const std::string& id : AllCards(side.lineup)) {
+            if (id.empty()) {
+                continue;
+            }
             const Card* c = catalog.Find(id);
             if (c == nullptr) {
                 return MakeError(ErrorCode::ValidationError, "편성에 없는 카드: " + id);
             }
             if (made.contains(id)) {
                 return MakeError(ErrorCode::ValidationError, "편성에 같은 카드가 두 번: " + id);
+            }
+            Card boosted;
+            if (!side.boost.empty() && !c->pitcher) {
+                boosted = *c;
+                for (auto& [key, v] : boosted.batting) {
+                    for (const auto& [prefix, add] : side.boost) {
+                        if (key.rfind(prefix, 0) == 0) {
+                            v += add;
+                        }
+                    }
+                }
+                c = &boosted;
             }
             auto pl = CardToPlayer(pack, *c);
             if (!pl) {
@@ -267,6 +282,11 @@ GameReward RewardFor(GameKind kind, bool won, bool autoResult, bool firstClear, 
         const int w = std::clamp(stage, 0, 12);
         r.coins = won ? 150 + 25 * w : 50;
         r.xp = won ? 300 + 30 * w : 120;
+    }
+    else if (kind == GameKind::Showdown) {
+        const int st = std::clamp(stage, 0, 9);
+        r.coins = won ? 200 + 50 * st : 50;
+        r.xp = won ? 150 + 25 * st : 40;
     }
     else if (kind == GameKind::League) {
         r.coins = won ? 450 : 75; // 도전 길 5단계와 같은 값

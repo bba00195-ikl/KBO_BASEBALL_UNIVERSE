@@ -23,6 +23,8 @@ struct CardSide
     int rotationSlot = 0; // 오늘 선발 (lineup.rotation 순번)
     std::string nameKo;   // 경기 화면에 보일 이름 (비면 구단 이름)
     std::vector<std::string> resting; // 오늘 쉬는 투수 카드 (리그 경기 사이 체력)
+    // 타자 능력치에 더할 값 (쇼다운 혜택). 키 앞부분이 맞는 능력치에 모두 더한다 (CON → CON_L, CON_R)
+    std::vector<std::pair<std::string, int>> boost;
 };
 
 // 카드 선수를 붙인 팩 사본과 엔진에 넣을 설정. 팩은 경기가 끝날 때까지 살아 있어야 한다
@@ -36,6 +38,7 @@ struct ClubGame
 Result<domain::Player> CardToPlayer(const data::LoadedPack& pack, const Card& card);
 
 // 두 편성을 팩 사본에 선수로 붙이고 GameSetup 을 만든다. 같은 구단끼리면 원정은 다른 구단을 빌린다.
+// 편성의 빈 칸("")은 건너뛴다 (쇼다운은 후보·불펜이 덜 찬다).
 // stadium: 홈 구장 (비면 홈 구단 구장). 같은 시드면 같은 경기.
 Result<ClubGame> MakeClubGame(const data::LoadedPack& base, const Catalog& catalog, const CardSide& away, const CardSide& home,
                               std::string_view stadium, std::uint64_t seed);
@@ -63,6 +66,7 @@ enum class GameKind : std::uint8_t
     Challenge, // 도전 길 단계
     League,    // 리그 9이닝 경기 (3이닝 리그는 빠른 도전과 같은 보상)
     Event,     // 이벤트 3이닝 (stage 에 그때까지 이긴 수: 이길수록 보상이 커진다)
+    Showdown,  // 쇼다운 관문 (stage 에 관문 번호 0부터)
 };
 struct GameReward
 {

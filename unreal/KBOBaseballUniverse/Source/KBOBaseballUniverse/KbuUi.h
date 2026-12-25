@@ -5,6 +5,7 @@
 #include "KbuSession.h"
 #include "kbu/cards/club_event.hpp"
 #include "kbu/cards/club_league.hpp"
+#include "kbu/cards/club_showdown.hpp"
 #include "kbu/cards/club_conquest.hpp"
 #include "kbu/cards/club_reward.hpp"
 #include "kbu/cards/club_market.hpp"
@@ -162,6 +163,9 @@ private:
 	TSharedRef<SWidget> ClubEvents();                 // 이벤트 목록 (KbuClubEvent.inl)
 	void ClubLeagueTest();                            // 화면 확인용 명령줄
 	void ClubEventTest();
+	TSharedRef<SWidget> ClubShowdown();               // 쇼다운: 소개·드래프트·보상 고르기·관문 (KbuClubShowdown.inl)
+	void ClubShowdownGo(int32 How);                   // 지금 관문 경기 (ClubPlay 의 How)
+	void ClubShowdownTest();                          // 화면 확인용 명령줄
 	TSharedRef<SWidget> ClubConquest();              // 컨퀘스트 지도 (KbuClubConquest.inl)
 	void ClubConquestTest();
 	void ClubCqTap(int32 Cell);  // 지도 칸을 눌렀다
@@ -402,7 +406,7 @@ private:
 	FLinearColor ClubSolid = FLinearColor::Transparent; // 클럽 배경을 사진 대신 이 단색으로 (불투명하면). 단추 안내도 어두운 바탕용
 	TMap<FString, int32> ClubBasket; // 교환소에 담은 카드와 장수
 	bool bClubExSure = false;        // 교환 확인을 한 번 받았다
-	int32 ClubKind = 0;  // 경기: 0 빠른 도전, 1 도전 길, 2 리그, 3 이벤트, 4 컨퀘스트 본거지
+	int32 ClubKind = 0;  // 경기: 0 빠른 도전, 1 도전 길, 2 리그, 3 이벤트, 4 컨퀘스트 본거지, 5 쇼다운
 	int32 ClubCqFrom = -1; // 컨퀘스트: 고른 내 칸 (공격·이동 출발)
 	bool bClubCqGoals = false; // 컨퀘스트: 목표·규칙 창을 열었다 (X)
 	FString ClubEventId; // 이벤트 id (ClubPath 에 구단 대항전 구단)
@@ -411,6 +415,8 @@ private:
 	int32 ClubLeagueLen = 0; // 리그 만들기: 0 7경기, 1 18경기
 	int32 ClubLeagueInn = 1; // 0 3이닝, 1 9이닝
 	bool bClubLeagueQuit = false; // 리그 그만두기 확인을 한 번 받았다
+	bool bClubSdQuit = false;     // 쇼다운 판 그만두기 확인을 한 번 받았다
+	bool bClubSdLine = false;     // 쇼다운 관문 화면에서 큰 판 대신 이번 판 타선을 보여 준다
 	FString ClubPath;    // 도전 길 구단 (org)
 	int32 ClubStage = 1;
 	FString ClubOppTeam; // 상대 덱의 구단
@@ -436,6 +442,14 @@ private:
 		int32 EventBest = 0;
 		bool bEventOver = false; // 이 패배로 판이 끝났다
 		TArray<kbu::cards::EventStep> EventGot; // 이번 승리로 받은 승리 단계 보상
+		bool bShowdown = false;
+		int32 SdStage = 0;  // 친 관문 (0부터)
+		int32 SdNeed = 0;   // 목표 점수 (보스는 보너스를 뺀 값)
+		int32 SdOuts = 0;
+		bool bSdFinal = false;
+		int32 SdWon = 0;    // 이 경기 뒤 이긴 관문 (비트, 판이 끝나도 남긴다)
+		kbu::cards::GameReward SdClear; // 보스 승리 보상
+		FString SdCard;     // 보스 첫 승리로 받은 카드
 		bool bConquest = false;
 		FString CqNote; // 컨퀘스트 결과 한 줄 (차지·잃은 팬·받은 목표)
 		int32 Mine = 0;

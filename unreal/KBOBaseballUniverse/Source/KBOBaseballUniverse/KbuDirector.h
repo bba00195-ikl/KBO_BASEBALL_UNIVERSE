@@ -95,7 +95,8 @@ private:
 	UPROPERTY()
 	TObjectPtr<UMaterialInterface> Material;
 	UPROPERTY()
-	TObjectPtr<USkeletalMesh> Body; // 엔진 템플릿의 마네킹. 없으면 원기둥으로 보인다
+	TObjectPtr<USkeletalMesh> Body; // 사람 선수 모형(tools/human). 없으면 엔진 템플릿의 마네킹, 그것도 없으면 원기둥
+	bool bHuman = false;            // Body 가 사람 모형이다: 재질이 부위별(피부·유니폼·양말…)이라 유니폼 부위만 물들인다
 	UPROPERTY()
 	TObjectPtr<UBlendSpace> Moves;
 	UPROPERTY()
@@ -105,6 +106,12 @@ private:
 	TArray<int32> DyedPawn;                         // 그 장비를 쓴 선수
 	UPROPERTY()
 	TArray<TObjectPtr<UStaticMeshComponent>> Gloves; // 수비 9명
+	UPROPERTY()
+	TArray<TObjectPtr<UStaticMesh>> GloveLeftHand;  // 자리별 왼손용 (우투)
+	UPROPERTY()
+	TArray<TObjectPtr<UStaticMesh>> GloveRightHand; // 자리별 오른손용 (좌투, 없으면 null: 왼손용을 뒤집어 쓴다)
+	bool bGloveMesh = false; // 포지션별 글러브 모형(tools/human/glove.py)이 있다: 왼손 기본 자세 자리에 놓여 있어 뼈 기준으로 바꿔 붙인다
+	FTransform HandRest[2];  // hand_l, hand_r 의 기본 자세 (메시 좌표)
 	UPROPERTY()
 	TObjectPtr<UStaticMeshComponent> Ball;
 	UPROPERTY()

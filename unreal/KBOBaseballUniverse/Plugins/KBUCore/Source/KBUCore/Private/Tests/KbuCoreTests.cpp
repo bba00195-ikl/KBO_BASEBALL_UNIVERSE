@@ -70,7 +70,8 @@ bool FKbuHashTest::RunTest(const FString&)
 	EventLog Log;
 	FScriptLog Scripts;
 	if (!PlayGame(*this, *Data, Setup, Log, Scripts)) { return false; }
-	return TestEqual(TEXT("해시"), HashText(Log.events), FString(TEXT("be9152c6ea3e1b83")));
+	// 기준값: 2026-12-24 구종 17가지·9개 구단 ChatGPT 구종·사이드·언더 싱커 반영 후 (kbu game --seed 42 --away 0 --home 2)
+	return TestEqual(TEXT("해시"), HashText(Log.events), FString(TEXT("bce2a3ddcbea692c")));
 }
 
 // 50경기를 30fps 로 끝까지 재생: 점수·아웃·볼카운트·주자가 코어와 100% 같고 선수·공이 순간 이동하지 않는다
@@ -580,7 +581,7 @@ struct FKbuBot
 		{
 			if (Input.Settings.Pitch == EKbuPitchKind::Classic)
 			{
-				Input.Press(EKbuButton::Slot1);
+				Input.Press(FKbuInput::PitchButton(0));
 			}
 			else if (P.Ring < 0.0 && P.Meter <= 0.0)
 			{
@@ -962,7 +963,7 @@ bool FKbuStage6InputTest::RunTest(const FString&)
 						const int32 Slot = Rand.RandRange(0, FMath::Min(7, static_cast<int32>(Ask->pitch.arsenal.size())) - 1);
 						Want.decision.arsenalIndex = static_cast<decltype(Want.decision.arsenalIndex)>(Slot);
 						Quality = Data->Params.inputMeterRefQuality;
-						Input.Press(static_cast<EKbuButton>(static_cast<int32>(EKbuButton::Slot1) + Slot));
+						Input.Press(FKbuInput::PitchButton(Slot));
 					}
 					else if (Phase == 0)
 					{

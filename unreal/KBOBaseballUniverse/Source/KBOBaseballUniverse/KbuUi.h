@@ -5,6 +5,7 @@
 #include "KbuSession.h"
 #include "kbu/cards/club_event.hpp"
 #include "kbu/cards/club_showdown.hpp"
+#include "kbu/cards/club_conquest.hpp"
 #include "kbu/cards/club_reward.hpp"
 #include "kbu/cards/club_market.hpp"
 
@@ -164,6 +165,10 @@ private:
 	TSharedRef<SWidget> ClubShowdown();               // 쇼다운: 소개·드래프트·보상 고르기·관문 (KbuClubShowdown.inl)
 	void ClubShowdownGo(int32 How);                   // 지금 관문 경기 (ClubPlay 의 How)
 	void ClubShowdownTest();                          // 화면 확인용 명령줄
+	TSharedRef<SWidget> ClubConquest();              // 컨퀘스트 지도 (KbuClubConquest.inl)
+	void ClubConquestTest();
+	void ClubCqTap(int32 Cell);  // 지도 칸을 눌렀다
+	void ClubCqNext();           // 다음 단계
 	TSharedRef<SWidget> ClubPrograms();               // 프로그램: XP 보상 길·시리즈·구단 (KbuClubProgram.inl)
 	TSharedRef<SWidget> ClubCollections();            // 컬렉션: 라이브·원년 1982·새 유니폼
 	TSharedRef<SWidget> ClubCollectionLook(const kbu::cards::Collection& C, int32 Tier, int32 State);
@@ -400,7 +405,9 @@ private:
 	FLinearColor ClubSolid = FLinearColor::Transparent; // 클럽 배경을 사진 대신 이 단색으로 (불투명하면). 단추 안내도 어두운 바탕용
 	TMap<FString, int32> ClubBasket; // 교환소에 담은 카드와 장수
 	bool bClubExSure = false;        // 교환 확인을 한 번 받았다
-	int32 ClubKind = 0;  // 경기: 0 빠른 도전, 1 도전 길, 2 리그, 3 이벤트, 4 쇼다운
+	int32 ClubKind = 0;  // 경기: 0 빠른 도전, 1 도전 길, 2 리그, 3 이벤트, 4 컨퀘스트 본거지, 5 쇼다운
+	int32 ClubCqFrom = -1; // 컨퀘스트: 고른 내 칸 (공격·이동 출발)
+	bool bClubCqGoals = false; // 컨퀘스트: 목표·규칙 창을 열었다 (X)
 	FString ClubEventId; // 이벤트 id (ClubPath 에 구단 대항전 구단)
 	kbu::cards::Lineup ClubEventLineup; // 이벤트 경기에 나가는 조건 편성
 	double ClubEventScore = 0.0;
@@ -441,6 +448,8 @@ private:
 		int32 SdWon = 0;    // 이 경기 뒤 이긴 관문 (비트, 판이 끝나도 남긴다)
 		kbu::cards::GameReward SdClear; // 보스 승리 보상
 		FString SdCard;     // 보스 첫 승리로 받은 카드
+		bool bConquest = false;
+		FString CqNote; // 컨퀘스트 결과 한 줄 (차지·잃은 팬·받은 목표)
 		int32 Mine = 0;
 		int32 Their = 0;
 		int32 Innings = 0;
@@ -580,7 +589,7 @@ private:
 
 	TSharedRef<SWidget> KeyLine(const FString& Line) const; // "[F] 전력 투구" 를 단추 그림과 글로
 	FString KeyName(const FString& Key) const; // 패드를 쓰면 같은 자리의 패드 단추 이름
-	TSharedPtr<class SWrapBox> PitchBox;
+	TSharedPtr<class SConstraintCanvas> PitchBox; // 시안 4 그대로: 동그란 구종 단추를 정해진 자리에 띄운다
 	TSharedPtr<class SVerticalBox> KeyBox;
 	TArray<FString> ShownLines;
 	TArray<FKbuPitchChip> ShownTypes;

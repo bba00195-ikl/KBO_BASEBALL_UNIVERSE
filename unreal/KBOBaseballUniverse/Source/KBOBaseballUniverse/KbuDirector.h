@@ -24,6 +24,7 @@ class UStaticMeshComponent;
 //   -KbuClub=3 -KbuDays=1                                      그 구단을 새로 맡고 일주일 진행 (우리 경기는 결과만)
 //   -KbuClub=3 -KbuWatch                                       그 구단의 첫 경기를 바로 관전
 //   -KbuSky=0|1|2                                              맑음·흐림·비
+//   -KbuView=0|1|2                                             처음 카메라 시점: 자동·중계석·타자 뒤 (경기 중 V 로 바꾸는 것과 같다)
 //   -KbuClip                                                   (친선) 직전 타석 다시보기부터, -KbuNight=0|1 낮/밤
 //   -KbuShots=5,12 -KbuShotDir=폴더                            그 시각(초)에 화면을 저장하고 끝낸다
 //   -KbuShotPlay=3                                             세 번째 타구·주루 장면까지 건너뛰고 거기서부터 시각을 잰다

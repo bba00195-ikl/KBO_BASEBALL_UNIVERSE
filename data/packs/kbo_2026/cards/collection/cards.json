@@ -263,7 +263,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "nameKo": "포심 패스트볼",
+     "nameKo": "포심",
      "kmh": 151.0,
      "maxKmh": 156.0,
      "proficiency": 86,
@@ -379,7 +379,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "nameKo": "포심 패스트볼",
+     "nameKo": "포심",
      "kmh": 148.0,
      "maxKmh": 153.0,
      "proficiency": 84,
@@ -397,7 +397,7 @@
     },
     {
      "type": "FT",
-     "nameKo": "투심 패스트볼",
+     "nameKo": "투심",
      "kmh": 146.0,
      "maxKmh": 151.0,
      "proficiency": 89,
@@ -635,7 +635,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "nameKo": "포심 패스트볼",
+     "nameKo": "포심",
      "kmh": 142.0,
      "maxKmh": 147.0,
      "proficiency": 80,
@@ -760,7 +760,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "nameKo": "포심 패스트볼",
+     "nameKo": "포심",
      "kmh": 152.0,
      "maxKmh": 157.0,
      "proficiency": 92,
@@ -997,7 +997,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "nameKo": "포심 패스트볼",
+     "nameKo": "포심",
      "kmh": 144.0,
      "maxKmh": 149.0,
      "proficiency": 84,
@@ -1033,7 +1033,7 @@
     },
     {
      "type": "FT",
-     "nameKo": "투심 패스트볼",
+     "nameKo": "투심",
      "kmh": 141.0,
      "maxKmh": 146.0,
      "proficiency": 78,

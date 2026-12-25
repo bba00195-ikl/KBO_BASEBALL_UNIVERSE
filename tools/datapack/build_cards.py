@@ -104,7 +104,7 @@ COLLECTION_SERIES = {"이승엽": "record", "박경완": "awards", "송진우": 
 LEGEND_ARSENAL = {
     "이대진": [("FF", 152, 82, 1.0, True), ("SL", 134, 84, 1.15, True), ("CU", 120, 70, 1.0, False), ("CH", 128, 58, 1.0, False)],
     "김시진": [("FF", 150, 84, 1.0, True), ("CU", 120, 88, 1.20, True), ("SL", 131, 72, 1.0, False)],
-    "주형광": [("FF", 149, 82, 1.0, True), ("SL", 131, 84, 1.15, True), ("CU", 117, 70, 1.0, False), ("CH", 126, 62, 1.0, False)],
+    "주형광": [("FF", 149, 82, 1.0, True), ("SL", 131, 84, 1.15, True), ("CH", 126, 62, 1.0, False), ("TC", 117, 70, 1.0, False)],  # 2026-12-24 사용자: 포심·슬라이더·체인지업·12-6 커브
     "김상진": [("FF", 150, 84, 1.0, True), ("SL", 133, 86, 1.15, True), ("FO", 129, 78, 1.10, False), ("CU", 119, 66, 1.0, False)],
     "하기룡": [("FF", 147, 80, 1.0, True), ("CU", 118, 86, 1.15, True), ("SL", 128, 70, 1.0, False)],
     "한용덕": [("FF", 147, 80, 1.0, False), ("CU", 119, 88, 1.20, True), ("SL", 130, 78, 1.0, False), ("CH", 127, 66, 1.0, False)],
@@ -255,15 +255,19 @@ def full_arsenal(p):
         top = max(ars, key=lambda a: a.get("usage", 0))
         brk = [a for a in ars if not PITCH_DEF[a["type"]]["isFastball"] and a.get("usage", 0) >= 10]
         best = max(brk, key=lambda a: a.get("stuffPlus", 100), default=None)
+        # 구단 발표 구종 (data/raw/pitch_team_2027.txt) 에 주무기(†)가 있으면 맨 앞 구종 + 그 주무기
+        mains = [a for a in ars if a.get("main")]
+        if mains:
+            top, best = ars[0], None
         return [pitch_entry(a["type"], a.get("kmh") or fb * PITCH_DEF[a["type"]]["veloRatio"], a["proficiency"],
                             round(min(1.15, max(0.90, 1 + (a.get("stuffPlus", 100) - 100) * 0.01)), 2),
-                            a is top or a is best) for a in ars]
+                            a is top or a is best or a in mains) for a in ars]
     best = max((a for a in ars if not PITCH_DEF[a["type"]]["isFastball"]), key=lambda a: a["proficiency"], default=None)
     if any(a.get("main") for a in ars):
         # 기사 조사 구종 (data/raw/pitch_scouting_2027.txt): 기사에 나온 주무기를 그대로 쓴다
         best = next(a for a in ars if a.get("main"))
     return [pitch_entry(a["type"], fb * PITCH_DEF[a["type"]]["veloRatio"], a["proficiency"], 1.0,
-                        a["type"] == "FF" or a is best) for a in ars]
+                        a["type"] == "FF" or a is best or bool(a.get("main"))) for a in ars]
 
 POS_KEYS = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH"]
 POS_ADJ = {"C": 3.0, "SS": 3.0, "CF": 2.0, "2B": 1.5, "3B": 1.0, "LF": -1.0, "RF": -1.0, "1B": -2.5, "DH": -3.5}

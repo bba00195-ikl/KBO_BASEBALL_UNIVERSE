@@ -196,7 +196,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "nameKo": "포심 패스트볼",
+     "nameKo": "포심",
      "kmh": 152.6,
      "maxKmh": 157.6,
      "proficiency": 50,
@@ -227,6 +227,15 @@
      "kmh": 131.5,
      "maxKmh": 134.5,
      "proficiency": 51,
+     "movement": 1.0,
+     "main": false
+    },
+    {
+     "type": "CH",
+     "nameKo": "체인지업",
+     "kmh": 134.3,
+     "maxKmh": 137.3,
+     "proficiency": 52,
      "movement": 1.0,
      "main": false
     }
@@ -329,7 +338,7 @@
     },
     {
      "type": "FF",
-     "nameKo": "포심 패스트볼",
+     "nameKo": "포심",
      "kmh": 149.9,
      "maxKmh": 154.9,
      "proficiency": 48,
@@ -352,7 +361,7 @@
      "maxKmh": 132.4,
      "proficiency": 52,
      "movement": 1.0,
-     "main": false
+     "main": true
     }
    ],
    "liveOvr": 81,
@@ -498,7 +507,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "nameKo": "포심 패스트볼",
+     "nameKo": "포심",
      "kmh": 149.2,
      "maxKmh": 154.2,
      "proficiency": 53,
@@ -521,7 +530,7 @@
      "maxKmh": 136.4,
      "proficiency": 54,
      "movement": 1.0,
-     "main": false
+     "main": true
     },
     {
      "type": "SI",
@@ -621,7 +630,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "nameKo": "포심 패스트볼",
+     "nameKo": "포심",
      "kmh": 146.3,
      "maxKmh": 151.3,
      "proficiency": 50,
@@ -638,12 +647,21 @@
      "main": true
     },
     {
-     "type": "FS",
-     "nameKo": "스플리터",
+     "type": "FO",
+     "nameKo": "포크볼",
      "kmh": 130.2,
      "maxKmh": 133.2,
      "proficiency": 39,
      "movement": 0.98,
+     "main": false
+    },
+    {
+     "type": "FT",
+     "nameKo": "투심",
+     "kmh": 144.1,
+     "maxKmh": 149.1,
+     "proficiency": 44,
+     "movement": 1.0,
      "main": false
     }
    ],
@@ -734,6 +752,15 @@
      "main": true
     },
     {
+     "type": "FF",
+     "nameKo": "포심",
+     "kmh": 151.4,
+     "maxKmh": 156.4,
+     "proficiency": 44,
+     "movement": 1.0,
+     "main": false
+    },
+    {
      "type": "SW",
      "nameKo": "스위퍼",
      "kmh": 130.3,
@@ -743,28 +770,19 @@
      "main": true
     },
     {
-     "type": "FC",
-     "nameKo": "커터",
-     "kmh": 143.5,
-     "maxKmh": 146.5,
+     "type": "CH",
+     "nameKo": "체인지업",
+     "kmh": 140.0,
+     "maxKmh": 143.0,
      "proficiency": 47,
      "movement": 1.0,
      "main": false
     },
     {
-     "type": "FF",
-     "nameKo": "포심 패스트볼",
-     "kmh": 151.4,
-     "maxKmh": 156.4,
-     "proficiency": 44,
-     "movement": 1.0,
-     "main": false
-    },
-    {
-     "type": "CH",
-     "nameKo": "체인지업",
-     "kmh": 140.0,
-     "maxKmh": 143.0,
+     "type": "FC",
+     "nameKo": "커터",
+     "kmh": 143.5,
+     "maxKmh": 146.5,
      "proficiency": 47,
      "movement": 1.0,
      "main": false
@@ -863,11 +881,11 @@
      "maxKmh": 150.8,
      "proficiency": 47,
      "movement": 1.0,
-     "main": false
+     "main": true
     },
     {
      "type": "FF",
-     "nameKo": "포심 패스트볼",
+     "nameKo": "포심",
      "kmh": 147.1,
      "maxKmh": 152.1,
      "proficiency": 47,
@@ -1099,7 +1117,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "nameKo": "포심 패스트볼",
+     "nameKo": "포심",
      "kmh": 141.1,
      "maxKmh": 146.1,
      "proficiency": 49,
@@ -1107,8 +1125,8 @@
      "main": true
     },
     {
-     "type": "CH",
-     "nameKo": "체인지업",
+     "type": "VC",
+     "nameKo": "벌컨 체인지업",
      "kmh": 126.5,
      "maxKmh": 129.5,
      "proficiency": 43,
@@ -1122,6 +1140,24 @@
      "maxKmh": 128.8,
      "proficiency": 37,
      "movement": 0.94,
+     "main": true
+    },
+    {
+     "type": "CU",
+     "nameKo": "커브",
+     "kmh": 115.7,
+     "maxKmh": 118.7,
+     "proficiency": 42,
+     "movement": 1.0,
+     "main": false
+    },
+    {
+     "type": "SW",
+     "nameKo": "스위퍼",
+     "kmh": 118.5,
+     "maxKmh": 121.5,
+     "proficiency": 42,
+     "movement": 1.0,
      "main": false
     }
    ],
@@ -1327,7 +1363,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "nameKo": "포심 패스트볼",
+     "nameKo": "포심",
      "kmh": 150.5,
      "maxKmh": 155.5,
      "proficiency": 48,
@@ -1350,7 +1386,7 @@
      "maxKmh": 142.9,
      "proficiency": 48,
      "movement": 1.0,
-     "main": false
+     "main": true
     },
     {
      "type": "SI",
@@ -1511,8 +1547,8 @@
    "fastballMaxKmh": 158.7,
    "arsenal": [
     {
-     "type": "SI",
-     "nameKo": "싱커",
+     "type": "FT",
+     "nameKo": "투심",
      "kmh": 152.9,
      "maxKmh": 157.9,
      "proficiency": 51,
@@ -1530,10 +1566,19 @@
     },
     {
      "type": "FF",
-     "nameKo": "포심 패스트볼",
+     "nameKo": "포심",
      "kmh": 153.7,
      "maxKmh": 158.7,
      "proficiency": 48,
+     "movement": 1.0,
+     "main": false
+    },
+    {
+     "type": "CU",
+     "nameKo": "커브",
+     "kmh": 126.0,
+     "maxKmh": 129.0,
+     "proficiency": 51,
      "movement": 1.0,
      "main": false
     },
@@ -1542,15 +1587,6 @@
      "nameKo": "슬라이더",
      "kmh": 136.0,
      "maxKmh": 139.0,
-     "proficiency": 51,
-     "movement": 1.0,
-     "main": false
-    },
-    {
-     "type": "SW",
-     "nameKo": "스위퍼",
-     "kmh": 129.9,
-     "maxKmh": 132.9,
      "proficiency": 51,
      "movement": 1.0,
      "main": false
@@ -1754,7 +1790,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "nameKo": "포심 패스트볼",
+     "nameKo": "포심",
      "kmh": 152.4,
      "maxKmh": 157.4,
      "proficiency": 51,
@@ -1763,7 +1799,7 @@
     },
     {
      "type": "FT",
-     "nameKo": "투심 패스트볼",
+     "nameKo": "투심",
      "kmh": 153.1,
      "maxKmh": 158.1,
      "proficiency": 48,
@@ -1786,7 +1822,7 @@
      "maxKmh": 142.2,
      "proficiency": 51,
      "movement": 1.0,
-     "main": false
+     "main": true
     },
     {
      "type": "CU",
@@ -1935,7 +1971,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "nameKo": "포심 패스트볼",
+     "nameKo": "포심",
      "kmh": 149.0,
      "maxKmh": 154.0,
      "proficiency": 45,
@@ -1943,10 +1979,10 @@
      "main": true
     },
     {
-     "type": "FS",
-     "nameKo": "스플리터",
-     "kmh": 134.1,
-     "maxKmh": 137.1,
+     "type": "FO",
+     "nameKo": "포크볼",
+     "kmh": 131.1,
+     "maxKmh": 134.1,
      "proficiency": 43,
      "movement": 1.0,
      "main": true
@@ -1958,7 +1994,7 @@
      "maxKmh": 134.1,
      "proficiency": 43,
      "movement": 1.0,
-     "main": false
+     "main": true
     }
    ],
    "liveOvr": 63,
@@ -2038,7 +2074,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "nameKo": "포심 패스트볼",
+     "nameKo": "포심",
      "kmh": 143.3,
      "maxKmh": 148.3,
      "proficiency": 44,
@@ -2061,7 +2097,7 @@
      "maxKmh": 134.9,
      "proficiency": 42,
      "movement": 1.0,
-     "main": false
+     "main": true
     },
     {
      "type": "CU",
@@ -2149,24 +2185,6 @@
    "fastballMaxKmh": 145.7,
    "arsenal": [
     {
-     "type": "FF",
-     "nameKo": "포심 패스트볼",
-     "kmh": 140.7,
-     "maxKmh": 145.7,
-     "proficiency": 37,
-     "movement": 0.96,
-     "main": true
-    },
-    {
-     "type": "SL",
-     "nameKo": "슬라이더",
-     "kmh": 126.9,
-     "maxKmh": 129.9,
-     "proficiency": 40,
-     "movement": 1.03,
-     "main": false
-    },
-    {
      "type": "FS",
      "nameKo": "스플리터",
      "kmh": 126.2,
@@ -2176,6 +2194,24 @@
      "main": true
     },
     {
+     "type": "FF",
+     "nameKo": "포심",
+     "kmh": 140.7,
+     "maxKmh": 145.7,
+     "proficiency": 37,
+     "movement": 0.96,
+     "main": false
+    },
+    {
+     "type": "FC",
+     "nameKo": "커터",
+     "kmh": 132.3,
+     "maxKmh": 135.3,
+     "proficiency": 38,
+     "movement": 1.0,
+     "main": false
+    },
+    {
      "type": "CU",
      "nameKo": "커브",
      "kmh": 113.6,
@@ -2183,6 +2219,15 @@
      "proficiency": 38,
      "movement": 1.01,
      "main": false
+    },
+    {
+     "type": "SL",
+     "nameKo": "슬라이더",
+     "kmh": 126.9,
+     "maxKmh": 129.9,
+     "proficiency": 40,
+     "movement": 1.03,
+     "main": true
     }
    ],
    "liveOvr": 50,
@@ -2322,15 +2367,6 @@
    "fastballMaxKmh": 147.6,
    "arsenal": [
     {
-     "type": "SI",
-     "nameKo": "싱커",
-     "kmh": 142.6,
-     "maxKmh": 147.6,
-     "proficiency": 45,
-     "movement": 0.98,
-     "main": true
-    },
-    {
      "type": "SL",
      "nameKo": "슬라이더",
      "kmh": 130.2,
@@ -2340,11 +2376,29 @@
      "main": true
     },
     {
+     "type": "FT",
+     "nameKo": "투심",
+     "kmh": 142.6,
+     "maxKmh": 147.6,
+     "proficiency": 45,
+     "movement": 0.98,
+     "main": true
+    },
+    {
      "type": "CU",
      "nameKo": "커브",
      "kmh": 120.6,
      "maxKmh": 123.6,
      "proficiency": 44,
+     "movement": 1.0,
+     "main": false
+    },
+    {
+     "type": "CH",
+     "nameKo": "체인지업",
+     "kmh": 128.0,
+     "maxKmh": 131.0,
+     "proficiency": 43,
      "movement": 1.0,
      "main": false
     }
@@ -2426,7 +2480,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "nameKo": "포심 패스트볼",
+     "nameKo": "포심",
      "kmh": 149.2,
      "maxKmh": 154.2,
      "proficiency": 49,
@@ -2434,22 +2488,22 @@
      "main": true
     },
     {
-     "type": "FT",
-     "nameKo": "투심 패스트볼",
-     "kmh": 149.4,
-     "maxKmh": 154.4,
-     "proficiency": 46,
-     "movement": 1.0,
-     "main": false
-    },
-    {
-     "type": "FS",
-     "nameKo": "스플리터",
+     "type": "FO",
+     "nameKo": "포크볼",
      "kmh": 139.4,
      "maxKmh": 142.4,
      "proficiency": 47,
      "movement": 1.0,
      "main": true
+    },
+    {
+     "type": "FT",
+     "nameKo": "투심",
+     "kmh": 149.4,
+     "maxKmh": 154.4,
+     "proficiency": 46,
+     "movement": 1.0,
+     "main": false
     },
     {
      "type": "SL",

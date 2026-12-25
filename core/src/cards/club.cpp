@@ -597,6 +597,29 @@ Status SaveClub(const std::filesystem::path& file, const Club& club)
         }
         yyjson_mut_obj_add_int(d, lv, "post", 2); // 포스트시즌 방식: 2 = 5팀 사다리 (없으면 예전 4팀 준결승·결승)
     }
+    const Conquest& cq = club.conquest;
+    if (cq.active || cq.maps > 0) {
+        yyjson_mut_val* cv = yyjson_mut_obj_add_obj(d, root, "conquest");
+        yyjson_mut_obj_add_bool(d, cv, "active", cq.active);
+        yyjson_mut_obj_add_int(d, cv, "turn", cq.turn);
+        yyjson_mut_obj_add_int(d, cv, "phase", static_cast<int>(cq.phase));
+        yyjson_mut_obj_add_int(d, cv, "me", cq.me);
+        yyjson_mut_obj_add_int(d, cv, "place", cq.toPlace);
+        yyjson_mut_obj_add_int(d, cv, "maps", cq.maps);
+        yyjson_mut_obj_add_strcpy(d, cv, "seed", std::to_string(cq.seed).c_str());
+        yyjson_mut_val* bv = yyjson_mut_obj_add_arr(d, cv, "battle");
+        yyjson_mut_arr_add_int(d, bv, cq.battle.from);
+        yyjson_mut_arr_add_int(d, bv, cq.battle.to);
+        yyjson_mut_arr_add_int(d, bv, cq.battle.send);
+        yyjson_mut_val* ov = yyjson_mut_obj_add_arr(d, cv, "owner");
+        for (const int o : cq.owner) {
+            yyjson_mut_arr_add_int(d, ov, o);
+        }
+        yyjson_mut_val* fv = yyjson_mut_obj_add_arr(d, cv, "fans");
+        for (const int f : cq.fans) {
+            yyjson_mut_arr_add_int(d, fv, f);
+        }
+    }
     std::size_t len = 0;
     char* text = yyjson_mut_write(d, YYJSON_WRITE_PRETTY, &len);
     if (text == nullptr) {
@@ -808,6 +831,38 @@ Result<Club> LoadClub(const std::filesystem::path& file)
         }
         if (lg.teams.size() != 10 && (lg.active || lg.finished)) {
             club.league = League{}; // 깨진 리그는 버린다 (클럽은 그대로)
+        }
+    }
+    if (yyjson_val* cv = yyjson_obj_get(root, "conquest"); yyjson_is_obj(cv)) {
+        Conquest& cq = club.conquest;
+        cq.active = yyjson_get_bool(yyjson_obj_get(cv, "active"));
+        cq.turn = Int(cv, "turn");
+        cq.phase = static_cast<ConquestPhase>(std::clamp(Int(cv, "phase"), 0, 2));
+        cq.me = Int(cv, "me");
+        cq.toPlace = Int(cv, "place");
+        cq.maps = Int(cv, "maps");
+        cq.seed = std::strtoull(Str(cv, "seed").c_str(), nullptr, 10);
+        auto Ints = [](yyjson_val* arr) {
+            std::vector<int> v;
+            std::size_t k = 0;
+            std::size_t m = 0;
+            yyjson_val* one = nullptr;
+            yyjson_arr_foreach(arr, k, m, one)
+            {
+                v.push_back(static_cast<int>(yyjson_get_sint(one)));
+            }
+            return v;
+        };
+        const std::vector<int> b = Ints(yyjson_obj_get(cv, "battle"));
+        if (b.size() == 3) {
+            cq.battle = ConquestBattle{b[0], b[1], b[2]};
+        }
+        cq.owner = Ints(yyjson_obj_get(cv, "owner"));
+        cq.fans = Ints(yyjson_obj_get(cv, "fans"));
+        if (cq.owner.size() != cq.fans.size() || cq.owner.empty()) {
+            const int maps = cq.maps;
+            cq = Conquest{}; // 깨진 지도는 버린다
+            cq.maps = maps;
         }
     }
     if (club.name.empty() || club.owned.empty()) {

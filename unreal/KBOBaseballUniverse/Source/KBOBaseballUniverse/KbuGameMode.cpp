@@ -137,8 +137,26 @@ void AKbuHud::DrawHUD()
 	const float U = Canvas->SizeY / 1080.0f;
 	if (P.bZone)
 	{
-		const FLinearColor Frame(1.0f, 1.0f, 1.0f, 0.75f);
-		const FLinearColor Inner(1.0f, 1.0f, 1.0f, 0.22f);
+		// 더쇼처럼: 옅은 흰색으로 채우고 굵은 회백색 테두리, 안쪽 칸 선은 흐리게
+		const FLinearColor Frame(0.92f, 0.94f, 0.96f, 0.95f);
+		const FLinearColor Inner(1.0f, 1.0f, 1.0f, 0.18f);
+		{
+			FVector2D C[4];
+			const FVector2D Corner[4] = {{-P.ZoneHalfWidth, P.ZoneBottom}, {P.ZoneHalfWidth, P.ZoneBottom}, {-P.ZoneHalfWidth, P.ZoneTop}, {P.ZoneHalfWidth, P.ZoneTop}};
+			bool bAll = true;
+			for (int32 I = 0; I < 4; ++I)
+			{
+				bAll &= Plate(Corner[I], C[I]);
+			}
+			if (bAll)
+			{
+				const float X0 = FMath::Min(FMath::Min(C[0].X, C[1].X), FMath::Min(C[2].X, C[3].X));
+				const float X1 = FMath::Max(FMath::Max(C[0].X, C[1].X), FMath::Max(C[2].X, C[3].X));
+				const float Y0 = FMath::Min(FMath::Min(C[0].Y, C[1].Y), FMath::Min(C[2].Y, C[3].Y));
+				const float Y1 = FMath::Max(FMath::Max(C[0].Y, C[1].Y), FMath::Max(C[2].Y, C[3].Y));
+				DrawRect(FLinearColor(1.0f, 1.0f, 1.0f, 0.16f), X0, Y0, X1 - X0, Y1 - Y0);
+			}
+		}
 		auto Line = [&](const FVector2D& A, const FVector2D& B, const FLinearColor& C, float Thick)
 		{
 			FVector2D From;
@@ -153,8 +171,8 @@ void AKbuHud::DrawHUD()
 			const double X = FMath::Lerp(-P.ZoneHalfWidth, P.ZoneHalfWidth, I / 3.0);
 			const double Z = FMath::Lerp(P.ZoneBottom, P.ZoneTop, I / 3.0);
 			const bool bEdge = I == 0 || I == 3;
-			Line(FVector2D(X, P.ZoneBottom), FVector2D(X, P.ZoneTop), bEdge ? Frame : Inner, (bEdge ? 2.5f : 1.0f) * U);
-			Line(FVector2D(-P.ZoneHalfWidth, Z), FVector2D(P.ZoneHalfWidth, Z), bEdge ? Frame : Inner, (bEdge ? 2.5f : 1.0f) * U);
+			Line(FVector2D(X, P.ZoneBottom), FVector2D(X, P.ZoneTop), bEdge ? Frame : Inner, (bEdge ? 4.5f : 1.0f) * U);
+			Line(FVector2D(-P.ZoneHalfWidth, Z), FVector2D(P.ZoneHalfWidth, Z), bEdge ? Frame : Inner, (bEdge ? 4.5f : 1.0f) * U);
 		}
 		const FLinearColor Mark(1.0f, 0.75f, 0.1f);
 		Ring(P.Target, 3.7, Mark, 2.5f * U); // 공 크기

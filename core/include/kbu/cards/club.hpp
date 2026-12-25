@@ -182,6 +182,36 @@ struct ShowdownRun
     std::vector<std::pair<std::string, int>> perks; // 혜택: 능력치 키 앞부분과 더할 값
 };
 
+// 컨퀘스트 (club_conquest.hpp, docs/35)
+enum class ConquestPhase : std::uint8_t
+{
+    Attack,
+    Reinforce,
+    Move,
+};
+
+// 본거지 공격 중: 경기를 마치면 FinishConquestBattle
+struct ConquestBattle
+{
+    int from = -1;
+    int to = -1;
+    int send = 0;
+};
+
+struct Conquest
+{
+    bool active = false;
+    int turn = 1;
+    ConquestPhase phase = ConquestPhase::Attack;
+    int me = 0;      // 내 구단 (ConquestOrgs 번호)
+    int toPlace = 0; // 보충 단계에서 아직 놓지 않은 팬
+    std::uint64_t seed = 0;
+    std::vector<int> owner; // 칸 → 구단 번호, -1 주인 없음
+    std::vector<int> fans;
+    ConquestBattle battle;  // to < 0 이면 없음
+    int maps = 0;           // 시작한 지도 수 (다음 지도 시드)
+};
+
 struct Club
 {
     std::string name;
@@ -210,6 +240,7 @@ struct Club
     int leagues = 0; // 시작한 리그 수 (리그 시드)
     ShowdownRun showdown;
     int showdowns = 0; // 시작한 쇼다운 판 수 (판 시드)
+    Conquest conquest;
 };
 
 // 시작 팀: 고른 구단의 라이브 카드 중 스페셜 5장 + 베이스·노말 22장을 무작위로 (2026-12-20 사용자 결정), 시작 팩 일반 팩 10개.

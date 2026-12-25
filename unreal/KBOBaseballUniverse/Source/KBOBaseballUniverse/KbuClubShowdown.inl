@@ -29,7 +29,7 @@ void SKbuUi::ClubShowdownGo(int32 How)
 		return;
 	}
 	const int32 Stage = FMath::Clamp(Mine.showdown.stage, 0, static_cast<int32>(D->stages.size()) - 1);
-	ClubKind = 4;
+	ClubKind = 5;
 	ClubStage = Stage;
 	ClubPath.Reset();
 	ClubOpp = kbu::cards::ShowdownOpponent(*R.Cat, *D, Stage);
@@ -636,7 +636,7 @@ void SKbuUi::ClubShowdownTest()
 		return;
 	}
 	FClubRun& R = ClubRun();
-	ClubPage = 14;
+	ClubPage = 15;
 	int32 Start = 0;
 	FParse::Value(FCommandLine::Get(), TEXT("KbuSdStart="), Start);
 	if (Start == 1)

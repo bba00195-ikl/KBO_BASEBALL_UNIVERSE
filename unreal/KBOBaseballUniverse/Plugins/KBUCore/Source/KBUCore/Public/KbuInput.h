@@ -81,11 +81,12 @@ struct FKbuSkill
 struct FKbuPitchChip // 던질 수 있는 구종 하나
 {
 	FString Key;
+	FString Code; // 구종 코드 (FF, SL ...): 테두리 색
 	FString Name;
 	double Kmh = 0.0;
 	bool bOn = false;
 	bool bAi = false; // 포수(AI)가 낸 사인
-	bool operator==(const FKbuPitchChip& O) const { return Key == O.Key && Name == O.Name && Kmh == O.Kmh && bOn == O.bOn && bAi == O.bAi; }
+	bool operator==(const FKbuPitchChip& O) const { return Key == O.Key && Code == O.Code && Name == O.Name && Kmh == O.Kmh && bOn == O.bOn && bAi == O.bAi; }
 };
 
 struct FKbuPrompt
@@ -97,6 +98,7 @@ struct FKbuPrompt
 	int32 Selected = 0;
 	bool bZone = false; // 스트라이크존과 목표(투구)·커서(타격)를 그린다
 	bool bPitching = false;
+	double Fatigue = -1.0; // 던질 때 투수 피로 0~1 (음수 = 없음)
 	FVector2D Target = FVector2D::ZeroVector; // 홈플레이트 위치 cm (가로, 높이)
 	FVector2D AiTarget = FVector2D::ZeroVector;
 	double ZoneHalfWidth = 0.0;
@@ -119,6 +121,8 @@ public:
 	void Tick(double RealSec); // 경기 Tick 뒤에 부른다
 	void Press(EKbuButton Button);
 	void SetCursor(const FVector2D& PlateCm) { Cursor = PlateCm; }
+	bool WantsPick() const; // 던지기 전 구종을 아직 안 골랐다 (패드 아래 버튼은 이때 1번 구종, 고른 뒤엔 시작)
+	static EKbuButton PitchButton(int32 ArsenalIndex); // 주 구종부터 S D A W Z X C
 	void Choose(int32 Option); // 목록에서 바로 고르기 (마우스)
 
 	double TimeScale() const; // 타격 때 느린 공
@@ -178,6 +182,7 @@ private:
 
 	FVector2D Cursor = FVector2D(0.0, 75.0);
 	int32 Arsenal = 0;
+	bool bPicked = false; // 이번 공의 구종을 직접 골랐다
 	bool bFullEffort = false;
 	EMeter Meter = EMeter::Idle;
 	double MeterTime = 0.0;

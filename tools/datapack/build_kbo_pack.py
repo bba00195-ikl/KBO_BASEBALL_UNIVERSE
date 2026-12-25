@@ -583,6 +583,55 @@ def scouted_arsenal(org: str, name: str, pit: dict, guess: list, velo: float) ->
     return round(velo, 1), out
 
 
+TEAM_PITCH_FILE = ROOT / "data" / "raw" / "pitch_team_2027.txt"
+_TEAM_PITCH = None
+# kbostuff 실측은 이 구종들을 따로 나누지 않는다: 구단 자료의 구종이 실측의 어느 구종에 들어 있는지
+TEAM_PITCH_SRC = {"FO": ["FS"], "FS": ["FO"], "KC": ["CU"], "CC": ["CH"], "VC": ["CH", "FS"], "FT": ["SI"],
+                  "SI": ["FT"], "SV": ["SL", "CU"],
+                  "TC": ["CU", "KC"], "CU": ["TC", "KC"], "CH": ["CC", "VC"]}
+
+
+def team_arsenal(pid: str, pit: dict, arsenal: list, sub: bool = False) -> list | None:
+    """구단이 밝힌 구종 (data/raw/pitch_team_2027.txt, 2026-12-24 사용자 지시). 실측·기사 구종보다 먼저 쓴다.
+    구단 순서대로 넣고, 실측에 같은 공(또는 묶여 있던 공)이 있으면 그 능력치·구속·구사율을 옮긴다.
+    실측에 없는 구종은 직구 계열 48+0.4·(STF−50), 변화구 BRK 에서 3 뺀 값. †(주무기)는 main.
+    숙련도 평균은 바꾸기 전과 같게 맞춘다 (리그 균형).
+    sub(사이드암·언더핸드)면 투심을 싱커로 적는다 (국내에선 같은 공을 투심이라 부름, 2026-12-24 사용자 지시)."""
+    global _TEAM_PITCH
+    if _TEAM_PITCH is None:
+        _TEAM_PITCH = {}
+        if TEAM_PITCH_FILE.exists():
+            for line in TEAM_PITCH_FILE.read_text(encoding="utf-8").splitlines():
+                if line and not line.startswith("#"):
+                    c = line.split("|")
+                    _TEAM_PITCH[c[0]] = c[2].split(",")
+    codes = _TEAM_PITCH.get(str(pid).removeprefix("kbo:p"))
+    if not codes:
+        return None
+    left = list(arsenal)
+    out = []
+    for code in codes[:6]:  # 6번째는 가끔 던지는 공 (예: 노경은 너클볼)
+        tp = code.rstrip("†*")
+        if sub and tp == "FT":
+            tp = "SI"
+        src = next((a for a in left if a["type"] == tp), None) or \
+            next((a for a in left if a["type"] in TEAM_PITCH_SRC.get(tp, [])), None)
+        if src:
+            left.remove(src)
+            e = dict(src, type=tp)
+        else:
+            base = 48 + 0.4 * (pit["STF"] - 50) if tp in VELO_RATIO else pit["BRK"]
+            e = {"type": tp, "proficiency": clamp(base - 3)}
+        e.pop("main", None)
+        if "†" in code:
+            e["main"] = True
+        out.append(e)
+    shift = sum(a["proficiency"] for a in arsenal) / len(arsenal) - sum(o["proficiency"] for o in out) / len(out)
+    for o in out:
+        o["proficiency"] = clamp(o["proficiency"] + shift)
+    return out
+
+
 def clamp(v: float, lo: int = 10, hi: int = 99) -> int:
     return int(max(lo, min(hi, round(v))))
 
@@ -947,6 +996,9 @@ class Builder:
             sc = scouted_arsenal(p["org"], prof["name"], pit, arsenal, velo)
             if sc:
                 velo, arsenal = sc
+        team = team_arsenal(p["id"], pit, arsenal, sub)
+        if team:
+            arsenal = team
         quality =(pit["STF"] + pit["CTL"] + pit["BRK"]) / 3 - 50
         return pit, throws, bats, velo, arsenal, starter, quality, tbf
 

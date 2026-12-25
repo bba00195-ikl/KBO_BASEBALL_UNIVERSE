@@ -1,3 +1,4 @@
+#include "kbu/cards/club_market.hpp"
 #include "kbu/cards/club_reward.hpp"
 #include "kbu/cards/packs.hpp"
 
@@ -199,9 +200,12 @@ TEST(Cards_Reward, CollectionsChain)
     EXPECT_LT(CollectionHave(club, S(), lotte), CollectionNeed(S(), lotte));
     const int last = static_cast<int>(lotte.tiers.size()) - 1;
     EXPECT_FALSE(ClaimTier(club, S(), lotte, last).Ok());
+    club.lineup = {}; // 편성에 든 카드도 모두 등록할 수 있게
     for (const std::string& id : lotte.cards) {
         club.owned[id] = 1;
     }
+    EXPECT_FALSE(TierReady(club, S(), lotte, last)); // 가지기만 해서는 완성이 아니다
+    EXPECT_EQ(RegisterAll(club, lotte), CollectionNeed(S(), lotte));
     ASSERT_TRUE(TierReady(club, S(), lotte, last));
     auto got = ClaimTier(club, S(), lotte, last);
     ASSERT_TRUE(got.Ok());
@@ -215,6 +219,7 @@ TEST(Cards_Reward, CollectionsChain)
                 club.owned[id] = 1;
             }
         }
+        (void)RegisterAll(club, c);
     }
     EXPECT_EQ(CollectionHave(club, S(), dream), 5);
     EXPECT_EQ(CollectionHave(club, S(), all), 2);
@@ -228,6 +233,7 @@ TEST(Cards_Reward, CollectionsChain)
 TEST(Cards_Reward, TeamCollectionCoins)
 {
     Club club = Fresh();
+    club.lineup = {};
     const Collection& lotte = *S().FindCollection("live:kbo:team_lotte");
     for (const std::string& id : lotte.cards) {
         club.owned.erase(id);
@@ -235,8 +241,10 @@ TEST(Cards_Reward, TeamCollectionCoins)
     for (int i = 0; i < 9; ++i) {
         club.owned[lotte.cards[static_cast<std::size_t>(i)]] = 3; // 같은 카드 여러 장은 한 장
     }
+    EXPECT_EQ(RegisterAll(club, lotte), 9);
     EXPECT_FALSE(ClaimTier(club, S(), lotte, 0).Ok());
     club.owned[lotte.cards[9]] = 1;
+    EXPECT_EQ(RegisterAll(club, lotte), 1);
     const auto coins = club.coins;
     auto got = ClaimTier(club, S(), lotte, 0);
     ASSERT_TRUE(got.Ok());
@@ -250,9 +258,77 @@ TEST(Cards_Reward, TeamCollectionCoins)
     for (const std::string& id : lotte.cards) {
         club.owned[id] = 1;
     }
+    (void)RegisterAll(club, lotte);
     club.progress["got:col:live:kbo:team_lotte:0"] = 1;
     EXPECT_TRUE(TierClaimed(club, lotte, static_cast<int>(lotte.tiers.size()) - 1));
     EXPECT_TRUE(TierReady(club, S(), lotte, 1));
+}
+
+// 등록한 카드는 보관함에서 사라지고 팔 수 없다. 편성의 마지막 한 장은 등록하지 못한다
+TEST(Cards_Reward, RegisterTakesCard)
+{
+    Club club = Fresh();
+    const Collection& lotte = *S().FindCollection("live:kbo:team_lotte");
+    const std::string used = club.lineup.order[0];
+    EXPECT_EQ(club.owned[used], 1);
+    EXPECT_FALSE(RegisterCard(club, lotte, used).Ok());
+    club.owned[used] = 2;
+    ASSERT_TRUE(RegisterCard(club, lotte, used).Ok());
+    EXPECT_EQ(club.owned[used], 1);
+    EXPECT_TRUE(Registered(club, used));
+    EXPECT_EQ(CollectionHave(club, S(), lotte), 1);
+    club.owned[used] = 2;
+    EXPECT_FALSE(RegisterCard(club, lotte, used).Ok()); // 두 번은 안 된다
+
+    std::string free;
+    for (const std::string& id : lotte.cards) {
+        if (club.owned.count(id) == 0) {
+            free = id;
+            break;
+        }
+    }
+    EXPECT_FALSE(RegisterCard(club, lotte, free).Ok()); // 없는 카드
+    club.owned[free] = 1;
+    ASSERT_TRUE(RegisterCard(club, lotte, free).Ok());
+    EXPECT_EQ(club.owned.count(free), 0u);
+    EXPECT_FALSE(SellNow(Cat(), club, free).Ok());
+    EXPECT_FALSE(QuickSell(Cat(), club, free, 1).Ok());
+}
+
+// 보상으로 받은 카드는 No Sell. 같은 카드를 팩·시장에서 또 얻으면 그 장만 팔 수 있다
+TEST(Cards_Reward, RewardCardsAreNoSell)
+{
+    for (const Track& t : S().tracks) {
+        for (const RewardStep& s : t.steps) {
+            if (!s.prize.card.empty()) {
+                EXPECT_FALSE(Cat().Find(s.prize.card)->sellable) << s.prize.card;
+            }
+            for (const std::string& id : s.choice) {
+                EXPECT_FALSE(Cat().Find(id)->sellable) << id;
+            }
+        }
+    }
+    Club club = Fresh();
+    const std::string boss = "kbo:card:live27:p68220"; // 쇼다운 보스 곽빈: 팩에서도 나온다
+    club.owned.erase(boss);
+    GrantCard(club, boss);
+    EXPECT_EQ(SellableCount(club, boss), 0);
+    EXPECT_FALSE(SellNow(Cat(), club, boss).Ok());
+    EXPECT_FALSE(PlaceOrder(Cat(), club, boss, false, RangeOf(Cat().Find(boss)->tier).high).Ok());
+    EXPECT_FALSE(QuickSell(Cat(), club, boss, 1).Ok());
+    for (const ExchangeOffer& o : ExchangeOffers(S())) {
+        if (!o.card.empty()) {
+            EXPECT_FALSE(Exchange(Cat(), club, o, {{boss, 1}}).Ok());
+        }
+    }
+    club.owned[boss] = 2; // 시장에서 한 장 더
+    EXPECT_EQ(SellableCount(club, boss), 1);
+    EXPECT_TRUE(SellNow(Cat(), club, boss).Ok());
+    EXPECT_FALSE(SellNow(Cat(), club, boss).Ok());
+    // 등록에는 쓸 수 있고, No Sell 카드가 먼저 나간다
+    club.owned[boss] = 2;
+    ASSERT_TRUE(RegisterCard(club, *S().FindCollection("live:kbo:team_doosan"), boss).Ok());
+    EXPECT_EQ(SellableCount(club, boss), 1);
 }
 
 // 받은 보상과 점수가 저장·불러오기 뒤에도 남는다

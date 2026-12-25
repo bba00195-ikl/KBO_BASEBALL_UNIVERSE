@@ -35,6 +35,7 @@ namespace kbu::cli {
 bool RunUniverseCommand(const std::string& cmd, const std::map<std::string, std::string>& opts, int& rc);
 int CmdPlay(const std::map<std::string, std::string>& opts);
 int CmdClubPace(const std::map<std::string, std::string>& opts);
+int CmdClubPrices(const std::map<std::string, std::string>& opts);
 int CmdClubMini(const std::map<std::string, std::string>& opts);
 int CmdInputCheck(const std::map<std::string, std::string>& opts);
 int CmdServe(const std::map<std::string, std::string>& opts);
@@ -111,6 +112,7 @@ void Usage()
                 "  export    --save 저장파일 --game 경기ID --jsonl 파일\n"
                 "  check     --save 저장파일 [--full]\n"
                 "  rebuild-stats --save 저장파일\n"
+                "  club-prices [--seeds 200] (카드마다 이적시장 평균 값 표)\n"
                 "  club-pace [--hours 300] [--seed 1] [--team kbo:team_lotte] [--every 10] [--buy 1] (카드 모드 보상 속도 자동 시험)\n"
                 "  club-mini [--runs 1] [--seed 1] [--team kbo:team_lotte] [--length 9] [--innings 3] (첫 미니시즌 미션 보상 시뮬레이션)\n");
 }
@@ -403,6 +405,9 @@ int main(int argc, char** argv)
     }
     if (a.command == "play") {
         return kbu::cli::CmdPlay(a.opts);
+    }
+    if (a.command == "club-prices") {
+        return kbu::cli::CmdClubPrices(a.opts);
     }
     if (a.command == "club-mini") {
         return kbu::cli::CmdClubMini(a.opts);

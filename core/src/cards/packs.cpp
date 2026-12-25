@@ -1,5 +1,6 @@
 #include "kbu/cards/packs.hpp"
 
+#include "kbu/cards/club_market.hpp"
 #include "kbu/random/rng.hpp"
 
 #include <algorithm>
@@ -32,15 +33,15 @@ const std::vector<PackKind>& PackKinds()
     static const std::vector<PackKind> kinds = [] {
         std::vector<PackKind> v;
         // 출시일 상점 (docs/31 §5.2 "처음엔 적게 연다")
-        v.push_back(Kind("normal", "일반 팩", "카드 3장 · 기본 확률", 3, std::nullopt, 1000, true));
+        v.push_back(Kind("normal", "일반 팩", "카드 3장 · 기본 확률", 3, std::nullopt, 1500, true));
         v.back().legendOdds = kLegendOdds;
-        PackKind forty = Kind("normal40", "일반 팩 40", "선수 카드 40장 · Chase 팩 1개 덤", 40, std::nullopt, 12000, true);
+        PackKind forty = Kind("normal40", "일반 팩 40", "선수 카드 40장 · Chase 팩 1개 덤", 40, std::nullopt, 50000, true);
         forty.bonus = "chase1";
         forty.legendOdds = kLegendOdds;
         v.push_back(forty);
         // 헤드라이너: 한 장짜리 특집 대신 레전드 시리즈 39장이 보장 칸에서 5% (2026-12-25 사용자 결정)
         auto Headliner = [](std::string id, std::string nameKo, bool inShop) {
-            PackKind k = Kind(std::move(id), std::move(nameKo), "카드 3장 · 레어 이상 1장 보장", 3, Tier::Rare, 5000, inShop);
+            PackKind k = Kind(std::move(id), std::move(nameKo), "카드 3장 · 레어 이상 1장 보장", 3, Tier::Rare, 9000, inShop);
             k.legendOdds = kLegendOdds;
             k.legendGuardOdds = kLegendGuardOdds;
             return k;
@@ -60,7 +61,7 @@ const std::vector<PackKind>& PackKinds()
         v.push_back(chase2);
         // 2주차부터 상점 (지금은 목록에만)
         v.push_back(Headliner("headliner02", "헤드라이너 팩 02", false));
-        PackKind series = Kind("series_newuniform27", "새 유니폼 팩", "카드 3장 · 새 유니폼 판매 카드 1장", 3, std::nullopt, 3000, false);
+        PackKind series = Kind("series_newuniform27", "새 유니폼 팩", "카드 3장 · 새 유니폼 판매 카드 1장", 3, std::nullopt, 7000, false);
         series.guaranteeSeries = "newuniform27";
         v.push_back(series);
         PackKind deluxe = Kind("deluxe_newuniform27", "새 유니폼 디럭스 팩", "새 유니폼 판매 카드 1장", 1, std::nullopt, 15000, false);
@@ -115,16 +116,24 @@ Result<std::vector<PulledCard>> DrawPack(const Catalog& catalog, std::uint64_t s
     thread_local std::size_t cachedSize = 0;
     thread_local std::array<std::vector<const Card*>, 6> pool;
     thread_local std::vector<const Card*> legends;
+    thread_local std::array<std::vector<double>, 6> weight; // 에픽 이상은 시장 값에 반비례해 나온다: 스타일수록 드물다 (등급 확률은 그대로)
+    thread_local std::vector<double> legendWeight;
     if (cachedFor != &catalog || cachedSize != catalog.Cards().size()) {
         for (auto& p : pool) {
             p.clear();
         }
         legends.clear();
+        legendWeight.clear();
+        for (auto& w : weight) {
+            w.clear();
+        }
         for (const Card& c : catalog.Cards()) {
             if (InBasePool(c)) {
                 pool[TierIndex(c.tier)].push_back(&c);
+                weight[TierIndex(c.tier)].push_back(1.0 / static_cast<double>(BaseValue(c)));
             } else if (c.acquireType == "pack") {
                 legends.push_back(&c);
+                legendWeight.push_back(1.0 / static_cast<double>(BaseValue(c)));
             }
         }
         cachedFor = &catalog;
@@ -147,6 +156,9 @@ Result<std::vector<PulledCard>> DrawPack(const Catalog& catalog, std::uint64_t s
             }
         }
         const auto t = rng.Categorical(w);
+        if (static_cast<int>(t) >= TierIndex(Tier::Epic)) {
+            return pool[t][rng.Categorical(weight[t])];
+        }
         return pool[t][rng.NextBelow(static_cast<std::uint32_t>(pool[t].size()))];
     };
     const bool guaranteed = kind->guarantee.has_value() || !kind->guaranteeSeries.empty();
@@ -166,7 +178,7 @@ Result<std::vector<PulledCard>> DrawPack(const Catalog& catalog, std::uint64_t s
         }
         const double legend = last ? kind->legendGuardOdds : kind->legendOdds;
         if (card == nullptr && legend > 0.0 && !legends.empty() && rng.Bernoulli(legend)) {
-            card = legends[rng.NextBelow(static_cast<std::uint32_t>(legends.size()))];
+            card = legends[rng.Categorical(legendWeight)];
             featured = true;
         }
         if (card == nullptr) {
@@ -241,8 +253,8 @@ Status QuickSell(const Catalog& catalog, Club& club, std::string_view cardId, in
     if (card == nullptr || have == club.owned.end() || count <= 0 || have->second < count) {
         return MakeError(ErrorCode::InvalidArgument, "팔 카드가 모자람: " + std::string(cardId));
     }
-    if (!card->sellable) {
-        return MakeError(ErrorCode::RuleViolation, "보상 카드는 판매할 수 없습니다");
+    if (!card->sellable || SellableCount(club, cardId) < count) {
+        return MakeError(ErrorCode::RuleViolation, "보상 카드는 판매할 수 없습니다 (No Sell)");
     }
     const Lineup& l = club.lineup;
     auto In = [&](const auto& list) { return std::find(list.begin(), list.end(), card->id) != list.end(); };
@@ -264,7 +276,10 @@ std::int64_t SellDuplicates(const Catalog& catalog, Club& club, const std::vecto
     for (const PulledCard& p : pulled) {
         const auto have = club.owned.find(p.id);
         if (have != club.owned.end() && have->second > 1) {
-            (void)QuickSell(catalog, club, p.id, have->second - 1);
+            const int spare = std::min(have->second - 1, SellableCount(club, p.id));
+            if (spare > 0) {
+                (void)QuickSell(catalog, club, p.id, spare);
+            }
         }
     }
     return club.coins - before;

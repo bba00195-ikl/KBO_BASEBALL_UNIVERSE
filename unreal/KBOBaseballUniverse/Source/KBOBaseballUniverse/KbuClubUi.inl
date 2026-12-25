@@ -132,6 +132,8 @@ FString ClubWhere(const TSharedPtr<FJsonObject>& C, const FString& Series)
 	return Entry == TEXT("rookie") ? TEXT("2027 신인. 팩, 시장") : Entry == TEXT("newForeign") ? TEXT("새 외국인. 팩, 시장") : TEXT("팩, 시장");
 }
 
+int32 ClubSellable(const FString& Id); // 그중 팔 수 있는 장수 (KbuClubHome.inl)
+bool ClubInCollection(const std::string& Id); // 컬렉션에 등록했는가 (KbuClubHome.inl)
 int32 ClubOwns(const FString& Id); // 내 구단이 가진 장수 (KbuClubHome.inl)
 int64 ClubSellPrice(const FString& Id); // 시장에서 바로 사는 값, 못 팔면 -1 (KbuClubHome.inl)
 
@@ -500,7 +502,7 @@ TSharedRef<SWidget> SKbuUi::ClubLook(int32 Index, bool bNarrow)
 	}
 	const int32 Have = ClubOwns(C.Id);
 	const int64 Sell = C.bTrade ? ClubSellPrice(C.Id) : -1;
-	const FString Price = Sell >= 0 ? FText::AsNumber(Sell).ToString() + TEXT(" 코인") : FString(TEXT("판매 불가"));
+	const FString Price = Sell >= 0 ? FText::AsNumber(Sell).ToString() + TEXT(" 코인") : FString(TEXT("No Sell"));
 	auto Row = [](const FString& L, const FString& V)
 	{
 		return SNew(SBox).HeightOverride(30)[SNew(SHorizontalBox)
@@ -509,7 +511,7 @@ TSharedRef<SWidget> SKbuUi::ClubLook(int32 Index, bool bNarrow)
 	};
 	Info->AddSlot().AutoHeight().Padding(0, 22, 0, 0)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(0xE9EDF1)).Padding(FMargin(18, 10))[SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[Row(TEXT("획득처"), C.Get)]
-		+ SVerticalBox::Slot().AutoHeight()[Row(TEXT("보유 수량"), Have > 0 ? FString::Printf(TEXT("%d장"), Have) : FString(TEXT("없음")))]
+		+ SVerticalBox::Slot().AutoHeight()[Row(TEXT("보유 수량"), (Have > 0 ? FString::Printf(TEXT("%d장"), Have) : FString(TEXT("없음"))) + (C.bTrade && Have > ClubSellable(C.Id) ? FString::Printf(TEXT(" (No Sell %d장)"), Have - ClubSellable(C.Id)) : FString()) + (ClubInCollection(KbuToUtf8(C.Id)) ? TEXT(" · 컬렉션 등록됨") : TEXT("")))]
 		+ SVerticalBox::Slot().AutoHeight()[Row(TEXT("시장 시세"), Price)]]];
 	return Info;
 }

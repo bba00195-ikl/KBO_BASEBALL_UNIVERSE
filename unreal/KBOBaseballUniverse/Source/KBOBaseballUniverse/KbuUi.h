@@ -178,6 +178,7 @@ private:
 	TSharedRef<SWidget> ClubPrizeLook(const kbu::cards::Prize& P, const FString& Head, const FString& Note, int32 State);
 	void ClubReveal(const std::string& CardId, int32 BackTo); // 받은 카드 한 장 뒤집기
 	void ClubClaim(const FString& TrackId, int32 Step, const FString& Choice);
+	void ClubRegister(const FString& CollectionId);
 	void ClubClaimTier(const FString& CollectionId, int32 Tier);
 	void ClubRewardTest();                            // 화면 확인용 명령줄
 	TSharedRef<SWidget> ClubMarket();                 // 시장: 둘러보기·팔기·내 주문 (KbuClubMarket.inl)
@@ -382,6 +383,7 @@ private:
 	int32 ClubProgTab = 0; // 프로그램: 0 XP 보상 길, 1 시리즈, 2 구단
 	int32 ClubColTab = 0;  // 컬렉션: 0 라이브, 1 원년 1982, 2 새 유니폼
 	FString ClubColOpen;   // 연 컬렉션 (비면 목록)
+	FString ClubRegAsk;    // 컬렉션 등록 확인 중: 카드 id, 모두 등록이면 "all"
 	FString ClubColHot;    // 목록에서 보고 있는 컬렉션 (X 받기)
 	int32 ClubColPage = 0;
 	TWeakPtr<SScrollBox> ClubColScroll; // 연 컬렉션 카드 칸 (패드로 내리기) // 연 컬렉션의 카드 페이지

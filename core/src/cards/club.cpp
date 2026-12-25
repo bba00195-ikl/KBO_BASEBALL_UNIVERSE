@@ -183,6 +183,24 @@ Result<Catalog> Catalog::Load(const std::filesystem::path& packDir)
     return out;
 }
 
+void GrantCard(Club& club, const std::string& cardId)
+{
+    ++club.owned[cardId];
+    ++club.progress["nosell:" + cardId];
+}
+
+int NoSellCount(const Club& club, std::string_view cardId)
+{
+    const auto it = club.progress.find("nosell:" + std::string(cardId));
+    return it == club.progress.end() ? 0 : it->second;
+}
+
+int SellableCount(const Club& club, std::string_view cardId)
+{
+    const auto it = club.owned.find(cardId);
+    return it == club.owned.end() ? 0 : std::max(it->second - NoSellCount(club, cardId), 0);
+}
+
 Result<Club> StartClub(const Catalog& catalog, std::string_view orgTeamId, std::string name, std::uint32_t color, std::string stadium,
                        std::uint64_t seed)
 {

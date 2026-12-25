@@ -7,6 +7,7 @@
 #include "kbu/cards/club_game.hpp"
 #include "kbu/cards/club_league.hpp"
 #include "kbu/match/box_score.hpp"
+#include "kbu/cards/club_market.hpp"
 #include "kbu/cards/club_reward.hpp"
 #include "kbu/cards/packs.hpp"
 #include "kbu/match/engine.hpp"
@@ -130,6 +131,7 @@ int CmdClubPace(const std::map<std::string, std::string>& opts)
             }
         }
         for (const Collection& c : season.collections) {
+            (void)RegisterAll(club, c);
             for (int k = 0; k < static_cast<int>(c.tiers.size()); ++k) {
                 if (TierReady(club, season, c, k)) {
                     (void)ClaimTier(club, season, c, k);
@@ -283,6 +285,36 @@ int CmdClubPace(const std::map<std::string, std::string>& opts)
 // ── 첫 미니시즌 한 바퀴 (2026-12-24): 새 클럽으로 리그 하나를 실제 엔진으로 끝까지 치고, 받은 미니시즌 미션 보상을 정리한다 ──
 // 내 경기는 올스타 직접 플레이로 친 것으로 센다 (결과는 엔진 그대로). --runs 만큼 시드를 바꿔 되풀이한다.
 namespace kbu::cli {
+
+// kbu club-prices: 카드마다 이적시장 값 (탭으로 나눈 표). 값은 구단 시드마다 다르므로 시드 여럿의 첫날 평균
+int CmdClubPrices(const std::map<std::string, std::string>& opts)
+{
+    using namespace kbu::cards;
+    const int seeds = std::max(1, std::stoi(PaceOpt(opts, "seeds", "200")));
+    auto cat = Catalog::Load(PaceOpt(opts, "pack", "data/packs/kbo_2026"));
+    if (!cat) {
+        std::fprintf(stderr, "카드 목록을 읽지 못함\n");
+        return 3;
+    }
+    std::printf("card\tbase\tbuy\tsell\tquick\n");
+    for (const Card& c : cat.Value().Cards()) {
+        if (!Tradable(c)) {
+            std::printf("%s\t0\t0\t0\t0\n", c.id.c_str());
+            continue;
+        }
+        double buy = 0;
+        double sell = 0;
+        for (int s = 1; s <= seeds; ++s) {
+            const OrderBook b = BookOf(c, static_cast<std::uint64_t>(s) * 7919U, 0);
+            buy += static_cast<double>(b.BestSell());
+            sell += static_cast<double>(AfterFee(b.BestBuy()));
+        }
+        std::printf("%s\t%lld\t%lld\t%lld\t%lld\n", c.id.c_str(), static_cast<long long>(BaseValue(c)),
+                    static_cast<long long>(RoundPrice(std::llround(buy / seeds))), static_cast<long long>(RoundPrice(std::llround(sell / seeds))),
+                    static_cast<long long>(QuickSellValue(c.tier)));
+    }
+    return 0;
+}
 
 int CmdClubMini(const std::map<std::string, std::string>& opts)
 {

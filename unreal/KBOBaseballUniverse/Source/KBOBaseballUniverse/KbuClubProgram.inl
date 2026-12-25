@@ -80,6 +80,37 @@ void SKbuUi::ClubClaim(const FString& TrackId, int32 Step, const FString& Choice
 	Session->Touch();
 }
 
+// 확인 창에서 등록을 눌렀을 때: 등록한 카드는 보관함에서 사라진다
+void SKbuUi::ClubRegister(const FString& CollectionId)
+{
+	FClubRun& R = ClubRun();
+	const kbu::cards::Season* Season = ClubSeason();
+	const kbu::cards::Collection* C = Season ? Season->FindCollection(KbuToUtf8(CollectionId)) : nullptr;
+	const FString Ask = ClubRegAsk;
+	ClubRegAsk.Reset();
+	bAnew = true;
+	if (!C || Ask.IsEmpty())
+	{
+		Session->Touch();
+		return;
+	}
+	if (Ask == TEXT("all"))
+	{
+		Session->Message = FString::Printf(TEXT("카드 %d장을 컬렉션에 등록했습니다"), kbu::cards::RegisterAll(*R.Mine, *C));
+	}
+	else
+	{
+		const auto S = kbu::cards::RegisterCard(*R.Mine, *C, KbuToUtf8(Ask));
+		Session->Message = S.Ok() ? ClubCardName(KbuToUtf8(Ask)) + TEXT(" 카드를 컬렉션에 등록했습니다") : KbuToFString(S.GetError().message);
+	}
+	kbu::cards::RefreshOwnMissions(*R.Mine, *R.Cat, *Season);
+	if (!ClubKeep())
+	{
+		Session->Message = TEXT("저장하지 못했습니다");
+	}
+	Session->Touch();
+}
+
 void SKbuUi::ClubClaimTier(const FString& CollectionId, int32 Tier)
 {
 	FClubRun& R = ClubRun();
@@ -92,7 +123,7 @@ void SKbuUi::ClubClaimTier(const FString& CollectionId, int32 Tier)
 	auto Got = kbu::cards::ClaimTier(*R.Mine, *Season, *C, Tier);
 	if (!Got)
 	{
-		Session->Message = kbu::cards::TierClaimed(*R.Mine, *C, Tier) ? FString(TEXT("이미 받은 보상입니다")) : FString::Printf(TEXT("%d / %d · 더 모으면 받을 수 있습니다"), kbu::cards::CollectionHave(*R.Mine, *Season, *C), C->tiers[Tier].need);
+		Session->Message = kbu::cards::TierClaimed(*R.Mine, *C, Tier) ? FString(TEXT("이미 받은 보상입니다")) : FString::Printf(TEXT("%d / %d · 더 등록하면 받을 수 있습니다"), kbu::cards::CollectionHave(*R.Mine, *Season, *C), C->tiers[Tier].need);
 		Session->Touch();
 		return;
 	}
@@ -573,7 +604,7 @@ TSharedRef<SWidget> SKbuUi::ClubCollectionPeek(const kbu::cards::Collection& C)
 				Grid->AddSlot().AutoHeight().Padding(0, 0, 0, 14)[SAssignNew(Line, SHorizontalBox)];
 			}
 			const int32 Index = ClubIndexOf(Id);
-			const bool bHave = ClubOwns(KbuToFString(Id)) > 0;
+			const bool bHave = ClubInCollection(Id);
 			Line->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(FLinearColor::Transparent).Padding(0).ColorAndOpacity(bHave ? FLinearColor::White : FLinearColor(0.78f, 0.8f, 0.83f, 0.42f))
 				[Index != INDEX_NONE ? ClubCard(Index, Tall) : StaticCastSharedRef<SWidget>(SNew(SBox).WidthOverride(Tall * 0.75f).HeightOverride(Tall))]];
 			++N;
@@ -590,7 +621,7 @@ TSharedRef<SWidget> SKbuUi::ClubCollectionPeek(const kbu::cards::Collection& C)
 		const bool bGot = kbu::cards::TierClaimed(*R.Mine, C, K);
 		const bool bReady = !bGot && kbu::cards::TierReady(*R.Mine, *Season, C, K);
 		Coins->AddSlot().AutoHeight()[SNew(SBox).HeightOverride(30)[SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(110)[Text(T.need >= Total ? FString(TEXT("다 모으면")) : FString::Printf(TEXT("%d%s"), T.need, C.parts.empty() ? TEXT("장") : TEXT("개 완성")), 16, Hex(0x3A4656), true)]]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(110)[Text(T.need >= Total ? FString(TEXT("완성하면")) : FString::Printf(TEXT("%d%s"), T.need, C.parts.empty() ? TEXT("장") : TEXT("개 완성")), 16, Hex(0x3A4656), true)]]
 			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[Cut(T.card.empty() ? TEXT("코인 ") + ClubNumber(T.coins) : RC && T.card == Last->card ? KbuToFString(RC->nameKo) + TEXT(" 카드") : TEXT("보상 카드"), 16, KbuInk, true)]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Text(bGot ? FString(TEXT("받음")) : bReady ? FString(TEXT("받기")) : FString(), 15, bReady ? Hex(0x2E8B57) : Hex(0x5B6878), true)]]];
 	}
@@ -601,7 +632,7 @@ TSharedRef<SWidget> SKbuUi::ClubCollectionPeek(const kbu::cards::Collection& C)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom)[Text(FString::FromInt(FMath::Min(Have, Total)), 58, KbuInk, true)]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(6, 0, 0, 10)[Text(FString::Printf(TEXT("/ %d"), Total), 26, KbuInk, true)]]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 18)[ClubPieces(Total > 0 ? static_cast<double>(FMath::Min(Have, Total)) / Total : 0.0, 10, 12)]
-		+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("다 모으면"), 15, Hex(0x5B6878), true)]
+		+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("완성하면"), 15, Hex(0x5B6878), true)]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 8, 0, 8)[Reward != INDEX_NONE ? ClubCard(Reward, 210) : SNullWidget::NullWidget]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Cut(RC ? FString::Printf(TEXT("%s · OVR %d"), *KbuToFString(RC->nameKo), RC->ovr) : FString(), 24, KbuInk, true)]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Cut(RC ? FString::Printf(TEXT("%d %s · %s"), ClubAll()[Reward].Season, *ClubAll()[Reward].TeamKo, *ClubSeriesKo(*RC)) : FString(), 15, Hex(0x3A4656), true)]
@@ -610,7 +641,7 @@ TSharedRef<SWidget> SKbuUi::ClubCollectionPeek(const kbu::cards::Collection& C)
 		+ SHorizontalBox::Slot().FillWidth(1.0f)[SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 14)[SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom)[Text(Head, 24, KbuInk, true)]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(14, 0, 0, 3)[Text(TEXT("흐린 카드는 아직 없는 카드 · Enter로 열기"), 15, Hex(0x3A4656), true)]]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(14, 0, 0, 3)[Text(TEXT("흐린 카드는 아직 등록하지 않은 카드 · Enter로 열어 등록"), 15, Hex(0x3A4656), true)]]
 			+ SVerticalBox::Slot().FillHeight(1.0f)[SNew(SScrollBox).Style(&Flat()) + SScrollBox::Slot()[Grid]]]
 		+ SHorizontalBox::Slot().AutoWidth().Padding(24, 0, 0, 0)[SNew(SBox).WidthOverride(450)[SidePanel]];
 }
@@ -629,6 +660,21 @@ TSharedRef<SWidget> SKbuUi::ClubCollectionDetail(const kbu::cards::Collection& C
 	const float Wide = FMath::RoundToFloat(Tall * 0.75f);
 	constexpr float Gap = 16.0f;
 	TArray<TSharedRef<SWidget>> Items;
+	const std::vector<std::string> Ready = kbu::cards::Registrable(Mine, C);
+	auto AskReg = [this](const FString& What)
+	{
+		return TFunction<void()>([this, What]
+		{
+			if (const TSharedPtr<SScrollBox> Box = ClubColScroll.Pin())
+			{
+				Scrolls.Add(TEXT("clubcol"), Box->GetScrollOffset());
+			}
+			ClubRegAsk = What;
+			bAnew = true;
+			Session->Message.Reset();
+			Session->Touch();
+		});
+	};
 	if (!C.parts.empty())
 	{
 		for (const std::string& Part : C.parts)
@@ -651,8 +697,15 @@ TSharedRef<SWidget> SKbuUi::ClubCollectionDetail(const kbu::cards::Collection& C
 	else
 	{
 		std::vector<std::string> Ids = C.cards;
-		std::stable_sort(Ids.begin(), Ids.end(), [&R](const std::string& A, const std::string& B)
+		// 지금 등록할 수 있는 카드를 앞에, 그다음 OVR 높은 순
+		std::stable_sort(Ids.begin(), Ids.end(), [&R, &Ready](const std::string& A, const std::string& B)
 		{
+			const bool CA = std::find(Ready.begin(), Ready.end(), A) != Ready.end();
+			const bool CB = std::find(Ready.begin(), Ready.end(), B) != Ready.end();
+			if (CA != CB)
+			{
+				return CA;
+			}
 			const kbu::cards::Card* KA = R.Cat->Find(A);
 			const kbu::cards::Card* KB = R.Cat->Find(B);
 			return (KA ? KA->ovr : 0) > (KB ? KB->ovr : 0);
@@ -660,11 +713,28 @@ TSharedRef<SWidget> SKbuUi::ClubCollectionDetail(const kbu::cards::Collection& C
 		for (const std::string& Id : Ids)
 		{
 			const int32 Index = ClubIndexOf(Id);
-			const bool bHave = ClubOwns(KbuToFString(Id)) > 0;
-			Items.Add(SNew(SOverlay)
-				+ SOverlay::Slot()[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(FLinearColor::Transparent).Padding(0).ColorAndOpacity(bHave ? FLinearColor::White : FLinearColor(0.55f, 0.57f, 0.60f, 0.6f))
+			const bool bHave = ClubInCollection(Id);
+			const int32 Own = bHave ? 0 : ClubOwns(KbuToFString(Id));
+			const bool bCan = std::find(Ready.begin(), Ready.end(), Id) != Ready.end();
+			const TSharedRef<SOverlay> Face = SNew(SOverlay)
+				+ SOverlay::Slot()[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(FLinearColor::Transparent).Padding(0).ColorAndOpacity(bHave || Own > 0 ? FLinearColor::White : FLinearColor(0.55f, 0.57f, 0.60f, 0.6f))
 					[Index != INDEX_NONE ? ClubCard(Index, Tall) : StaticCastSharedRef<SWidget>(SNew(SBox).WidthOverride(Wide).HeightOverride(Tall))]]
-				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(0, 40, 0, 0)[SNew(SBorder).Visibility(bHave ? EVisibility::HitTestInvisible : EVisibility::Collapsed).BorderImage(White()).BorderBackgroundColor(Hex(0x2E8B57, 0.92f)).Padding(FMargin(18, 4))[Text(TEXT("모음"), 17, FLinearColor::White, true)]]);
+				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(0, 40, 0, 0)[SNew(SBorder).Visibility(bHave || Own > 0 ? EVisibility::HitTestInvisible : EVisibility::Collapsed).BorderImage(White()).BorderBackgroundColor(bHave ? Hex(0x2E8B57, 0.92f) : bCan ? Hex(KbuYellow, 0.95f) : Hex(0x3A4656, 0.92f)).Padding(FMargin(18, 4))
+					[Text(bHave ? TEXT("등록됨") : bCan ? TEXT("등록하기") : TEXT("편성 중"), 17, bCan ? KbuInk : FLinearColor::White, true)]];
+			if (!bCan)
+			{
+				Items.Add(Face);
+				continue;
+			}
+			// 등록할 수 있는 카드는 골라서 한 장씩
+			const TSharedRef<SBorder> Frame = SNew(SBorder).BorderImage(White()).Padding(0)[Face];
+			const TWeakPtr<SWidget> Self = Frame;
+			Frame->SetBorderBackgroundColor(FLinearColor::Transparent);
+			Face->AddSlot()[SNew(SBorder).Visibility_Lambda([Self] { return Hot(Self) ? EVisibility::HitTestInvisible : EVisibility::Hidden; }).BorderImage(White()).BorderBackgroundColor(Hex(KbuYellow, 0.28f))];
+			Frame->SetCursor(EMouseCursor::Hand);
+			const TFunction<void()> Run = AskReg(KbuToFString(Id));
+			Frame->SetOnMouseButtonDown(FPointerEventHandler::CreateLambda([Run](const FGeometry&, const FPointerEvent&) { Run(); return FReply::Handled(); }));
+			Items.Add(Pickable(Frame, Run, TEXT("club_reg_") + KbuToFString(Id)));
 		}
 	}
 	// 페이지 없이 한 칸에 전부: 4장씩 줄을 쌓고 아래로 스크롤 (마우스 휠 · LB·RB · 오른쪽 스틱)
@@ -696,7 +766,7 @@ TSharedRef<SWidget> SKbuUi::ClubCollectionDetail(const kbu::cards::Collection& C
 		+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(Tall * 2.0f + Gap)[SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth()[ColBox]
 			+ SHorizontalBox::Slot().AutoWidth().Padding(10, 0, 0, 0)[SNew(SBox).WidthOverride(8)[ColBar]]]]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0, 14, 0, 0)[Text(TEXT("카드를 보유하기만 하면 됩니다 (카드는 사라지지 않음) · 보상 카드는 판매할 수 없습니다"), 15, KbuDim)];
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 14, 0, 0)[Text(TEXT("등록한 카드는 보관함에서 사라지고 되돌릴 수 없습니다 · 컬렉션 보상 카드는 No Sell"), 15, KbuDim)];
 
 	// 오른쪽: 목표, 모은 정도, 단계별 보상 (Enter 로 받기)
 	TSharedRef<SVerticalBox> Steps = SNew(SVerticalBox);
@@ -711,7 +781,7 @@ TSharedRef<SWidget> SKbuUi::ClubCollectionDetail(const kbu::cards::Collection& C
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14, 0, 0, 0)[bCoin
 				? StaticCastSharedRef<SWidget>(SNew(SBox).WidthOverride(70).HAlign(HAlign_Center)[Text(FString::Printf(TEXT("%d장"), Need), 22, KbuInk, true)])
 				: SNew(SBox).WidthOverride(70)[SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Text(C.parts.empty() ? TEXT("모으기") : TEXT("완성"), 14, KbuDim, true)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Text(C.parts.empty() ? TEXT("등록") : TEXT("완성"), 14, KbuDim, true)]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Text(Need >= Total ? FString(TEXT("ALL")) : FString::FromInt(Need), Need >= Total ? 30 : 32, KbuInk, true)]]]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10, 0, 14, 0)[Index != INDEX_NONE ? ClubCard(Index, 112) : SNullWidget::NullWidget]
 			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[SNew(SVerticalBox)
@@ -722,19 +792,50 @@ TSharedRef<SWidget> SKbuUi::ClubCollectionDetail(const kbu::cards::Collection& C
 				: State == 2 ? StaticCastSharedRef<SWidget>(SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(0xDCEFE2)).Padding(FMargin(10, 4))[Text(TEXT("✓ 완료"), 15, Hex(0x2E8B57), true)])
 				: StaticCastSharedRef<SWidget>(Text(FString::Printf(TEXT("%d 남음"), FMath::Max(Need - Have, 0)), 15, KbuDim, true))];
 		const FString Id = KbuToFString(C.id);
-		Steps->AddSlot().AutoHeight().Padding(0, 0, 0, 6)[Band(Inside, bCoin ? 62 : 140, State == 1 ? 3 : 0, [this, Id, K] { ClubClaimTier(Id, K); }, TEXT("club_coltier_") + Id + FString::Printf(TEXT("_%d"), K), TFunction<TSharedRef<SWidget>()>(), K + 1 == static_cast<int32>(C.tiers.size()))];
+		Steps->AddSlot().AutoHeight().Padding(0, 0, 0, 6)[Band(Inside, bCoin ? 56 : 134, State == 1 ? 3 : 0, [this, Id, K] { ClubClaimTier(Id, K); }, TEXT("club_coltier_") + Id + FString::Printf(TEXT("_%d"), K), TFunction<TSharedRef<SWidget>()>(), K + 1 == static_cast<int32>(C.tiers.size()))];
 	}
 	const TSharedRef<SWidget> RightPanel = Paper(SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[Text(KbuToFString(C.nameKo) + TEXT(" 컬렉션"), 28, KbuInk, true)]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 0)[Text(C.parts.empty() ? FString::Printf(TEXT("카드 %d장을 모아 보상을 받습니다"), Total) : FString::Printf(TEXT("구단 컬렉션 %d개를 완성해 보상을 받습니다"), Total), 15, KbuDim)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 0)[Text(C.parts.empty() ? FString::Printf(TEXT("카드 %d장을 등록해 보상을 받습니다"), Total) : FString::Printf(TEXT("구단 컬렉션 %d개를 완성해 보상을 받습니다"), Total), 15, KbuDim)]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 10, 0, 0)[SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom)[Text(FString::FromInt(FMath::Min(Have, Total)), 40, Hex(0x3A8DDE), true)]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(6, 0, 0, 6)[Text(FString::Printf(TEXT("/ %d"), Total), 20, KbuDim, true)]]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0, 6, 0, 18)[ClubMeterBar(FMath::Min(Have, Total), Total, {}, 0x3A8DDE, 12)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 6, 0, 14)[ClubMeterBar(FMath::Min(Have, Total), Total, {}, 0x3A8DDE, 12)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, C.parts.empty() ? 14 : 0)[C.parts.empty() ? ClubDeed(Ready.empty() ? FString(TEXT("등록할 카드 없음")) : FString::Printf(TEXT("모두 등록 · %d장"), static_cast<int32>(Ready.size())), AskReg(TEXT("all")), TEXT("club_reg_all"), !Ready.empty(), false, FString(), 50) : SNullWidget::NullWidget]
 		+ SVerticalBox::Slot().AutoHeight()[Steps], FMargin(24, 22));
 	Pane = 0.0f;
 	Mist = 0.9f;
 	const FString TabKo = ClubColTab == 1 ? TEXT("원년 1982") : ClubColTab == 2 ? TEXT("새 유니폼") : TEXT("라이브 시리즈");
+	// 등록 확인: 카드가 사라지므로 한 번 묻는다
+	TSharedRef<SWidget> Popup = SNullWidget::NullWidget;
+	if (!ClubRegAsk.IsEmpty() && !Ready.empty())
+	{
+		const bool bAll = ClubRegAsk == TEXT("all");
+		int64 Worth = 0;
+		for (const std::string& Id : Ready)
+		{
+			const kbu::cards::Card* K = R.Cat->Find(Id);
+			if (K && (bAll || KbuToFString(Id) == ClubRegAsk) && kbu::cards::Tradable(*K) && kbu::cards::SellableCount(Mine, Id) > 0)
+			{
+				Worth += kbu::cards::AfterFee(kbu::cards::BookOf(*K, Mine.seed, Mine.marketDay).BestBuy());
+			}
+		}
+		const FString Id = KbuToFString(C.id);
+		const int32 Show = ClubIndexOf(bAll ? Ready.front() : KbuToUtf8(ClubRegAsk));
+		const FString What = bAll ? FString::Printf(TEXT("카드 %d장을"), static_cast<int32>(Ready.size())) : ClubCardName(KbuToUtf8(ClubRegAsk)) + TEXT(" 카드를");
+		Popup = SNew(SOverlay)
+			+ SOverlay::Slot()[SNew(SImage).Image(White()).ColorAndOpacity(Hex(0x0B1118, 0.55f))]
+			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[SNew(SBox).WidthOverride(900)[ClubPanel(SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth()[Show != INDEX_NONE ? ClubCard(Show, 300) : SNullWidget::NullWidget]
+				+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(34, 0, 0, 0).VAlign(VAlign_Center)[SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("컬렉션 등록"), 16, Hex(0x5B6878), true)]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 0)[Wrap(What + TEXT(" 컬렉션에 등록할까요?"), 26, KbuInk, true)]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 10, 0, 0)[Wrap(TEXT("등록한 카드는 보관함에서 사라지고, 다시 팔거나 쓸 수 없습니다."), 17, Hex(0xC8193C), true)]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 6, 0, 0)[Text(Worth > 0 ? FString::Printf(TEXT("지금 팔면 %s 코인"), *ClubNumber(Worth)) : FString(TEXT("No Sell 카드")), 17, Hex(0x3A4656), true)]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 24, 0, 0)[SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 12, 0)[SNew(SBox).WidthOverride(220)[ClubDeed(TEXT("등록"), [this, Id] { ClubRegister(Id); }, TEXT("club_reg_yes"), true, false, FString(), 60)]]
+						+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(220)[ClubDeed(TEXT("취소"), [this] { ClubRegAsk.Reset(); bAnew = true; Session->Touch(); }, TEXT("club_reg_no"), false, true, FString(), 60)]]]], FMargin(34, 30), true)]];
+	}
 	return Full(SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom)[SNullWidget::NullWidget]
@@ -742,7 +843,7 @@ TSharedRef<SWidget> SKbuUi::ClubCollectionDetail(const kbu::cards::Collection& C
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 18)
 		+ SVerticalBox::Slot().FillHeight(1.0f)[SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth()[Left]
-			+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(30, 0, 0, 0)[SNew(SBox).VAlign(VAlign_Top)[RightPanel]]], {{EKbuPad::Ok, TEXT("받기")}});
+			+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(30, 0, 0, 0)[SNew(SBox).VAlign(VAlign_Top)[RightPanel]]], {{EKbuPad::Ok, TEXT("선택")}}, Popup);
 }
 
 // 컬렉션 자세히: 왼쪽 보상 카드, 오른쪽 모을 카드 격자 (가진 것 컬러, 없는 것 흐리게). 드림·나눔·전체는 하위 컬렉션 칸
@@ -784,8 +885,8 @@ TSharedRef<SWidget> SKbuUi::ClubCollectionLook(const kbu::cards::Collection& C, 
 		{
 			std::stable_sort(Ids.begin(), Ids.end(), [this, &R](const std::string& A, const std::string& B)
 			{
-				const bool HA = ClubOwns(KbuToFString(A)) > 0;
-				const bool HB = ClubOwns(KbuToFString(B)) > 0;
+				const bool HA = ClubInCollection(A);
+				const bool HB = ClubInCollection(B);
 				const kbu::cards::Card* KA = R.Cat->Find(A);
 				const kbu::cards::Card* KB = R.Cat->Find(B);
 				return HA != HB ? HA : (KA ? KA->ovr : 0) > (KB ? KB->ovr : 0);
@@ -801,7 +902,7 @@ TSharedRef<SWidget> SKbuUi::ClubCollectionLook(const kbu::cards::Collection& C, 
 				Grid->AddSlot().AutoHeight().Padding(0, 0, 0, Gap)[SAssignNew(Line, SHorizontalBox)];
 			}
 			const int32 Index = ClubIndexOf(Id);
-			const bool bHave = ClubOwns(KbuToFString(Id)) > 0;
+			const bool bHave = ClubInCollection(Id);
 			Line->AddSlot().AutoWidth().Padding(0, 0, N % Cols == Cols - 1 ? 0 : Gap, 0)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(FLinearColor::Transparent).Padding(0).ColorAndOpacity(bHave ? FLinearColor::White : FLinearColor(0.62f, 0.64f, 0.67f, 0.55f))
 				[Index != INDEX_NONE ? ClubCard(Index, Tall) : StaticCastSharedRef<SWidget>(SNew(SBox).WidthOverride(Tall * 0.75f).HeightOverride(Tall))]];
 			++N;
@@ -813,7 +914,7 @@ TSharedRef<SWidget> SKbuUi::ClubCollectionLook(const kbu::cards::Collection& C, 
 			+ SVerticalBox::Slot().AutoHeight()[Reward != INDEX_NONE ? ClubCard(Reward, 400) : SNullWidget::NullWidget]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 12, 0, 0)[State == 1
 				? StaticCastSharedRef<SWidget>(SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(KbuYellow)).HAlign(HAlign_Center).Padding(FMargin(20, 10))[Text(TEXT("Enter  받기"), 22, KbuInk, true)])
-				: StaticCastSharedRef<SWidget>(Text(State == 2 ? FString(TEXT("✓ 이미 받았습니다")) : Need - Have > 0 && Need - Have <= 3 ? FString::Printf(TEXT("%d장 더 모으면 받습니다"), Need - Have) : FString(TEXT("다 모으면 받습니다")), 17, State == 2 ? Hex(0x2E8B57) : KbuDim, true))]]
+				: StaticCastSharedRef<SWidget>(Text(State == 2 ? FString(TEXT("✓ 이미 받았습니다")) : Need - Have > 0 && Need - Have <= 3 ? FString::Printf(TEXT("%d장 더 등록하면 받습니다"), Need - Have) : FString(TEXT("다 등록하면 받습니다")), 17, State == 2 ? Hex(0x2E8B57) : KbuDim, true))]]
 		+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(26, 0, 0, 0)[SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Text(KbuToFString(C.nameKo) + TEXT(" 컬렉션"), 16, KbuDim, true)]
 			+ SVerticalBox::Slot().AutoHeight()[Cut(RC ? KbuToFString(RC->nameKo) + FString::Printf(TEXT(" · OVR %d"), RC->ovr) : FString(), 30, KbuInk, true)]

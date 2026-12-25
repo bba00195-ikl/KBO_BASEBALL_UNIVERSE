@@ -244,6 +244,12 @@ struct Club
     Conquest conquest;
 };
 
+// 보상으로 받은 카드는 No Sell: 시장·즉시 처분·교환소에 내놓을 수 없다 (2026-12-26 사용자 결정).
+// 팩이나 시장에서도 얻는 카드일 수 있어 받은 장수를 따로 센다 (progress "nosell:<카드>")
+void GrantCard(Club& club, const std::string& cardId);
+int NoSellCount(const Club& club, std::string_view cardId);
+int SellableCount(const Club& club, std::string_view cardId); // 가진 장수에서 No Sell 을 뺀 수
+
 // 시작 팀: 고른 구단의 라이브 카드 중 스페셜 5장 + 베이스·노말 22장을 무작위로 (2026-12-20 사용자 결정), 시작 팩 일반 팩 10개.
 // 같은 시드면 같은 팀. 포지션마다 수비할 사람이 있게 고른다.
 Result<Club> StartClub(const Catalog& catalog, std::string_view orgTeamId, std::string name, std::uint32_t color, std::string stadium,

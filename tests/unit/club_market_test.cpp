@@ -145,11 +145,11 @@ TEST(Cards_Market, CoinsDoNotBalloon)
             const std::int64_t earn = 150 + static_cast<std::int64_t>(u(rng) * 300);
             coins[a] += earn;
             in += earn;
-            if (coins[a] < 1000) {
+            if (coins[a] < 1500) {
                 continue;
             }
-            coins[a] -= 1000; // 일반 팩
-            out += 1000;
+            coins[a] -= 1500; // 일반 팩
+            out += 1500;
             for (int k = 0; k < 3; ++k) {
                 double roll = u(rng);
                 int tier = 0;

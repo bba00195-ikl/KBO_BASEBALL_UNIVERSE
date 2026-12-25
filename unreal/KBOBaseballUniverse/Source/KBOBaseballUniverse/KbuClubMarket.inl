@@ -109,6 +109,7 @@ TSharedRef<SWidget> SKbuUi::ClubMarketLook(int32 Index)
 	const std::vector<kbu::cards::MarketDay> Days = kbu::cards::History(*C, Mine.seed, Mine.marketDay, 8);
 	const kbu::cards::PriceRange Range = kbu::cards::RangeOf(C->tier);
 	const int32 Have = ClubOwns(FC.Id);
+	const int32 CanSell = ClubSellable(FC.Id);
 	const bool bLast = kbu::cards::LastInLineup(Mine, C->id);
 	TArray<double> Closes;
 	for (const kbu::cards::MarketDay& D : Days)
@@ -173,11 +174,11 @@ TSharedRef<SWidget> SKbuUi::ClubMarketLook(int32 Index)
 	else
 	{
 		const bool bCanBuy = Mine.coins >= Book.BestSell();
-		const bool bCanSell = Have > 0 && !bLast;
+		const bool bCanSell = CanSell > 0 && !bLast;
 		const FString Id = FC.Id;
 		Act = SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(0, 0, 12, 0)[ClubDeed(TEXT("구매"), [this, Index] { ClubMarketBuy(Index); }, TEXT("club_mk_buy"), bCanBuy, false, bCanBuy ? FString() : FString(TEXT("코인 모자람")), 64)]
-			+ SHorizontalBox::Slot().FillWidth(1.0f)[ClubDeed(TEXT("판매"), [this, Index] { ClubMarketAsk = 2; ClubMarketAskAt = Index; bAnew = true; Session->Message.Reset(); Session->Touch(); }, TEXT("club_mk_sell"), bCanSell, false, bCanSell ? FString() : FString(bLast ? TEXT("편성의 마지막 한 장") : TEXT("보유 카드 없음")), 64)];
+			+ SHorizontalBox::Slot().FillWidth(1.0f)[ClubDeed(TEXT("판매"), [this, Index] { ClubMarketAsk = 2; ClubMarketAskAt = Index; bAnew = true; Session->Message.Reset(); Session->Touch(); }, TEXT("club_mk_sell"), bCanSell, false, bCanSell ? FString() : FString(Have <= 0 ? TEXT("보유 카드 없음") : CanSell <= 0 ? TEXT("No Sell") : TEXT("편성의 마지막 한 장")), 64)];
 	}
 	return SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox)
@@ -255,7 +256,7 @@ TSharedRef<SWidget> SKbuUi::ClubMarket()
 		for (int32 I = 0; I < All.Num(); ++I)
 		{
 			const FClubCard& C = All[I];
-			if (!C.bTrade || (ClubMarketTab == 1 && ClubOwns(C.Id) <= 0) || !ClubMarketKeep(C, ClubMarketTier, ClubMarketPos, ClubMarketTeam))
+			if (!C.bTrade || (ClubMarketTab == 1 && ClubSellable(C.Id) <= 0) || !ClubMarketKeep(C, ClubMarketTier, ClubMarketPos, ClubMarketTeam))
 			{
 				continue;
 			}
@@ -347,7 +348,7 @@ TSharedRef<SWidget> SKbuUi::ClubMarket()
 		const bool bBuy = ClubMarketAsk == 1;
 		const kbu::cards::OrderBook Book = kbu::cards::BookOf(*AskCard, Mine.seed, Mine.marketDay);
 		const int64 Price = bBuy ? Book.BestSell() : kbu::cards::AfterFee(Book.BestBuy());
-		const bool bCan = bBuy ? Mine.coins >= Price : ClubOwns(All[ClubMarketAskAt].Id) > 0 && !kbu::cards::LastInLineup(Mine, AskCard->id);
+		const bool bCan = bBuy ? Mine.coins >= Price : ClubSellable(All[ClubMarketAskAt].Id) > 0 && !kbu::cards::LastInLineup(Mine, AskCard->id);
 		const FString Name = All[ClubMarketAskAt].Name;
 		const FString Verb = bBuy ? TEXT("구매") : TEXT("판매");
 		TSharedRef<SHorizontalBox> Buttons = SNew(SHorizontalBox);
@@ -358,7 +359,7 @@ TSharedRef<SWidget> SKbuUi::ClubMarket()
 		Buttons->AddSlot().AutoWidth()[SNew(SBox).WidthOverride(220)[ClubDeed(TEXT("취소"), [this] { ClubMarketAsk = 0; bAnew = true; Session->Touch(); }, TEXT("club_mk_no"), false, true, FString(), 60)]];
 		const FString Ask = bCan ? FString::Printf(TEXT("%s 카드를 %s 코인에 %s할까요?"), *Name, *ClubCoins(Price), *Verb)
 			: bBuy ? FString::Printf(TEXT("코인이 %s 모자라 %s 카드를 구매할 수 없습니다"), *ClubCoins(Price - Mine.coins), *Name)
-			: FString::Printf(TEXT("%s 카드는 판매할 수 없습니다 (편성의 마지막 한 장이거나 보유하지 않음)"), *Name);
+			: FString::Printf(TEXT("%s 카드는 판매할 수 없습니다 (편성의 마지막 한 장, No Sell, 또는 보유하지 않음)"), *Name);
 		Popup = SNew(SOverlay)
 			+ SOverlay::Slot()[SNew(SImage).Image(White()).ColorAndOpacity(Hex(0x0B1118, 0.55f))]
 			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[SNew(SBox).WidthOverride(900)[ClubPanel(SNew(SHorizontalBox)
@@ -524,9 +525,9 @@ bool SKbuUi::ClubMarketPad(EKbuPad Key)
 	if (Key == EKbuPad::X)
 	{
 		const int32 At = ClubAll().IndexOfByPredicate([this](const FClubCard& X_) { return X_.Id == ClubMarketCard; });
-		if (At == INDEX_NONE || ClubOwns(ClubMarketCard) <= 0)
+		if (At == INDEX_NONE || ClubSellable(ClubMarketCard) <= 0)
 		{
-			Session->Message = TEXT("판매할 보유 카드가 없습니다");
+			Session->Message = ClubOwns(ClubMarketCard) > 0 ? TEXT("보상으로 받은 카드는 판매할 수 없습니다 (No Sell)") : TEXT("판매할 보유 카드가 없습니다");
 			Session->Touch();
 			return true;
 		}
@@ -539,7 +540,7 @@ bool SKbuUi::ClubMarketPad(EKbuPad Key)
 	}
 	if (Key == EKbuPad::Y)
 	{
-		const bool bSell = ClubMarketTab == 1 && ClubOwns(ClubMarketCard) > 0;
+		const bool bSell = ClubMarketTab == 1 && ClubSellable(ClubMarketCard) > 0;
 		ClubOrderSide = bSell ? 2 : 1;
 		ClubOrderPrice = bSell ? Book.BestSell() : Book.BestBuy();
 		Session->Message.Reset();
@@ -560,7 +561,7 @@ int32 SKbuUi::ClubSpare(const FString& Id) const
 	const kbu::cards::Lineup& L = R.Mine->lineup;
 	auto In = [&Key](const auto& List) { return std::find(List.begin(), List.end(), Key) != List.end(); };
 	const bool bUsed = In(L.order) || In(L.bench) || In(L.rotation) || In(L.bullpen);
-	return FMath::Max(Have - (bUsed ? 1 : 0), 0);
+	return FMath::Max(FMath::Min(Have - (bUsed ? 1 : 0), ClubSellable(Id)), 0);
 }
 
 // 교환소 (시안 14): 왼쪽 교환 목록과 점수표, 가운데 넣을 수 있는 카드, 오른쪽 받을 것과 채운 점수

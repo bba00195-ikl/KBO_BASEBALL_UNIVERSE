@@ -76,6 +76,19 @@ int32 ClubOwns(const FString& Id)
 	return It == R.Mine->owned.end() ? 0 : It->second;
 }
 
+// 가진 장수 가운데 팔 수 있는 장수 (보상으로 받은 카드는 No Sell)
+int32 ClubSellable(const FString& Id)
+{
+	const FClubRun& R = ClubRun();
+	return R.Mine ? kbu::cards::SellableCount(*R.Mine, KbuToUtf8(Id)) : 0;
+}
+
+bool ClubInCollection(const std::string& Id)
+{
+	const FClubRun& R = ClubRun();
+	return R.Mine && kbu::cards::Registered(*R.Mine, Id);
+}
+
 bool ClubKeep()
 {
 	FClubRun& R = ClubRun();
@@ -349,6 +362,7 @@ void SKbuUi::ClubGoBig(int32 Big)
 	ClubEdit = -1;
 	ClubBuying.Reset();
 	ClubColOpen.Reset();
+	ClubRegAsk.Reset();
 	ClubOrderSide = 0;
 	ClubMarketAsk = 0;
 	bClubExSure = false;
@@ -410,6 +424,7 @@ void SKbuUi::ClubGoSub(int32 Sub)
 	}
 	case 4:
 		ClubColOpen.Reset();
+		ClubRegAsk.Reset();
 		if (Sub == 2)
 		{
 			ClubPage = 9;
@@ -571,9 +586,17 @@ bool SKbuUi::ClubBack()
 		Session->Touch();
 		return true;
 	}
+	if (ClubPage == 9 && !ClubRegAsk.IsEmpty()) // 등록 확인 창 닫기
+	{
+		ClubRegAsk.Reset();
+		bAnew = true;
+		Session->Touch();
+		return true;
+	}
 	if (ClubPage == 9 && !ClubColOpen.IsEmpty()) // 연 컬렉션 → 목록
 	{
 		ClubColOpen.Reset();
+		ClubRegAsk.Reset();
 		Scrolls.Remove(TEXT("clubcol"));
 		bAnew = true;
 		Session->Message.Reset();

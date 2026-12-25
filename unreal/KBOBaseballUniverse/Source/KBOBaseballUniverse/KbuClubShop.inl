@@ -151,8 +151,8 @@ TSharedRef<SWidget> SKbuUi::ClubPackLook(const FString& Id, bool bNarrow)
 	{
 		auto Buy = [this, Id](int32 N) { return TFunction<void()>([this, Id, N] { ClubBuying = Id; ClubBuyCount = N; bAnew = true; Session->Message.Reset(); Session->Touch(); }); };
 		Buttons = SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(0, 0, 10, 0)[ClubDeed(FString::Printf(TEXT("1개 %s"), *FText::AsNumber(K->price).ToString()), Buy(1), TEXT("club_look_buy1"), Coins >= K->price, false, FString(), 60)]
-			+ SHorizontalBox::Slot().FillWidth(1.0f)[ClubDeed(FString::Printf(TEXT("5개 %s"), *FText::AsNumber(K->price * 5).ToString()), Buy(5), TEXT("club_look_buy5"), false, false, FString(), 60)];
+			+ SHorizontalBox::Slot().FillWidth(0.965f).Padding(0, 0, 4, 0)[ClubDeed(FString::Printf(TEXT("1개 %s"), *FText::AsNumber(K->price).ToString()), Buy(1), TEXT("club_look_buy1"), Coins >= K->price, false, FString(), 60)]
+			+ SHorizontalBox::Slot().FillWidth(1.035f)[ClubDeed(FString::Printf(TEXT("5개 %s"), *FText::AsNumber(K->price * 5).ToString()), Buy(5), TEXT("club_look_buy5"), false, false, FString(), 60)];
 		Short = Coins >= K->price ? (Coins >= K->price * 5 ? FString::Printf(TEXT("5개 구매 후 %s 코인이 남습니다"), *FText::AsNumber(Coins - K->price * 5).ToString()) : FString::Printf(TEXT("5개는 코인이 %s 모자랍니다"), *FText::AsNumber(K->price * 5 - Coins).ToString()))
 			: FString::Printf(TEXT("코인이 %s 모자랍니다"), *FText::AsNumber(K->price - Coins).ToString());
 	}
@@ -516,7 +516,7 @@ TSharedRef<SWidget> SKbuUi::ClubOpenView()
 	}
 	ClubOpenAt = Pending;
 	const FString Note = O.Sold >= 0 ? FString::Printf(TEXT("중복 카드를 판매해 %s 코인을 받았습니다"), *FText::AsNumber(O.Sold).ToString())
-		: Pack.IsEmpty() ? FString(TEXT("받은 카드는 바로 보관함에 들어갔습니다 · 보상 카드는 판매할 수 없습니다"))
+		: Pack.IsEmpty() ? FString(TEXT("받은 카드는 바로 보관함에 들어갔습니다 · 보상 카드는 No Sell"))
 		: FString::Printf(TEXT("새 카드 %d · 중복 %d"), Fresh, N - Fresh);
 	LeftMore.Reset();
 	if (N > 1 && !ClubAllShown())

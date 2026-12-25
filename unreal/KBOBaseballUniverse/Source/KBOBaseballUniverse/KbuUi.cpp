@@ -27,6 +27,7 @@
 #include "Widgets/Layout/SScrollBar.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Layout/SUniformGridPanel.h"
+#include "Widgets/Layout/SWidgetSwitcher.h"
 #include "Widgets/Layout/SWrapBox.h"
 #include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/SOverlay.h"
@@ -3377,9 +3378,11 @@ TSharedRef<SWidget> SKbuUi::IntroOrder(const std::array<FCrew, 2>& Crews)
 	const auto F = Session->Franchise();
 	const auto& Pack = Session->Match()->Pack();
 	const FLinearColor Soft = Hex(0x4C5763);
-	const TSharedRef<SOverlay> Board = Tactics(Crews[0], Crews[1], 1);
+	const bool bShow = Session->Match()->HomeBatsOnly(); // 쇼다운: 원정이 수비만 하고 홈은 던지지 않는다
+	const int32 Def = bShow ? 0 : 1;
+	const TSharedRef<SOverlay> Board = Tactics(Crews[0], Crews[1], Def);
 	auto Put = [&Board](float X, float Y, TSharedRef<SWidget> One) { Board->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(X, Y, 0, 0)[One]; };
-	for (int32 K = 0; K < 2; ++K)
+	for (int32 K = 0; K < (bShow ? 1 : 2); ++K)
 	{
 		const PlayerId Id = Crews[K].Arm;
 		const auto* R = F ? F->Report().Find(Id) : nullptr;
@@ -3391,7 +3394,7 @@ TSharedRef<SWidget> SKbuUi::IntroOrder(const std::array<FCrew, 2>& Crews)
 	}
 	Put(496, 84, SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("선발 명단"), 22, KbuInk, true)]
-		+ SVerticalBox::Slot().AutoHeight()[Text(KbuToFString(Pack.GetTeam(Crews[1].Team).shortName) + TEXT(" 수비"), 15, Soft)]);
+		+ SVerticalBox::Slot().AutoHeight()[Text(KbuToFString(Pack.GetTeam(Crews[Def].Team).shortName) + TEXT(" 수비"), 15, Soft)]);
 	Put(792, 912, SNew(SBox).WidthOverride(336).HeightOverride(82)[Deed(TEXT("경기 시작"), [this] { Session->EndIntro(); }, true, true)]);
 	return Board;
 }
@@ -9393,6 +9396,7 @@ TSharedRef<SWidget> SKbuUi::Commentary()
 #include "KbuClubGame.inl"
 #include "KbuClubLeague.inl"
 #include "KbuClubEvent.inl"
+#include "KbuClubShowdown.inl"
 #include "KbuClubProgram.inl"
 #include "KbuClubMarket.inl"
 #include "KbuClubFront.inl"

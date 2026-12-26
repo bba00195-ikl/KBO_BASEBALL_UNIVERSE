@@ -695,6 +695,22 @@ void AKbuDirector::SetLight(bool bNight, int32 Sky)
 	Sun->SetShadowAmount(bClear ? 0.90f : 0.82f);
 	Sun->SetCastShadows(!bNight && Sky == 0);
 	Sun->ContactShadowLength = bClear ? 0.03f : 0.0f; // 의자 다리, 계단 모서리처럼 작은 것의 그림자
+	const bool bJamsilNight = bNight && Stadium && Stadium->ModelKind() == 1;
+	if (bJamsilNight)
+	{
+		// 도시만 약한 달빛을 받는다. 밤하늘은 별도 모형에 그린다.
+		Sun->bAtmosphereSunLight = false;
+		Sun->SetLightingChannels(false, true, false);
+		Sun->SetRelativeRotation(FRotator(-38.0, 110.0, 0.0));
+		Sun->SetLightColor(FLinearColor(.56f, .72f, 1.f));
+		Sun->SetIntensity(.065f);
+	}
+	else if (!Sun->bAtmosphereSunLight)
+	{
+		Sun->bAtmosphereSunLight = true;
+		Sun->SetLightingChannels(true, true, false);
+		Sun->SetLightColor(FLinearColor(1.f, .975f, .94f));
+	}
 	Sun->MarkRenderStateDirty();
 	Flood->SetIntensity(bHall ? 7.0f : bNight ? 6.5f : Sky == 2 ? 1.5f : 0.0f);
 	Flood->SetCastShadows(bNight);
@@ -741,7 +757,7 @@ void AKbuDirector::SetLight(bool bNight, int32 Sky)
 		Camera->PostProcessSettings.AmbientOcclusionIntensity = 0.95f;
 		Camera->PostProcessSettings.bOverride_AmbientOcclusionRadius = bClear || bHall;
 		Camera->PostProcessSettings.AmbientOcclusionRadius = 120.0f;
-		Camera->PostProcessSettings.BloomIntensity = bHall ? 0.8f : 0.35f; // 지붕의 긴 조명이 번진다
+		Camera->PostProcessSettings.BloomIntensity = bHall ? 0.8f : bJamsilNight ? 0.55f : 0.35f; // 지붕의 긴 조명이 번진다
 		Camera->PostProcessSettings.FilmToe = bClear ? 0.45f : 0.42f;
 		Camera->PostProcessSettings.ColorSaturation = bClear ? FVector4(1.04, 1.04, 1.04, 1.0) : FVector4(1.0, 1.0, 1.0, 1.0);
 	}
@@ -752,6 +768,11 @@ void AKbuDirector::SetLight(bool bNight, int32 Sky)
 		Ambient->SetIntensity(bSajikDay ? 5.0f : 2.8f);
 		Ambient->SetLightColor(bClear ? FLinearColor(1.0f, 0.94f, 0.86f) : FLinearColor::White); // 좌석과 흙에서 되비친 따뜻한 빛이 섞여 그늘이 파랗게 치우치지 않는다
 		Ambient->SetLowerHemisphereColor(FLinearColor(Bounce, Bounce * 1.04f, Bounce * 0.86f));
+		if (bJamsilNight) // 밤하늘에서 잡힌 갈색 빛이 도시를 붉게 물들인다. 차갑고 약하게 바꾼다
+		{
+			Ambient->SetIntensity(1.0f);
+			Ambient->SetLightColor(FLinearColor(0.50f, 0.76f, 1.0f));
+		}
 	}
 }
 

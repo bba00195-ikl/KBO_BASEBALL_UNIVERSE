@@ -6,7 +6,7 @@
 #include "HAL/PlatformMisc.h"
 #include "ImageCore.h"
 #include "ImageUtils.h"
-#include "KbuSession.h"
+#include "KbuLineupData.h"
 #include "Math/RandomStream.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -27,7 +27,7 @@
 #include <filesystem>
 
 // 실제 구장 전광판의 타순 화면을 따라 그린 것. 양옆 두 팀 타순, 가운데 지금 타자, 아래 투구 띠와 이닝 점수
-namespace
+namespace KbuLineup
 {
 using namespace kbu::match;
 using kbu::PlayerId;
@@ -292,102 +292,91 @@ FString Outcome(const PlateAppearanceEndData& E)
 	}
 }
 
-// 지금까지 나온 이벤트를 한 번 훑어 둔 것 (이벤트 수가 바뀔 때만 다시 센다)
-struct FTally
+void FTally::Update(const UKbuSession* Session)
 {
-	const void* Key = nullptr;
-	size_t Seen = size_t(-1);
-	int32 Runs[2][12] = {};
-	int32 R[2] = {}, H[2] = {}, E[2] = {}, B[2] = {};
-	PlayerId Order[2][9];
-	Position Spot[2][9] = {};
-	PlayerId Arm[2];                          // 팀마다 지금(마지막) 투수
-	int32 T[2] = {}, Balls[2] = {}, Strikes[2] = {}, K[2] = {}; // 그 투수의 투구 수·볼·스트라이크·삼진
-	int32 Next[2] = {};                        // 다음에 나올 타순 (0~8)
-	int32 Pitches = 0;
-	double Kmh = 0.0;
-	TMap<uint32, TArray<FString>> Today;
-
-	void Update(const UKbuSession* Session)
+	const FKbuReplay* Stage = Session->Stage();
+	const void* NewKey = Stage;
+	const size_t Count = Stage ? Stage->ShownEvents().size() : 0;
+	if (NewKey == Key && Count == Seen)
 	{
-		const FKbuReplay* Stage = Session->Stage();
-		const void* NewKey = Stage;
-		const size_t Count = Stage ? Stage->ShownEvents().size() : 0;
-		if (NewKey == Key && Count == Seen)
+		return;
+	}
+	*this = FTally();
+	Key = NewKey;
+	Seen = Count;
+	if (!Stage)
+	{
+		return;
+	}
+	int32 Fielding = 1;
+	for (const GameEvent& Ev : Stage->ShownEvents())
+	{
+		const int32 Bat = Ev.snap.half == Half::Top ? 0 : 1;
+		Fielding = 1 - Bat;
+		if (const auto* L = std::get_if<LineupData>(&Ev.data))
 		{
-			return;
+			for (int32 I = 0; I < 9; ++I)
+			{
+				Order[L->team][I] = L->order[I];
+				Spot[L->team][I] = L->positions[I];
+			}
+			Arm[L->team] = L->pitcher;
 		}
-		*this = FTally();
-		Key = NewKey;
-		Seen = Count;
-		if (!Stage)
+		else if (const auto* Sub = std::get_if<SubstitutionData>(&Ev.data))
 		{
-			return;
+			if (Sub->battingSlot >= 0 && Sub->battingSlot < 9)
+			{
+				Order[Sub->team][Sub->battingSlot] = Sub->in;
+				Spot[Sub->team][Sub->battingSlot] = Sub->position;
+			}
+			if (Sub->position == Position::Pitcher && Sub->in != Arm[Sub->team])
+			{
+				Arm[Sub->team] = Sub->in;
+				T[Sub->team] = Balls[Sub->team] = Strikes[Sub->team] = K[Sub->team] = 0;
+			}
 		}
-		PlayerId Throwing;
-		int32 Fielding = 1;
-		for (const GameEvent& Ev : Stage->ShownEvents())
+		else if (const auto* Pitch = std::get_if<PitchThrownData>(&Ev.data))
 		{
-			const int32 Bat = Ev.snap.half == Half::Top ? 0 : 1;
-			Fielding = 1 - Bat;
-			if (const auto* L = std::get_if<LineupData>(&Ev.data))
+			if (Pitch->pitcher != Arm[Fielding])
 			{
-				for (int32 I = 0; I < 9; ++I)
-				{
-					Order[L->team][I] = L->order[I];
-					Spot[L->team][I] = L->positions[I];
-				}
-				Arm[L->team] = L->pitcher;
+				Arm[Fielding] = Pitch->pitcher;
+				T[Fielding] = Balls[Fielding] = Strikes[Fielding] = K[Fielding] = 0;
 			}
-			else if (const auto* Sub = std::get_if<SubstitutionData>(&Ev.data))
+			LastThrower = Pitch->pitcher;
+			Decision = INDEX_NONE;
+			++T[Fielding];
+			++Pitches;
+			Kmh = Pitch->speedKmh;
+		}
+		else if (const auto* Call = std::get_if<PitchResultData>(&Ev.data))
+		{
+			(Call->call == PitchCall::Ball || Call->call == PitchCall::HitByPitch ? Balls : Strikes)[Fielding]++;
+		}
+		else if (const auto* End = std::get_if<PlateAppearanceEndData>(&Ev.data))
+		{
+			Decision = IsHit(End->result) ? 0 : End->result == PaResult::ReachedOnError ? 1 : End->result == PaResult::FieldersChoice ? 2 : INDEX_NONE;
+			H[Bat] += IsHit(End->result) ? 1 : 0;
+			B[Bat] += End->result == PaResult::Walk || End->result == PaResult::IntentionalWalk ? 1 : 0;
+			E[Fielding] += End->result == PaResult::ReachedOnError ? 1 : 0;
+			K[Fielding] += End->result == PaResult::Strikeout ? 1 : 0;
+			Today.FindOrAdd(End->batter.value).Add(Outcome(*End));
+			for (int32 I = 0; I < 9; ++I)
 			{
-				if (Sub->battingSlot >= 0 && Sub->battingSlot < 9)
-				{
-					Order[Sub->team][Sub->battingSlot] = Sub->in;
-					Spot[Sub->team][Sub->battingSlot] = Sub->position;
-				}
-				if (Sub->position == Position::Pitcher && Sub->in != Arm[Sub->team])
-				{
-					Arm[Sub->team] = Sub->in;
-					T[Sub->team] = Balls[Sub->team] = Strikes[Sub->team] = K[Sub->team] = 0;
-				}
+				Next[Bat] = Order[Bat][I] == End->batter ? (I + 1) % 9 : Next[Bat];
 			}
-			else if (const auto* Pitch = std::get_if<PitchThrownData>(&Ev.data))
+		}
+		if (Ev.type == EventType::Run && Ev.snap.inning >= 1)
+		{
+			if (Runs[Bat].Num() < Ev.snap.inning)
 			{
-				if (Pitch->pitcher != Arm[Fielding])
-				{
-					Arm[Fielding] = Pitch->pitcher;
-					T[Fielding] = Balls[Fielding] = Strikes[Fielding] = K[Fielding] = 0;
-				}
-				Throwing = Pitch->pitcher;
-				++T[Fielding];
-				++Pitches;
-				Kmh = Pitch->speedKmh;
+				Runs[Bat].SetNumZeroed(Ev.snap.inning);
 			}
-			else if (const auto* Call = std::get_if<PitchResultData>(&Ev.data))
-			{
-				(Call->call == PitchCall::Ball || Call->call == PitchCall::HitByPitch ? Balls : Strikes)[Fielding]++;
-			}
-			else if (const auto* End = std::get_if<PlateAppearanceEndData>(&Ev.data))
-			{
-				H[Bat] += IsHit(End->result) ? 1 : 0;
-				B[Bat] += End->result == PaResult::Walk || End->result == PaResult::IntentionalWalk ? 1 : 0;
-				E[Fielding] += End->result == PaResult::ReachedOnError ? 1 : 0;
-				K[Fielding] += End->result == PaResult::Strikeout ? 1 : 0;
-				Today.FindOrAdd(End->batter.value).Add(Outcome(*End));
-				for (int32 I = 0; I < 9; ++I)
-				{
-					Next[Bat] = Order[Bat][I] == End->batter ? (I + 1) % 9 : Next[Bat];
-				}
-			}
-			if (Ev.type == EventType::Run && Ev.snap.inning >= 1)
-			{
-				Runs[Bat][FMath::Min(Ev.snap.inning, 12) - 1]++;
-				R[Bat]++;
-			}
+			Runs[Bat][Ev.snap.inning - 1]++;
+			LastColumn[Bat] += Ev.snap.inning >= 12 ? 1 : 0;
+			R[Bat]++;
 		}
 	}
-};
+}
 
 // 올 시즌 기록. 구단 운영 중이면 게임 안 시즌, 아니면(또는 아직 없으면) 가장 최근 실제 시즌
 kbu::universe::CareerLine Season(UKbuSession* Session, PlayerId Id, bool bPitching)
@@ -443,6 +432,7 @@ FString Rate(double V) // .286
 
 TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook& Look)
 {
+	using namespace KbuLineup;
 	const TSharedRef<FTally> Tally = MakeShared<FTally>();
 	auto Now = [Session, Tally]() -> const FTally&
 	{
@@ -700,11 +690,6 @@ TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook
 
 	// 이닝 점수 줄
 	auto Short = [Session, TeamOf](int32 Team) { return Session->Match() && TeamOf(Team).IsValid() ? KbuToFString(Session->Match()->Pack().GetTeam(TeamOf(Team)).shortName) : FString(); };
-	auto Reached = [Board](int32 Team, int32 Inning)
-	{
-		const FKbuBoard B = Board();
-		return B.Inning > Inning + 1 || (B.Inning == Inning + 1 && (Team == 0 || !B.bTop));
-	};
 	auto ScoreRow = [&](int32 Team, bool bWide) -> TSharedRef<SWidget>
 	{
 		const int32 Size = bWide ? 38 : 30;
@@ -712,7 +697,12 @@ TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook
 		Out->AddSlot().AutoWidth()[SNew(SBox).WidthOverride(bWide ? 120.0f : 86.0f).VAlign(VAlign_Center)[Text([Short, Team] { return Short(Team); }, Hangul(bWide ? 32 : 26), Look.Ink)]];
 		for (int32 I = 0; I < 12; ++I)
 		{
-			Out->AddSlot().FillWidth(1.0f)[Num([Now, Reached, Team, I] { return Reached(Team, I) ? FString::FromInt(Now().Runs[Team][I]) : FString(); }, Size, Look.Ink)];
+			Out->AddSlot().FillWidth(1.0f)[Num([Now, Board, Team, I]
+			{
+				const FTally& T = Now();
+				const int32 Runs = I == 11 ? T.LastColumn[Team] : T.Runs[Team].IsValidIndex(I) ? T.Runs[Team][I] : 0;
+				return Reached(Board(), Team, I + 1) ? FString::FromInt(Runs) : FString();
+			}, Size, Look.Ink)];
 		}
 		Out->AddSlot().AutoWidth().Padding(bWide ? 12 : 6, 0, 0, 0)[SNew(SBox).WidthOverride(bWide ? 64.0f : 48.0f)[Num([Now, Team] { return FString::FromInt(Now().R[Team]); }, Size, Look.Gold)]];
 		for (int32 K = 0; K < 3; ++K)

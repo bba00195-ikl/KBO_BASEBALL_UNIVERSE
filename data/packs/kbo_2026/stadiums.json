@@ -11,27 +11,47 @@
     {
      "angleDeg": -45,
      "distanceCm": 10000,
-     "heightCm": 260
+     "heightCm": 270
+    },
+    {
+     "angleDeg": -33.75,
+     "distanceCm": 11030,
+     "heightCm": 270
     },
     {
      "angleDeg": -22.5,
-     "distanceCm": 11300,
-     "heightCm": 260
+     "distanceCm": 11850,
+     "heightCm": 270
+    },
+    {
+     "angleDeg": -11.25,
+     "distanceCm": 12340,
+     "heightCm": 270
     },
     {
      "angleDeg": 0,
      "distanceCm": 12500,
-     "heightCm": 260
+     "heightCm": 270
+    },
+    {
+     "angleDeg": 11.25,
+     "distanceCm": 12340,
+     "heightCm": 270
     },
     {
      "angleDeg": 22.5,
-     "distanceCm": 11300,
-     "heightCm": 260
+     "distanceCm": 11850,
+     "heightCm": 270
+    },
+    {
+     "angleDeg": 33.75,
+     "distanceCm": 11030,
+     "heightCm": 270
     },
     {
      "angleDeg": 45,
      "distanceCm": 10000,
-     "heightCm": 260
+     "heightCm": 270
     }
    ],
    "monthlyTempC": [

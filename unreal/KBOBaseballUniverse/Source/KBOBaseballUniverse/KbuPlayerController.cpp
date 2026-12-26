@@ -488,6 +488,10 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			{FVector(2300.0, 300.0, 750.0), FVector(1150.0, 4300.0, 420.0), 78.0},   // 1루 더그아웃·불펜·응원단상
 			{FVector(1500.0, 250.0, 420.0), FVector(-2600.0, -60.0, 640.0), 72.0},   // 포수 뒤 관중석
 			{FVector(-2450.0, 0.0, 1300.0), FVector(-700.0, 0.0, 0.0), 70.0},        // 홈 뒤 잔디의 로고
+			{FVector(1037.8, -1736.1, 165.0), FVector(220.1, -3111.3, 152.0), 62.0}, // 3루 더그아웃
+			{FVector(1037.8, 1736.1, 165.0), FVector(220.1, 3111.3, 152.0), 62.0}, // 1루 더그아웃
+			{FVector(8600.0, 0.0, 2300.0), FVector(14060.0, 0.0, 2940.0), 36.0}, // 전광판 위 깃발
+			{FVector(755.7, 3218.1, 163.0), FVector(-50.4, 3253.1, 122.0), 87.0}, // 1루 더그아웃 안
 		}, { // New잠실(올림픽주경기장 임시 구장). 1·2·4 는 공사 사진과 비슷한 자리 (북쪽 하늘, 남쪽 멀리, 바로 위)
 			{FVector(-18000.0, 6500.0, 18500.0), FVector(14500.0, -4500.0, 0.0), 70.0},
 			{FVector(86000.0, 9000.0, 21000.0), FVector(5000.0, -1000.0, 0.0), 62.0},
@@ -602,7 +606,7 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 		}};
 		const TActorIterator<AKbuStadium> Park(GetWorld());
 		const int32 Kind = Park ? Park->ModelKind() : 0;
-		const auto& Seat = Seats[FMath::Max(Kind, 1) - 1][FMath::Clamp(Tour, 1, Kind == 8 ? 14 : Kind == 9 ? 13 : Kind == 10 ? 12 : Kind == 4 ? 13 : Kind == 7 ? 11 : Kind == 5 ? 9 : 10) - 1];
+		const auto& Seat = Seats[FMath::Max(Kind, 1) - 1][FMath::Clamp(Tour, 1, Kind <= 1 || Kind == 8 ? 14 : Kind == 9 ? 13 : Kind == 10 ? 12 : Kind == 4 ? 13 : Kind == 7 ? 11 : Kind == 5 ? 9 : 10) - 1];
 		Shot = 101;
 		From = Seat.From;
 		To = Seat.To;

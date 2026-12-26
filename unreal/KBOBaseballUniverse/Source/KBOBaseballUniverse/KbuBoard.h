@@ -57,3 +57,7 @@ struct FKbuBoardLook
 
 // 양옆 두 팀 타순(위치·기록), 가운데 지금 타자, 아래 투구 띠와 이닝 점수 (사직 등)
 TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook& Look);
+
+enum class EKbuJamsilHome : uint8 { Other, Twins, Bears };
+EKbuJamsilHome KbuJamsilHome(const UKbuSession* Session);
+TSharedRef<SWidget> MakeKbuJamsilBoard(UKbuSession* Session, EKbuJamsilHome Home);

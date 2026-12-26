@@ -103,18 +103,23 @@ void AKbuHud::DrawPitches(const UKbuSession& Session)
 			continue;
 		}
 		const auto& D = std::get<PitchThrownData>(Log[I].data);
-		FLinearColor Color(0.6f, 0.6f, 0.6f, 0.8f);
+		FLinearColor Color(0.0f, 0.0f, 0.0f, 0.0f);
+		bool bCalled = false; // 판정 전의 공은 그리지 않는다 (다음 공의 자리를 미리 보여 주게 된다)
 		for (std::size_t K = I + 1; K < Log.size() && Log[K].type != EventType::PitchThrown; ++K)
 		{
 			if (Log[K].type == EventType::PitchResult)
 			{
 				const PitchCall Call = std::get<PitchResultData>(Log[K].data).call;
+				bCalled = true;
 				Color = Call == PitchCall::Ball || Call == PitchCall::HitByPitch ? FLinearColor(0.25f, 0.8f, 0.35f, 0.85f)
 					: Call == PitchCall::InPlay									 ? FLinearColor(0.3f, 0.55f, 1.0f, 0.85f)
 																				 : FLinearColor(1.0f, 0.65f, 0.1f, 0.85f);
 			}
 		}
-		Ring(FVector2D(D.plateX, D.plateZ), 3.7, Color, 2.0f * Canvas->SizeY / 1080.0f);
+		if (bCalled)
+		{
+			Ring(FVector2D(D.plateX, D.plateZ), 3.7, Color, 2.0f * Canvas->SizeY / 1080.0f);
+		}
 	}
 }
 
@@ -127,8 +132,11 @@ void AKbuHud::DrawHUD()
 		return;
 	}
 	DrawTrail(*Session);
-	DrawPitches(*Session);
 	const auto Hands = Session->Input();
+	if (Hands && !Session->Replaying() && Hands->Prompt().bZone) // 존이 보일 때만. 구경할 때는 오른쪽 아래 투구 위치판에 나온다
+	{
+		DrawPitches(*Session);
+	}
 	if (!Hands || Session->Replaying())
 	{
 		return;

@@ -42,6 +42,7 @@ rough = mel.create_material_expression(base, unreal.MaterialExpressionConstant, 
 rough.set_editor_property("r", 0.55)
 mel.connect_material_property(l2, "", unreal.MaterialProperty.MP_BASE_COLOR)
 mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+base.set_editor_property("two_sided", True)   # 그물 틈으로 안쪽 면도 보인다
 mel.recompile_material(base)
 lib.save_loaded_asset(base)
 

@@ -1,11 +1,11 @@
 """포지션별 글러브 모형을 만든다 (블렌더 배경 실행). tools/human/build.ps1 이 부른다.
 
-  blender -b --factory-startup --python glove.py -- <J.json 또는 마네킹 fbx> <참고 그림 png> <출력 폴더> [8방향 사진 폴더]
+  blender -b --factory-startup --python glove.py -- <J.json, 마네킹 fbx 또는 사람 모형 fbx(SKM_KbuHuman, 실제 손에 맞춤)> <참고 그림 png> <출력 폴더> [8방향 사진 폴더]
 
 참고 그림: 글러브 5개(투수·포수·1루·내야·외야)를 윗줄은 손바닥 쪽, 아랫줄은 손등 쪽으로 찍은 한 장 (흰 바탕, 상표 없음).
 만드는 법: 앞모습 윤곽 → 가장자리에서의 거리로 두툼하게 부풀림(둥근 테두리) → 그림의 어두운 홈을 살짝 파냄 →
 손가락·엄지를 손바닥 쪽으로 굽혀 오목하게, 주머니를 누름 → 앞은 손바닥 그림, 뒤는 손등 그림을 입힌다.
-글러브는 왼손(hand_l) 기본 자세 자리에 놓인 채로 내보낸다. 게임은 hand_l 뼈 기준으로 바꿔 붙이고,
+글러브는 왼손 기본 자세 자리(몸 메시를 주면 실제 손, 아니면 hand_l 뼈)에 놓인 채로 내보낸다. 게임은 hand_l 뼈 기준으로 바꿔 붙이고,
 왼손 투수는 좌우를 뒤집어 hand_r 에 붙인다. 글러브 낀 손의 손가락 뼈는 게임에서 숨긴다.
 """
 import json
@@ -20,7 +20,9 @@ from mathutils import Matrix, Vector
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 SRC, REF, OUT = ARGS[0], ARGS[1], ARGS[2]
 PREVIEW = ARGS[3] if len(ARGS) > 3 else ""
-SCALE = 1.1   # 중계 화면에서 잘 보이게 실제보다 조금 크게 (공은 1.5배)
+# 포지션별 크기 배율: 더쇼 26 처럼 내야·투수 글러브는 손 길이의 약 1.3배(얼굴보다 조금 작게), 1루·외야는 조금 더 길게
+SCALE = {"Pitcher": 1.0, "Catcher": 1.0, "First": 1.05, "Infield": 1.0, "Outfield": 1.05}
+BELOW = 0.025  # 글러브 입구가 손목 접히는 자리보다 아래(팔 쪽)로 내려오는 길이 (세운 높이 0.27m 기준)
 
 # 이름, (참고 그림 번호, 칸, 칸 수), 세운 높이(m), 테두리 둥근 반지름, 손가락 굽힘, 엄지 굽힘, 주머니 깊이
 # 포수·1루 미트는 두 번째 그림: KBO 에서 많이 쓰는 모양 (포수는 일본식 둥글고 두툼한 미트, 1루는 길고 위가 넓은 미트)
@@ -42,24 +44,49 @@ def active(o):
 
 def joints():
     if SRC.endswith(".json"):
-        return {k: Vector(v) for k, v in json.load(open(SRC)).items()}
+        return {k: Vector(v) for k, v in json.load(open(SRC)).items()}, None
     bpy.ops.import_scene.fbx(filepath=SRC)
     arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
     J = {b.name: arm.matrix_world @ b.head_local for b in arm.data.bones}
-    for o in list(bpy.data.objects):
-        bpy.data.objects.remove(o)
-    return J
+    body = next((o for o in bpy.data.objects if o.type == "MESH" and "hand_l" in o.vertex_groups), None)
+    mesh_hand = measure(body, J) if body else None
+    J = {k: v.copy() for k, v in J.items()}
+    bpy.ops.wm.read_factory_settings(use_empty=True)   # 가져온 것을 모두 비운다
+    return J, mesh_hand
+
+
+def measure(body, J):
+    """몸 메시에서 왼손(hand_l 가중치가 큰 꼭짓점)의 실제 손목·손가락·엄지 방향을 잰다.
+    사람 몸은 팔 방향만 마네킹에 맞추고 길이는 사람 그대로라 손 뼈 자리와 실제 손이 다르다 (손목이 14cm 쯤 떨어짐)."""
+    g = body.vertex_groups["hand_l"].index
+    pts = []
+    for v in body.data.vertices:
+        if sum(x.weight for x in v.groups if x.group == g) > 0.5:
+            pts.append(tuple(body.matrix_world @ v.co))
+    P = np.array(pts)
+    c = P.mean(0)
+    _, _, vt = np.linalg.svd(P - c)
+    f = vt[0] if (c - np.array(J["lowerarm_l"])) @ vt[0] > 0 else -vt[0]     # 팔꿈치에서 멀어지는 쪽이 손가락
+    pr = (P - c) @ f
+    wrist = P[pr < pr.min() + 0.012].mean(0)                                  # 손 가중치가 시작되는 띠 = 손목 접히는 자리
+    sb = np.array(J["index_01_l"] - J["pinky_01_l"])
+    s = vt[1] if vt[1] @ sb > 0 else -vt[1]                                   # 엄지 쪽은 손 뼈의 검지-새끼 방향과 같은 쪽
+    print("KBU glove hand: wrist %s, length %.3f" % (np.round(wrist, 3), pr.max() - pr.min()), flush=True)
+    return Vector(wrist), Vector(f), Vector(s)
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-J = joints()
+J, MESH_HAND = joints()
 # 손 좌표: f 손가락 쪽, s 엄지 쪽, n 손바닥이 보는 쪽 (왼손은 f × s = 손바닥)
-H = J["hand_l"]
-F = (J["middle_01_l"] - H).normalized()
-S = J["index_01_l"] - J["pinky_01_l"]
+if MESH_HAND:   # 몸 메시가 있으면 실제 손에 맞춘다 (게임은 손 뼈에 붙이므로 손 뼈와 함께 움직인다)
+    H, F, S = MESH_HAND
+else:           # 뼈 자리만 있으면 손 뼈 기준
+    H = J["hand_l"]
+    F = (J["middle_01_l"] - H).normalized()
+    S = J["index_01_l"] - J["pinky_01_l"]
 S = (S - S.dot(F) * F).normalized()
 N = F.cross(S)
-HAND = Matrix.Translation(H) @ Matrix((F, S, N)).transposed().to_4x4() @ Matrix.Scale(SCALE, 4)
+HAND = Matrix.Translation(H) @ Matrix((F, S, N)).transposed().to_4x4()
 
 # ---------- 참고 그림 ----------
 PICS = []
@@ -92,7 +119,8 @@ def flood(m, y, x, lab, cur):
     return pts
 
 
-def mask_of(c):
+def mask_of(c, holes=True):
+    """holes: 흰 바탕이 보이는 그물 틈을 구멍으로 남긴다 (포수 미트는 흰 가죽이라 끈다)"""
     mx, mn = c.max(2), c.min(2)
     glove = (mx - mn > 0.12) | (mx < 0.35)          # 가죽은 채도가 높고 끈은 어둡다. 흰 바탕·옅은 그림자는 뺀다
     h, w = glove.shape
@@ -119,7 +147,11 @@ def mask_of(c):
                 pts = flood(out, y, x, lab, cur)
                 edge = any(a in (0, h - 1) or b in (0, w - 1) for a, b in pts)
                 lum = np.array([c[a, b].mean() for a, b in pts[::7]]) if not edge else None
-                if not edge and (lum.mean() < 0.985 or len(pts) < 0.0003 * h * w):   # 가죽(그늘진 색)이거나 아주 작은 반사는 메우고, 흰 바탕이 보이는 틈은 남긴다
+                if edge:
+                    continue
+                sat = np.array([c[a, b].max() - c[a, b].min() for a, b in pts[::7]])
+                gap = lum.mean() > 0.8 and sat.mean() < 0.1     # 밝고 색이 없는 틈 = 그물 사이로 보이는 흰 바탕 (조금 그늘져도)
+                if len(pts) < 0.0003 * h * w or not (gap if holes else lum.mean() >= 0.985):   # 가죽(그늘진 색)이나 아주 작은 반사는 메우고, 흰 바탕이 보이는 틈은 남긴다
                     for a, b in pts:
                         m[a, b] = True
     return m
@@ -237,7 +269,8 @@ def bbox(m):
 
 def build(name, k, height, R, curl_f, curl_t, depth):
     front, back = cell(k, 0), cell(k, 1)
-    mf, mb = mask_of(front), mask_of(back)
+    web = name != "Catcher"
+    mf, mb = mask_of(front, web), mask_of(back, web)
     st = 2                                         # 2픽셀마다 점 하나
     inside = mf[::st, ::st]
     gh, gw = inside.shape
@@ -268,7 +301,7 @@ def build(name, k, height, R, curl_f, curl_t, depth):
     hb = prof * 0.95 - dm / R * groove_b / 0.3 * 0.005
     hb += 0.02 * np.exp(-(((fy1 - yy) * mpp - 0.07 * height / 0.27) / (0.07 * height / 0.27)) ** 2) * (dm / R)   # 손등·손목 쪽은 손이 들어가 두툼하다
     # 손 좌표: 위 → f, 그림 오른쪽 → -s (손바닥 쪽에서 본 왼손은 엄지가 왼쪽)
-    f = (fy1 - yy) * mpp - 0.05 * height / 0.27
+    f = (fy1 - yy) * mpp - BELOW * height / 0.27
     s = -(xx - xc) * mpp
     # 오목하게: 손가락 쪽은 위로 갈수록, 엄지(+s) 쪽과 새끼 쪽은 바깥으로 갈수록 손바닥 쪽으로 굽는다
     half = (s[inside].max() - s[inside].min()) / 2
@@ -277,7 +310,10 @@ def build(name, k, height, R, curl_f, curl_t, depth):
     pocket = depth * np.exp(-(((f - pc[0]) / (0.07 * height / 0.27)) ** 2 + ((s - pc[1]) / (0.05 * half / 0.1)) ** 2))
     mid = bend - pocket
     # 메시: 앞 점·뒤 점, 가장자리 점은 함께 쓴다
-    edge = inside & ~(np.roll(inside, 1, 0) & np.roll(inside, -1, 0) & np.roll(inside, 1, 1) & np.roll(inside, -1, 1))
+    full = inside.copy()                           # 대각선 이웃까지 모두 안쪽이어야 속 점이다 (아니면 앞·뒤 사이에 틈이 생긴다)
+    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+        full &= np.roll(np.roll(inside, dy, 0), dx, 1)
+    edge = inside & ~full
     idf = -np.ones((gh, gw), np.int64)
     idb = -np.ones((gh, gw), np.int64)
     th, tw = front.shape[0], front.shape[1]
@@ -420,7 +456,7 @@ def build(name, k, height, R, curl_f, curl_t, depth):
         for y in ys:
             z = V[rowf[y], 2]
             f0 = V[rowf[y][0], 0]
-            r = int(round(sy1 - (f0 + 0.05 * height / 0.27) / mps))
+            r = int(round(sy1 - (f0 + BELOW * height / 0.27) / mps))
             row = ms[np.clip(r, 0, ms.shape[0] - 1)]
             xs = np.nonzero(row)[0]
             if len(xs) < 2 or z.max() - z.min() < 1e-4:
@@ -510,12 +546,12 @@ def build(name, k, height, R, curl_f, curl_t, depth):
         for poly in me.polygons:
             for li in poly.loop_indices:
                 co = me.vertices[me.loops[li].vertex_index].co
-                row = sy1_ - (co.x + 0.05 * height / 0.27) / mps_
+                row = sy1_ - (co.x + BELOW * height / 0.27) / mps_
                 colx = (co.z - off_) / mps_
                 uv3.data[li].uv = (colx / SW, 1 - row / SH)
         stex = bpy.data.images.new("T_Glove%sS" % name, SW, SH)
         sat = np.ones((SH, SW, 4), np.float32)
-        sat[:, :, :3] = fill_out(simg, sm_)
+        sat[:, :, :3] = fill_out(simg, mask_of(simg, web) & sm_ if web else sm_)   # 그물 틈의 흰 바탕은 둘레 가죽색으로
         stex.pixels = sat[::-1].ravel()
         stex.filepath_raw = "%s/T_Glove%sS.png" % (OUT, name)
         stex.file_format = "PNG"
@@ -583,7 +619,7 @@ def build(name, k, height, R, curl_f, curl_t, depth):
         nt.links.new(mix2.outputs[2], bsdf.inputs["Base Color"])
     bsdf.inputs["Roughness"].default_value = 0.5
     me.materials.append(mat)
-    ob.matrix_world = HAND
+    ob.matrix_world = HAND @ Matrix.Scale(SCALE[name], 4)
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     bpy.ops.object.shade_smooth()
     print("KBU glove %s faces %d mpp %.5f" % (name, len(ob.data.polygons), mpp), flush=True)
@@ -660,7 +696,10 @@ if PREVIEW:
 
 # 언리얼은 센티미터: 사람 모형과 같은 방식으로 100배 키워 하나씩 내보낸다
 bpy.context.scene.unit_settings.scale_length = 0.01
+# 기준점(원점)은 손목: 게임이 선수 체격대로 늘려도 글러브가 손목에서 밀리지 않는다 (KbuDirector.cpp 의 Wrist 와 같은 자리)
 for ob in made:
+    flip = Vector((-1 if ob.name.endswith("L") else 1, 1, 1))
+    ob.data.transform(Matrix.Translation(-Vector((H.x * flip.x, H.y, H.z))))
     active(ob)
     ob.scale = (100, 100, 100)
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)

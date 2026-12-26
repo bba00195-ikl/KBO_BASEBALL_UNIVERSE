@@ -302,7 +302,7 @@ elif PARK == "Landers":                          # 잎: 오려 낸 그림, 앞�
     lib.save_loaded_asset(leaf)
 
 
-def photo(name, path):
+def photo(name, path, lit=False):
     """사진 한 장을 그대로 입힌 재질. 셰이더를 만들어야 해서 처음 한 번은 materials 단계에서 부른다"""
     t = unreal.AssetImportTask()
     t.filename, t.destination_path, t.destination_name = path, ROOT + "/Textures", "T_" + name
@@ -313,13 +313,19 @@ def photo(name, path):
     image.set_editor_property("never_stream", True)
     lib.save_loaded_asset(image)
     if lib.does_asset_exist(f"{ROOT}/Materials/M_{name}"):
-        return lib.load_asset(f"{ROOT}/Materials/M_{name}")
-    m = new_material("M_" + name)
+        m = lib.load_asset(f"{ROOT}/Materials/M_{name}")
+        if not lit or "Glow" in [str(k) for k in mel.get_scalar_parameter_names(m)]:
+            return m
+        mel.delete_all_material_expressions(m)
+    else:
+        m = new_material("M_" + name)
     g = Graph(m)
     s = g.tex("Photo", "T_" + name, g.node("TextureCoordinate"), unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
     g.out(g.op("Multiply", s, g.const(0.85), "RGB"), P.MP_BASE_COLOR)
     g.out(g.const(0.88), P.MP_ROUGHNESS)
     g.out(g.const(0.2), P.MP_SPECULAR)
+    if lit:   # 밤에 켜지는 광고판
+        g.out(g.op("Multiply", s, g.scalar("Glow", 0.0), "RGB"), P.MP_EMISSIVE_COLOR)
     mel.recompile_material(m)
     lib.save_loaded_asset(m)
     return m
@@ -384,6 +390,9 @@ if PARK == "Daegu":
         lib.save_loaded_asset(leaf)
 
 leafy = None
+ads = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sajik_ads.png")   # 실제 광고. 상표라 저장소에는 없다
+if PARK == "Sajik" and os.path.exists(ads):
+    ads = photo("SajAds", ads, True)
 if PARK == "Sajik":   # 잎이 그려진 판: 잎 모양대로 오려 내고, 빛이 조금 비쳐 나온다
     if not lib.does_asset_exist(f"{ROOT}/Textures/T_SajLeaf") or os.environ.get("KBU_STADIUM_STEP") != "materials":
         bring(["T_SajLeaf.png"], ROOT + "/Textures")
@@ -441,7 +450,7 @@ OF = dict(truss="metal", fascia="metal", kbo_red="paint", kbo_dark="paint", kbo_
 OF.update({"sw" + k[3:]: v for k, v in list(OF.items()) if re.match("lan(?!e$)", k)}, swlawn="grass", swteal="paint", swwood="paint", swbrick="concrete", swroofb="metal", swscreen="paint", swneon="paint", swtenta="cloth", swtentb="cloth", swtentc="cloth", swkta="paint", swktb="paint", swswap="paint")
 OF.update({"dj" + k[2:]: v for k, v in list(OF.items()) if k.startswith("sw")}, djglassd="glass", djglassb="glass", djcanopy="metal", djcanopyb="metal", djsteel2="metal", djsilver="metal", djframe="metal", djpath="dirt", djroad="road", djdeck="concrete", djroofl="concrete", djsidewalk="concrete", djhill="grass", djhillb="grass", djhillc="paint")
 OF.update({"sajcar" + k: "plastic" for k in ("white", "silver", "gray", "black", "navy", "blue", "red", "yellow", "green", "tyre", "lamp", "tail", "plate")}, sajcarglass="glass", sajcarhub="metal")
-OF.update({"saj" + k: v for k, v in dict(trunk="dirt", truss="paint", gold="paint", mint="paint", orange="cloth", violet="paint", maroon="paint", pad="cloth", green="paint", track="dirt", wall="concrete", navy="paint", red="paint", rubber="paint", rim="concrete", stage="concrete", plush="cloth", pool="metal", gym="metal", gymroof="metal", shell="cloth", deck="concrete",
+OF.update({"saj" + k: v for k, v in dict(khaki="cloth", wina="glass", winb="glass", winc="glass", edge="concrete", crown="concrete", sodium="paint", neonr="paint", neonw="paint", neonb="paint", neong="paint", head="paint", tail="paint", night="glass", room="paint", tower="paint", pine="paint", trunk="dirt", truss="paint", gold="paint", mint="paint", orange="cloth", violet="paint", maroon="paint", pad="cloth", green="paint", track="dirt", wall="concrete", navy="paint", red="paint", rubber="paint", rim="concrete", stage="concrete", plush="cloth", pool="metal", gym="metal", gymroof="metal", shell="cloth", deck="concrete",
                                          asphalt="road", wood="grass", far="grass", city="road", clay="dirt", apt="concrete", aptb="concrete", aptc="concrete", rooftop="concrete", roofgray="concrete", brick="concrete", glass="glass",
                                          lime="concrete", soffit="concrete", soffit2="concrete", fin="concrete", cream="concrete", creamwall="concrete", stone="concrete", brickpave="concrete", sky="paint", bronze="metal", blue="paint", woodbrown="paint", tarp="cloth", conc="concrete", step="concrete", cedar="grass", tan="concrete", dug="metal", gap="concrete", aisle="concrete", table="paint", board="paint", dirt="dirt", grassl="grass", grassr="grass", frame="paint", clock="paint").items()})
 
@@ -937,7 +946,9 @@ def daegu_material(key, color):
 
 def sajik_material(key, color):
     """사직야구장에만 있는 표면. 값이 따로 없으면 종류의 기본값"""
-    if key == "sajlogo":   # 잔디에 칠한 페인트
+    if key == "sajads":   # 광고 그림
+        return ads
+    if key in ("sajlogo", "sajpaint"):   # 잔디에 칠한 페인트
         return instance(key, base_world, color, "grass", Specular=0.15, MacroAmount=0.12, FarAmount=0.2, MidAmount=0.10, DetailAmount=0.7)
     if key.startswith("sajleaf"):
         return instance(key, leafy, color)
@@ -948,6 +959,8 @@ def sajik_material(key, color):
     if key == "sajworn":   # 마운드 둘레의 닳은 잔디
         return instance(key, base_world, color, "grass", Specular=0.15, MacroAmount=0.3, FarAmount=0.3, MidAmount=0.4, DetailAmount=1.0)
     extra = {}
+    if key in ("sajsign", "sajclock", "sajbeacon", "sajroom"):   # [2026-10-07 사진] 밤에 불이 들어오는 전광판 위 글자와 시계
+        extra.update(Glow={"sajsign": 0.55, "sajclock": 0.9, "sajroom": 0.5}.get(key, 3.0), MacroAmount=0.0, DetailAmount=0.1)
     if key in ("sajpool", "sajgym", "sajgymroof", "sajshell", "sajseam"):   # 큰 지붕과 벽: 하늘이 거울처럼 비치지 않는다
         extra.update(Metallic=0.0, Specular=0.2, Roughness=0.75, MacroAmount=0.12)
     if key in ("sajasphalt", "sajcity", "sajwood", "sajfar", "sajclay"):

@@ -763,6 +763,55 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 					Part->CreateDynamicMaterialInstance(Index)->SetScalarParameterValue(TEXT("Glow"), 1.2f);
 				}
 			}
+			if (bSajik && bNight) // [2026년 야간경기 사진] 조명탑이 하얗게 번지고, 창과 간판과 가로등이 켜지고, 체육관과 주경기장 지붕은 구장 빛을 받아 은은하게 보인다
+			{
+				struct FLit
+				{
+					const TCHAR* Key;
+					float Glow;
+					FLinearColor Color; // 검정이면 낮의 색 그대로
+				};
+				static const FLit Lit[] = {
+					{TEXT("lamp"), 150.0f, FLinearColor(0.93f, 0.97f, 1.0f)}, {TEXT("window"), 0.02f, FLinearColor::Black},
+					{TEXT("sajwina"), 0.85f, FLinearColor(1.0f, 0.60f, 0.24f)}, {TEXT("sajwinb"), 0.80f, FLinearColor(0.82f, 0.92f, 1.0f)}, {TEXT("sajwinc"), 0.45f, FLinearColor(1.0f, 0.62f, 0.32f)},
+					{TEXT("sajedge"), 1.6f, FLinearColor(1.0f, 0.36f, 0.05f)}, {TEXT("sajcrown"), 1.0f, FLinearColor(1.0f, 0.74f, 0.44f)}, {TEXT("sajsodium"), 90.0f, FLinearColor(1.0f, 0.42f, 0.08f)},
+					{TEXT("sajneonr"), 2.0f, FLinearColor(1.0f, 0.02f, 0.02f)}, {TEXT("sajneonw"), 1.9f, FLinearColor(0.95f, 0.97f, 1.0f)}, {TEXT("sajneonb"), 2.8f, FLinearColor(0.08f, 0.28f, 1.0f)}, {TEXT("sajneong"), 1.9f, FLinearColor(0.10f, 0.95f, 0.45f)},
+					{TEXT("sajhead"), 40.0f, FLinearColor(1.0f, 0.95f, 0.84f)}, {TEXT("sajtail"), 25.0f, FLinearColor(1.0f, 0.03f, 0.02f)},
+					{TEXT("sajsign"), 1.3f, FLinearColor(1.0f, 0.012f, 0.02f)}, {TEXT("sajclock"), 1.8f, FLinearColor::Black}, {TEXT("sajbeacon"), 14.0f, FLinearColor(1.0f, 0.05f, 0.03f)}, {TEXT("sajads"), 0.45f, FLinearColor::Black}};
+				static const FLit Dim[] = { // 구장 밖에만: 새어 나온 빛에 드러나는 벽과 지붕과 땅
+					{TEXT("sajgym"), 0.17f, FLinearColor(0.50f, 0.56f, 0.66f)}, {TEXT("sajgymroof"), 0.16f, FLinearColor(0.20f, 0.30f, 0.46f)}, {TEXT("sajseam"), 0.09f, FLinearColor::Black}, {TEXT("sajpool"), 0.22f, FLinearColor::Black}, {TEXT("sajshell"), 0.17f, FLinearColor(0.62f, 0.72f, 0.92f)}, {TEXT("sajdeck"), 0.025f, FLinearColor::Black},
+					{TEXT("sajapt"), 0.05f, FLinearColor(0.32f, 0.38f, 0.50f)}, {TEXT("sajaptb"), 0.05f, FLinearColor(0.30f, 0.37f, 0.50f)}, {TEXT("sajaptc"), 0.05f, FLinearColor(0.35f, 0.39f, 0.48f)}, {TEXT("sajcore"), 0.035f, FLinearColor::Black}, {TEXT("sajbrick"), 0.03f, FLinearColor::Black},
+					{TEXT("sajrooftop"), 0.02f, FLinearColor::Black}, {TEXT("sajroofgray"), 0.025f, FLinearColor::Black}, {TEXT("sajasphalt"), 0.035f, FLinearColor::Black}, {TEXT("sajcity"), 0.02f, FLinearColor::Black}, {TEXT("paving"), 0.05f, FLinearColor::Black}, {TEXT("lawn"), 0.02f, FLinearColor::Black}, {TEXT("sajclay"), 0.006f, FLinearColor::Black}};
+				const TArray<FName> Slots = Part->GetMaterialSlotNames();
+				const auto Turn = [&](const FLit& L)
+				{
+					for (int32 Index = 0; Index < Slots.Num(); ++Index)
+					{
+						FString Key = Slots[Index].ToString(), Rest;
+						if (!Key.Split(TEXT("_"), &Key, &Rest) || Key != L.Key)
+						{
+							continue;
+						}
+						auto* Look = Part->CreateDynamicMaterialInstance(Index);
+						Look->SetScalarParameterValue(TEXT("Glow"), L.Glow);
+						if (L.Color != FLinearColor::Black)
+						{
+							Look->SetVectorParameterValue(TEXT("Color"), L.Color);
+						}
+					}
+				};
+				for (const auto& L : Lit)
+				{
+					Turn(L);
+				}
+				if (bOutside)
+				{
+					for (const auto& L : Dim)
+					{
+						Turn(L);
+					}
+				}
+			}
 			Part->RegisterComponent();
 		}
 	}
@@ -889,6 +938,22 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		for (const auto& T : SajikTrees) // 산비탈에도 있어 땅 높이가 따로 있다
 		{
 			AddTree(T, T[3] * 100.0, *FString::Printf(TEXT("SM_SajTree%d 0"), T[4]));
+		}
+		if (bNight) // 가로등 불빛: 길바닥과 정문 광장. 그림자는 없다
+		{
+			for (const auto& L : SajikLamps)
+			{
+				auto* Bulb = NewObject<UPointLightComponent>(this);
+				Bulb->SetupAttachment(RootComponent);
+				Bulb->SetRelativeLocation(FVector(L[0] * 10.0, L[1] * 10.0, L[2] * 10.0 - 40.0));
+				Bulb->SetIntensityUnits(ELightUnits::Candelas);
+				Bulb->SetIntensity(L[3] == 1 ? 230.0f : 260.0f);
+				Bulb->SetLightColor(L[3] == 1 ? FLinearColor(0.90f, 0.95f, 1.0f) : FLinearColor(1.0f, 0.58f, 0.24f));
+				Bulb->SetAttenuationRadius(2400.0f);
+				Bulb->SetCastShadows(false);
+				Bulb->SetLightingChannels(false, true, false); // 구장 밖만
+				Bulb->RegisterComponent();
+			}
 		}
 		for (const auto& T : SajikCars)
 		{

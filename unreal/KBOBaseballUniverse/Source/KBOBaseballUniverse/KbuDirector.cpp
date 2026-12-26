@@ -732,6 +732,17 @@ void AKbuDirector::SetLight(bool bNight, int32 Sky)
 			Fill->SetIntensity(Fill->Intensity * 1.6f);
 		}
 	}
+	const bool bSajikNight = Stadium && Stadium->IsSajik() && bNight;
+	if (bSajikNight) // [2026년 야간경기 사진] 새까맣지 않은 짙은 남색 하늘
+	{
+		Flood->SetIntensity(8.2f); // 사진의 환한 잔디
+		Sun->SetIntensity(900.0f);
+		Air->SetSkyLuminanceFactor(FLinearColor(0.12f, 0.55f, 2.6f)); // 노을의 붉은 기를 뺀다
+		if (auto* Cloud = FindComponentByClass<UVolumetricCloudComponent>())
+		{
+			Cloud->SetVisibility(false);
+		}
+	}
 	Effects->SetRain(Sky == 2);
 	const APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
 	if (auto* Camera = Viewer && Viewer->GetViewTarget() ? Viewer->GetViewTarget()->FindComponentByClass<UCameraComponent>() : nullptr) // 맑은 늦은 오후: 그늘과 양지의 차이를 살린다
@@ -741,7 +752,7 @@ void AKbuDirector::SetLight(bool bNight, int32 Sky)
 		Camera->PostProcessSettings.AmbientOcclusionIntensity = 0.95f;
 		Camera->PostProcessSettings.bOverride_AmbientOcclusionRadius = bClear || bHall;
 		Camera->PostProcessSettings.AmbientOcclusionRadius = 120.0f;
-		Camera->PostProcessSettings.BloomIntensity = bHall ? 0.8f : 0.35f; // 지붕의 긴 조명이 번진다
+		Camera->PostProcessSettings.BloomIntensity = bHall || bSajikNight ? 0.8f : 0.35f; // 지붕의 긴 조명과 밤의 조명탑이 번진다
 		Camera->PostProcessSettings.FilmToe = bClear ? 0.45f : 0.42f;
 		Camera->PostProcessSettings.ColorSaturation = bClear ? FVector4(1.04, 1.04, 1.04, 1.0) : FVector4(1.0, 1.0, 1.0, 1.0);
 	}

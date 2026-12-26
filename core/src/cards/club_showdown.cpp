@@ -158,7 +158,7 @@ Opponent ShowdownOpponent(const Catalog& catalog, const ShowdownDef& def, int st
         }
     }
     o.full &= slot == 9;
-    // 투수: 그 관문 보스가 선발, 나머지는 OVR 순으로 선발진·불펜
+    // 투수: 그 관문 보스가 선발, 나머지 선발진은 SP, 불펜은 RP·CP 부터 (저마다 OVR 순)
     const std::size_t st = static_cast<std::size_t>(std::clamp(stage, 0, static_cast<int>(def.stages.size()) - 1));
     std::vector<const Card*> staff;
     for (const Card* c : arms) {
@@ -166,6 +166,13 @@ Opponent ShowdownOpponent(const Catalog& catalog, const ShowdownDef& def, int st
             staff.insert(staff.begin(), c);
         } else {
             staff.push_back(c);
+        }
+    }
+    if (!staff.empty()) {
+        std::stable_partition(staff.begin() + 1, staff.end(), [](const Card* c) { return c->Starts(); });
+        const auto extra = std::find_if(staff.begin() + 1, staff.end(), [](const Card* c) { return !c->Starts(); });
+        if (extra - staff.begin() > 5) { // 선발진에 못 든 SP 는 불펜 투수 뒤로
+            std::rotate(staff.begin() + 5, extra, staff.end());
         }
     }
     for (std::size_t i = 0; i < staff.size(); ++i) {

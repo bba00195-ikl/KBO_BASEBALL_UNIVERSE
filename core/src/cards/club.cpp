@@ -67,7 +67,8 @@ Tier TierOf(std::string_view s)
 // 수비 자리를 채우기 어려운 순서
 constexpr std::array<const char*, 8> kScarce = {"C", "SS", "2B", "CF", "3B", "RF", "LF", "1B"};
 
-bool Starter(const Card& c) { return c.stamina >= kStarterStamina; }
+// 선발로 돌리기 좋은 정도: 0 SP, 1 체력이 되는 불펜, 2 나머지
+int StartRank(const Card& c) { return c.Starts() ? 0 : c.stamina >= kStarterStamina ? 1 : 2; }
 
 } // namespace
 
@@ -256,8 +257,20 @@ Result<Club> StartClub(const Catalog& catalog, std::string_view orgTeamId, std::
             Take(*it);
         }
     }
-    while (Count(true) < 13 && std::count_if(chosen.begin(), chosen.end(), [](const Card* c) { return c->pitcher && Starter(*c); }) < 5) {
-        const auto it = std::find_if(pool.begin(), pool.end(), [](const Card* c) { return c->pitcher && Starter(*c); });
+    // SP 가 모자란 구단은 체력이 되는 불펜 투수로 채운다
+    for (const int rank : {0, 1}) {
+        auto Fits = [rank](const Card* c) { return c->pitcher && StartRank(*c) <= rank; };
+        while (Count(true) < 13 && std::count_if(chosen.begin(), chosen.end(), Fits) < 5) {
+            const auto it = std::find_if(pool.begin(), pool.end(), Fits);
+            if (it == pool.end()) {
+                break;
+            }
+            Take(*it);
+        }
+    }
+    // 남은 투수 자리는 불펜(RP·CP)부터
+    while (Count(true) < 13) {
+        const auto it = std::find_if(pool.begin(), pool.end(), [](const Card* c) { return c->Relieves(); });
         if (it == pool.end()) {
             break;
         }
@@ -361,30 +374,28 @@ Lineup AutoLineup(const Catalog& catalog, const Club& club)
         }
     }
     std::vector<const Card*> starters;
-    for (const Card* c : arms) {
-        if (Starter(*c) && starters.size() < 5 && !used.contains(Player(c))) {
-            used.insert(Player(c));
-            starters.push_back(c);
-        }
-    }
-    for (const Card* c : arms) { // 선발이 모자라면 남은 투수로
-        if (starters.size() < 5 && !used.contains(Player(c))) {
-            used.insert(Player(c));
-            starters.push_back(c);
+    for (const int rank : {0, 1, 2}) { // SP 먼저, 모자라면 체력이 되는 불펜, 그래도 모자라면 남은 투수
+        for (const Card* c : arms) {
+            if (StartRank(*c) == rank && starters.size() < 5 && !used.contains(Player(c))) {
+                used.insert(Player(c));
+                starters.push_back(c);
+            }
         }
     }
     for (std::size_t i = 0; i < starters.size(); ++i) {
         out.rotation[i] = starters[i]->id;
     }
     // 불펜 자리: 0 롱릴리프(체력 높은 투수), 1~4 중간, 5·6 셋업, 7 마무리(OVR 가장 높은 투수)
+    // RP 와 CP 는 가리지 않고 OVR 순. 남은 SP 는 불펜 투수가 모자랄 때만 뒤에 붙인다
     std::vector<const Card*> pen;
-    for (const Card* c : arms) {
-        if (pen.size() < out.bullpen.size() && !used.contains(Player(c))) {
-            used.insert(Player(c));
-            pen.push_back(c);
+    for (const bool starter : {false, true}) {
+        for (const Card* c : arms) {
+            if (c->Starts() == starter && pen.size() < out.bullpen.size() && !used.contains(Player(c))) {
+                used.insert(Player(c));
+                pen.push_back(c);
+            }
         }
     }
-    std::stable_sort(pen.begin(), pen.end(), [](const Card* x, const Card* y) { return x->ovr > y->ovr; });
     std::vector<const Card*> rest(pen.begin() + std::min<std::size_t>(pen.size(), 3), pen.end());
     std::stable_sort(rest.begin(), rest.end(), [](const Card* x, const Card* y) { return x->stamina > y->stamina; });
     std::size_t r = 0;

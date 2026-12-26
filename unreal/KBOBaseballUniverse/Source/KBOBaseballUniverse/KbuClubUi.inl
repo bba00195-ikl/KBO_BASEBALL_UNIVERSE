@@ -47,7 +47,7 @@ struct FClubCard
 
 FString ClubPosKo(const FString& P)
 {
-	static const TMap<FString, FString> Names = {{TEXT("P"), TEXT("투수")}, {TEXT("C"), TEXT("포수")}, {TEXT("1B"), TEXT("1루수")}, {TEXT("2B"), TEXT("2루수")}, {TEXT("3B"), TEXT("3루수")}, {TEXT("SS"), TEXT("유격수")},
+	static const TMap<FString, FString> Names = {{TEXT("P"), TEXT("투수")}, {TEXT("SP"), TEXT("선발 투수")}, {TEXT("RP"), TEXT("중간 투수")}, {TEXT("CP"), TEXT("마무리 투수")}, {TEXT("C"), TEXT("포수")}, {TEXT("1B"), TEXT("1루수")}, {TEXT("2B"), TEXT("2루수")}, {TEXT("3B"), TEXT("3루수")}, {TEXT("SS"), TEXT("유격수")},
 		{TEXT("LF"), TEXT("좌익수")}, {TEXT("CF"), TEXT("중견수")}, {TEXT("RF"), TEXT("우익수")}, {TEXT("DH"), TEXT("지명타자")}};
 	const FString* Found = Names.Find(P);
 	return Found ? *Found : P;
@@ -56,7 +56,7 @@ FString ClubPosKo(const FString& P)
 // 0 전체, 1 투수, 2 포수, 3 내야, 4 외야, 5 지명
 int32 ClubPosGroup(const FString& P)
 {
-	if (P == TEXT("P")) { return 1; }
+	if (P == TEXT("P") || P == TEXT("SP") || P == TEXT("RP") || P == TEXT("CP")) { return 1; }
 	if (P == TEXT("C")) { return 2; }
 	if (P == TEXT("1B") || P == TEXT("2B") || P == TEXT("3B") || P == TEXT("SS")) { return 3; }
 	if (P == TEXT("LF") || P == TEXT("CF") || P == TEXT("RF")) { return 4; }
@@ -200,6 +200,10 @@ const TArray<FClubCard>& ClubAll()
 			Card.Team = C->GetStringField(TEXT("teamId"));
 			Card.Org = C->GetStringField(TEXT("orgTeamId"));
 			Card.Pos = C->GetStringField(TEXT("primaryPosition"));
+			if (FString Role; C->TryGetStringField(TEXT("pitcherRole"), Role) && !Role.IsEmpty())
+			{
+				Card.Pos = Role; // 투수는 P 대신 SP·RP·CP
+			}
 			Card.Hand = C->GetStringField(TEXT("handKo"));
 			Card.Ovr = static_cast<int32>(C->GetNumberField(TEXT("ovr")));
 			Card.Season = static_cast<int32>(C->GetNumberField(TEXT("season")));

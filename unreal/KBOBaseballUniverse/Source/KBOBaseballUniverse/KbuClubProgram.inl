@@ -166,7 +166,7 @@ TSharedRef<SWidget> SKbuUi::ClubPrizeLook(const kbu::cards::Prize& P, const FStr
 		if (const kbu::cards::Card* C = ClubRun().Cat->Find(P.card))
 		{
 			Name = KbuToFString(C->nameKo);
-			Sub = FString::Printf(TEXT("%s %s · OVR %d · %s"), *ClubSeriesKo(*C), ClubTierKo[static_cast<int32>(C->tier)], C->ovr, *ClubPosKo(KbuToFString(C->primaryPosition)));
+			Sub = FString::Printf(TEXT("%s %s · OVR %d · %s"), *ClubSeriesKo(*C), ClubTierKo[static_cast<int32>(C->tier)], C->ovr, *ClubPosKo(KbuToFString(C->Spot())));
 		}
 	}
 	else if (!P.pack.empty())

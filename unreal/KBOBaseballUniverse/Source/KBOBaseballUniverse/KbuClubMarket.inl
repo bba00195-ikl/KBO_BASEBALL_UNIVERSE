@@ -22,7 +22,7 @@ bool ClubMarketKeep(const FClubCard& C, int32 Tier, int32 Pos, int32 Team)
 	{
 		const bool bIn = C.Pos == TEXT("1B") || C.Pos == TEXT("2B") || C.Pos == TEXT("3B") || C.Pos == TEXT("SS");
 		const bool bOut = C.Pos == TEXT("LF") || C.Pos == TEXT("CF") || C.Pos == TEXT("RF") || C.Pos == TEXT("DH");
-		const FString G = C.Pos == TEXT("P") ? TEXT("P") : C.Pos == TEXT("C") ? TEXT("C") : bIn ? TEXT("IF") : bOut ? TEXT("OF") : TEXT("");
+		const FString G = C.bPitcher ? TEXT("P") : C.Pos == TEXT("C") ? TEXT("C") : bIn ? TEXT("IF") : bOut ? TEXT("OF") : TEXT("");
 		if (G != PosGroups[Pos])
 		{
 			return false;

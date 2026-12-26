@@ -236,10 +236,11 @@ Opponent MakeOpponentIf(const Catalog& catalog, std::string_view orgTeamId, doub
             full &= Pick(bats, [](const Card&) { return true; }, want - 6.0) != nullptr;
         }
         for (int i = 0; i < 5; ++i) {
-            full &= Pick(arms, [](const Card& c) { return c.stamina >= kStarterStamina; }, want) != nullptr;
+            const Card* sp = Pick(arms, [](const Card& c) { return c.Starts(); }, want);
+            full &= (sp != nullptr ? sp : Pick(arms, [](const Card& c) { return c.stamina >= kStarterStamina; }, want)) != nullptr;
         }
         for (int i = 0; i < 8; ++i) {
-            full &= Pick(arms, [](const Card& c) { return c.stamina < kStarterStamina; }, i < 4 ? want : want - 6.0) != nullptr;
+            full &= Pick(arms, [](const Card& c) { return c.Relieves(); }, i < 4 ? want : want - 6.0) != nullptr;
         }
         if (!full) {
             if (round == 0) {

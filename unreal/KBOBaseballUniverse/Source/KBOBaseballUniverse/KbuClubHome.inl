@@ -209,9 +209,9 @@ int32 ClubFit(const kbu::cards::Card& C, const kbu::cards::Lineup& L, int32 S)
 	}
 	if (S < 19)
 	{
-		return !C.pitcher ? 2 : C.stamina >= kbu::cards::kStarterStamina ? 0 : 1;
+		return !C.pitcher ? 2 : C.Starts() ? 0 : 1;
 	}
-	return C.pitcher ? 0 : 2;
+	return !C.pitcher ? 2 : C.Relieves() ? 0 : 1; // 불펜은 RP·CP 를 가리지 않는다
 }
 
 const TCHAR* const ClubFitMark[] = {TEXT("●"), TEXT("○"), TEXT("▲")};
@@ -965,7 +965,7 @@ TSharedRef<SWidget> SKbuUi::ClubSlotLook(int32 Slot)
 	}
 	const FClubCard& F = ClubAll()[Index];
 	const int32 Fit = ClubFit(*C, R.Mine->lineup, Slot);
-	const FString FitKo = Fit == 0 ? FString(TEXT("이 자리에 잘 맞습니다")) : Fit == 1 ? (Slot >= 14 && Slot < 19 ? FString(TEXT("체력이 낮아 선발로는 오래 못 던집니다")) : FString(TEXT("할 수 있는 자리입니다"))) : FString(TEXT("맞지 않는 자리라 감점이 있습니다"));
+	const FString FitKo = Fit == 0 ? FString(TEXT("이 자리에 잘 맞습니다")) : Fit == 1 ? (Slot >= 14 && Slot < 19 ? FString(TEXT("불펜 투수라 선발로는 오래 못 던집니다")) : FString(TEXT("할 수 있는 자리입니다"))) : FString(TEXT("맞지 않는 자리라 감점이 있습니다"));
 	TSharedRef<SVerticalBox> Info = SNew(SVerticalBox);
 	Info->AddSlot().AutoHeight()[Text(ClubSlotName(Slot) + TEXT(" · ") + ClubSlotKind(R.Mine->lineup, Slot), 15, KbuDim, true)];
 	Info->AddSlot().AutoHeight().Padding(0, 4, 0, 0)[Cut(F.Name, 32, KbuInk, true)];
@@ -980,7 +980,7 @@ TSharedRef<SWidget> SKbuUi::ClubSlotLook(int32 Slot)
 	}
 	Info->AddSlot().AutoHeight().Padding(0, 10, 0, 6)[SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(104)[Text(C->pitcher ? TEXT("체력") : TEXT("수비 자리"), 17, KbuDim)]]
-		+ SHorizontalBox::Slot().FillWidth(1.0f)[Wrap(C->pitcher ? FString::Printf(TEXT("%d (선발은 %d 이상)"), C->stamina, kbu::cards::kStarterStamina) : Places_.IsEmpty() ? FString(TEXT("지명타자만")) : Places_, 17, KbuInk, true)]];
+		+ SHorizontalBox::Slot().FillWidth(1.0f)[Wrap(C->pitcher ? FString::Printf(TEXT("%d · %s"), C->stamina, *ClubPosKo(KbuToFString(C->Spot()))) : Places_.IsEmpty() ? FString(TEXT("지명타자만")) : Places_, 17, KbuInk, true)]];
 	for (int32 K = 0; K < FMath::Min(F.Skills.Num(), 5); ++K)
 	{
 		Info->AddSlot().AutoHeight()[ClubMeter(F.Skills[K].Key, F.Skills[K].Value)];
@@ -1013,7 +1013,7 @@ TSharedRef<SWidget> SKbuUi::ClubSlotLook(int32 Slot)
 		const int32 At = ClubWhereIs(L, O.id);
 		Others->AddSlot().AutoHeight().Padding(0, 0, 0, 4)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(0xF1F4F7)).Padding(FMargin(12, 7))[SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(24)[Text(ClubFitMark[Fit_], 15, Hex(ClubFitColor[Fit_]), true)]]
-			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[Cut(KbuToFString(O.nameKo) + TEXT("  ") + KbuToFString(O.primaryPosition) + (At != INDEX_NONE ? TEXT(" · 지금 ") + ClubSlotName(At) : FString(TEXT(" · 편성 밖"))), 16, KbuInk, true)]
+			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[Cut(KbuToFString(O.nameKo) + TEXT("  ") + KbuToFString(O.Spot()) + (At != INDEX_NONE ? TEXT(" · 지금 ") + ClubSlotName(At) : FString(TEXT(" · 편성 밖"))), 16, KbuInk, true)]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8, 0, 0, 0)[SNew(SBox).WidthOverride(90).HAlign(HAlign_Right)[Text(FMath::Abs(Gap) < 0.05 ? FString(TEXT("팀 ±0.0")) : FString::Printf(TEXT("팀 %s%.1f"), Gap > 0 ? TEXT("+") : TEXT("-"), FMath::Abs(Gap)), 15, Gap > 0.05 ? Hex(ClubFitColor[0]) : Gap < -0.05 ? Hex(0xC8193C) : KbuDim, true)]]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12, 0, 0, 0)[SNew(SBox).WidthOverride(34).HAlign(HAlign_Right)[Text(FString::FromInt(O.ovr), 20, KbuInk, true)]]]];
 	}
@@ -1042,7 +1042,7 @@ TSharedRef<SWidget> SKbuUi::ClubSlotBrief(int32 Slot, const FString& With)
 	}
 	const FClubCard& F = ClubAll()[Index];
 	const int32 Fit = ClubFit(*C, R.Mine->lineup, Slot);
-	const FString FitKo = Fit == 0 ? FString(TEXT("이 자리에 잘 맞습니다")) : Fit == 1 ? (Slot >= 14 && Slot < 19 ? FString(TEXT("체력이 낮아 오래 못 던집니다")) : FString(TEXT("할 수 있는 자리입니다"))) : FString(TEXT("맞지 않는 자리라 감점이 있습니다"));
+	const FString FitKo = Fit == 0 ? FString(TEXT("이 자리에 잘 맞습니다")) : Fit == 1 ? (Slot >= 14 && Slot < 19 ? FString(TEXT("불펜 투수라 오래 못 던집니다")) : FString(TEXT("할 수 있는 자리입니다"))) : FString(TEXT("맞지 않는 자리라 감점이 있습니다"));
 	const bool bVersus = !With.IsEmpty() && Was && WasIndex != INDEX_NONE;
 	TSharedRef<SVerticalBox> Info = SNew(SVerticalBox);
 	Info->AddSlot().AutoHeight()[Cut(bVersus ? FString::Printf(TEXT("%s에 넣으면 · 지금 %s"), *ClubSlotName(Slot), *KbuToFString(Was->nameKo)) : FString::Printf(TEXT("%s · %s"), *ClubSlotName(Slot), *F.SeriesKo), 16, bVersus ? Hex(KbuNavy) : Hex(0x5B6878), true)];
@@ -1222,7 +1222,7 @@ TSharedRef<SWidget> SKbuUi::ClubTeamPage()
 			Frame->GetMetaData<FKbuPick>()->Tall = Step + 4.0f;
 			Rows.Add(SNew(SBox).Padding(FMargin(0, 0, 0, 8))[Frame]);
 		}
-		const FString NowKo = NowCard ? FString::Printf(TEXT("지금 %s · %s · OVR %d"), *KbuToFString(NowCard->nameKo), *KbuToFString(NowCard->primaryPosition), NowCard->ovr) : FString(TEXT("지금 비어 있음"));
+		const FString NowKo = NowCard ? FString::Printf(TEXT("지금 %s · %s · OVR %d"), *KbuToFString(NowCard->nameKo), *KbuToFString(NowCard->Spot()), NowCard->ovr) : FString(TEXT("지금 비어 있음"));
 		return ClubPanel(SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("선수 교체"), 16, Hex(0x5B6878), true)]
 			+ SVerticalBox::Slot().AutoHeight()[Cut(FString::Printf(TEXT("%s · %s"), *ClubSlotName(ClubEdit), *ClubSlotKind(Mine.lineup, ClubEdit)), 34, KbuInk, true)]
@@ -1337,13 +1337,13 @@ TSharedRef<SWidget> SKbuUi::ClubTeamPage()
 		for (int32 K = 0; K < 5; ++K)
 		{
 			const kbu::cards::Card* C = Cat.Find(Mine.lineup.rotation[K]);
-			Starters->AddSlot().FillWidth(1.0f).HAlign(HAlign_Center)[Spot_(14 + K, 236.0f, FString::Printf(TEXT("%d선발"), K + 1), C ? FString::Printf(TEXT("체력 %d"), C->stamina) : FString())];
+			Starters->AddSlot().FillWidth(1.0f).HAlign(HAlign_Center)[Spot_(14 + K, 236.0f, FString::Printf(TEXT("%d선발"), K + 1), C ? FString::Printf(TEXT("%s · 체력 %d"), *KbuToFString(C->Spot()), C->stamina) : FString())];
 		}
 		TSharedRef<SHorizontalBox> Pen = SNew(SHorizontalBox);
 		for (int32 K = 0; K < 8; ++K)
 		{
 			const kbu::cards::Card* C = Cat.Find(Mine.lineup.bullpen[K]);
-			Pen->AddSlot().FillWidth(1.0f).HAlign(HAlign_Center)[Spot_(19 + K, 150.0f, ClubPenRole[K], C ? FString::Printf(TEXT("체력 %d"), C->stamina) : FString())];
+			Pen->AddSlot().FillWidth(1.0f).HAlign(HAlign_Center)[Spot_(19 + K, 150.0f, ClubPenRole[K], C ? FString::Printf(TEXT("%s · 체력 %d"), *KbuToFString(C->Spot()), C->stamina) : FString())];
 		}
 		auto Band_ = [](const TCHAR* Name, const TCHAR* Note)
 		{
@@ -1352,9 +1352,9 @@ TSharedRef<SWidget> SKbuUi::ClubTeamPage()
 				+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Bottom).Padding(16, 0, 0, 3)[Text(Note, 15, Hex(0x3A4656), true)];
 		};
 		Stage_ = SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight()[Band_(TEXT("선발 투수"), TEXT("다섯 명이 차례로 나섭니다 · 체력 45 이상이 선발에 맞습니다"))]
+			+ SVerticalBox::Slot().AutoHeight()[Band_(TEXT("선발 투수"), TEXT("다섯 명이 차례로 나섭니다 · SP 카드가 선발에 맞습니다"))]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 12, 0, 20)[Starters]
-			+ SVerticalBox::Slot().AutoHeight()[Band_(TEXT("불펜"), TEXT("롱릴리프 · 중간 넷 · 셋업 둘 · 마무리"))]
+			+ SVerticalBox::Slot().AutoHeight()[Band_(TEXT("불펜"), TEXT("롱릴리프 · 중간 넷 · 셋업 둘 · 마무리 · RP와 CP는 어느 자리든 맞습니다"))]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 12, 0, 0)[Pen];
 		Right = bEditing ? Swaps() : SidePanel(false);
 	}
@@ -1394,7 +1394,7 @@ TSharedRef<SWidget> SKbuUi::ClubTeamPage()
 				const bool bCount = K < Count;
 				Sum += bCount && C ? C->ovr : 0;
 				Lines->AddSlot().AutoHeight()[SNew(SBox).HeightOverride(30)[SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[Cut(C ? KbuToFString(C->nameKo) + TEXT("  ") + KbuToFString(C->primaryPosition) : FString(TEXT("비어 있음")), 16, bCount ? KbuInk : KbuDim, bCount)]
+					+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[Cut(C ? KbuToFString(C->nameKo) + TEXT("  ") + KbuToFString(C->Spot()) : FString(TEXT("비어 있음")), 16, bCount ? KbuInk : KbuDim, bCount)]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Text(C ? FString::FromInt(C->ovr) : FString(TEXT("-")), 17, bCount ? KbuInk : KbuDim, true)]]];
 			}
 			return SNew(SVerticalBox)

@@ -56,6 +56,10 @@ struct Card
     std::vector<std::pair<std::string, int>> arsenal; // 구종 키와 숙련도
 
     bool CanPlay(std::string_view pos) const;
+    bool Starts() const { return pitcher && pitcherRole == "SP"; }    // 선발 투수
+    bool Relieves() const { return pitcher && pitcherRole != "SP"; } // 불펜 투수 (RP·CP 를 가리지 않는다)
+    // 화면에 쓰는 자리: 투수는 SP·RP·CP, 야수는 주 포지션
+    const std::string& Spot() const { return pitcher && !pitcherRole.empty() ? pitcherRole : primaryPosition; }
 };
 
 class Catalog
@@ -75,7 +79,7 @@ private:
 // 시작 코인 (초기안, docs/31 §8): 상점에서 일반 팩 몇 개를 바로 사 볼 수 있을 만큼
 inline constexpr std::int64_t kStartCoins = 5000;
 
-// 선발 투수로 쓸 수 있는 체력 (실제 2026 선발들은 47~63)
+// SP 카드가 모자랄 때 선발로 돌릴 수 있는 체력 (실제 2026 선발들은 47~63)
 inline constexpr int kStarterStamina = 45;
 
 // 27명: 타자 선발 9(지명 포함) · 후보 5, 투수 선발 5 · 불펜 8 (docs/31 §6)

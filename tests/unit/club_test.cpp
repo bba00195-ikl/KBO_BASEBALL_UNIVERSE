@@ -2,6 +2,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <filesystem>
 
 namespace {
@@ -53,8 +54,16 @@ TEST(Cards_Start, EveryClubGetsAPlayableTeam)
         EXPECT_EQ(special, 5) << team;
         const auto issues = CheckLineup(Cards(), club.Value());
         EXPECT_TRUE(issues.empty()) << team << ": " << (issues.empty() ? "" : issues.front());
-        for (const std::string& id : club.Value().lineup.rotation) { // 선발 다섯은 모두 선발 체력
-            EXPECT_GE(Cards().Find(id)->stamina, kStarterStamina) << team << " " << Cards().Find(id)->nameKo;
+        for (const std::string& id : club.Value().lineup.rotation) { // 선발 다섯은 SP, 모자라면 선발 체력이 되는 투수
+            const Card* c = Cards().Find(id);
+            EXPECT_TRUE(c->Starts() || c->stamina >= kStarterStamina) << team << " " << c->nameKo;
+        }
+        for (const std::string& id : club.Value().lineup.bullpen) { // 불펜에 SP 가 있으면 선발 다섯은 모두 SP
+            if (Cards().Find(id)->Starts()) {
+                for (const std::string& sp : club.Value().lineup.rotation) {
+                    EXPECT_TRUE(Cards().Find(sp)->Starts()) << team << " " << Cards().Find(sp)->nameKo;
+                }
+            }
         }
         const double score = TeamScore(Cards(), club.Value().lineup);
         EXPECT_GT(score, 50.0) << team;
@@ -70,6 +79,47 @@ TEST(Cards_Start, SameSeedSameTeam)
     ASSERT_TRUE(a.Ok() && b.Ok() && c.Ok());
     EXPECT_EQ(a.Value().owned, b.Value().owned);
     EXPECT_NE(a.Value().owned, c.Value().owned);
+}
+
+// 자동 편성: 선발은 SP, 불펜은 RP·CP 를 가리지 않고 OVR 순 (사용자 결정 2026-12-26)
+TEST(Cards_Lineup, PitcherRoles)
+{
+    int sp = 0;
+    for (const Card& c : Cards().Cards()) {
+        EXPECT_EQ(c.pitcher, !c.pitcherRole.empty()) << c.id;
+        EXPECT_NE(c.Spot(), "P") << c.id;
+        sp += c.Starts() ? 1 : 0;
+    }
+    EXPECT_GE(sp, 90);
+    auto club = StartClub(Cards(), "kbo:team_ssg", "시험", 0, "", 5);
+    ASSERT_TRUE(club.Ok());
+    Club all = club.Value();
+    for (const Card& c : Cards().Cards()) {
+        all.owned[c.id] = 1;
+    }
+    const Lineup l = AutoLineup(Cards(), all);
+    int worst = 99;
+    int closers = 0;
+    for (const std::string& id : l.rotation) {
+        EXPECT_TRUE(Cards().Find(id)->Starts()) << id;
+    }
+    for (const std::string& id : l.bullpen) {
+        const Card* c = Cards().Find(id);
+        EXPECT_TRUE(c->Relieves()) << id;
+        worst = std::min(worst, c->ovr);
+        closers += c->pitcherRole == "CP" ? 1 : 0;
+    }
+    EXPECT_GE(closers, 2); // CP 도 한 명만이 아니라 OVR 이 되면 여럿
+    for (const Card& c : Cards().Cards()) { // 불펜에 못 든 RP·CP 가 불펜보다 좋으면 안 된다 (같은 선수의 다른 카드는 빼고)
+        const std::string who = c.id.substr(c.id.rfind(':') + 1);
+        const bool in = std::any_of(l.bullpen.begin(), l.bullpen.end(), [&who](const std::string& id) { return id.ends_with(":" + who); });
+        EXPECT_TRUE(!c.Relieves() || in || c.ovr <= worst) << c.id;
+    }
+    // 불펜 투수가 하나도 없으면 남은 SP 라도 넣는다
+    Club only = all;
+    std::erase_if(only.owned, [](const auto& o) { return Cards().Find(o.first)->Relieves(); });
+    only.lineup = AutoLineup(Cards(), only);
+    EXPECT_TRUE(CheckLineup(Cards(), only).empty());
 }
 
 TEST(Cards_Lineup, CheckFindsProblems)

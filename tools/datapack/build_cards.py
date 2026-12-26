@@ -1073,7 +1073,7 @@ def main():
         curve = [tuple(k) for k in load(CURVE_FILE)["knots"]]
     else:
         curve = build_curve(pop)
-        CURVE_FILE.write_text(json.dumps({"note": "카드 OVR 기준선 (build_cards.py 가 만든 것, 지우면 다시 만든다)", "knots": curve}, ensure_ascii=False) + "\n", encoding="utf-8")
+        CURVE_FILE.write_text(json.dumps({"note": "카드 OVR 기준선 (build_cards.py 가 만든 것, 지우면 다시 만든다)", "knots": curve}, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     live, skipped = live_cards(players, teams, curve, ids)
     legends, notes = legend_cards(curve, ids)
     newu, notes2 = new_uniform_cards(players, teams, curve)
@@ -1089,6 +1089,16 @@ def main():
             raise SystemExit(f"카드 id 중복: {c['cardId']}")
         seen.add(c["cardId"])
     add_body(cards, pdata)
+    # 이미 나온 카드 값 고정 (card_fix.json): 계산 방식이 바뀌어도 그림의 OVR·시세와 맞는 값을 그대로 둔다
+    fix = load(OUT / "card_fix.json")["cards"] if (OUT / "card_fix.json").exists() else {}
+    for c in cards:
+        for k, v in fix.get(c["cardId"], {}).items():
+            if k == "nameKo":
+                continue
+            if v is None:
+                c.pop(k, None)
+            else:
+                c[k] = v
     # 시리즈별 폴더: cards/<시리즈>/cards.json, 목록은 cards/series.json (사용자 지시 2026-12-19)
     OUT.mkdir(parents=True, exist_ok=True)
     index = []
@@ -1096,16 +1106,19 @@ def main():
         part = [c for c in cards if c["series"] == s["id"]]
         d = OUT / s["id"]
         d.mkdir(exist_ok=True)
+        if (d / "cards.json").exists():  # 이미 있던 카드는 예전 순서 그대로, 새 카드는 뒤에 (팩 뽑기 순서가 바뀌지 않게)
+            old = {c["cardId"]: i for i, c in enumerate(load(d / "cards.json")["cards"])}
+            part.sort(key=lambda c: old.get(c["cardId"], len(old)))
         doc = {"_note": "다이아몬드 클럽 카드 (docs/31). tools/datapack/build_cards.py 로 만든다. 카드 OVR 은 고정. "
                         "symbol 은 data/cards/ 아래 이미지 (커밋하지 않음).",
                "series": s, "cards": part}
-        (d / "cards.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        (d / "cards.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
         index.append(dict(s, count=len(part), file=f"{s['id']}/cards.json"))
     (OUT / "series.json").write_text(json.dumps({"_note": "시리즈 목록. 카드 id = kbo:card:<시리즈>:p<선수 번호>",
                                                  "population": len(pop), "series": index},
-                                                ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+                                                ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     (OUT / "season1.json").write_text(json.dumps(season1_doc(cards), ensure_ascii=False, indent=1) + "\n",
-                                      encoding="utf-8")
+                                      encoding="utf-8", newline="\n")
     by = {}
     for c in cards:
         by.setdefault(c["series"], {}).setdefault(c["tierKo"], 0)

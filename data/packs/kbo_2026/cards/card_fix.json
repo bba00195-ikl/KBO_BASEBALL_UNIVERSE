@@ -1,0 +1,203 @@
+{
+ "_note": "카드 값 고정표. build_cards.py 가 계산한 값 위에 덮어쓴다. 이미 나온 카드의 능력치·OVR·구속은 계산 방식이 바뀌어도 그대로 둔다(카드 그림 OVR·시세와 맞춤, 2026-12-26 사용자 지시). nameKo 는 읽기 쉽게 적은 것.",
+ "cards": {
+  "kbo:card:captain:p71207": {
+   "nameKo": "김원섭",
+   "positions": {
+    "CF": 62,
+    "LF": 48,
+    "RF": 48,
+    "DH": 60
+   },
+   "batting": {
+    "CON_L": 54,
+    "CON_R": 61,
+    "POW_L": 41,
+    "POW_R": 47,
+    "EYE": 66,
+    "DIS": 64,
+    "SPD": 58,
+    "STL": 46,
+    "BRS": 61,
+    "BNT": 44,
+    "LAU": 43,
+    "PUL": 51,
+    "FLD_RANGE": 47,
+    "FLD_HANDS": 52,
+    "FLD_REACT": 47,
+    "ARM_STR": 58,
+    "ARM_ACC": 46,
+    "BLK": 37,
+    "POP": 29,
+    "LED": 26
+   },
+   "rawOvr": 80,
+   "ovrShift": 2.5
+  },
+  "kbo:card:captain:p98742": {
+   "nameKo": "신경현",
+   "batting": {
+    "CON_L": 56,
+    "CON_R": 54,
+    "POW_L": 55,
+    "POW_R": 54,
+    "EYE": 53,
+    "DIS": 50,
+    "SPD": 46,
+    "STL": 47,
+    "BRS": 54,
+    "BNT": 43,
+    "LAU": 41,
+    "PUL": 46,
+    "FLD_RANGE": 52,
+    "FLD_HANDS": 50,
+    "FLD_REACT": 49,
+    "ARM_STR": 54,
+    "ARM_ACC": 48,
+    "BLK": 70,
+    "POP": 53,
+    "LED": 52
+   },
+   "rawOvr": 62,
+   "ovrShift": 9.5
+  },
+  "kbo:card:captain:p78813": {
+   "nameKo": "모창민",
+   "batting": {
+    "CON_L": 63,
+    "CON_R": 63,
+    "POW_L": 64,
+    "POW_R": 61,
+    "EYE": 58,
+    "DIS": 56,
+    "SPD": 44,
+    "STL": 44,
+    "BRS": 44,
+    "BNT": 50,
+    "LAU": 54,
+    "PUL": 51,
+    "FLD_RANGE": 51,
+    "FLD_HANDS": 45,
+    "FLD_REACT": 49,
+    "ARM_STR": 47,
+    "ARM_ACC": 52,
+    "BLK": 34,
+    "POP": 29,
+    "LED": 28
+   },
+   "rawOvr": 60,
+   "ovrShift": 11.5
+  },
+  "kbo:card:collection:p73113": {
+   "nameKo": "박경수",
+   "batting": {
+    "CON_L": 70,
+    "CON_R": 68,
+    "POW_L": 76,
+    "POW_R": 72,
+    "EYE": 80,
+    "DIS": 67,
+    "SPD": 40,
+    "STL": 47,
+    "BRS": 37,
+    "BNT": 45,
+    "LAU": 55,
+    "PUL": 56,
+    "FLD_RANGE": 44,
+    "FLD_HANDS": 48,
+    "FLD_REACT": 51,
+    "ARM_STR": 41,
+    "ARM_ACC": 51,
+    "BLK": 25,
+    "POP": 27,
+    "LED": 26
+   },
+   "rawOvr": 71
+  },
+  "kbo:card:live27:p50054": {
+   "nameKo": "천성호",
+   "ovr": 63
+  },
+  "kbo:card:live27:p69159": {
+   "nameKo": "정우영",
+   "fastballMaxKmh": 153.7
+  },
+  "kbo:card:live27:p68200": {
+   "nameKo": "김민규",
+   "fastballMaxKmh": 148.8
+  },
+  "kbo:card:live27:p50710": {
+   "nameKo": "김범준",
+   "fastballMaxKmh": 148.8
+  },
+  "kbo:card:live27:p56709": {
+   "nameKo": "박준영",
+   "fastballMaxKmh": 144.6
+  },
+  "kbo:card:live27:p61268": {
+   "nameKo": "양현",
+   "fastballMaxKmh": 136.6
+  },
+  "kbo:card:live27:p55633": {
+   "nameKo": "올러",
+   "fastballMaxKmh": 154.7
+  },
+  "kbo:card:live27:p68619": {
+   "nameKo": "윤중현",
+   "fastballMaxKmh": 146.8
+  },
+  "kbo:card:live27:p990203": {
+   "nameKo": "이호민",
+   "ovr": 61
+  },
+  "kbo:card:live27:p78513": {
+   "nameKo": "전준우",
+   "ovr": 60
+  },
+  "kbo:card:live27:p52514": {
+   "nameKo": "김세민",
+   "ovr": 59
+  },
+  "kbo:card:newuniform27:p50657": {
+   "nameKo": "박민",
+   "positions": {
+    "SS": 63,
+    "2B": 56,
+    "3B": 57,
+    "DH": 60
+   }
+  },
+  "kbo:card:original82:p80079": {
+   "nameKo": "윤동균",
+   "positions": {
+    "LF": 67,
+    "RF": 53,
+    "DH": 60
+   },
+   "batting": {
+    "CON_L": 56,
+    "CON_R": 62,
+    "POW_L": 55,
+    "POW_R": 59,
+    "EYE": 66,
+    "DIS": 62,
+    "SPD": 52,
+    "STL": 49,
+    "BRS": 55,
+    "BNT": 49,
+    "LAU": 57,
+    "PUL": 45,
+    "FLD_RANGE": 54,
+    "FLD_HANDS": 54,
+    "FLD_REACT": 55,
+    "ARM_STR": 50,
+    "ARM_ACC": 53,
+    "BLK": 30,
+    "POP": 30,
+    "LED": 34
+   },
+   "rawOvr": 70,
+   "ovrShift": 6.5
+  }
+ }
+}

@@ -1999,7 +1999,7 @@
    "tier": "normal",
    "tierKo": "노말",
    "role": "fielder",
-   "primaryPosition": "2B",
+   "primaryPosition": "3B",
    "pitcherRole": null,
    "positions": {
     "2B": 59,
@@ -32560,7 +32560,7 @@
    "tier": "normal",
    "tierKo": "노말",
    "role": "fielder",
-   "primaryPosition": "3B",
+   "primaryPosition": "SS",
    "pitcherRole": null,
    "positions": {
     "3B": 63,
@@ -34552,7 +34552,7 @@
    "tier": "normal",
    "tierKo": "노말",
    "role": "fielder",
-   "primaryPosition": "DH",
+   "primaryPosition": "LF",
    "pitcherRole": null,
    "positions": {
     "LF": 58,
@@ -35188,7 +35188,7 @@
    "tier": "normal",
    "tierKo": "노말",
    "role": "fielder",
-   "primaryPosition": "3B",
+   "primaryPosition": "SS",
    "pitcherRole": null,
    "positions": {
     "3B": 59,

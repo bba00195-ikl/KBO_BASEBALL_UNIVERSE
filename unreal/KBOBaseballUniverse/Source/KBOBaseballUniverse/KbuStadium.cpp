@@ -324,6 +324,11 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 		Part->DestroyComponent();
 	}
 	Model.Reset();
+	for (UPointLightComponent* Light : BoardLights)
+	{
+		Light->DestroyComponent();
+	}
+	BoardLights.Reset();
 	const bool bJamsil = Fits(Stadium, "kbo:stadium_jamsil", JamsilFence) && Asset<UStaticMesh>(TEXT("Jamsil/SM_Jamsil_Shell")) != nullptr;
 	const bool bNewJamsil = Fits(Stadium, "kbo:stadium_new_jamsil", NewJamsilFence) && Asset<UStaticMesh>(TEXT("NewJamsil/SM_NewJamsil_Shell")) != nullptr;
 	const bool bLanders = Fits(Stadium, "kbo:stadium_incheon", LandersFence) && Asset<UStaticMesh>(TEXT("Landers/SM_Landers_Shell")) != nullptr;
@@ -718,6 +723,51 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 	}
 }
 
+// 낮 재질을 공유하는 면도 밤에는 칸마다 따로 조절한다.
+static void LightJamsil(UStaticMeshComponent* Part)
+{
+	struct FSetting
+	{
+		const TCHAR* Prefix;
+		const TCHAR* Color;
+		float Glow;
+	};
+	static const FSetting Settings[] = {
+		{TEXT("jnwinw"), TEXT("F4F5FF"), .45f}, {TEXT("jnwiny"), TEXT("FFE1AC"), .45f}, {TEXT("jnwinc"), TEXT("BAD8FF"), .45f},
+		{TEXT("jnbeam"), TEXT("FAFCFF"), 36.f}, {TEXT("jntowerXlamp"), TEXT("141B20"), 0.f}, {TEXT("jntowerXwhite"), TEXT("9AA29C"), 0.f}, {TEXT("jntowerXconcrete"), TEXT("9AA29C"), 0.f}, {TEXT("jntower"), TEXT("444C50"), 0.f},
+		{TEXT("jnbox"), nullptr, 1.6f}, {TEXT("jnplain"), nullptr, 1.6f},
+		{TEXT("jnclock"), TEXT("FFFFFF"), 3.5f}, {TEXT("jnframe"), TEXT("10171B"), 0.f},
+		{TEXT("jnouter"), TEXT("242D36"), 0.f}, {TEXT("jnroof"), TEXT("151D26"), 0.f},
+		{TEXT("jnhall"), TEXT("624830"), .42f}, {TEXT("jngateXpaint"), nullptr, 1.5f},
+		{TEXT("jngateXsign"), nullptr, .55f}, {TEXT("jngate"), TEXT("242D36"), 0.f},
+		{TEXT("jfar_"), nullptr, .38f}, {TEXT("jgold_"), nullptr, .28f},
+		{TEXT("jred_"), nullptr, 3.f}, {TEXT("jwhite_"), nullptr, 1.6f}, {TEXT("jblue_"), nullptr, 2.f},
+		{TEXT("jstreet_"), nullptr, 2.f}, {TEXT("jpool_"), nullptr, .065f}, {TEXT("jrim_"), nullptr, .045f},
+		{TEXT("jhead_"), nullptr, 4.f}, {TEXT("jtail_"), nullptr, 2.5f}
+	};
+	for (FName Slot : Part->GetMaterialSlotNames())
+	{
+		const FString Key = Slot.ToString();
+		for (const auto& Entry : Settings)
+		{
+			if (!Key.StartsWith(Entry.Prefix))
+			{
+				continue;
+			}
+			if (auto* Mat = Part->CreateDynamicMaterialInstance(Part->GetMaterialIndex(Slot)))
+			{
+				if (Entry.Color)
+				{
+					Mat->SetVectorParameterValue(TEXT("Color"), Hex(Entry.Color));
+					Mat->SetScalarParameterValue(TEXT("Specular"), .015f);
+				}
+				Mat->SetScalarParameterValue(TEXT("Glow"), Key.StartsWith(TEXT("jnwin")) && Key.Contains(TEXT("2X")) ? 1.35f : Entry.Glow);
+			}
+			break;
+		}
+	}
+}
+
 void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 {
 	UKbuSession* Session = GetGameInstance()->GetSubsystem<UKbuSession>();
@@ -740,12 +790,17 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 	const bool bSuwon = IsSuwon();
 	const bool bDaejeon = IsDaejeon();
 	const bool bGwangju = IsGwangju();
-	for (const TCHAR* Name : {TEXT("Shell"), TEXT("Field"), TEXT("City")})
+	for (const TCHAR* Name : {TEXT("Shell"), TEXT("Field"), TEXT("City"), TEXT("Night")})
 	{
+		const bool bNightMesh = FCString::Strcmp(Name, TEXT("Night")) == 0;
+		if (bNightMesh && !(Kind == 1 && bNight))
+		{
+			continue;
+		}
 		if (UStaticMesh* Mesh = Asset<UStaticMesh>(FString(bChangwon ? TEXT("Changwon/SM_Changwon_") : bGwangju ? TEXT("Gwangju/SM_Gwangju_") : bDaejeon ? TEXT("Daejeon/SM_Daejeon_") : bSuwon ? TEXT("Suwon/SM_Suwon_") : bSajik ? TEXT("Sajik/SM_Sajik_") : bLanders ? TEXT("Landers/SM_Landers_") : bDaegu ? TEXT("Daegu/SM_Daegu_") : bGocheok ? TEXT("Gocheok/SM_Gocheok_") : bNewJamsil ? TEXT("NewJamsil/SM_NewJamsil_") : TEXT("Jamsil/SM_Jamsil_")) + Name))
 		{
 			auto* Part = NewObject<UStaticMeshComponent>(this);
-			Place(Part, Mesh, FCString::Strcmp(Name, TEXT("Field")) != 0);
+			Place(Part, Mesh, !bNightMesh && FCString::Strcmp(Name, TEXT("Field")) != 0);
 			if (Home == EKbuJamsilHome::Bears && FCString::Strcmp(Name, TEXT("Shell")) == 0)
 			{
 				const int32 Slot = Part->GetMaterialIndex(TEXT("jsads_FFFFFF"));
@@ -757,13 +812,31 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 					}
 				}
 			}
+			if (Kind == 1 && FCString::Strcmp(Name, TEXT("Shell")) == 0)
+			{
+				const int32 Box = Part->GetMaterialIndex(TEXT("jnboxXjsads_FFFFFF"));
+				const bool bBears = Home == EKbuJamsilHome::Bears;
+				if (Box != INDEX_NONE && (bNight || bBears))
+				{
+					const TCHAR* Path = bNight ? (bBears ? TEXT("Materials/M_JamsilBoxDoosan") : TEXT("Materials/M_JamsilBox"))
+						: TEXT("Materials/M_JamsilAdsDoosan");
+					if (auto* Ads = Asset<UMaterialInterface>(Path))
+					{
+						Part->SetMaterial(Box, Ads);
+					}
+				}
+			}
 			const bool bRoof = bGocheok && FCString::Strcmp(Name, TEXT("City")) == 0; // 돔의 지붕과 벽: 지붕 밑의 조명을 방향광으로 대신하므로 그림자를 드리우지 않는다
 			const bool bOutside = !bRoof && FCString::Strcmp(Name, TEXT("City")) == 0;
 			if (bRoof)
 			{
 				Part->SetCastShadow(false);
 			}
-			Part->SetLightingChannels(!bOutside, bOutside, false);
+			Part->SetLightingChannels(!bOutside && !bNightMesh, bOutside || bNightMesh, false);
+			if (Kind == 1 && bNight)
+			{
+				LightJamsil(Part);
+			}
 			struct FGlow
 			{
 				const TCHAR* Slot;
@@ -772,6 +845,10 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 			for (const auto& G : {FGlow{TEXT("lamp_F4F3E6"), 12.0f}, FGlow{TEXT("dglamp_F6F4E8"), 12.0f}, FGlow{TEXT("window_66737F"), 0.25f}, FGlow{TEXT("langlass_5D6B75"), 0.25f}, FGlow{TEXT("lanplate_F7F6F2"), 0.08f}, FGlow{TEXT("swglass_5D6B75"), 0.25f}, FGlow{TEXT("swunder_E9E6DD"), 0.06f}, FGlow{TEXT("swneon_F5E6C8"), 3.0f},
 				FGlow{TEXT("olyunder_53687E"), 0.06f}, FGlow{TEXT("lanunder_E6DFCB"), 0.06f}, FGlow{TEXT("dgunder_E1E3E3"), 0.06f}, FGlow{TEXT("gcmem_F0D3AB"), 0.10f}, FGlow{TEXT("gcslit_F6EFE0"), 0.12f}, FGlow{TEXT("gcgap_C9CCC2"), 0.05f}, FGlow{TEXT("gcseam_C9A983"), 0.05f}}) // 밤에 켜지는 조명과 창
 			{
+				if (Kind == 1 && FCString::Strcmp(G.Slot, TEXT("window_66737F")) == 0)
+				{
+					continue;
+				}
 				const int32 Index = Part->GetMaterialIndex(G.Slot);
 				if ((bNight || (bGocheok && G.Value > 1.0f)) && Index != INDEX_NONE) // 돔의 조명은 낮에도 켠다
 				{
@@ -835,6 +912,22 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		}
 	}
 
+	if (Kind == 1 && bNight)
+	{
+		for (double Y : {-1630.0, 1630.0})
+		{
+			auto* Spill = NewObject<UPointLightComponent>(this);
+			Spill->SetupAttachment(RootComponent);
+			Spill->SetRelativeLocation(FVector(13750.0, Y, 1460.0));
+			Spill->SetIntensityUnits(ELightUnits::Candelas);
+			Spill->SetIntensity(18.f);
+			Spill->SetLightColor(FLinearColor(.76f, .86f, 1.f));
+			Spill->SetAttenuationRadius(780.f);
+			Spill->SetCastShadows(false);
+			Spill->RegisterComponent();
+			BoardLights.Add(Spill);
+		}
+	}
 	if (bLanders && bNight) // 영구결번 26: 판 뒤의 조명이 벽으로 번진다
 	{
 		auto* Halo = NewObject<UPointLightComponent>(this);
@@ -1181,7 +1274,7 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 	Screen->SetDrawSize(FVector2D(1846.0, 586.0));
 	Screen->SetRelativeLocationAndRotation(FVector(13965.0, 0.0, 1915.0), FRotator(0.0, 180.0, 0.0));
 	Screen->SetRelativeScale3D(FVector(1030.0 / 586.0));
-	const float Gain = bNight ? 1.05f : 1.28f;
+	const float Gain = Kind == 1 && bNight ? 2.45f : bNight ? 1.05f : 1.28f;
 	Screen->SetTintColorAndOpacity(FLinearColor(Gain, Gain, Gain, 1.f));
 	FitBoard(Screen);
 	if (Kind == 1 || !Screen->GetSlateWidget())

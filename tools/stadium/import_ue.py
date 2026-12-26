@@ -363,6 +363,22 @@ def facade(name, path, tile):
 
 FACADES = {}
 if PARK == "Jamsil":
+    # 지평선에서 위로 갈수록 어두워지는 밤하늘
+    if not lib.does_asset_exist(ROOT + "/Materials/M_JamsilSky"):
+        m = new_material("M_JamsilSky")
+        m.set_editor_property("two_sided", True)
+        m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+        g = Graph(m)
+        def sky_color(r, g_, b):
+            return g.node("Constant3Vector", constant=unreal.LinearColor(r, g_, b, 1))
+        z = g.op("DotProduct", g.node("CameraVectorWS"), sky_color(0, 0, 1))
+        fade = g.link(g.op("Multiply", g.link(z, g.node("Abs")), g.const(5)), g.node("Saturate"))
+        sky = g.op("LinearInterpolate", sky_color(.005,.007,.012), sky_color(.002,.003,.005))
+        g.link(fade, sky, "Alpha")
+        g.out(sky, P.MP_EMISSIVE_COLOR)
+        mel.recompile_material(m)
+        lib.save_loaded_asset(m)
+    FACADES["jsky"] = lib.load_asset(ROOT + "/Materials/M_JamsilSky")
     ad_base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "jamsil_ads")
     FACADES["jsflag"] = photo("JamsilFlags", ad_base + "_flags.png")
     if os.path.isfile(ad_base + "_doosan.png"):
@@ -370,6 +386,20 @@ if PARK == "Jamsil":
     if os.path.isfile(ad_base + ".json") and os.path.isfile(ad_base + ".png"):
         FACADES["jsads"] = photo("JamsilAds", ad_base + ".png")
         FACADES["jsgrassad"] = photo("JamsilGrassAd", ad_base + "_grass.png")
+        # 같은 그림에서 조명탑 네 면만 발광한다. 낮에는 기존 사진 재질을 쓴다.
+        for suffix in ("", "Doosan"):
+            source = "T_JamsilAds" + suffix
+            name = "M_JamsilBox" + suffix
+            if source in tex and not lib.does_asset_exist(ROOT + "/Materials/" + name):
+                m = new_material(name)
+                g = Graph(m)
+                sample = g.tex("Photo", source, g.node("TextureCoordinate"), unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
+                g.out(g.op("Multiply", sample, g.const(.85), "RGB"), P.MP_BASE_COLOR)
+                g.out(g.const(.88), P.MP_ROUGHNESS)
+                g.out(g.const(.2), P.MP_SPECULAR)
+                g.out(g.op("Multiply", sample, g.scalar("Glow", 0.0), "RGB"), P.MP_EMISSIVE_COLOR)
+                mel.recompile_material(m)
+                lib.save_loaded_asset(m)
 
 if PARK == "Changwon":   # [36차 채점 뒤, 사용자 지시] 주변 건물 외벽·지붕: 실제 사진을 보고 만든 반복 그림 (tools/stadium/cw_tex)
     for key, tile in (("cwtapt", 12.0), ("cwtapt2", 12.0), ("cwtoff", 12.0), ("cwtlow", 9.0), ("cwtlow2", 9.0), ("cwtroof", 16.0), ("cwpanel", 7.0)):
@@ -1016,7 +1046,9 @@ def changwon_material(key, color):
 
 def slot_material(slot):
     key, rgb = re.match(r"(.+)_([0-9A-F]{6})(?:_\d+)?$", slot).groups()
-    if PARK == "Jamsil" and key in ("jsads","jsgrassad","jsflag"):
+    if PARK == "Jamsil" and key.startswith("jn") and "X" in key:
+        key = key.split("X",1)[1]
+    if PARK == "Jamsil" and key in ("jsads","jsgrassad","jsflag","jsky"):
         return FACADES[key]
     if re.match("lan(?!e$)", key):
         return landers_material(key, linear(rgb))

@@ -195,6 +195,18 @@ class Mesh:
                 k = 1 - 0.80 * dark / rays
                 out[li].color = (k, k, k, 1)
 
+    def tag(self, start, group):
+        # X 뒤는 낮에 쓰던 재질 이름이다. 이미 나눈 앞면은 그대로 둔다.
+        for i in range(start, len(self.m)):
+            old = self.slots[self.m[i]]
+            if old.startswith("jn"):
+                continue
+            key = "jn" + group + "X" + old
+            COL[key] = COL[old]
+            if key not in self.slots:
+                self.slots.append(key)
+            self.m[i] = self.slots.index(key)
+
     def build(self):
         """블렌더 물체로 만든다. y 를 뒤집어 넣는다 (언리얼이 가져올 때 다시 뒤집힌다)."""
         me = bpy.data.meshes.new(self.name)
@@ -209,6 +221,8 @@ class Mesh:
             b = mat.node_tree.nodes.get("Principled BSDF")
             b.inputs["Base Color"].default_value = (*lin, 1)
             b.inputs["Roughness"].default_value = 0.8
+            if s == "jnboxXjsads":
+                s = "jsads"
             if s in ("jsads","jsgrassad","jsflag"):
                 tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
                 path = {"jsads": ATLAS, "jsflag": FLAGS, "jsgrassad": os.path.join(HERE, "jamsil_ads_grass.png")}[s]
@@ -704,8 +718,11 @@ for side_, name in ((-1, "1루 응원단상"), (1, "3루 응원단상")):
 
 # --- 바깥: 뒷벽, 흰 콘크리트 띠와 기둥 ---
 band(TOP_R + 0.2, D0, D1, 9.5, TOP_Z + 1.0, "concrete")
+start_faces = len(shell.m)
 band(TOP_R + 0.4, D0, D1, 9.5, TOP_Z, "concrete", False)
+hall = len(shell.m)
 band(90.0, D0, D1, 0.0, 9.5, "dark", False)
+shell.tag(hall, "hall")
 ring(89.9, 101.0, -180, 180, 0.12, 0.12, "concrete")            # 1층 통로 바닥 (그라운드 잔디가 비치지 않게)
 ring(90.0, TOP_R + 0.4, D0, D1, 9.5, 9.5, "concrete", False)
 for z0, z1, r in ((19.6, 21.2, 100.2), (22.9, 23.5, 100.2), (6.2, 7.6, 101.5)):
@@ -721,7 +738,9 @@ for i in range(37):
     shell.box(at(99.9, d, 22.0), (1.0, 0.8, 5.4), a, "white")
     shell.beam(at(94.2, d, 9.4), at(99.8, d, 19.6), 1.0, "white")
 for lo, hi in ((5.0, 7.7), (8.9, 11.5)):                  # 외야 외벽: 트인 복도 두 층
+    hall = len(shell.m)
     band(R_OUT + 0.06, -GATE[0], GATE[0], lo, hi, "dark", False)
+    shell.tag(hall, "hall")
     for z in (lo, hi):
         for r0, r1, up, zz in ((R_OUT, R_OUT + 0.55, True, z + 0.15), (R_OUT, R_OUT + 0.55, False, z - 0.15)):
             ring(r0, r1, -GATE[0], GATE[0], zz, zz, "white", up)
@@ -729,6 +748,7 @@ for lo, hi in ((5.0, 7.7), (8.9, 11.5)):                  # 외야 외벽: 트�
     for i in range(145):
         a, b = -GATE[0] + i, -GATE[0] + i + 1
         shell.beam(at(R_OUT + 0.45, a, lo + 1.15), at(R_OUT + 0.45, b, lo + 1.15), 0.07, "steel")
+shell.tag(start_faces, "outer")
 for s in (1, -1):                                          # 내야와 외야 사이: 2층 통로에서 외야석 위로 오르는 계단
     d = s * (GATE[0] + GATE[1]) / 2
     a = math.radians(d)
@@ -757,11 +777,14 @@ for s in (1, -1):                                          # 내야와 외야 �
     for k in range(7):
         shell.beam(on(81.0 + 2.2 * k, 9.2 + 1.2 * k), on(81.0 + 2.2 * k, 10.2 + 1.2 * k), 0.06, "rail")
     shell.beam(on(81.0, 10.2), on(94.2, 17.4), 0.06, "rail")
+start_faces = len(shell.m)
 for i in range(25):  # 외야 바깥 기둥
     d = -GATE[0] + 145 * i / 24
     shell.box(at(R_OUT + 0.3, d, 6.6), (0.7, 0.9, 13.2), math.radians(d), "white")
 
+shell.tag(start_faces, "outer")
 # --- 출입구 일곱. 바깥 경사로는 jamsil_city에서 항공사진 좌표로 만든다 ---
+start_faces = len(shell.m)
 for deg, word, r, z in ((180, "1-1 GATE  중앙문", 101.62, 6.9), (180 - 47, "2-3 GATE  1루 출입구", 101.62, 6.9), (180 + 47, "2-1 GATE  3루 출입구", 101.62, 6.9),
                         (74.2, "1-5 GATE", 100.4, 5.0), (-74.2, "1-2 GATE", 100.4, 5.0), (43, "1-4 GATE  외야 1루", 100.4, 5.0), (-43, "1-3 GATE  외야 3루", 100.4, 5.0)):
     a = math.radians(deg)
@@ -774,13 +797,17 @@ for deg, word, r, z in ((180, "1-1 GATE  중앙문", 101.62, 6.9), (180 - 47, "2
             shell.box((at(100.1, deg)[0] - math.sin(a) * 3.5 * k, at(100.1, deg)[1] + math.cos(a) * 3.5 * k, 2.0), (0.5, 0.4, 4.0), a, "white")
         shell.box(at(101.0, deg, 4.15), (2.2, 8.0, 0.25), a, "white")
 
+shell.tag(start_faces, "gate")
 # --- 지붕: 내야 전체, 홈 뒤가 가장 넓다 ---
 roof_in = lambda d: lerp([(0, 79.5), (60, 81.5), (104, 89.0)], back(d))
+start_faces = len(shell.m)
 ring(roof_in, 100.4, D0, D1, 27.0, 25.0, "roof")
+shell.tag(start_faces, "roof")
 ring(roof_in, 100.4, D0, D1, 26.8, 24.75, "dark", False)
 band(roof_in, D0, D1, 25.75, 27.1, "fascia")                                        # 앞을 두르는 청회색 금속 띠 [2026 개막전 사진]
 band(lambda d: roof_in(d) + 0.25, D0, D1, 25.75, 27.0, "dark", False)
 ring(roof_in, lambda d: roof_in(d) + 0.25, D0, D1, 25.75, 25.75, "dark", False)
+start_faces = len(shell.m)
 # 3루 지붕 위 짙은 태양광 패널 [항공 사진]
 for i in range(19):
     a = 216+i*1.42
@@ -795,6 +822,7 @@ for i in range(209):                                                            
 for i in range(53):
     d = D0 + 4 * i
     shell.beam(at(roof_in(d), d, 27.06), at(100.4, d, 25.06), 0.22, "seam")
+shell.tag(start_faces, "roof")
 for i in range(35):                                                                # 아랫면은 매끈한 검은색. 기둥마다 굵은 받침팔이 앞으로 뻗는다 [사진]
     d = min(max(D0 + 208 * i / 34, D0 + 0.5), D1 - 0.5)
     a = math.radians(d)
@@ -819,6 +847,7 @@ for f, w_ in ((0.12, 0.34), (0.42, 0.22), (0.62, 0.34), (0.84, 0.22)):          
         shell.beam(g(a), g(b), w_, "truss")
 
 # 지붕 끝에서 외야 윗벽까지 비스듬히 내려오는 흰 덮개 [사진]. 폭과 길이는 어림
+start_faces = len(shell.m)
 CAP = (50.0, 76.0)
 for s in (1, -1):
     lo, hi = (CAP[0], CAP[1]) if s > 0 else (-CAP[1], -CAP[0])
@@ -836,6 +865,7 @@ for s in (1, -1):
         if cap_z(d) > 15:
             shell.beam(at(97.8, d, 11.1), at(97.8, d, cap_z(d) + 0.2), 0.40, "white")
 
+shell.tag(start_faces, "roof")
 if ADS:
     for i, word in enumerate(ADS["deck_led_third"]):
         d = 263+7*i
@@ -1293,6 +1323,7 @@ for s in (1, -1):                                                               
     shell.box(e(1.1,.04,1.07),(1.6,.10,2.14),yaw,"black")
 
 # --- 전광판과 광고·조명탑 ---
+start_faces = len(shell.m)
 XB = CX + 96.0
 shell.box((XB + 1.3, 0, BOARD_Z + BOARD_H / 2 + 0.9), (2.2, 34.4, BOARD_H + 4.0), 0, "black")
 shell.box((XB + 3.6, 0, 18.05), (2.4, 35.2, 17.5), 0, "white")                    # 뒤의 흰 상자와 옥상
@@ -1314,7 +1345,10 @@ for k in range(13):
 shell.beam((XB + 4.6, -17.4, 28.3), (XB + 4.6, 17.4, 28.3), 0.06, "steel")
 # 사진에서 시계는 옥상 앞쪽, 가운데 깃발 바로 아래에 있다.
 shell.box((XB+.2,0,28.125),(.55,4.6,1.85),0,"black")
+shell.tag(start_faces, "frame")
+start_faces = len(shell.m)
 shell.fit("18:30",(XB-.12,0,28.125),math.pi,3.3,1.06,"paint")
+shell.tag(start_faces, "clock")
 if ADS:
     panel((XB-.08,15.1,12.65),math.pi,2.6,.67,55)
 else:
@@ -1355,9 +1389,11 @@ for s in (-1,1):
 for k in range(9):                                                                # 테두리 철골
     y = -17.6 + 4.4 * k
     shell.beam((XB + 0.2, y, 2.0), (XB + 0.2, y, 7.0), 0.18, "rail")
+start_faces = len(shell.m)
 for s in (1, -1):
     shell.box((XB + 1.2, 17.5 * s, 16.85), (2.6, 0.5, 20.1), 0, "white")
 shell.box((XB + 1.6, 0, 3.4), (3.0, 34.0, 6.8), 0, "white")
+shell.tag(start_faces, "frame")
 # 깃발 전용 그림은 광고 자료 유무와 관계없이 원본 두 장과 작도식에서 생성한다.
 def paint_logo(name, rows, cols, navy=False):
     import numpy as np
@@ -1452,6 +1488,7 @@ def make_flags():
 
 
 make_flags()
+start_faces = len(shell.m)
 for s in (1, -1):
     d = 27.0 * s                                # [사진] 홈에서 약 17도
     a = math.radians(d)
@@ -1465,10 +1502,14 @@ for s in (1, -1):
         if ADS:
             tile = (2 if s>0 else 0)+(k>0)
             panel((c[0]-.34*math.cos(a),c[1]-.34*math.sin(a),24),a+math.pi,8.4,12.15,tile-4)
+            shell.tag(len(shell.m)-1, "box")
             continue
         shell.box((c[0] - math.cos(a) * 0.28, c[1] - math.sin(a) * 0.28, 24.0), (0.08, 8.1, 11.9), a, "sign" if k * s > 0 else "panel")
+        shell.tag(len(shell.m)-1, "plain")
+        letters = len(shell.m)
         shell.text("JAMSIL" if k * s > 0 else "SEOUL", (c[0] - math.cos(a) * 0.36, c[1] - math.sin(a) * 0.36, 24.6), a + math.pi, 1.9, "paint")
         shell.text("2026 KBO" if k * s > 0 else "프로야구", (c[0] - math.cos(a) * 0.36, c[1] - math.sin(a) * 0.36, 21.8), a + math.pi, 1.2, "paint")
+        shell.tag(letters, "plain")
     q = lambda o, r, z: (at(r, d)[0] - math.sin(a) * o, at(r, d)[1] + math.cos(a) * o, z)
     for h in range(30):                         # 가운데 기둥을 따라 오르는 사다리 철골
         shell.beam(q(-0.5 if h % 2 else 0.5, 102.9, 1.0 + 1.05 * h), q(0.5 if h % 2 else -0.5, 102.9, 2.05 + 1.05 * h), 0.10, "steel")
@@ -1499,6 +1540,9 @@ for s in (1, -1):
         for k in range(21):
             shell.box(q(-13.0 + 1.30 * k, 100.15, 35.0 + 1.35 * row), (0.55, 1.05, 1.05), a, "dark")
             shell.box(q(-13.0 + 1.30 * k, 99.86, 35.0 + 1.35 * row), (0.06, 0.92, 0.92), a, "lamp")
+            gaps = (4,5,10,11,16) if row else (4,9,11,15,16)
+            if k not in gaps:
+                shell.tag(len(shell.m)-1, "beam")
 for b in (-76, -33, 33, 76):                    # 내야 지붕 뒤 조명탑 넷
     d = 180 + b
     a = math.radians(d)
@@ -1517,8 +1561,11 @@ for b in (-76, -33, 33, 76):                    # 내야 지붕 뒤 조명탑 �
             f = -1 if math.cos(a) * (CX + 20 - p[0]) + math.sin(a) * -p[1] < 0 else 1   # 그라운드 쪽
             shell.box(w(-12.5 + 1.25 * k, 31.3 + 1.02 * row, 0.8 * f), (0.45, 0.72, 0.66), a, "steel")
             shell.box(w(-12.5 + 1.25 * k, 31.3 + 1.02 * row, 1.07 * f), (0.06, 0.60, 0.54), a, "lamp")
+            if k not in (4,5,9,10,11,15,16) or (k,row) in ((5,2),(10,4),(15,1)):
+                shell.tag(len(shell.m)-1, "beam")
         shell.beam(w(-13.3, 30.85 + 1.02 * row), w(13.3, 30.85 + 1.02 * row), 0.12, "white")
 
+shell.tag(start_faces, "tower")
 # --- 그라운드: 외야 흙 트랙, 파울 쪽 붉은 트랙, 홈 뒤 인조잔디. 높이는 KbuStadium.cpp 의 판 사이에 끼운다 ---
 for p, q in zip(outfield, outfield[1:]):
     f = lambda t: tuple(k * (1 - 5.0 / math.hypot(*t)) for k in t)
@@ -1542,7 +1589,19 @@ for s in (1, -1):
 # --- 주변 ---
 import jamsil_city
 
-trees = jamsil_city.build(city, COL)
+night = Mesh("SM_Jamsil_Night")
+COL.update(jsky="040508", jfar="B7C5D4", jgold="EAD8B8", jred="FF2920", jblue="548DFF", jwhite="F3F8FF",
+           jstreet="FFE2AC", jpool="EDBD82", jrim="997951", jhead="FFF6DD", jtail="FF2618")
+night.box((0,0,0),(8000,8000,8000),0,"jsky")
+# 중앙문 양옆 매표 창구
+for deg in (171,189):
+    a = math.radians(deg)
+    night.box(at(96,deg,1.7),(2.4,6,3.2),a,"dark")
+    night.box(at(97.23,deg,3),(0.06,6,.48),a,"sign")
+    night.text("매표소",at(97.3,deg,3),a,.41,"jwhite")
+    for d in (-1,0,1):
+        night.box(at(97.24,deg+d,1.65),(.10,1.28,.92),a,"jstreet")
+trees = jamsil_city.build(city, COL, night)
 # 종전 (-705, -2598)을 평면 직각좌표로 되돌려 홈 이동과 방위각 변경을 반영했다.
 for k in range(24):                             # 롯데월드타워: 위로 갈수록 좁아지는 555m
     f, g_ = k / 24, (k + 1) / 24
@@ -1551,6 +1610,8 @@ for k in range(24):                             # 롯데월드타워: 위로 갈
         a, b = math.tau * i / 12, math.tau * (i + 1) / 12
         e = lambda t, h: (-786.65 + half(h) * math.cos(t), -2569.66 + half(h) * math.sin(t), 555 * h)
         city.quad(e(a, f), e(b, f), e(b, g_), e(a, g_), "glasswall")
+night.box((-786.65,-2569.66,556),(2,2,2),0,"jred")
+night.box((-786.65,-2569.66,551),(16,16,2),0,"jblue")
 ridge = lambda t: 110 + 60 * math.sin(3 * t + 1) + 45 * math.sin(7 * t) + 20 * math.sin(17 * t)
 for i in range(120):
     a, b = math.tau * i / 120, math.tau * (i + 1) / 120
@@ -1626,7 +1687,7 @@ for s in (1, -1):
 
 # --- 저장 ---
 bpy.ops.wm.read_factory_settings(use_empty=True)
-objects = [m.build() for m in (shell, field, city)] + [p.build() for p in parts.all_parts()]
+objects = [m.build() for m in (shell, field, city, night)] + [p.build() for p in parts.all_parts()]
 os.makedirs(OUT, exist_ok=True)
 for ob in objects:
     bpy.ops.object.select_all(action="DESELECT")

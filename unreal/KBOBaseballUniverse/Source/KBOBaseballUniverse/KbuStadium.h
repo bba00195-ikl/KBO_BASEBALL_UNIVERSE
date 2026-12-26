@@ -50,5 +50,7 @@ private:
 	UPROPERTY()
 	TArray<TObjectPtr<class UStaticMeshComponent>> Model; // 잠실 모형: 본체, 의자, 관중
 	UPROPERTY()
+	TArray<TObjectPtr<class UPointLightComponent>> BoardLights;
+	UPROPERTY()
 	TObjectPtr<UWidgetComponent> Screen; // 전광판
 };

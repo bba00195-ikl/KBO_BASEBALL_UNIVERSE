@@ -42,7 +42,7 @@ def sky(u,v):
     return e*math.sin(a)+n*math.cos(a), e*math.cos(a)-n*math.sin(a)
 
 
-def build(city, colors):
+def build(city, colors, night):
     data = json.loads(Path(__file__).with_name("jamsil_map.json").read_text(encoding="utf8"))
     colors.update(jsbank="789459", jspark="69834B", jspitch="478060", jsroof="929B9F",
                   jssite="BAA58C", jsblue="486C8B", jsstreet="50555B", jsplaza="98938C")
@@ -111,7 +111,28 @@ def build(city, colors):
             for a,b in zip(p,p[1:]+p[:1]):
                 strip(a,b,.12,z+.005,"lane")
 
-    def block(p, base, h, col, windows=0, roof="jsroof"):
+    def street(x,y,z):
+        night.box((x,y,z+3.1),(.11,.11,6.2),0,"steel")
+        night.box((x,y,z+6.2),(.52,.52,.24),0,"jstreet")
+        for r,c in ((4,"jrim"),(2.4,"jpool")):
+            for i in range(0,10,2):
+                def edge(j):
+                    return x+r*math.cos(j*math.pi/5), y+r*math.sin(j*math.pi/5), z+.065-r*.006
+                night.quad((x,y,z+.065-r*.006),edge(i),edge(i+1),edge(i+2),c)
+
+    for i in range(24):
+        street(43.6+110*math.cos(i*math.pi/12),110*math.sin(i*math.pi/12),.02)
+
+    lights = random.Random(5261)  # 낮의 나무와 차량 난수열은 건드리지 않는다
+
+    def block(p, base, h, col, windows=0, roof="jsroof", apt=False):
+        hot = [not apt and lights.random()<.21 for _ in range(windows)]
+        if h>70 and base==0:
+            x,y = p[0]
+            night.box((x,y,h+.55),(.65,.65,.8),0,"jred")
+            a,b = max(zip(p,p[1:]+p[:1]),key=lambda pair: math.dist(*pair))
+            night.beam((*(.65*u+.35*v for u,v in zip(a,b)),h+.5),
+                       (*(.35*u+.65*v for u,v in zip(a,b)),h+.5),.72,lights.choice(("jwhite","jblue")))
         if sum(a[0]*b[1]-a[1]*b[0] for a,b in zip(p,p[1:]+p[:1])) < 0:
             p = p[::-1]
         fill(p,h,roof)
@@ -120,19 +141,31 @@ def build(city, colors):
             if length < .05:
                 continue
             city.quad((*a,base),(*b,base),(*b,h),(*a,h),col)
-            if windows and length>6:
+            if length>6:
                 dx, dy = b[0]-a[0], b[1]-a[1]
-                def point(t,z):
-                    return (a[0]+dx*t+.09*dy/length,a[1]+dy*t-.09*dx/length,z)
+                def point(t,z,offset=.09):
+                    return (a[0]+dx*t+offset*dy/length,a[1]+dy*t-offset*dx/length,z)
+                far = math.hypot(*a)>=940
+                if far or not windows:
+                    # 먼 건물의 긴 창띠 전체가 빛나지 않도록 작은 창만 따로 둔다.
+                    for _ in range(min(5,int(length*h/500)+int(lights.random()<.42))):
+                        t,z = lights.uniform(.2,.8), lights.uniform(.28,.88)*(h-base)+base
+                        w = min(.13,1.1/length)
+                        night.quad(*(point(u,v,.22) for u,v in ((t-w,z-.7),(t+w,z-.7),(t+w,z+.7),(t-w,z+.7))),
+                                   lights.choice(("jfar","jgold")))
                 for k in range(windows):
                     z = base+(k+.55)*(h-base)/windows
                     height = min(1.2,(h-base)/windows*.24)
                     bays = max(1, int(length/4.8)) if math.hypot(*a)<940 else 1
                     for j in range(bays):
                         lo,hi = (j+.11)/bays,(j+.89)/bays
-                        city.quad(point(lo,z-height),point(hi,z-height),point(hi,z+height),point(lo,z+height),
-                                  "window" if col != "jsblue" else "glasswall")
-                if h>27 and length>16 and math.hypot(*a)<920:
+                        key = "window" if col != "jsblue" else "glasswall"
+                        if not far and lights.random() < (.14 if apt else .64 if hot[k] else .12):
+                            lit = "jnwin"+lights.choice("wwyycw")+lights.choice("112")+"X"+key
+                            colors[lit] = colors[key]
+                            key = lit
+                        city.quad(point(lo,z-height),point(hi,z-height),point(hi,z+height),point(lo,z+height),key)
+                if windows and h>27 and length>16 and math.hypot(*a)<920:
                     for i in range(1,round(length/16)):
                         u = i/round(length/16)
                         city.beam(point(u,0),point(u,h+1),1.05,col)
@@ -199,7 +232,7 @@ def build(city, colors):
             apt = b["k"]=="apartments"
             col = "glasswall" if h>90 else ("tower","white","curb","concrete")[int(x+y)%4]
             floors = int(h/3.3) if d<700 or h>70 else min(5,int(h/5)) if apt or h>28 else 0
-            block(p,0,h,col,floors)
+            block(p,0,h,col,floors,apt=apt)
             if h>25 and d<1000 and inside(x,y,p):
                 a,c = max(zip(p,p[1:]+p[:1]),key=lambda pair:math.dist(*pair))
                 yaw = math.atan2(c[1]-a[1],c[0]-a[0])
@@ -259,6 +292,12 @@ def build(city, colors):
                 for j in range(lanes+1):
                     off = width*(j/lanes-.5)*.96
                     strip(a,b,.16,za+.012,"stripe" if lanes>=6 and j==lanes/2 else "lane",off,zb+.012)
+            if lanes>=3 and math.hypot(*a)<720:
+                ang = math.atan2(b[1]-a[1],b[0]-a[0])
+                for j in range(math.ceil((run-l-18)/40),math.ceil((run-18)/40)):
+                    t = (18+40*j-run+l)/l
+                    street(a[0]+(b[0]-a[0])*t-math.sin(ang)*width/2,
+                           a[1]+(b[1]-a[1])*t+math.cos(ang)*width/2,za+(zb-za)*t)
             if r["n"]=="올림픽로" and kind=="primary" and b[1]>a[1] and l>48 and math.hypot(*a)<300:
                 ang = math.atan2(b[1]-a[1],b[0]-a[0])
                 for j in range(int(l/26)):
@@ -266,6 +305,12 @@ def build(city, colors):
                     x,y = a[0]+(b[0]-a[0])*t-math.sin(ang)*off,a[1]+(b[1]-a[1])*t+math.cos(ang)*off
                     for z,h,c in ((.87,1.4,("sign","green_top","red_ad")[j%3]),(2.18,1.22,"glass"),(2.9,.24,"white")):
                         city.box((x,y,z+za+(zb-za)*t-.16),(11,2.5,h),ang,c)
+
+                    for end,col in ((1,"jhead"),(-1,"jtail")):
+                        for side in (-.91,.91):
+                            night.box((x+5.54*end*math.cos(ang)-side*math.sin(ang),
+                                       y+5.54*end*math.sin(ang)+side*math.cos(ang),za+(zb-za)*t+.72),
+                                      (.13,.38,.23),ang,col)
 
     def free(x,y,margin):
         return (math.hypot(x-43.6,y)>margin+103 and

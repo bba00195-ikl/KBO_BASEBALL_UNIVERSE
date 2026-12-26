@@ -32,6 +32,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1982-06-21",
+   "heightCm": 194,
+   "weightKg": 130,
    "batting": {
     "CON_L": 75,
     "CON_R": 75,
@@ -61,7 +64,6 @@
    },
    "rawOvr": 64,
    "ovrShift": 14.5,
-   "birthDate": "1982-06-21",
    "sellable": true,
    "tradeable": true,
    "acquire": {

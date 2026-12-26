@@ -30,6 +30,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1996-06-24",
+   "heightCm": 193,
+   "weightKg": 91,
    "batting": {
     "CON_L": 17,
     "CON_R": 27,
@@ -141,6 +144,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1999-09-13",
+   "heightCm": 193,
+   "weightKg": 86,
    "batting": {
     "CON_L": 25,
     "CON_R": 23,
@@ -243,6 +249,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1992-11-20",
+   "heightCm": 185,
+   "weightKg": 80,
    "batting": {
     "CON_L": 21,
     "CON_R": 23,
@@ -354,6 +363,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2002-04-10",
+   "heightCm": 181,
+   "weightKg": 90,
    "batting": {
     "CON_L": 34,
     "CON_R": 27,
@@ -465,6 +477,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2008-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 23,
     "CON_R": 22,
@@ -576,6 +591,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "우투좌타",
+   "birthDate": "1997-03-07",
+   "heightCm": 185,
+   "weightKg": 90,
    "batting": {
     "CON_L": 27,
     "CON_R": 29,
@@ -669,6 +687,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "1998-12-02",
+   "heightCm": 191,
+   "weightKg": 95,
    "batting": {
     "CON_L": 21,
     "CON_R": 20,
@@ -780,6 +801,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1998-08-06",
+   "heightCm": 182,
+   "weightKg": 90,
    "batting": {
     "CON_L": 14,
     "CON_R": 10,
@@ -882,6 +906,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2005-01-14",
+   "heightCm": 185,
+   "weightKg": 90,
    "batting": {
     "CON_L": 15,
     "CON_R": 17,
@@ -993,6 +1020,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1995-02-24",
+   "heightCm": 181,
+   "weightKg": 91,
    "batting": {
     "CON_L": 14,
     "CON_R": 18,
@@ -1104,6 +1134,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "1994-09-20",
+   "heightCm": 203,
+   "weightKg": 111,
    "batting": {
     "CON_L": 23,
     "CON_R": 24,
@@ -1206,6 +1239,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1998-08-31",
+   "heightCm": 179,
+   "weightKg": 82,
    "batting": {
     "CON_L": 24,
     "CON_R": 23,
@@ -1317,6 +1353,9 @@
    "bats": "R",
    "armSlot": "sidearm",
    "handKo": "우사우타",
+   "birthDate": "2002-10-03",
+   "heightCm": 183,
+   "weightKg": 88,
    "batting": {
     "CON_L": 30,
     "CON_R": 19,
@@ -1429,6 +1468,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2004-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 43,
     "CON_R": 37,
@@ -1479,6 +1521,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1993-10-14",
+   "heightCm": 183,
+   "weightKg": 97,
    "batting": {
     "CON_L": 65,
     "CON_R": 61,
@@ -1531,6 +1576,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1990-02-24",
+   "heightCm": 180,
+   "weightKg": 75,
    "batting": {
     "CON_L": 54,
     "CON_R": 62,
@@ -1582,6 +1630,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2000-07-19",
+   "heightCm": 182,
+   "weightKg": 88,
    "batting": {
     "CON_L": 49,
     "CON_R": 52,
@@ -1633,6 +1684,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1999-02-20",
+   "heightCm": 182,
+   "weightKg": 80,
    "batting": {
     "CON_L": 51,
     "CON_R": 45,
@@ -1685,6 +1739,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2003-08-15",
+   "heightCm": 186,
+   "weightKg": 90,
    "batting": {
     "CON_L": 44,
     "CON_R": 38,
@@ -1738,6 +1795,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1997-01-11",
+   "heightCm": 177,
+   "weightKg": 75,
    "batting": {
     "CON_L": 62,
     "CON_R": 58,
@@ -1788,6 +1848,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1990-03-12",
+   "heightCm": 185,
+   "weightKg": 80,
    "batting": {
     "CON_L": 43,
     "CON_R": 47,
@@ -1839,6 +1902,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "1997-02-20",
+   "heightCm": 175,
+   "weightKg": 78,
    "batting": {
     "CON_L": 56,
     "CON_R": 61,
@@ -1890,6 +1956,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1996-01-21",
+   "heightCm": 171,
+   "weightKg": 67,
    "batting": {
     "CON_L": 54,
     "CON_R": 58,
@@ -1942,6 +2011,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1997-10-30",
+   "heightCm": 183,
+   "weightKg": 85,
    "batting": {
     "CON_L": 51,
     "CON_R": 53,
@@ -1993,6 +2065,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1999-07-17",
+   "heightCm": 192,
+   "weightKg": 105,
    "batting": {
     "CON_L": 39,
     "CON_R": 33,
@@ -2044,6 +2119,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2001-06-05",
+   "heightCm": 184,
+   "weightKg": 84,
    "batting": {
     "CON_L": 49,
     "CON_R": 46,
@@ -2094,6 +2172,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2003-03-04",
+   "heightCm": 185,
+   "weightKg": 92,
    "batting": {
     "CON_L": 38,
     "CON_R": 37,
@@ -2145,6 +2226,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "2001-08-18",
+   "heightCm": 176,
+   "weightKg": 83,
    "batting": {
     "CON_L": 38,
     "CON_R": 41,
@@ -2194,6 +2278,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2001-08-30",
+   "heightCm": 189,
+   "weightKg": 93,
    "batting": {
     "CON_L": 27,
     "CON_R": 25,
@@ -2305,6 +2392,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2000-04-03",
+   "heightCm": 181,
+   "weightKg": 83,
    "batting": {
     "CON_L": 21,
     "CON_R": 20,
@@ -2407,6 +2497,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2001-03-09",
+   "heightCm": 191,
+   "weightKg": 93,
    "batting": {
     "CON_L": 28,
     "CON_R": 18,
@@ -2513,6 +2606,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2002-06-17",
+   "heightCm": 182,
+   "weightKg": 82,
    "batting": {
     "CON_L": 36,
     "CON_R": 40,
@@ -2562,6 +2658,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2002-03-26",
+   "heightCm": 184,
+   "weightKg": 84,
    "batting": {
     "CON_L": 24,
     "CON_R": 21,
@@ -2667,6 +2766,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2003-07-18",
+   "heightCm": 174,
+   "weightKg": 76,
    "batting": {
     "CON_L": 47,
     "CON_R": 44,
@@ -2716,6 +2818,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2003-05-10",
+   "heightCm": 186,
+   "weightKg": 92,
    "batting": {
     "CON_L": 29,
     "CON_R": 20,
@@ -2818,6 +2923,9 @@
    "bats": "R",
    "armSlot": "sidearm",
    "handKo": "우사우타",
+   "birthDate": "2003-01-01",
+   "heightCm": 180,
+   "weightKg": 85,
    "batting": {
     "CON_L": 27,
     "CON_R": 16,
@@ -2922,6 +3030,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2000-02-15",
+   "heightCm": 178,
+   "weightKg": 85,
    "batting": {
     "CON_L": 45,
     "CON_R": 43,
@@ -2971,6 +3082,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2006-04-12",
+   "heightCm": 193,
+   "weightKg": 93,
    "batting": {
     "CON_L": 20,
     "CON_R": 26,
@@ -3082,6 +3196,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2007-01-08",
+   "heightCm": 187,
+   "weightKg": 92,
    "batting": {
     "CON_L": 20,
     "CON_R": 15,
@@ -3175,6 +3292,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2007-12-12",
+   "heightCm": 184,
+   "weightKg": 98,
    "batting": {
     "CON_L": 23,
     "CON_R": 27,
@@ -3277,6 +3397,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2007-06-05",
+   "heightCm": 190,
+   "weightKg": 98,
    "batting": {
     "CON_L": 20,
     "CON_R": 22,
@@ -3379,6 +3502,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "1992-08-04",
+   "heightCm": 185,
+   "weightKg": 97,
    "batting": {
     "CON_L": 24,
     "CON_R": 16,
@@ -3490,6 +3616,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1994-11-24",
+   "heightCm": 188,
+   "weightKg": 85,
    "batting": {
     "CON_L": 24,
     "CON_R": 12,
@@ -3601,6 +3730,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "1994-05-02",
+   "heightCm": 180,
+   "weightKg": 83,
    "batting": {
     "CON_L": 28,
     "CON_R": 19,
@@ -3703,6 +3835,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1995-05-26",
+   "heightCm": 183,
+   "weightKg": 90,
    "batting": {
     "CON_L": 29,
     "CON_R": 19,
@@ -3796,6 +3931,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1997-03-08",
+   "heightCm": 188,
+   "weightKg": 100,
    "batting": {
     "CON_L": 18,
     "CON_R": 19,
@@ -3891,6 +4029,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1998-01-30",
+   "heightCm": 180,
+   "weightKg": 81,
    "batting": {
     "CON_L": 43,
     "CON_R": 42,
@@ -3940,6 +4081,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1999-05-18",
+   "heightCm": 189,
+   "weightKg": 108,
    "batting": {
     "CON_L": 24,
     "CON_R": 27,
@@ -4033,6 +4177,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "1995-01-22",
+   "heightCm": 186,
+   "weightKg": 97,
    "batting": {
     "CON_L": 19,
     "CON_R": 22,
@@ -4138,6 +4285,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2000-03-17",
+   "heightCm": 183,
+   "weightKg": 100,
    "batting": {
     "CON_L": 40,
     "CON_R": 34,
@@ -4187,6 +4337,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1996-03-26",
+   "heightCm": 186,
+   "weightKg": 85,
    "batting": {
     "CON_L": 21,
     "CON_R": 28,
@@ -4298,6 +4451,9 @@
    "bats": "R",
    "armSlot": "sidearm",
    "handKo": "우사우타",
+   "birthDate": "1999-08-19",
+   "heightCm": 193,
+   "weightKg": 99,
    "batting": {
     "CON_L": 18,
     "CON_R": 17,
@@ -4391,6 +4547,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2000-12-03",
+   "heightCm": 193,
+   "weightKg": 95,
    "batting": {
     "CON_L": 33,
     "CON_R": 24,
@@ -4502,6 +4661,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1985-03-07",
+   "heightCm": 186,
+   "weightKg": 90,
    "batting": {
     "CON_L": 26,
     "CON_R": 27,
@@ -4595,6 +4757,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1988-08-28",
+   "heightCm": 187,
+   "weightKg": 95,
    "batting": {
     "CON_L": 24,
     "CON_R": 29,
@@ -4697,6 +4862,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2008-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 22,
     "CON_R": 17,
@@ -4799,6 +4967,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1999-05-28",
+   "heightCm": 187,
+   "weightKg": 95,
    "batting": {
     "CON_L": 21,
     "CON_R": 24,
@@ -4910,6 +5081,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "1998-01-03",
+   "heightCm": 178,
+   "weightKg": 102,
    "batting": {
     "CON_L": 20,
     "CON_R": 22,
@@ -5021,6 +5195,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1994-06-28",
+   "heightCm": 196,
+   "weightKg": 100,
    "batting": {
     "CON_L": 17,
     "CON_R": 26,
@@ -5132,6 +5309,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2006-07-02",
+   "heightCm": 188,
+   "weightKg": 84,
    "batting": {
     "CON_L": 23,
     "CON_R": 21,
@@ -5234,6 +5414,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2001-05-11",
+   "heightCm": 190,
+   "weightKg": 87,
    "batting": {
     "CON_L": 23,
     "CON_R": 18,
@@ -5345,6 +5528,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2005-06-03",
+   "heightCm": 181,
+   "weightKg": 88,
    "batting": {
     "CON_L": 14,
     "CON_R": 19,
@@ -5438,6 +5624,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1997-11-01",
+   "heightCm": 192,
+   "weightKg": 91,
    "batting": {
     "CON_L": 27,
     "CON_R": 25,
@@ -5540,6 +5729,9 @@
    "bats": "R",
    "armSlot": "sidearm",
    "handKo": "우사우타",
+   "birthDate": "1998-03-10",
+   "heightCm": 177,
+   "weightKg": 78,
    "batting": {
     "CON_L": 26,
     "CON_R": 29,
@@ -5651,6 +5843,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1999-05-15",
+   "heightCm": 183,
+   "weightKg": 87,
    "batting": {
     "CON_L": 13,
     "CON_R": 30,
@@ -5744,6 +5939,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2002-09-18",
+   "heightCm": 179,
+   "weightKg": 84,
    "batting": {
     "CON_L": 17,
     "CON_R": 16,
@@ -5855,6 +6053,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2003-10-10",
+   "heightCm": 190,
+   "weightKg": 88,
    "batting": {
     "CON_L": 16,
     "CON_R": 15,
@@ -5957,6 +6158,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2003-05-01",
+   "heightCm": 186,
+   "weightKg": 89,
    "batting": {
     "CON_L": 22,
     "CON_R": 32,
@@ -6059,6 +6263,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2008-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 23,
     "CON_R": 22,
@@ -6153,6 +6360,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1987-06-05",
+   "heightCm": 180,
+   "weightKg": 95,
    "batting": {
     "CON_L": 58,
     "CON_R": 54,
@@ -6204,6 +6414,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2000-11-24",
+   "heightCm": 185,
+   "weightKg": 95,
    "batting": {
     "CON_L": 57,
     "CON_R": 55,
@@ -6256,6 +6469,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "1990-10-07",
+   "heightCm": 175,
+   "weightKg": 70,
    "batting": {
     "CON_L": 52,
     "CON_R": 55,
@@ -6307,6 +6523,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2004-05-09",
+   "heightCm": 185,
+   "weightKg": 83,
    "batting": {
     "CON_L": 52,
     "CON_R": 58,
@@ -6359,6 +6578,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2006-07-13",
+   "heightCm": 180,
+   "weightKg": 80,
    "batting": {
     "CON_L": 57,
     "CON_R": 52,
@@ -6410,6 +6632,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1995-06-05",
+   "heightCm": 178,
+   "weightKg": 72,
    "batting": {
     "CON_L": 60,
     "CON_R": 59,
@@ -6461,6 +6686,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1994-02-09",
+   "heightCm": 178,
+   "weightKg": 88,
    "batting": {
     "CON_L": 49,
     "CON_R": 44,
@@ -6513,6 +6741,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2002-02-15",
+   "heightCm": 185,
+   "weightKg": 75,
    "batting": {
     "CON_L": 52,
     "CON_R": 55,
@@ -6566,6 +6797,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2000-09-07",
+   "heightCm": 183,
+   "weightKg": 80,
    "batting": {
     "CON_L": 54,
     "CON_R": 54,
@@ -6618,6 +6852,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1993-08-30",
+   "heightCm": 178,
+   "weightKg": 73,
    "batting": {
     "CON_L": 52,
     "CON_R": 60,
@@ -6670,6 +6907,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2001-09-04",
+   "heightCm": 179,
+   "weightKg": 79,
    "batting": {
     "CON_L": 42,
     "CON_R": 49,
@@ -6721,6 +6961,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "1994-07-03",
+   "heightCm": 178,
+   "weightKg": 78,
    "batting": {
     "CON_L": 40,
     "CON_R": 42,
@@ -6774,6 +7017,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1998-08-05",
+   "heightCm": 175,
+   "weightKg": 68,
    "batting": {
     "CON_L": 45,
     "CON_R": 41,
@@ -6826,6 +7072,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1995-06-12",
+   "heightCm": 185,
+   "weightKg": 80,
    "batting": {
     "CON_L": 45,
     "CON_R": 41,
@@ -6876,6 +7125,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1990-04-07",
+   "heightCm": 178,
+   "weightKg": 92,
    "batting": {
     "CON_L": 49,
     "CON_R": 43,
@@ -6926,6 +7178,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2001-04-21",
+   "heightCm": 186,
+   "weightKg": 98,
    "batting": {
     "CON_L": 42,
     "CON_R": 33,
@@ -6975,6 +7230,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2001-03-26",
+   "heightCm": 188,
+   "weightKg": 90,
    "batting": {
     "CON_L": 22,
     "CON_R": 28,
@@ -7077,6 +7335,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2002-08-18",
+   "heightCm": 177,
+   "weightKg": 83,
    "batting": {
     "CON_L": 25,
     "CON_R": 26,
@@ -7170,6 +7431,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2002-02-14",
+   "heightCm": 190,
+   "weightKg": 90,
    "batting": {
     "CON_L": 18,
     "CON_R": 17,
@@ -7273,6 +7537,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2002-11-18",
+   "heightCm": 186,
+   "weightKg": 98,
    "batting": {
     "CON_L": 37,
     "CON_R": 34,
@@ -7322,6 +7589,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2003-06-04",
+   "heightCm": 183,
+   "weightKg": 95,
    "batting": {
     "CON_L": 19,
     "CON_R": 16,
@@ -7425,6 +7695,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2002-10-21",
+   "heightCm": 183,
+   "weightKg": 95,
    "batting": {
     "CON_L": 36,
     "CON_R": 32,
@@ -7474,6 +7747,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2004-06-03",
+   "heightCm": 188,
+   "weightKg": 90,
    "batting": {
     "CON_L": 24,
     "CON_R": 17,
@@ -7585,6 +7861,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2002-01-01",
+   "heightCm": 190,
+   "weightKg": 98,
    "batting": {
     "CON_L": 25,
     "CON_R": 27,
@@ -7688,6 +7967,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2000-11-14",
+   "heightCm": 179,
+   "weightKg": 90,
    "batting": {
     "CON_L": 46,
     "CON_R": 42,
@@ -7739,6 +8021,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "2004-10-11",
+   "heightCm": 185,
+   "weightKg": 90,
    "batting": {
     "CON_L": 42,
     "CON_R": 50,
@@ -7790,6 +8075,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2001-08-21",
+   "heightCm": 177,
+   "weightKg": 75,
    "batting": {
     "CON_L": 40,
     "CON_R": 42,
@@ -7840,6 +8128,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2005-03-25",
+   "heightCm": 182,
+   "weightKg": 92,
    "batting": {
     "CON_L": 43,
     "CON_R": 40,
@@ -7891,6 +8182,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2005-03-03",
+   "heightCm": 183,
+   "weightKg": 90,
    "batting": {
     "CON_L": 44,
     "CON_R": 40,
@@ -7940,6 +8234,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2004-11-03",
+   "heightCm": 183,
+   "weightKg": 89,
    "batting": {
     "CON_L": 21,
     "CON_R": 27,
@@ -8042,6 +8339,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2006-08-19",
+   "heightCm": 174,
+   "weightKg": 70,
    "batting": {
     "CON_L": 25,
     "CON_R": 21,
@@ -8153,6 +8453,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2005-03-05",
+   "heightCm": 178,
+   "weightKg": 83,
    "batting": {
     "CON_L": 18,
     "CON_R": 21,
@@ -8255,6 +8558,9 @@
    "bats": "L",
    "armSlot": "sidearm",
    "handKo": "우사좌타",
+   "birthDate": "1996-01-29",
+   "heightCm": 178,
+   "weightKg": 74,
    "batting": {
     "CON_L": 13,
     "CON_R": 23,
@@ -8368,6 +8674,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1997-07-15",
+   "heightCm": 187,
+   "weightKg": 98,
    "batting": {
     "CON_L": 32,
     "CON_R": 38,
@@ -8417,6 +8726,9 @@
    "bats": "R",
    "armSlot": "sidearm",
    "handKo": "우사우타",
+   "birthDate": "1994-12-21",
+   "heightCm": 182,
+   "weightKg": 91,
    "batting": {
     "CON_L": 22,
     "CON_R": 16,
@@ -8519,6 +8831,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "우투좌타",
+   "birthDate": "1999-05-07",
+   "heightCm": 183,
+   "weightKg": 90,
    "batting": {
     "CON_L": 28,
     "CON_R": 19,
@@ -8621,6 +8936,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1999-07-16",
+   "heightCm": 185,
+   "weightKg": 75,
    "batting": {
     "CON_L": 22,
     "CON_R": 23,
@@ -8723,6 +9041,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "1998-05-17",
+   "heightCm": 180,
+   "weightKg": 82,
    "batting": {
     "CON_L": 21,
     "CON_R": 19,
@@ -8836,6 +9157,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2000-12-06",
+   "heightCm": 185,
+   "weightKg": 83,
    "batting": {
     "CON_L": 45,
     "CON_R": 41,
@@ -8885,6 +9209,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1989-01-02",
+   "heightCm": 185,
+   "weightKg": 85,
    "batting": {
     "CON_L": 22,
     "CON_R": 21,
@@ -8988,6 +9315,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2008-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 43,
     "CON_R": 39,
@@ -9037,6 +9367,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2006-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 13,
     "CON_R": 21,
@@ -9140,6 +9473,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1991-07-15",
+   "heightCm": 185,
+   "weightKg": 90,
    "batting": {
     "CON_L": 41,
     "CON_R": 38,
@@ -9189,6 +9525,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1997-01-14",
+   "heightCm": 180,
+   "weightKg": 95,
    "batting": {
     "CON_L": 27,
     "CON_R": 20,
@@ -9300,6 +9639,9 @@
    "bats": "S",
    "armSlot": "overhand",
    "handKo": "우투양타",
+   "birthDate": "2000-01-18",
+   "heightCm": 190,
+   "weightKg": 95,
    "batting": {
     "CON_L": 21,
     "CON_R": 10,
@@ -9411,6 +9753,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2006-04-08",
+   "heightCm": 183,
+   "weightKg": 100,
    "batting": {
     "CON_L": 32,
     "CON_R": 25,
@@ -9513,6 +9858,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1997-06-01",
+   "heightCm": 180,
+   "weightKg": 80,
    "batting": {
     "CON_L": 25,
     "CON_R": 32,
@@ -9606,6 +9954,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2002-05-08",
+   "heightCm": 182,
+   "weightKg": 90,
    "batting": {
     "CON_L": 23,
     "CON_R": 24,
@@ -9699,6 +10050,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1999-04-14",
+   "heightCm": 185,
+   "weightKg": 88,
    "batting": {
     "CON_L": 21,
     "CON_R": 24,
@@ -9810,6 +10164,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2004-09-11",
+   "heightCm": 185,
+   "weightKg": 105,
    "batting": {
     "CON_L": 18,
     "CON_R": 28,
@@ -9921,6 +10278,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2002-04-16",
+   "heightCm": 190,
+   "weightKg": 100,
    "batting": {
     "CON_L": 23,
     "CON_R": 14,
@@ -10023,6 +10383,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1995-02-13",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 29,
     "CON_R": 15,
@@ -10116,6 +10479,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2008-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 20,
     "CON_R": 16,
@@ -10209,6 +10575,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1984-03-11",
+   "heightCm": 187,
+   "weightKg": 100,
    "batting": {
     "CON_L": 25,
     "CON_R": 30,
@@ -10320,6 +10689,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2002-05-19",
+   "heightCm": 180,
+   "weightKg": 86,
    "batting": {
     "CON_L": 16,
     "CON_R": 25,
@@ -10432,6 +10804,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2002-04-04",
+   "heightCm": 187,
+   "weightKg": 95,
    "batting": {
     "CON_L": 55,
     "CON_R": 50,
@@ -10482,6 +10857,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1986-02-27",
+   "heightCm": 177,
+   "weightKg": 88,
    "batting": {
     "CON_L": 58,
     "CON_R": 53,
@@ -10533,6 +10911,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1993-02-12",
+   "heightCm": 189,
+   "weightKg": 75,
    "batting": {
     "CON_L": 68,
     "CON_R": 74,
@@ -10585,6 +10966,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1998-03-30",
+   "heightCm": 180,
+   "weightKg": 77,
    "batting": {
     "CON_L": 62,
     "CON_R": 66,
@@ -10635,6 +11019,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1987-02-28",
+   "heightCm": 180,
+   "weightKg": 90,
    "batting": {
     "CON_L": 50,
     "CON_R": 50,
@@ -10686,6 +11073,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2000-06-01",
+   "heightCm": 188,
+   "weightKg": 95,
    "batting": {
     "CON_L": 53,
     "CON_R": 54,
@@ -10737,6 +11127,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1988-09-22",
+   "heightCm": 184,
+   "weightKg": 98,
    "batting": {
     "CON_L": 38,
     "CON_R": 42,
@@ -10788,6 +11181,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2003-01-03",
+   "heightCm": 165,
+   "weightKg": 68,
    "batting": {
     "CON_L": 55,
     "CON_R": 58,
@@ -10840,6 +11236,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1997-07-23",
+   "heightCm": 178,
+   "weightKg": 82,
    "batting": {
     "CON_L": 51,
     "CON_R": 55,
@@ -10891,6 +11290,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1989-08-09",
+   "heightCm": 190,
+   "weightKg": 105,
    "batting": {
     "CON_L": 45,
     "CON_R": 47,
@@ -10942,6 +11344,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2002-07-08",
+   "heightCm": 185,
+   "weightKg": 94,
    "batting": {
     "CON_L": 53,
     "CON_R": 49,
@@ -10994,6 +11399,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1993-05-01",
+   "heightCm": 181,
+   "weightKg": 83,
    "batting": {
     "CON_L": 50,
     "CON_R": 44,
@@ -11045,6 +11453,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2000-11-25",
+   "heightCm": 188,
+   "weightKg": 108,
    "batting": {
     "CON_L": 37,
     "CON_R": 44,
@@ -11096,6 +11507,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1999-03-25",
+   "heightCm": 175,
+   "weightKg": 78,
    "batting": {
     "CON_L": 43,
     "CON_R": 45,
@@ -11149,6 +11563,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1991-11-18",
+   "heightCm": 186,
+   "weightKg": 88,
    "batting": {
     "CON_L": 46,
     "CON_R": 43,
@@ -11198,6 +11615,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2001-12-19",
+   "heightCm": 192,
+   "weightKg": 105,
    "batting": {
     "CON_L": 21,
     "CON_R": 20,
@@ -11293,6 +11713,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2001-07-08",
+   "heightCm": 180,
+   "weightKg": 95,
    "batting": {
     "CON_L": 42,
     "CON_R": 41,
@@ -11342,6 +11765,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2002-07-12",
+   "heightCm": 186,
+   "weightKg": 88,
    "batting": {
     "CON_L": 30,
     "CON_R": 23,
@@ -11444,6 +11870,9 @@
    "bats": "R",
    "armSlot": "sidearm",
    "handKo": "우사우타",
+   "birthDate": "1998-12-06",
+   "heightCm": 177,
+   "weightKg": 78,
    "batting": {
     "CON_L": 21,
     "CON_R": 22,
@@ -11549,6 +11978,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2003-02-28",
+   "heightCm": 170,
+   "weightKg": 65,
    "batting": {
     "CON_L": 32,
     "CON_R": 39,
@@ -11600,6 +12032,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1999-07-22",
+   "heightCm": 180,
+   "weightKg": 88,
    "batting": {
     "CON_L": 42,
     "CON_R": 41,
@@ -11649,6 +12084,9 @@
    "bats": "R",
    "armSlot": "submarine",
    "handKo": "우언우타",
+   "birthDate": "2003-10-10",
+   "heightCm": 189,
+   "weightKg": 93,
    "batting": {
     "CON_L": 29,
     "CON_R": 22,
@@ -11751,6 +12189,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2003-05-14",
+   "heightCm": 174,
+   "weightKg": 74,
    "batting": {
     "CON_L": 25,
     "CON_R": 18,
@@ -11853,6 +12294,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2002-07-19",
+   "heightCm": 187,
+   "weightKg": 88,
    "batting": {
     "CON_L": 14,
     "CON_R": 26,
@@ -11957,6 +12401,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "2004-03-07",
+   "heightCm": 180,
+   "weightKg": 75,
    "batting": {
     "CON_L": 36,
     "CON_R": 39,
@@ -12006,6 +12453,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2005-07-15",
+   "heightCm": 181,
+   "weightKg": 80,
    "batting": {
     "CON_L": 32,
     "CON_R": 27,
@@ -12110,6 +12560,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "2001-10-24",
+   "heightCm": 180,
+   "weightKg": 80,
    "batting": {
     "CON_L": 37,
     "CON_R": 43,
@@ -12159,6 +12612,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2006-04-17",
+   "heightCm": 180,
+   "weightKg": 81,
    "batting": {
     "CON_L": 21,
     "CON_R": 26,
@@ -12263,6 +12719,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2006-04-25",
+   "heightCm": 187,
+   "weightKg": 93,
    "batting": {
     "CON_L": 43,
     "CON_R": 38,
@@ -12312,6 +12771,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2006-07-03",
+   "heightCm": 174,
+   "weightKg": 78,
    "batting": {
     "CON_L": 22,
     "CON_R": 13,
@@ -12414,6 +12876,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2006-05-13",
+   "heightCm": 191,
+   "weightKg": 96,
    "batting": {
     "CON_L": 16,
     "CON_R": 29,
@@ -12520,6 +12985,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2001-11-23",
+   "heightCm": 174,
+   "weightKg": 76,
    "batting": {
     "CON_L": 40,
     "CON_R": 45,
@@ -12569,6 +13037,9 @@
    "bats": "R",
    "armSlot": "sidearm",
    "handKo": "우사우타",
+   "birthDate": "2007-02-03",
+   "heightCm": 179,
+   "weightKg": 81,
    "batting": {
     "CON_L": 33,
     "CON_R": 17,
@@ -12671,6 +13142,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1992-10-02",
+   "heightCm": 184,
+   "weightKg": 88,
    "batting": {
     "CON_L": 38,
     "CON_R": 25,
@@ -12764,6 +13238,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1989-11-28",
+   "heightCm": 180,
+   "weightKg": 88,
    "batting": {
     "CON_L": 22,
     "CON_R": 29,
@@ -12875,6 +13352,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "1996-10-10",
+   "heightCm": 185,
+   "weightKg": 90,
    "batting": {
     "CON_L": 22,
     "CON_R": 21,
@@ -12969,6 +13449,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1998-01-25",
+   "heightCm": 177,
+   "weightKg": 83,
    "batting": {
     "CON_L": 36,
     "CON_R": 39,
@@ -13018,6 +13501,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "우투좌타",
+   "birthDate": "1997-10-22",
+   "heightCm": 193,
+   "weightKg": 103,
    "batting": {
     "CON_L": 24,
     "CON_R": 23,
@@ -13123,6 +13609,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1997-01-27",
+   "heightCm": 178,
+   "weightKg": 74,
    "batting": {
     "CON_L": 45,
     "CON_R": 40,
@@ -13172,6 +13661,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1993-11-29",
+   "heightCm": 178,
+   "weightKg": 90,
    "batting": {
     "CON_L": 19,
     "CON_R": 17,
@@ -13283,6 +13775,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "1997-01-15",
+   "heightCm": 177,
+   "weightKg": 86,
    "batting": {
     "CON_L": 10,
     "CON_R": 26,
@@ -13385,6 +13880,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1999-06-11",
+   "heightCm": 178,
+   "weightKg": 83,
    "batting": {
     "CON_L": 24,
     "CON_R": 26,
@@ -13499,6 +13997,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1995-11-21",
+   "heightCm": 182,
+   "weightKg": 80,
    "batting": {
     "CON_L": 40,
     "CON_R": 34,
@@ -13548,6 +14049,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2000-10-29",
+   "heightCm": 183,
+   "weightKg": 85,
    "batting": {
     "CON_L": 30,
     "CON_R": 22,
@@ -13650,6 +14154,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2008-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 12,
     "CON_R": 14,
@@ -13761,6 +14268,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2008-04-15",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 13,
     "CON_R": 29,
@@ -13854,6 +14364,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1992-12-04",
+   "heightCm": 193,
+   "weightKg": 100,
    "batting": {
     "CON_L": 29,
     "CON_R": 19,
@@ -13947,6 +14460,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1999-08-30",
+   "heightCm": 192,
+   "weightKg": 90,
    "batting": {
     "CON_L": 20,
     "CON_R": 29,
@@ -14058,6 +14574,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2008-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 19,
     "CON_R": 17,
@@ -14151,6 +14670,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1995-05-07",
+   "heightCm": 183,
+   "weightKg": 74,
    "batting": {
     "CON_L": 26,
     "CON_R": 27,
@@ -14262,6 +14784,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2007-08-29",
+   "heightCm": 188,
+   "weightKg": 95,
    "batting": {
     "CON_L": 23,
     "CON_R": 13,
@@ -14364,6 +14889,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1999-02-04",
+   "heightCm": 180,
+   "weightKg": 85,
    "batting": {
     "CON_L": 30,
     "CON_R": 23,
@@ -14466,6 +14994,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1991-01-09",
+   "heightCm": 183,
+   "weightKg": 88,
    "batting": {
     "CON_L": 28,
     "CON_R": 24,
@@ -14568,6 +15099,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1999-03-27",
+   "heightCm": 192,
+   "weightKg": 95,
    "batting": {
     "CON_L": 23,
     "CON_R": 23,
@@ -14670,6 +15204,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "우투좌타",
+   "birthDate": "1998-03-16",
+   "heightCm": 183,
+   "weightKg": 85,
    "batting": {
     "CON_L": 30,
     "CON_R": 22,
@@ -14781,6 +15318,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2003-07-04",
+   "heightCm": 185,
+   "weightKg": 81,
    "batting": {
     "CON_L": 19,
     "CON_R": 22,
@@ -14883,6 +15423,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1994-06-10",
+   "heightCm": 181,
+   "weightKg": 77,
    "batting": {
     "CON_L": 17,
     "CON_R": 26,
@@ -14976,6 +15519,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "우투좌타",
+   "birthDate": "1997-11-14",
+   "heightCm": 183,
+   "weightKg": 77,
    "batting": {
     "CON_L": 25,
     "CON_R": 21,
@@ -15087,6 +15633,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2005-03-07",
+   "heightCm": 185,
+   "weightKg": 90,
    "batting": {
     "CON_L": 27,
     "CON_R": 22,
@@ -15190,6 +15739,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2004-11-07",
+   "heightCm": 186,
+   "weightKg": 96,
    "batting": {
     "CON_L": 48,
     "CON_R": 45,
@@ -15240,6 +15792,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2004-07-15",
+   "heightCm": 182,
+   "weightKg": 91,
    "batting": {
     "CON_L": 47,
     "CON_R": 41,
@@ -15290,6 +15845,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1991-03-26",
+   "heightCm": 190,
+   "weightKg": 104,
    "batting": {
     "CON_L": 56,
     "CON_R": 51,
@@ -15341,6 +15899,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1989-08-22",
+   "heightCm": 176,
+   "weightKg": 84,
    "batting": {
     "CON_L": 61,
     "CON_R": 64,
@@ -15392,6 +15953,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1990-07-02",
+   "heightCm": 178,
+   "weightKg": 97,
    "batting": {
     "CON_L": 58,
     "CON_R": 55,
@@ -15443,6 +16007,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1988-02-28",
+   "heightCm": 177,
+   "weightKg": 73,
    "batting": {
     "CON_L": 53,
     "CON_R": 58,
@@ -15494,6 +16061,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1996-02-09",
+   "heightCm": 182,
+   "weightKg": 97,
    "batting": {
     "CON_L": 46,
     "CON_R": 46,
@@ -15545,6 +16115,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2003-04-25",
+   "heightCm": 181,
+   "weightKg": 87,
    "batting": {
     "CON_L": 47,
     "CON_R": 43,
@@ -15596,6 +16169,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1996-08-02",
+   "heightCm": 178,
+   "weightKg": 94,
    "batting": {
     "CON_L": 44,
     "CON_R": 41,
@@ -15648,6 +16224,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2001-04-02",
+   "heightCm": 181,
+   "weightKg": 80,
    "batting": {
     "CON_L": 46,
     "CON_R": 49,
@@ -15700,6 +16279,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "1999-02-22",
+   "heightCm": 178,
+   "weightKg": 85,
    "batting": {
     "CON_L": 47,
     "CON_R": 53,
@@ -15752,6 +16334,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "2001-04-16",
+   "heightCm": 187,
+   "weightKg": 87,
    "batting": {
     "CON_L": 38,
     "CON_R": 44,
@@ -15803,6 +16388,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2005-11-10",
+   "heightCm": 180,
+   "weightKg": 90,
    "batting": {
     "CON_L": 38,
     "CON_R": 29,
@@ -15854,6 +16442,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1989-06-07",
+   "heightCm": 183,
+   "weightKg": 87,
    "batting": {
     "CON_L": 42,
     "CON_R": 39,
@@ -15906,6 +16497,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1992-04-30",
+   "heightCm": 178,
+   "weightKg": 85,
    "batting": {
     "CON_L": 49,
     "CON_R": 45,
@@ -15955,6 +16549,9 @@
    "bats": "R",
    "armSlot": "sidearm",
    "handKo": "우사우타",
+   "birthDate": "2001-12-14",
+   "heightCm": 180,
+   "weightKg": 80,
    "batting": {
     "CON_L": 17,
     "CON_R": 29,
@@ -16066,6 +16663,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2001-06-04",
+   "heightCm": 185,
+   "weightKg": 96,
    "batting": {
     "CON_L": 26,
     "CON_R": 24,
@@ -16170,6 +16770,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2002-05-10",
+   "heightCm": 187,
+   "weightKg": 83,
    "batting": {
     "CON_L": 35,
     "CON_R": 31,
@@ -16222,6 +16825,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1999-02-25",
+   "heightCm": 178,
+   "weightKg": 82,
    "batting": {
     "CON_L": 50,
     "CON_R": 48,
@@ -16271,6 +16877,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2002-12-05",
+   "heightCm": 180,
+   "weightKg": 84,
    "batting": {
     "CON_L": 24,
     "CON_R": 23,
@@ -16373,6 +16982,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2005-05-07",
+   "heightCm": 186,
+   "weightKg": 90,
    "batting": {
     "CON_L": 22,
     "CON_R": 27,
@@ -16487,6 +17099,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2005-01-08",
+   "heightCm": 175,
+   "weightKg": 74,
    "batting": {
     "CON_L": 46,
     "CON_R": 42,
@@ -16536,6 +17151,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2001-03-02",
+   "heightCm": 183,
+   "weightKg": 93,
    "batting": {
     "CON_L": 18,
     "CON_R": 29,
@@ -16629,6 +17247,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2006-04-13",
+   "heightCm": 181,
+   "weightKg": 91,
    "batting": {
     "CON_L": 22,
     "CON_R": 29,
@@ -16743,6 +17364,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2005-11-04",
+   "heightCm": 185,
+   "weightKg": 75,
    "batting": {
     "CON_L": 48,
     "CON_R": 42,
@@ -16795,6 +17419,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2006-11-27",
+   "heightCm": 183,
+   "weightKg": 87,
    "batting": {
     "CON_L": 49,
     "CON_R": 49,
@@ -16844,6 +17471,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2006-03-23",
+   "heightCm": 192,
+   "weightKg": 103,
    "batting": {
     "CON_L": 19,
     "CON_R": 23,
@@ -16951,6 +17581,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2006-03-02",
+   "heightCm": 180,
+   "weightKg": 82,
    "batting": {
     "CON_L": 38,
     "CON_R": 45,
@@ -17000,6 +17633,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2007-07-19",
+   "heightCm": 190,
+   "weightKg": 90,
    "batting": {
     "CON_L": 20,
     "CON_R": 24,
@@ -17104,6 +17740,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2007-02-19",
+   "heightCm": 185,
+   "weightKg": 83,
    "batting": {
     "CON_L": 38,
     "CON_R": 42,
@@ -17153,6 +17792,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2007-03-16",
+   "heightCm": 190,
+   "weightKg": 93,
    "batting": {
     "CON_L": 21,
     "CON_R": 18,
@@ -17255,6 +17897,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2006-07-06",
+   "heightCm": 183,
+   "weightKg": 85,
    "batting": {
     "CON_L": 22,
     "CON_R": 27,
@@ -17350,6 +17995,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1989-01-11",
+   "heightCm": 184,
+   "weightKg": 83,
    "batting": {
     "CON_L": 43,
     "CON_R": 44,
@@ -17400,6 +18048,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1993-03-18",
+   "heightCm": 178,
+   "weightKg": 90,
    "batting": {
     "CON_L": 44,
     "CON_R": 41,
@@ -17449,6 +18100,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "1995-01-13",
+   "heightCm": 181,
+   "weightKg": 78,
    "batting": {
     "CON_L": 27,
     "CON_R": 28,
@@ -17563,6 +18217,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1995-09-30",
+   "heightCm": 187,
+   "weightKg": 94,
    "batting": {
     "CON_L": 41,
     "CON_R": 40,
@@ -17615,6 +18272,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1995-10-07",
+   "heightCm": 169,
+   "weightKg": 73,
    "batting": {
     "CON_L": 48,
     "CON_R": 51,
@@ -17664,6 +18324,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1991-09-01",
+   "heightCm": 187,
+   "weightKg": 98,
    "batting": {
     "CON_L": 17,
     "CON_R": 25,
@@ -17766,6 +18429,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1998-04-14",
+   "heightCm": 180,
+   "weightKg": 74,
    "batting": {
     "CON_L": 21,
     "CON_R": 27,
@@ -17859,6 +18525,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "1998-10-22",
+   "heightCm": 171,
+   "weightKg": 86,
    "batting": {
     "CON_L": 24,
     "CON_R": 25,
@@ -17961,6 +18630,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "1994-04-26",
+   "heightCm": 181,
+   "weightKg": 90,
    "batting": {
     "CON_L": 15,
     "CON_R": 16,
@@ -18065,6 +18737,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2000-08-30",
+   "heightCm": 182,
+   "weightKg": 95,
    "batting": {
     "CON_L": 44,
     "CON_R": 41,
@@ -18114,6 +18789,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2000-01-12",
+   "heightCm": 187,
+   "weightKg": 91,
    "batting": {
     "CON_L": 26,
     "CON_R": 19,
@@ -18225,6 +18903,9 @@
    "bats": "R",
    "armSlot": "sidearm",
    "handKo": "우사우타",
+   "birthDate": "1987-07-31",
+   "heightCm": 182,
+   "weightKg": 88,
    "batting": {
     "CON_L": 18,
     "CON_R": 15,
@@ -18329,6 +19010,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2008-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 43,
     "CON_R": 40,
@@ -18378,6 +19062,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2007-12-13",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 23,
     "CON_R": 28,
@@ -18471,6 +19158,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1994-04-06",
+   "heightCm": 193,
+   "weightKg": 101,
    "batting": {
     "CON_L": 13,
     "CON_R": 21,
@@ -18582,6 +19272,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1997-06-11",
+   "heightCm": 193,
+   "weightKg": 100,
    "batting": {
     "CON_L": 22,
     "CON_R": 31,
@@ -18693,6 +19386,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "좌투우타",
+   "birthDate": "1987-03-25",
+   "heightCm": 190,
+   "weightKg": 113,
    "batting": {
     "CON_L": 25,
     "CON_R": 21,
@@ -18795,6 +19491,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2003-12-23",
+   "heightCm": 188,
+   "weightKg": 97,
    "batting": {
     "CON_L": 21,
     "CON_R": 16,
@@ -18897,6 +19596,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2001-02-14",
+   "heightCm": 180,
+   "weightKg": 82,
    "batting": {
     "CON_L": 20,
     "CON_R": 21,
@@ -19008,6 +19710,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1994-09-09",
+   "heightCm": 187,
+   "weightKg": 98,
    "batting": {
     "CON_L": 25,
     "CON_R": 25,
@@ -19110,6 +19815,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2004-11-02",
+   "heightCm": 190,
+   "weightKg": 82,
    "batting": {
     "CON_L": 24,
     "CON_R": 18,
@@ -19221,6 +19929,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1992-08-10",
+   "heightCm": 177,
+   "weightKg": 92,
    "batting": {
     "CON_L": 26,
     "CON_R": 14,
@@ -19323,6 +20034,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2000-05-25",
+   "heightCm": 179,
+   "weightKg": 80,
    "batting": {
     "CON_L": 24,
     "CON_R": 26,
@@ -19434,6 +20148,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1996-10-20",
+   "heightCm": 185,
+   "weightKg": 77,
    "batting": {
     "CON_L": 15,
     "CON_R": 14,
@@ -19536,6 +20253,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1993-02-09",
+   "heightCm": 185,
+   "weightKg": 104,
    "batting": {
     "CON_L": 29,
     "CON_R": 24,
@@ -19647,6 +20367,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2006-11-07",
+   "heightCm": 184,
+   "weightKg": 88,
    "batting": {
     "CON_L": 23,
     "CON_R": 17,
@@ -19749,6 +20472,9 @@
    "bats": "R",
    "armSlot": "sidearm",
    "handKo": "우사우타",
+   "birthDate": "1996-10-04",
+   "heightCm": 187,
+   "weightKg": 72,
    "batting": {
     "CON_L": 18,
     "CON_R": 15,
@@ -19861,6 +20587,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2003-07-11",
+   "heightCm": 182,
+   "weightKg": 93,
    "batting": {
     "CON_L": 47,
     "CON_R": 46,
@@ -19911,6 +20640,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1989-08-27",
+   "heightCm": 178,
+   "weightKg": 94,
    "batting": {
     "CON_L": 52,
     "CON_R": 50,
@@ -19962,6 +20694,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1999-07-29",
+   "heightCm": 184,
+   "weightKg": 98,
    "batting": {
     "CON_L": 51,
     "CON_R": 53,
@@ -20013,6 +20748,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1996-03-17",
+   "heightCm": 180,
+   "weightKg": 93,
    "batting": {
     "CON_L": 56,
     "CON_R": 54,
@@ -20064,6 +20802,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2000-12-03",
+   "heightCm": 185,
+   "weightKg": 105,
    "batting": {
     "CON_L": 47,
     "CON_R": 48,
@@ -20116,6 +20857,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2004-04-20",
+   "heightCm": 174,
+   "weightKg": 82,
    "batting": {
     "CON_L": 53,
     "CON_R": 63,
@@ -20169,6 +20913,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1997-06-10",
+   "heightCm": 178,
+   "weightKg": 96,
    "batting": {
     "CON_L": 54,
     "CON_R": 52,
@@ -20220,6 +20967,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1990-02-06",
+   "heightCm": 186,
+   "weightKg": 92,
    "batting": {
     "CON_L": 54,
     "CON_R": 50,
@@ -20272,6 +21022,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2000-01-30",
+   "heightCm": 178,
+   "weightKg": 82,
    "batting": {
     "CON_L": 52,
     "CON_R": 57,
@@ -20324,6 +21077,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1997-07-21",
+   "heightCm": 183,
+   "weightKg": 89,
    "batting": {
     "CON_L": 47,
     "CON_R": 41,
@@ -20375,6 +21131,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1999-10-16",
+   "heightCm": 177,
+   "weightKg": 80,
    "batting": {
     "CON_L": 49,
     "CON_R": 53,
@@ -20426,6 +21185,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1995-04-28",
+   "heightCm": 183,
+   "weightKg": 75,
    "batting": {
     "CON_L": 56,
     "CON_R": 49,
@@ -20478,6 +21240,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1999-03-31",
+   "heightCm": 177,
+   "weightKg": 80,
    "batting": {
     "CON_L": 52,
     "CON_R": 48,
@@ -20530,6 +21295,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2007-01-21",
+   "heightCm": 176,
+   "weightKg": 75,
    "batting": {
     "CON_L": 51,
     "CON_R": 52,
@@ -20582,6 +21350,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2001-07-27",
+   "heightCm": 183,
+   "weightKg": 80,
    "batting": {
     "CON_L": 41,
     "CON_R": 38,
@@ -20631,6 +21402,9 @@
    "bats": "R",
    "armSlot": "sidearm",
    "handKo": "우사우타",
+   "birthDate": "1997-04-03",
+   "heightCm": 180,
+   "weightKg": 89,
    "batting": {
     "CON_L": 19,
     "CON_R": 26,
@@ -20733,6 +21507,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2000-09-30",
+   "heightCm": 175,
+   "weightKg": 79,
    "batting": {
     "CON_L": 36,
     "CON_R": 22,
@@ -20827,6 +21604,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2002-06-28",
+   "heightCm": 183,
+   "weightKg": 96,
    "batting": {
     "CON_L": 43,
     "CON_R": 51,
@@ -20876,6 +21656,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2003-03-02",
+   "heightCm": 190,
+   "weightKg": 103,
    "batting": {
     "CON_L": 23,
     "CON_R": 19,
@@ -20980,6 +21763,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2003-01-20",
+   "heightCm": 187,
+   "weightKg": 92,
    "batting": {
     "CON_L": 39,
     "CON_R": 34,
@@ -21031,6 +21817,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "1997-12-12",
+   "heightCm": 189,
+   "weightKg": 102,
    "batting": {
     "CON_L": 31,
     "CON_R": 37,
@@ -21080,6 +21869,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2003-07-03",
+   "heightCm": 181,
+   "weightKg": 83,
    "batting": {
     "CON_L": 24,
     "CON_R": 18,
@@ -21182,6 +21974,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2004-05-31",
+   "heightCm": 188,
+   "weightKg": 86,
    "batting": {
     "CON_L": 15,
     "CON_R": 19,
@@ -21284,6 +22079,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2005-08-27",
+   "heightCm": 184,
+   "weightKg": 92,
    "batting": {
     "CON_L": 35,
     "CON_R": 21,
@@ -21377,6 +22175,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2005-08-22",
+   "heightCm": 185,
+   "weightKg": 78,
    "batting": {
     "CON_L": 20,
     "CON_R": 21,
@@ -21479,6 +22280,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2006-05-13",
+   "heightCm": 188,
+   "weightKg": 90,
    "batting": {
     "CON_L": 15,
     "CON_R": 23,
@@ -21574,6 +22378,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2006-04-10",
+   "heightCm": 188,
+   "weightKg": 98,
    "batting": {
     "CON_L": 39,
     "CON_R": 35,
@@ -21626,6 +22433,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2006-05-15",
+   "heightCm": 184,
+   "weightKg": 73,
    "batting": {
     "CON_L": 37,
     "CON_R": 35,
@@ -21675,6 +22485,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2006-02-20",
+   "heightCm": 185,
+   "weightKg": 95,
    "batting": {
     "CON_L": 25,
     "CON_R": 23,
@@ -21770,6 +22583,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2006-05-03",
+   "heightCm": 175,
+   "weightKg": 75,
    "batting": {
     "CON_L": 34,
     "CON_R": 40,
@@ -21821,6 +22637,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2007-03-17",
+   "heightCm": 180,
+   "weightKg": 88,
    "batting": {
     "CON_L": 39,
     "CON_R": 38,
@@ -21870,6 +22689,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2007-02-05",
+   "heightCm": 178,
+   "weightKg": 74,
    "batting": {
     "CON_L": 23,
     "CON_R": 22,
@@ -21963,6 +22785,9 @@
    "bats": "R",
    "armSlot": "sidearm",
    "handKo": "우사우타",
+   "birthDate": "2002-06-03",
+   "heightCm": 184,
+   "weightKg": 87,
    "batting": {
     "CON_L": 22,
     "CON_R": 24,
@@ -22074,6 +22899,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2007-07-19",
+   "heightCm": 188,
+   "weightKg": 89,
    "batting": {
     "CON_L": 20,
     "CON_R": 20,
@@ -22176,6 +23004,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1994-02-27",
+   "heightCm": 181,
+   "weightKg": 80,
    "batting": {
     "CON_L": 20,
     "CON_R": 23,
@@ -22278,6 +23109,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1994-06-03",
+   "heightCm": 180,
+   "weightKg": 88,
    "batting": {
     "CON_L": 22,
     "CON_R": 25,
@@ -22393,6 +23227,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1996-10-07",
+   "heightCm": 175,
+   "weightKg": 79,
    "batting": {
     "CON_L": 49,
     "CON_R": 54,
@@ -22443,6 +23280,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1997-03-03",
+   "heightCm": 185,
+   "weightKg": 90,
    "batting": {
     "CON_L": 41,
     "CON_R": 37,
@@ -22495,6 +23335,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2000-01-17",
+   "heightCm": 177,
+   "weightKg": 82,
    "batting": {
     "CON_L": 39,
     "CON_R": 44,
@@ -22544,6 +23387,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2000-05-29",
+   "heightCm": 181,
+   "weightKg": 83,
    "batting": {
     "CON_L": 23,
     "CON_R": 14,
@@ -22637,6 +23483,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1999-05-15",
+   "heightCm": 178,
+   "weightKg": 74,
    "batting": {
     "CON_L": 30,
     "CON_R": 29,
@@ -22741,6 +23590,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2000-05-30",
+   "heightCm": 186,
+   "weightKg": 83,
    "batting": {
     "CON_L": 40,
     "CON_R": 39,
@@ -22790,6 +23642,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2008-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 19,
     "CON_R": 26,
@@ -22883,6 +23738,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2008-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 24,
     "CON_R": 28,
@@ -22976,6 +23834,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2008-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 30,
     "CON_R": 16,
@@ -23069,6 +23930,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1996-01-30",
+   "heightCm": 188,
+   "weightKg": 109,
    "batting": {
     "CON_L": 27,
     "CON_R": 21,
@@ -23180,6 +24044,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2000-04-06",
+   "heightCm": 183,
+   "weightKg": 92,
    "batting": {
     "CON_L": 17,
     "CON_R": 24,
@@ -23291,6 +24158,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1999-05-03",
+   "heightCm": 190,
+   "weightKg": 108,
    "batting": {
     "CON_L": 16,
     "CON_R": 17,
@@ -23402,6 +24272,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1997-01-07",
+   "heightCm": 184,
+   "weightKg": 104,
    "batting": {
     "CON_L": 25,
     "CON_R": 23,
@@ -23513,6 +24386,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2000-03-14",
+   "heightCm": 196,
+   "weightKg": 101,
    "batting": {
     "CON_L": 11,
     "CON_R": 26,
@@ -23624,6 +24500,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1990-09-16",
+   "heightCm": 185,
+   "weightKg": 91,
    "batting": {
     "CON_L": 22,
     "CON_R": 26,
@@ -23717,6 +24596,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2000-08-26",
+   "heightCm": 174,
+   "weightKg": 79,
    "batting": {
     "CON_L": 12,
     "CON_R": 25,
@@ -23819,6 +24701,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1992-03-02",
+   "heightCm": 187,
+   "weightKg": 101,
    "batting": {
     "CON_L": 30,
     "CON_R": 28,
@@ -23930,6 +24815,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1998-03-13",
+   "heightCm": 173,
+   "weightKg": 85,
    "batting": {
     "CON_L": 14,
     "CON_R": 25,
@@ -24032,6 +24920,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2006-01-01",
+   "heightCm": 180,
+   "weightKg": 85,
    "batting": {
     "CON_L": 17,
     "CON_R": 28,
@@ -24134,6 +25025,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2007-10-05",
+   "heightCm": 186,
+   "weightKg": 80,
    "batting": {
     "CON_L": 12,
     "CON_R": 14,
@@ -24246,6 +25140,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1985-08-18",
+   "heightCm": 185,
+   "weightKg": 100,
    "batting": {
     "CON_L": 54,
     "CON_R": 46,
@@ -24296,6 +25193,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2000-04-14",
+   "heightCm": 178,
+   "weightKg": 90,
    "batting": {
     "CON_L": 45,
     "CON_R": 39,
@@ -24347,6 +25247,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "1996-11-19",
+   "heightCm": 188,
+   "weightKg": 105,
    "batting": {
     "CON_L": 55,
     "CON_R": 59,
@@ -24399,6 +25302,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "1999-02-02",
+   "heightCm": 163,
+   "weightKg": 62,
    "batting": {
     "CON_L": 57,
     "CON_R": 62,
@@ -24451,6 +25357,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2000-09-02",
+   "heightCm": 178,
+   "weightKg": 78,
    "batting": {
     "CON_L": 56,
     "CON_R": 50,
@@ -24503,6 +25412,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2003-02-04",
+   "heightCm": 180,
+   "weightKg": 82,
    "batting": {
     "CON_L": 52,
     "CON_R": 48,
@@ -24554,6 +25466,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1983-12-16",
+   "heightCm": 180,
+   "weightKg": 106,
    "batting": {
     "CON_L": 51,
     "CON_R": 52,
@@ -24605,6 +25520,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1992-10-24",
+   "heightCm": 182,
+   "weightKg": 93,
    "batting": {
     "CON_L": 49,
     "CON_R": 44,
@@ -24656,6 +25574,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2001-03-08",
+   "heightCm": 163,
+   "weightKg": 64,
    "batting": {
     "CON_L": 60,
     "CON_R": 64,
@@ -24707,6 +25628,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1994-01-13",
+   "heightCm": 181,
+   "weightKg": 75,
    "batting": {
     "CON_L": 55,
     "CON_R": 58,
@@ -24758,6 +25682,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1988-11-09",
+   "heightCm": 174,
+   "weightKg": 81,
    "batting": {
     "CON_L": 53,
     "CON_R": 48,
@@ -24809,6 +25736,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2003-08-24",
+   "heightCm": 183,
+   "weightKg": 81,
    "batting": {
     "CON_L": 39,
     "CON_R": 36,
@@ -24861,6 +25791,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1993-08-03",
+   "heightCm": 178,
+   "weightKg": 82,
    "batting": {
     "CON_L": 37,
     "CON_R": 31,
@@ -24913,6 +25846,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "2002-10-11",
+   "heightCm": 178,
+   "weightKg": 78,
    "batting": {
     "CON_L": 37,
     "CON_R": 43,
@@ -24965,6 +25901,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2000-04-13",
+   "heightCm": 175,
+   "weightKg": 82,
    "batting": {
     "CON_L": 42,
     "CON_R": 44,
@@ -25014,6 +25953,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2001-03-27",
+   "heightCm": 183,
+   "weightKg": 86,
    "batting": {
     "CON_L": 20,
     "CON_R": 20,
@@ -25107,6 +26049,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2001-05-10",
+   "heightCm": 182,
+   "weightKg": 88,
    "batting": {
     "CON_L": 28,
     "CON_R": 31,
@@ -25212,6 +26157,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1999-06-03",
+   "heightCm": 184,
+   "weightKg": 89,
    "batting": {
     "CON_L": 40,
     "CON_R": 37,
@@ -25261,6 +26209,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "우투좌타",
+   "birthDate": "2001-10-11",
+   "heightCm": 187,
+   "weightKg": 88,
    "batting": {
     "CON_L": 16,
     "CON_R": 21,
@@ -25365,6 +26316,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1999-12-26",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 43,
     "CON_R": 38,
@@ -25417,6 +26371,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2004-07-26",
+   "heightCm": 180,
+   "weightKg": 81,
    "batting": {
     "CON_L": 36,
     "CON_R": 40,
@@ -25466,6 +26423,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2004-02-28",
+   "heightCm": 187,
+   "weightKg": 78,
    "batting": {
     "CON_L": 13,
     "CON_R": 16,
@@ -25559,6 +26519,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2005-07-13",
+   "heightCm": 190,
+   "weightKg": 90,
    "batting": {
     "CON_L": 28,
     "CON_R": 18,
@@ -25673,6 +26636,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2005-07-16",
+   "heightCm": 183,
+   "weightKg": 84,
    "batting": {
     "CON_L": 42,
     "CON_R": 37,
@@ -25722,6 +26688,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2003-10-13",
+   "heightCm": 183,
+   "weightKg": 86,
    "batting": {
     "CON_L": 14,
     "CON_R": 22,
@@ -25836,6 +26805,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2002-12-30",
+   "heightCm": 176,
+   "weightKg": 75,
    "batting": {
     "CON_L": 40,
     "CON_R": 43,
@@ -25885,6 +26857,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1991-11-20",
+   "heightCm": 181,
+   "weightKg": 92,
    "batting": {
     "CON_L": 35,
     "CON_R": 20,
@@ -25987,6 +26962,9 @@
    "bats": "R",
    "armSlot": "submarine",
    "handKo": "우언우타",
+   "birthDate": "1992-08-23",
+   "heightCm": 189,
+   "weightKg": 104,
    "batting": {
     "CON_L": 26,
     "CON_R": 29,
@@ -26082,6 +27060,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1990-01-09",
+   "heightCm": 181,
+   "weightKg": 86,
    "batting": {
     "CON_L": 37,
     "CON_R": 40,
@@ -26131,6 +27112,9 @@
    "bats": "R",
    "armSlot": "sidearm",
    "handKo": "우사우타",
+   "birthDate": "1993-04-16",
+   "heightCm": 184,
+   "weightKg": 86,
    "batting": {
     "CON_L": 23,
     "CON_R": 22,
@@ -26234,6 +27218,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1994-03-07",
+   "heightCm": 184,
+   "weightKg": 86,
    "batting": {
     "CON_L": 44,
     "CON_R": 40,
@@ -26283,6 +27270,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "1994-03-18",
+   "heightCm": 180,
+   "weightKg": 76,
    "batting": {
     "CON_L": 27,
     "CON_R": 17,
@@ -26379,6 +27369,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1996-01-11",
+   "heightCm": 177,
+   "weightKg": 84,
    "batting": {
     "CON_L": 43,
     "CON_R": 36,
@@ -26430,6 +27423,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1996-03-31",
+   "heightCm": 177,
+   "weightKg": 78,
    "batting": {
     "CON_L": 43,
     "CON_R": 45,
@@ -26481,6 +27477,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1996-10-30",
+   "heightCm": 185,
+   "weightKg": 85,
    "batting": {
     "CON_L": 36,
     "CON_R": 44,
@@ -26533,6 +27532,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1997-08-29",
+   "heightCm": 174,
+   "weightKg": 70,
    "batting": {
     "CON_L": 33,
     "CON_R": 36,
@@ -26582,6 +27584,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1999-09-22",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 25,
     "CON_R": 20,
@@ -26695,6 +27700,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1999-06-24",
+   "heightCm": 182,
+   "weightKg": 93,
    "batting": {
     "CON_L": 32,
     "CON_R": 34,
@@ -26744,6 +27752,9 @@
    "bats": "R",
    "armSlot": "sidearm",
    "handKo": "우사우타",
+   "birthDate": "1999-03-26",
+   "heightCm": 190,
+   "weightKg": 99,
    "batting": {
     "CON_L": 21,
     "CON_R": 20,
@@ -26849,6 +27860,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2000-08-01",
+   "heightCm": 180,
+   "weightKg": 86,
    "batting": {
     "CON_L": 38,
     "CON_R": 33,
@@ -26899,6 +27913,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1999-10-26",
+   "heightCm": 180,
+   "weightKg": 87,
    "batting": {
     "CON_L": 42,
     "CON_R": 41,
@@ -26948,6 +27965,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2008-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 23,
     "CON_R": 25,
@@ -27050,6 +28070,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2006-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 13,
     "CON_R": 22,
@@ -27143,6 +28166,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1994-10-17",
+   "heightCm": 193,
+   "weightKg": 102,
    "batting": {
     "CON_L": 20,
     "CON_R": 27,
@@ -27254,6 +28280,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1993-02-08",
+   "heightCm": 193,
+   "weightKg": 83,
    "batting": {
     "CON_L": 27,
     "CON_R": 15,
@@ -27365,6 +28394,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2001-06-04",
+   "heightCm": 180,
+   "weightKg": 88,
    "batting": {
     "CON_L": 24,
     "CON_R": 22,
@@ -27476,6 +28508,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "1988-03-01",
+   "heightCm": 183,
+   "weightKg": 91,
    "batting": {
     "CON_L": 19,
     "CON_R": 31,
@@ -27578,6 +28613,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1996-04-18",
+   "heightCm": 180,
+   "weightKg": 88,
    "batting": {
     "CON_L": 19,
     "CON_R": 18,
@@ -27680,6 +28718,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2004-07-28",
+   "heightCm": 180,
+   "weightKg": 89,
    "batting": {
     "CON_L": 25,
     "CON_R": 14,
@@ -27782,6 +28823,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1994-09-04",
+   "heightCm": 186,
+   "weightKg": 97,
    "batting": {
     "CON_L": 24,
     "CON_R": 29,
@@ -27884,6 +28928,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2004-04-12",
+   "heightCm": 185,
+   "weightKg": 90,
    "batting": {
     "CON_L": 25,
     "CON_R": 25,
@@ -27986,6 +29033,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2006-12-15",
+   "heightCm": 184,
+   "weightKg": 95,
    "batting": {
     "CON_L": 29,
     "CON_R": 30,
@@ -28097,6 +29147,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2004-04-20",
+   "heightCm": 187,
+   "weightKg": 87,
    "batting": {
     "CON_L": 22,
     "CON_R": 25,
@@ -28208,6 +29261,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "우투좌타",
+   "birthDate": "1990-07-03",
+   "heightCm": 192,
+   "weightKg": 97,
    "batting": {
     "CON_L": 32,
     "CON_R": 33,
@@ -28311,6 +29367,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1999-02-13",
+   "heightCm": 184,
+   "weightKg": 95,
    "batting": {
     "CON_L": 53,
     "CON_R": 57,
@@ -28361,6 +29420,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1989-12-30",
+   "heightCm": 182,
+   "weightKg": 92,
    "batting": {
     "CON_L": 61,
     "CON_R": 53,
@@ -28412,6 +29474,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2003-10-02",
+   "heightCm": 183,
+   "weightKg": 85,
    "batting": {
     "CON_L": 62,
     "CON_R": 56,
@@ -28463,6 +29528,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "1989-10-03",
+   "heightCm": 183,
+   "weightKg": 100,
    "batting": {
     "CON_L": 45,
     "CON_R": 47,
@@ -28515,6 +29583,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1993-11-21",
+   "heightCm": 189,
+   "weightKg": 94,
    "batting": {
     "CON_L": 49,
     "CON_R": 53,
@@ -28565,6 +29636,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1989-12-18",
+   "heightCm": 165,
+   "weightKg": 77,
    "batting": {
     "CON_L": 64,
     "CON_R": 60,
@@ -28616,6 +29690,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1993-11-30",
+   "heightCm": 183,
+   "weightKg": 88,
    "batting": {
     "CON_L": 53,
     "CON_R": 60,
@@ -28668,6 +29745,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "1998-02-01",
+   "heightCm": 175,
+   "weightKg": 68,
    "batting": {
     "CON_L": 48,
     "CON_R": 53,
@@ -28720,6 +29800,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2006-12-08",
+   "heightCm": 180,
+   "weightKg": 73,
    "batting": {
     "CON_L": 50,
     "CON_R": 54,
@@ -28771,6 +29854,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "2001-08-21",
+   "heightCm": 178,
+   "weightKg": 104,
    "batting": {
     "CON_L": 38,
     "CON_R": 43,
@@ -28823,6 +29909,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "1996-12-13",
+   "heightCm": 186,
+   "weightKg": 95,
    "batting": {
     "CON_L": 38,
     "CON_R": 40,
@@ -28874,6 +29963,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1995-06-03",
+   "heightCm": 177,
+   "weightKg": 87,
    "batting": {
     "CON_L": 40,
     "CON_R": 44,
@@ -28925,6 +30017,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1997-03-08",
+   "heightCm": 185,
+   "weightKg": 88,
    "batting": {
     "CON_L": 44,
     "CON_R": 48,
@@ -28976,6 +30071,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1991-03-04",
+   "heightCm": 173,
+   "weightKg": 85,
    "batting": {
     "CON_L": 48,
     "CON_R": 39,
@@ -29028,6 +30126,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1994-02-25",
+   "heightCm": 185,
+   "weightKg": 92,
    "batting": {
     "CON_L": 45,
     "CON_R": 48,
@@ -29077,6 +30178,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2001-08-02",
+   "heightCm": 180,
+   "weightKg": 86,
    "batting": {
     "CON_L": 21,
     "CON_R": 16,
@@ -29170,6 +30274,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2002-10-14",
+   "heightCm": 182,
+   "weightKg": 84,
    "batting": {
     "CON_L": 27,
     "CON_R": 20,
@@ -29272,6 +30379,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2002-06-16",
+   "heightCm": 185,
+   "weightKg": 90,
    "batting": {
     "CON_L": 25,
     "CON_R": 25,
@@ -29385,6 +30495,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2003-06-09",
+   "heightCm": 183,
+   "weightKg": 92,
    "batting": {
     "CON_L": 40,
     "CON_R": 33,
@@ -29434,6 +30547,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2003-09-10",
+   "heightCm": 185,
+   "weightKg": 100,
    "batting": {
     "CON_L": 21,
     "CON_R": 21,
@@ -29527,6 +30643,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2002-07-30",
+   "heightCm": 183,
+   "weightKg": 96,
    "batting": {
     "CON_L": 16,
     "CON_R": 21,
@@ -29629,6 +30748,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2005-01-07",
+   "heightCm": 188,
+   "weightKg": 90,
    "batting": {
     "CON_L": 29,
     "CON_R": 21,
@@ -29724,6 +30846,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2004-05-21",
+   "heightCm": 185,
+   "weightKg": 87,
    "batting": {
     "CON_L": 40,
     "CON_R": 40,
@@ -29773,6 +30898,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2003-07-08",
+   "heightCm": 188,
+   "weightKg": 85,
    "batting": {
     "CON_L": 27,
     "CON_R": 24,
@@ -29875,6 +31003,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "우투좌타",
+   "birthDate": "2006-09-11",
+   "heightCm": 183,
+   "weightKg": 87,
    "batting": {
     "CON_L": 25,
     "CON_R": 19,
@@ -29980,6 +31111,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2006-07-14",
+   "heightCm": 177,
+   "weightKg": 70,
    "batting": {
     "CON_L": 32,
     "CON_R": 35,
@@ -30029,6 +31163,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2007-07-13",
+   "heightCm": 180,
+   "weightKg": 86,
    "batting": {
     "CON_L": 13,
     "CON_R": 21,
@@ -30133,6 +31270,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2007-01-26",
+   "heightCm": 180,
+   "weightKg": 73,
    "batting": {
     "CON_L": 44,
     "CON_R": 39,
@@ -30182,6 +31322,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2007-11-08",
+   "heightCm": 189,
+   "weightKg": 100,
    "batting": {
     "CON_L": 20,
     "CON_R": 24,
@@ -30284,6 +31427,9 @@
    "bats": "L",
    "armSlot": "sidearm",
    "handKo": "좌사좌타",
+   "birthDate": "1991-05-08",
+   "heightCm": 187,
+   "weightKg": 92,
    "batting": {
     "CON_L": 21,
     "CON_R": 13,
@@ -30386,6 +31532,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1992-09-29",
+   "heightCm": 187,
+   "weightKg": 97,
    "batting": {
     "CON_L": 23,
     "CON_R": 29,
@@ -30481,6 +31630,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1996-02-10",
+   "heightCm": 178,
+   "weightKg": 100,
    "batting": {
     "CON_L": 42,
     "CON_R": 38,
@@ -30530,6 +31682,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "1992-08-10",
+   "heightCm": 177,
+   "weightKg": 85,
    "batting": {
     "CON_L": 26,
     "CON_R": 18,
@@ -30623,6 +31778,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "1995-10-03",
+   "heightCm": 181,
+   "weightKg": 92,
    "batting": {
     "CON_L": 31,
     "CON_R": 22,
@@ -30726,6 +31884,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1997-11-11",
+   "heightCm": 183,
+   "weightKg": 95,
    "batting": {
     "CON_L": 40,
     "CON_R": 41,
@@ -30777,6 +31938,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "1999-02-28",
+   "heightCm": 187,
+   "weightKg": 97,
    "batting": {
     "CON_L": 32,
     "CON_R": 36,
@@ -30826,6 +31990,9 @@
    "bats": "R",
    "armSlot": "sidearm",
    "handKo": "우사우타",
+   "birthDate": "1995-04-25",
+   "heightCm": 180,
+   "weightKg": 84,
    "batting": {
     "CON_L": 22,
     "CON_R": 23,
@@ -30937,6 +32104,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1999-02-24",
+   "heightCm": 188,
+   "weightKg": 95,
    "batting": {
     "CON_L": 29,
     "CON_R": 30,
@@ -31039,6 +32209,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2000-07-10",
+   "heightCm": 185,
+   "weightKg": 90,
    "batting": {
     "CON_L": 18,
     "CON_R": 13,
@@ -31141,6 +32314,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2000-01-03",
+   "heightCm": 184,
+   "weightKg": 93,
    "batting": {
     "CON_L": 24,
     "CON_R": 24,
@@ -31236,6 +32412,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2000-03-18",
+   "heightCm": 185,
+   "weightKg": 100,
    "batting": {
     "CON_L": 40,
     "CON_R": 38,
@@ -31285,6 +32464,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1988-02-02",
+   "heightCm": 183,
+   "weightKg": 86,
    "batting": {
     "CON_L": 25,
     "CON_R": 20,
@@ -31390,6 +32572,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2008-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 45,
     "CON_R": 44,
@@ -31439,6 +32624,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2006-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 24,
     "CON_R": 31,
@@ -31535,6 +32723,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2008-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 44,
     "CON_R": 38,
@@ -31584,6 +32775,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1998-03-31",
+   "heightCm": 193,
+   "weightKg": 97,
    "batting": {
     "CON_L": 24,
     "CON_R": 14,
@@ -31695,6 +32889,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1995-11-20",
+   "heightCm": 188,
+   "weightKg": 106,
    "batting": {
     "CON_L": 19,
     "CON_R": 22,
@@ -31806,6 +33003,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1998-03-16",
+   "heightCm": 186,
+   "weightKg": 109,
    "batting": {
     "CON_L": 17,
     "CON_R": 26,
@@ -31917,6 +33117,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2002-07-05",
+   "heightCm": 185,
+   "weightKg": 90,
    "batting": {
     "CON_L": 22,
     "CON_R": 25,
@@ -32019,6 +33222,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2008-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 15,
     "CON_R": 22,
@@ -32130,6 +33336,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2001-10-10",
+   "heightCm": 185,
+   "weightKg": 85,
    "batting": {
     "CON_L": 32,
     "CON_R": 21,
@@ -32232,6 +33441,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "우투좌타",
+   "birthDate": "1993-06-14",
+   "heightCm": 192,
+   "weightKg": 96,
    "batting": {
     "CON_L": 18,
     "CON_R": 22,
@@ -32334,6 +33546,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1995-11-30",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 25,
     "CON_R": 16,
@@ -32445,6 +33660,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "우투좌타",
+   "birthDate": "2003-09-26",
+   "heightCm": 188,
+   "weightKg": 95,
    "batting": {
     "CON_L": 18,
     "CON_R": 21,
@@ -32547,6 +33765,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1998-04-28",
+   "heightCm": 183,
+   "weightKg": 85,
    "batting": {
     "CON_L": 25,
     "CON_R": 29,
@@ -32658,6 +33879,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2001-05-10",
+   "heightCm": 180,
+   "weightKg": 84,
    "batting": {
     "CON_L": 26,
     "CON_R": 24,
@@ -32751,6 +33975,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2006-08-05",
+   "heightCm": 177,
+   "weightKg": 77,
    "batting": {
     "CON_L": 21,
     "CON_R": 14,
@@ -32845,6 +34072,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2002-01-14",
+   "heightCm": 186,
+   "weightKg": 92,
    "batting": {
     "CON_L": 54,
     "CON_R": 54,
@@ -32895,6 +34125,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1992-07-15",
+   "heightCm": 182,
+   "weightKg": 88,
    "batting": {
     "CON_L": 49,
     "CON_R": 47,
@@ -32946,6 +34179,9 @@
    "bats": "S",
    "armSlot": null,
    "handKo": "우투양타",
+   "birthDate": "1994-10-05",
+   "heightCm": 196,
+   "weightKg": 87,
    "batting": {
     "CON_L": 76,
     "CON_R": 76,
@@ -32997,6 +34233,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1999-06-01",
+   "heightCm": 182,
+   "weightKg": 108,
    "batting": {
     "CON_L": 58,
     "CON_R": 52,
@@ -33048,6 +34287,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2002-02-15",
+   "heightCm": 190,
+   "weightKg": 82,
    "batting": {
     "CON_L": 56,
     "CON_R": 58,
@@ -33101,6 +34343,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2000-08-11",
+   "heightCm": 189,
+   "weightKg": 92,
    "batting": {
     "CON_L": 48,
     "CON_R": 56,
@@ -33153,6 +34398,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2003-09-18",
+   "heightCm": 187,
+   "weightKg": 85,
    "batting": {
     "CON_L": 51,
     "CON_R": 43,
@@ -33205,6 +34453,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1997-12-19",
+   "heightCm": 172,
+   "weightKg": 76,
    "batting": {
     "CON_L": 57,
     "CON_R": 58,
@@ -33258,6 +34509,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2003-09-15",
+   "heightCm": 181,
+   "weightKg": 76,
    "batting": {
     "CON_L": 50,
     "CON_R": 45,
@@ -33308,6 +34562,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1986-02-25",
+   "heightCm": 184,
+   "weightKg": 98,
    "batting": {
     "CON_L": 57,
     "CON_R": 54,
@@ -33362,6 +34619,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1994-08-23",
+   "heightCm": 182,
+   "weightKg": 88,
    "batting": {
     "CON_L": 53,
     "CON_R": 45,
@@ -33414,6 +34674,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1989-07-15",
+   "heightCm": 184,
+   "weightKg": 80,
    "batting": {
     "CON_L": 46,
     "CON_R": 46,
@@ -33466,6 +34729,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1995-08-22",
+   "heightCm": 180,
+   "weightKg": 94,
    "batting": {
     "CON_L": 44,
     "CON_R": 39,
@@ -33518,6 +34784,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1999-06-30",
+   "heightCm": 181,
+   "weightKg": 73,
    "batting": {
     "CON_L": 56,
     "CON_R": 54,
@@ -33570,6 +34839,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "2000-09-15",
+   "heightCm": 177,
+   "weightKg": 77,
    "batting": {
     "CON_L": 43,
     "CON_R": 45,
@@ -33619,6 +34891,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2001-07-20",
+   "heightCm": 185,
+   "weightKg": 85,
    "batting": {
     "CON_L": 15,
     "CON_R": 29,
@@ -33712,6 +34987,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2001-11-09",
+   "heightCm": 185,
+   "weightKg": 98,
    "batting": {
     "CON_L": 22,
     "CON_R": 21,
@@ -33823,6 +35101,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2002-06-20",
+   "heightCm": 181,
+   "weightKg": 84,
    "batting": {
     "CON_L": 23,
     "CON_R": 22,
@@ -33919,6 +35200,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2003-06-14",
+   "heightCm": 183,
+   "weightKg": 78,
    "batting": {
     "CON_L": 44,
     "CON_R": 40,
@@ -33971,6 +35255,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2003-11-21",
+   "heightCm": 181,
+   "weightKg": 86,
    "batting": {
     "CON_L": 41,
     "CON_R": 37,
@@ -34020,6 +35307,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "우투좌타",
+   "birthDate": "2003-09-05",
+   "heightCm": 184,
+   "weightKg": 108,
    "batting": {
     "CON_L": 25,
     "CON_R": 20,
@@ -34122,6 +35412,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2004-04-16",
+   "heightCm": 188,
+   "weightKg": 90,
    "batting": {
     "CON_L": 22,
     "CON_R": 26,
@@ -34224,6 +35517,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2004-06-02",
+   "heightCm": 191,
+   "weightKg": 96,
    "batting": {
     "CON_L": 26,
     "CON_R": 22,
@@ -34335,6 +35631,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2005-05-27",
+   "heightCm": 190,
+   "weightKg": 94,
    "batting": {
     "CON_L": 29,
     "CON_R": 11,
@@ -34437,6 +35736,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2005-08-15",
+   "heightCm": 187,
+   "weightKg": 100,
    "batting": {
     "CON_L": 21,
     "CON_R": 22,
@@ -34541,6 +35843,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2004-12-30",
+   "heightCm": 185,
+   "weightKg": 100,
    "batting": {
     "CON_L": 39,
     "CON_R": 44,
@@ -34590,6 +35895,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2006-10-20",
+   "heightCm": 180,
+   "weightKg": 71,
    "batting": {
     "CON_L": 23,
     "CON_R": 28,
@@ -34692,6 +36000,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2006-07-31",
+   "heightCm": 191,
+   "weightKg": 97,
    "batting": {
     "CON_L": 17,
     "CON_R": 18,
@@ -34806,6 +36117,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2002-10-17",
+   "heightCm": 175,
+   "weightKg": 78,
    "batting": {
     "CON_L": 43,
     "CON_R": 44,
@@ -34855,6 +36169,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2006-07-24",
+   "heightCm": 193,
+   "weightKg": 93,
    "batting": {
     "CON_L": 24,
     "CON_R": 23,
@@ -34966,6 +36283,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2007-10-05",
+   "heightCm": 193,
+   "weightKg": 85,
    "batting": {
     "CON_L": 26,
     "CON_R": 19,
@@ -35059,6 +36379,9 @@
    "bats": "R",
    "armSlot": "sidearm",
    "handKo": "우사우타",
+   "birthDate": "1993-06-25",
+   "heightCm": 182,
+   "weightKg": 98,
    "batting": {
     "CON_L": 24,
     "CON_R": 22,
@@ -35165,6 +36488,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1992-12-04",
+   "heightCm": 184,
+   "weightKg": 83,
    "batting": {
     "CON_L": 40,
     "CON_R": 45,
@@ -35214,6 +36540,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1990-06-12",
+   "heightCm": 182,
+   "weightKg": 86,
    "batting": {
     "CON_L": 23,
     "CON_R": 28,
@@ -35307,6 +36636,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "우투좌타",
+   "birthDate": "1995-02-27",
+   "heightCm": 177,
+   "weightKg": 84,
    "batting": {
     "CON_L": 22,
     "CON_R": 22,
@@ -35400,6 +36732,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "1997-06-27",
+   "heightCm": 178,
+   "weightKg": 93,
    "batting": {
     "CON_L": 21,
     "CON_R": 16,
@@ -35511,6 +36846,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1999-02-26",
+   "heightCm": 197,
+   "weightKg": 90,
    "batting": {
     "CON_L": 29,
     "CON_R": 19,
@@ -35604,6 +36942,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1999-04-10",
+   "heightCm": 182,
+   "weightKg": 90,
    "batting": {
     "CON_L": 15,
     "CON_R": 19,
@@ -35697,6 +37038,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1999-01-12",
+   "heightCm": 185,
+   "weightKg": 90,
    "batting": {
     "CON_L": 21,
     "CON_R": 30,
@@ -35808,6 +37152,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "우투좌타",
+   "birthDate": "1993-01-13",
+   "heightCm": 188,
+   "weightKg": 95,
    "batting": {
     "CON_L": 24,
     "CON_R": 25,
@@ -35922,6 +37269,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1999-09-16",
+   "heightCm": 176,
+   "weightKg": 75,
    "batting": {
     "CON_L": 52,
     "CON_R": 56,
@@ -35972,6 +37322,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1999-08-31",
+   "heightCm": 175,
+   "weightKg": 94,
    "batting": {
     "CON_L": 45,
     "CON_R": 37,
@@ -36021,6 +37374,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1998-12-19",
+   "heightCm": 196,
+   "weightKg": 97,
    "batting": {
     "CON_L": 14,
     "CON_R": 22,
@@ -36125,6 +37481,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2008-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 47,
     "CON_R": 42,
@@ -36174,6 +37533,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2008-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 21,
     "CON_R": 22,
@@ -36276,6 +37638,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1993-03-01",
+   "heightCm": 188,
+   "weightKg": 103,
    "batting": {
     "CON_L": 17,
     "CON_R": 24,
@@ -36387,6 +37752,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "1997-02-17",
+   "heightCm": 183,
+   "weightKg": 85,
    "batting": {
     "CON_L": 25,
     "CON_R": 21,
@@ -36489,6 +37857,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2000-07-22",
+   "heightCm": 170,
+   "weightKg": 80,
    "batting": {
     "CON_L": 29,
     "CON_R": 21,
@@ -36600,6 +37971,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1999-02-04",
+   "heightCm": 184,
+   "weightKg": 95,
    "batting": {
     "CON_L": 27,
     "CON_R": 24,
@@ -36711,6 +38085,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1995-07-25",
+   "heightCm": 198,
+   "weightKg": 106,
    "batting": {
     "CON_L": 27,
     "CON_R": 27,
@@ -36822,6 +38199,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1995-02-24",
+   "heightCm": 186,
+   "weightKg": 95,
    "batting": {
     "CON_L": 24,
     "CON_R": 19,
@@ -36915,6 +38295,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2003-10-11",
+   "heightCm": 185,
+   "weightKg": 82,
    "batting": {
     "CON_L": 26,
     "CON_R": 20,
@@ -37008,6 +38391,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2000-02-10",
+   "heightCm": 188,
+   "weightKg": 86,
    "batting": {
     "CON_L": 20,
     "CON_R": 16,
@@ -37101,6 +38487,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1996-10-10",
+   "heightCm": 189,
+   "weightKg": 88,
    "batting": {
     "CON_L": 23,
     "CON_R": 18,
@@ -37194,6 +38583,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2002-05-08",
+   "heightCm": 180,
+   "weightKg": 95,
    "batting": {
     "CON_L": 25,
     "CON_R": 15,
@@ -37296,6 +38688,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2003-05-17",
+   "heightCm": 182,
+   "weightKg": 88,
    "batting": {
     "CON_L": 24,
     "CON_R": 16,
@@ -37398,6 +38793,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2006-10-26",
+   "heightCm": 188,
+   "weightKg": 88,
    "batting": {
     "CON_L": 18,
     "CON_R": 21,
@@ -37491,6 +38889,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1999-07-06",
+   "heightCm": 194,
+   "weightKg": 85,
    "batting": {
     "CON_L": 22,
     "CON_R": 30,
@@ -37585,6 +38986,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1999-11-02",
+   "heightCm": 187,
+   "weightKg": 98,
    "batting": {
     "CON_L": 42,
     "CON_R": 34,
@@ -37635,6 +39039,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1995-09-01",
+   "heightCm": 176,
+   "weightKg": 87,
    "batting": {
     "CON_L": 48,
     "CON_R": 43,
@@ -37685,6 +39092,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1993-02-06",
+   "heightCm": 185,
+   "weightKg": 80,
    "batting": {
     "CON_L": 61,
     "CON_R": 69,
@@ -37735,6 +39145,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1999-04-30",
+   "heightCm": 183,
+   "weightKg": 88,
    "batting": {
     "CON_L": 50,
     "CON_R": 53,
@@ -37786,6 +39199,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1990-12-30",
+   "heightCm": 177,
+   "weightKg": 85,
    "batting": {
     "CON_L": 58,
     "CON_R": 52,
@@ -37838,6 +39254,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1990-09-08",
+   "heightCm": 184,
+   "weightKg": 80,
    "batting": {
     "CON_L": 59,
     "CON_R": 50,
@@ -37890,6 +39309,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2002-01-01",
+   "heightCm": 180,
+   "weightKg": 92,
    "batting": {
     "CON_L": 52,
     "CON_R": 49,
@@ -37941,6 +39363,9 @@
    "bats": "S",
    "armSlot": null,
    "handKo": "우투양타",
+   "birthDate": "2002-07-30",
+   "heightCm": 185,
+   "weightKg": 83,
    "batting": {
     "CON_L": 58,
     "CON_R": 55,
@@ -37993,6 +39418,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1994-04-01",
+   "heightCm": 181,
+   "weightKg": 83,
    "batting": {
     "CON_L": 56,
     "CON_R": 53,
@@ -38045,6 +39473,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2007-06-28",
+   "heightCm": 185,
+   "weightKg": 83,
    "batting": {
     "CON_L": 47,
     "CON_R": 43,
@@ -38097,6 +39528,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1994-07-17",
+   "heightCm": 182,
+   "weightKg": 95,
    "batting": {
     "CON_L": 57,
     "CON_R": 55,
@@ -38150,6 +39584,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2000-06-24",
+   "heightCm": 176,
+   "weightKg": 70,
    "batting": {
     "CON_L": 48,
     "CON_R": 53,
@@ -38203,6 +39640,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1993-03-18",
+   "heightCm": 184,
+   "weightKg": 85,
    "batting": {
     "CON_L": 42,
     "CON_R": 48,
@@ -38254,6 +39694,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1988-03-18",
+   "heightCm": 174,
+   "weightKg": 84,
    "batting": {
     "CON_L": 49,
     "CON_R": 54,
@@ -38307,6 +39750,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2001-01-18",
+   "heightCm": 177,
+   "weightKg": 85,
    "batting": {
     "CON_L": 50,
     "CON_R": 44,
@@ -38359,6 +39805,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2001-07-26",
+   "heightCm": 186,
+   "weightKg": 86,
    "batting": {
     "CON_L": 40,
     "CON_R": 34,
@@ -38411,6 +39860,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2000-05-02",
+   "heightCm": 178,
+   "weightKg": 72,
    "batting": {
     "CON_L": 39,
     "CON_R": 46,
@@ -38463,6 +39915,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2001-10-19",
+   "heightCm": 177,
+   "weightKg": 89,
    "batting": {
     "CON_L": 42,
     "CON_R": 36,
@@ -38512,6 +39967,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2001-04-07",
+   "heightCm": 188,
+   "weightKg": 95,
    "batting": {
     "CON_L": 17,
     "CON_R": 16,
@@ -38617,6 +40075,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2001-05-30",
+   "heightCm": 185,
+   "weightKg": 85,
    "batting": {
     "CON_L": 42,
     "CON_R": 41,
@@ -38669,6 +40130,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2002-04-25",
+   "heightCm": 180,
+   "weightKg": 78,
    "batting": {
     "CON_L": 45,
     "CON_R": 42,
@@ -38718,6 +40182,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "우투좌타",
+   "birthDate": "1998-12-21",
+   "heightCm": 180,
+   "weightKg": 81,
    "batting": {
     "CON_L": 19,
     "CON_R": 25,
@@ -38829,6 +40296,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2003-06-30",
+   "heightCm": 184,
+   "weightKg": 87,
    "batting": {
     "CON_L": 22,
     "CON_R": 23,
@@ -38922,6 +40392,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2004-04-21",
+   "heightCm": 182,
+   "weightKg": 84,
    "batting": {
     "CON_L": 27,
     "CON_R": 20,
@@ -39026,6 +40499,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2004-04-26",
+   "heightCm": 181,
+   "weightKg": 90,
    "batting": {
     "CON_L": 36,
     "CON_R": 31,
@@ -39075,6 +40551,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2005-03-31",
+   "heightCm": 190,
+   "weightKg": 90,
    "batting": {
     "CON_L": 21,
     "CON_R": 24,
@@ -39168,6 +40647,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2002-01-05",
+   "heightCm": 177,
+   "weightKg": 85,
    "batting": {
     "CON_L": 22,
     "CON_R": 20,
@@ -39270,6 +40752,9 @@
    "bats": "R",
    "armSlot": "sidearm",
    "handKo": "우사우타",
+   "birthDate": "2005-04-09",
+   "heightCm": 183,
+   "weightKg": 83,
    "batting": {
     "CON_L": 15,
     "CON_R": 21,
@@ -39372,6 +40857,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2005-05-31",
+   "heightCm": 190,
+   "weightKg": 82,
    "batting": {
     "CON_L": 30,
     "CON_R": 21,
@@ -39474,6 +40962,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2004-07-09",
+   "heightCm": 183,
+   "weightKg": 95,
    "batting": {
     "CON_L": 21,
     "CON_R": 23,
@@ -39570,6 +41061,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "2007-08-12",
+   "heightCm": 181,
+   "weightKg": 85,
    "batting": {
     "CON_L": 44,
     "CON_R": 46,
@@ -39619,6 +41113,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2007-10-16",
+   "heightCm": 180,
+   "weightKg": 80,
    "batting": {
     "CON_L": 22,
     "CON_R": 23,
@@ -39712,6 +41209,9 @@
    "bats": "R",
    "armSlot": "sidearm",
    "handKo": "우사우타",
+   "birthDate": "1990-10-04",
+   "heightCm": 181,
+   "weightKg": 84,
    "batting": {
     "CON_L": 15,
     "CON_R": 23,
@@ -39805,6 +41305,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "1990-04-16",
+   "heightCm": 188,
+   "weightKg": 90,
    "batting": {
     "CON_L": 28,
     "CON_R": 22,
@@ -39919,6 +41422,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "1994-05-17",
+   "heightCm": 181,
+   "weightKg": 73,
    "batting": {
     "CON_L": 43,
     "CON_R": 50,
@@ -39968,6 +41474,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1996-01-02",
+   "heightCm": 183,
+   "weightKg": 97,
    "batting": {
     "CON_L": 25,
     "CON_R": 24,
@@ -40061,6 +41570,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "1997-04-28",
+   "heightCm": 180,
+   "weightKg": 85,
    "batting": {
     "CON_L": 28,
     "CON_R": 19,
@@ -40154,6 +41666,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1998-06-07",
+   "heightCm": 183,
+   "weightKg": 90,
    "batting": {
     "CON_L": 32,
     "CON_R": 20,
@@ -40247,6 +41762,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "1999-09-06",
+   "heightCm": 182,
+   "weightKg": 79,
    "batting": {
     "CON_L": 27,
     "CON_R": 25,
@@ -40351,6 +41869,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2000-01-30",
+   "heightCm": 178,
+   "weightKg": 93,
    "batting": {
     "CON_L": 37,
     "CON_R": 41,
@@ -40400,6 +41921,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "우투좌타",
+   "birthDate": "2000-08-09",
+   "heightCm": 191,
+   "weightKg": 102,
    "batting": {
     "CON_L": 19,
     "CON_R": 18,
@@ -40502,6 +42026,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2000-10-21",
+   "heightCm": 185,
+   "weightKg": 90,
    "batting": {
     "CON_L": 19,
     "CON_R": 28,
@@ -40598,6 +42125,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1996-10-16",
+   "heightCm": 179,
+   "weightKg": 85,
    "batting": {
     "CON_L": 52,
     "CON_R": 48,
@@ -40649,6 +42179,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2008-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 50,
     "CON_R": 43,
@@ -40700,6 +42233,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2008-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 43,
     "CON_R": 40,
@@ -40749,6 +42285,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2008-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 25,
     "CON_R": 33,
@@ -40844,6 +42383,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2008-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 44,
     "CON_R": 42,
@@ -40893,6 +42435,9 @@
    "bats": "R",
    "armSlot": "submarine",
    "handKo": "우언우타",
+   "birthDate": "1991-09-16",
+   "heightCm": 187,
+   "weightKg": 88,
    "batting": {
     "CON_L": 23,
     "CON_R": 23,
@@ -41004,6 +42549,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2001-09-16",
+   "heightCm": 189,
+   "weightKg": 92,
    "batting": {
     "CON_L": 18,
     "CON_R": 17,
@@ -41115,6 +42663,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1997-06-11",
+   "heightCm": 185,
+   "weightKg": 91,
    "batting": {
     "CON_L": 23,
     "CON_R": 24,
@@ -41226,6 +42777,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2001-04-23",
+   "heightCm": 182,
+   "weightKg": 80,
    "batting": {
     "CON_L": 25,
     "CON_R": 32,
@@ -41337,6 +42891,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2003-10-11",
+   "heightCm": 183,
+   "weightKg": 91,
    "batting": {
     "CON_L": 21,
     "CON_R": 26,
@@ -41430,6 +42987,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2001-01-23",
+   "heightCm": 183,
+   "weightKg": 88,
    "batting": {
     "CON_L": 20,
     "CON_R": 18,
@@ -41532,6 +43092,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "좌투우타",
+   "birthDate": "1995-11-23",
+   "heightCm": 185,
+   "weightKg": 99,
    "batting": {
     "CON_L": 25,
     "CON_R": 25,
@@ -41634,6 +43197,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "우투좌타",
+   "birthDate": "1993-01-03",
+   "heightCm": 185,
+   "weightKg": 100,
    "batting": {
     "CON_L": 19,
     "CON_R": 18,
@@ -41736,6 +43302,9 @@
    "bats": "R",
    "armSlot": "sidearm",
    "handKo": "우사우타",
+   "birthDate": "2004-04-21",
+   "heightCm": 184,
+   "weightKg": 84,
    "batting": {
     "CON_L": 29,
     "CON_R": 22,
@@ -41829,6 +43398,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "우투좌타",
+   "birthDate": "1996-09-29",
+   "heightCm": 189,
+   "weightKg": 85,
    "batting": {
     "CON_L": 20,
     "CON_R": 17,
@@ -41931,6 +43503,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1992-07-24",
+   "heightCm": 188,
+   "weightKg": 80,
    "batting": {
     "CON_L": 26,
     "CON_R": 28,
@@ -42042,6 +43617,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1995-11-24",
+   "heightCm": 181,
+   "weightKg": 88,
    "batting": {
     "CON_L": 29,
     "CON_R": 28,
@@ -42136,6 +43714,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1990-01-17",
+   "heightCm": 187,
+   "weightKg": 100,
    "batting": {
     "CON_L": 46,
     "CON_R": 43,
@@ -42186,6 +43767,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1994-06-21",
+   "heightCm": 174,
+   "weightKg": 83,
    "batting": {
     "CON_L": 51,
     "CON_R": 46,
@@ -42238,6 +43822,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2003-08-22",
+   "heightCm": 183,
+   "weightKg": 90,
    "batting": {
     "CON_L": 56,
     "CON_R": 51,
@@ -42290,6 +43877,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "1994-02-21",
+   "heightCm": 196,
+   "weightKg": 107,
    "batting": {
     "CON_L": 47,
     "CON_R": 52,
@@ -42340,6 +43930,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1991-05-19",
+   "heightCm": 184,
+   "weightKg": 112,
    "batting": {
     "CON_L": 49,
     "CON_R": 56,
@@ -42392,6 +43985,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1997-03-23",
+   "heightCm": 178,
+   "weightKg": 85,
    "batting": {
     "CON_L": 60,
     "CON_R": 61,
@@ -42443,6 +44039,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1988-01-12",
+   "heightCm": 188,
+   "weightKg": 105,
    "batting": {
     "CON_L": 55,
     "CON_R": 62,
@@ -42494,6 +44093,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1990-08-26",
+   "heightCm": 176,
+   "weightKg": 69,
    "batting": {
     "CON_L": 66,
     "CON_R": 62,
@@ -42545,6 +44147,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1990-03-23",
+   "heightCm": 175,
+   "weightKg": 68,
    "batting": {
     "CON_L": 64,
     "CON_R": 57,
@@ -42597,6 +44202,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1994-12-07",
+   "heightCm": 185,
+   "weightKg": 90,
    "batting": {
     "CON_L": 40,
     "CON_R": 48,
@@ -42650,6 +44258,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2000-11-08",
+   "heightCm": 174,
+   "weightKg": 80,
    "batting": {
     "CON_L": 52,
     "CON_R": 58,
@@ -42702,6 +44313,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1995-11-21",
+   "heightCm": 183,
+   "weightKg": 77,
    "batting": {
     "CON_L": 46,
     "CON_R": 44,
@@ -42754,6 +44368,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1993-09-30",
+   "heightCm": 184,
+   "weightKg": 90,
    "batting": {
     "CON_L": 38,
     "CON_R": 44,
@@ -42806,6 +44423,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1995-11-21",
+   "heightCm": 181,
+   "weightKg": 71,
    "batting": {
     "CON_L": 53,
     "CON_R": 59,
@@ -42858,6 +44478,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1998-09-12",
+   "heightCm": 178,
+   "weightKg": 83,
    "batting": {
     "CON_L": 40,
     "CON_R": 47,
@@ -42908,6 +44531,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2001-04-13",
+   "heightCm": 180,
+   "weightKg": 90,
    "batting": {
     "CON_L": 40,
     "CON_R": 39,
@@ -42957,6 +44583,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2001-03-17",
+   "heightCm": 183,
+   "weightKg": 85,
    "batting": {
     "CON_L": 17,
     "CON_R": 26,
@@ -43052,6 +44681,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "2001-02-27",
+   "heightCm": 181,
+   "weightKg": 95,
    "batting": {
     "CON_L": 39,
     "CON_R": 37,
@@ -43103,6 +44735,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "2002-07-05",
+   "heightCm": 179,
+   "weightKg": 84,
    "batting": {
     "CON_L": 35,
     "CON_R": 40,
@@ -43155,6 +44790,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2002-08-16",
+   "heightCm": 176,
+   "weightKg": 69,
    "batting": {
     "CON_L": 38,
     "CON_R": 44,
@@ -43204,6 +44842,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1998-11-30",
+   "heightCm": 180,
+   "weightKg": 80,
    "batting": {
     "CON_L": 23,
     "CON_R": 18,
@@ -43306,6 +44947,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2003-03-09",
+   "heightCm": 185,
+   "weightKg": 88,
    "batting": {
     "CON_L": 26,
     "CON_R": 18,
@@ -43417,6 +45061,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2003-07-07",
+   "heightCm": 189,
+   "weightKg": 82,
    "batting": {
     "CON_L": 28,
     "CON_R": 19,
@@ -43528,6 +45175,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2003-05-07",
+   "heightCm": 187,
+   "weightKg": 98,
    "batting": {
     "CON_L": 19,
     "CON_R": 13,
@@ -43623,6 +45273,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2004-06-21",
+   "heightCm": 177,
+   "weightKg": 70,
    "batting": {
     "CON_L": 35,
     "CON_R": 40,
@@ -43674,6 +45327,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "2004-01-26",
+   "heightCm": 173,
+   "weightKg": 73,
    "batting": {
     "CON_L": 39,
     "CON_R": 42,
@@ -43723,6 +45379,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2004-10-16",
+   "heightCm": 183,
+   "weightKg": 83,
    "batting": {
     "CON_L": 25,
     "CON_R": 27,
@@ -43825,6 +45484,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "우투좌타",
+   "birthDate": "2002-07-05",
+   "heightCm": 180,
+   "weightKg": 85,
    "batting": {
     "CON_L": 21,
     "CON_R": 15,
@@ -43920,6 +45582,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "2007-04-27",
+   "heightCm": 180,
+   "weightKg": 80,
    "batting": {
     "CON_L": 37,
     "CON_R": 39,
@@ -43969,6 +45634,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2007-01-19",
+   "heightCm": 188,
+   "weightKg": 90,
    "batting": {
     "CON_L": 25,
     "CON_R": 29,
@@ -44084,6 +45752,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1992-02-24",
+   "heightCm": 180,
+   "weightKg": 87,
    "batting": {
     "CON_L": 51,
     "CON_R": 48,
@@ -44133,6 +45804,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1995-05-31",
+   "heightCm": 181,
+   "weightKg": 82,
    "batting": {
     "CON_L": 15,
     "CON_R": 27,
@@ -44246,6 +45920,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1998-05-29",
+   "heightCm": 176,
+   "weightKg": 72,
    "batting": {
     "CON_L": 36,
     "CON_R": 37,
@@ -44295,6 +45972,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1997-12-05",
+   "heightCm": 188,
+   "weightKg": 93,
    "batting": {
     "CON_L": 19,
     "CON_R": 26,
@@ -44388,6 +46068,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1995-02-04",
+   "heightCm": 178,
+   "weightKg": 93,
    "batting": {
     "CON_L": 21,
     "CON_R": 10,
@@ -44491,6 +46174,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1999-08-06",
+   "heightCm": 183,
+   "weightKg": 81,
    "batting": {
     "CON_L": 49,
     "CON_R": 45,
@@ -44540,6 +46226,9 @@
    "bats": "R",
    "armSlot": "submarine",
    "handKo": "우언우타",
+   "birthDate": "1998-11-23",
+   "heightCm": 185,
+   "weightKg": 85,
    "batting": {
     "CON_L": 24,
     "CON_R": 26,
@@ -44633,6 +46322,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2000-02-12",
+   "heightCm": 188,
+   "weightKg": 87,
    "batting": {
     "CON_L": 31,
     "CON_R": 19,
@@ -44738,6 +46430,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1999-12-08",
+   "heightCm": 180,
+   "weightKg": 85,
    "batting": {
     "CON_L": 37,
     "CON_R": 34,
@@ -44787,6 +46482,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2000-11-16",
+   "heightCm": 180,
+   "weightKg": 82,
    "batting": {
     "CON_L": 31,
     "CON_R": 27,
@@ -44880,6 +46578,9 @@
    "bats": "R",
    "armSlot": "submarine",
    "handKo": "우언우타",
+   "birthDate": "1985-01-21",
+   "heightCm": 184,
+   "weightKg": 75,
    "batting": {
     "CON_L": 19,
     "CON_R": 23,
@@ -44991,6 +46692,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "2008-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 21,
     "CON_R": 27,
@@ -45093,6 +46797,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "2008-06-01",
+   "heightCm": 182,
+   "weightKg": 85,
    "batting": {
     "CON_L": 28,
     "CON_R": 24,
@@ -45205,6 +46912,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1997-09-07",
+   "heightCm": 178,
+   "weightKg": 106,
    "batting": {
     "CON_L": 53,
     "CON_R": 45,
@@ -45256,6 +46966,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "우투좌타",
+   "birthDate": "1999-07-05",
+   "heightCm": 183,
+   "weightKg": 90,
    "batting": {
     "CON_L": 38,
     "CON_R": 44,
@@ -45305,6 +47018,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1992-01-04",
+   "heightCm": 185,
+   "weightKg": 95,
    "batting": {
     "CON_L": 20,
     "CON_R": 22,

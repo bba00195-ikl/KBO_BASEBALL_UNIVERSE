@@ -32,6 +32,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1969-08-19",
+   "heightCm": 183,
+   "weightKg": 100,
    "batting": {
     "CON_L": 60,
     "CON_R": 55,
@@ -61,7 +64,6 @@
    },
    "rawOvr": 71,
    "ovrShift": 14.5,
-   "birthDate": "1969-08-19",
    "sellable": true,
    "tradeable": true,
    "acquire": {
@@ -95,6 +97,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1968-04-10",
+   "heightCm": 185,
+   "weightKg": 83,
    "batting": {
     "CON_L": 53,
     "CON_R": 49,
@@ -124,7 +129,6 @@
    },
    "rawOvr": 89,
    "ovrShift": 2.5,
-   "birthDate": "1968-04-10",
    "sellable": true,
    "tradeable": true,
    "acquire": {
@@ -155,6 +159,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1981-05-04",
+   "heightCm": 184,
+   "weightKg": 97,
    "batting": {
     "CON_L": 20,
     "CON_R": 21,
@@ -246,7 +253,6 @@
    },
    "rawOvr": 78,
    "ovrShift": 9.5,
-   "birthDate": "1981-05-04",
    "sellable": true,
    "tradeable": true,
    "acquire": {
@@ -279,6 +285,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1980-11-12",
+   "heightCm": 190,
+   "weightKg": 95,
    "batting": {
     "CON_L": 57,
     "CON_R": 53,
@@ -308,7 +317,6 @@
    },
    "rawOvr": 70,
    "ovrShift": 10.5,
-   "birthDate": "1980-11-12",
    "sellable": true,
    "tradeable": true,
    "acquire": {
@@ -339,6 +347,9 @@
    "bats": "R",
    "armSlot": "sidearm",
    "handKo": "우사우타",
+   "birthDate": "1970-07-06",
+   "heightCm": 183,
+   "weightKg": 80,
    "batting": {
     "CON_L": 23,
     "CON_R": 22,
@@ -412,7 +423,6 @@
    },
    "rawOvr": 88,
    "ovrShift": -0.5,
-   "birthDate": "1970-07-06",
    "sellable": true,
    "tradeable": true,
    "acquire": {

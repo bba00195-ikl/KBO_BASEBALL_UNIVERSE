@@ -758,6 +758,41 @@ def birth_of(name, kbo_id):
     return None
 
 
+# KBO 기록실에 체격이 없는 선수의 키·몸무게 (2026-12-26 확인)
+BODY_FIX = {"kbo:p83999": (182, 91),  # 장명부 (나무위키)
+            "kbo:p82234": (182, 70),  # 박철순 (나무위키)
+            "kbo:p80079": (176, 94),  # 윤동균 (위키백과)
+            "kbo:p82616": (170, 68),  # 김일권 (1983 해태 홈런콘 카드. 다른 1983 카드는 171/74)
+            "kbo:p82004": (177, 80),  # 김유동 (1983 해태 홈런콘 카드)
+            "kbo:p80536": (180, 70),  # 조흥운 (1982 삼미 선수 소개 책자)
+            "kbo:p82954": (178, 72),  # 인호봉 (1983 선수 카드)
+            "kbo:p86312": (180, 85)}  # 김동기 (1992 태평양 팬북)
+
+
+def add_body(cards, players):
+    """모든 카드에 생년월일·키·몸무게를 넣는다 (자료만, 화면·경기에는 쓰지 않음. 사용자 지시 2026-12-26).
+    현역은 시즌 모드 팩, 나머지는 KBO 선수 검색 쪽(kbo_history 의 search_*.html). 없으면 None."""
+    active = {p["id"]: p for p in players}
+    for i, c in enumerate(cards):
+        p = active.get(c["playerId"])
+        if p:
+            body = (p["birthDate"], p["heightCm"], p["weightKg"])
+        else:
+            kid = c["playerId"].split(":p")[1]
+            f = HIST / f"search_{c['nameKo']}.html"
+            page = f.read_text(encoding="utf-8") if f.exists() else ""
+            row = next((r for r in re.findall(r"<tr>.*?</tr>", page, re.S) if f"playerId={kid}'" in r), "")
+            m = re.search(r"(\d{3})\s*cm\s*,\s*(\d{2,3})\s*kg", row)
+            body = (birth_of(c["nameKo"], kid) or c.get("birthDate"), *((int(m[1]), int(m[2])) if m else BODY_FIX.get(c["playerId"], (None, None))))
+        out = {}
+        for k, v in c.items():
+            if k not in ("birthDate", "heightCm", "weightKg"):
+                out[k] = v
+            if k == "handKo":
+                out["birthDate"], out["heightCm"], out["weightKg"] = body
+        cards[i] = out
+
+
 def legend_raw(name, year, rec_team, pos, hand, now_lg):
     """대표 시즌 한 줄을 2026 리그 수준으로 옮긴 기록 (비율 = 선수/그해 리그 × 2026 리그)."""
     bat, pit, L = season_league(year)
@@ -1048,6 +1083,7 @@ def main():
         if c["cardId"] in seen:
             raise SystemExit(f"카드 id 중복: {c['cardId']}")
         seen.add(c["cardId"])
+    add_body(cards, pdata)
     # 시리즈별 폴더: cards/<시리즈>/cards.json, 목록은 cards/series.json (사용자 지시 2026-12-19)
     OUT.mkdir(parents=True, exist_ok=True)
     index = []

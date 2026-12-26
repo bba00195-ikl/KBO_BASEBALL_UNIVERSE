@@ -32,6 +32,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "1986-11-10",
+   "heightCm": 183,
+   "weightKg": 95,
    "batting": {
     "CON_L": 60,
     "CON_R": 64,
@@ -61,7 +64,6 @@
    },
    "rawOvr": 89,
    "ovrShift": 8.5,
-   "birthDate": "1986-11-10",
    "sellable": true,
    "tradeable": true,
    "acquire": {

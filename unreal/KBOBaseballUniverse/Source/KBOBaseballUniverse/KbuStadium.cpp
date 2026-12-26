@@ -14,6 +14,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "Misc/PackageName.h"
 #include "UObject/ConstructorHelpers.h"
 
 namespace
@@ -333,6 +334,11 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 	const bool bDaejeon = Fits(Stadium, "kbo:stadium_daejeon", DaejeonFence) && Asset<UStaticMesh>(TEXT("Daejeon/SM_Daejeon_Shell")) != nullptr && Asset<UStaticMesh>(TEXT("Landers/SM_Leafy")) != nullptr;
 	const bool bGwangju = Fits(Stadium, "kbo:stadium_gwangju", GwangjuFence) && Asset<UStaticMesh>(TEXT("Gwangju/SM_Gwangju_Shell")) != nullptr && Asset<UStaticMesh>(TEXT("Landers/SM_Leafy")) != nullptr;
 	const bool bChangwon = Fits(Stadium, "kbo:stadium_changwon", ChangwonFence) && Asset<UStaticMesh>(TEXT("Changwon/SM_Changwon_Shell")) != nullptr;
+	if (Kind == 1 && !bJamsil) // 구장 액터를 다시 쓸 때 잠실 전용 화면을 떼어 낸다
+	{
+		Screen->SetSlateWidget(nullptr);
+		Screen->SetTintColorAndOpacity(FLinearColor::White);
+	}
 	Kind = bJamsil ? 1 : bNewJamsil ? 2 : bLanders ? 3 : bDaegu ? 4 : bSajik ? 5 : bGocheok ? 6 : bSuwon ? 7 : bDaejeon ? 8 : bChangwon ? 9 : bGwangju ? 10 : 0;
 	const bool bModel = Kind != 0;
 
@@ -714,6 +720,8 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 
 void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 {
+	UKbuSession* Session = GetGameInstance()->GetSubsystem<UKbuSession>();
+	const EKbuJamsilHome Home = Kind == 1 ? KbuJamsilHome(Session) : EKbuJamsilHome::Other;
 	const bool bNewJamsil = Kind == 2;
 	const bool bLanders = Kind == 3;
 	auto Place = [this](UStaticMeshComponent* Part, UStaticMesh* Mesh, bool bShadow)
@@ -738,6 +746,17 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		{
 			auto* Part = NewObject<UStaticMeshComponent>(this);
 			Place(Part, Mesh, FCString::Strcmp(Name, TEXT("Field")) != 0);
+			if (Home == EKbuJamsilHome::Bears && FCString::Strcmp(Name, TEXT("Shell")) == 0)
+			{
+				const int32 Slot = Part->GetMaterialIndex(TEXT("jsads_FFFFFF"));
+				if (Slot != INDEX_NONE && FPackageName::DoesPackageExist(TEXT("/Game/Stadiums/Materials/M_JamsilAdsDoosan")))
+				{
+					if (auto* Ads = Asset<UMaterialInterface>(TEXT("Materials/M_JamsilAdsDoosan")))
+					{
+						Part->SetMaterial(Slot, Ads);
+					}
+				}
+			}
 			const bool bRoof = bGocheok && FCString::Strcmp(Name, TEXT("City")) == 0; // 돔의 지붕과 벽: 지붕 밑의 조명을 방향광으로 대신하므로 그림자를 드리우지 않는다
 			const bool bOutside = !bRoof && FCString::Strcmp(Name, TEXT("City")) == 0;
 			if (bRoof)
@@ -1158,12 +1177,16 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		}
 		return;
 	}
-	Screen->SetDrawSize(FVector2D(1846.0, 586.0)); // 실제 화면 31.2m x 9.9m
-	Screen->SetRelativeLocationAndRotation(FVector(13965.0, 0.0, 1825.0), FRotator(0.0, 180.0, 0.0));
-	Screen->SetRelativeScale3D(FVector(990.0 / 586.0));
+	// 검은 몸체 높이 12.2~26.1m. 화면 아래 끝 14m는 그 밑 제조사 이름(12.985m)보다 높다.
+	Screen->SetDrawSize(FVector2D(1846.0, 586.0));
+	Screen->SetRelativeLocationAndRotation(FVector(13965.0, 0.0, 1915.0), FRotator(0.0, 180.0, 0.0));
+	Screen->SetRelativeScale3D(FVector(1030.0 / 586.0));
+	const float Gain = bNight ? 1.05f : 1.28f;
+	Screen->SetTintColorAndOpacity(FLinearColor(Gain, Gain, Gain, 1.f));
 	FitBoard(Screen);
-	if (!Screen->GetSlateWidget())
+	if (Kind == 1 || !Screen->GetSlateWidget())
 	{
-		Screen->SetSlateWidget(MakeKbuLineupBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), ParkBoard(Kind, Screen->GetDrawSize())));
+		Screen->SetSlateWidget(Home == EKbuJamsilHome::Other ? MakeKbuLineupBoard(Session, ParkBoard(Kind, Screen->GetDrawSize()))
+			: MakeKbuJamsilBoard(Session, Home));
 	}
 }

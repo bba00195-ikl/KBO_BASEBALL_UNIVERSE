@@ -292,10 +292,11 @@ private:
 	TSharedRef<SWidget> Game();
 	TSharedRef<SWidget> GameResult();
 	TSharedRef<SWidget> ClipBar(); // 다시보기 중
-	FString PitchText() const;     // 마지막 공의 구종·구속·판정
+	FString PitchText(std::optional<kbu::match::PitchCall>* Out = nullptr) const; // 마지막 공의 구종·구속·판정
 	FString PlateText(bool bPitcher, int32 Line) const; // 지금 투수·타자의 이름과 기록
 	kbu::PlayerId AtBat() const; // 지금 타자. 첫 공 전에는 코어가 물어본 타자
-	TSharedRef<SWidget> Plates();
+	TSharedRef<SWidget> Plates();   // 왼쪽 위 중계식 점수판
+	TSharedRef<SWidget> PitchMap(); // 오른쪽 아래 투구 위치판
 	TSharedRef<SWidget> ScoreBand(float Tall, bool bCount); // 두 팀 점수, 이닝, 아웃, 주자 (bCount: 볼카운트도)
 	TSharedRef<SWidget> LineScore();
 	TSharedRef<SWidget> Clutch();    // 승부처: 어떻게 할지 고른다

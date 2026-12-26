@@ -311,6 +311,8 @@ def photo(name, path, lit=False):
     image = tex["T_" + name] = lib.load_asset(f"{ROOT}/Textures/T_{name}")
     image.set_editor_property("srgb", True)
     image.set_editor_property("never_stream", True)
+    if PARK == "Jamsil" and name in ("JamsilAds","JamsilGrassAd","JamsilFlags","JamsilAdsDoosan"):
+        image.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_SIMPLE_AVERAGE)
     lib.save_loaded_asset(image)
     if lib.does_asset_exist(f"{ROOT}/Materials/M_{name}"):
         m = lib.load_asset(f"{ROOT}/Materials/M_{name}")
@@ -321,6 +323,11 @@ def photo(name, path, lit=False):
         m = new_material("M_" + name)
     g = Graph(m)
     s = g.tex("Photo", "T_" + name, g.node("TextureCoordinate"), unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
+    if PARK == "Jamsil" and name == "JamsilFlags":
+        m.set_editor_property("two_sided", True)
+    if PARK == "Jamsil" and name == "JamsilGrassAd":
+        m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
+        g.out(s, P.MP_OPACITY_MASK, "A")
     g.out(g.op("Multiply", s, g.const(0.85), "RGB"), P.MP_BASE_COLOR)
     g.out(g.const(0.88), P.MP_ROUGHNESS)
     g.out(g.const(0.2), P.MP_SPECULAR)
@@ -355,6 +362,15 @@ def facade(name, path, tile):
 
 
 FACADES = {}
+if PARK == "Jamsil":
+    ad_base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "jamsil_ads")
+    FACADES["jsflag"] = photo("JamsilFlags", ad_base + "_flags.png")
+    if os.path.isfile(ad_base + "_doosan.png"):
+        photo("JamsilAdsDoosan", ad_base + "_doosan.png")
+    if os.path.isfile(ad_base + ".json") and os.path.isfile(ad_base + ".png"):
+        FACADES["jsads"] = photo("JamsilAds", ad_base + ".png")
+        FACADES["jsgrassad"] = photo("JamsilGrassAd", ad_base + "_grass.png")
+
 if PARK == "Changwon":   # [36차 채점 뒤, 사용자 지시] 주변 건물 외벽·지붕: 실제 사진을 보고 만든 반복 그림 (tools/stadium/cw_tex)
     for key, tile in (("cwtapt", 12.0), ("cwtapt2", 12.0), ("cwtoff", 12.0), ("cwtlow", 9.0), ("cwtlow2", 9.0), ("cwtroof", 16.0), ("cwpanel", 7.0)):
         path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cw_tex", key + ".png")
@@ -1000,6 +1016,8 @@ def changwon_material(key, color):
 
 def slot_material(slot):
     key, rgb = re.match(r"(.+)_([0-9A-F]{6})(?:_\d+)?$", slot).groups()
+    if PARK == "Jamsil" and key in ("jsads","jsgrassad","jsflag"):
+        return FACADES[key]
     if re.match("lan(?!e$)", key):
         return landers_material(key, linear(rgb))
     if key.startswith("saj"):

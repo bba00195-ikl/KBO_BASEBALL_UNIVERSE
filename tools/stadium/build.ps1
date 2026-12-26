@@ -40,7 +40,7 @@ $env:KBU_STADIUM_PARK = $Park
 $common = "`"$proj`" -EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities -unattended -nosplash"
 $script = "$PSScriptRoot\import_ue.py".Replace('\', '/')
 try {
-    $need = if ($Park -eq 'Daegu') { 'M_DaeguLeaf' } elseif ($Park -eq 'Landers') { 'M_KbuLeaf' } elseif ($Park -eq 'Sajik') { 'M_SajLeaf' } elseif ($Park -eq 'Changwon') { 'M_KbuNet' } elseif ($Park -eq 'Daejeon' -or $Park -eq 'Gwangju') { 'M_KbuWater' } else { 'M_KbuSurface' }   # 대구는 벽화와 잎 재질까지, 랜더스필드와 사직은 잎 재질까지, 창원은 보호망, 대전은 물 재질까지
+    $need = if ($Park -eq 'Daegu') { 'M_DaeguLeaf' } elseif ($Park -eq 'Landers') { 'M_KbuLeaf' } elseif ($Park -eq 'Sajik' -and (Test-Path "$PSScriptRoot\sajik_ads.png")) { 'M_SajAds' } elseif ($Park -eq 'Sajik') { 'M_SajLeaf' } elseif ($Park -eq 'Changwon') { 'M_KbuNet' } elseif ($Park -eq 'Daejeon' -or $Park -eq 'Gwangju') { 'M_KbuWater' } else { 'M_KbuSurface' }   # 대구는 벽화와 잎 재질까지, 랜더스필드와 사직은 잎 재질까지, 창원은 보호망, 대전은 물 재질까지
     if ($Park -eq 'Jamsil' -and (Test-Path "$PSScriptRoot\jamsil_ads.json") -and (Test-Path "$PSScriptRoot\jamsil_ads.png")) { $need = 'M_JamsilBoxDoosan' }   # 이 컴퓨터에만 있는 광고 그림의 재질
     if ($Park -eq 'Jamsil' -and -not (Test-Path "$repo\unreal\KBOBaseballUniverse\Content\Stadiums\Materials\M_JamsilSky.uasset")) { $need = 'M_JamsilSky' }   # 깃발과 밤하늘 재질
     if ($Materials -ne 'keep' -or -not (Test-Path "$repo\unreal\KBOBaseballUniverse\Content\Stadiums\Materials\$need.uasset")) {

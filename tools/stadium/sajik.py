@@ -31,8 +31,9 @@ kit.COL.update(concrete="8C9092", white="D9DCDD", dark="1B1E22", steel="C4C8CA",
                sajrim="E6E6E2", sajpool="2C5386", sajgym="6E7785", sajgymroof="5C7089", sajshell="ECEDEA", sajdeck="A88F82", sajasphalt="55585B",
                sajwood="2E3D26", sajfar="2B3B2C", sajcity="8B8D8A", sajclay="A8744A", sajapt="A9A8A2", sajaptb="9CA3A9", sajaptc="AFA89C",
                sajrooftop="4C8A70", sajroofgray="9A9C9B", sajbrick="A5705A", sajglass="39536E",
-               sajblue="2456A6", sajwoodbrown="5E4436", sajcreamwall="E3DCC4", sajtarp="1C6655", sajlime="A9C77A", sajsoffit="B9BCB6", sajsoffit2="8F938F", sajfin="C6C9C7", sajcream="D8CDB0", sajstone="A6A49E", sajsky="7FB2D9", sajbronze="5B4A36", sajbrickpave="72736F", sajconc="7B8386", sajstep="4E5558", sajturf="46614B", sajcedar="2C4730", sajtan="BCA68A", sajdug="66727C", sajworn="4C5A30", sajgap="85796A", sajframe="343B40", sajclock="FFB34D", sajlogo="C8102E", sajwarn="5B3D30", sajseam="444C57", sajlamp="8A9093", sajcore="97948C",
-               sajgold="B7964A", sajmint="58AFA0", sajorange="D8432F", sajviolet="4A46B0", sajmaroon="3A2226", sajtruss="4A5560")
+               sajblue="2456A6", sajwoodbrown="5E4436", sajcreamwall="E3DCC4", sajtarp="1C6655", sajlime="A9C77A", sajsoffit="B9BCB6", sajsoffit2="8F938F", sajfin="C6C9C7", sajcream="D8CDB0", sajstone="A6A49E", sajsky="7FB2D9", sajbronze="5B4A36", sajbrickpave="72736F", sajconc="7B8386", sajstep="4E5558", sajturf="46614B", sajcedar="2C4730", sajtan="BCA68A", sajdug="66727C", sajworn="4C5A30", sajgap="85796A", sajframe="343B40", sajclock="F0924A", sajlogo="C8102E", sajwarn="5B3D30", sajseam="444C57", sajlamp="8A9093", sajcore="97948C",
+               sajgold="B7964A", sajads="8A8A8A", sajpaint="E8E8E2", sajkhaki="625F4E", sajnight="161D2B", sajroom="CFC6B0", sajsign="B4243A", sajpine="C89A5E", sajplate="7A1E3C", sajplaterim="4A5670", sajmint="58AFA0", sajorange="D8432F", sajviolet="4A46B0", sajmaroon="3A2226", sajtruss="8E989D", sajtower="B9C0C1", sajbeacon="FF2A1E",
+               sajwina="66737F", sajwinb="66737F", sajwinc="66737F", sajedge="A9A8A2", sajcrown="9A9C9B", sajsodium="E9D9B4", sajneonr="B8322C", sajneonw="E8E8E4", sajneonb="2C5FB0", sajneong="2F8A5C", sajhead="F1F0E8", sajtail="8E1C1A")
 
 pack = json.load(open(os.path.join(REPO, "data/packs/kbo_2026/stadiums.json"), encoding="utf-8"))["stadiums"]
 park = next(s for s in pack if s["id"] == "kbo:stadium_sajik")
@@ -42,10 +43,10 @@ MAP = json.load(open(os.path.join(HERE, "sajik_map.json"), encoding="utf-8"))
 
 # --- 구장 윤곽 ---
 CX = 40.0                                                             # 각도를 재는 중심 (홈에서)
-OUTLINE = [(-66.8, -10.1), (-65.5, 13.6), (-57.0, 35.4), (-45.4, 50.1), (-36.5, 58.5), (-24.3, 66.3), (-6.1, 75.3), (17.7, 82.6), (36.0, 85.1), (49.8, 85.0),
-           (70.3, 82.7), (87.1, 76.8), (103.6, 66.7), (114.5, 55.8), (125.5, 41.4), (133.4, 25.3), (137.7, 10.0), (138.6, -1.8), (137.9, -17.6), (133.1, -35.5),
-           (126.7, -49.1), (113.1, -67.7), (98.9, -79.6), (81.6, -89.4), (63.8, -94.1), (44.5, -96.1), (25.5, -93.9), (6.5, -89.4), (-13.5, -81.6), (-32.2, -70.9),
-           (-49.9, -54.1), (-61.4, -33.7)]                            # [지도] 건물 윤곽
+OUTLINE = [(-64.8, -1.1), (-63.1, 22.6), (-54.2, 44.2), (-42.4, 58.8), (-33.4, 67.0), (-21.0, 74.6), (-2.7, 83.3), (21.2, 90.2), (39.5, 92.5), (53.3, 92.1),
+           (73.8, 89.5), (90.5, 83.3), (106.8, 73.0), (117.6, 61.9), (128.3, 47.3), (136.0, 31.1), (140.0, 15.7), (140.8, 3.9), (139.8, -11.9), (134.7, -29.7),
+           (128.1, -43.2), (114.2, -61.6), (99.8, -73.2), (82.4, -82.7), (64.5, -87.2), (45.2, -88.9), (26.2, -86.4), (7.3, -81.6), (-12.6, -73.4), (-31.1, -62.4),
+           (-48.6, -45.4), (-59.7, -24.8)]                            # [지도] 건물 윤곽
 # 내야 관중석은 2026-08-06 폭염 취소일에 위에서 찍은 빈 관중석 사진(부산일보)을 좌표로 풀어 쟀다. 카메라는 베이스 여섯 점으로 풀었고 오차는 0.4픽셀, 1루와 3루의 평균을 쓴다
 DUG0, DUG1 = (-7.9, 21.2), (9.0, 29.2)                                # 더그아웃 앞선의 두 끝
 PEN0, PEN1 = (14.0, 31.6), (38.6, 45.4)                               # 불펜 앞벽의 두 끝
@@ -98,7 +99,7 @@ def ray(poly, deg):
 mirror = lambda half: half + [(x, -y) for x, y in half[::-1] if y > 0]
 outfield = [fence_at(-45 + 90 * i / 96) for i in range(97)]
 N = 720                                                               # 반 도마다 잰 표
-rim_raw = [(x, y + 5.45) for x, y in OUTLINE]                         # 지도 윤곽의 가운데를 홈~중견수 선에 맞춘다
+rim_raw = [(x, y - 1.8) for x, y in OUTLINE]                         # 지도 윤곽의 가운데를 홈~중견수 선에 맞춘다 (홈을 항공사진 자리로 옮긴 뒤 어긋남은 5.45 m 에서 1.8 m 로 줄었다)
 rim_t = [(ray(rim_raw, i / 2) + ray(rim_raw, -i / 2)) / 2 for i in range(N)]
 wall_t = [ray(outfield + FOUL_WALL + [(x, -y) for x, y in FOUL_WALL[-2::-1]], i / 2) for i in range(N)]
 soft = lambda t, w: [sum(t[(i + k) % N] for k in range(-w, w + 1)) / (2 * w + 1) for i in range(N)]
@@ -108,7 +109,7 @@ rim_t = soft(soft(rim_t, 8), 8)
 mirrored = lambda t: [lerp(t, abs((i / 2 + 180) % 360 - 180)) for i in range(N)]
 ring_t = soft(soft(mirrored(RING_T), 5), 5)
 front_t = soft([f + (1.5 if 97 < i / 2 < 123.5 else 0.0) for i, f in enumerate(mirrored(FRONT_T))], 4)   # 1루는 응원단상 자리만큼 앞줄이 물러난다
-back_t = [ray(BACK + [(x, -y) for x, y in BACK[::-1]], i / 2) if 75 < abs((i / 2 + 180) % 360 - 180) < 152 else 59.5 if abs((i / 2 + 180) % 360 - 180) > 154 else 0.0 for i in range(N)]
+back_t = [ray(BACK + [(x, -y) for x, y in BACK[::-1]], i / 2) if 75 < abs((i / 2 + 180) % 360 - 180) < 152 else 59.5 if abs((i / 2 + 180) % 360 - 180) > 154 else 99.0 if abs((i / 2 + 180) % 360 - 180) >= 152 else 0.0 for i in range(N)]   # 152~154도는 앞줄 바로 앞: 0 이면 벽이 더그아웃 앞선까지 튀어나온다
 back_t = [min(f - 0.5, max(w + 0.05, b)) for f, w, b in zip(front_t, wall_t, back_t)]
 
 
@@ -214,18 +215,34 @@ def local(r, deg, z=0.0):
     return (lambda o, s, h=0.0: (p[0] + math.cos(a) * o - math.sin(a) * s, p[1] + math.sin(a) * o + math.cos(a) * s, z + h)), a
 
 
+# --- 광고 ---
+ADS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sajik_ads.json")   # 2026년 실제 광고. 상표라 저장소에는 넣지 않는다. 없으면 일반 낱말
+ADS = json.load(open(ADS_FILE, encoding="utf-8")) if os.path.exists(ADS_FILE) else {}
+AD_UV = {}                                                            # 광고 면의 꼭짓점 번호 -> 그림 자리
+
+
+def ad(key, at_, n, w, h):
+    """광고 그림 한 칸. at_ 을 가운데로, n(라디안) 쪽에서 똑바로 읽힌다"""
+    ux, uy = math.sin(n) * w / 2, -math.cos(n) * w / 2
+    u0, v0, u1, v1 = ADS["uv"][key]
+    for i, q in enumerate(((u1, v0), (u0, v0), (u0, v1), (u1, v1))):
+        AD_UV[len(shell.v) + i] = q
+    x, y, z = at_
+    shell.quad((x + ux, y + uy, z - h / 2), (x - ux, y - uy, z - h / 2), (x - ux, y - uy, z + h / 2), (x + ux, y + uy, z + h / 2), "sajads")
+
+
 # --- 관중석 ---
 EYE = 12.0                                                            # [사진] 백스크린 반너비
 BX, BOARD_W, BOARD_H, BOARD_Z = 130.0, 35.0, 16.4, 12.1              # 화면 너비 35m [자료: 2014년 교체], 자리와 높이 [사진]
 def zone(key, d, k):
     """탁자석 구역. (의자 색, 탁자 색) [2026-08-06 사진: 홈 뒤 빨간 탁자, 1루 옅은 파란 보라 탁자 두 칸, 3루 파란 탁자 네 칸, 남색 벽 앞의 빨간 긴 탁자, 우측 외야]"""
-    if key == "위층" and k < 2:
+    if key == "위층" and k < 2 and home(d) > 11:                       # 가운데 방 위에는 탁자가 없다
         return 2, "sajboard"
     if key == "단3" and turn(d) > 137.8:
         return 2, "sajboard"
     if key in ("단1", "단2"):
         if home(d) < 29:
-            return 2, "sajtable"
+            return (4 if home(d) < 17 else 0), "sajtable"
         if 137.8 < d < 152:                                            # 1루 응원 탁자석: 옅은 녹색 의자와 보라색 탁자
             return 4, "sajviolet"
         if 208 < d < 236.2:
@@ -245,6 +262,16 @@ in_edges += [360 - e for e in in_edges[-2::-1]]
 deck_edges = [142.8, 150.0, 156.7, 163.4, 170.0, 176.6]
 deck_edges += [360 - e for e in deck_edges[::-1]]
 out_edges = [-T0 + 2 * T0 * i / 16 for i in range(17)]
+
+
+def table_gaps(key, m):
+    """중앙탁자석 한 칸의 탁자 사이 틈 [2026-08-06 항공 사진]: 아래 단은 3·2·3명, 위 단은 3·3·3명"""
+    sets = ((3, 3, 3) if key == "단2" and m >= 11 else (3, 2, 3)) if m >= 10 else (3, 3) if m >= 7 else (2, 2) if m >= 5 else (min(m, 3),)
+    i, seats = (m - sum(sets) - len(sets) + 1) // 2, set()
+    for n in sets:
+        seats |= set(range(i, i + n))
+        i += n + 1
+    return set(range(m)) - seats
 
 
 def tier(key, edges, rows_of, spot, skip, paint, hole=lambda d, k: False):
@@ -270,10 +297,11 @@ def tier(key, edges, rows_of, spot, skip, paint, hole=lambda d, k: False):
             (r0, _, a0), (r1, _, a1) = spot(lo, k), spot(hi, k)
             length = math.dist(at(r0, a0), at(r1, a1))
             m, chunk, kind = int((length - (1.40 if key == "외야" else 1.15)) / 0.525), [], None
+            gaps = table_gaps(key, m) if key in ("단1", "단2") and home((lo + hi) / 2) < 29 else ()
             for i in range(m + 1):
                 d = lo + (hi - lo) * (0.5 + (i - (m - 1) / 2) * 0.525 / length)
                 f, n = rows_of(d)
-                ok = i < m and f <= k < n and not skip(d, k) and not hole(d, k) and not (zone(key, d, k) and k % 2 == 0)
+                ok = i < m and i not in gaps and f <= k < n and not skip(d, k) and not hole(d, k) and not (zone(key, d, k) and k % 2 == 0)
                 c = (zone(key, d, k) or (paint(d, k), 0))[0] if ok else None
                 if chunk and (not ok or len(chunk) == 8 or c != kind):
                     runs.append((chunk[0], chunk[-1], len(chunk), kind))
@@ -281,17 +309,20 @@ def tier(key, edges, rows_of, spot, skip, paint, hole=lambda d, k: False):
                     if tint:                                      # 탁자석: 의자 앞의 긴 탁자
                         u, v = chunk[0], chunk[-1]
                         a = math.radians(d)
-                        wide, sets = math.dist(u, v) + 0.45, max(1, round(len(chunk) / (4 if tint in ("sajviolet", "sajboard") else 2)))
+                        wide, sets = math.dist(u, v) + 0.45, max(1, round(len(chunk) / (4 if tint in ("sajviolet", "sajboard", "sajblue") else 3 if key != "외야" else 2)))
                         for j in range(sets):                          # 두 사람에 하나씩 놓인 탁자: 상판, 짧은 앞판, 다리
                             t = (j + 0.5) / sets
                             x, y = u[0] + (v[0] - u[0]) * t - math.cos(a) * 0.52, u[1] + (v[1] - u[1]) * t - math.sin(a) * 0.52
-                            back, w_ = (0.16 if key != "외야" else 0.0), wide / sets - 0.36
+                            back, w_ = (0.16 if key != "외야" else 0.0), wide / sets - 0.36 + (0.30 if tint == "sajtable" and key != "외야" else 0.0)
                             x, y = x - math.cos(a) * back, y - math.sin(a) * back
-                            deep, long_ = 0.34 + back * 1.6, tint in ("sajviolet", "sajboard")   # [2026-07 사진] 1루는 네 사람 폭의 높은 앞판
+                            deep, long_ = 0.34 + back * 1.6, tint in ("sajviolet", "sajboard", "sajblue") or key != "외야"   # [2026-07 사진] 1루는 네 사람 폭의 높은 앞판
                             shell.box((x, y, u[2] + 0.70), (deep + 0.04, w_ + 0.04, 0.05), a, "sajrubber")   # [2026-06-11 사진] 빨간 상판, 검은 테두리, 구멍 뚫린 검은 앞판
                             shell.box((x, y, u[2] + 0.73), (deep, w_, 0.03), a, "sajsky" if tint == "sajviolet" else tint)   # [2026-08-06 사진] 1루 상판은 옅은 파랑, 앞판만 보라 [2026-07-09 사진]
                             out_ = deep * 0.5 + 0.06 if long_ else deep * 0.47
                             shell.box((x - math.cos(a) * out_, y - math.sin(a) * out_, u[2] + (0.56 if long_ else 0.55)), (0.04, w_ + (0.10 if long_ else 0.0), 0.56 if long_ else 0.28), a, tint if long_ else "sajrubber")
+                            if ADS and tint in ("sajblue", "sajtable") and key != "외야":   # [2026년 사진, 영상] 3루 파란 탁자와 홈 뒤 빨간 탁자의 앞판 광고
+                                e = out_ + 0.03
+                                ad("mediheal" if tint == "sajblue" else "capital", (x - math.cos(a) * e, y - math.sin(a) * e, u[2] + 0.56), a + math.pi, w_ + 0.08, 0.54)
                             for s_ in (-1, 1):
                                 shell.box((x - math.sin(a) * s_ * w_ * 0.46, y + math.cos(a) * s_ * w_ * 0.46, u[2] + 0.35), (0.06, 0.05, 0.70), a, "sajrubber")
                     chunk = []
@@ -330,9 +361,12 @@ def out_spot(d, k):
     return wall(d) + 0.8 + PITCH * k, WALL_H + 0.1 + OUT_RISE * k, d
 
 
+LAND = 8                                                              # [2026-08-02 사진] 전광판 아래 구역은 이 줄부터 좌석이 없고 난간 달린 단이다
+
+
 def out_skip(d, k):
     x, y, _ = at(wall(d) + 0.8 + PITCH * k, d)
-    return DECK_ZONE((d + 180) % 360 - 180, k) or turn(d) < 40 and (abs(y) < EYE or abs(y) < BOARD_W / 2 + 5.6 and x > BX - 3.2)
+    return DECK_ZONE((d + 180) % 360 - 180, k) or turn(d) < out_edges[10] - 1e-6 and k >= LAND or turn(d) < 40 and (abs(y) < EYE or abs(y) < BOARD_W / 2 + 5.6 and x > BX - 3.2)
 
 
 LOW_N = 30                                                            # 아래 관중석의 줄 번호는 낮은 통로에서 거꾸로 맞춘다. 줄은 낮은 통로와 나란하고 앞쪽 끝이 담장에 잘린다 [2026-08-06 사진]
@@ -380,7 +414,8 @@ def fit(spot, most):
     return rows
 
 
-rows1, rows2, rows3 = fit(spot1, lambda d: 10), fit(spot2, lambda d: 9), fit(spot3, lambda d: 40 if turn(d) < 167.2 else 0)
+DECK3 = 155.9                                                         # 여기부터 가운데는 3단 없이 2단이 방 앞까지 여섯 탁자 줄로 이어진다 [2026-08-06 항공 사진]
+rows1, rows2, rows3 = fit(spot1, lambda d: 10), fit(spot2, lambda d: 9 if turn(d) < DECK3 else 12), fit(spot3, lambda d: 40 if turn(d) < DECK3 else 0)
 deck_rows = lambda d: (0, int((rim(deck_spot(d, 12)[2]) - TOP - DECK_X1) / PITCH + 9 + 1e-6))
 pair = lambda *t: [e for d in t for e in (d, 360 - d)]
 D1, D2, D3 = pair(75.5, 89.5, 103.0, 119.0, 134.3, 157.5), pair(77.0, 90.0, 103.6, 116.6, 129.0, 149.6, 171.8), pair(141.0)   # 출입구의 각도
@@ -471,15 +506,13 @@ def gap(cols, d0, d1, u0, u1, z0, z1, color, rail_):
 every = lambda a: round(a / 0.75) % 2 == 0
 gap(D1, T0, 360 - T0, -0.02, B1, 0.0, Z1, "sajaisle", every)
 gap(D2, T0, 360 - T0, C1 - 0.02, B2, Z1 + R1 * 9, Z2, "sajaisle", every)
-gap(D3, T0, 167.2, C2 - 0.02, B3, Z2 + R2 * 8, Z3, "sajaisle", every)
+gap(D3, T0, DECK3, C2 - 0.02, B3, Z2 + R2 * 8, Z3, "sajaisle", every)
 gap(D3, 192.8, 360 - T0, C2 - 0.02, B3, Z2 + R2 * 8, Z3, "sajaisle", every)
 for s in (1, -1):                                                     # 단이 끝나는 곳부터 테두리나 남색 벽까지의 바닥: 줄이 테두리에 계단처럼 잘린다
     for a, b in span(T0, 180.0):
         a, b = (a, b) if s > 0 else (360 - b, 360 - a)
         m = (a + b) / 2
         spot, n = next(((t, r(m)[1]) for t, r in ((spot3, rows3), (spot2, rows2), (spot1, rows1)) if r(m)[1]), (spot1, 0))
-        if spot is spot2 and turn(m) > 150 and turn(m) >= 167.2:
-            n = 9
         (ra, za, ea), (rb, zb, eb) = spot(a, n), spot(b, n)
         za, zb = (z - {spot1: R1, spot2: R2, spot3: R3}[spot] for z in (za, zb))
         oa, ob = (81.6 if turn(e) > deck_edge(81.6) else rim(e) - TOP + 0.12 for e in (ea, eb))
@@ -513,28 +546,57 @@ for s in (1, -1):                                                     # 위층 �
         g = lambda r: deck_edge(r) if s > 0 else 360 - deck_edge(r)
         lo = lambda r: min(z_bowl(g(r), r - ring_(g(r))), z_deck(g(r), r)) - 0.8
         both(shell, [at(r0, g(r0), lo(r0)), at(r1, g(r1), lo(r1)), at(r1, g(r1), z_deck(g(r1), r1) + 0.75), at(r0, g(r0), z_deck(g(r0), r0) + 0.75)], "sajconc")
-for dirs in ((146.0, 163.0), (197.0, 214.0)):                           # [2026년 사진] 위층 앞 남색 벽의 흰 글자
-    r_ = NAVY - 0.06
-    band(shell, r_, wall_top - 2.05, wall_top - 0.04, "sajnavy", d0=dirs[0] - 1.5, d1=dirs[1] + 1.5)
-    words, d = ("WELCOME", "TO", "SAJIK", "BASEBALL", "STADIUM"), dirs[0]
+BANNER = ((143.4, 168.8), (191.2, 216.6))                             # [2025·2026년 사진] 위층 앞의 남색 현수막. 높이 1.3m
+BAN0, BAN1 = wall_top - 1.30, wall_top - 0.04
+strip = lambda r, e0, e1, z0, z1, c: band(shell, r, z0, z1, c, d0=e0, d1=e1, step=0.75)
+for d0, d1 in BANNER:
+    r_, at_ = NAVY - 0.06, (lambda t, d0=d0, d1=d1: d0 + (d1 - d0) * t)
+    strip(r_, d0, d1, BAN0, BAN1, "sajnavy")
+    for t0, t1 in ((0.0, 0.13), (0.87, 1.0)):                         # 양 끝의 빨강·하양·파랑 줄
+        for z0, z1, c in ((0.74, 0.98, "sajboard"), (0.60, 0.67, "white"), (0.44, 0.58, "sajblue")):
+            strip(r_ - 0.02, at_(t0), at_(t1), BAN0 + z0, BAN0 + z1, c)
+    if ADS.get("banner"):
+        continue                                                      # 글씨는 아래 curved() 에서 붙인다
+    words, d = ("WELCOME", "TO", "SAJIK", "BASEBALL", "STADIUM"), at_(0.24)
     total = sum(len(w) + 1 for w in words)
     for w in words:
-        wide = (dirs[1] - dirs[0]) * len(w) / total
+        wide = (d1 - d0) * 0.56 * len(w) / total
         for i, c in enumerate(w):                                     # 벽이 휘어 있어 글자마다 벽의 방향을 따라 붙인다
             e = d + wide * (i + 0.5) / len(w)
-            shell.text(c, at(r_ - 0.10, e, wall_top - 1.04), math.radians(e) + math.pi, 1.2, "white")
-        d += wide + (dirs[1] - dirs[0]) / total
-for a, b in span(164.0, 196.0, 1.6):                                   # 중계실과 기록실의 창, 그 위의 푸른 지붕
-    lo, hi = wall_top - 3.0, wall_top - 0.9
-    shell.quad(at(NAVY - 0.06, b, lo), at(NAVY - 0.06, a, lo), at(NAVY - 0.06, a, hi), at(NAVY - 0.06, b, hi), "sajglass")
-    shell.beam(at(NAVY - 0.1, a, lo), at(NAVY - 0.1, a, hi), 0.10, "white")
-for (a0, a1), r0, c in (((169.0, 191.0), 79.3, "sajgymroof"), ((156.5, 168.6), 79.6, "sajconc"), ((191.4, 203.5), 79.6, "sajconc")):   # [2026-08-06 사진] 가운데는 청회색 지붕, 양옆은 콘크리트 지붕
-    top = wall_top - (0.35 if c == "sajgymroof" else 2.15)
-    ring(shell, r0, NAVY + 0.02, top, top + 0.12, c, d0=a0, d1=a1)
-    ring(shell, r0, NAVY + 0.02, top - 0.28, top - 0.16, c, False, d0=a0, d1=a1)
-    band(shell, r0, top - 0.28, top, c, d0=a0, d1=a1)
-    for e in (a0, a1):
-        both(shell, [at(r0, e, top - 0.28), at(NAVY, e, top - 0.16), at(NAVY, e, top + 0.12), at(r0, e, top)], c)
+            shell.text(c, at(r_ - 0.05, e, (BAN0 + BAN1) / 2), math.radians(e) + math.pi, 0.95, "white")
+        d += wide + (d1 - d0) * 0.56 / total
+FACE = 81.0                                                           # 가운데 방들의 앞벽: 청회색 벽, 어두운 창 [2025·2026년 사진]
+for m0, m1 in ((deck_edge(NAVY) + 0.3, 157.0), (203.0, 359.7 - deck_edge(NAVY))):
+    strip(NAVY - 0.04, m0, m1, deck_lo, BAN0, "sajgymroof")
+strip(FACE, 169.0, 191.0, 9.9, wall_top - 0.5, "sajgymroof")
+for e0_, e1_, parts in ((169.8, 175.9, 4), (184.1, 190.2, 4)):        # 양옆의 창
+    strip(FACE - 0.02, e0_, e1_, 12.05, 13.35, "sajnight")
+    for i in range(parts + 1):
+        e = e0_ + (e1_ - e0_) * i / parts
+        shell.beam(at(FACE - 0.04, e, 12.05), at(FACE - 0.04, e, 13.35), 0.07, "sajrim")
+strip(FACE - 0.02, 176.7, 183.3, 12.0, 13.5, "sajnight")              # 가운데는 트인 방: 남색 앞판과 밝은 탁자
+strip(FACE - 0.02, 176.7, 183.3, 10.5, 12.0, "sajnavy")
+strip(FACE - 0.05, 177.2, 182.6, 12.15, 12.30, "sajrim")
+for e in (176.4, 183.6):
+    shell.beam(at(80.75, e, 10.5), at(80.75, e, wall_top - 0.6), 0.14, "sajrim")
+for s_, e_in in ((-1, 168.9), (1, 191.1)):                            # 현수막 밑의 낮은 방 둘: 창 네 칸과 그 밑의 짙은 녹색 간판
+    span_ = lambda t0, t1: sorted((e_in + s_ * 11.9 * t0, e_in + s_ * 11.9 * t1))
+    strip(FACE, *span_(0, 1), 9.9, BAN0, "sajgymroof")
+    both(shell, [at(FACE, span_(1, 1)[0], 9.9), at(NAVY, span_(1, 1)[0], 9.9), at(NAVY, span_(1, 1)[0], BAN0), at(FACE, span_(1, 1)[0], BAN0)], "sajgymroof")
+    ring(shell, FACE - 0.15, NAVY, BAN0 - 0.06, BAN0 - 0.06, "sajrim", d0=span_(0, 1)[0], d1=span_(0, 1)[1])
+    band(shell, FACE - 0.15, BAN0 - 0.16, BAN0 - 0.06, "sajrim", d0=span_(0, 1)[0], d1=span_(0, 1)[1])
+    for i in range(4):
+        strip(FACE - 0.02, *span_(0.05 + i * 0.215, 0.05 + (i + 1) * 0.215 - 0.012), 12.14, 12.67, "sajglass" if i == 0 else "sajnight")
+    strip(FACE - 0.04, *span_(0.03, 0.72), 11.52, 12.06, "sajgreen")
+    for i, c in enumerate("대한민국 No.1" if ADS else "SAJIK"):
+        e = (span_(0.03, 0.72)[0] + 0.9) + i * 0.40
+        shell.text(c, at(FACE - 0.08, e, 11.79), math.radians(e) + math.pi, 0.38, "white")
+top = wall_top - 0.35                                                 # 가운데 방의 청회색 지붕
+ring(shell, 79.9, NAVY + 0.02, top, top + 0.12, "sajgymroof", d0=168.9, d1=191.1)
+ring(shell, 79.9, NAVY + 0.02, top - 0.28, top - 0.16, "sajgymroof", False, d0=168.9, d1=191.1)
+band(shell, 79.9, top - 0.28, top, "sajgymroof", d0=168.9, d1=191.1)
+for e in (168.9, 191.1):
+    both(shell, [at(79.9, e, top - 0.28), at(NAVY, e, top - 0.16), at(NAVY, e, top + 0.12), at(79.9, e, top)], "sajgymroof")
 
 for o, spot, k0, k1 in [(o, t, a, a + 4) for ds, t, a in ((D1, spot1, 0), (D2, spot2, 0), (D3, spot3, 0), (DK1, deck_spot, 0), (DK2, deck_spot, 9)) for o in ds if t(o, a + 4)[0] < rim(o) - TOP] + [(o, out_spot, OUT0, OUT1) for o in out_doors]:   # 관중석 출입구
     (r0, z0, e0), (r1, z1, _) = spot(o, k0), spot(o, k1)
@@ -587,7 +649,10 @@ for k, d in [(0, -56.2 + 4.2 * i) for i in range(4)] + [(1, -55.4 + 4.2 * i) for
     shell.box(f(1.35, 0, 1.2), (0.06, 3.0, 2.2), a, "white")
     shell.box(f(0, 0, 0.7), (0.9, 1.8, 0.06), a, "tabletop")
 f, a = local(out_spot(-50, 10)[0] - 0.55, -50, zd(-50, 0) - 0.15)
-shell.text("외야 캠핑존", f(0, 0, 0), a + math.pi, 1.7, "white")
+if ADS:                                                               # [2026-08-02 사진] 파라솔 자리 앞면
+    ad("renault", f(-0.75, 0, -0.2), a + math.pi, 11.5, 1.92)
+else:
+    shell.text("외야 캠핑존", f(0, 0, 0), a + math.pi, 1.7, "white")
 
 for s in (-1, 1):                                                     # 외야석과 내야석 사이의 벽
     d = s * T0
@@ -836,6 +901,8 @@ for p, q in zip(outfield, outfield[1:]):
     fence(p, q, WALL_H, "sajpad", "yellow")
 side = [outfield[-1]] + FOUL_WALL
 for k, (p, q) in enumerate(zip(side, side[1:])):
+    if (p, q) in ((DUG1, DUG0), (DUG0, (-8.7, 19.3))) or q[0] == -18.0:   # 포수 뒤에는 옆벽이 없고 광고판만 선다 [2026-07 영상]
+        continue
     h = WALL_H - 1.6 if k == 0 else 0.95 if p == (-8.7, 19.3) else 1.25   # 포수 뒤 특별석 앞벽은 낮다
     fence(p, q, h, "sajpad")
     fence((q[0], -q[1]), (p[0], -p[1]), h, "sajpad")
@@ -845,6 +912,7 @@ for x, y in outfield[::2]:                                            # 쿠션 �
     k = 1 - 0.03 / math.hypot(x, y)
     shell.beam((x * k, y * k, 0.05), (x * k, y * k, WALL_H - 0.05), 0.05, "dark")
 WORDS = ("사직", "부산", "SAJIK", "프로야구", "BUSAN", "2027 KBO", "홈런", "야구사랑", "STADIUM")
+wall_ads = iter(ADS.get("wall", []))
 for i in range(25):                                                   # [사진] 녹색 담장에 바로 적은 흰 글자. 실제 광고 대신 일반 낱말
     mid = -43 + 3.583 * i
     if abs(mid) < 4:
@@ -854,6 +922,9 @@ for i in range(25):                                                   # [사진]
     n = n if math.cos(n) * -x0 + math.sin(n) * -y0 > 0 else n + math.pi
     x, y = fence_at(mid)
     shell.box((x + math.cos(n) * 0.07, y + math.sin(n) * 0.07, 2.0), (0.12, 6.4, 2.5), n, "sajrubber")   # [2026년 사진] 검은 판
+    if ADS:
+        ad(next(wall_ads), (x + math.cos(n) * 0.32, y + math.sin(n) * 0.32, 2.0), n, 6.2, 2.41)   # 휜 담장에 끝이 묻히지 않게 조금 앞으로
+        continue
     shell.text(WORDS[i % 9], (x + math.cos(n) * 0.16, y + math.sin(n) * 0.16, 2.0), n, (2.3, 2.05, 1.85)[i % 3] if len(WORDS[i % 9]) < 5 else 1.6, "white")
 for d in (-43.2, -22.5, 22.5, 43.2, -5.6, 5.6):                             # 거리 표시
     r = FENCE[0][1] if abs(d) > 40 else lerp(FENCE, d) if abs(d) > 10 else lerp(FENCE, 0)
@@ -886,59 +957,117 @@ shell.box((BX + 1.3, 0, full_z + full_h / 2), (2.2, full_w, full_h), 0, "sajfram
 for k, (word, c) in enumerate((("2027 KBO", "sajrubber"), ("BUSAN", "sajgold"), ("프로야구", "sajgreen"))):   # [사진] 화면 아래 세 칸: 검정, 금색, 녹색 (2026년)
     y, w = (k - 1) * full_w / 3, full_w / 3
     shell.box((BX + 0.05, y, full_z + 1.80), (0.14, w - 0.08, 3.4), 0, c)
+    if ADS:
+        ad(ADS["bottom"][k], (BX - 0.05, y, full_z + 1.80), math.pi, w - 0.08, 3.4)
+        continue
     shell.text(word, (BX - 0.05, y, full_z + 1.80), math.pi, 2.1, "white")
-for s, c, word in ((-1, "sajred", "부산사직"), (1, "sajblue", "야구의날")):      # 화면 왼쪽 빨강, 오른쪽 파랑 세로 판
+for s, c, word in ((-1, "sajboard", "부산사직"), (1, "sajblue", "야구의날")):      # 화면 왼쪽 빨강, 오른쪽 파랑 세로 판
     shell.box((BX + 0.05, s * 19.5, BOARD_Z + BOARD_H / 2), (0.14, 3.8, BOARD_H + 0.1), 0, c)
-    for j, ch in enumerate(word):
+    if ADS:
+        ad(ADS["side"][s > 0], (BX - 0.05, s * 19.5, BOARD_Z + BOARD_H / 2), math.pi, 3.8, BOARD_H + 0.1)
+    for j, ch in enumerate("" if ADS else word):
         shell.text(ch, (BX - 0.05, s * 19.5, BOARD_Z + BOARD_H - 2.4 - 3.8 * j), math.pi, 2.2, "white")
-    for y in (21.9, 23.5):                                            # 양옆의 흰 철골 기둥
-        for x in (0.4, 2.0):
-            shell.beam((BX + x, s * y, 0), (BX + x, s * y, full_z + full_h + 1.5), 0.2, "sajrim")
-    for k in range(14):
-        z = 2.0 + 2.0 * k
-        shell.beam((BX + 0.4, s * 21.9, z), (BX + 0.4, s * 23.5, z + 2.0), 0.1, "sajrim")
-        shell.beam((BX + 0.4, s * 23.5, z), (BX + 0.4, s * 21.9, z), 0.1, "sajrim")
-for side_, number, c in ((-1, "11", "sajsky"), (1, "10", "sajred")):      # [사진, 자료] 영구결번 동판: 전광판 왼쪽 아래 11번(최동원), 오른쪽 아래 10번(이대호)
-    y, z = side_ * 23.5, full_z + 4.6
-    for r, x, ink in ((1.70, BX - 0.30, "sajnavy" if c == "sajsky" else "white"), (1.50, BX - 0.36, c)):
-        for i in range(24):
-            t0, t1, t = math.tau * i / 24, math.tau * (i + 1) / 24, math.tau * (i + 0.5) / 24
-            both(shell, [(x, y, z), (x, y + r * math.cos(t0), z + r * math.sin(t0)), (x, y + r * math.cos(t), z + r * math.sin(t)), (x, y + r * math.cos(t1), z + r * math.sin(t1))], ink)
-            both(shell, [(x, y + r * math.cos(t0), z + r * math.sin(t0)), (x + 0.25, y + r * math.cos(t0), z + r * math.sin(t0)), (x + 0.25, y + r * math.cos(t1), z + r * math.sin(t1)), (x, y + r * math.cos(t1), z + r * math.sin(t1))], ink)
-    shell.text(number, (BX - 0.42, y, z), math.pi, 2.1, "sajnavy" if c == "sajsky" else "white")
-    shell.beam((BX - 0.05, y, z), (BX + 0.4, y, z), 0.3, "steel")
+    high = full_z + full_h + 1.0                                       # 양옆의 은색 철탑: 세 기둥을 3.5m 마다 삼각 테로 묶고 안쪽 기둥에 사다리 [2026-08-02 사진]
+    posts = ((BX + 0.5, s * 21.9), (BX + 0.5, s * 23.5), (BX + 1.9, s * 22.7))
+    for x, y in posts:
+        shell.beam((x, y, 0), (x, y, high), 0.30, "sajtower")
+        shell.beam((x, y, high), (x, y, high + 1.0), 0.07, "sajtower")
+        shell.box((x, y, high - 10.5), (0.46, 0.46, 0.36), 0, "sajtower")
+    for k in range(18):
+        z = high - 1.0 - 1.75 * k
+        if z < 0.5:
+            break
+        for u, v in ((0, 1), (1, 2), (2, 0))[k % 2:]:
+            shell.beam((*posts[u], z), (*posts[v], z), 0.13 if k % 2 == 0 else 0.08, "sajtower")
+    for j in (-0.18, 0.18):
+        shell.beam((BX + 0.22, s * 22.05 + j, 8.0), (BX + 0.22, s * 22.05 + j, high - 0.6), 0.04, "sajtower")
+    for k in range(int((high - 9.0) / 0.4)):
+        shell.beam((BX + 0.22, s * 22.05 - 0.18, 8.2 + 0.4 * k), (BX + 0.22, s * 22.05 + 0.18, 8.2 + 0.4 * k), 0.03, "sajtower")
+for side_, number, c, rim_c, y, z in ((-1, "11", "sajsky", "sajnavy", -22.7, full_z + 0.05), (1, "10", "sajplate", "sajplaterim", 22.45, full_z - 0.1)):
+    # 영구결번 동판: 전광판 왼쪽 아래 11번(최동원), 오른쪽 아래 10번(이대호). 자리는 [2026-08-02 사진], 지름 1.8m 는 [이대호가 옆에 선 사진의 비율]
+    e = lambda r, t, x: (x, y + r * math.cos(t), z + r * math.sin(t))
+    x0 = BX - 0.16
+    for i in range(48):
+        t0, t1 = math.tau * i / 48, math.tau * (i + 1) / 48
+        t = (t0 + t1) / 2
+        if ADS:
+            u0, v0, u1, v1 = ADS["uv"]["p" + number]
+            for j, (r, q) in enumerate(((0, 0), (1, t1), (1, t), (1, t0))):
+                AD_UV[len(shell.v) + j] = ((u0 + u1) / 2 + (u1 - u0) / 2 * r * math.cos(q), (v0 + v1) / 2 + (v1 - v0) / 2 * r * math.sin(q))
+        shell.quad((x0, y, z), e(0.90, t1, x0), e(0.90, t, x0), e(0.90, t0, x0), "sajads" if ADS else c)
+        for r0, x_0, r1, x_1 in ((0.87, x0, 0.87, x0 - 0.05), (0.87, x0 - 0.05, 0.92, x0 - 0.05), (0.92, x0 - 0.05, 0.92, x0 + 0.22)):      # 앞으로 조금 나온 테와 옆면
+            both(shell, [e(r0, t0, x_0), e(r1, t0, x_1), e(r1, t1, x_1), e(r0, t1, x_0)], rim_c)
+        both(shell, [(x0 + 0.22, y, z), e(0.92, t0, x0 + 0.22), e(0.92, t, x0 + 0.22), e(0.92, t1, x0 + 0.22)], "steel")
+    if not ADS:
+        shell.text(number, (x0 - 0.03, y, z), math.pi, 1.1, "sajboard" if number == "11" else "white")
+    for h in (-0.5, 0.5):                                              # 철탑에 붙잡아 매는 가로대
+        shell.beam((x0 + 0.26, y - 0.85, z + h), (x0 + 0.26, y + 0.85, z + h), 0.09, "steel")
+        shell.beam((x0 + 0.26, y, z + h), (BX + 0.4, y, z + h), 0.09, "steel")
+land_z, land_x = out_spot(0, LAND)[1], BX + 2.5                         # [2026-08-02 사진] 전광판 아래의 단: 낮은 턱과 검은 난간, 뒤는 콘크리트 벽
+C0 = at(0, 0)[0]
+for s in (-1, 1):
+    for a, b in span(8.5, out_edges[10], 0.8):
+        p, q = ((out_spot(e, LAND)[0], s * e) for e in (a, b))
+        (pi, pa), (qi, qa) = p, q
+        po, qo = ((land_x - C0) / math.cos(math.radians(e)) for e in (a, b))
+        both(shell, [at(pi, pa, land_z), at(po, pa, land_z), at(qo, qa, land_z), at(qi, qa, land_z)], "sajaisle")
+        both(shell, [at(pi, pa, land_z - 0.35), at(qi, qa, land_z - 0.35), at(qi, qa, land_z + 0.12), at(pi, pa, land_z + 0.12)], "sajrim")
+        both(shell, [at(po, pa, land_z), at(qo, qa, land_z), at(qo, qa, 12.4), at(po, pa, 12.4)], "sajconc")
+        for h in (0.55, 0.95):
+            shell.beam(at(pi + 0.1, pa, land_z + h), at(qi + 0.1, qa, land_z + h), 0.05, "rail")
+        shell.beam(at(pi + 0.1, pa, land_z), at(pi + 0.1, pa, land_z + 0.95), 0.05, "rail")
+    e = s * out_edges[10]                                              # 옆 구역 좌석이 더 높으니 그 옆면을 막는다
+    for k in range(LAND, out_rows(e)[1]):
+        (r0, z0, _), (r1, _, _) = out_spot(e, k), out_spot(e, k + 1)
+        both(shell, [at(r0, e, land_z - 0.3), at(r1, e, land_z - 0.3), at(r1, e, z0), at(r0, e, z0)], "sajconc")
+    shell.box((BX + 0.75, s * 22.6, land_z + 0.13), (1.9, 2.1, 0.26), 0, "sajrim")      # 동판과 철탑을 받치는 흰 받침
 top = full_z + full_h
-shell.box((BX + 1.0, 0, top + 1.2), (0.9, 6.4, 2.2), 0, "black")      # 시계
-shell.text("18:30", (BX + 0.5, 0, top + 1.2), math.pi, 1.6, "sajclock")
-for i in range(20):
-    t0, t1, t = math.tau * i / 20, math.tau * (i + 1) / 20, math.tau * (i + 0.5) / 20
-    e = lambda q: (BX + 0.8, 1.5 * math.cos(q), top + 6.6 + 1.5 * math.sin(q))
-    both(shell, [(BX + 0.8, 0, top + 6.6), e(t0), e(t), e(t1)], "sajred")
-shell.text("부", (BX + 0.7, 0, top + 6.6), math.pi, 1.7, "white")
-shell.beam((BX + 1.2, 0, top), (BX + 1.2, 0, top + 6.0), 0.14, "steel")
-shell.text("BUSAN SAJIK", (BX + 0.9, 0, top + 3.6), math.pi, 2.3, "sajred")   # 틀 없이 세운 붉은 글자
-bx = BX + 1.6                                                          # [2026년 사진] 글자 뒤에 선 현수교 모양의 철골: 주탑 둘, 바깥 기둥 둘, 늘어진 줄
-for y in (-8.2, 8.2):
-    for w in (-0.45, 0.45):
-        shell.beam((bx, y + w, top), (bx, y + w, top + 9.3), 0.42, "sajtruss")
-    for k in range(6):
-        z = top + 0.6 + 1.45 * k
-        shell.beam((bx, y - 0.45, z), (bx, y + 0.45, z + 1.45), 0.18, "sajtruss")
-        shell.beam((bx, y + 0.45, z), (bx, y - 0.45, z + 1.45), 0.18, "sajtruss")
-    shell.beam((bx, y, top + 9.3), (bx, y, top + 11.0), 0.15, "sajtruss")
-    shell.box((bx, y, top + 9.5), (0.3, 0.3, 0.3), 0, "sajred")
-for y in (-17.0, 17.0):
-    shell.beam((bx, y, top), (bx, y, top + 4.6), 0.42, "sajtruss")
-    shell.box((bx, y, top + 4.8), (0.3, 0.3, 0.3), 0, "sajred")
-def cable(y):
-    y = abs(y)
-    return 3.0 + 6.0 * (y / 8.2) ** 2 if y <= 8.2 else 2.9 + 6.1 * (1 - (y - 8.2) / 8.8) ** 2 + 1.6 * ((y - 8.2) / 8.8) ** 2
-for i in range(34):
-    a_, b_ = -17.0 + i, -16.0 + i
-    shell.beam((bx, a_, top + cable(a_)), (bx, b_, top + cable(b_)), 0.26, "sajtruss")
-    if i % 2 == 0:
-        shell.beam((bx, a_, top), (bx, a_, top + cable(a_)), 0.15, "sajtruss")
-shell.beam((bx, -17.0, top + 2.5), (bx, 17.0, top + 2.5), 0.26, "sajtruss")
+shell.box((BX + 1.0, 0, top + 1.15), (0.9, 5.2, 2.0), 0, "black")      # 시계
+shell.text("18:30", (BX + 0.5, 0, top + 1.15), math.pi, 2.15, "sajclock")
+SIGN_Z, SIGN_W = top + 3.5, 16.4                                       # 틀 없이 세운 붉은 글자. 두 주탑 사이를 채우는 너비 [2026-08-02, 10-07 사진]
+if not ADS.get("sign"):
+    shell.text("BUSAN SAJIK", (BX + 0.9, 0, SIGN_Z), math.pi, 2.3, "sajsign")
+bx = BX + 1.6                                                          # [2026-08-02 낮, 08-29·10-07 밤 사진] 글자 뒤에 선 현수교 모양의 은색 철골. 치수는 글자 너비 16.4m 에 맞춰 잰 값
+def pylon(ys, high, rungs, lamp, whip):
+    """세 기둥 탑. ys 는 앞의 두 기둥과 뒤 기둥의 자리, lamp 는 빨간 등이 달린 앞 기둥, whip 은 다른 앞 기둥 끝의 피뢰침 길이"""
+    p, q, back = (bx, ys[0]), (bx, ys[1]), (bx + 0.95, ys[2])
+    for (x, y), w, h in ((p, 0.19, high), (q, 0.19, high), (back, 0.14, high - 0.35)):
+        shell.beam((x, y, top), (x, y, top + h), w, "sajtruss")
+        shell.box((x, y, top + 0.05), (0.36, 0.36, 0.10), 0, "sajtruss")
+    shell.beam((*back, top + high - 0.35), (*back, top + high + 0.75), 0.06, "sajtruss")
+    for i, k in enumerate((p, q)):
+        if i == lamp:
+            shell.beam((*k, top + high), (*k, top + high + 1.15), 0.09, "sajtruss")
+            shell.box((*k, top + high + 1.22), (0.24, 0.24, 0.16), 0, "sajbeacon")
+        else:
+            shell.beam((*k, top + high), (*k, top + high + min(whip, 1.0)), 0.09, "sajtruss")
+            if whip > 1.0:
+                shell.beam((*k, top + high + 1.0), (*k, top + high + whip), 0.035, "sajtruss")
+    for z in rungs:                                                    # 세 기둥을 묶는 삼각 테
+        for u, v in ((p, q), (q, back), (back, p)):
+            shell.beam((*u, top + z), (*v, top + z), 0.08, "sajtruss")
+OUTER = ((8.5, 7.45), (9.67, 5.4), (11.08, 4.1), (12.35, 3.25), (13.6, 2.77), (15.1, 2.45))      # 늘어진 줄이 지나는 자리 (옆, 높이)
+INNER = ((7.05, 7.45), (6.2, 6.5), (5.34, 5.7), (4.4, 5.0), (3.57, 4.5), (2.7, 4.12), (1.6, 3.8), (0.0, 3.65))
+for s in (-1, 1):
+    pylon((s * 8.42, s * 7.14, s * 7.72), 7.9, (2.9, 5.2, 7.45), 1, 2.6)
+    pylon((s * 16.4, s * 15.1, s * 15.65), 3.1, (2.45,), 0, 1.0)
+    for line in (OUTER, INNER):
+        for (y0, z0), (y1, z1) in zip(line, line[1:]):
+            shell.beam((bx, s * y0, top + z0), (bx, s * y1, top + z1), 0.085, "sajtruss")
+    for y, z in OUTER[1:5] + ((5.34, 5.7), (3.57, 4.5)):               # 줄에서 내려온 가는 기둥
+        shell.beam((bx, s * y, top), (bx, s * y, top + z), 0.07, "sajtruss")
+    for y in (5.34, 3.57, 1.75):                                       # 글자를 받치는 뒤쪽 기둥
+        shell.beam((bx + 0.5, s * y, top), (bx + 0.5, s * y, top + 3.9), 0.09, "sajtruss")
+    shell.beam((bx, s * 8.42, top + 3.12), (bx, s * 12.55, top + 3.12), 0.07, "sajtruss")
+    shell.beam((bx, s * 7.14, top + 5.4), (bx, s * 5.34, top + 5.4), 0.07, "sajtruss")
+    for j in (-0.09, 0.09):                                            # 안쪽 기둥의 사다리
+        shell.beam((bx - 0.16, s * 6.98 + j, top + 0.3), (bx - 0.16, s * 6.98 + j, top + 7.3), 0.03, "sajtruss")
+    for k in range(20):
+        shell.beam((bx - 0.16, s * 6.98 - 0.09, top + 0.5 + 0.35 * k), (bx - 0.16, s * 6.98 + 0.09, top + 0.5 + 0.35 * k), 0.025, "sajtruss")
+for x, z in ((0.0, 1.70), (0.5, 1.42), (0.0, 2.62), (0.5, 2.45), (0.0, 3.62)):      # 두 주탑을 잇는 가로대
+    shell.beam((bx + x, -7.14, top + z), (bx + x, 7.14, top + z), 0.07, "sajtruss")
+for y in (-0.85, -0.25, 0.28, 0.84):                                   # 마크를 받치는 가는 기둥 넷
+    shell.beam((BX + 1.25, y, top + 1.9), (BX + 1.25, y, top + 5.9 - 0.5 * abs(y)), 0.05, "sajtruss")
 for i in range(8):                                                    # 뒤쪽 철골 [사진: 항공]
     y = -21.0 + 6.0 * i
     shell.beam((BX + 2.2, y, 0), (BX + 2.2, y, full_z + full_h), 0.40, "steel")
@@ -953,12 +1082,15 @@ for z in (9.2, 13.5, 17.7, 22.0):
     shell.box((BX + 4.0, 0, z), (3.4, 43.0, 0.12), 0, "steel")
 for s, row in ((-1, (("부산", "sajmint", "white"), ("사직", "yellow", "sajrubber"), ("SAJIK", "sajorange", "white"), ("프로야구", "white", "sajnavy"))),
                (1, (("부산", "sajmint", "white"), ("BUSAN", "white", "sajnavy"), ("2027 KBO", "white", "sajnavy"), ("야구사랑", "sajsky", "white")))):   # [2026년 사진] 색의 차례
-    for off, (word, c, ink) in zip((14.8, 21.0, 29.6, 39.0), row):     # [사진] 외야 테두리 위에 줄지어 선 광고판. 왼쪽 넷, 오른쪽 넷
+    for j, (off, (word, c, ink)) in enumerate(zip((14.8, 21.0, 29.6, 39.0), row)):     # [사진] 외야 테두리 위에 줄지어 선 광고판. 왼쪽 넷, 오른쪽 넷
         d = s * off * 1.42
         f, a = local(rim(d) - 0.2, d, z_rim(d) + 1.2)
         shell.box(f(0.2, 0, 3.1), (0.5, 11.8, 5.6), a, "sajrim")
         shell.box(f(-0.08, 0, 3.1), (0.10, 11.4, 5.2), a, c)
-        shell.text(word, f(-0.16, 0, 3.1), a + math.pi, 2.4 if len(word) < 6 else 1.9, ink)
+        if ADS:
+            ad(ADS["rim"][str(s)][j], f(-0.16, 0, 3.1), a + math.pi, 11.4, 5.2)
+        else:
+            shell.text(word, f(-0.16, 0, 3.1), a + math.pi, 2.4 if len(word) < 6 else 1.9, ink)
         for w in (-4.4, 0.0, 4.4):
             shell.beam(f(0.5, w, -1.0), f(0.5, w, 0.6), 0.25, "steel")
             shell.beam(f(2.2, w, -0.2), f(0.5, w, 5.0), 0.16, "steel")
@@ -968,7 +1100,7 @@ for s in (-1, 1):                                                     # [사진]
     for k in range(10):
         d = s * (19.0 + 4.6 * k)
         f, a = local(rim(d) - TOP - 0.1, d, z_rim(d) + 0.38)
-        shell.text(WORDS[(k * 2 + 1) % 9], f(0, 0, 0), a + math.pi, 0.95, "white")
+        shell.text(ADS.get("band") or WORDS[(k * 2 + 1) % 9], f(0, 0, 0), a + math.pi, 0.62 if ADS else 0.95, "white")
 
 # --- 조명탑 여섯 기 [사진: 흰 격자 기둥 위에 뒤집힌 피라미드] ---
 LIGHTS = [(s * d) % 360 for d in (30.5, 88.0, 147.0) for s in (1, -1)]
@@ -1024,29 +1156,82 @@ def along(p, q, s):
 
 for s in (1, -1):
     name = "1루" if s > 0 else "3루"
-    g, yaw, inward, n = along(DUG0, DUG1, s)           # 더그아웃: 약 19m
-    c = n / 2
-    shell.box(g(c, 2.75, 3.12), (n - 0.6, 4.9, 0.20), yaw, "sajdug")
-    shell.box(g(c, 0.2, 2.90), (n - 0.6, 0.16, 0.62), yaw, "sajnavy")
-    shell.text(f"{name} 더그아웃", g(c, 0.08, 2.90), inward, 0.46, "white")
-    shell.box(g(c, 5.2, 1.55), (n - 0.6, 0.2, 3.1), yaw, "sajpad")
-    shell.box(g(c, 2.8, 0.07), (n - 0.6, 5.0, 0.08), yaw, "sajrubber")
-    for u in (0.4, n - 0.4):
-        shell.box(g(u, 2.8, 1.55), (0.3, 5.0, 3.1), yaw, "sajconc")
-    for o, h in ((4.5, 0.45), (3.1, 0.32)):
-        shell.box(g(c, o, h), (n - 3.0, 0.45, 0.08), yaw, "bench")
-        shell.box(g(c, o + 0.24, h + 0.35), (n - 3.0, 0.06, 0.40), yaw, "bench")
-    for k in range(12):
-        u = 1.0 + (n - 2.0) * k / 11
-        shell.beam(g(u, 0.35, 0), g(u, 0.35, 3.0), 0.08, "steel")
-    for z in (1.15, 1.40):                                            # 더그아웃 앞의 난간과 지붕 뒤의 난간
-        shell.beam(g(0.4, 0.05, z), g(n - 0.4, 0.05, z), 0.05, "rail")
-    for z in (3.65, 4.10):
-        shell.beam(g(0.4, 5.1, z), g(n - 0.4, 5.1, z), 0.05, "rail")
+    g, yaw, inward, n = along(DUG0, DUG1, s)           # 더그아웃: 약 19m. [2026-05-01, 07-28, 09-05, 09-20 사진]
+    a, gate = 3.4, 6.0                                                # 지붕이 시작하는 곳, 앞 난간이 시작하는 곳 (그 사이는 드나드는 문)
+    c, w = (a + n) / 2, n - a
+    shell.box(g(c, 2.75, 3.16), (w, 5.0, 0.14), yaw, "sajdug")
+    shell.box(g(c, 0.16, 2.92), (w, 0.14, 0.70), yaw, "sajplush")
+    shell.box(g(c, 2.70, 3.26), (w, 5.1, 0.06), yaw, "sajcream")       # 지붕 윗면은 크림색
+    shell.box(g(c, 4.7, 1.55), (w, 0.1, 3.1), yaw, "sajpad")
+    shell.box(g(c, 2.8, 0.07), (w, 5.0, 0.08), yaw, "sajrubber")
+    for u in (a, n - 0.1):
+        shell.box(g(u, 2.8, 1.55), (0.2, 5.0, 3.1), yaw, "sajdug")
+    if ADS:
+        for k in range(3):                                            # 지붕 앞의 광고 띠
+            ad("d_band", g(a + w * (k + 0.5) / 3, 0.06, 2.92), inward, w / 3, 0.68)
+        for k in range(3):                                            # 뒷벽의 바둑무늬 배경막
+            ad("d_back", g(a + w * (k + 0.5) / 3, 4.62, 2.07), inward, w / 3, 1.94)
+    else:
+        shell.text(f"{name} 더그아웃", g(c, 0.05, 2.92), inward, 0.46, "white")
+    shell.box(g(c, 2.55, 3.075), (w - 0.4, 4.5, 0.03), yaw, "sajrim")   # [더그아웃 안 사진] 흰 천장판과 네모난 작은 등
+    for k in range(6):
+        for o in (1.5, 3.3):
+            shell.box(g(a + w * (k + 0.5) / 6, o, 3.05), (0.42, 0.26, 0.03), yaw, "lamp")
+    shell.box(g(c, 4.45, 0.62), (w - 0.4, 0.34, 0.95), yaw, "sajgreen")   # 배경막 아래의 녹색 턱
+    shell.box(g((gate + n) / 2, 0.16, 1.16), (n - gate, 0.24, 0.20), yaw, "sajrubber")      # 검은 쿠션을 씌운 앞 난간, 윗면은 밝다
+    shell.box(g((gate + n) / 2, 0.16, 1.27), (n - gate, 0.26, 0.03), yaw, "sajrim")
+    if ADS:
+        for k in range(3):
+            ad("d_rail", g(gate + (n - gate) * (k + 0.5) / 3, 0.02, 1.16), inward, (n - gate) / 3, 0.17)
+    shell.box(g((gate + n) / 2, 0.16, 0.10), (n - gate, 0.18, 0.20), yaw, "sajkhaki")
+    for z, h in ((1.12, 0.16), (0.10, 0.20)):                          # 세로판 옆의 올리브색 문짝
+        shell.box(g(a + 0.75, 0.16, z), (1.3, 0.20, h), yaw, "sajkhaki")
+    for u in (a + 0.2, a + 0.55, a + 0.9, a + 1.28):
+        shell.box(g(u, 0.16, 0.60), (0.16 if a + 0.3 < u < a + 1.2 else 0.26, 0.16, 0.90), yaw, "sajkhaki")
+    for k in range(8):
+        shell.box(g(gate + 0.12 + (n - gate - 0.24) * k / 7, 0.16, 0.56), (0.24 if k else 0.34, 0.18, 1.02), yaw, "sajkhaki")
+    for k in (5, 6):                                                  # 외야 쪽 두 칸은 난간 바로 뒤에 흰 의자 셋씩
+        u = gate + 0.12 + (n - gate - 0.24) * (k + 0.5) / 7
+        for j in (-0.52, 0.0, 0.52):
+            shell.box(g(u + j, 1.05, 0.46), (0.48, 0.46, 0.05), yaw, "sajrim")
+            shell.box(g(u + j, 0.80, 0.72), (0.48, 0.05, 0.42), yaw, "sajrim")
+        shell.box(g(u, 1.05, 0.28), (1.4, 0.08, 0.30), yaw, "steel")
+    shell.box(g((gate + n) / 2, 3.75, 0.24), (n - gate, 1.3, 0.28), yaw, "sajnavy")      # [더그아웃 안 사진] 남색 단 위에 파란 어깨의 높은 의자
     for k in range(13):
-        u = 0.4 + (n - 0.8) * k / 12
-        shell.beam(g(u, 0.05, 0.9), g(u, 0.05, 1.40), 0.045, "rail")
-        shell.beam(g(u, 5.1, 3.1), g(u, 5.1, 4.10), 0.045, "rail")
+        u = gate + (n - gate) * (k + 0.5) / 13
+        shell.box(g(u, 3.55, 0.66), (0.56, 0.56, 0.16), yaw, "sajplush")
+        shell.box(g(u, 3.55, 0.46), (0.24, 0.30, 0.22), yaw, "steel")
+        for j in (-0.27, 0.27):
+            shell.box(g(u + j, 3.55, 0.74), (0.08, 0.50, 0.12), yaw, "sajnavy")
+        for w_, z0, z1, n_ in ((0.50, 0.74, 1.16, 2), (0.56, 1.16, 1.44, 1), (0.34, 1.44, 1.64, 0)):   # 등받이: 몸통, 어깨, 머리
+            shell.box(g(u, 3.86, (z0 + z1) / 2), (w_, 0.12, z1 - z0), yaw, ("sajplush", "sajsky", "sajplush")[n_])
+            if ADS:
+                ad(f"chair{n_}", g(u, 3.78, (z0 + z1) / 2), inward, w_, z1 - z0)
+    for k in range(5):                                                # 가운데 줄: 검은 등받이에 구멍 뚫린 은색 자리의 긴 의자, 사이마다 밝은 나무 상자
+        u0 = gate + 0.3 + (n - gate - 0.5) * k / 5
+        shell.box(g(u0 + 0.85, 2.35, 0.50), (1.55, 0.50, 0.05), yaw, "steel")
+        shell.box(g(u0 + 0.85, 2.62, 0.82), (1.55, 0.07, 0.42), yaw, "sajplush")
+        shell.box(g(u0 + 0.85, 2.25, 0.54), (1.50, 0.34, 0.04), yaw, "sajplush")
+        for j in (0.05, 0.85, 1.65):
+            shell.box(g(u0 + j, 2.35, 0.36), (0.05, 0.46, 0.60), yaw, "steel")
+        shell.box(g(u0 + 2.05, 2.35, 0.38), (0.62, 0.60, 0.60), yaw, "sajpine")
+        for j in (-0.29, 0.29):
+            shell.box(g(u0 + 2.05 + j, 2.35, 0.73), (0.04, 0.60, 0.10), yaw, "sajpine")
+        shell.box(g(u0 + 2.05, 2.63, 0.73), (0.62, 0.04, 0.10), yaw, "sajpine")
+    shell.box(g(gate + 3.2, 1.0, 0.38), (1.9, 0.5, 0.55), yaw, "sajgreen")            # 난간 안쪽에 놓인 녹색 상자
+    for z in (3.65, 4.10):                                            # 지붕 뒤의 난간
+        shell.beam(g(a, 5.1, z), g(n - 0.1, 5.1, z), 0.05, "sajgreen")
+    for k in range(13):
+        u = a + (w - 0.1) * k / 12
+        shell.beam(g(u, 5.1, 3.1), g(u, 5.1, 4.10), 0.045, "sajgreen")
+    shell.box(g(0.2, 1.32, 1.65), (4.4, 0.16, 3.3), yaw, "sajnavy")    # 홈 쪽 옆의 남색 벽: 불꽃 문장과 갈매기
+    shell.box(g(a - 0.5, 0.45, 1.60), (1.0, 0.7, 3.2), yaw, "sajviolet")
+    if ADS:
+        ad("d_emblem", g(0.2, 1.20, 1.65), inward, 4.3, 3.2)
+        ad("d_panel", g(a - 0.5, 0.07, 1.60), inward, 0.98, 3.1)
+    h_, yaw_, _, m = along((-13.5, 6.3), (-8.7, 19.3), s)              # 홈 뒤 특별석 앞의 올리브색 쿠션 벽
+    for k in range(10):
+        shell.box(h_(m * (k + 0.5) / 10, -0.03, 0.54), (m / 10 - 0.03, 0.22, 1.06), yaw_, "sajkhaki")
     g, yaw, inward, n = along(PEN0, PEN1, s)           # 불펜: 녹색 벽으로 두른 약 28 x 6m
     u0, u1, o0, o1 = 0.1, 28.1, 0.2, 5.6
     mu, mo = (u0 + u1) / 2, (o0 + o1) / 2
@@ -1103,7 +1288,7 @@ for e, word in ((104.0, "사직"), (112.5, "부산")):                       # �
     f, a = local(mid_(e), e, lift(e))
     for i in range(20):
         t0, t1 = math.tau * i / 20, math.tau * (i + 1) / 20
-        shell.quad(f(0.70 * math.cos(t0), 0.70 * math.sin(t0), 0.015), f(0.95 * math.cos(t0), 0.95 * math.sin(t0), 0.015), f(0.95 * math.cos(t1), 0.95 * math.sin(t1), 0.015), f(0.70 * math.cos(t1), 0.70 * math.sin(t1), 0.015), "sajred")
+        shell.quad(f(0.70 * math.cos(t0), 0.70 * math.sin(t0), 0.015), f(0.95 * math.cos(t0), 0.95 * math.sin(t0), 0.015), f(0.95 * math.cos(t1), 0.95 * math.sin(t1), 0.015), f(0.70 * math.cos(t1), 0.70 * math.sin(t1), 0.015), "sajboard")
 for e in (ST0 + 0.9, 108.2, ST1 - 0.9):                                 # 스피커 묶음
     f, a = local(rear(e) + 0.95, e, lift(e))
     for w in (-0.55, 0.55):
@@ -1156,20 +1341,45 @@ for s in (1, -1):                                                     # [2026-08
         shell.beam(g(u, 0.30, 2.80), g(u, wallback(u) - 0.1, 3.55), 0.10, "sajrubber")
     for o, z in ((0.30, 2.80), (2.2, 3.00), (4.05, 3.28)):
         shell.beam(g(0.0, o, z), g(n, o, z), 0.09, "sajrubber")
-for i, (p, q) in ((1, ((-18.0, -4.9), (-18.0, 4.9))),):   # [자료] 2026년에 LED 로 바뀐 홈 뒤 하단 광고판. 낱말은 일반 낱말
+for i, (p, q) in ((1, ((-13.9, -3.25), (-13.9, 5.65))),):   # 양옆 차양의 앞선과 나란하고 1루 쪽으로 치우쳐 있다 [2026-08-06 항공, 2026-07 영상]
+    # [자료] 2026년에 LED 로 바뀐 홈 뒤 하단 광고판. 낱말은 일반 낱말
     n, yaw = math.dist(p, q), math.atan2(q[1] - p[1], q[0] - p[0])
     face = yaw - math.pi / 2
     mid = ((p[0] + q[0]) / 2 + math.cos(face) * 0.2, (p[1] + q[1]) / 2 + math.sin(face) * 0.2)
-    shell.box((*mid, 0.72), (n - 0.1, 0.10, 0.96), yaw, "sajblue" if i == 1 else "sajred")
+    shell.box((*mid, 0.72), (n - 0.1, 0.10, 0.96), yaw, "sajrubber" if ADS else "sajblue")
+    if ADS:                                                           # [2026-08-02 경기 영상] 아래 큰 LED, 가운데 LED, 맨 위 고정판
+        # [2026시즌 중계 화면] 아래 LED 세 칸(8.9m), 그 위에 좁은 두 줄(6.9m). 타자 키로 잰 값
+        fx = mid[0] + math.cos(face) * 0.07
+        shell.box((p[0] - 0.12, mid[1], 0.90), (0.40, n + 0.1, 1.80), 0, "sajrubber")
+        for key, y, z, w, h in ADS["home"]:                           # y 는 투수 쪽에서 본 오른쪽이 +
+            ad(key, (fx, mid[1] - y, z), face, w, h)
+        for y in (mid[1] - 3.95, mid[1] + 3.95):                                       # 좁은 두 줄 옆의 검은 스피커 상자
+            shell.box((p[0] + 0.12, y, 1.33), (0.16, 0.7, 0.72), 0, "sajrubber")
+            for j in (-0.17, 0.17):
+                shell.box((p[0] + 0.22, y + j, 1.36), (0.03, 0.09, 0.09), 0, "sajrim")
+        wx = max(at(rear(180.0 + e), 180.0 + e)[0] for e in (-6.2, 0.0, 6.2)) + 0.10      # 관중석 바로 아래의 어두운 유리 방. 3루 쪽은 불 켜진 기록실
+        pane = lambda y0, y1, z0, z1, c, k=0.0: both(shell, [(wx + k, y0, z0), (wx + k, y1, z0), (wx + k, y1, z1), (wx + k, y0, z1)], c)
+        pane(-6.3, 6.3, 0.0, 1.62, "sajrubber")
+        pane(-6.3, 6.3, 1.60, 3.55, "sajnight")
+        pane(-6.0, -1.05, 1.95, 2.75, "sajroom", 0.02)
+        pane(-0.85, -0.42, 1.72, 2.75, "sajroom", 0.02)
+        for y0, y1, z0, z1, c in ((-2.35, -2.05, 2.45, 2.72, "sajblue"), (-3.1, -2.5, 1.97, 2.12, "sajrubber"), (-1.9, -1.5, 1.97, 2.16, "sajrim"), (-5.2, -4.4, 1.97, 2.15, "sajrubber"), (-6.0, -1.05, 1.90, 1.97, "sajwoodbrown")):
+            pane(y0, y1, z0, z1, c, 0.05)
+        for y, w in ((-6.25, 0.14), (-3.6, 0.10), (-0.95, 0.16), (-0.32, 0.22), (1.92, 0.42), (3.06, 0.24), (4.6, 0.22), (6.25, 0.14)):
+            shell.box((wx + 0.06, y, 2.55), (0.14, w, 1.90), 0, "sajrubber")
+        shell.box((wx + 0.06, 0, 1.66), (0.14, 12.6, 0.12), 0, "sajrubber")
+        both(shell, [(wx + 1.0, -6.3, 3.55), (wx + 1.0, 6.3, 3.55), (wx - 0.1, 6.3, 3.92), (wx - 0.1, -6.3, 3.92)], "sajtarp")   # 난간 바로 밑의 좁은 청록 차양
+        both(shell, [(wx + 1.0, -6.3, 3.28), (wx + 1.0, 6.3, 3.28), (wx + 1.0, 6.3, 3.57), (wx + 1.0, -6.3, 3.57)], "sajtarp")
+        continue
     shell.text(("BUSAN", "2027 KBO", "SAJIK")[i], (mid[0] + math.cos(face) * 0.07, mid[1] + math.sin(face) * 0.07, 0.72), face, 0.62, "white")
-net_line = [PEN0, DUG1, DUG0, (-13.4, 6.1), (-18.0, 4.0)]  # 보호 그물 [사진: 검은 기둥, 홈 뒤의 흰 기둥 둘]
+net_line = [PEN0, DUG1, DUG0, (-13.9, 6.1)]                             # 보호 그물. 포수 뒤에는 기둥이 없다 [2026-07 영상, 2026-08-06 항공]
 net_line = net_line + [(x, -y) for x, y in net_line[::-1]]
 for p, q in zip(net_line, net_line[1:]):
     both(shell, [(p[0] - 0.2, p[1], 1.2), (q[0] - 0.2, q[1], 1.2), (q[0] - 0.2, q[1], 11.5), (p[0] - 0.2, p[1], 11.5)], "net")
     shell.beam((p[0] - 0.2, p[1], 11.5), (q[0] - 0.2, q[1], 11.5), 0.04, "dark")
 for x, y in net_line:
-    white = abs(y) < 5
-    shell.beam((x - 0.2, y * (1.6 if white else 1.0), 0), (x - 0.2, y * (1.6 if white else 1.0), 11.7), 0.36 if white else 0.22, "white" if white else "dark")
+    if abs(y) > 10:
+        shell.beam((x - 0.2, y, 0), (x - 0.2, y, 11.7), 0.22, "dark")
 for s in (1, -1):                                                     # 1·3루 쪽 그물: 기둥이 폴대까지 이어진다
     pts = [PEN0, (14.4, 36.9), (25.5, 43.9), (35.5, 49.9), (47.0, 56.0), (56.0, 61.7), (65.0, 66.8)]   # 불펜 뒤쪽 벽을 따라간다
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
@@ -1209,6 +1419,8 @@ for s in (1, -1):
     line(26.34, 5.4, 26.5, 8.8)
     if s > 0:
         line(13.7, 0.84, 27.4, 0.96)                                  # 1루 주자 길
+    if ADS:                                                           # [2026-08-02 사진] 3루 쪽과 1루 쪽 파울 지역의 흰 글자
+        continue
     field.flat("SAJIK" if s > 0 else "BUSAN", (6.6, 13.2 * s, 0.016), math.radians(45) if s > 0 else math.radians(135), 3.4, "white")   # [사진] 파울 지역의 흰 글자
 
 for s, key in ((-1, "sajgrassl"), (1, "sajgrassr")):                     # [사진] 외야 좌우는 가운데와 다른 방향으로 깎는다
@@ -1297,6 +1509,16 @@ def walls(m, p, z0, z1, color):
         m.quad((*b, z1), (*a, z1), (*a, z0), (*b, z0), color)
 
 
+night = random.Random(39)                                             # 밤 불빛만 고르는 난수. 건물과 나무 배치는 그대로 둔다
+street = []                                                           # 가로등: x, y, 높이, 0 주황 1 흰색
+
+
+def pane(shop=False):
+    """밤에 불이 켜질 창을 고른다 [2026년 야간 항공 사진: 아파트는 넷에 하나쯤, 가게는 대부분]"""
+    r = night.random() * (0.36 if shop else 1.0)
+    return "sajwina" if r < 0.13 else "sajwinb" if r < 0.21 else "sajwinc" if r < 0.28 else "window"
+
+
 def windows(p, z, floors, h, close, look=0):
     """층마다 이어진 창. 가까운 건물은 세대마다 나눈다"""
     p = p if area_of(p) > 0 else p[::-1]
@@ -1315,13 +1537,13 @@ def windows(p, z, floors, h, close, look=0):
                     for f in range(floors):
                         q = lambda u, w: (a[0] + ux * u + ox, a[1] + uy * u + oy, w)
                         u0, u1, w0, w1 = n * (k + a0) / parts, n * (k + a1) / parts, z + h * (f + low), z + h * (f + up_)
-                        m_quad(q(u1, w1), q(u0, w1), q(u0, w0), q(u1, w0), "window")
+                        m_quad(q(u1, w1), q(u0, w1), q(u0, w0), q(u1, w0), pane())
                 continue
             u0, u1 = n * (k + 0.14) / parts, n * (k + 0.86) / parts
             for f in range(floors):
                 w0, w1 = z + h * (f + 0.36), z + h * (f + 0.80)
                 q = lambda u, w: (a[0] + ux * u + ox, a[1] + uy * u + oy, w)
-                m_quad(q(u1, w1), q(u0, w1), q(u0, w0), q(u1, w0), "window")
+                m_quad(q(u1, w1), q(u0, w1), q(u0, w0), q(u1, w0), pane(f == 0))
 
 
 def smooth(p, cut):
@@ -1348,6 +1570,51 @@ for s in (1, -1):                                                     # [사진]
         e = lambda r, t: (-7.2 + r * math.cos(math.tau * t / 24), (14.1 + r * math.sin(math.tau * t / 24)) * s, 0.0165)
         q = [e(0.68, i), e(0.78, i), e(0.78, i + 1), e(0.68, i + 1)]
         field.quad(*(q if s > 0 else q[::-1]), "white")
+MOUND_Z = 0.019
+def standing(parts, x0, z0, size, deep, color, side):
+    """홈에서 읽히는 두께 있는 글자. parts 는 (가로, 세로) 윤곽들"""
+    for part in parts:
+        first, f_ = len(shell.v), len(shell.f)
+        flat_poly(shell, [(v * size, u * size) for u, v in part], 0.0, color)
+        shell.v[first:] = [(x0, y, z0 + x) for x, y, _ in shell.v[first:]]
+        faces, n_ = list(zip(shell.f[f_:], shell.m[f_:])), len(shell.v) - first      # 뒤에서도 보이는 뒷면
+        shell.v += [(x + deep, y, z) for x, y, z in shell.v[first:]]
+        for f, m in faces:
+            shell.f.append(tuple(i + n_ for i in f)[::-1])
+            shell.m.append(m)
+        for (u0, v0), (u1, v1) in zip(part, part[1:] + part[:1]):
+            p, q = (u0 * size, z0 + v0 * size), (u1 * size, z0 + v1 * size)
+            both(shell, [(x0, *p), (x0, *q), (x0 + deep, *q), (x0 + deep, *p)], side)
+if ADS.get("sign"):                                                    # 전광판 위 구단 이름과 모서리가 둥근 마름모 마크
+    standing(ADS["sign"], BX + 0.75, SIGN_Z, SIGN_W, 0.35, "sajsign", "sajboard")
+    standing(ADS["mark"], BX + 0.65, SIGN_Z + 3.0, 3.3, 0.03, "white", "white")
+    standing(ADS["plate"], BX + 0.72, SIGN_Z + 3.0, 3.3, 0.40, "sajsign", "sajboard")
+for s in (-1, 1) if ADS else ():                                      # 파울 라인과 나란히, 홈 뒤에서 읽힌다
+    t = math.radians(45 * s)
+    ex, ey = (math.cos(t), math.sin(t)) if s > 0 else (-math.cos(t), -math.sin(t))      # 글자의 오른쪽
+    for part in ADS["ground"][str(s)]:
+        flat_poly(field, [(9.8 + (ex * u + ey * v) * 9.0, 17.4 * s + (ey * u - ex * v) * 9.0) for u, v in part], 0.0185, "sajpaint")
+def curved(parts, dc, z, size, r, color):
+    """휜 벽을 따라 붙는 글자. size 는 글자 줄의 너비"""
+    for part in parts:
+        first = len(shell.v)
+        flat_poly(shell, [(v * size, u * size) for u, v in part], 0.0, color)
+        shell.v[first:] = [at(r, dc + math.degrees(y / r), z + x) for x, y, _ in shell.v[first:]]
+
+
+if ADS and ADS.get("banner"):                                         # 현수막 글씨: (윤곽, 높이/너비) 네 줄
+    (w1, h1), (w2, h2), (est, h3), (bus, h4) = ADS["banner"]
+    cap, small, mid_z = 0.74, 0.40, (BAN0 + BAN1) / 2
+    for d0, d1 in BANNER:
+        a1, a2, sp = cap / h1, cap / h2, 0.42
+        deg = lambda m: math.degrees(m / NAVY)
+        c0 = d0 + (d1 - d0) * 0.52 - deg((a1 + a2 + sp) / 2)
+        curved(w1, c0 + deg(a1 / 2), mid_z, a1, NAVY - 0.10, "white")
+        curved(w2, c0 + deg(a1 + sp + a2 / 2), mid_z, a2, NAVY - 0.10, "white")
+        curved(est, c0 - deg(0.9 + small / h3 / 2), mid_z, small / h3, NAVY - 0.10, "white")
+        curved(bus, c0 + deg(a1 + a2 + sp + 0.9 + small / h4 / 2), mid_z, small / h4, NAVY - 0.10, "white")
+for part in ADS.get("mound", ()):                                     # [2026시즌 중계 화면] 마운드 뒤쪽의 흰 마크. 외야에서 바로 읽힌다
+    flat_poly(field, [(18.44 + 1.35 - v * 0.62, -0.04 - u * 0.62) for u, v in part], MOUND_Z, "sajpaint")
 for part in LOGO:
     flat_poly(field, [(mark[0] + v * LOGO_SIZE, mark[1] + u * LOGO_SIZE) for u, v in part], 0.0185, "sajlogo")
 GYM, POOL = 175902779, 398183434
@@ -1375,6 +1642,36 @@ for b in MAP["buildings"]:
     walls(city, p, z - 14, z + h, color)
     flat_poly(city, p, z + h, "sajroofgray" if high else rnd.choice(("sajrooftop", "sajrooftop", "sajroofgray")))
     windows(p, z, max(1, int(h / 2.95)), 2.95, math.hypot(cx - 40, cy) < 750, b["id"] % 3)
+    far_ = math.hypot(cx - 40, cy)
+    ccw = p if area_of(p) > 0 else p[::-1]
+    if not high and kind not in ("apartments", "school", "roof") and far_ < 1300 and h > 5:   # [야간 항공 사진] 큰길가 가게의 켜진 간판
+        for a_, b_ in zip(ccw, ccw[1:] + ccw[:1]):
+            n = math.dist(a_, b_)
+            if n < 6 or night.random() > 0.72:
+                continue
+            ux, uy = (b_[0] - a_[0]) / n, (b_[1] - a_[1]) / n
+            for f in range(1 + (h > 9) + (h > 14)):
+                if f and night.random() > 0.65:
+                    continue
+                w_ = min(n * 0.8, night.uniform(3.0, 8.0))
+                u = n / 2 + (n * 0.86 - w_) * (night.random() - 0.5)
+                city.box((a_[0] + ux * u + uy * 0.2, a_[1] + uy * u - ux * 0.2, z + 3.3 + 3.2 * f), (w_, 0.25, night.uniform(0.7, 1.1)), math.atan2(uy, ux), night.choice(("sajneonr", "sajneonr", "sajneonw", "sajneonw", "sajneonb", "sajneong")))
+    if high and far_ < 1500:                                          # [야간 사진] 지붕 둘레의 불빛, 좌측 외야 뒤 고층 아파트 모서리의 주황 세로 조명과 꼭대기의 빨간 이름
+        towers = cx > 540 and -330 < cy < 80
+        crown = towers or b["id"] % 3 == 0
+        longest = max(zip(ccw, ccw[1:] + ccw[:1]), key=lambda e: math.dist(*e))
+        for a_, b_ in zip(ccw, ccw[1:] + ccw[:1]):
+            n = math.dist(a_, b_)
+            if n < 5:
+                continue
+            ux, uy = (b_[0] - a_[0]) / n, (b_[1] - a_[1]) / n
+            yaw = math.atan2(uy, ux)
+            if crown:
+                city.box((a_[0] + ux * n / 2 + uy * 0.32, a_[1] + uy * n / 2 - ux * 0.32, z + h - 0.35), (n * 0.96, 0.16, 0.35), yaw, "sajcrown")
+            if towers and n > 12:
+                city.box((a_[0] + ux * 0.4 + uy * 0.2, a_[1] + uy * 0.4 - ux * 0.2, z + h * 0.52), (0.38, 0.22, h * 0.94), yaw, "sajedge")
+            if towers and (a_, b_) == longest and b["id"] % 2 == 0:
+                city.box((a_[0] + ux * n / 2 + uy * 0.4, a_[1] + uy * n / 2 - ux * 0.4, z + h + 2.2), (min(11.0, n * 0.6), 0.3, 1.9), yaw, "sajneonr")
     if high:                                                          # 옥상 기계실과 옥탑 장식
         q = p if area_of(p) > 0 else p[::-1]
         kind_, near = b["id"] % 5, math.hypot(cx - 40, cy) < 1100
@@ -1410,7 +1707,7 @@ for b in MAP["buildings"]:
                     t = 5.0 + 2.5 * ((i * 7 + len(q)) % 3)
                     city.box((a[0] + ux * u - uy * 1.6, a[1] + uy * u + ux * 1.6, z + (h + t) / 2), (4.4, 5.0, h + t), yaw, "sajcore")   # [사진] 땅에서 지붕 위까지 곧게 솟은 탑
                     for k in range(int((h + t) / 2.95)):
-                        city.box((a[0] + ux * u + uy * 0.95, a[1] + uy * u - ux * 0.95, z + 1.7 + 2.95 * k), (1.1, 0.10, 1.1), yaw, "window")
+                        city.box((a[0] + ux * u + uy * 0.95, a[1] + uy * u - ux * 0.95, z + 1.7 + 2.95 * k), (1.1, 0.10, 1.1), yaw, "sajwinc" if k % 2 else "window")   # 승강기 홀의 창
     occupy(p, "건물", 3)
 
 WIDE = {"primary": 24, "secondary": 18, "secondary_link": 8, "tertiary": 11, "residential": 7, "unclassified": 7, "service": 5.5, "pedestrian": 6, "footway": 2.6, "path": 2, "steps": 3}
@@ -1443,6 +1740,17 @@ for i, r in enumerate(MAP["roads"]):
             city.quad((a[0] + uy * w, a[1] - ux * w, za), (b[0] + uy * w, b[1] - ux * w, zb), (b[0] - uy * w, b[1] + ux * w, zb), (a[0] - uy * w, a[1] + ux * w, za), color)
             if w >= 5:
                 occupy([a, b], "길", w)
+        if w >= 3.4 and math.hypot((p[0] + q[0]) / 2 - 40, (p[1] + q[1]) / 2) < 1100:   # [야간 항공 사진] 길가의 주황 가로등
+            for k in range(int(n / 32) + (1 if n > 14 else 0)):
+                s_ = 1 if (k + part + i) % 2 else -1
+                t = min(n - 1, 32 * k + 8)
+                x, y = p[0] + ux * t - uy * s_ * (w + 0.8), p[1] + uy * t + ux * s_ * (w + 0.8)
+                g_ = land(x, y)
+                city.beam((x, y, g_), (x, y, g_ + 8.4), 0.15, "sajroofgray")
+                head = (x + uy * s_ * 1.7, y - ux * s_ * 1.7, g_ + 8.7)
+                city.beam((x, y, g_ + 8.4), head, 0.09, "sajroofgray")
+                city.box((head[0], head[1], head[2] - 0.05), (0.42, 0.85, 0.14), math.atan2(uy, ux), "sajsodium")
+                street.append((*head, 0))
         if w >= 5:
             for k in range(int(n / 9)):
                 for o in (-w / 2, 0, w / 2):
@@ -1452,6 +1760,9 @@ for i, r in enumerate(MAP["roads"]):
                     o = rnd.choice((-0.75, -0.28, 0.28, 0.75)) * w
                     x, y = p[0] + ux * 9 * k - uy * o, p[1] + uy * 9 * k + ux * o
                     car(x, y, math.atan2(uy, ux), land(x, y) + lift)
+                    for t_, c in ((2.32, "sajhead"), (-2.32, "sajtail")):   # 달리는 차의 앞뒤 등
+                        for o_ in (-0.62, 0.62):
+                            city.box((x + ux * t_ - uy * o_, y + uy * t_ + ux * o_, land(x, y) + lift + 0.72), (0.10, 0.34, 0.16), math.atan2(uy, ux), c)
 
 park_trees = []
 for k, a in enumerate(MAP["areas"]):
@@ -1523,7 +1834,8 @@ for k, a in enumerate(MAP["areas"]):
                     for s in (-1, 1):                                 # 두 갈래 가로등
                         tip_ = spot(u, mid_ + s * 2.6, 9.7)
                         city.beam(head, tip_, 0.10, "sajroofgray")
-                        city.box((tip_[0], tip_[1], tip_[2] + 0.02), (0.36, 0.95, 0.12), yaw, "lamp")
+                        city.box((tip_[0], tip_[1], tip_[2] + 0.02), (0.36, 0.95, 0.12), yaw, "sajsodium")
+                    street.append((*spot(u, mid_, 9.4), 0))
                 else:
                     park_trees.append((*spot(u, mid_)[:2], rnd.uniform(0.42, 0.62)))
                 continue
@@ -1545,6 +1857,19 @@ for k, a in enumerate(MAP["areas"]):
                 city.box(spot(u, lane_, 0.02), (2.2, 0.18, 0.03), yaw, "white")
                 a_, b_, c_ = spot(u + way * 2.0, lane_, 0.036), spot(u + way * 1.0, lane_ + 0.5, 0.036), spot(u + way * 1.0, lane_ - 0.5, 0.036)
                 city.quad(*((a_, b_, c_, a_) if way > 0 else (a_, c_, b_, a_)), "white")
+
+for d in range(150, 212, 6):                                          # [야간 항공 사진] 정문 광장의 흰 등
+    x, y, _ = at(rim(d) + 17.0, d)
+    if free(x, y) or taken.get((int(x // 10), int(y // 10))) == "마당":
+        city.beam((x, y, 0), (x, y, 5.2), 0.12, "sajroofgray")
+        city.box((x, y, 5.35), (0.5, 0.5, 0.3), 0, "lamp")
+    street.append((x, y, 5.4, 1))
+
+for d in [*range(0, 150, 12), *range(216, 360, 12)]:                 # [야간 항공 사진] 구장을 도는 길의 주황 가로등
+    x, y, _ = at(rim(d) + 11.0, d)
+    city.beam((x, y, 0), (x, y, 6.6), 0.13, "sajroofgray")
+    city.box((x, y, 6.7), (0.6, 0.6, 0.2), 0, "sajsodium")
+    street.append((x, y, 6.5, 0))
 
 # 실내체육관 [지도: 윤곽, 사진: 가로 띠가 층층이 놓인 흰 벽과 완만한 은색 지붕]
 gx, gy = (min(k[0] for k in gym) + max(k[0] for k in gym)) / 2, (min(k[1] for k in gym) + max(k[1] for k in gym)) / 2
@@ -1728,21 +2053,29 @@ for i in range(len(GROUND) - 1):
             ground_quad(x, y, x + STEP, y + STEP, "lawn" if green else "sajcity", lift=0.03)
 ring(city, lambda d: rim(d) - 7.0, lambda d: rim(d) + (26 if home(d) < 42 else 12.5), 0.045, 0.045, "paving", step=3)
 
-for _ in range(26000):                                                 # 지도에 빠진 낮은 집들 [사진: 홈 뒤 서쪽 주택가의 녹색 옥상]
-    x, y = rnd.triangular(-1500, 900, -380), rnd.triangular(-1300, 1300, -80)
-    if -125 < x < 560 and -235 < y < 620 or land(x, y) > 22 or math.hypot(x, y) < 170:
-        continue
-    w, l, yaw = rnd.uniform(8, 13), rnd.uniform(8, 13), rnd.choice((0.03, 0.03, 0.08))
-    if not all(free(x + dx, y + dy) for dx in (-5, 0, 5) for dy in (-5, 0, 5)):
-        continue
-    h, z = rnd.choice((6, 9, 9, 12, 12, 15, 18)), land(x, y)
+def house(x, y, w, l, yaw, h):
+    z = land(x, y)
     city.box((x, y, z + h / 2 - 1), (w, l, h + 2), yaw, rnd.choice(("sajapt", "sajaptb", "sajaptc", "sajbrick", "sajcity")))
     city.box((x, y, z + h + 0.05), (w - 0.7, l - 0.7, 0.14), yaw, rnd.choice(("sajrooftop", "sajrooftop", "sajroofgray")))
-    for k in range(int(h / 3)):
-        city.box((x, y, z + 1.8 + 3 * k), (w + 0.16, l * 0.72, 1.2), yaw, "window")
+    for k in range(int(h / 3) if math.hypot(x, y) < 1000 else 0):
+        city.box((x, y, z + 1.8 + 3 * k), (w + 0.16, l * 0.72, 1.2), yaw, pane())
         if math.hypot(x, y) < 450:
-            city.box((x, y, z + 1.8 + 3 * k), (w * 0.72, l + 0.16, 1.2), yaw, "window")
+            city.box((x, y, z + 1.8 + 3 * k), (w * 0.72, l + 0.16, 1.2), yaw, pane())
     occupy([(x - 5, y - 5), (x + 5, y - 5), (x + 5, y + 5), (x - 5, y + 5)], "집")
+
+
+LOTS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sajik_lots.json")
+LOTS = json.load(open(LOTS_FILE, encoding="utf-8"))["lots"] if os.path.exists(LOTS_FILE) else []
+for x, y, w, l, deg in LOTS:                                          # [연속지적도 2026-12-08] 지도에 건물이 없는 집터마다 터의 크기와 방향대로 한 채. 층수는 터 넓이로 어림
+    if math.hypot(x - 40, y) > 150:
+        house(x, y, w, l, math.radians(deg), rnd.choice((6, 9, 9, 12, 12) if w * l < 130 else (12, 12, 15, 15, 18)))
+for _ in range(26000):                                                 # 지적도 바깥, 지도에 빠진 낮은 집들 [사진: 홈 뒤 서쪽 주택가의 녹색 옥상]
+    x, y = rnd.triangular(-1500, 900, -380), rnd.triangular(-1300, 1300, -80)
+    if -125 < x < 560 and -235 < y < 620 or land(x, y) > 22 or math.hypot(x, y) < (1580 if LOTS else 170):
+        continue
+    w, l, yaw = rnd.uniform(8, 13), rnd.uniform(8, 13), rnd.choice((0.03, 0.03, 0.08))
+    if all(free(x + dx, y + dy) for dx in (-5, 0, 5) for dy in (-5, 0, 5)):
+        house(x, y, w, l, yaw, rnd.choice((6, 9, 9, 12, 12, 15, 18)))
 
 
 def plant(n, x0, x1, y0, y1, gap, k0=0.7, k1=1.3, ok=lambda x, y: True):
@@ -1790,6 +2123,17 @@ bad = [(d, round(front(d), 1), round(rear(d), 1), round(wall(d), 1)) for d in ra
 assert not bad, f"관중석 앞줄이 담장보다 안쪽이다 {bad}"
 bpy.ops.wm.read_factory_settings(use_empty=True)
 objects = [m.build() for m in ((shell, field) if PREVIEW and os.environ.get("SAJIK_FAST") else (shell, field, city))]
+if ADS:                                                               # 광고 면마다 그림의 제 칸을 편다
+    data = objects[0].data
+    for loop, spot in zip(data.loops, data.uv_layers["UVMap"].data):
+        spot.uv = AD_UV.get(loop.vertex_index, spot.uv)
+    for f in data.polygons:                                           # 게임은 뒷면을 그리지 않는다. 광고 면이 모두 그라운드를 보는지 확인
+        assert f.vertices[0] not in AD_UV or f.normal.x * (40 - f.center.x) - f.normal.y * f.center.y > 0, ("뒤집힌 광고 면", tuple(f.center))
+    if PREVIEW:
+        mat = bpy.data.materials["sajads_" + kit.COL["sajads"]]
+        photo = mat.node_tree.nodes.new("ShaderNodeTexImage")
+        photo.image = bpy.data.images.load(ADS_FILE[:-4] + "png")
+        mat.node_tree.links.new(photo.outputs["Color"], mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 os.makedirs(OUT, exist_ok=True)
 if not PREVIEW:
     import foliage
@@ -1816,6 +2160,10 @@ if not PREVIEW:
             out.write(f"\t{{{round(x)}, {round(y)}, {round(k * 100)}, {round(h)}, {kind}}},\n")
         for x, y, z, h in cedars:
             out.write(f"\t{{{round(x)}, {round(y)}, {round(h * 10)}, {round(z)}, 3}},\n")
+        out.write("};\n")
+        out.write("constexpr int16 SajikLamps[][4] = { // 밤에 바닥을 비추는 가로등: x, y, 높이 (10cm), 0 주황 1 흰색. 구장에서 가까운 차례\n")
+        for x, y, z, k in sorted(street, key=lambda t: math.hypot(t[0] - 40, t[1]) - 200 * t[3])[:130]:
+            out.write(f"\t{{{round(x * 10)}, {round(y * 10)}, {round(z * 10)}, {k}}},\n")
         out.write("};\n")
         out.write("constexpr int16 SajikCars[][5] = { // x, y, 땅 높이 (10cm), 방향 (도), 차종과 색 (tools/stadium/cars.py 의 KINDS)\n")
         for x, y, z, yaw, k in cars:

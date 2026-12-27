@@ -1,5 +1,5 @@
 {
- "_note": "카드 값 고정표. build_cards.py 가 계산한 값 위에 덮어쓴다. 이미 나온 카드의 능력치·OVR·구속은 계산 방식이 바뀌어도 그대로 둔다(카드 그림 OVR·시세와 맞춤, 2026-12-26 사용자 지시). nameKo 는 읽기 쉽게 적은 것.",
+ "_note": "카드 값 고정표. build_cards.py 가 계산한 값 위에 덮어쓴다. 이미 나온 카드의 능력치·OVR·구속은 계산 방식이 바뀌어도 그대로 둔다(카드 그림 OVR·시세와 맞춤, 2026-12-26 사용자 지시). nameKo 는 읽기 쉽게 적은 것. 박지훈은 카드 모드에서만 LG 로 옮긴 것(박동원 FA 보상선수, 시즌 모드는 두산 그대로, 2026-12-27 사용자 지시).",
  "cards": {
   "kbo:card:captain:p71207": {
    "nameKo": "김원섭",
@@ -198,6 +198,14 @@
    },
    "rawOvr": 70,
    "ovrShift": 6.5
+  },
+  "kbo:card:live27:p50204": {
+   "nameKo": "박지훈",
+   "teamId": "kbo:team_lg",
+   "orgTeamId": "kbo:team_lg",
+   "symbol": "teams/team_lg/2017_2026.png",
+   "teamColor": "#1A1A1A",
+   "teamAccent": "#C30452"
   }
  }
 }

@@ -583,11 +583,19 @@ struct FKbuBot
 			{
 				Input.Press(FKbuInput::PitchButton(0));
 			}
-			else if (P.Ring < 0.0 && P.Meter <= 0.0)
+			else if (Input.Settings.Pitch == EKbuPitchKind::Pinpoint)
+			{
+				if (Input.Pinpoint().Phase() == EKbuPin::Off)
+				{
+					Input.Press(EKbuButton::Action); // 사인대로
+				}
+				Input.SetStick(Input.Pinpoint().Guide(1.0 / 60.0), true);
+			}
+			else if (P.Meter <= 0.0)
 			{
 				Input.Press(EKbuButton::Action); // 시작
 			}
-			else if (P.Ring >= 0.0 ? P.Ring < 6.0 : P.MeterPower >= 0.0 ? P.Meter <= 0.1 : P.Meter >= P.Sweet)
+			else if (P.MeterPower >= 0.0 ? P.Meter <= 0.1 : P.Meter >= P.Sweet)
 			{
 				Input.Press(EKbuButton::Action);
 			}
@@ -871,6 +879,84 @@ bool FKbuPracticeTest::RunTest(const FString&)
 	return true;
 }
 
+// 핀포인트: 모든 구종의 모양이 꼭대기에서 끝나고, 잘 그리면 PERFECT, 빠르기·놓는 때·방향이 틀리면 그만큼 깎인다
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKbuPinpointTest, "KBU.Input.Pinpoint", Flags)
+bool FKbuPinpointTest::RunTest(const FString&)
+{
+	const auto Data = LoadForTest(*this);
+	if (!Data) { return false; }
+	constexpr double Dt = 1.0 / 60.0;
+	// Speed: 손의 빠르기, Late: 늦게 놓는 시간, Turn: 당기는 자리를 옆으로 옮긴 거리
+	bool Clean = false; // 지나온 길이 모두 초록
+	auto Throw = [Dt, &Clean](const FString& Code, bool bLefty, double Speed, double Late, double Turn)
+	{
+		FKbuPinpoint Pin;
+		Pin.Open(Code, bLefty, 1.0);
+		Pin.Lean(8.0);
+		FKbuPinpoint Lead = Pin; // 알맞게 그리는 손. 이것을 Speed 배로 돌린다
+		TArray<FVector2D> Hand;
+		while (Lead.Phase() != EKbuPin::Result && Lead.Phase() != EKbuPin::Off && Hand.Num() < 1000)
+		{
+			if (Lead.Phase() == EKbuPin::Hold) { break; }
+			const FVector2D At = Lead.Guide(Dt * Speed);
+			Hand.Add(At);
+			Lead.Tick(Dt * Speed, At);
+		}
+		for (const FVector2D& At : Hand) { Pin.Tick(Dt, At); }
+		Clean = !Pin.Trail().ContainsByPredicate([](const FKbuPinpoint::FDot& D) { return D.Grade != 0; });
+		double Held = 0.0;
+		for (int32 I = 0; I < 300 && Pin.Phase() != EKbuPin::Result; ++I)
+		{
+			FVector2D At = Pin.Phase() == EKbuPin::Hold ? Pin.Guide(Dt - Late * 2.0) : FVector2D(0.0, 1.0);
+			if (At.Y < 0.0) { At.X += Turn; }
+			Held += Dt;
+			Pin.Tick(Dt, At);
+		}
+		return Pin.Score();
+	};
+	for (const auto& Def : Data->Pack.pitchTypes)
+	{
+		const FString Code = KbuToFString(Def.key);
+		FKbuPinpoint Right, Left;
+		Right.Open(Code, false, 1.0);
+		Left.Open(Code, true, 1.0);
+		TestTrue(*(Code + TEXT(" 꼭대기에서 끝")), (Right.Shape().Last() - FVector2f(0, 1)).Size() < 0.001f);
+		TestTrue(*(Code + TEXT(" 왼손은 좌우 반대")), Right.Shape().Num() == Left.Shape().Num());
+		for (int32 I = 0; I < FMath::Min(Right.Shape().Num(), Left.Shape().Num()); ++I)
+		{
+			if (!TestTrue(TEXT("좌우 반대"), (Right.Shape()[I] * FVector2f(-1, 1) - Left.Shape()[I]).Size() < 0.001f)) { break; }
+		}
+		for (const bool bLefty : {false, true})
+		{
+			const FKbuPinScore Good = Throw(Code, bLefty, 1.0, 0.0, 0.0);
+			TestTrue(*FString::Printf(TEXT("%s PERFECT (정확도 %.2f, %.3f초, %.1f도)"), *Code, Good.Accuracy, Good.LateSec, Good.AngleDeg), Clean && Good.bPerfect && Good.Quality > 0.93);
+		}
+		const FKbuPinScore Fast = Throw(Code, false, 2.5, 0.0, 0.0);
+		const FKbuPinScore Slow = Throw(Code, false, 0.5, 0.0, 0.0);
+		TestTrue(*FString::Printf(TEXT("%s 너무 빠름 %.2f %d"), *Code, Fast.Accuracy, Fast.Pace), Fast.Pace == -1 && Fast.Accuracy < 0.75);
+		TestTrue(*FString::Printf(TEXT("%s 너무 느림 %.2f %d"), *Code, Slow.Accuracy, Slow.Pace), Slow.Pace == 1 && Slow.Accuracy < 0.6);
+	}
+	const FKbuPinScore Late = Throw(TEXT("SL"), false, 1.0, 0.15, 0.0);
+	TestTrue(*FString::Printf(TEXT("늦음 %.3f"), Late.LateSec), Late.LateSec > 0.1 && Late.LateSec < 0.2 && !Late.bPerfect);
+	const FKbuPinScore Aside = Throw(TEXT("SL"), false, 1.0, 0.0, 0.7);
+	TestTrue(*FString::Printf(TEXT("오른쪽 %.1f"), Aside.AngleDeg), Aside.AngleDeg > 10.0 && Aside.Quality < Late.Quality + 0.3);
+	// 모서리를 둥글게 돌아도 끝까지 그려진다: 슬라이더의 왼쪽 끝을 잘라 먹는다
+	FKbuPinpoint Cut;
+	Cut.Open(TEXT("SL"), false, 1.0);
+	for (int32 I = 0; I < 400 && Cut.Phase() != EKbuPin::Hold && Cut.Phase() != EKbuPin::Off; ++I)
+	{
+		const double Deg = FMath::DegreesToRadians(250.0 - 250.0 * FMath::Clamp((I - 10) / 40.0, 0.0, 1.0));
+		Cut.Tick(Dt, I < 6 ? FVector2D(-0.1 * I, -0.03 * I) : FVector2D(FMath::Sin(Deg), FMath::Cos(Deg)) * FMath::Min(1.0, 0.55 + 0.05 * (I - 5)));
+	}
+	TestTrue(*FString::Printf(TEXT("둥근 모서리 %d %.2f"), static_cast<int32>(Cut.Phase()), Cut.IdealSec()), Cut.Phase() == EKbuPin::Hold);
+	// 모양과 다르게 그리면 크게 깎인다: 슬라이더 판에 포심을 그린다
+	FKbuPinpoint Wrong;
+	Wrong.Open(TEXT("SL"), false, 1.0);
+	for (int32 I = 0; I < 400 && Wrong.Phase() != EKbuPin::Result; ++I) { Wrong.Tick(Dt, I < 20 ? FVector2D(0.0, -FMath::Min(1.0, I * 0.1)) : FVector2D(0.0, FMath::Min(1.0, (I - 30) * 0.1))); }
+	TestTrue(*FString::Printf(TEXT("엉뚱한 모양 %.2f"), Wrong.Score().Quality), Wrong.Score().Accuracy < 0.3);
+	return true;
+}
+
 // 사람의 손짓(누른 시각·마우스·단추)이 6단계 2D 화면(tools/play/play_app.cpp)과 같은 입력값이 된다.
 // 경기마다 입력 기록을 Saved/Tests/stage6_input_N.txt 로 남긴다 → kbu play --replay 로 6단계 프로그램에서 같은 경기인지 본다.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKbuStage6InputTest, "KBU.Input.SameAsStage6", Flags)
@@ -951,7 +1037,7 @@ bool FKbuStage6InputTest::RunTest(const FString&)
 				{
 					// 2D 화면의 계산: PitchControls
 					const bool bPin = Settings.Pitch == EKbuPitchKind::Pinpoint;
-					const double Period = bPin ? (bFull ? 0.85 : 1.15) : (bFull ? 0.8 : 1.05);
+					const double Period = bFull ? 0.8 : 1.05;
 					HumanPitch Want;
 					Want.decision = Ask->pitch.suggestion;
 					Want.decision.targetX = Mouse.X;
@@ -964,6 +1050,17 @@ bool FKbuStage6InputTest::RunTest(const FString&)
 						Want.decision.arsenalIndex = static_cast<decltype(Want.decision.arsenalIndex)>(Slot);
 						Quality = Data->Params.inputMeterRefQuality;
 						Input.Press(FKbuInput::PitchButton(Slot));
+					}
+					else if (bPin) // 2D 화면과 다른 방식(더쇼식 따라 그리기): 놓는 때만 흔들고, 낸 값이 그대로 기록되는지 본다
+					{
+						if (Input.Pinpoint().Phase() == EKbuPin::Off)
+						{
+							Input.Press(EKbuButton::Action);
+						}
+						const int32 Before = Input.Submitted(RequestKind::Pitch);
+						Input.SetStick(Input.Pinpoint().Guide(Input.Pinpoint().Phase() == EKbuPin::Hold ? StopAt[1] * 0.5 : Dt), true);
+						Input.Tick(0.0);
+						if (Input.Submitted(RequestKind::Pitch) > Before) { Quality = Input.Skill().LastQuality; }
 					}
 					else if (Phase == 0)
 					{
@@ -981,11 +1078,7 @@ bool FKbuStage6InputTest::RunTest(const FString&)
 						if (bSpace || bEnd)
 						{
 							if (bSpace) { Input.Press(EKbuButton::Action); }
-							if (bPin)
-							{
-								Quality = bSpace ? FMath::Clamp(1.0 - FMath::Abs(FMath::Min(T, 1.0) - 0.5) / 0.3, 0.0, 1.0) : 0.0;
-							}
-							else if (Settings.Pitch == EKbuPitchKind::Meter2)
+							if (Settings.Pitch == EKbuPitchKind::Meter2)
 							{
 								Quality = bSpace ? 1.0 - FMath::Abs(Pos - 0.85) / 0.35 : 0.05;
 							}

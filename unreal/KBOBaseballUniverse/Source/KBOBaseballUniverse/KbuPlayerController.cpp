@@ -318,6 +318,36 @@ void AKbuPlayerController::MenuInput(float DeltaTime)
 	}
 }
 
+FVector2D AKbuPlayerController::DrawStick(const FKbuInput& Hands)
+{
+	float X = 0.0f;
+	float Y = 0.0f;
+	GetInputAnalogStickState(EControllerAnalogStick::CAS_RightStick, X, Y);
+	FVector2D Mouse;
+	if (FVector2D(X, Y).Size() > 0.15 || !IsInputKeyDown(EKeys::LeftMouseButton) || !GetMousePosition(Mouse.X, Mouse.Y))
+	{
+		bDrawing = false;
+		return FVector2D(X, Y);
+	}
+	int32 Wide = 0;
+	int32 High = 0;
+	GetViewportSize(Wide, High);
+	const double R = FMath::Max(High, 1) * 0.1; // 마우스를 이만큼 움직이면 테두리
+	if (!bDrawing)
+	{
+		bDrawing = Hands.Pinpoint().Phase() != EKbuPin::Off;
+		DrawFrom = Mouse;
+	}
+	FVector2D At = (Mouse - DrawFrom) / R;
+	if (At.Size() > 1.0) // 테두리 밖으로 나가면 판이 따라온다: 되돌리면 바로 안쪽으로 움직인다
+	{
+		At.Normalize();
+		DrawFrom = Mouse - At * R;
+	}
+	LastMouse = Mouse;
+	return FVector2D(At.X, -At.Y);
+}
+
 // 마우스가 가리키는 홈플레이트 평면의 위치를 조준점으로 쓴다
 void AKbuPlayerController::UpdateCursor(float DeltaTime)
 {
@@ -326,13 +356,38 @@ void AKbuPlayerController::UpdateCursor(float DeltaTime)
 	{
 		return;
 	}
+	const bool bFromMound = Lens && Lens->GetActorForwardVector().X < 0.0; // 투수 뒤에서는 좌우가 반대
+	static const TOptional<int32> Bot = [] // 화면 확인용: 몇 번째 구종을 핀포인트로 저절로 던진다 (예: -KbuPinBot=1 -KbuPinLate=0.1)
+	{
+		int32 Pick = 0;
+		return FParse::Value(FCommandLine::Get(), TEXT("KbuPinBot="), Pick) ? TOptional<int32>(Pick) : TOptional<int32>();
+	}();
+	if (Bot)
+	{
+		Hands->Settings.Pitch = EKbuPitchKind::Pinpoint;
+		if (Hands->Pinpoint().Phase() == EKbuPin::Off && Hands->WantsPick())
+		{
+			Hands->Press(FKbuInput::PitchButton(*Bot));
+		}
+		static double Seen = 0.0;
+		float Late = 0.0f;
+		FParse::Value(FCommandLine::Get(), TEXT("KbuPinLate="), Late);
+		Seen = Hands->Pinpoint().Phase() == EKbuPin::Demo ? Seen + DeltaTime : 0.0;
+		Hands->SetStick(Hands->Pinpoint().Phase() == EKbuPin::Demo && Seen < 1.0 ? FVector2D::ZeroVector : Hands->Pinpoint().Guide(DeltaTime - (Hands->Pinpoint().Phase() == EKbuPin::Hold ? Late * 2.0f : 0.0f)), bFromMound);
+		return;
+	}
+	Hands->SetStick(DrawStick(*Hands), bFromMound);
+	if (bDrawing || Hands->Pinpoint().Busy())
+	{
+		return; // 그리는 동안은 조준을 옮기지 않는다
+	}
 	float PadX = 0.0f;
 	float PadY = 0.0f;
 	GetInputAnalogStickState(EControllerAnalogStick::CAS_LeftStick, PadX, PadY);
 	FVector2D Mouse;
 	if (FMath::Abs(PadX) + FMath::Abs(PadY) > 0.2f)
 	{
-		const double Side = Lens && Lens->GetActorForwardVector().X < 0.0 ? -1.0 : 1.0; // 투수 뒤에서는 좌우가 반대
+		const double Side = bFromMound ? -1.0 : 1.0;
 		PadCursor.X = FMath::Clamp(PadCursor.X + PadX * Side * 90.0 * DeltaTime, -70.0, 70.0);
 		PadCursor.Y = FMath::Clamp(PadCursor.Y + PadY * 90.0 * DeltaTime, 0.0, 180.0);
 		Hands->SetCursor(PadCursor);

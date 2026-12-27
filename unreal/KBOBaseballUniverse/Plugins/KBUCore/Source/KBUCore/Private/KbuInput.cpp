@@ -8,8 +8,8 @@ using namespace kbu::match;
 namespace
 {
 constexpr double Sweet = 0.85;        // 미터의 초록 칸
-constexpr double PinMax = 34.0;       // 핀포인트 조준 원 cm
-constexpr double PinMin = 3.0;
+constexpr double PinRush = 0.8;       // 핀포인트 전력 투구: 이만큼 빨리 그린다
+constexpr double PinMissCm = 0.8;     // 당긴 방향이 1도 벗어날 때 공이 옆으로 가는 거리
 constexpr double TakeAfterSec = 0.25; // 공이 지나간 뒤 이만큼 지나면 지켜본 것
 const TCHAR* SlotKeys[] = {TEXT("W"), TEXT("A"), TEXT("S"), TEXT("D"), TEXT("Z"), TEXT("X"), TEXT("C")};
 // 주 구종부터 S D A W Z X C (패드: 아래 오른쪽 왼쪽 위 RB). 값은 SlotKeys 자리
@@ -73,11 +73,27 @@ void FKbuInput::Tick(double RealSec)
 	{
 		Answered(Game.SubmitAi(Request->seq));
 	}
-	if (Request && Request->kind == RequestKind::Pitch && (Meter == EMeter::Power || Meter == EMeter::Accuracy))
+	const bool bPin = Request && Request->kind == RequestKind::Pitch && Settings.Pitch == EKbuPitchKind::Pinpoint;
+	if (!bPin && Pin.Phase() != EKbuPin::Result && Pin.Phase() != EKbuPin::Off) // AI 에게 맡겼거나 방식을 바꿨다
+	{
+		Pin.Close();
+	}
+	if (!bMenu)
+	{
+		if (bPin)
+		{
+			Pin.Lean((bBehindArm ? -1.0 : 1.0) * Cursor.X * 0.45); // 화면에서 노린 쪽으로 고리가 간다
+		}
+		if (Pin.Tick(RealSec, Stick))
+		{
+			SubmitPitch(Pin.Score().Quality);
+		}
+	}
+	if (Request && Settings.Pitch != EKbuPitchKind::Pinpoint && Request->kind == RequestKind::Pitch && (Meter == EMeter::Power || Meter == EMeter::Accuracy))
 	{
 		MeterTime += RealSec;
 		// 멈추지 않고 끝까지 가면 실투
-		if (Settings.Pitch == EKbuPitchKind::Pinpoint ? MeterTime >= MeterPeriod() : (Meter == EMeter::Power && MeterPos() >= 1.0))
+		if (Meter == EMeter::Power && MeterPos() >= 1.0)
 		{
 			if (Settings.Pitch == EKbuPitchKind::Meter3)
 			{
@@ -87,7 +103,7 @@ void FKbuInput::Tick(double RealSec)
 			}
 			else
 			{
-				SubmitPitch(Settings.Pitch == EKbuPitchKind::Pinpoint ? 0.0 : 0.05);
+				SubmitPitch(0.05);
 			}
 		}
 		else if (Meter == EMeter::Accuracy && MeterPos() <= 0.0)
@@ -170,6 +186,7 @@ void FKbuInput::Begin(const DecisionRequest& R)
 	{
 		Arsenal = static_cast<int32>(R.pitch.suggestion.arsenalIndex);
 		bPicked = false;
+		Pin.Close();
 		Cursor = FVector2D(R.pitch.suggestion.targetX, R.pitch.suggestion.targetZ);
 	}
 	if (bMenu)
@@ -426,7 +443,7 @@ void FKbuInput::Press(EKbuButton Button)
 
 double FKbuInput::MeterPeriod() const
 {
-	return Settings.Pitch == EKbuPitchKind::Pinpoint ? (bFullEffort ? 0.85 : 1.15) : (bFullEffort ? 0.8 : 1.05);
+	return bFullEffort ? 0.8 : 1.05;
 }
 
 double FKbuInput::MeterPos() const
@@ -435,9 +452,17 @@ double FKbuInput::MeterPos() const
 	return Meter == EMeter::Accuracy ? FMath::Max(0.0, Power - T) : FMath::Min(1.0, T);
 }
 
+// 고른 구종의 둥근 판을 띄운다
+void FKbuInput::OpenPin()
+{
+	const PitchPrompt& P = Request->pitch;
+	Pin.Open(KbuToFString(Match->Pack().pitchTypes[P.arsenal[Arsenal].typeIndex].key), Match->Pack().GetPlayer(P.pitcher).throws == kbu::domain::Hand::Left, bFullEffort ? PinRush : 1.0);
+}
+
 void FKbuInput::PressPitch(EKbuButton Button)
 {
-	if (Meter == EMeter::Done)
+	const bool bPin = Settings.Pitch == EKbuPitchKind::Pinpoint;
+	if (Meter == EMeter::Done || (bPin && Pin.Busy()))
 	{
 		return;
 	}
@@ -459,15 +484,31 @@ void FKbuInput::PressPitch(EKbuButton Button)
 				{
 					SubmitPitch(Match->Data().Params.inputMeterRefQuality);
 				}
+				else if (bPin)
+				{
+					OpenPin();
+				}
 			}
 		}
 		else if (Button == EKbuButton::Modifier)
 		{
 			bFullEffort = !bFullEffort;
+			if (bPin && bPicked)
+			{
+				OpenPin();
+			}
 		}
 		else if (Button == EKbuButton::Ai)
 		{
-			Answered(Match->Game().SubmitAi(Request->seq));
+			if (!bPin || !bPicked) // 핀포인트로 그리다 스틱이 눌려도 AI 에게 넘기지 않는다
+			{
+				Answered(Match->Game().SubmitAi(Request->seq));
+			}
+		}
+		else if (bPin && Button == EKbuButton::Action) // 포수 사인대로
+		{
+			bPicked = true;
+			OpenPin();
 		}
 		else if (Button == EKbuButton::Action && Settings.Pitch != EKbuPitchKind::Classic)
 		{
@@ -482,11 +523,7 @@ void FKbuInput::PressPitch(EKbuButton Button)
 	}
 	const double Pos = MeterPos();
 	const double PowerQuality = 1.0 - FMath::Abs((Meter == EMeter::Power ? Pos : Power) - Sweet) / 0.35;
-	if (Settings.Pitch == EKbuPitchKind::Pinpoint)
-	{
-		SubmitPitch(1.0 - FMath::Abs(FMath::Min(MeterTime / MeterPeriod(), 1.0) - 0.5) / 0.3);
-	}
-	else if (Settings.Pitch == EKbuPitchKind::Meter2)
+	if (Settings.Pitch == EKbuPitchKind::Meter2)
 	{
 		SubmitPitch(PowerQuality);
 	}
@@ -509,6 +546,11 @@ void FKbuInput::SubmitPitch(double Quality)
 	H.decision.arsenalIndex = static_cast<decltype(H.decision.arsenalIndex)>(Arsenal);
 	H.decision.targetX = Cursor.X;
 	H.decision.targetZ = Cursor.Y;
+	if (Settings.Pitch == EKbuPitchKind::Pinpoint) // 비스듬히 당기면 공도 그쪽으로 간다
+	{
+		const double Deg = Pin.Score().AngleDeg;
+		H.decision.targetX += (bBehindArm ? -1.0 : 1.0) * FMath::Sign(Deg) * FMath::Clamp(FMath::Abs(Deg) - 6.0, 0.0, 25.0) * PinMissCm * Settings.Ease;
+	}
 	H.input.meterQuality = FMath::Clamp(1.0 - (1.0 - FMath::Clamp(Quality, 0.0, 1.0)) * Settings.Ease, 0.0, 1.0); // 난이도: 미터 오차 배율
 	H.input.fullEffort = bFullEffort;
 	Meter = EMeter::Done;
@@ -520,7 +562,7 @@ void FKbuInput::SubmitPitch(double Quality)
 
 bool FKbuInput::WantsPick() const
 {
-	return Request && Request->kind == RequestKind::Pitch && Meter == EMeter::Idle && !bPicked;
+	return Request && Request->kind == RequestKind::Pitch && Meter == EMeter::Idle && (!bPicked || Settings.Pitch == EKbuPitchKind::Pinpoint);
 }
 
 EKbuButton FKbuInput::PitchButton(int32 ArsenalIndex)
@@ -537,8 +579,16 @@ void FKbuInput::ShowPitch()
 		const auto& Def = Match->Pack().pitchTypes[P.arsenal[I].typeIndex];
 		Shown.Types.Add({SlotKeys[ArsenalSlot[I]], KbuToFString(Def.key), KbuToFString(Def.nameKo), P.fastballKmh * Def.veloRatio, I == Arsenal, I == static_cast<int32>(P.suggestion.arsenalIndex)});
 	}
-	static const TCHAR* Help[] = {TEXT("[스페이스] 시작, 초록 칸에서 멈춤"), TEXT("[스페이스] 시작, 초록 칸, 파란 칸"), TEXT("[스페이스] 시작, 원이 작을 때 멈춤"), TEXT("구종 키를 누르면 바로 던집니다")};
-	Shown.Lines.Add(FString(Help[static_cast<int32>(Settings.Pitch)]) + (bFullEffort ? TEXT("  [F*] 전력 투구") : TEXT("  [F] 전력 투구")) + TEXT("  [R] AI 추천"));
+	static const TCHAR* Help[] = {TEXT("[스페이스] 시작, 초록 칸에서 멈춤"), TEXT("[스페이스] 시작, 초록 칸, 파란 칸"), TEXT("[스페이스] 사인대로, 또는 구종 고르기"), TEXT("구종 키를 누르면 바로 던집니다")};
+	const bool bDraw = Settings.Pitch == EKbuPitchKind::Pinpoint && bPicked;
+	if (bDraw)
+	{
+		Shown.Lines.Add(FString(TEXT("[그리기] 모양대로 그린 뒤 아래로 당기기")) + (bFullEffort ? TEXT("  [F*] 전력") : TEXT("  [F] 전력")));
+	}
+	else
+	{
+		Shown.Lines.Add(FString(Help[static_cast<int32>(Settings.Pitch)]) + (bFullEffort ? TEXT("  [F*] 전력 투구") : TEXT("  [F] 전력 투구")) + TEXT("  [R] AI 추천"));
+	}
 	Shown.bZone = true;
 	Shown.bPitching = true;
 	Shown.Fatigue = P.fatigue;
@@ -547,14 +597,7 @@ void FKbuInput::ShowPitch()
 	Shown.ZoneHalfWidth = P.zone.halfWidthCm;
 	Shown.ZoneBottom = P.zone.bottomCm;
 	Shown.ZoneTop = P.zone.topCm;
-	if (Settings.Pitch == EKbuPitchKind::Pinpoint)
-	{
-		if (Meter == EMeter::Power)
-		{
-			Shown.Ring = PinMin + (PinMax - PinMin) * FMath::Min(1.0, FMath::Abs(MeterTime / MeterPeriod() - 0.5) * 2.0);
-		}
-	}
-	else if (Settings.Pitch != EKbuPitchKind::Classic)
+	if (Settings.Pitch != EKbuPitchKind::Classic && Settings.Pitch != EKbuPitchKind::Pinpoint)
 	{
 		Shown.Meter = Meter == EMeter::Idle ? 0.0 : MeterPos();
 		Shown.MeterPower = Meter == EMeter::Accuracy ? Power : -1.0;

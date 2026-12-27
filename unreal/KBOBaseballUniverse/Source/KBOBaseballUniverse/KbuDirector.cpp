@@ -397,6 +397,7 @@ void AKbuDirector::BeginPlay()
 	int32 Number = 0;
 	FParse::Value(Cmd, TEXT("KbuSeed="), Seed);
 	FParse::Value(Cmd, TEXT("KbuNight="), Session->FriendlyTime);
+	FParse::Value(Cmd, TEXT("KbuPadLook="), Session->PadLook); // 화면 확인용: 1 Xbox, 2 PS, 3 스위치, 4 키보드
 	if (FParse::Value(Cmd, TEXT("KbuAway="), Away))
 	{
 		int32 Side = 2;

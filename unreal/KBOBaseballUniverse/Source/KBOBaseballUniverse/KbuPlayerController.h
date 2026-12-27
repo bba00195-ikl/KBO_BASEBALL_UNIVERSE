@@ -5,6 +5,7 @@
 #include "KbuPlayerController.generated.h"
 
 class ACameraActor;
+class FKbuInput;
 class SKbuUi;
 class UInputAction;
 class UInputMappingContext;
@@ -29,6 +30,7 @@ private:
 	void OnPadBottom();
 	void MenuInput(float DeltaTime);
 	void UpdateCursor(float DeltaTime);
+	FVector2D DrawStick(const FKbuInput& Hands); // 핀포인트를 그리는 손: 오른쪽 스틱, 또는 왼쪽 단추를 누른 마우스
 	void UpdateCamera(float DeltaTime);
 
 	UPROPERTY()
@@ -48,4 +50,6 @@ private:
 	double BreakClock = 0.0; // 이닝 교대 화면이 이어진 시간
 	FVector2D PadCursor = FVector2D(0.0, 75.0);
 	FVector2D LastMouse = FVector2D::ZeroVector;
+	FVector2D DrawFrom = FVector2D::ZeroVector; // 마우스로 그릴 때 판의 가운데로 치는 자리
+	bool bDrawing = false;
 };

@@ -24,6 +24,7 @@ class UStaticMeshComponent;
 //   -KbuClub=3 -KbuDays=1                                      그 구단을 새로 맡고 일주일 진행 (우리 경기는 결과만)
 //   -KbuClub=3 -KbuWatch                                       그 구단의 첫 경기를 바로 관전
 //   -KbuSky=0|1|2                                              맑음·흐림·비
+//   -KbuView=0|1|2                                             처음 카메라 시점: 자동·중계석·타자 뒤 (경기 중 V 로 바꾸는 것과 같다)
 //   -KbuClip                                                   (친선) 직전 타석 다시보기부터, -KbuNight=0|1 낮/밤
 //   -KbuShots=5,12 -KbuShotDir=폴더                            그 시각(초)에 화면을 저장하고 끝낸다
 //   -KbuShotPlay=3                                             세 번째 타구·주루 장면까지 건너뛰고 거기서부터 시각을 잰다
@@ -143,7 +144,8 @@ private:
 	UPROPERTY()
 	TObjectPtr<UMaterialInterface> Material;
 	UPROPERTY()
-	TObjectPtr<USkeletalMesh> Body; // 엔진 템플릿의 마네킹. 없으면 원기둥으로 보인다
+	TObjectPtr<USkeletalMesh> Body; // 사람 선수 모형(tools/human). 없으면 엔진 템플릿의 마네킹, 그것도 없으면 원기둥
+	bool bHuman = false;            // Body 가 사람 모형이다: 재질이 부위별(피부·유니폼·양말…)이라 유니폼 부위만 물들인다
 	UPROPERTY()
 	TObjectPtr<UBlendSpace> Moves;
 	UPROPERTY()
@@ -153,6 +155,12 @@ private:
 	TArray<int32> DyedPawn;                         // 그 장비를 쓴 선수
 	UPROPERTY()
 	TArray<TObjectPtr<UStaticMeshComponent>> Gloves; // 수비 9명
+	UPROPERTY()
+	TArray<TObjectPtr<UStaticMesh>> GloveLeftHand;  // 자리별 왼손용 (우투)
+	UPROPERTY()
+	TArray<TObjectPtr<UStaticMesh>> GloveRightHand; // 자리별 오른손용 (좌투, 없으면 null: 왼손용을 뒤집어 쓴다)
+	bool bGloveMesh = false; // 포지션별 글러브 모형(tools/human/glove.py)이 있다: 왼손 기본 자세 자리에 놓여 있어 뼈 기준으로 바꿔 붙인다
+	FTransform HandRest[2];  // hand_l, hand_r 의 기본 자세 (메시 좌표)
 	UPROPERTY()
 	TObjectPtr<UStaticMeshComponent> Ball;
 	UPROPERTY()

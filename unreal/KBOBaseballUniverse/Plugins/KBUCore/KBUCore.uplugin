@@ -3,7 +3,7 @@
 	"Version": 1,
 	"VersionName": "0.1",
 	"FriendlyName": "KBU Core",
-	"Description": "KBO BASEBALL UNIVERSE match engine (kbu_core) adapter",
+	"Description": "KBO Prime match engine (kbu_core) adapter",
 	"Category": "Game",
 	"Modules": [
 		{ "Name": "KBUCore", "Type": "Runtime", "LoadingPhase": "Default" }

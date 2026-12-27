@@ -22,6 +22,11 @@ struct GameRules
     int coachVisitsBeforeRemoval = 2;
     bool shiftRestriction = false;
     int doubleheaderInnings = 9;     // 더블헤더 경기 정규 이닝 (퓨처스 7)
+    // 쇼다운 (카드 모드, docs/31 §7): 홈 팀만 공격한다 (초 공격 없음). 데이터 키가 아니라 카드 모드가 경기마다 정한다.
+    // outsLimit 아웃을 채우거나 홈이 runTarget 점을 내면 바로 끝 (0 이면 그 조건 없음)
+    bool homeBatsOnly = false;
+    int outsLimit = 0;
+    int runTarget = 0;
 };
 
 struct AbsRules

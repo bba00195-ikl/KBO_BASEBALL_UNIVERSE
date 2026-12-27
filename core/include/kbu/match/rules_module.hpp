@@ -76,6 +76,7 @@ private:
     void StartHalfInning();
     void CheckWalkOff();
     void FinishGame();
+    bool ShowdownDone() const; // 쇼다운: 아웃 한도 또는 목표 득점에 닿았다
     PitcherDecisions DecidePitchers() const;
     PitcherAppearance& CurrentAppearance(int team);
     void OpenAppearance(int team, PlayerId pitcher, bool starter);

@@ -32,6 +32,7 @@ public:
 	bool IsDaejeon() const { return Kind == 8; }
 	bool IsChangwon() const { return Kind == 9; }
 	bool IsGwangju() const { return Kind == 10; }
+	const UWidgetComponent* BoardScreen() const { return Screen; } // 전광판 화면 (화면 확인용 카메라)
 
 private:
 	void Add(UStaticMesh* Mesh, const FVector& Location, const FVector& Scale, const FLinearColor& Color, double Yaw = 0.0, UMaterialInterface* Look = nullptr);
@@ -48,6 +49,10 @@ private:
 	TMap<FString, TObjectPtr<UInstancedStaticMeshComponent>> Groups; // 모양·색마다 한 묶음
 	UPROPERTY()
 	TArray<TObjectPtr<class UStaticMeshComponent>> Model; // 잠실 모형: 본체, 의자, 관중
+	UPROPERTY()
+	TArray<TObjectPtr<class UPointLightComponent>> BoardLights;
+	UPROPERTY()
+	TArray<TObjectPtr<UWidgetComponent>> ExtraScreens;
 	UPROPERTY()
 	TObjectPtr<UWidgetComponent> Screen; // 전광판
 };

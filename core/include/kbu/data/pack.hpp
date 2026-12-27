@@ -62,7 +62,7 @@ struct InitialCareer
     std::string enlistDate;    // YYYY-MM-DD (복무 중)
     std::string dischargeDate; // YYYY-MM-DD (복무 중)
     int serviceDays = 0;      // 누적 1군 등록일수
-    int uniformNumber = 0;    // 0 = 미배정
+    int uniformNumber = 0;    // 0 = 미배정, 표시는 domain::UniformText
 };
 
 // 부상 정의 (injuries.json, 15 §10.3)
@@ -120,6 +120,8 @@ struct LoadedPack
     std::vector<std::pair<std::string, double>> economyParams; // economy_params.json (연봉·FA·트레이드·재정 계수, 5단계 M3)
     GeneratorPools generators;                                // generators.json
     domain::AppearanceData appearance;                        // appearance.json (3D 외형, 판정에 쓰지 않음, 20 §3.3)
+    // cards/ovr_curve.json (선택): 카드와 같은 OVR 기준선 (가치, OVR) 가치 오름차순. 있으면 시즌 OVR 도 이 표로 시작한다
+    std::vector<std::pair<double, double>> ovrKnots;
 
     const domain::Player& GetPlayer(PlayerId id) const;
     const domain::Team& GetTeam(TeamId id) const;

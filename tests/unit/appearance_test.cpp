@@ -1,12 +1,16 @@
 // 외형 데이터 (20 §3.3)
 #include "kbu/data/pack.hpp"
 #include "kbu/domain/appearance.hpp"
+#include "kbu/domain/uniform.hpp"
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <set>
+#include <string>
 #include <tuple>
 
 namespace {
@@ -63,6 +67,26 @@ TEST(Data_Appearance, OverrideReplacesOnlyGivenFields)
     EXPECT_EQ(look.hairStyle, base.hairStyle);
     EXPECT_LT(look.armAngleDeg, 0.0);
     EXPECT_LT(look.releaseHeightCm, 100.0);
+}
+
+TEST(Data_Appearance, KboUniformNumbers)
+{
+    for (const char* s : {"0", "00", "02", "09", "2", "20", "130", "199"}) {
+        EXPECT_EQ(domain::UniformText(domain::ParseUniform(s)), s);
+    }
+    for (const char* s : {"", "x", "002", "200", "010", "-1"}) {
+        EXPECT_EQ(domain::ParseUniform(s), -1) << s;
+    }
+    EXPECT_EQ(domain::UniformText(0), "");
+    const auto r = data::LoadPack(kPacks / "kbo_2026");
+    ASSERT_TRUE(r.Ok()) << r.GetError().message;
+    std::map<std::string, std::string> number;
+    for (std::size_t i = 0; i < r.Value().players.size(); ++i) {
+        number[r.Value().players[i].sourceId] = domain::UniformText(r.Value().careers[i].uniformNumber);
+    }
+    EXPECT_EQ(number["kbo:p990201"], "58"); // 하현승
+    EXPECT_EQ(std::count_if(number.begin(), number.end(), [](const auto& n) { return n.second == "02"; }), 1);
+    EXPECT_EQ(std::count_if(number.begin(), number.end(), [](const auto& n) { return n.second == "00"; }), 2);
 }
 
 TEST(Data_Appearance, KboPackLoads)

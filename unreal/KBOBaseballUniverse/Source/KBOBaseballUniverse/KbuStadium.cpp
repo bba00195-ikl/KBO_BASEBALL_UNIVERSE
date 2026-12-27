@@ -9,11 +9,13 @@
 #include "Components/WidgetComponent.h"
 #include "Engine/GameInstance.h"
 #include "KbuBoard.h"
+#include "KbuParkBoards.h"
 #include "KbuCoreApi.h"
 #include "KbuSession.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "Misc/PackageName.h"
 #include "UObject/ConstructorHelpers.h"
 
 namespace
@@ -88,6 +90,87 @@ const FParkLook& LookOf(const kbu::domain::Stadium& S)
 #include "KbuSuwonSeats.inl"
 #include "KbuDaejeonSeats.inl"
 #include "KbuGwangjuSeats.inl"
+
+namespace
+{
+FLinearColor Hex(const TCHAR* S) { return FLinearColor(FColor::FromHex(S)); }
+
+// 타순 화면은 높이 900에 맞춰 짰다: 위젯 크기를 높이 900으로 바꾸고 그만큼 줄여 실제 크기는 그대로
+void FitBoard(UWidgetComponent* Screen)
+{
+	const FVector2D Size = Screen->GetDrawSize();
+	const double K = 900.0 / FMath::Max(Size.Y, 1.0);
+	Screen->SetDrawSize(Size * K);
+	Screen->SetRelativeScale3D(Screen->GetRelativeScale3D() / K);
+}
+
+// 구장별 전광판 타순 화면 (2024~2026 실제 사진을 따라). Kind = AKbuStadium::Kind, Size = 위젯 크기
+FKbuBoardLook ParkBoard(int32 Kind, const FVector2D& Size)
+{
+	FKbuBoardLook L;
+	L.Aspect = float(Size.X / FMath::Max(Size.Y, 1.0));
+	switch (Kind)
+	{
+	case 1: // 잠실: 맨 위 이닝 점수, 원정 왼쪽·홈 오른쪽, 가운데 투수와 타자, 검정·진홍
+	case 2: // New잠실도 같은 화면
+		L.Art = TEXT("jamsil.jpg");
+		L.Score = EKbuBoardScore::Top;
+		L.bPitcher = true;
+		L.Back = Hex(TEXT("0A0507"));
+		L.Panel = Hex(TEXT("2A0A12"));
+		L.PanelLine = Hex(TEXT("8A1832"));
+		L.CardBack = Hex(TEXT("1E0610"));
+		L.Label = Hex(TEXT("FF6E96"));
+		L.Mark = Hex(TEXT("FF9A3C"));
+		L.ArmMark = Hex(TEXT("FFB43C"));
+		L.Sky = Hex(TEXT("F2F2F2"));
+		break;
+	case 8: // 대전 [2026-03-29 사진]: 왼쪽 넓은 타순(지금 타자 줄은 주황 띠), 가운데 주황 사선, 오른쪽 수비 배치도, 맨 아래 이닝 점수와 볼카운트
+		L.Art = TEXT("daejeon.jpg");
+		L.Score = EKbuBoardScore::Bottom;
+		L.bBand = false;
+		L.Side = 0.32f;
+		L.Middle = 0.44f;
+		L.SideRight = 0.24f;
+		L.RowOn = Hex(TEXT("F0482A"));
+		L.RightPane = EKbuBoardPane::Defense;
+		L.Back = Hex(TEXT("080605"));
+		L.Panel = Hex(TEXT("1A1410"));
+		L.PanelLine = Hex(TEXT("FF6A00"));
+		L.CardBack = Hex(TEXT("3A1600"));
+		L.Head = Hex(TEXT("FF7A14"));
+		L.Label = Hex(TEXT("FF8A28"));
+		L.Field = Hex(TEXT("15120F"));
+		L.ArmMark = Hex(TEXT("FF7A14"));
+		L.Number = Hex(TEXT("FFFFFF")); // 주황 띠 위에서도 읽히게
+		break;
+	case 10: // 광주: 홈(KIA) 왼쪽, 가운데 위 이닝 점수·아래 투수, 빨강·검정
+		L.Art = TEXT("gwangju.jpg");
+		L.Side = 0.20f;
+		L.Middle = 0.60f;
+		L.RowOn = Hex(TEXT("D7142B"));
+		L.bHomeLeft = true;
+		L.Score = EKbuBoardScore::CenterTop;
+		L.bPitcher = true;
+		L.bBand = false;
+		L.Back = Hex(TEXT("060404"));
+		L.Panel = Hex(TEXT("1E0A0A"));
+		L.PanelLine = Hex(TEXT("D01E24"));
+		L.CardBack = Hex(TEXT("2A0606"));
+		L.Label = Hex(TEXT("BFEFFF"));
+		L.StatBox = Hex(TEXT("1E5FB4")) * FLinearColor(1, 1, 1, 0.88f); // 실제 광주: 기록 칸은 하늘색·파랑
+		L.StatTab = Hex(TEXT("2FA8E8"));
+		L.Number = Hex(TEXT("FFFFFF")); // 빨간 바탕이라 등번호는 흰색 (실제 광주도 흰 글자)
+		break;
+	default: // 사직: 남색 칸, 가운데 남색 바탕에 빨간 붓자국, 원정 왼쪽·롯데 오른쪽, 아래 투구 띠와 이닝 점수
+		L.Art = TEXT("sajik.jpg");
+		L.Side = 0.235f;
+		L.Middle = 0.53f;
+		break;
+	}
+	return L;
+}
+} // namespace
 
 template <typename T>
 T* Asset(const FString& Path) // 없으면 nullptr: 그때는 기본 도형으로 그린다
@@ -206,6 +289,22 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 		Part->DestroyComponent();
 	}
 	Model.Reset();
+	for (UPointLightComponent* Light : BoardLights)
+	{
+		Light->DestroyComponent();
+	}
+	BoardLights.Reset();
+	for (UWidgetComponent* Extra : ExtraScreens)
+	{
+		Extra->SetSlateWidget(nullptr);
+		Extra->DestroyComponent();
+	}
+	ExtraScreens.Reset();
+	if (Kind == 3 || Kind == 6 || Kind == 7)
+	{
+		Screen->SetSlateWidget(nullptr);
+		Screen->SetTintColorAndOpacity(FLinearColor::White);
+	}
 	const bool bJamsil = Fits(Stadium, "kbo:stadium_jamsil", JamsilFence) && Asset<UStaticMesh>(TEXT("Jamsil/SM_Jamsil_Shell")) != nullptr;
 	const bool bNewJamsil = Fits(Stadium, "kbo:stadium_new_jamsil", NewJamsilFence) && Asset<UStaticMesh>(TEXT("NewJamsil/SM_NewJamsil_Shell")) != nullptr;
 	const bool bLanders = Fits(Stadium, "kbo:stadium_incheon", LandersFence) && Asset<UStaticMesh>(TEXT("Landers/SM_Landers_Shell")) != nullptr;
@@ -216,6 +315,11 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 	const bool bDaejeon = Fits(Stadium, "kbo:stadium_daejeon", DaejeonFence) && Asset<UStaticMesh>(TEXT("Daejeon/SM_Daejeon_Shell")) != nullptr && Asset<UStaticMesh>(TEXT("Landers/SM_Leafy")) != nullptr;
 	const bool bGwangju = Fits(Stadium, "kbo:stadium_gwangju", GwangjuFence) && Asset<UStaticMesh>(TEXT("Gwangju/SM_Gwangju_Shell")) != nullptr && Asset<UStaticMesh>(TEXT("Landers/SM_Leafy")) != nullptr;
 	const bool bChangwon = Fits(Stadium, "kbo:stadium_changwon", ChangwonFence) && Asset<UStaticMesh>(TEXT("Changwon/SM_Changwon_Shell")) != nullptr;
+	if ((Kind == 1 && !bJamsil) || (Kind == 2 && !bNewJamsil)) // 구장 액터를 다시 쓸 때 잠실 전용 화면을 떼어 낸다
+	{
+		Screen->SetSlateWidget(nullptr);
+		Screen->SetTintColorAndOpacity(FLinearColor::White);
+	}
 	Kind = bJamsil ? 1 : bNewJamsil ? 2 : bLanders ? 3 : bDaegu ? 4 : bSajik ? 5 : bGocheok ? 6 : bSuwon ? 7 : bDaejeon ? 8 : bChangwon ? 9 : bGwangju ? 10 : 0;
 	const bool bModel = Kind != 0;
 
@@ -595,8 +699,77 @@ void AKbuStadium::Build(const kbu::domain::Stadium& Stadium, const FLinearColor&
 	}
 }
 
+// 낮 재질을 공유하는 면도 밤에는 칸마다 따로 조절한다.
+static void LightJamsil(UStaticMeshComponent* Part)
+{
+	struct FSetting
+	{
+		const TCHAR* Prefix;
+		const TCHAR* Color;
+		float Glow;
+	};
+	static const FSetting Settings[] = {
+		{TEXT("jnwinw"), TEXT("F4F5FF"), .45f}, {TEXT("jnwiny"), TEXT("FFE1AC"), .45f}, {TEXT("jnwinc"), TEXT("BAD8FF"), .45f},
+		{TEXT("jnbeam"), TEXT("FAFCFF"), 36.f}, {TEXT("jntowerXlamp"), TEXT("141B20"), 0.f}, {TEXT("jntowerXwhite"), TEXT("9AA29C"), 0.f}, {TEXT("jntowerXconcrete"), TEXT("9AA29C"), 0.f}, {TEXT("jntower"), TEXT("444C50"), 0.f},
+		{TEXT("jnbox"), nullptr, 1.6f}, {TEXT("jnplain"), nullptr, 1.6f},
+		{TEXT("jnclock"), TEXT("FFFFFF"), 3.5f}, {TEXT("jnframe"), TEXT("10171B"), 0.f},
+		{TEXT("jnouter"), TEXT("242D36"), 0.f}, {TEXT("jnroof"), TEXT("151D26"), 0.f},
+		{TEXT("jnhall"), TEXT("624830"), .42f}, {TEXT("jngateXpaint"), nullptr, 1.5f},
+		{TEXT("jngateXsign"), nullptr, .55f}, {TEXT("jngate"), TEXT("242D36"), 0.f},
+		{TEXT("jfar_"), nullptr, .38f}, {TEXT("jgold_"), nullptr, .28f},
+		{TEXT("jred_"), nullptr, 3.f}, {TEXT("jwhite_"), nullptr, 1.6f}, {TEXT("jblue_"), nullptr, 2.f},
+		{TEXT("jstreet_"), nullptr, 2.f}, {TEXT("jpool_"), nullptr, .065f}, {TEXT("jrim_"), nullptr, .045f},
+		{TEXT("jhead_"), nullptr, 4.f}, {TEXT("jtail_"), nullptr, 2.5f}
+	};
+	for (FName Slot : Part->GetMaterialSlotNames())
+	{
+		const FString Key = Slot.ToString();
+		for (const auto& Entry : Settings)
+		{
+			if (!Key.StartsWith(Entry.Prefix))
+			{
+				continue;
+			}
+			if (auto* Mat = Part->CreateDynamicMaterialInstance(Part->GetMaterialIndex(Slot)))
+			{
+				if (Entry.Color)
+				{
+					Mat->SetVectorParameterValue(TEXT("Color"), Hex(Entry.Color));
+					Mat->SetScalarParameterValue(TEXT("Specular"), .015f);
+				}
+				Mat->SetScalarParameterValue(TEXT("Glow"), Key.StartsWith(TEXT("jnwin")) && Key.Contains(TEXT("2X")) ? 1.35f : Entry.Glow);
+			}
+			break;
+		}
+	}
+}
+
+// 구장 밖의 밤 불빛 모형: 켜진 창, 가로등과 바닥의 빛, 차, 구장 둘레의 등 (tools/stadium/night.py)
+static void LightCity(UStaticMeshComponent* Part)
+{
+	static const TPair<const TCHAR*, float> Glows[] = {
+		{TEXT("nwin"), 2.2f}, {TEXT("nstreet"), 90.0f}, {TEXT("npoola"), 3.2f}, {TEXT("npoolb"), 1.7f}, {TEXT("npoolc"), 0.7f}, {TEXT("nhead"), 70.0f},
+		{TEXT("ntail"), 40.0f}, {TEXT("ngate"), 9.0f}, {TEXT("nred"), 40.0f}};
+	for (FName Slot : Part->GetMaterialSlotNames())
+	{
+		for (const auto& [Prefix, Glow] : Glows)
+		{
+			if (Slot.ToString().StartsWith(Prefix))
+			{
+				if (auto* Mat = Part->CreateDynamicMaterialInstance(Part->GetMaterialIndex(Slot)))
+				{
+					Mat->SetScalarParameterValue(TEXT("Glow"), Glow);
+				}
+				break;
+			}
+		}
+	}
+}
+
 void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 {
+	UKbuSession* Session = GetGameInstance()->GetSubsystem<UKbuSession>();
+	const EKbuJamsilHome Home = (Kind == 1 || Kind == 2) ? KbuJamsilHome(Session) : EKbuJamsilHome::Other;
 	const bool bNewJamsil = Kind == 2;
 	const bool bLanders = Kind == 3;
 	auto Place = [this](UStaticMeshComponent* Part, UStaticMesh* Mesh, bool bShadow)
@@ -615,15 +788,56 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 	const bool bSuwon = IsSuwon();
 	const bool bDaejeon = IsDaejeon();
 	const bool bGwangju = IsGwangju();
-	for (const TCHAR* Name : {TEXT("Shell"), TEXT("Field"), TEXT("City")})
+	for (const TCHAR* Name : {TEXT("Shell"), TEXT("Field"), TEXT("City"), TEXT("Night")})
 	{
+		const bool bNightMesh = FCString::Strcmp(Name, TEXT("Night")) == 0;
+		if (bNightMesh && !(bNight && (Kind == 1 || Kind == 2 || Kind == 3 || Kind == 7 || bDaegu || bGwangju || bChangwon || bDaejeon))) // 구장 밖 밤 불빛 (tools/stadium/nightlights.py, night.py)
+		{
+			continue;
+		}
 		if (UStaticMesh* Mesh = Asset<UStaticMesh>(FString(bChangwon ? TEXT("Changwon/SM_Changwon_") : bGwangju ? TEXT("Gwangju/SM_Gwangju_") : bDaejeon ? TEXT("Daejeon/SM_Daejeon_") : bSuwon ? TEXT("Suwon/SM_Suwon_") : bSajik ? TEXT("Sajik/SM_Sajik_") : bLanders ? TEXT("Landers/SM_Landers_") : bDaegu ? TEXT("Daegu/SM_Daegu_") : bGocheok ? TEXT("Gocheok/SM_Gocheok_") : bNewJamsil ? TEXT("NewJamsil/SM_NewJamsil_") : TEXT("Jamsil/SM_Jamsil_")) + Name))
 		{
 			auto* Part = NewObject<UStaticMeshComponent>(this);
-			Place(Part, Mesh, FCString::Strcmp(Name, TEXT("Field")) != 0);
+			Place(Part, Mesh, !bNightMesh && FCString::Strcmp(Name, TEXT("Field")) != 0);
 			for (int32 Slot = 0; FCString::Strcmp(Name, TEXT("Field")) == 0 && Slot < Part->GetNumMaterials(); ++Slot)
 			{
 				Part->SetMaterial(Slot, Rich(Part->GetMaterial(Slot), this, true));
+			}
+			if (bNewJamsil && Home == EKbuJamsilHome::Bears)
+			{
+				const int32 Slot = Part->GetMaterialIndex(TEXT("parkads_FFFFFF"));
+				if (Slot != INDEX_NONE && FPackageName::DoesPackageExist(TEXT("/Game/Stadiums/Materials/M_ParkAds_NewJamsil_Doosan")))
+				{
+					if (auto* Ads = Asset<UMaterialInterface>(TEXT("Materials/M_ParkAds_NewJamsil_Doosan")))
+					{
+						Part->SetMaterial(Slot, Ads);
+					}
+				}
+			}
+			if (Kind == 1 && Home == EKbuJamsilHome::Bears && FCString::Strcmp(Name, TEXT("Shell")) == 0)
+			{
+				const int32 Slot = Part->GetMaterialIndex(TEXT("jsads_FFFFFF"));
+				if (Slot != INDEX_NONE && FPackageName::DoesPackageExist(TEXT("/Game/Stadiums/Materials/M_JamsilAdsDoosan")))
+				{
+					if (auto* Ads = Asset<UMaterialInterface>(TEXT("Materials/M_JamsilAdsDoosan")))
+					{
+						Part->SetMaterial(Slot, Ads);
+					}
+				}
+			}
+			if (Kind == 1 && FCString::Strcmp(Name, TEXT("Shell")) == 0)
+			{
+				const int32 Box = Part->GetMaterialIndex(TEXT("jnboxXjsads_FFFFFF"));
+				const bool bBears = Home == EKbuJamsilHome::Bears;
+				if (Box != INDEX_NONE && (bNight || bBears))
+				{
+					const TCHAR* Path = bNight ? (bBears ? TEXT("Materials/M_JamsilBoxDoosan") : TEXT("Materials/M_JamsilBox"))
+						: TEXT("Materials/M_JamsilAdsDoosan");
+					if (auto* Ads = Asset<UMaterialInterface>(Path))
+					{
+						Part->SetMaterial(Box, Ads);
+					}
+				}
 			}
 			const bool bRoof = bGocheok && FCString::Strcmp(Name, TEXT("City")) == 0; // 돔의 지붕과 벽: 지붕 밑의 조명을 방향광으로 대신하므로 그림자를 드리우지 않는다
 			const bool bOutside = !bRoof && FCString::Strcmp(Name, TEXT("City")) == 0;
@@ -631,7 +845,23 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 			{
 				Part->SetCastShadow(false);
 			}
-			Part->SetLightingChannels(!bOutside, bOutside, false);
+			Part->SetLightingChannels(!bOutside && !bNightMesh, bOutside || bNightMesh, false);
+			if (Kind == 1 && bNight)
+			{
+				LightJamsil(Part);
+			}
+			else if (bNightMesh && (Kind == 2 || Kind == 3 || Kind == 7))
+			{
+				LightCity(Part);
+			}
+			if (bNight || bNewJamsil)
+			{
+				const int32 Slot = Part->GetMaterialIndex(TEXT("parkglow_FFFFFF"));
+				if (Slot != INDEX_NONE)
+				{
+					Part->CreateDynamicMaterialInstance(Slot)->SetScalarParameterValue(TEXT("Glow"), bNight ? 1.6f : 0.5f);
+				}
+			}
 			struct FGlow
 			{
 				const TCHAR* Slot;
@@ -640,6 +870,10 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 			for (const auto& G : {FGlow{TEXT("lamp_F4F3E6"), 12.0f}, FGlow{TEXT("dglamp_F6F4E8"), 12.0f}, FGlow{TEXT("window_66737F"), 0.25f}, FGlow{TEXT("langlass_5D6B75"), 0.25f}, FGlow{TEXT("lanplate_F7F6F2"), 0.08f}, FGlow{TEXT("swglass_5D6B75"), 0.25f}, FGlow{TEXT("swunder_E9E6DD"), 0.06f}, FGlow{TEXT("swneon_F5E6C8"), 3.0f},
 				FGlow{TEXT("olyunder_53687E"), 0.06f}, FGlow{TEXT("lanunder_E6DFCB"), 0.06f}, FGlow{TEXT("dgunder_E1E3E3"), 0.06f}, FGlow{TEXT("gcmem_F0D3AB"), 0.10f}, FGlow{TEXT("gcslit_F6EFE0"), 0.12f}, FGlow{TEXT("gcgap_C9CCC2"), 0.05f}, FGlow{TEXT("gcseam_C9A983"), 0.05f}}) // 밤에 켜지는 조명과 창
 			{
+				if (Kind == 1 && FCString::Strcmp(G.Slot, TEXT("window_66737F")) == 0)
+				{
+					continue;
+				}
 				const int32 Index = Part->GetMaterialIndex(G.Slot);
 				if ((bNight || (bGocheok && G.Value > 1.0f)) && Index != INDEX_NONE) // 돔의 조명은 낮에도 켠다
 				{
@@ -650,10 +884,130 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 					Part->CreateDynamicMaterialInstance(Index)->SetScalarParameterValue(TEXT("Glow"), 1.2f);
 				}
 			}
+			if (bNight && bOutside && (bDaegu || bGwangju || bChangwon || bDaejeon)) // 도시 불빛에 희미하게 드러나는 건물과 길. 켜진 창과 가로등은 Night 모형에 있다
+			{
+				const TArray<FName> Slots = Part->GetMaterialSlotNames();
+				for (int32 Index = 0; Index < Slots.Num(); ++Index)
+				{
+					const FString Key = Slots[Index].ToString();
+					const bool bPark = Key.Contains(TEXT("hill")) || Key.Contains(TEXT("mount")) || Key.Contains(TEXT("mudeung")) || Key.Contains(TEXT("far")) || Key.Contains(TEXT("leaf")) || Key.Contains(TEXT("lawn")) || Key.Contains(TEXT("river"));
+					float Now = 0.0f;
+					UMaterialInterface* Look = Part->GetMaterial(Index);
+					if (Look && Look->GetScalarParameterValue(FHashedMaterialParameterInfo(TEXT("Glow")), Now) && Now < 0.2f)
+					{
+						Part->CreateDynamicMaterialInstance(Index)->SetScalarParameterValue(TEXT("Glow"), bPark ? 0.006f : 0.028f);
+					}
+				}
+			}
+			if (bNight && !bOutside && (Kind == 2 || Kind == 3)) // 조명은 지붕 안쪽에 있어 지붕 위는 어둡다
+			{
+				for (const auto& [Prefix, Color] : {TPair<const TCHAR*, const TCHAR*>(TEXT("olyroof"), TEXT("14293F")), TPair<const TCHAR*, const TCHAR*>(TEXT("olygrid"), TEXT("3A464F")),
+					TPair<const TCHAR*, const TCHAR*>(TEXT("lanroof"), TEXT("747876"))})
+				{
+					for (FName Slot : Part->GetMaterialSlotNames())
+					{
+						if (Slot.ToString().StartsWith(Prefix))
+						{
+							Part->CreateDynamicMaterialInstance(Part->GetMaterialIndex(Slot))->SetVectorParameterValue(TEXT("Color"), Hex(Color));
+						}
+					}
+				}
+			}
+			if (bNight && bOutside && (Kind == 2 || Kind == 3 || Kind == 7)) // 구장 밖: 하늘빛만으로는 새까매지므로 가로등과 구장에서 새어 나온 빛만큼 제 색을 남긴다
+			{
+				for (FName Slot : Part->GetMaterialSlotNames())
+				{
+					const FString Key = Slot.ToString();
+					if (Key.StartsWith(TEXT("park")) || Key.Contains(TEXT("lamp")) || Key.Contains(TEXT("glass")) || Key.Contains(TEXT("neon")) || Key.Contains(TEXT("plate")))
+					{
+						continue;
+					}
+					if (auto* Mat = Part->CreateDynamicMaterialInstance(Part->GetMaterialIndex(Slot)))
+					{
+						Mat->SetScalarParameterValue(TEXT("Glow"), Key.StartsWith(TEXT("window")) ? 0.25f : 0.05f);
+						if (Key.StartsWith(TEXT("water"))) // 하늘 끝의 노을을 비춰 갈색이 되지 않게
+						{
+							Mat->SetVectorParameterValue(TEXT("Color"), Hex(TEXT("0B1826")));
+							Mat->SetScalarParameterValue(TEXT("Specular"), 0.08f);
+							Mat->SetScalarParameterValue(TEXT("Roughness"), 0.45f);
+							Mat->SetScalarParameterValue(TEXT("Glow"), 0.12f);
+						}
+						else if (Key.StartsWith(TEXT("olydome")))
+						{
+							Mat->SetVectorParameterValue(TEXT("Color"), Hex(TEXT("1B3C58")));
+						}
+					}
+				}
+			}
+			if (bSajik && bNight) // [2026년 야간경기 사진] 조명탑이 하얗게 번지고, 창과 간판과 가로등이 켜지고, 체육관과 주경기장 지붕은 구장 빛을 받아 은은하게 보인다
+			{
+				struct FLit
+				{
+					const TCHAR* Key;
+					float Glow;
+					FLinearColor Color; // 검정이면 낮의 색 그대로
+				};
+				static const FLit Lit[] = {
+					{TEXT("lamp"), 150.0f, FLinearColor(0.93f, 0.97f, 1.0f)}, {TEXT("window"), 0.02f, FLinearColor::Black},
+					{TEXT("sajwina"), 0.85f, FLinearColor(1.0f, 0.60f, 0.24f)}, {TEXT("sajwinb"), 0.80f, FLinearColor(0.82f, 0.92f, 1.0f)}, {TEXT("sajwinc"), 0.45f, FLinearColor(1.0f, 0.62f, 0.32f)},
+					{TEXT("sajedge"), 1.6f, FLinearColor(1.0f, 0.36f, 0.05f)}, {TEXT("sajcrown"), 1.0f, FLinearColor(1.0f, 0.74f, 0.44f)}, {TEXT("sajsodium"), 90.0f, FLinearColor(1.0f, 0.42f, 0.08f)},
+					{TEXT("sajneonr"), 2.0f, FLinearColor(1.0f, 0.02f, 0.02f)}, {TEXT("sajneonw"), 1.9f, FLinearColor(0.95f, 0.97f, 1.0f)}, {TEXT("sajneonb"), 2.8f, FLinearColor(0.08f, 0.28f, 1.0f)}, {TEXT("sajneong"), 1.9f, FLinearColor(0.10f, 0.95f, 0.45f)},
+					{TEXT("sajhead"), 40.0f, FLinearColor(1.0f, 0.95f, 0.84f)}, {TEXT("sajtail"), 25.0f, FLinearColor(1.0f, 0.03f, 0.02f)},
+					{TEXT("sajsign"), 1.3f, FLinearColor(1.0f, 0.012f, 0.02f)}, {TEXT("sajclock"), 1.8f, FLinearColor::Black}, {TEXT("sajbeacon"), 14.0f, FLinearColor(1.0f, 0.05f, 0.03f)}, {TEXT("sajads"), 0.45f, FLinearColor::Black}};
+				static const FLit Dim[] = { // 구장 밖에만: 새어 나온 빛에 드러나는 벽과 지붕과 땅
+					{TEXT("sajgym"), 0.17f, FLinearColor(0.50f, 0.56f, 0.66f)}, {TEXT("sajgymroof"), 0.16f, FLinearColor(0.20f, 0.30f, 0.46f)}, {TEXT("sajseam"), 0.09f, FLinearColor::Black}, {TEXT("sajpool"), 0.22f, FLinearColor::Black}, {TEXT("sajshell"), 0.17f, FLinearColor(0.62f, 0.72f, 0.92f)}, {TEXT("sajdeck"), 0.025f, FLinearColor::Black},
+					{TEXT("sajapt"), 0.05f, FLinearColor(0.32f, 0.38f, 0.50f)}, {TEXT("sajaptb"), 0.05f, FLinearColor(0.30f, 0.37f, 0.50f)}, {TEXT("sajaptc"), 0.05f, FLinearColor(0.35f, 0.39f, 0.48f)}, {TEXT("sajcore"), 0.035f, FLinearColor::Black}, {TEXT("sajbrick"), 0.03f, FLinearColor::Black},
+					{TEXT("sajrooftop"), 0.02f, FLinearColor::Black}, {TEXT("sajroofgray"), 0.025f, FLinearColor::Black}, {TEXT("sajasphalt"), 0.035f, FLinearColor::Black}, {TEXT("sajcity"), 0.02f, FLinearColor::Black}, {TEXT("paving"), 0.05f, FLinearColor::Black}, {TEXT("lawn"), 0.02f, FLinearColor::Black}, {TEXT("sajclay"), 0.006f, FLinearColor::Black}};
+				const TArray<FName> Slots = Part->GetMaterialSlotNames();
+				const auto Turn = [&](const FLit& L)
+				{
+					for (int32 Index = 0; Index < Slots.Num(); ++Index)
+					{
+						FString Key = Slots[Index].ToString(), Rest;
+						if (!Key.Split(TEXT("_"), &Key, &Rest) || Key != L.Key)
+						{
+							continue;
+						}
+						auto* Look = Part->CreateDynamicMaterialInstance(Index);
+						Look->SetScalarParameterValue(TEXT("Glow"), L.Glow);
+						if (L.Color != FLinearColor::Black)
+						{
+							Look->SetVectorParameterValue(TEXT("Color"), L.Color);
+						}
+					}
+				};
+				for (const auto& L : Lit)
+				{
+					Turn(L);
+				}
+				if (bOutside)
+				{
+					for (const auto& L : Dim)
+					{
+						Turn(L);
+					}
+				}
+			}
 			Part->RegisterComponent();
 		}
 	}
 
+	if (Kind == 1 && bNight)
+	{
+		for (double Y : {-1630.0, 1630.0})
+		{
+			auto* Spill = NewObject<UPointLightComponent>(this);
+			Spill->SetupAttachment(RootComponent);
+			Spill->SetRelativeLocation(FVector(13750.0, Y, 1460.0));
+			Spill->SetIntensityUnits(ELightUnits::Candelas);
+			Spill->SetIntensity(18.f);
+			Spill->SetLightColor(FLinearColor(.76f, .86f, 1.f));
+			Spill->SetAttenuationRadius(780.f);
+			Spill->SetCastShadows(false);
+			Spill->RegisterComponent();
+			BoardLights.Add(Spill);
+		}
+	}
 	if (bLanders && bNight) // 영구결번 26: 판 뒤의 조명이 벽으로 번진다
 	{
 		auto* Halo = NewObject<UPointLightComponent>(this);
@@ -702,7 +1056,8 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 	{
 		auto* Part = NewObject<UStaticMeshComponent>(this);
 		Place(Part, Old, false);
-		Part->SetRelativeLocation(FVector(43300.0, 8800.0, 0.0));
+		// EPSG:5186 홈 간격과 중견수 방위 차이 (196.10° - 180°)
+		Part->SetRelativeLocationAndRotation(FVector(43886.0, 6801.0, 0.0), FRotator(0.0, 16.10, 0.0));
 		Part->SetLightingChannels(false, true, false);
 		Part->RegisterComponent();
 	}
@@ -777,6 +1132,22 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		{
 			AddTree(T, T[3] * 100.0, *FString::Printf(TEXT("SM_SajTree%d 0"), T[4]));
 		}
+		if (bNight) // 가로등 불빛: 길바닥과 정문 광장. 그림자는 없다
+		{
+			for (const auto& L : SajikLamps)
+			{
+				auto* Bulb = NewObject<UPointLightComponent>(this);
+				Bulb->SetupAttachment(RootComponent);
+				Bulb->SetRelativeLocation(FVector(L[0] * 10.0, L[1] * 10.0, L[2] * 10.0 - 40.0));
+				Bulb->SetIntensityUnits(ELightUnits::Candelas);
+				Bulb->SetIntensity(L[3] == 1 ? 230.0f : 260.0f);
+				Bulb->SetLightColor(L[3] == 1 ? FLinearColor(0.90f, 0.95f, 1.0f) : FLinearColor(1.0f, 0.58f, 0.24f));
+				Bulb->SetAttenuationRadius(2400.0f);
+				Bulb->SetCastShadows(false);
+				Bulb->SetLightingChannels(false, true, false); // 구장 밖만
+				Bulb->RegisterComponent();
+			}
+		}
 		for (const auto& T : SajikCars)
 		{
 			Spots.FindOrAdd(FString::Printf(TEXT("SM_SajCar%d 0"), T[4])).Add(FTransform(FRotator(0.0, T[3], 0.0), FVector(T[0] * 10.0, T[1] * 10.0, T[2] * 10.0)));
@@ -826,7 +1197,7 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 			AddTree(T);
 		}
 	}
-	const TCHAR* NewJamsilPaint[] = {TEXT("DCD8D6"), TEXT("B02A3C"), TEXT("24406E")}; // 흰 의자, 붉은 의자, 테이블석
+	const TCHAR* NewJamsilPaint[] = {TEXT("BDB3B0"), TEXT("A83243"), TEXT("24406E")}; // 바랜 흰 의자, 붉은 의자, 테이블석
 	const TCHAR* LandersPaint[] = {TEXT("2B8F6E"), TEXT("646B71"), TEXT("E3B23C"), TEXT("1D5A45"), TEXT("5A656E")}; // 밝은 녹색, 회색, 노랑, 짙은 녹색, 짙은 청회색
 	const TCHAR* SajikPaint[] = {TEXT("3D5658"), TEXT("BFB096"), TEXT("2F6B5A"), TEXT("2456A6"), TEXT("6FA593")}; // 녹색, 중앙 상단 (2026-08 사진의 바랜 모랫빛), 탁자석, 외야 단체석, 옅은 녹색
 	const TCHAR* ChangwonPaint[] = {TEXT("1C2A47"), TEXT("262F40")}; // 남색, 포수 뒤 가죽 의자
@@ -877,43 +1248,28 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		Screen->SetDrawSize(FVector2D(2060.0, 942.0));
 		Screen->SetRelativeLocationAndRotation(FVector(GwangjuBoard[0], GwangjuBoard[1], GwangjuBoard[2]) + FRotator(0.0, GwangjuBoard[3], 0.0).Vector() * 5.0, FRotator(0.0, GwangjuBoard[3], 0.0));
 		Screen->SetRelativeScale3D(FVector(3500.0 / 2060.0));
+		FitBoard(Screen);
 		if (!Screen->GetSlateWidget())
 		{
-			Screen->SetSlateWidget(MakeKbuBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), true));
+			Screen->SetSlateWidget(MakeKbuLineupBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), ParkBoard(Kind, Screen->GetDrawSize())));
 		}
 		return;
 	}
-	if (bDaejeon) // 좌중간 큰 전광판 40m x 17m
+	if (bDaejeon) // 좌중간 큰 전광판 34.3m x 18.3m
 	{
-		Screen->SetDrawSize(FVector2D(2060.0, 876.0));
+		Screen->SetDrawSize(FVector2D(2060.0, 1099.0));
 		Screen->SetRelativeLocationAndRotation(FVector(DaejeonBoard[0], DaejeonBoard[1], DaejeonBoard[2]) + FRotator(0.0, DaejeonBoard[3], 0.0).Vector() * 5.0, FRotator(0.0, DaejeonBoard[3], 0.0));
-		Screen->SetRelativeScale3D(FVector(4000.0 / 2060.0));
+		Screen->SetRelativeScale3D(FVector(3430.0 / 2060.0));
+		FitBoard(Screen);
 		if (!Screen->GetSlateWidget())
 		{
-			Screen->SetSlateWidget(MakeKbuBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), true));
+			Screen->SetSlateWidget(MakeKbuLineupBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), ParkBoard(Kind, Screen->GetDrawSize())));
 		}
 		return;
 	}
-	if (bSuwon) // 좌중간 전광판 28m x 9m
+	if (bSuwon || bLanders || bGocheok)
 	{
-		Screen->SetDrawSize(FVector2D(1846.0, 593.0));
-		Screen->SetRelativeLocationAndRotation(FVector(SuwonBoard[0], SuwonBoard[1], SuwonBoard[2]) + FRotator(0.0, SuwonBoard[3], 0.0).Vector() * 5.0, FRotator(0.0, SuwonBoard[3], 0.0));
-		Screen->SetRelativeScale3D(FVector(2800.0 / 1846.0));
-		if (!Screen->GetSlateWidget())
-		{
-			Screen->SetSlateWidget(MakeKbuBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), true));
-		}
-		return;
-	}
-	if (bLanders) // 빅보드 63.4m x 17.96m
-	{
-		Screen->SetDrawSize(FVector2D(2068.0, 586.0));
-		Screen->SetRelativeLocationAndRotation(FVector(13910.0, 0.0, 2908.0), FRotator(0.0, 180.0, 0.0));
-		Screen->SetRelativeScale3D(FVector(1796.0 / 586.0));
-		if (!Screen->GetSlateWidget())
-		{
-			Screen->SetSlateWidget(MakeKbuBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), true, true));
-		}
+		SetupKbuParkBoards(Kind, Session, Screen, ExtraScreens, bNight, FitBoard);
 		return;
 	}
 	if (bDaegu) // 우중간의 36m x 20.4m, 홈을 본다
@@ -921,9 +1277,10 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		Screen->SetDrawSize(FVector2D(1846.0, 1046.0));
 		Screen->SetRelativeLocationAndRotation(FVector(11938.0, 5999.0, 2660.0), FRotator(0.0, -135.0, 0.0));
 		Screen->SetRelativeScale3D(FVector(3600.0 / 1846.0));
+		FitBoard(Screen);
 		if (!Screen->GetSlateWidget())
 		{
-			Screen->SetSlateWidget(MakeKbuTallBoard(GetGameInstance()->GetSubsystem<UKbuSession>()));
+			Screen->SetSlateWidget(MakeKbuDaeguBoard(GetGameInstance()->GetSubsystem<UKbuSession>()));
 		}
 		return;
 	}
@@ -932,9 +1289,10 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		Screen->SetDrawSize(FVector2D(1846.0, 1046.0));
 		Screen->SetRelativeLocationAndRotation(FVector(14594.0, 0.0, 2360.0), FRotator(0.0, 180.0, 0.0));
 		Screen->SetRelativeScale3D(FVector(1.0, 3310.0 / 1846.0, 1800.0 / 1046.0));
+		FitBoard(Screen);
 		if (!Screen->GetSlateWidget())
 		{
-			Screen->SetSlateWidget(MakeKbuTallBoard(GetGameInstance()->GetSubsystem<UKbuSession>()));
+			Screen->SetSlateWidget(MakeKbuChangwonBoard(GetGameInstance()->GetSubsystem<UKbuSession>()));
 		}
 		return;
 	}
@@ -943,39 +1301,24 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		Screen->SetDrawSize(FVector2D(1846.0, 865.0));
 		Screen->SetRelativeLocationAndRotation(FVector(13006.0, 0.0, 2030.0), FRotator(0.0, 180.0, 0.0));
 		Screen->SetRelativeScale3D(FVector(3500.0 / 1846.0));
+		FitBoard(Screen);
 		if (!Screen->GetSlateWidget())
 		{
-			Screen->SetSlateWidget(MakeKbuBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), true));
+			Screen->SetSlateWidget(MakeKbuSajikBoard(GetGameInstance()->GetSubsystem<UKbuSession>()));
 		}
 		return;
 	}
-	if (bGocheok) // 외야 위층 가운데의 22m x 8m
+
+	// 두 잠실이 같은 전광판을 쓴다. 검은 몸체 높이 12.2~26.1m. 화면 아래 끝 14m는 그 밑 제조사 이름(12.985m)보다 높다.
+	Screen->SetDrawSize(FVector2D(1846.0, 586.0));
+	Screen->SetRelativeLocationAndRotation(FVector(13965.0, 0.0, 1915.0), FRotator(0.0, 180.0, 0.0));
+	Screen->SetRelativeScale3D(FVector(1030.0 / 586.0));
+	const float Gain = Home != EKbuJamsilHome::Other && bNight ? 2.45f : bNight ? 1.05f : Kind == 2 ? 1.9f : 1.28f; // New잠실은 지붕 그늘 속이라 낮에 더 밝게
+	Screen->SetTintColorAndOpacity(FLinearColor(Gain, Gain, Gain, 1.f));
+	FitBoard(Screen);
+	if (Kind == 1 || Kind == 2 || !Screen->GetSlateWidget())
 	{
-		Screen->SetDrawSize(FVector2D(1600.0, 586.0));
-		Screen->SetRelativeLocationAndRotation(FVector(14900.0, 0.0, 2760.0), FRotator(0.0, 180.0, 0.0));
-		Screen->SetRelativeScale3D(FVector(2200.0 / 1600.0));
-		if (!Screen->GetSlateWidget())
-		{
-			Screen->SetSlateWidget(MakeKbuBoard(GetGameInstance()->GetSubsystem<UKbuSession>()));
-		}
-		return;
-	}
-	if (bNewJamsil) // 20m x 7.3m
-	{
-		Screen->SetDrawSize(FVector2D(1600.0, 586.0));
-		Screen->SetRelativeLocationAndRotation(FVector(13908.0, 0.0, 906.0), FRotator(0.0, 180.0, 0.0));
-		Screen->SetRelativeScale3D(FVector(1.25));
-		if (!Screen->GetSlateWidget())
-		{
-			Screen->SetSlateWidget(MakeKbuBoard(GetGameInstance()->GetSubsystem<UKbuSession>()));
-		}
-		return;
-	}
-	Screen->SetDrawSize(FVector2D(1846.0, 586.0)); // 실제 화면 31.2m x 9.9m
-	Screen->SetRelativeLocationAndRotation(FVector(13965.0, 0.0, 1825.0), FRotator(0.0, 180.0, 0.0));
-	Screen->SetRelativeScale3D(FVector(990.0 / 586.0));
-	if (!Screen->GetSlateWidget())
-	{
-		Screen->SetSlateWidget(MakeKbuBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), true));
+		Screen->SetSlateWidget(Home == EKbuJamsilHome::Other ? MakeKbuLineupBoard(Session, ParkBoard(Kind, Screen->GetDrawSize()))
+			: MakeKbuJamsilBoard(Session, Home));
 	}
 }

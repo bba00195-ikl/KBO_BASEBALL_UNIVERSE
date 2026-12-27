@@ -26,6 +26,7 @@ public:
 private:
 	void OnButton(EKbuButton Button);
 	void OnView();
+	void OnPadBottom();
 	void MenuInput(float DeltaTime);
 	void UpdateCursor(float DeltaTime);
 	void UpdateCamera(float DeltaTime);
@@ -40,7 +41,9 @@ private:
 	uint64 MenuFrame = 0; // 경기 메뉴를 연 프레임. 같은 단추로 바로 닫히지 않게 한다
 	int32 HeldWay = -1; // 메뉴에서 누르고 있는 방향
 	double HeldFor = 0.0;
-	int32 ViewMode = 0;  // 0 자동, 1 중계석 고정, 2 타자 뒤 고정 (V)
+	int32 ViewMode = 0;  // 관전할 때: 0 자동, 1 중계석 고정, 2 타자 뒤 고정 (V)
+	int32 BatView = 0;   // 직접 칠 때 카메라 (V, KbuBatCams 차례)
+	int32 PitchView = 0; // 직접 던질 때 카메라 (V, KbuPitchCams 차례)
 	int32 LastShot = -1; // 바뀌면 부드럽게 잇지 않고 화면을 자른다
 	double BreakClock = 0.0; // 이닝 교대 화면이 이어진 시간
 	FVector2D PadCursor = FVector2D(0.0, 75.0);

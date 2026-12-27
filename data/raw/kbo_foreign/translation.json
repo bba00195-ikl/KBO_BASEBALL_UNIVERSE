@@ -2129,6 +2129,27 @@
     "babip": 0.36
    }
   },
+  "로렌젠": {
+   "eng": "Michael Lorenzen",
+   "mlbId": 547179,
+   "birth": "1992-01-04",
+   "throws": "R",
+   "bats": "R",
+   "height": "6' 1\"",
+   "kind": "P",
+   "starter": true,
+   "usSample": {
+    "MLB": 1761,
+    "AAA": 69
+   },
+   "pred": {
+    "k": 0.2168,
+    "bb": 0.0786,
+    "hr": 0.0179,
+    "h": 0.3,
+    "era": 3.2465
+   }
+  },
   "최지만": {
    "eng": "Ji Man Choi",
    "mlbId": 596847,

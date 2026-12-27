@@ -59,15 +59,28 @@
 
 데이터로 정의되며 추가 가능하다. 각 구종은 기준 구속 비율, 기본 무브먼트 벡터, 체력 소모 계수, 부상 위험 계수를 가진다.
 
-| ID | 구종 | ID | 구종 |
+KBO Prime 최종 구종 체계 17가지 (2026-12-24 사용자 지정, 12-6 커브 추가). 번호는 표시 순서, 코드는 자료에 쓰는 이름이다.
+자료 파일(definitions.json)의 배열 순서는 저장 파일 호환 때문에 바꾸지 않고, 새 구종은 끝에 붙인다.
+
+| 번호 | 코드 | 한글 | 영문 |
 |---|---|---|---|
-| FF | 포심 패스트볼 | CU | 커브 |
-| FT | 투심 패스트볼 | KC | 너클 커브 |
-| SI | 싱커 | CH | 체인지업 |
-| FC | 커터 | FS | 스플리터 |
-| SL | 슬라이더 | FO | 포크볼 |
-| SW | 스위퍼 | SC | 스크류볼 |
-| SV | 슬러브 | KN | 너클볼 |
+| 01 | FF | 포심 | Four-Seam Fastball |
+| 02 | SL | 슬라이더 | Slider |
+| 03 | CU | 커브 | Curveball |
+| 04 | FS | 스플리터 | Splitter |
+| 05 | CH | 체인지업 | Changeup |
+| 06 | FC | 커터 | Cutter |
+| 07 | SI | 싱커 | Sinker |
+| 08 | SW | 스위퍼 | Sweeper |
+| 09 | FT | 투심 | Two-Seam Fastball |
+| 10 | SV | 슬러브 | Slurve |
+| 11 | KC | 너클 커브 | Knuckle Curve |
+| 12 | FO | 포크볼 | Forkball |
+| 13 | SC | 스크류볼 | Screwball |
+| 14 | KN | 너클볼 | Knuckleball |
+| 15 | CC | 써클 체인지업 | Circle Changeup |
+| 16 | VC | 벌컨 체인지업 | Vulcan Changeup |
+| 17 | TC | 12-6 커브 | 12-6 Curveball |
 
 ### 2.4 투구 결과 결정 요소
 

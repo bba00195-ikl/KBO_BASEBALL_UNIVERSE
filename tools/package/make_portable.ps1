@@ -10,7 +10,7 @@ $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 if ($BuildDir -eq "") { $BuildDir = Join-Path $root 'out\build\release' }
 if ($Out -eq "") { $Out = Join-Path $root 'out\package' }
 
-$name = 'KBO_BASEBALL_UNIVERSE'
+$name = 'KBO_Prime'
 $stage = Join-Path $Out $name
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force $stage | Out-Null

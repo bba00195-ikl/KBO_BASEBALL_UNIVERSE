@@ -93,7 +93,7 @@ target_link_libraries(kbu_core PUBLIC yyjson PRIVATE kbu_sqlite3 kbu_zstd)
 kbu_set_warnings(kbu_core)
 
 add_executable(kbu_cli tools/cli/main.cpp tools/cli/universe_cmds.cpp tools/cli/play_cmd.cpp
-    tools/cli/serve_cmd.cpp)
+    tools/cli/serve_cmd.cpp tools/cli/pace_cmd.cpp)
 set_target_properties(kbu_cli PROPERTIES OUTPUT_NAME kbu)
 target_link_libraries(kbu_cli PRIVATE kbu_core ws2_32)
 kbu_set_warnings(kbu_cli)

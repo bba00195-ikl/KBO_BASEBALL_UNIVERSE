@@ -245,12 +245,12 @@ struct FKbuHeroProxy : public FAnimSingleNodeInstanceProxy
 		{
 			const TCHAR* Side = H == 0 ? TEXT("r") : TEXT("l");
 			const int32 Hand = Find(*FString::Printf(TEXT("hand_%s"), Side));
-			if (!Hands[H].bOk || Hand == INDEX_NONE || !Has[Hand] || Body.Fingers[H].IsNearlyZero(0.05) || Body.Palm[H].IsNearlyZero(0.05))
+			if (!Hands[H].bOk || Hand == INDEX_NONE || !Has[Hand] || Body.HandAim[H].IsNearlyZero(0.05) || Body.HandFace[H].IsNearlyZero(0.05))
 			{
 				continue;
 			}
-			const FQuat Goal = Hands[H].Facing(Body.Fingers[H].GetSafeNormal(), Body.Palm[H].GetSafeNormal()) * To[Mesh(Hand)].GetRotation();
-			const FQuat More = FQuat::Slerp(FQuat::Identity, Goal * Want[Hand].Inverse(), FMath::Min(1.0, Body.Fingers[H].Size()));
+			const FQuat Goal = Hands[H].Facing(Body.HandAim[H].GetSafeNormal(), Body.HandFace[H].GetSafeNormal()) * To[Mesh(Hand)].GetRotation();
+			const FQuat More = FQuat::Slerp(FQuat::Identity, Goal * Want[Hand].Inverse(), FMath::Min(1.0, Body.HandAim[H].Size()));
 			Want[Hand] = More * Want[Hand];
 			for (const TCHAR* Name : {TEXT("thumb"), TEXT("index"), TEXT("middle"), TEXT("ring"), TEXT("pinky")})
 			{
@@ -414,10 +414,10 @@ struct FKbuHeroProxy : public FAnimSingleNodeInstanceProxy
 			}
 		}
 		FQuat Turned[2] = {FQuat::Identity, FQuat::Identity}; // 손을 쉬는 자세에서 돌린 만큼
-		const bool bHands = Form > 0.0 && Hands[0].bOk && Hands[1].bOk && !Body.Fingers[0].IsNearlyZero() && !Body.Fingers[1].IsNearlyZero();
+		const bool bHands = Form > 0.0 && Hands[0].bOk && Hands[1].bOk && !Body.HandAim[0].IsNearlyZero() && !Body.HandAim[1].IsNearlyZero();
 		for (int32 H = 0; H < 2 && bHands; ++H)
 		{
-			Turned[H] = Hands[H].Facing(Body.Fingers[H], Body.Palm[H]);
+			Turned[H] = Hands[H].Facing(Body.HandAim[H], Body.HandFace[H]);
 		}
 		if (bHands && Body.Joined > 0.0 && Body.Held >= 0) // 공이 글러브 주머니에 들어가 있게 두 손목 사이를 정한다
 		{

@@ -18,7 +18,10 @@ from mathutils import Vector
 from mathutils.geometry import tessellate_polygon
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ads  # noqa: E402
 import kit  # noqa: E402
+import nightlights  # noqa: E402
+from terrain import Terrain  # noqa: E402
 import parts  # noqa: E402
 import trees as tree_kit  # noqa: E402
 
@@ -33,11 +36,11 @@ kit.COL.update(
     dgsuite="8A9FAC", dgblue="2766B4", dgupper="3A6296", dgazure="2F86CB", dgteal="2FA0AE", dgvip="20242C", dgdesk="2C62AE", dgdeskt="2E8F98",
     # 구조
     dgconc="B4B1A8", dgstep="C9C5BA", dgwhite="D6D4CC", dgbeam="C3C0B6", dgskin="C6C8C8", dgskinb="B3B5B4", dgroof="C8D0D6", dgunder="E1E3E3", dgtruss="E6E7E5", dgdark="15181D",
-    dgpad="16264A", dgnavy="1A2F62", dgband="1F4FA8", dgsign="1D55AE", dgsignd="1B3F86", dgboard="2492D6", dgglass="2B3642", dgledge="3A4048", dgrail="20252B", dgpipe="B9BDBF",
+    dgpad="16264A", dgnavy="1A2F62", dgband="1F4FA8", dgsign="1D55AE", dgsignd="1B3F86", dgboard="2A6FA0", dgglass="2B3642", dgledge="3A4048", dgrail="20252B", dgpipe="B9BDBF",
     dgscreen="07090C", dgled="0C1A3E", dgyellow="F0B323", dgpaint="ECECE6", dgsoft="DDE6F2", dgstage="1E5FC4", dggold="D9A23A", dgred="C8383B", dgmint="3FB7AE", dggreen="2F8C4E",
     dglamp="F6F4E8", dglive="5B8F3A", dgtent="F2F2EE", dgwood="9A7650", dgwall="A9A69C", dgfloor="A8A59B", dgrubber="2E5B45",
     # 그라운드
-    dgtrack="5F4B4D", turf="35603C", dgchalk="E9E7E0", dgsl="EDEDEA", dgslblue="0065B3", dgslgray="A0A2A6",
+    dgtrack="7A3A2C", turf="35603C", dgchalk="E9E7E0", dgsl="EDEDEA", dgfband="1F5FC0", dgfence="E6EBDD", dgdist="C9B23A", dgbelt="3D3F8F", dgslblue="0065B3", dgslgray="A0A2A6",
     # 주변
     dgpave="B7B2A6", dgplaza="A09C92", dgroad="4A4C50", dglane="D8D6CC", dgbike="A2554A", dghill="4C6338", dgsoil="8E7B58", dglawn="5A7A3C", dgwater="4F7E82", dgpark="C9C8C2", dgcity="B9BBB9", dgwin="55636F", dgmount="5E7568",
     clear="C8D8DC", net="20242A")
@@ -114,6 +117,7 @@ class Mesh(kit.Mesh):
 
 shell, field, city = Mesh("SM_Daegu_Shell"), Mesh("SM_Daegu_Field"), Mesh("SM_Daegu_City")
 runs, seat_count, blocks_out = [], {}, []
+art = ads.Ads("Daegu")                                     # 이 컴퓨터에만 있는 광고 그림. 없으면 예전 글자로 만든다
 
 
 class Frame:
@@ -222,6 +226,8 @@ def deck(key, f, rows, spans, aisles, tint, wide=1.15, desk=lambda s, k: None, h
                             oo = o + dep - 0.98
                             shell.box(f(sm, oo, z + 0.74), (0.46, w, 0.05), f.yaw, top)
                             shell.box(f(sm, oo - 0.20, z + 0.55), (0.04, w, 0.36), f.yaw, top)
+                            if f is S3 and key == "1층":     # 3루 테이블석의 책상 앞판 [2026 사진. 1루 쪽은 확인 못 함]
+                                art.panel(shell, "desk1", f(sm, oo - 0.24, z + 0.55), f.yaw + math.pi, 0.36, w)
                             for e in (chunk[0], chunk[-1]):
                                 shell.box(f(e, oo, z + 0.36), (0.08, 0.06, 0.72), f.yaw, "dgrail")
                         chunk = []
@@ -786,17 +792,11 @@ def ribbon(f, a, b, words, size=0.95, back="dgled", o=-0.72):
 
 ribbon(U1S, 2.0, 62.0, (("2026 KBO", "dgsoft"), ("DAEGU", "dgyellow"), ("WE ARE THE LIONS", "dgpaint"), ("BLUE WAVE", "dgsoft"), ("DAEGU", "dgyellow")))
 ribbon(UH, -19.5, 19.5, (("LIONS", "dgpaint"), ("2026 KBO", "dgyellow"), ("LIONS", "dgpaint")))
-ribbon(U3S, 36.0, 62.0, (("WE ARE THE LIONS", "dgpaint"), ("DAEGU", "dgyellow"), ("2026 KBO", "dgsoft")))
-ribbon(U3D, 27.0, 39.0, (("LIONS  0 0 0 0 0   R 0 H 0", "dgyellow"),), 0.58, "dgscreen")
-
-
-def disc(f, s, o, z, r, color, text, ink, size):
-    n = 28
-    pts = [f(s + r * math.cos(math.tau * i / n), o, z + r * math.sin(math.tau * i / n)) for i in range(n)]
-    shell.poly(pts, color, f.I)
-    for p, q in zip(pts, pts[1:] + pts[:1]):
-        shell.poly([p, q, (q[0] + f.nx * 0.15, q[1] + f.ny * 0.15, q[2]), (p[0] + f.nx * 0.15, p[1] + f.ny * 0.15, p[2])], color, (0, 0, p[2] - z))
-    shell.text(text, f(s, o - 0.03, z), f.yaw + math.pi, size, ink)
+# 3루 위층: 꺾이는 곳까지 이어진 LED 띠 하나와 끝의 남색 시계. 그 너머 외야 쪽 난간에는 아무것도 없다 [2026 사진]
+ribbon(U3S, 4.0, 61.6, (("WE ARE THE LIONS", "dgpaint"), ("최강삼성", "dgpaint"), ("WE ARE THE LIONS", "dgpaint"), ("최강삼성", "dgpaint")), 0.95, "dgsign")
+ribbon(U3S, 61.6, 64.6, (("18:30", "dgpaint"),), 0.85, "dgnavy")
+for f, s, tile in ((U3S, 37.5, "mid1"), (U3S, 55.5, "mid2"), (U3D, 5.0, "mid3")):      # 가운데 층 난간의 광고판
+    art.panel(shell, tile, f(s, -0.05, 12.78), f.yaw + math.pi, 1.12, 8.9)
 
 
 # 유니폼 글꼴처럼 각진 숫자: 가로 6, 세로 10 칸. 첫째가 겉, 둘째는 구멍
@@ -809,44 +809,20 @@ DIGIT = {
 }
 
 
-def plate(f, s, z, r, number, n=48):
-    """벽에서 띄운 원판. 둥근 은색 테두리가 솟고, 얼굴은 우묵하고, 숫자는 12cm 두께로 튀어나온다. o 가 작을수록 그라운드 쪽"""
-    ring = lambda q, o: [f(s + q * math.cos(math.tau * i / n), o, z + q * math.sin(math.tau * i / n)) for i in range(n)]
-    t = [b - a for a, b in zip(f(0, 0), f(1, 0))]
-    side = lambda ds, dz: (t[0] * ds, t[1] * ds, dz)
-
-    def band(q0, o0, q1, o1, color, out, face):            # 두 원을 잇는 띠. out 은 바깥쪽, face 는 그라운드 쪽으로 향한 정도
-        a, b = ring(q0, o0), ring(q1, o1)
-        for i in range(n):
-            w, j = math.tau * (i + 0.5) / n, (i + 1) % n
-            e = side(out * math.cos(w), out * math.sin(w))
-            shell.poly([a[i], a[j], b[j], b[i]], color, tuple(e[k] + f.I[k] * face for k in range(3)))
-
-    for k in range(4):                                       # 벽에 붙는 받침 넷
-        w = math.tau * (k + 0.5) / 4
-        shell.beam(f(s + 0.6 * r * math.cos(w), -0.55, z + 0.6 * r * math.sin(w)), f(s + 0.6 * r * math.cos(w), -0.80, z + 0.6 * r * math.sin(w)), 0.10, "dgpipe")
-    band(r, -0.76, r, -0.98, "dgpipe", 1, 0)                   # 옆면
-    for (q0, o0), (q1, o1), out, face in (((1.0, -0.98), (0.975, -1.04), 1, 0.4), ((0.975, -1.04), (0.93, -1.06), 0.4, 1), ((0.93, -1.06), (0.895, -1.03), -0.6, 1), ((0.895, -1.03), (0.88, -0.95), -1, 0.3)):
-        band(r * q0, o0, r * q1, o1, "dgpipe", out, face)
-    shell.poly(ring(r * 0.88, -0.95), "dgpaint", f.I)
-    shell.poly(ring(r, -0.76), "dgpipe", tuple(-k for k in f.I))
-    u = r * 0.94 / 10                                        # 숫자 한 칸
+def digits(f, s, o, z, u, number, color):
+    """각진 숫자를 벽 앞에 납작하게. u 는 숫자 한 칸, s 는 글자 순서(홈에서 볼 때 왼쪽에서 오른쪽)대로 커진다"""
     wide = len(number) * 6 * u + (len(number) - 1) * 1.1 * u
     for k, ch in enumerate(number):
         x0, z0 = s - wide / 2 + k * 7.1 * u, z - 5 * u
-        loops = [[(x0 + x * u, z0 + y * u) for x, y in loop] for loop in DIGIT[ch]]
-        shell.poly([[f(x, -1.07, y) for x, y in loop] for loop in loops], "dgsignd", f.I)
-        for h, loop in enumerate(loops):
-            for a, b in zip(loop, loop[1:] + loop[:1]):      # 겉은 반시계, 구멍은 안쪽이 보인다
-                sign = -1 if h else 1
-                shell.poly([f(a[0], -1.07, a[1]), f(b[0], -1.07, b[1]), f(b[0], -0.95, b[1]), f(a[0], -0.95, a[1])], "dgsignd", side(sign * (b[1] - a[1]), -sign * (b[0] - a[0])))
+        shell.poly([[f(x0 + x * u, o, z0 + y * u) for x, y in loop] for loop in DIGIT[ch]], color, f.I)
 
 
-for i, n in enumerate((21, 36, 10, 22)):                   # 영구결번: 오승환 21, 이승엽 36, 양준혁 10, 이만수 22 [사진, 보도]
-    plate(U3D, 16.4 + 2.7 * i, 17.15, 1.12, str(n))
-for i in range(8):                                         # 한국시리즈 우승 표시 여덟 개 [사진]
-    s = 8.0 + 2.9 * i
-    disc(U3S, s, -0.80, 17.15, 0.92, "dgsign", ("1985", "2002", "2005", "2006", "2011", "2012", "2013", "2014")[i], "dggold", 0.62)
+def hoop(f, s, o, z, r, wide, color, n=40):
+    """벽 앞에 납작하게 놓인 둥근 줄"""
+    at_ = lambda q, i: f(s + q * math.cos(math.tau * i / n), o, z + q * math.sin(math.tau * i / n))
+    for i in range(n):
+        shell.poly([at_(r, i), at_(r, i + 1), at_(r - wide, i + 1), at_(r - wide, i)], color, f.I)
+
 
 # ===== 지붕 위 조명탑 다섯 =====
 def pipe(part, pts, rad, color, n=10, cap=False):
@@ -995,15 +971,14 @@ for p, q in zip(outfield, outfield[1:]):
     shell.poly([(*p, PAD), (*q, PAD), (*out(q, 0.35), PAD), (*out(p, 0.35), PAD)], "dgpad", (0, 0, 1))
     shell.wall(out(p, 0.35), out(q, 0.35), 0, PAD, "dgwhite", (-n[0], -n[1], 0))
     shell.poly([(*out(p, 0.35), PAD - 0.02), (*out(q, 0.35), PAD - 0.02), (*out(q, 2.1), PAD + 0.1), (*out(p, 2.1), PAD + 0.1)], "dgfloor", (0, 0, 1))
-    a, b = out(p, 0.2), out(q, 0.2)
-    shell.beam((*a, 3.55), (*b, 3.55), 0.07, "dgwood")
-    shell.beam((*a, 3.0), (*b, 3.0), 0.05, "dgwood")
-    shell.wall(a, b, PAD, 3.55, "net", n, True)
-for i in range(0, len(outfield)):
-    p = outfield[i]
-    r = math.hypot(*p)
-    q = (p[0] * (1 + 0.2 / r), p[1] * (1 + 0.2 / r))
-    shell.beam((*q, PAD), (*q, 3.6), 0.07, "dgwood")
+    a, b = out(p, 0.2), out(q, 0.2)                        # 쿠션 위: 밝은 파란 판, 검은 살 난간, 노란 관 손잡이 [2026 사진]
+    shell.wall(a, b, PAD, 2.92, "dgfband", n, True)
+    shell.beam((*a, 2.95), (*b, 2.95), 0.05, "dgrail")
+    shell.beam((*a, 3.55), (*b, 3.55), 0.10, "dggold")
+    m = max(1, round(math.dist(a, b) / 0.45))
+    for i in range(m):
+        c = (a[0] + (b[0] - a[0]) * i / m, a[1] + (b[1] - a[1]) * i / m)
+        shell.beam((*c, 2.95), (*c, 3.52), 0.06 if i == 0 else 0.03, "dgrail")
 
 
 def fence_text(word, deg, z, size, color, off=0.03):
@@ -1016,14 +991,45 @@ def fence_text(word, deg, z, size, color, off=0.03):
     shell.text(word, (p[0] + math.cos(n) * off, p[1] + math.sin(n) * off, z), n, size, color)
 
 
-WORDS = (("2026 KBO", "dgpaint"), ("대구", "dgyellow"), ("최강삼성", "dgpaint"), ("LIONS", "dgsoft"), ("프로야구", "dgpaint"), ("DAEGU", "dgyellow"), ("라이온즈 파크", "dgpaint"),
-         ("BLUE WAVE", "dgsoft"), ("야구 도시 대구", "dgpaint"), ("2026 KBO", "dgyellow"), ("WE ARE THE LIONS", "dgpaint"), ("대구", "dgsoft"), ("최강삼성", "dgyellow"), ("LIONS", "dgpaint"), ("프로야구", "dgpaint"), ("DAEGU", "dgsoft"))
-spots = [(Frame((99.5, 0), (1, 0), (0, 1)), 5.5 + 8.9 * i) for i in range(8)] + [(CF, 13.0 - 8.6 * i) for i in range(4)] + [(RF, 67.8 - 8.9 * i) for i in range(8)]
-for i, (f, s) in enumerate(spots):
-    w, c = WORDS[i % len(WORDS)]
-    shell.text(w, f(s, -0.10, 1.22), f.yaw + math.pi, min(1.95, 13.4 / len(w)) if w.isascii() else min(1.9, 8.0 / len(w)), c)
-for deg, w in ((-44.2, "99.5"), (-22.5, "107"), (0, "122.5"), (22.5, "107"), (44.2, "99.5")):
-    fence_text(w, deg, 2.16, 0.42, "dgyellow", 0.05)
+run_ = [0.0]                                               # 좌익 폴에서 담장을 따라 잰 거리
+for p, q in zip(outfield, outfield[1:]):
+    run_.append(run_[-1] + math.dist(p, q))
+
+
+def fence_at(m):
+    """담장을 따라 m 미터 간 곳의 각도(도)"""
+    i = next(k for k in range(1, len(run_)) if run_[k] >= m or k == len(run_) - 1)
+    t = (m - run_[i - 1]) / (run_[i] - run_[i - 1])
+    p = [outfield[i - 1][k] + (outfield[i][k] - outfield[i - 1][k]) * t for k in (0, 1)]
+    return math.degrees(math.atan2(p[1], p[0]))
+
+
+def fence_art(tile, m, wide, z=1.17):
+    """담장 광고. m 은 가운데 자리, wide 는 실제 폭. 담장이 꺾이면 그림도 따라 꺾인다"""
+    if tile not in art.tiles:
+        return False
+    high = wide / art.tiles[tile]["ratio"]
+    a0, a1 = fence_at(m - wide / 2), fence_at(m + wide / 2)
+    path = [pol(d, fence_r(d) - 0.07) for d in [a0] + [d for d in degs if a0 + 1e-6 < d < a1 - 1e-6] + [a1]]
+    return art.wall(shell, tile, path, z - high / 2, z + high / 2)
+
+
+if art:                                                    # 자리와 폭은 2026 사진의 카메라를 되짚어 잰 값. 글자를 못 읽은 두 칸은 비워 둔다
+    for tile, m, wide in (("of03", 26.4, 7.0), ("of04", 34.4, 6.4), ("of05", 42.3, 6.3), ("of06", 51.0, 5.1), ("of07", 58.3, 6.6), ("of08", 66.5, 6.5), ("of09", 75.3, 6.9),
+                          ("of11", 109.6, 4.9), ("of12", 118.5, 6.1), ("of13", 127.2, 7.2), ("of14", 135.6, 6.1), ("of15", 144.6, 6.5), ("of16", 153.0, 6.9), ("of17", 161.2, 6.7), ("of18", 169.0, 6.4), ("of19", 177.2, 4.1)):
+        fence_art(tile, m, wide)
+else:
+    WORDS = ("2026 KBO", "대구", "최강삼성", "LIONS", "프로야구", "DAEGU", "라이온즈 파크", "BLUE WAVE", "야구 도시 대구", "2026 KBO", "WE ARE THE LIONS", "대구", "최강삼성", "LIONS", "프로야구", "DAEGU")
+    spots = [(Frame((99.5, 0), (1, 0), (0, 1)), 5.5 + 8.9 * i) for i in range(8)] + [(CF, 13.0 - 8.6 * i) for i in range(4)] + [(RF, 67.8 - 8.9 * i) for i in range(8)]
+    for i, (f, s) in enumerate(spots):
+        w = WORDS[i % len(WORDS)]
+        shell.text(w, f(s, -0.10, 1.22), f.yaw + math.pi, min(1.95, 13.4 / len(w)) if w.isascii() else min(1.9, 8.0 / len(w)), "dgfence")
+thick = kit.font()                                         # 거리 숫자: 가는 노란 글자 [2026 사진]
+kit.FONT = bpy.data.fonts.load(os.path.join(os.environ["WINDIR"], "Fonts", "malgun.ttf"))
+for m, w, gap in ((2.6, "99", 0.98), (run_[-1] / 2, "122", 1.32), (run_[-1] - 2.4, "99", 0.98)):
+    fence_text(w, fence_at(m), 1.42, 1.30, "dgdist", 0.06)
+    fence_text("m", fence_at(m + gap), 1.27, 0.80, "dgdist", 0.06)
+kit.FONT = thick
 
 # 타자 시야의 검은 판과 그 뒤 흰 테라스
 for k in range(16):
@@ -1057,8 +1063,14 @@ for k in range(4):
             seat_count["루프탑"] = seat_count.get("루프탑", 0) + 8
             shell.box(LF(s, o + 0.5, z + 0.74), (0.5, 4.5, 0.05), LF.yaw, "dgsign")
             shell.box(LF(s, o + 0.28, z + 0.5), (0.05, 4.5, 0.45), LF.yaw, "dgsign")
-shell.box(LF((RT0 + RT1) / 2, RO0 - 0.1, RZ + 0.1), (0.3, RT1 - RT0, 1.9), LF.yaw, "dgband")   # 파란 띠
-shell.text("W E   A R E   T H E   L I O N S", LF((RT0 + RT1) / 2, RO0 - 0.28, RZ + 0.1), LF.yaw + math.pi, 1.25, "dgpaint")
+shell.box(LF((RT0 + RT1) / 2, RO0 - 0.1, RZ + 0.1), (0.3, RT1 - RT0, 1.9), LF.yaw, "dgbelt")   # 남보라 띠: 우승 엠블럼 넷, 영구결번 넷, 우승 엠블럼 넷 [2026 사진]
+for i, n in enumerate((22, 10, 36, 21)):                   # 이만수 22, 양준혁 10, 이승엽 36, 오승환 21
+    s = 37.3 + 2.67 * i
+    hoop(LF, s, RO0 - 0.28, RZ + 0.1, 0.80, 0.07, "dgpaint")
+    digits(LF, s, RO0 - 0.28, RZ + 0.1, 0.076, str(n), "dgpaint")
+for i, (s, year) in enumerate(zip((24.7, 27.3, 29.9, 32.5, 49.9, 52.6, 55.3, 58.0), (1985, 2002, 2005, 2006, 2011, 2012, 2013, 2014))):
+    if not art.panel(shell, f"em{i + 1}", LF(s, RO0 - 0.28, RZ + 0.1), LF.yaw + math.pi, 1.66):
+        shell.text(str(year), LF(s, RO0 - 0.28, RZ + 0.1), LF.yaw + math.pi, 0.80, "dgpaint")
 rail([LF(RT0, RO0, RZ + 1.0), LF(RT1, RO0, RZ + 1.0)], 0.8, "dgpipe", 2.0, "clear")
 for i in range(6):
     s = RT0 + 0.6 + (RT1 - RT0 - 1.2) * i / 5
@@ -1069,13 +1081,13 @@ face([(LF, lambda o: RT0, lambda o: RT1)], RO1, Z_OUT_C, RZ + 2.6, "dgwall", Fal
 for e in (RT0, RT1):
     shell.poly([LF(e, RO0, RZ), LF(e, RO1, RZ), LF(e, RO1, RZ + 2.6), LF(e, RO0, RZ + 0.9)], "dgwhite", LF.T, True)
 shell.box(LF(43.5, RO1 - 1.2, RZ + 2.6), (2.0, 3.6, 3.0), LF.yaw, "dgsign")                  # 가운데 파란 상자
-shell.text("LIONS", LF(43.5, RO1 - 2.26, RZ + 2.7), LF.yaw + math.pi, 0.95, "dgpaint")
-# 좌중간 쌍기둥 조명탑과 광고판
+# 좌중간 쌍기둥 조명탑과 켜지는 보조 전광판
 twin(LF, 50.0, 21.6, 46.0, 10.0, 1.7, 17.0)
 shell.box(LF(50.0, 20.2, 20.2), (0.9, 20.5, 8.4), LF.yaw, "dgpipe")
 shell.box(LF(50.0, 19.7, 20.2), (0.14, 19.6, 7.6), LF.yaw, "dgsign")
-shell.text("Lions", LF(50.0, 19.58, 20.6), LF.yaw + math.pi, 6.4, "dgpaint")
-shell.poly([LF(43.0, 19.58, 17.6), LF(57.0, 19.58, 18.6), LF(57.0, 19.58, 19.1)], "dgpaint", LF.I)
+if not art.panel(shell, "aux", LF(50.0, 19.59, 20.2), LF.yaw + math.pi, 7.6, 19.6, True):
+    shell.text("Lions", LF(50.0, 19.58, 20.6), LF.yaw + math.pi, 6.4, "dgpaint")
+    shell.poly([LF(43.0, 19.58, 17.6), LF(57.0, 19.58, 18.6), LF(57.0, 19.58, 19.1)], "dgpaint", LF.I)
 for s in (46.0, 54.0):                                     # 밑동의 파란 상자
     shell.box(LF(s, 23.0, 11.0), (2.6, 3.6, 6.0), LF.yaw, "dgsign")
 
@@ -1087,23 +1099,45 @@ w = BW / 2 + 1.0
 octo = [(-w, BZ + BH + 0.9), (-w + 5.5, BZ + BH + 1.1), (-4.4, BZ + BH + 6.8), (4.4, BZ + BH + 6.8), (w - 5.5, BZ + BH + 1.1), (w, BZ + BH + 0.9), (w, BZ + BH * 0.60), (w + 3.0, BZ + BH * 0.42), (w + 3.0, BZ + BH * 0.12), (12.8, BZ - 4.0), (-12.8, BZ - 4.0), (-w - 3.0, BZ + BH * 0.12), (-w - 3.0, BZ + BH * 0.42), (-w, BZ + BH * 0.60)]   # 정면 사진의 비율
 shell.poly([Q(s, z, 0.0) for s, z in octo], "dgboard", RF.I)
 shell.poly([Q(s, z, 4.0) for s, z in octo], "dgsign", RF.N)
-for p, q in zip(octo, octo[1:] + octo[:1]):
+
+
+def glow_line(p, q, wide, d):
+    """전광판 앞면의 흰 빛줄. p, q 는 (옆, 높이)"""
+    l = math.dist(p, q)
+    a, b = (q[1] - p[1]) / l * wide / 2, (p[0] - q[0]) / l * wide / 2
+    c = [(p[0] + a, p[1] + b), (q[0] + a, q[1] + b), (q[0] - a, q[1] - b), (p[0] - a, p[1] - b)]
+    if sum(e[0] * f_[1] - f_[0] * e[1] for e, f_ in zip(c, c[1:] + c[:1])) < 0:       # 앞에서 보아 시계 방향 (옆 값은 홈에서 볼 때 왼쪽이 +)
+        c = c[::-1]
+    if "lit" in art.tiles:
+        art._draw(shell, "lit", [Q(*k, d) for k in c], True)
+    else:
+        shell.poly([Q(*k, d) for k in c], "dgtruss", RF.I)
+
+
+for e_, (p, q) in enumerate(zip(octo, octo[1:] + octo[:1])):
     n = (q[1] - p[1], p[0] - q[0])
     m = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2 - (BZ + 10))
     k = 1 if n[0] * m[0] + n[1] * m[1] > 0 else -1
     shell.poly([Q(*p), Q(*q), Q(*q, 4.0), Q(*p, 4.0)], "dgboard", (RF.tx * n[0] * k, RF.ty * n[0] * k, n[1] * k))
-    shell.beam(Q(*p, -0.1), Q(*q, -0.1), 0.34, "dgtruss")   # 흰 테두리
+    if e_ in (1, 3, 6, 8, 9, 10, 12):                      # 흰 빛줄은 빗변과 아랫변에만 [2026 야간 사진]
+        glow_line(p, q, 0.24, -0.06)
 shell.box(Q(0, BZ + BH / 2, -0.35), (0.5, BW, BH), RF.yaw, "dgscreen")
-for s, z, ww, hh, word, c in ((0.0, BZ + BH + 6.4, 9.6, 9.6, "DAEGU", "dgsign"), (w + 5.6, BZ + 6.6, 8.0, 8.4, "2026", "dgtent"), (-w - 5.6, BZ + 6.4, 8.0, 8.4, "KBO", "dgtent")):
+for s, z, ww, hh, word, c in ((0.0, BZ + BH + 6.4, 8.2, 8.2, "DAEGU", "dgsign"), (w + 5.6, BZ + 6.6, 8.4, 8.3, "2026", "dgtent"), (-w - 5.6, BZ + 6.4, 8.8, 8.4, "KBO", "dgtent")):
     shell.box(Q(s, z, 1.2), (4.2, ww, hh), RF.yaw, "dgtruss")   # 1·2·3루 베이스 모양 상자
     shell.box(Q(s, z, -0.95), (0.2, ww - 0.9, hh - 0.9), RF.yaw, c)
-    shell.text(word, Q(s, z, -1.08), RF.yaw + math.pi, 2.5, "dgsign" if c == "dgtent" else "dgpaint")
+    if art.panel(shell, {"DAEGU": "sb1", "2026": "sb2", "KBO": "sb3"}[word], Q(s, z, -1.08), RF.yaw + math.pi, hh - 0.9, ww - 0.9, True):
+        x, y = ww / 2 - 0.22, hh / 2 - 0.22                 # 밤에 켜지는 흰 테
+        for a, b in (((-x, y), (x, y)), ((x, y), (x, -y)), ((x, -y), (-x, -y)), ((-x, -y), (-x, y))):
+            glow_line((s + a[0], z + a[1]), (s + b[0], z + b[1]), 0.30, -0.92)
+    else:
+        shell.text(word, Q(s, z, -1.08), RF.yaw + math.pi, 2.5, "dgsign" if c == "dgtent" else "dgpaint")
 for e in (-1, 1):                                           # 옆판을 잇는 가로대
     for z in (5.4, 10.2):
         shell.box(Q(e * (w + 0.6), BZ + z, 1.6), (0.4, 2.6, 0.4), RF.yaw, "dgtruss")
-shell.box(Q(-w + 4.0, BZ + BH + 2.6, -0.2), (0.8, 5.2, 2.2), RF.yaw, "dgscreen")                # 시계
-shell.text("18:30", Q(-w + 4.0, BZ + BH + 2.6, -0.65), RF.yaw + math.pi, 1.5, "dgyellow")
-shell.text("대구 삼성 라이온즈 파크", Q(0, BZ - 1.8, -0.06), RF.yaw + math.pi, 1.55, "dgpaint")
+shell.box(Q(-w + 4.6, BZ + BH + 2.05, -0.2), (0.8, 3.8, 1.9), RF.yaw, "dgscreen")               # 시계: 검은 판에 흰 숫자
+shell.text("18:30", Q(-w + 4.6, BZ + BH + 2.05, -0.65), RF.yaw + math.pi, 1.25, "dgpaint")
+if not art.panel(shell, "sb4", Q(0, BZ - 2.0, -0.10), RF.yaw + math.pi, 1.9):
+    shell.text("대구 삼성 라이온즈 파크", Q(0, BZ - 1.8, -0.06), RF.yaw + math.pi, 1.55, "dgpaint")
 shell.text("Lions", Q(0, BZ + 11.5, 4.08), RF.yaw, 8.6, "dgpaint")                              # 뒷면
 shell.text("DAEGU SAMSUNG LIONS PARK", Q(0, BZ + 2.4, 4.08), RF.yaw, 1.9, "dgpaint")
 for k in range(1, 9):                                       # 파란 판의 줄눈
@@ -1136,10 +1170,9 @@ for s, c in ((29.5, "dgred"), (33.5, "dgyellow"), (40.5, "dgband")):   # 놀이�
     shell.box(RF(s, 24.0, Z_FAM + 1.1), (2.0, 2.0, 2.2), RF.yaw, c)
     shell.beam(RF(s, 22.8, Z_FAM + 2.0), RF(s, 20.9, Z_FAM + 0.2), 0.7, c)
 rail([RF(-1.0, 20.7, Z_FAM), RF(70.0, 20.7, Z_FAM)], 1.0, "dgpipe", 2.0)
-for i in range(3):                                          # 깃대
-    p = RF(73.0 + 2.0 * i, 17.5)
-    shell.beam((*p, Z_OUT_C), (*p, Z_OUT_C + 11.0), 0.12, "dgpipe")
-    shell.poly([(*p, Z_OUT_C + 10.8), (p[0] + 0.4, p[1] + 0.3, Z_OUT_C + 10.5), (p[0] + 0.4, p[1] + 0.3, Z_OUT_C + 7.0), (*p, Z_OUT_C + 7.4)], ("dgpaint", "dgband", "dgpaint")[i], (1, 1, 0), True)
+# 깃대 셋: 홈에서 볼 때 왼쪽 구단기(흰 바탕), 가운데 태극기가 가장 높고, 오른쪽 남색 리그기 [2026-07 사진]
+ads.flags(shell, field, "Daegu", OUT, [(RF(77.0, 17.5, Z_OUT_C), 11.0, None, "F2F2F0"), (RF(75.0, 17.5, Z_OUT_C), 12.0, "korea", "FFFFFF"), (RF(73.0, 17.5, Z_OUT_C), 11.0, 0, "1B2F62")],
+          width=3, yaw=math.atan2(RF(75.0, 17.5)[1], RF(75.0, 17.5)[0]), metal="dgpipe")
 
 # 이승엽 벽화: 우익수 폴 뒤 콘크리트 벽. 실제 벽화 사진(mural_lee.png)을 그대로 입힌다 (사용자 지정)
 MS, MZ = -1.2, Z_CONC + 0.1
@@ -1240,13 +1273,13 @@ for flip in (False, True):                                  # P(안쪽(-), 라�
     W = lambda s, o, z: (c0[0] + t_[0] * s + n_[0] * o, c0[1] + t_[1] * s + n_[1] * o, z)   # s 는 벽을 따라, o 는 벽에서 앞으로
     ey, wy = math.atan2(n_[1], n_[0]), math.atan2(-n_[1], -n_[0])
     shell.box(W(0, 0.10, 3.45), (0.22, 7.6, 0.16), wy, "dgpad")
-    shell.box(W(0, 0.06, 5.35), (0.10, 7.7, 3.6), wy, "dgband" if flip else "dgnavy")
+    shell.box(W(0, 0.06, 5.35), (0.10, 7.7, 3.6), wy, "dgband" if flip else "dgpaint" if "pen1" in art.tiles else "dgnavy")
     if flip:
         shell.text("Lions", W(0.2, 0.14, 5.95), ey, 1.9, "dgpaint")
         shell.text("Park", W(0.2, 0.14, 4.35), ey, 1.9, "dgpaint")
         shell.text("we are the Lions", W(-2.0, 0.14, 2.5), ey, 0.50, "dgpaint")
         shell.text("LIONS", W(1.75, 0.22, 3.16), ey, 0.34, "dgpaint")
-    else:
+    elif not art.panel(shell, "pen1", W(0.0, 0.16, 5.3), ey, 1.75):
         shell.text("2026 KBO", W(0.2, 0.14, 5.1), ey, 1.3, "dgpaint")
     shell.box(W(1.75, 0.05, 1.45), (0.10, 3.5, 2.9), wy, "dgdark")                        # 드나드는 문
     for d in (-1.2, 1.2):
@@ -1333,7 +1366,18 @@ for flip in (False, True):
     tones = (("dgsign", "dgpaint", "LIONS"), ("dgpaint", "dgsign", "2026 KBO"), ("dgsign", "dgpaint", "DAEGU"))
     if not flip:
         tones = (("dgmint", "dgpaint", "DAEGU"), ("dgpaint", "dgred", "2026 KBO"), ("dgpaint", "dgsign", "프로야구"))
-    for i, (c, ink, word) in enumerate(tones):
+    side_ = "3" if flip else "1"
+    if art:                                                 # 관중석에서 읽힌다: 그림의 위가 그라운드 쪽 [항공·홈 뒤 사진]
+        parts_ = ("roof3a", "roof3b", "roof3a") if flip else ("roof1a", "roof1b")
+        lift = lambda s, o: g(s, o, 2.45 + 0.50 * (o - 0.4) / (o1 - 0.3))
+        for i, tile in enumerate(parts_):
+            a, b = s0 + (s1 - s0) * i / len(parts_), s0 + (s1 - s0) * (i + 1) / len(parts_)
+            l_, r_ = (b, a) if flip else (a, b)
+            art._draw(shell, tile, [lift(l_, o1 + 0.1), lift(l_, 0.4), lift(r_, 0.4), lift(r_, o1 + 0.1)], False)
+        shell.box(g((s0 + s1) / 2, 0.36, 2.32), (0.08, s1 - s0, 0.58), yaw, "dgwhite")       # 지붕 앞 띠: 두 가지 칸이 번갈아
+        for i in range(10):
+            art.panel(shell, f"dug{side_}{'ab'[i % 2]}", g(s0 + (s1 - s0) * (i + 0.5) / 10, 0.30, 2.32), yaw + math.pi, 0.56, (s1 - s0) / 10)
+    for i, (c, ink, word) in enumerate(() if art else tones):
         a, b = s0 + (s1 - s0) * i / m, s0 + (s1 - s0) * (i + 1) / m
         shell.poly([g(a, 0.4, 2.45), g(b, 0.4, 2.45), g(b, o1 + 0.1, 2.95), g(a, o1 + 0.1, 2.95)], c, (0, 0, 1))
         shell.flat(word, g((a + b) / 2, 2.8, 2.86), yaw + math.pi / 2, 2.3, ink)      # 그라운드(중계 화면) 쪽에서 읽힌다 [사진]
@@ -1347,7 +1391,8 @@ for flip in (False, True):
         if i in (1, 6):
             continue                                        # 드나드는 곳
         a, b = s0 + (s1 - s0) * i / n + 0.1, s0 + (s1 - s0) * (i + 1) / n - 0.1
-        shell.box(g((a + b) / 2, 0.0, 1.08), (0.16, b - a, 0.14), yaw, "dgsign")
+        shell.box(g((a + b) / 2, 0.0, 1.08), (0.16, b - a, 0.25 if art else 0.14), yaw, "dgsign")
+        art.panel(shell, f"bar{side_}{'ab'[i % 2]}", g((a + b) / 2, -0.10, 1.08), yaw + math.pi, 0.24, b - a)
         shell.box(g((a + b) / 2, 0.0, 0.62), (0.07, b - a, 0.07), yaw, "dgrail")
         shell.box(g((a + b) / 2, 0.0, 0.20), (0.10, b - a, 0.40), yaw, "dgpad")
         for e in (a, (a + b) / 2, b):
@@ -1360,7 +1405,7 @@ for flip in (False, True):
         s = s0 + (s1 - s0) * (i + 0.5) / m_
         for k in range(2):
             shell.box(g(s, o1 - 0.04, 0.88 + 0.86 * k), (0.05, (s1 - s0) / m_, 0.86), yaw, "dgsign" if (i + k) % 2 else "dgpaint")
-            if i % 2 == 0:
+            if not art.panel(shell, f"cell{side_}{'ab'[1 - (i + k) % 2]}", g(s, o1 - 0.085, 0.88 + 0.86 * k), yaw + math.pi, 0.86, (s1 - s0) / m_) and i % 2 == 0:
                 shell.text("LIONS", g(s, o1 - 0.08, 0.95 + 0.86 * k), yaw + math.pi, 0.34, "dgpaint" if k else "dgsign")
     shell.beam(g(s0 + 0.2, o1 - 0.28, 2.18), g(s1 - 0.2, o1 - 0.28, 2.18), 0.22, "dgpipe")
     n_ = 8
@@ -1418,7 +1463,8 @@ for flip in (False, True):
         shell.box(g(s0 + 3 + 4.2 * i, 3.0, 2.40), (0.14, 1.5, 0.05), yaw, "dglamp")
     for k in range(8):                                      # 배트 꽂이
         shell.beam(g(s0 + 0.45, 1.3 + 0.16 * k, 0.1), g(s0 + 0.30, 1.3 + 0.16 * k, 0.95), 0.06, "dgwood")
-    shell.text("LIONS" if flip else "VISITORS", g((s0 + s1) / 2, 0.36, 2.29), yaw + math.pi, 0.30, "dgpaint")
+    if not art:
+        shell.text("LIONS" if flip else "VISITORS", g((s0 + s1) / 2, 0.36, 2.29), yaw + math.pi, 0.30, "dgpaint")
     if flip:                                                # 더그아웃 옆 사진기자석
         a, b = s1 + 0.2, 33.6
     else:
@@ -1511,7 +1557,7 @@ hw = HS(o_) - 0.4
 shell.wall(HOME(-hw, o_), HOME(hw, o_), 0, 1.25, "dgpad", HOME.I)
 shell.wall(HOME(-hw, o_), HOME(hw, o_), 0, 1.25, "dgpad", HOME.N)
 shell.box(HOME(0, o_, 1.29), (0.34, 2 * hw, 0.10), HOME.yaw, "dgsign")
-for i, (w_, c) in enumerate((("LIONS", "dgpaint"), ("2026 KBO", "dgyellow"), ("DAEGU", "dgpaint"), ("프로야구", "dgyellow"), ("LIONS", "dgpaint"))):
+for i, (w_, c) in enumerate(() if art else (("LIONS", "dgpaint"), ("2026 KBO", "dgyellow"), ("DAEGU", "dgpaint"), ("프로야구", "dgyellow"), ("LIONS", "dgpaint"))):
     shell.text(w_, HOME(8.8 - 4.4 * i, o_ - 0.03, 0.66), HOME.yaw + math.pi, 0.66, c)
 for e in (-1, 1):                                          # 홈 뒤 벽에서 더그아웃까지
     g = S3 if e > 0 else S1
@@ -1521,6 +1567,9 @@ for e in (-1, 1):                                          # 홈 뒤 벽에서 �
     if n[0] * (10 - a[0]) + n[1] * -a[1] < 0:
         n = (-n[0], -n[1], 0)
     shell.wall(a, b, 0, 1.25, "dgpad", n, True)
+    if e > 0 and "home1" in art.tiles:                      # 3루 더그아웃 옆 담장의 하늘색 가로 띠 [사진. 자리는 어림]
+        l = math.hypot(*n[:2])
+        art.panel(shell, "home1", ((a[0] + b[0]) / 2 + n[0] / l * 0.05, (a[1] + b[1]) / 2 + n[1] / l * 0.05, 0.66), math.atan2(n[1], n[0]), 0.88 * l / art.tiles["home1"]["ratio"])
     shell.slab([a, b, g(-1.5, 5.1), g(LO(5.1), 5.1), HOME(e * HS(3 * ROW), 3 * ROW)], 0.0, 1.1, "dgfloor", "dgpad")
 
 
@@ -1639,6 +1688,8 @@ else:                                                      # 마크 파일이 �
 kit.FONT = FONT_SAVE
 for flip, word in ((False, "DAEGU"), (True, "LIONS")):
     P = mirror(flip)
+    if art.ground(field, "turf3" if flip else "turf1", P(-5.9, 11.9, 0.022), (S3 if flip else S1).yaw + math.pi, 4.0 if flip else 2.7):      # 관중석에서 읽힌다 [항공 사진]
+        continue
     c = P(-6.6, 16.5, 0.022)
     yaw = S3.yaw - math.pi / 2 if flip else S1.yaw - math.pi / 2
     field.flat(word, c, yaw, 2.6, "dgsl")
@@ -1653,13 +1704,13 @@ for s in (1, -1):                                          # 대기 타석
 rnd = random.Random(1982)
 G = lambda u, v, z=0.0: at(u, v, z)
 # 바닥: 산책로와 광장
-plaza = [(-84, -84), (176, -84), (118, 100), (101, 150), (-84, 150)]   # 바깥 끝은 달구벌대로 인도 [지도]
+plaza = [(-84, -84), (166.4, -84), (143.2, 75), (130.4, 150), (-84, 150)]   # 바깥 끝은 달구벌대로 인도 [지도, 항공사진의 홈 자리·방위 기준]
 hole_ = [(-78, -30), (-30, -78), (76, -78), (122, -36), (122, 82), (80, 121), (-22, 124), (-73, 73)]
 city.poly([[G(*p, 0.05) for p in plaza], [G(*p, 0.05) for p in hole_]], "dgplaza", (0, 0, 1))   # [dg_top4 채점] 광장은 한 단계 어둡게
-umax = lambda v: 176 - (v + 84) * 58 / 184 if v < 100 else 118 - (v - 100) * 17 / 50
+umax = lambda v: 166.4 - (v + 84) * 23.2 / 159 if v < 75 else 143.2 - (v - 75) * 12.8 / 75
 for k in range(22):                                        # 포장 줄눈
     u = 124 + 3.4 * k
-    v1 = -84 + (176 - u) * 184 / 58 if u > 118 else min(150.0, 100 + (118 - u) * 50 / 17)
+    v1 = -84 + (166.4 - u) * 159 / 23.2 if u > 143.2 else min(150.0, 75 + (143.2 - u) * 75 / 12.8)
     if v1 > -84:
         city.poly([G(u, -84, 0.06), G(u + 0.18, -84, 0.06), G(u + 0.18, v1, 0.06), G(u, v1, 0.06)], "dgcity", (0, 0, 1))
 for k in range(34):
@@ -2272,12 +2323,14 @@ for b, p, cx_, cy_ in BLD:                                  # [지도의 건물 
 
 # 알파시티·큰 상가 [위성 지도]: 밝은 지붕 덩어리 자리에 고층 건물. 방향은 가까운 길을 따른다
 twr = random.Random(53)
-MALL = rect(230.0, 428.0, 160.0, 140.0, 0.0)              # [위성 지도] 1루 쪽 대로 건너 큰 상가: 옥상 주차장
+MALL_X, MALL_Y, MALL_A = 299.4, 374.8, math.radians(-9.2)
+MALL = rect(MALL_X, MALL_Y, 160.0, 140.0, MALL_A)              # [위성 지도] 1루 쪽 대로 건너 큰 상가: 옥상 주차장
 block(MALL, 28.0, "dgtowera", 7.0, "dgrooft", "dgglassd", False)
 for _ in range(220):
-    x, y = twr.uniform(158, 302), twr.uniform(366, 490)
-    city.box((x, y, height(x, y) + 28.7), (4.4, 1.8, 0.9), 0.0 if twr.random() < 0.5 else math.pi / 2, twr.choice(cars))
-BLD_G.add(MALL, 145, 353, 315, 503)
+    u_, v_ = twr.uniform(-72, 72), twr.uniform(-62, 62)
+    x, y = MALL_X + u_ * math.cos(MALL_A) - v_ * math.sin(MALL_A), MALL_Y + u_ * math.sin(MALL_A) + v_ * math.cos(MALL_A)
+    city.box((x, y, height(x, y) + 28.7), (4.4, 1.8, 0.9), MALL_A + (0.0 if twr.random() < 0.5 else math.pi / 2), twr.choice(cars))
+BLD_G.add(MALL, 206, 289, 393, 461)
 for x, y, w, l in COV["roofs"]:
     if inside(x, y, MALL) or in_complex(x, y) or taken(x, y, 4.0) or road_d(x, y) < 3 or cover(x, y) == "F":
         continue
@@ -2291,8 +2344,10 @@ for x, y, w, l in COV["roofs"]:
             if twr.random() < 0.5:
                 city.box((x + math.cos(yw) * u_ - math.sin(yw) * v_, y + math.sin(yw) * u_ + math.cos(yw) * v_, height(x, y) + h + 0.7), (4.4, 1.8, 0.9), yw, twr.choice(cars))
         continue
-    alpha = y > 120                                       # 알파시티: 20~49층
+    alpha = y > 111.2 - 0.162 * x                                       # 알파시티: 20~49층
     h = twr.uniform(55, 130) if alpha else twr.uniform(14, 40)
+    if x > 0 and abs(math.degrees(math.atan2(y, x))) < 58:   # [2026년 홈 뒤 사진] 외야 쪽으로는 숲 언덕 위로 솟는 건물이 없다
+        h = min(h, max(8.0, 0.05 * math.hypot(x, y)))
     pts = rect(x, y, w, l, yw)
     if any(road_d(*q) < 0.5 for q in pts):
         pts = rect(x, y, w * 0.75, l * 0.75, yw)
@@ -2309,7 +2364,7 @@ nhouse = 0
 for gx in range(int(CX0 - NC * CC), int(CX0), 11):
     for gy in range(int(CY0), int(CY0 + NC * CC), 11):
         x, y = gx + lot.uniform(-1.5, 1.5), gy + lot.uniform(-1.5, 1.5)
-        if cover(x, y) != "C" or in_complex(x, y) or y > 120 or math.hypot(x - 20, y) < 320 or lot.random() < 0.25:
+        if cover(x, y) != "C" or in_complex(x, y) or y > 111.2 - 0.162 * x or math.hypot(x - 20, y) < 320 or lot.random() < 0.25:
             continue
         if area_at(x, y, ("parking", "park", "pitch", "school", "water")) or taken(x, y):
             continue
@@ -2374,14 +2429,8 @@ for j in range(NC):
                 city.box((x + s_ * 16, y - c_ * 16, z), (18.4, 22.4, 0.35), yw, "dgparapet")
 print("집", nhouse, "차", ncar, flush=True)
 
-# 먼 산줄기 두 겹과 먼 아파트
-for i in range(160):
-    a, b = math.tau * i / 160, math.tau * (i + 1) / 160
-    for r, base, amp, c, seed in ((1700, 60, 60, "dghill", 0.0), (2900, 190, 170, "dgmount", 1.7)):
-        ridge = lambda t: max(25, base + amp * (0.5 * math.sin(3 * t + seed) + 0.3 * math.sin(7 * t + 2 * seed) + 0.2 * math.sin(17 * t)) * (0.55 + 0.45 * math.cos(t - math.pi)))
-        P_ = lambda t, rr, z: (rr * math.cos(t), rr * math.sin(t), z)
-        n = (-math.cos(a), -math.sin(a), 0.8)
-        city.poly([P_(a, r, 0), P_(b, r, 0), P_(b, r * 1.22, ridge(b)), P_(a, r * 1.22, ridge(a))], c, n)
+# 먼 산은 실제 지형, 먼 아파트
+Terrain(MAP["terrain"]).draw(city, "dghill", "dgmount", 4000)
 far_r = random.Random(29)
 for _ in range(220):
     a, d = far_r.uniform(-math.pi, math.pi), far_r.uniform(1150, 1650)
@@ -2453,7 +2502,10 @@ kit.FONT = None
 if any(len(set(f)) < 3 for m in (shell, field, city) for f in m.f):
     raise SystemExit("찌그러진 면이 있다")
 shell.shade_depth = 0.72
-made = [m.build() for m in (shell, field, city)]
+# 밤 불빛 (밤에만 불러온다)
+night = nightlights.build("SM_Daegu_Night", kit.COL, city, {"dgwin": 0.26, "dgglassd": 0.34}, ("dgshop",), {"dgsign1": "nlsignr", "dgsign2": "nlsignb", "dgsign3": "nlsigny"},
+                         roads=[(r["p"], r["w"]) for r in ROADS], land=height)
+made = [m.build() for m in (shell, field, city, night)]
 me = made[0].data                                           # 벽화 면만 사진 한 장이 꼭 맞게 편다
 for f in me.polygons:
     if f.material_index == shell.slots.index("dgmural"):

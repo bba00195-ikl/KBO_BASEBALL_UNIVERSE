@@ -1,0 +1,1049 @@
+{
+ "_doc": "구단·연도별 유니폼 대표 색. 카드 배경·띠는 카드 연도의 이 색을 쓴다(build_cards.py team_colors). color=대표 팀 색, accent=글자·테두리용 보조색. 근거는 각 구간 source(나무위키 구단 유니폼 문서), '추정'은 note 에 표시.",
+ "teams": {
+  "kbo:team_mbc": [
+   {
+    "years": [
+     1982,
+     1982
+    ],
+    "color": "#1D4FA0",
+    "accent": "#F2C200",
+    "note": "홈 흰 바탕에 파란 소매·파란 모자(흰 SM 마크), 원정은 위아래 파랑에 노란 소매줄·노란 모자 마크",
+    "source": "https://namu.wiki/w/LG%20트윈스/유니폼"
+   },
+   {
+    "years": [
+     1983,
+     1983
+    ],
+    "color": "#1D4FA0",
+    "accent": "#FFFFFF",
+    "note": "원정 파란 바탕에 흰 소매, 모자 SM 마크 흰색으로, 가슴 SEOUL 아치·청룡",
+    "source": "https://namu.wiki/w/LG%20트윈스/유니폼"
+   },
+   {
+    "years": [
+     1984,
+     1985
+    ],
+    "color": "#1D4FA0",
+    "accent": "#F2C200",
+    "note": "노랑 보조색 도입, 가슴에 파랑·노랑 굵은 띠, 모자 마크 노랑, 원정 위아래 파랑",
+    "source": "https://namu.wiki/w/LG%20트윈스/유니폼"
+   },
+   {
+    "years": [
+     1986,
+     1989
+    ],
+    "color": "#1D4FA0",
+    "accent": "#F2C200",
+    "note": "1984년 디자인에 MBC 새 CI 반영(청룡 글씨체·구단 로고·모자 마크 변경), 파랑·노랑 유지",
+    "source": "https://namu.wiki/w/LG%20트윈스/유니폼"
+   }
+  ],
+  "kbo:team_lotte": [
+   {
+    "years": [
+     1982,
+     1984
+    ],
+    "color": "#5DA9DD",
+    "accent": "#D7282F",
+    "note": "홈 흰 바탕 가슴 Giants 글자(우승 유니폼), 원정 하늘색 '스머프' 유니폼에 빨간 LOTTE 글자, 남색 모자·선",
+    "source": "https://namu.wiki/w/롯데%20자이언츠/유니폼"
+   },
+   {
+    "years": [
+     1985,
+     1992
+    ],
+    "color": "#5DA9DD",
+    "accent": "#D7282F",
+    "note": "홈 가슴 글자가 LOTTE 로 돌아옴, 하늘색 원정·빨강 글자·남색 선 유지",
+    "source": "https://namu.wiki/w/롯데%20자이언츠/유니폼"
+   },
+   {
+    "years": [
+     1993,
+     1995
+    ],
+    "color": "#5DA9DD",
+    "accent": "#D7282F",
+    "note": "디자인 그대로 V넥으로 바뀌고 LOTTE 로고가 아치형 새 글씨체로, 하늘색 원정 유지",
+    "source": "https://namu.wiki/w/롯데%20자이언츠/유니폼"
+   },
+   {
+    "years": [
+     1996,
+     2000
+    ],
+    "color": "#1A1A1A",
+    "accent": "#9A9A9A",
+    "note": "치바 롯데풍 흰색·검정 줄무늬 홈, 원정은 회색 바탕에 검은 LOTTE",
+    "source": "https://namu.wiki/w/롯데%20자이언츠/유니폼"
+   },
+   {
+    "years": [
+     2001,
+     2002
+    ],
+    "color": "#1A1A1A",
+    "accent": "#9A9A9A",
+    "note": "홈 흰색·검정 줄무늬 그대로, 원정이 검은 바탕에 흰 LOTTE 로 바뀜",
+    "source": "https://namu.wiki/w/롯데%20자이언츠/유니폼"
+   },
+   {
+    "years": [
+     2003,
+     2003
+    ],
+    "color": "#1A1A1A",
+    "accent": "#F26A21",
+    "note": "단추형으로 바뀌고 홈 가슴에 검은 바탕·주황 테두리 필기체 Giants, 팀 색 검정·주황 시작",
+    "source": "https://namu.wiki/w/롯데%20자이언츠/유니폼"
+   },
+   {
+    "years": [
+     2004,
+     2008
+    ],
+    "color": "#1A1A1A",
+    "accent": "#F26A21",
+    "note": "홈 검정 Giants·주황 테두리 유지, 원정 가슴에 큰 G, 등번호 주황 바탕",
+    "source": "https://namu.wiki/w/롯데%20자이언츠/유니폼"
+   },
+   {
+    "years": [
+     2009,
+     2017
+    ],
+    "color": "#1A1A1A",
+    "accent": "#F26A21",
+    "note": "홈 왼쪽 가슴 작은 LOTTE 추가·모자챙 주황 테두리, 원정 GIANTS 고딕체·주황 라인",
+    "source": "https://namu.wiki/w/롯데%20자이언츠/유니폼"
+   },
+   {
+    "years": [
+     2018,
+     2022
+    ],
+    "color": "#041E42",
+    "accent": "#D00F31",
+    "note": "그룹 CI 교체로 남색·빨강, 민무늬 홈에 빨간 Giants, 원정 남색 상의, 남색 언더셔츠",
+    "source": "https://namu.wiki/w/롯데%20자이언츠/유니폼"
+   },
+   {
+    "years": [
+     2023,
+     2027
+    ],
+    "color": "#0B2450",
+    "accent": "#D00F31",
+    "note": "새 CI, 홈은 아이보리 바탕, 원정 남색 그대로, 오른팔 갈매기 무늬 비대칭 디자인",
+    "source": "https://namu.wiki/w/롯데%20자이언츠/유니폼"
+   }
+  ],
+  "kbo:team_haitai": [
+   {
+    "years": [
+     1982,
+     1985
+    ],
+    "color": "#C8102E",
+    "accent": "#1A1A1A",
+    "note": "홈 흰 바탕에 주황·빨강 줄무늬와 '해태' 글자, 원정 빨간 상의에 검은 바지(검빨), 검은 모자",
+    "source": "https://namu.wiki/w/KIA%20타이거즈/유니폼"
+   },
+   {
+    "years": [
+     1986,
+     1995
+    ],
+    "color": "#C8102E",
+    "accent": "#1A1A1A",
+    "note": "해태 CI 변경으로 로고만 수정한 상징적 검빨 유니폼(우승 유니폼)",
+    "source": "https://namu.wiki/w/KIA%20타이거즈/유니폼"
+   },
+   {
+    "years": [
+     1996,
+     2001
+    ],
+    "color": "#C8102E",
+    "accent": "#1A1A1A",
+    "note": "홈 가슴 필기체 Tigers, 원정 고딕체 HAITAI, 빨강·검정 유지",
+    "source": "https://namu.wiki/w/KIA%20타이거즈/유니폼"
+   }
+  ],
+  "kbo:team_ob": [
+   {
+    "years": [
+     1982,
+     1982
+    ],
+    "color": "#13294B",
+    "accent": "#C8102E",
+    "note": "원년 단추형, 전기 가슴 OB → 후기 OB BEARS, 남색·흰색·빨강 조합(원년 우승 유니폼)",
+    "source": "https://namu.wiki/w/두산%20베어스/유니폼"
+   },
+   {
+    "years": [
+     1983,
+     1998
+    ],
+    "color": "#13294B",
+    "accent": "#C8102E",
+    "note": "V넥으로 바뀐 것 말고는 후기 유니폼 그대로, 남색·빨강 OB BEARS(1995 우승)",
+    "source": "https://namu.wiki/w/두산%20베어스/유니폼"
+   }
+  ],
+  "kbo:team_sammi": [
+   {
+    "years": [
+     1982,
+     1982
+    ],
+    "color": "#1E2C5C",
+    "accent": "#D22630",
+    "note": "홈 흰 바탕에 남색·빨강·초록 보조색, 별 모양 S 로고, 원정 위아래 회색에 한글 슈퍼스타즈",
+    "source": "https://namu.wiki/w/현대%20유니콘스/유니폼"
+   },
+   {
+    "years": [
+     1983,
+     1983
+    ],
+    "color": "#1E2C5C",
+    "accent": "#D22630",
+    "note": "홈 남색·빨강 번개 모양 슈퍼스타즈 글자, 원정 파란 바탕에 빨강·노랑·초록 소매",
+    "source": "https://namu.wiki/w/현대%20유니콘스/유니폼"
+   },
+   {
+    "years": [
+     1984,
+     1985
+    ],
+    "color": "#1E2C5C",
+    "accent": "#D22630",
+    "note": "홈 남색·빨강 유지, 원정 하늘색 바탕에 빨간 언더셔츠·빨강·흰색·남색 3색선",
+    "source": "https://namu.wiki/w/현대%20유니콘스/유니폼"
+   }
+  ],
+  "kbo:team_samsung": [
+   {
+    "years": [
+     1982,
+     1982
+    ],
+    "color": "#1F56A8",
+    "accent": "#D0202E",
+    "note": "파랑 계열과 빨강 계열 유니폼을 함께 씀, 모자 파랑/빨강, 후기 홈은 빨간 소매줄·모자",
+    "source": "https://namu.wiki/w/삼성%20라이온즈/유니폼"
+   },
+   {
+    "years": [
+     1983,
+     1983
+    ],
+    "color": "#2C6FC2",
+    "accent": "#D0202E",
+    "note": "파랑을 메인으로, 홈 가슴 DAEGU·파란 모자, 원정 위아래 파랑, 헬멧 빨강/파랑",
+    "source": "https://namu.wiki/w/삼성%20라이온즈/유니폼"
+   },
+   {
+    "years": [
+     1984,
+     1988
+    ],
+    "color": "#3A87CF",
+    "accent": "#F3C300",
+    "note": "파랑·노랑 위주, 원정 위아래 하늘색에 가까운 파랑, 빨강 사라짐(우승 유니폼)",
+    "source": "https://namu.wiki/w/삼성%20라이온즈/유니폼"
+   },
+   {
+    "years": [
+     1989,
+     1994
+    ],
+    "color": "#3A87CF",
+    "accent": "#F3C300",
+    "note": "디자인 그대로, 모자 SL 로고·가슴 글자를 한글 삼성 필체로 변경",
+    "source": "https://namu.wiki/w/삼성%20라이온즈/유니폼"
+   },
+   {
+    "years": [
+     1995,
+     2007
+    ],
+    "color": "#0A5BB5",
+    "accent": "#A7A9AC",
+    "note": "홈 회색 줄무늬 부활·가슴 LIONS·모자 S 로고, 파랑 메인",
+    "source": "https://namu.wiki/w/삼성%20라이온즈/유니폼"
+   },
+   {
+    "years": [
+     2008,
+     2015
+    ],
+    "color": "#074CA1",
+    "accent": "#C0C0C0",
+    "note": "굵은 줄무늬, 모자 SL 복귀, 파랑·흰색·회색·남색 조합(4연속 우승)",
+    "source": "https://namu.wiki/w/삼성%20라이온즈/유니폼"
+   },
+   {
+    "years": [
+     2016,
+     2023
+    ],
+    "color": "#074CA1",
+    "accent": "#E03A3E",
+    "note": "줄무늬 없앤 민무늬, 소매·깃에 빨간 테두리(일명 맛살) 33년 만에 부활",
+    "source": "https://namu.wiki/w/삼성%20라이온즈/유니폼"
+   },
+   {
+    "years": [
+     2024,
+     2027
+    ],
+    "color": "#074CA1",
+    "accent": "#FFFFFF",
+    "note": "빨간 선을 빼고 파랑·흰색 위주로 복귀",
+    "source": "https://namu.wiki/w/삼성%20라이온즈/유니폼"
+   }
+  ],
+  "kbo:team_chungbo": [
+   {
+    "years": [
+     1985,
+     1985
+    ],
+    "color": "#D52B2B",
+    "accent": "#1E2D5E",
+    "note": "원정 빨간 바탕에 흰 어깨선, 홈 흰 바탕에 빨간 어깨선, 청보 글자 남색",
+    "source": "https://namu.wiki/w/현대%20유니콘스/유니폼"
+   },
+   {
+    "years": [
+     1986,
+     1986
+    ],
+    "color": "#D52B2B",
+    "accent": "#2850A8",
+    "note": "가슴에 빨강·흰색 세로 줄무늬(아틀레티코풍), 빨간 모자, 파란 '청보'/'핀토스' 글자 두 가지",
+    "source": "https://namu.wiki/w/현대%20유니콘스/유니폼"
+   },
+   {
+    "years": [
+     1987,
+     1987
+    ],
+    "color": "#D52B2B",
+    "accent": "#1E2D5E",
+    "note": "1986년 바탕 그대로 홈·원정 모두 '청보' 글자만, 빨간 모자·빨강 줄무늬",
+    "source": "https://namu.wiki/w/현대%20유니콘스/유니폼"
+   }
+  ],
+  "kbo:team_binggrae": [
+   {
+    "years": [
+     1986,
+     1993
+    ],
+    "color": "#F37321",
+    "accent": "#1E2A4A",
+    "note": "홈 흰 바탕 주황 줄무늬, 원정 위아래 주황 바탕 흰 줄무늬, 남색에 가까운 짙은 언더셔츠·등번호(초반 모자·헬멧은 주황, 이후 검정)",
+    "source": "https://namu.wiki/w/한화%20이글스/유니폼"
+   }
+  ],
+  "kbo:team_pacific": [
+   {
+    "years": [
+     1988,
+     1988
+    ],
+    "color": "#1F1F1F",
+    "accent": "#00873E",
+    "note": "원정 검은 바탕에 초록 보조색, 홈 흰 바탕, 가슴 '태평양' 빨간 글자",
+    "source": "https://namu.wiki/w/현대%20유니콘스/유니폼"
+   },
+   {
+    "years": [
+     1989,
+     1993
+    ],
+    "color": "#0A7D3B",
+    "accent": "#F5C400",
+    "note": "녹색 바탕에 노랑 보조색, 가슴 한자 太平洋(1993은 글씨체만 변경)",
+    "source": "https://namu.wiki/w/현대%20유니콘스/유니폼"
+   },
+   {
+    "years": [
+     1994,
+     1995
+    ],
+    "color": "#D3202F",
+    "accent": "#1F4FA3",
+    "note": "빨강·파랑 원색, 홈 흰색·원정 회색 바탕, 빨간 모자와 빨간 '태평양' 글자",
+    "source": "https://namu.wiki/w/현대%20유니콘스/유니폼"
+   }
+  ],
+  "kbo:team_lg": [
+   {
+    "years": [
+     1990,
+     1993
+    ],
+    "color": "#1A1A1A",
+    "accent": "#C30452",
+    "note": "양키스풍 검은 줄무늬 홈·검은 원정, V넥, 모자챙 검정",
+    "source": "https://namu.wiki/w/LG%20트윈스/유니폼"
+   },
+   {
+    "years": [
+     1994,
+     2001
+    ],
+    "color": "#1A1A1A",
+    "accent": "#C30452",
+    "note": "디자인 그대로 모자챙만 빨강으로, 검정·빨강 모자 조합 정착",
+    "source": "https://namu.wiki/w/LG%20트윈스/유니폼"
+   },
+   {
+    "years": [
+     2002,
+     2003
+    ],
+    "color": "#1A1A1A",
+    "accent": "#C30452",
+    "note": "V넥에서 단추형으로, 어깨·다리 줄 축소, 검은 줄무늬·검은 원정",
+    "source": "https://namu.wiki/w/LG%20트윈스/유니폼"
+   },
+   {
+    "years": [
+     2004,
+     2004
+    ],
+    "color": "#1A1A1A",
+    "accent": "#C30452",
+    "note": "민소매형 유니폼 위에 언더셔츠를 입는 형태(2005년 4월까지)",
+    "source": "https://namu.wiki/w/LG%20트윈스/유니폼"
+   },
+   {
+    "years": [
+     2005,
+     2005
+    ],
+    "color": "#1A1A1A",
+    "accent": "#C30452",
+    "note": "4월 이후 2002~2003 단추형 유니폼으로 복귀",
+    "source": "https://namu.wiki/w/LG%20트윈스/유니폼"
+   },
+   {
+    "years": [
+     2006,
+     2007
+    ],
+    "color": "#1A1A1A",
+    "accent": "#E5007E",
+    "note": "새 로고, 빨강을 LG그룹 CI 핫핑크로 바꾼 일명 핫핑크 유니폼",
+    "source": "https://namu.wiki/w/LG%20트윈스/유니폼"
+   },
+   {
+    "years": [
+     2008,
+     2010
+    ],
+    "color": "#1A1A1A",
+    "accent": "#C30452",
+    "note": "핫핑크 대신 빨강 복귀, 왼쪽 가슴 LG 마크, 검은 원정",
+    "source": "https://namu.wiki/w/LG%20트윈스/유니폼"
+   },
+   {
+    "years": [
+     2011,
+     2016
+    ],
+    "color": "#1A1A1A",
+    "accent": "#C30452",
+    "note": "2011년 8월부터 원정이 회색 바탕으로, 홈 검은 줄무늬 유지",
+    "source": "https://namu.wiki/w/LG%20트윈스/유니폼"
+   },
+   {
+    "years": [
+     2017,
+     2018
+    ],
+    "color": "#1A1A1A",
+    "accent": "#C30452",
+    "note": "새 엠블럼·각진 글씨체·LG스마트체 번호, 원정은 회색",
+    "source": "https://namu.wiki/w/LG%20트윈스/유니폼"
+   },
+   {
+    "years": [
+     2019,
+     2027
+    ],
+    "color": "#1A1A1A",
+    "accent": "#C30452",
+    "note": "검은 원정 유니폼 부활, 홈 검은 줄무늬(2020부터 번호 은색 테두리)",
+    "source": "https://namu.wiki/w/LG%20트윈스/유니폼"
+   }
+  ],
+  "kbo:team_ssangbangwool": [
+   {
+    "years": [
+     1991,
+     1995
+    ],
+    "color": "#FDB827",
+    "accent": "#1A1A1A",
+    "note": "피츠버그풍 검정·노랑, 가슴 Raiders, 노란 모자챙(한신풍)",
+    "source": "https://namu.wiki/w/쌍방울%20레이더스/유니폼"
+   },
+   {
+    "years": [
+     1996,
+     1999
+    ],
+    "color": "#1A1A1A",
+    "accent": "#FDB827",
+    "note": "노랑 비율 축소, 소매·바지 줄의 검정·노랑 위치 바뀜, 가슴에 큰 '쌍방울'(1997부터 둥근 번호)",
+    "source": "https://namu.wiki/w/쌍방울%20레이더스/유니폼"
+   }
+  ],
+  "kbo:team_hanwha": [
+   {
+    "years": [
+     1994,
+     1996
+    ],
+    "color": "#F04E23",
+    "accent": "#1A1A1A",
+    "note": "팀명 변경으로 급조, 가슴 '한화', 빙그레 주황에 가까운 색(추정)",
+    "source": "https://namu.wiki/w/한화%20이글스/유니폼"
+   },
+   {
+    "years": [
+     1997,
+     1998
+    ],
+    "color": "#D7192D",
+    "accent": "#1A1A1A",
+    "note": "가슴 HANWHA, 전체 색을 강렬한 빨강으로, 홈 등번호 빨강(보조색 검정은 추정)",
+    "source": "https://namu.wiki/w/한화%20이글스/유니폼"
+   },
+   {
+    "years": [
+     1999,
+     2002
+    ],
+    "color": "#D7192D",
+    "accent": "#1A1A1A",
+    "note": "빨강 바탕에 목·소매 검은 포인트, 독수리 E 워드마크(1999 우승 유니폼)",
+    "source": "https://namu.wiki/w/한화%20이글스/유니폼"
+   },
+   {
+    "years": [
+     2003,
+     2004
+    ],
+    "color": "#D7192D",
+    "accent": "#1A1A1A",
+    "note": "처음 단추형, KIA·SK와 비슷한 디자인, 빨강 메인(보조색 검정은 추정)",
+    "source": "https://namu.wiki/w/한화%20이글스/유니폼"
+   },
+   {
+    "years": [
+     2005,
+     2006
+    ],
+    "color": "#D7192D",
+    "accent": "#1A1A1A",
+    "note": "빨간 줄무늬 홈, 히로시마 카프풍, 2006 모자 로고 E(보조색 검정은 추정)",
+    "source": "https://namu.wiki/w/한화%20이글스/유니폼"
+   },
+   {
+    "years": [
+     2007,
+     2014
+    ],
+    "color": "#FF6600",
+    "accent": "#1A1A1A",
+    "note": "그룹 CI 변경으로 빙그레 시절 주황·검정으로 회귀, 2014 모자 주황→검정",
+    "source": "https://namu.wiki/w/한화%20이글스/유니폼"
+   },
+   {
+    "years": [
+     2015,
+     2024
+    ],
+    "color": "#FF6600",
+    "accent": "#1A1A1A",
+    "note": "홈 흰 바탕 검은 Eagles, 주말 홈 주황 상의, 원정 회색(2023부터 회색 줄무늬)",
+    "source": "https://namu.wiki/w/한화%20이글스/유니폼"
+   },
+   {
+    "years": [
+     2025,
+     2027
+    ],
+    "color": "#FF6600",
+    "accent": "#0B1F3F",
+    "note": "라인을 없앤 단순한 디자인, 원정이 짙은 회색에서 남색으로, 아치형 워드마크",
+    "source": "https://namu.wiki/w/한화%20이글스/유니폼"
+   }
+  ],
+  "kbo:team_hyundai": [
+   {
+    "years": [
+     1996,
+     2007
+    ],
+    "color": "#1A1A1A",
+    "accent": "#F5C518",
+    "note": "검정·노랑·녹색 Y자 유니폼, 홈 흰 바탕 검은 Unicorns·노랑 테두리, 원정 검은 바탕, 검은 모자·녹색 언더셔츠(우승 4회)",
+    "source": "https://namu.wiki/w/현대%20유니콘스/유니폼"
+   }
+  ],
+  "kbo:team_doosan": [
+   {
+    "years": [
+     1999,
+     2001
+    ],
+    "color": "#13294B",
+    "accent": "#F6BE00",
+    "note": "흰색·남색·노랑, 가슴 반달가슴곰 V 무늬와 노란 BEARS(2001 우승)",
+    "source": "https://namu.wiki/w/두산%20베어스/유니폼"
+   },
+   {
+    "years": [
+     2002,
+     2009
+    ],
+    "color": "#13294B",
+    "accent": "#F6BE00",
+    "note": "단추형으로, 가슴 V 무늬 축소, 남색·노랑 유지",
+    "source": "https://namu.wiki/w/두산%20베어스/유니폼"
+   },
+   {
+    "years": [
+     2010,
+     2024
+    ],
+    "color": "#13294B",
+    "accent": "#C8102E",
+    "note": "OB 시절 남색·빨강 조합으로 복귀, 홈 흰 바탕 빨간 BEARS(우승 유니폼)",
+    "source": "https://namu.wiki/w/두산%20베어스/유니폼"
+   },
+   {
+    "years": [
+     2025,
+     2027
+    ],
+    "color": "#13294B",
+    "accent": "#C8102E",
+    "note": "아디다스·새 BI, 옆구리 삼선, 홈 번호 남색 바탕·빨강 테두리",
+    "source": "https://namu.wiki/w/두산%20베어스/유니폼"
+   }
+  ],
+  "kbo:team_sk": [
+   {
+    "years": [
+     2000,
+     2001
+    ],
+    "color": "#1F5BB5",
+    "accent": "#14234B",
+    "note": "창단 V넥 파란 줄무늬(2000.6.18까지) → 단추형 파란 Wyverns 글자",
+    "source": "https://namu.wiki/w/SK%20와이번스/유니폼"
+   },
+   {
+    "years": [
+     2002,
+     2003
+    ],
+    "color": "#213B8F",
+    "accent": "#E0313F",
+    "note": "일명 주유소 유니폼, 가슴·모자에 큰 빨간 SK와 남색 Wyverns, 원정 남색 상의",
+    "source": "https://namu.wiki/w/SK%20와이번스/유니폼"
+   },
+   {
+    "years": [
+     2004,
+     2005
+    ],
+    "color": "#1F5BB5",
+    "accent": "#14234B",
+    "note": "2000~2001 파란 Wyverns 유니폼에 SK 로고를 붙인 형태, 남색 헬멧",
+    "source": "https://namu.wiki/w/SK%20와이번스/유니폼"
+   },
+   {
+    "years": [
+     2006,
+     2013
+    ],
+    "color": "#D7141A",
+    "accent": "#1A1A1A",
+    "note": "그룹 CI 변경으로 빨강·주황·검정, 원정 빨간 상의, 검은 모자(왕조 유니폼)",
+    "source": "https://namu.wiki/w/SK%20와이번스/유니폼"
+   },
+   {
+    "years": [
+     2014,
+     2014
+    ],
+    "color": "#B5121B",
+    "accent": "#1A1A1A",
+    "note": "행복날개 로고 빠지고 원정 빨강이 더 짙어짐",
+    "source": "https://namu.wiki/w/SK%20와이번스/유니폼"
+   },
+   {
+    "years": [
+     2015,
+     2019
+    ],
+    "color": "#CE0E2D",
+    "accent": "#1A1A1A",
+    "note": "라인 없앤 홈, 원정 회색, 모자 빨강으로(2018 우승 유니폼)",
+    "source": "https://namu.wiki/w/SK%20와이번스/유니폼"
+   },
+   {
+    "years": [
+     2020,
+     2020
+    ],
+    "color": "#CE0E2D",
+    "accent": "#1A1A1A",
+    "note": "20주년 새 워드마크·모자 로고, 주말 원정 빨간 유니폼+검은 모자",
+    "source": "https://namu.wiki/w/SK%20와이번스/유니폼"
+   }
+  ],
+  "kbo:team_kia": [
+   {
+    "years": [
+     2001,
+     2003
+    ],
+    "color": "#D2232A",
+    "accent": "#1A1A1A",
+    "note": "홈 빨강 바탕·흰 테두리 TIGERS, 빨간 모자, 원정 옅은 회색에 큰 KIA",
+    "source": "https://namu.wiki/w/KIA%20타이거즈/유니폼"
+   },
+   {
+    "years": [
+     2004,
+     2004
+    ],
+    "color": "#D2232A",
+    "accent": "#1A1A1A",
+    "note": "원정 회색을 더 진하게(1년 만에 교체), 모자 새 K 마크",
+    "source": "https://namu.wiki/w/KIA%20타이거즈/유니폼"
+   },
+   {
+    "years": [
+     2005,
+     2009
+    ],
+    "color": "#D2232A",
+    "accent": "#1A1A1A",
+    "note": "빨간 원정 상의 부활·바지 검은 줄무늬, 2007부터 T 모자·검은 등번호(2009 우승)",
+    "source": "https://namu.wiki/w/KIA%20타이거즈/유니폼"
+   },
+   {
+    "years": [
+     2010,
+     2011
+    ],
+    "color": "#D2232A",
+    "accent": "#1C2A4A",
+    "note": "원정 빨강·홈 흰색, 모자 T 로고 짙은 파랑 바탕",
+    "source": "https://namu.wiki/w/KIA%20타이거즈/유니폼"
+   },
+   {
+    "years": [
+     2012,
+     2016
+    ],
+    "color": "#C8102E",
+    "accent": "#1C2A4A",
+    "note": "U넥 단추형, 빨강 더 진해짐, 번호 빨강 바탕·감색 테두리",
+    "source": "https://namu.wiki/w/KIA%20타이거즈/유니폼"
+   },
+   {
+    "years": [
+     2017,
+     2020
+    ],
+    "color": "#E03A3E",
+    "accent": "#1C2A4A",
+    "note": "새 로고, 빨강 옅어지고 검정 완전히 빠짐, 등 V 무늬(2017 우승)",
+    "source": "https://namu.wiki/w/KIA%20타이거즈/유니폼"
+   },
+   {
+    "years": [
+     2021,
+     2027
+    ],
+    "color": "#EA0029",
+    "accent": "#06141F",
+    "note": "기아 새 CI, 라이브 레드+미드나잇 블랙(아주 어두운 남색) 원정",
+    "source": "https://namu.wiki/w/KIA%20타이거즈/유니폼"
+   }
+  ],
+  "kbo:team_heroes": [
+   {
+    "years": [
+     2008,
+     2008
+    ],
+    "color": "#7A0019",
+    "accent": "#A0A0A0",
+    "note": "우리 히어로즈, 원정 버건디 상의·회색 하의, 홈 흰색(보조색 회색은 추정), 8월부터 연습복",
+    "source": "https://namu.wiki/w/키움%20히어로즈/유니폼"
+   },
+   {
+    "years": [
+     2009,
+     2009
+    ],
+    "color": "#6E0F2A",
+    "accent": "#D4A537",
+    "note": "히어로즈 새 유니폼, 독특한 버건디 색감, 옆구리 노란 선",
+    "source": "https://namu.wiki/w/키움%20히어로즈/유니폼"
+   }
+  ],
+  "kbo:team_nexen": [
+   {
+    "years": [
+     2010,
+     2011
+    ],
+    "color": "#8E1A2B",
+    "accent": "#D4A537",
+    "note": "색감이 더 붉어짐, 가슴 Nexen, 옆구리 노란 선",
+    "source": "https://namu.wiki/w/키움%20히어로즈/유니폼"
+   },
+   {
+    "years": [
+     2012,
+     2012
+    ],
+    "color": "#7A0F25",
+    "accent": "#B5B5B5",
+    "note": "Y선 복귀, 노란 선을 은색 선으로",
+    "source": "https://namu.wiki/w/키움%20히어로즈/유니폼"
+   },
+   {
+    "years": [
+     2013,
+     2014
+    ],
+    "color": "#820024",
+    "accent": "#FFFFFF",
+    "note": "나이키, 실버 빼고 버건디·흰색만, 와인색 밝아짐",
+    "source": "https://namu.wiki/w/키움%20히어로즈/유니폼"
+   },
+   {
+    "years": [
+     2015,
+     2017
+    ],
+    "color": "#820024",
+    "accent": "#C9A04B",
+    "note": "겨드랑이 라인 금색, 버건디·금색",
+    "source": "https://namu.wiki/w/키움%20히어로즈/유니폼"
+   },
+   {
+    "years": [
+     2018,
+     2018
+    ],
+    "color": "#5E0B1E",
+    "accent": "#FFFFFF",
+    "note": "버건디 더 진해지고 금색 라인 제거",
+    "source": "https://namu.wiki/w/키움%20히어로즈/유니폼"
+   }
+  ],
+  "kbo:team_nc": [
+   {
+    "years": [
+     2011,
+     2011
+    ],
+    "color": "#0A1F44",
+    "accent": "#3BB2B8",
+    "note": "창단 임시 유니폼, 홈 흰 바탕 짙은 초록 라인, 원정 남색에 청록 라인",
+    "source": "https://namu.wiki/w/NC%20다이노스/유니폼"
+   },
+   {
+    "years": [
+     2012,
+     2015
+    ],
+    "color": "#071D49",
+    "accent": "#B8945F",
+    "note": "남색+마린블루 라인, 바지 뿔 모양, 엠블럼 금색(보조색 금색은 추정)",
+    "source": "https://namu.wiki/w/NC%20다이노스/유니폼"
+   },
+   {
+    "years": [
+     2016,
+     2018
+    ],
+    "color": "#071D49",
+    "accent": "#B8945F",
+    "note": "카미스타, 남색 메인·금색 주말 얼트",
+    "source": "https://namu.wiki/w/NC%20다이노스/유니폼"
+   },
+   {
+    "years": [
+     2019,
+     2020
+    ],
+    "color": "#071D49",
+    "accent": "#B8945F",
+    "note": "새 엠블럼, Y선·바지 뿔 제거, 흰 하의 통일, 원정 상의 더 어두워짐(2020 우승)",
+    "source": "https://namu.wiki/w/NC%20다이노스/유니폼"
+   },
+   {
+    "years": [
+     2021,
+     2021
+    ],
+    "color": "#071D49",
+    "accent": "#B8945F",
+    "note": "V-EXX, 디자인 유지",
+    "source": "https://namu.wiki/w/NC%20다이노스/유니폼"
+   },
+   {
+    "years": [
+     2022,
+     2024
+    ],
+    "color": "#071D49",
+    "accent": "#B8945F",
+    "note": "데상트, 디자인 유지",
+    "source": "https://namu.wiki/w/NC%20다이노스/유니폼"
+   },
+   {
+    "years": [
+     2025,
+     2027
+    ],
+    "color": "#071D49",
+    "accent": "#B8945F",
+    "note": "리복, 디자인 유지(2027은 이어 씀)",
+    "source": "https://namu.wiki/w/NC%20다이노스/유니폼"
+   }
+  ],
+  "kbo:team_kt": [
+   {
+    "years": [
+     2013,
+     2013
+    ],
+    "color": "#1A1A1A",
+    "accent": "#EC1C24",
+    "note": "창단식 유니폼, 원정 검은 바탕에 빨간 Y선",
+    "source": "https://namu.wiki/w/kt%20wiz/유니폼"
+   },
+   {
+    "years": [
+     2014,
+     2016
+    ],
+    "color": "#1A1A1A",
+    "accent": "#EC1C24",
+    "note": "홈 흰색·원정 검정, 빨강 포인트, 홈·원정 모자 엠블럼 다름",
+    "source": "https://namu.wiki/w/kt%20wiz/유니폼"
+   },
+   {
+    "years": [
+     2017,
+     2019
+    ],
+    "color": "#1A1A1A",
+    "accent": "#EC1C24",
+    "note": "Y라인 제거·허리 라인, 원정 포인트색 흰색, 빨간 파이핑 모자로 통일",
+    "source": "https://namu.wiki/w/kt%20wiz/유니폼"
+   },
+   {
+    "years": [
+     2020,
+     2020
+    ],
+    "color": "#1A1A1A",
+    "accent": "#EC1C24",
+    "note": "KT 브랜드 레드·블랙 기본 새 유니폼, 수원 화성 모티브 워드마크",
+    "source": "https://namu.wiki/w/kt%20wiz/유니폼"
+   },
+   {
+    "years": [
+     2021,
+     2023
+    ],
+    "color": "#1A1A1A",
+    "accent": "#EC1C24",
+    "note": "뉴발란스, 원정 소매 빨강+흰 무늬, 홈 소매 검정+빨강 무늬(2021 우승)",
+    "source": "https://namu.wiki/w/kt%20wiz/유니폼"
+   },
+   {
+    "years": [
+     2024,
+     2027
+    ],
+    "color": "#1A1A1A",
+    "accent": "#EC1C24",
+    "note": "번호 테두리 빨강→검정, 2026 모자챙 무채색",
+    "source": "https://namu.wiki/w/kt%20wiz/유니폼"
+   }
+  ],
+  "kbo:team_kiwoom": [
+   {
+    "years": [
+     2019,
+     2024
+    ],
+    "color": "#6A0F35",
+    "accent": "#C9A04B",
+    "note": "2018 디자인에 모자 K, 보라색에 가까운 버건디, 보조색 금색",
+    "source": "https://namu.wiki/w/키움%20히어로즈/유니폼"
+   },
+   {
+    "years": [
+     2025,
+     2027
+    ],
+    "color": "#6A0F35",
+    "accent": "#E6007E",
+    "note": "보조색을 금색에서 키움증권 핑크로, 로고·번호 테두리 핑크(2027은 이어 씀)",
+    "source": "https://namu.wiki/w/키움%20히어로즈/유니폼"
+   }
+  ],
+  "kbo:team_ssg": [
+   {
+    "years": [
+     2021,
+     2021
+    ],
+    "color": "#CE0E2D",
+    "accent": "#1A1A1A",
+    "note": "SK 구성 그대로 워드마크만 랜더스, 원정 빨간 상의+검은 모자",
+    "source": "https://namu.wiki/w/SSG%20랜더스/유니폼"
+   },
+   {
+    "years": [
+     2022,
+     2027
+    ],
+    "color": "#E1002B",
+    "accent": "#1A1A1A",
+    "note": "아치형 LANDERS, 원정 빨강 채도 높임, 검은 언더셔츠(2023부터 빨간 모자·헬멧)",
+    "source": "https://namu.wiki/w/SSG%20랜더스/유니폼"
+   }
+  ]
+ }
+}

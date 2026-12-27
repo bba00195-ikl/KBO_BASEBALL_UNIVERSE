@@ -20,7 +20,7 @@ TEST(Data_LoadPack, LoadsTestLeague)
     EXPECT_EQ(pack.teams.size(), 22u);
     EXPECT_EQ(pack.stadiums.size(), 22u);
     EXPECT_EQ(pack.players.size(), 769u);
-    EXPECT_EQ(pack.pitchTypes.size(), 14u);
+    EXPECT_EQ(pack.pitchTypes.size(), 17u); // KBO Prime 최종 구종 체계 (docs/02 §2.3)
     EXPECT_EQ(pack.leagues.size(), 2u);
     EXPECT_NE(pack.FindRuleSet("KBO_2026"), nullptr);
     EXPECT_NE(pack.FindRuleSet("KBO_FUTURES_2026"), nullptr);

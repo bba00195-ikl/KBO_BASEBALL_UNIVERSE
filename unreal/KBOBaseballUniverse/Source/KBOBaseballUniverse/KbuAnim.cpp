@@ -51,13 +51,16 @@ FKbuPose Mirror(const FKbuPose& P)
 	{
 		Out.Hand[I] = P.Hand[1 - I] * M;
 		Out.HandWeight[I] = P.HandWeight[1 - I];
+		Out.Palm[I] = P.Palm[1 - I] * M;
+		Out.PalmWeight[I] = P.PalmWeight[1 - I];
+		Out.Fingers[I] = P.Fingers[1 - I] * M;
 		Out.Foot[I] = P.Foot[1 - I] * M;
 		Out.Shoulder[I] = P.Shoulder[1 - I] * M;
 		Out.Elbow[I] = P.Elbow[1 - I] * M;
 		Out.Knee[I] = P.Knee[1 - I] * M;
 		Out.Ankle[I] = P.Ankle[1 - I] * M;
-		Out.Fingers[I] = P.Fingers[1 - I] * M;
-		Out.Palm[I] = P.Palm[1 - I] * M;
+		Out.HandAim[I] = P.HandAim[1 - I] * M;
+		Out.HandFace[I] = P.HandFace[1 - I] * M;
 		Out.Sole[I] = Flip(P.Sole[1 - I]);
 	}
 	return Out;
@@ -81,8 +84,8 @@ FKbuPose FKbuPose::Mix(const FKbuPose& A, const FKbuPose& B, double K)
 			Out.Elbow[I] = FMath::Lerp(A.Elbow[I], B.Elbow[I], K);
 			Out.Knee[I] = FMath::Lerp(A.Knee[I], B.Knee[I], K);
 			Out.Ankle[I] = FMath::Lerp(A.Ankle[I], B.Ankle[I], K);
-			Out.Fingers[I] = FMath::Lerp(A.Fingers[I], B.Fingers[I], K);
-			Out.Palm[I] = FMath::Lerp(A.Palm[I], B.Palm[I], K);
+			Out.HandAim[I] = FMath::Lerp(A.HandAim[I], B.HandAim[I], K);
+			Out.HandFace[I] = FMath::Lerp(A.HandFace[I], B.HandFace[I], K);
 			Out.Sole[I] = FQuat::Slerp(A.Sole[I], B.Sole[I], K);
 		}
 	}
@@ -96,6 +99,9 @@ FKbuPose FKbuPose::Mix(const FKbuPose& A, const FKbuPose& B, double K)
 	{
 		Out.Hand[I] = FMath::Lerp(A.Hand[I], B.Hand[I], K);
 		Out.HandWeight[I] = FMath::Lerp(A.HandWeight[I], B.HandWeight[I], K);
+		Out.Palm[I] = FMath::Lerp(A.Palm[I].GetSafeNormal() * A.PalmWeight[I], B.Palm[I].GetSafeNormal() * B.PalmWeight[I], K); // 방향만 쓴다
+		Out.PalmWeight[I] = FMath::Lerp(A.PalmWeight[I], B.PalmWeight[I], K);
+		Out.Fingers[I] = FMath::Lerp(A.Fingers[I], B.Fingers[I], K);
 		Out.Foot[I] = FMath::Lerp(A.Foot[I], B.Foot[I], K);
 	}
 	return Out;
@@ -406,8 +412,8 @@ FKbuPose FKbuPose::Pitching(double PitchClock, bool bLeftHanded, const FVector& 
 		P.Shoulder[I] = J[S[0]];
 		P.Elbow[I] = J[S[0]] + (J[S[1]] - J[S[0]]).GetSafeNormal() * 27.8;
 		P.Hand[I] = P.Elbow[I] + (J[S[2]] - J[S[1]]).GetSafeNormal() * 27.4;
-		P.Fingers[I] = ((J[S[2]] - J[S[1]]).GetSafeNormal() + J[I == 0 ? FoR : FoL] * 0.01).GetSafeNormal(); // 표에는 아래팔에서 꺾인 만큼 적혀 있다
-		P.Palm[I] = J[I == 0 ? FpR : FpL].GetSafeNormal();
+		P.HandAim[I] = ((J[S[2]] - J[S[1]]).GetSafeNormal() + J[I == 0 ? FoR : FoL] * 0.01).GetSafeNormal(); // 표에는 아래팔에서 꺾인 만큼 적혀 있다
+		P.HandFace[I] = J[I == 0 ? FpR : FpL].GetSafeNormal();
 		P.Knee[I] = J[S[3]];
 		P.Ankle[I] = J[S[4]];
 		P.Sole[I] = Shoe(J[S[3]], J[S[4]], J[S[5]]);
@@ -654,6 +660,7 @@ void FKbuAnimProxy::PreUpdate(UAnimInstance* Instance, float DeltaSeconds)
 {
 	FAnimSingleNodeInstanceProxy::PreUpdate(Instance, DeltaSeconds);
 	Pose = CastChecked<UKbuAnim>(Instance)->Pose;
+	Grip = CastChecked<UKbuAnim>(Instance)->Grip;
 }
 
 bool FKbuAnimProxy::Evaluate(FPoseContext& Output)
@@ -769,14 +776,18 @@ bool FKbuAnimProxy::Evaluate(FPoseContext& Output)
 		FTransform End = Space.GetComponentSpaceTransform(Limbs[L][2]);
 		FVector Target = Feet[I].GetLocation() + Pose.Foot[I];
 		FVector Pole = (Root.GetLocation() + Target) * 0.5 + FVector(Out * 12.0, 80.0, 0.0);
+		const bool bGrip = !bLeg && Grip.bValid;
+		const bool bReach = !bLeg && Pose.HandWeight[I] > 0.01;
+		const bool bTurn = !bLeg && Pose.PalmWeight[I] > 0.01 && !Pose.Palm[I].IsNearlyZero();
 		if (!bLeg)
 		{
-			if (Pose.HandWeight[I] <= 0.01)
+			if (!bReach && !(bGrip && (bTurn || Grip.GloveHand == I)))
 			{
 				continue;
 			}
 			Target = FMath::Lerp(End.GetLocation(), Pose.Hand[I], FMath::Min(Pose.HandWeight[I], 1.0));
-			Pole = (Root.GetLocation() + Target) * 0.5 + FVector(Out * 55.0, -30.0, -35.0);
+			const bool bUp = bGrip && bTurn && Pose.Fingers[I].Z > 0.0; // 손가락을 세울 땐 팔꿈치를 아래로
+			Pole = (Root.GetLocation() + Target) * 0.5 + (bUp ? FVector(Out * 12.0, 10.0, -80.0) : FVector(Out * 55.0, -30.0, -35.0));
 		}
 		if (Form > 0.0)
 		{
@@ -784,8 +795,49 @@ bool FKbuAnimProxy::Evaluate(FPoseContext& Output)
 			Pole = FMath::Lerp(Pole, bLeg ? Pose.Knee[I] : Pose.Elbow[I], Form);
 		}
 		const FQuat Wrist = Joint.GetRotation().Inverse() * End.GetRotation(); // 손목은 팔뚝을 따라간다
-		AnimationCore::SolveTwoBoneIK(Root, Joint, End, Pole, Target, false, 1.0, 1.0);
-		End.SetRotation(bLeg ? FQuat::Slerp(Feet[I].GetRotation(), Pose.Sole[I] * Straight(Limbs[L][2]), Form) : Joint.GetRotation() * Wrist);
+		const FTransform Root0 = Root, Joint0 = Joint, End0 = End;
+		FVector Aim = Target;
+		for (int32 Pass = 0; Pass < (bGrip && bReach ? 4 : 1); ++Pass)
+		{
+			Root = Root0;
+			Joint = Joint0;
+			End = End0;
+			if (bLeg || bReach)
+			{
+				AnimationCore::SolveTwoBoneIK(Root, Joint, End, Pole, Aim, false, 1.0, 1.0);
+			}
+			End.SetRotation(bLeg ? FQuat::Slerp(Feet[I].GetRotation(), Pose.Sole[I] * Straight(Limbs[L][2]), Form) : Joint.GetRotation() * Wrist);
+			if (!bGrip)
+			{
+				break;
+			}
+			if (bTurn) // 손바닥과 손가락을 원하는 쪽으로. 손목은 MaxBend 까지만 꺾는다
+			{
+				const FQuat Now = End.GetRotation();
+				const FVector Palm = Pose.Palm[I].GetSafeNormal();
+				const FVector From = Now.RotateVector(Grip.FingerInHand[I]);
+				const FVector To = FVector::VectorPlaneProject(Pose.Fingers[I], Palm).GetSafeNormal(UE_SMALL_NUMBER, From);
+				const FQuat Turn = FRotationMatrix::MakeFromXZ(To, Palm).ToQuat() * FRotationMatrix::MakeFromXZ(From, Now.RotateVector(Grip.PalmInHand[I])).ToQuat().Inverse();
+				const FQuat Swing = FQuat::FindBetweenNormals(From, To);
+				const FQuat Twist = Swing.Inverse() * Turn;
+				const double Bend = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(From | To, -1.0, 1.0)));
+				const FQuat Limited = FQuat::Slerp(FQuat::Identity, Swing, FMath::Min(1.0, FKbuGrip::MaxBend / FMath::Max(Bend, 0.001))) * Twist;
+				End.SetRotation(FQuat::Slerp(FQuat::Identity, Limited, FMath::Min(Pose.PalmWeight[I], 1.0)) * Now);
+			}
+			// 실제 손목이 팔뚝 끝에 붙어 있게 손 뼈를 옮긴다
+			const FVector Seen = Joint.TransformPosition(Grip.WristInLower[I]);
+			End.SetLocation(Seen - End.GetRotation().RotateVector(Grip.WristInHand[I]));
+			if (bReach) // 손 가운데가 목표에 오게 다시 겨눈다
+			{
+				const double W = FMath::Min(Pose.HandWeight[I], 1.0); // 무게가 작으면 동작의 손 자리에 가깝게
+				Aim += Target - FMath::Lerp(End.GetLocation(), End.TransformPosition(Grip.CenterInHand[I]), W);
+			}
+		}
+		if (bGrip && Grip.GloveHand == I)
+		{
+			End.SetScale3D(FVector(FKbuGrip::GloveHandSize));
+			End.SetLocation(Joint.TransformPosition(Grip.WristInLower[I]) - End.GetRotation().RotateVector(Grip.WristInHand[I]) * FKbuGrip::GloveHandSize);
+		}
 		Set(Limbs[L][0], Root);
 		Set(Limbs[L][1], Joint);
 		Set(Limbs[L][2], End);

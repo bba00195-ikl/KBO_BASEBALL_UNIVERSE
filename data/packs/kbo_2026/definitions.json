@@ -1,18 +1,21 @@
 {
  "pitchTypes": [
-  {"key": "FF", "nameKo": "포심 패스트볼", "veloRatio": 1.00, "breakXCm": -18, "breakZCm": 40, "staminaCost": 1.0, "isFastball": true},
-  {"key": "FT", "nameKo": "투심 패스트볼", "veloRatio": 0.985, "breakXCm": -35, "breakZCm": 25, "staminaCost": 1.0, "isFastball": true},
-  {"key": "SI", "nameKo": "싱커", "veloRatio": 0.98, "breakXCm": -38, "breakZCm": 15, "staminaCost": 1.0, "isFastball": true},
-  {"key": "FC", "nameKo": "커터", "veloRatio": 0.94, "breakXCm": 8, "breakZCm": 25, "staminaCost": 1.05, "isFastball": false},
-  {"key": "SL", "nameKo": "슬라이더", "veloRatio": 0.88, "breakXCm": 20, "breakZCm": 5, "staminaCost": 1.1, "isFastball": false},
-  {"key": "SW", "nameKo": "스위퍼", "veloRatio": 0.84, "breakXCm": 38, "breakZCm": 3, "staminaCost": 1.15, "isFastball": false},
-  {"key": "SV", "nameKo": "슬러브", "veloRatio": 0.83, "breakXCm": 25, "breakZCm": -8, "staminaCost": 1.15, "isFastball": false},
-  {"key": "CU", "nameKo": "커브", "veloRatio": 0.82, "breakXCm": 18, "breakZCm": -30, "staminaCost": 1.1, "isFastball": false},
-  {"key": "KC", "nameKo": "너클 커브", "veloRatio": 0.84, "breakXCm": 15, "breakZCm": -28, "staminaCost": 1.1, "isFastball": false},
-  {"key": "CH", "nameKo": "체인지업", "veloRatio": 0.88, "breakXCm": -32, "breakZCm": 15, "staminaCost": 1.0, "isFastball": false},
-  {"key": "FS", "nameKo": "스플리터", "veloRatio": 0.90, "breakXCm": -22, "breakZCm": 8, "staminaCost": 1.15, "isFastball": false},
-  {"key": "FO", "nameKo": "포크볼", "veloRatio": 0.88, "breakXCm": -18, "breakZCm": 2, "staminaCost": 1.2, "isFastball": false},
-  {"key": "SC", "nameKo": "스크류볼", "veloRatio": 0.85, "breakXCm": -30, "breakZCm": -5, "staminaCost": 1.2, "isFastball": false},
-  {"key": "KN", "nameKo": "너클볼", "veloRatio": 0.78, "breakXCm": 0, "breakZCm": 0, "staminaCost": 0.8, "isFastball": false}
+  {"id": 1, "key": "FF", "nameKo": "포심", "nameEn": "Four-Seam Fastball", "veloRatio": 1.00, "breakXCm": -18, "breakZCm": 40, "staminaCost": 1.0, "isFastball": true},
+  {"id": 9, "key": "FT", "nameKo": "투심", "nameEn": "Two-Seam Fastball", "veloRatio": 0.985, "breakXCm": -35, "breakZCm": 25, "staminaCost": 1.0, "isFastball": true},
+  {"id": 7, "key": "SI", "nameKo": "싱커", "nameEn": "Sinker", "veloRatio": 0.98, "breakXCm": -38, "breakZCm": 15, "staminaCost": 1.0, "isFastball": true},
+  {"id": 6, "key": "FC", "nameKo": "커터", "nameEn": "Cutter", "veloRatio": 0.94, "breakXCm": 8, "breakZCm": 25, "staminaCost": 1.05, "isFastball": false},
+  {"id": 2, "key": "SL", "nameKo": "슬라이더", "nameEn": "Slider", "veloRatio": 0.88, "breakXCm": 20, "breakZCm": 5, "staminaCost": 1.1, "isFastball": false},
+  {"id": 8, "key": "SW", "nameKo": "스위퍼", "nameEn": "Sweeper", "veloRatio": 0.84, "breakXCm": 38, "breakZCm": 3, "staminaCost": 1.15, "isFastball": false},
+  {"id": 10, "key": "SV", "nameKo": "슬러브", "nameEn": "Slurve", "veloRatio": 0.83, "breakXCm": 25, "breakZCm": -8, "staminaCost": 1.15, "isFastball": false},
+  {"id": 3, "key": "CU", "nameKo": "커브", "nameEn": "Curveball", "veloRatio": 0.82, "breakXCm": 18, "breakZCm": -30, "staminaCost": 1.1, "isFastball": false},
+  {"id": 11, "key": "KC", "nameKo": "너클 커브", "nameEn": "Knuckle Curve", "veloRatio": 0.84, "breakXCm": 15, "breakZCm": -28, "staminaCost": 1.1, "isFastball": false},
+  {"id": 5, "key": "CH", "nameKo": "체인지업", "nameEn": "Changeup", "veloRatio": 0.88, "breakXCm": -32, "breakZCm": 15, "staminaCost": 1.0, "isFastball": false},
+  {"id": 4, "key": "FS", "nameKo": "스플리터", "nameEn": "Splitter", "veloRatio": 0.90, "breakXCm": -22, "breakZCm": 8, "staminaCost": 1.15, "isFastball": false},
+  {"id": 12, "key": "FO", "nameKo": "포크볼", "nameEn": "Forkball", "veloRatio": 0.88, "breakXCm": -18, "breakZCm": 2, "staminaCost": 1.2, "isFastball": false},
+  {"id": 13, "key": "SC", "nameKo": "스크류볼", "nameEn": "Screwball", "veloRatio": 0.85, "breakXCm": -30, "breakZCm": -5, "staminaCost": 1.2, "isFastball": false},
+  {"id": 14, "key": "KN", "nameKo": "너클볼", "nameEn": "Knuckleball", "veloRatio": 0.78, "breakXCm": 0, "breakZCm": 0, "staminaCost": 0.8, "isFastball": false},
+  {"id": 15, "key": "CC", "nameKo": "써클 체인지업", "nameEn": "Circle Changeup", "veloRatio": 0.87, "breakXCm": -36, "breakZCm": 12, "staminaCost": 1.0, "isFastball": false},
+  {"id": 16, "key": "VC", "nameKo": "벌컨 체인지업", "nameEn": "Vulcan Changeup", "veloRatio": 0.86, "breakXCm": -20, "breakZCm": 0, "staminaCost": 1.1, "isFastball": false},
+  {"id": 17, "key": "TC", "nameKo": "12-6 커브", "nameEn": "12-6 Curveball", "veloRatio": 0.80, "breakXCm": 4, "breakZCm": -38, "staminaCost": 1.1, "isFastball": false}
  ]
 }

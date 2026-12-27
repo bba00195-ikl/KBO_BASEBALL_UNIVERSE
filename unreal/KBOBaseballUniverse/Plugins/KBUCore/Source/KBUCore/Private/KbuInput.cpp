@@ -12,6 +12,8 @@ constexpr double PinMax = 34.0;       // 핀포인트 조준 원 cm
 constexpr double PinMin = 3.0;
 constexpr double TakeAfterSec = 0.25; // 공이 지나간 뒤 이만큼 지나면 지켜본 것
 const TCHAR* SlotKeys[] = {TEXT("W"), TEXT("A"), TEXT("S"), TEXT("D"), TEXT("Z"), TEXT("X"), TEXT("C")};
+// 주 구종부터 S D A W Z X C (패드: 아래 오른쪽 왼쪽 위 RB). 값은 SlotKeys 자리
+const int32 ArsenalSlot[] = {2, 3, 1, 0, 4, 5, 6};
 const TCHAR* Positions[] = {TEXT("투"), TEXT("포"), TEXT("1루"), TEXT("2루"), TEXT("3루"), TEXT("유"), TEXT("좌"), TEXT("중"), TEXT("우"), TEXT("지명")};
 } // namespace
 
@@ -167,6 +169,7 @@ void FKbuInput::Begin(const DecisionRequest& R)
 	if (R.kind == RequestKind::Pitch)
 	{
 		Arsenal = static_cast<int32>(R.pitch.suggestion.arsenalIndex);
+		bPicked = false;
 		Cursor = FVector2D(R.pitch.suggestion.targetX, R.pitch.suggestion.targetZ);
 	}
 	if (bMenu)
@@ -440,12 +443,18 @@ void FKbuInput::PressPitch(EKbuButton Button)
 	}
 	if (Meter == EMeter::Idle)
 	{
-		const int32 Slot = static_cast<int32>(Button) - static_cast<int32>(EKbuButton::Slot1);
-		if (Slot >= 0 && Slot < 7)
+		const int32 Key = static_cast<int32>(Button) - static_cast<int32>(EKbuButton::Slot1);
+		if (Key >= 0 && Key < 7)
 		{
+			int32 Slot = 0;
+			while (ArsenalSlot[Slot] != Key)
+			{
+				++Slot;
+			}
 			if (Slot < static_cast<int32>(Request->pitch.arsenal.size()))
 			{
 				Arsenal = Slot;
+				bPicked = true;
 				if (Settings.Pitch == EKbuPitchKind::Classic) // 입력 실력 요소 없음 (능력치대로)
 				{
 					SubmitPitch(Match->Data().Params.inputMeterRefQuality);
@@ -500,13 +509,23 @@ void FKbuInput::SubmitPitch(double Quality)
 	H.decision.arsenalIndex = static_cast<decltype(H.decision.arsenalIndex)>(Arsenal);
 	H.decision.targetX = Cursor.X;
 	H.decision.targetZ = Cursor.Y;
-	H.input.meterQuality = FMath::Clamp(Quality, 0.0, 1.0);
+	H.input.meterQuality = FMath::Clamp(1.0 - (1.0 - FMath::Clamp(Quality, 0.0, 1.0)) * Settings.Ease, 0.0, 1.0); // 난이도: 미터 오차 배율
 	H.input.fullEffort = bFullEffort;
 	Meter = EMeter::Done;
 	++Done.Pitches;
 	Done.Quality += H.input.meterQuality;
 	Done.LastQuality = H.input.meterQuality;
 	Answered(Match->Game().SubmitPitch(Request->seq, H));
+}
+
+bool FKbuInput::WantsPick() const
+{
+	return Request && Request->kind == RequestKind::Pitch && Meter == EMeter::Idle && !bPicked;
+}
+
+EKbuButton FKbuInput::PitchButton(int32 ArsenalIndex)
+{
+	return static_cast<EKbuButton>(static_cast<int32>(EKbuButton::Slot1) + ArsenalSlot[FMath::Clamp(ArsenalIndex, 0, 6)]);
 }
 
 void FKbuInput::ShowPitch()
@@ -516,12 +535,13 @@ void FKbuInput::ShowPitch()
 	for (int32 I = 0; I < FMath::Min(7, static_cast<int32>(P.arsenal.size())); ++I)
 	{
 		const auto& Def = Match->Pack().pitchTypes[P.arsenal[I].typeIndex];
-		Shown.Types.Add({SlotKeys[I], KbuToFString(Def.nameKo), P.fastballKmh * Def.veloRatio, I == Arsenal, I == static_cast<int32>(P.suggestion.arsenalIndex)});
+		Shown.Types.Add({SlotKeys[ArsenalSlot[I]], KbuToFString(Def.key), KbuToFString(Def.nameKo), P.fastballKmh * Def.veloRatio, I == Arsenal, I == static_cast<int32>(P.suggestion.arsenalIndex)});
 	}
 	static const TCHAR* Help[] = {TEXT("[스페이스] 시작, 초록 칸에서 멈춤"), TEXT("[스페이스] 시작, 초록 칸, 파란 칸"), TEXT("[스페이스] 시작, 원이 작을 때 멈춤"), TEXT("구종 키를 누르면 바로 던집니다")};
 	Shown.Lines.Add(FString(Help[static_cast<int32>(Settings.Pitch)]) + (bFullEffort ? TEXT("  [F*] 전력 투구") : TEXT("  [F] 전력 투구")) + TEXT("  [R] AI 추천"));
 	Shown.bZone = true;
 	Shown.bPitching = true;
+	Shown.Fatigue = P.fatigue;
 	Shown.Target = Cursor;
 	Shown.AiTarget = FVector2D(P.suggestion.targetX, P.suggestion.targetZ);
 	Shown.ZoneHalfWidth = P.zone.halfWidthCm;
@@ -596,7 +616,7 @@ void FKbuInput::SubmitSwing(SwingChoice Choice, double TimingMs)
 	HumanSwing H;
 	H.choice = Choice;
 	H.input.type = static_cast<kbu::match::SwingType>(SwingType);
-	H.input.timingMs = TimingMs;
+	H.input.timingMs = TimingMs * Settings.Ease; // 난이도: 타이밍 오차 배율 (솜씨 기록은 실제 오차)
 	if (Choice == SwingChoice::Bunt)
 	{
 		H.input.buntDir = BuntDir();
@@ -613,8 +633,8 @@ void FKbuInput::SubmitSwing(SwingChoice Choice, double TimingMs)
 			const bool bZone = Settings.Bat == EKbuBatKind::Zone;
 			const double X = bZone ? (ZoneGuess - 1) * P.zone.halfWidthCm * 2.0 / 3.0 : Cursor.X; // 존 타격은 높이를 보지 않는다
 			H.input.hasCursor = true;
-			H.input.cursorDxCm = FMath::Clamp(X - P.pitch.plateX, -80.0, 80.0);
-			H.input.cursorDzCm = bZone ? 0.0 : FMath::Clamp(Cursor.Y - P.pitch.plateZ, -80.0, 80.0);
+			H.input.cursorDxCm = FMath::Clamp((X - P.pitch.plateX) * Settings.Ease, -80.0, 80.0);
+			H.input.cursorDzCm = bZone ? 0.0 : FMath::Clamp((Cursor.Y - P.pitch.plateZ) * Settings.Ease, -80.0, 80.0);
 		}
 	}
 	bSwingDone = true;

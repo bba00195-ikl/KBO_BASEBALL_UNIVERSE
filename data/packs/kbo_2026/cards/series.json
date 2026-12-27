@@ -1,12 +1,12 @@
 {
  "_note": "시리즈 목록. 카드 id = kbo:card:<시리즈>:p<선수 번호>",
- "population": 671,
+ "population": 669,
  "series": [
   {
    "id": "live27",
    "nameKo": "라이브 2027",
    "kind": "live",
-   "count": 576,
+   "count": 572,
    "file": "live27/cards.json"
   },
   {
@@ -22,6 +22,94 @@
    "kind": "legend",
    "count": 13,
    "file": "collection/cards.json"
+  },
+  {
+   "id": "original82",
+   "nameKo": "원년 1982",
+   "kind": "legend",
+   "season": 1,
+   "release": "출시일",
+   "count": 14,
+   "file": "original82/cards.json"
+  },
+  {
+   "id": "newuniform27",
+   "nameKo": "새 유니폼",
+   "kind": "special",
+   "season": 1,
+   "release": "2주차 (개막 직전)",
+   "count": 27,
+   "file": "newuniform27/cards.json"
+  },
+  {
+   "id": "rookie",
+   "nameKo": "루키",
+   "kind": "legend",
+   "count": 4,
+   "file": "rookie/cards.json"
+  },
+  {
+   "id": "breakout",
+   "nameKo": "브레이크스루",
+   "kind": "legend",
+   "count": 5,
+   "file": "breakout/cards.json"
+  },
+  {
+   "id": "allstar",
+   "nameKo": "올스타",
+   "kind": "legend",
+   "count": 9,
+   "file": "allstar/cards.json"
+  },
+  {
+   "id": "veteran",
+   "nameKo": "베테랑",
+   "kind": "legend",
+   "count": 3,
+   "file": "veteran/cards.json"
+  },
+  {
+   "id": "franchise",
+   "nameKo": "프랜차이즈",
+   "kind": "legend",
+   "count": 7,
+   "file": "franchise/cards.json"
+  },
+  {
+   "id": "halfhero",
+   "nameKo": "후반기 영웅",
+   "kind": "legend",
+   "count": 5,
+   "file": "halfhero/cards.json"
+  },
+  {
+   "id": "postseason",
+   "nameKo": "포스트시즌",
+   "kind": "legend",
+   "count": 3,
+   "file": "postseason/cards.json"
+  },
+  {
+   "id": "lastdance",
+   "nameKo": "라스트 댄스",
+   "kind": "legend",
+   "count": 1,
+   "file": "lastdance/cards.json"
+  },
+  {
+   "id": "awards",
+   "nameKo": "어워드",
+   "kind": "legend",
+   "count": 1,
+   "file": "awards/cards.json"
+  },
+  {
+   "id": "foundation",
+   "nameKo": "파운데이션",
+   "kind": "legend",
+   "count": 1,
+   "file": "foundation/cards.json"
   }
  ]
 }

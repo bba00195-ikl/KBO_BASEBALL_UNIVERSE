@@ -2,6 +2,7 @@
 
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
+#include "Components/WidgetComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
@@ -16,6 +17,40 @@
 #include "KbuUi.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+
+namespace
+{
+// 직접 칠 때·던질 때 고르는 카메라 (더쇼 26 의 Hitting View·Pitching View 를 따른다). UE 좌표: X 가 홈플레이트(0)에서 투수 쪽, Z 는 높이(cm)
+struct FKbuCam
+{
+	const TCHAR* Name;
+	FVector From;
+	FVector To;
+	double Fov;
+	double Offset; // 0 이 아니면 타자 반대쪽으로 이만큼 옮긴다 (Offset 계열)
+	bool bHigh;    // 중계석: 홈 뒤 높은 곳에서 내려다본다
+};
+// 값은 더쇼 25 카메라 화면(Operation Sports 의 카메라별 사진)에서 존·투수·타자의 화면 위치와 크기를 재서 거꾸로 계산했다.
+// Pitcher 계열은 투수 뒤 15~75m 에서 망원으로, Strike Zone 계열은 존 높이에서 거의 수평으로 본다.
+const FKbuCam KbuBatCams[] = {
+	{TEXT("Catcher"), FVector(-380.0, 0.0, 115.0), FVector(1840.0, 0.0, 53.0), 66.0, 0.0, false},          // 포수 뒤 (기본): 타자 전신, 존은 가운데 작게
+	{TEXT("Strike Zone"), FVector(-307.0, 0.0, 87.0), FVector(1840.0, 0.0, 32.0), 36.0, 0.0, false},        // 존이 화면 높이의 절반, 투수는 존 위쪽 안
+	{TEXT("Strike Zone 2"), FVector(-377.0, 0.0, 86.0), FVector(1840.0, 0.0, 6.0), 36.0, 0.0, false},       // 조금 물러나 존이 작게
+	{TEXT("Strike Zone 3"), FVector(-230.0, 0.0, 105.0), FVector(1840.0, 0.0, 40.0), 60.0, 0.0, false},     // 홈 바로 뒤: 타자가 오른쪽에 크게 걸리고 홈플레이트가 아래에
+	{TEXT("Strike Zone High"), FVector(-350.0, 0.0, 100.0), FVector(1840.0, 0.0, -56.0), 36.0, 0.0, false}, // 조금 높여 마운드를 내려다본다
+	{TEXT("Strike Zone Offset"), FVector(-307.0, 0.0, 87.0), FVector(1840.0, 0.0, 32.0), 36.0, -10.0, false},// 타자 쪽으로 조금 비켜 투수를 본다 (존이 왼쪽으로 살짝)
+	{TEXT("중계석"), FVector::ZeroVector, FVector::ZeroVector, 0.0, 0.0, true},
+};
+const FKbuCam KbuPitchCams[] = {
+	{TEXT("Pitcher"), FVector(3550.0, -95.0, 183.0), FVector(0.0, -95.0, 56.0), 16.0, 0.0, false},          // 투수 뒤 17m 망원: 투수 전신이 왼쪽, 타자·포수는 가운데 (기본)
+	{TEXT("Pitcher Offset"), FVector(2550.0, -40.0, 260.0), FVector(0.0, -110.0, 30.0), 36.0, 0.0, false},  // 투수 뒤 7m 에서 비켜 본다: 투수가 왼쪽 앞에 크게, 타자·포수는 위 가운데
+	{TEXT("Pitcher Wide"), FVector(7660.0, 570.0, 461.0), FVector(0.0, -40.0, 68.0), 7.5, 0.0, false},      // 외야 멀리서 옆으로 비켜: 투수가 오른쪽, 타자가 왼쪽
+	{TEXT("Pitcher Zoom"), FVector(2675.0, -87.0, 155.0), FVector(0.0, -87.0, -20.0), 26.0, 0.0, false},      // 투수 뒤 8m: 투수 상체가 왼쪽에 크게
+	{TEXT("Catcher"), FVector(-380.0, 0.0, 115.0), FVector(1840.0, 0.0, 53.0), 66.0, 0.0, false},           // 홈 뒤에서 던지기
+	{TEXT("Strike Zone"), FVector(-339.0, 0.0, 115.0), FVector(1840.0, 0.0, -46.0), 36.0, 0.0, false},      // 던지기 쪽은 존이 조금 아래, 투수는 위
+	{TEXT("중계석"), FVector::ZeroVector, FVector::ZeroVector, 0.0, 0.0, true},
+};
+} // namespace
 
 AKbuPlayerController::AKbuPlayerController()
 {
@@ -49,6 +84,12 @@ void AKbuPlayerController::BeginPlay()
 	Post.FilmToe = 0.42f;
 	Post.ColorSaturation = FVector4(1.0, 1.0, 1.0, 1.0);
 	SetViewTarget(Lens);
+	if (int32 Pick = 0; FParse::Value(FCommandLine::Get(), TEXT("KbuView="), Pick)) // 화면 확인용: 처음 카메라 (치기·던지기 표의 차례, 관전은 0~2)
+	{
+		BatView = FMath::Clamp(Pick, 0, static_cast<int32>(UE_ARRAY_COUNT(KbuBatCams)) - 1);
+		PitchView = FMath::Clamp(Pick, 0, static_cast<int32>(UE_ARRAY_COUNT(KbuPitchCams)) - 1);
+		ViewMode = FMath::Clamp(Pick, 0, 2);
+	}
 	SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
 	if (const ULocalPlayer* Local = GetLocalPlayer())
 	{
@@ -57,6 +98,10 @@ void AKbuPlayerController::BeginPlay()
 		{
 			Ui = SNew(SKbuUi).Session(GetGameInstance()->GetSubsystem<UKbuSession>());
 			Local->ViewportClient->AddViewportWidgetContent(Ui.ToSharedRef());
+			if (FParse::Param(FCommandLine::Get(), TEXT("KbuNoUi"))) // 화면 확인용: 글자·자막 없이 장면만
+			{
+				Ui->SetVisibility(EVisibility::Collapsed);
+			}
 		}
 	}
 }
@@ -81,14 +126,15 @@ void AKbuPlayerController::SetupInputComponent()
 		return;
 	}
 	const TArray<TTuple<EKbuButton, FKey, FKey>> Keys = {
-		{EKbuButton::Action, EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom},
+		// 구종 키: 주 구종부터 S D A W Z = 패드 아래·오른쪽·왼쪽·위·RB (패드 아래 버튼은 OnPadBottom 이 나눈다)
+		{EKbuButton::Action, EKeys::SpaceBar, EKeys::Invalid},
 		{EKbuButton::Slot1, EKeys::W, EKeys::Gamepad_FaceButton_Top},
 		{EKbuButton::Slot2, EKeys::A, EKeys::Gamepad_FaceButton_Left},
-		{EKbuButton::Slot3, EKeys::S, EKeys::Gamepad_FaceButton_Right},
-		{EKbuButton::Slot4, EKeys::D, EKeys::Gamepad_RightShoulder},
-		{EKbuButton::Slot5, EKeys::Z, EKeys::Gamepad_LeftShoulder},
-		{EKbuButton::Slot6, EKeys::X, EKeys::Gamepad_RightTrigger},
-		{EKbuButton::Slot7, EKeys::C, EKeys::Gamepad_LeftTrigger},
+		{EKbuButton::Slot3, EKeys::S, EKeys::Invalid},
+		{EKbuButton::Slot4, EKeys::D, EKeys::Gamepad_FaceButton_Right},
+		{EKbuButton::Slot5, EKeys::Z, EKeys::Gamepad_RightShoulder},
+		{EKbuButton::Slot6, EKeys::X, EKeys::Gamepad_LeftShoulder},
+		{EKbuButton::Slot7, EKeys::C, EKeys::Gamepad_RightTrigger},
 		{EKbuButton::Modifier, EKeys::F, EKeys::Gamepad_LeftThumbstick},
 		{EKbuButton::Ai, EKeys::R, EKeys::Gamepad_RightThumbstick},
 		{EKbuButton::Type1, EKeys::One, EKeys::Invalid},
@@ -114,6 +160,10 @@ void AKbuPlayerController::SetupInputComponent()
 		Input->BindAction(Action, ETriggerEvent::Started, this, &AKbuPlayerController::OnButton, Button);
 	}
 	Mapping->MapKey(Actions.Last(), EKeys::Escape); // 마지막은 경기 메뉴
+	auto* Bottom = NewObject<UInputAction>(this);
+	Actions.Add(Bottom);
+	Mapping->MapKey(Bottom, EKeys::Gamepad_FaceButton_Bottom);
+	Input->BindAction(Bottom, ETriggerEvent::Started, this, &AKbuPlayerController::OnPadBottom);
 	auto* View = NewObject<UInputAction>(this);
 	Actions.Add(View);
 	Mapping->MapKey(View, EKeys::V);
@@ -147,8 +197,33 @@ void AKbuPlayerController::OnButton(EKbuButton Button)
 	}
 }
 
+// 패드 아래 버튼 (Xbox A, PS ×): 던지기 전 구종을 안 골랐으면 주 구종, 그 밖에는 스페이스와 같다 (더쇼처럼 고르고 한 번 더 눌러 시작)
+void AKbuPlayerController::OnPadBottom()
+{
+	auto* Session = GetGameInstance()->GetSubsystem<UKbuSession>();
+	const auto Hands = Session->Input();
+	const bool bPick = !(Ui && Ui->MenuOpen()) && !Session->Replaying() && Hands && Session->Screen() == EKbuScreen::Game && Hands->WantsPick();
+	OnButton(bPick ? FKbuInput::PitchButton(0) : EKbuButton::Action);
+}
+
 void AKbuPlayerController::OnView()
 {
+	const auto* Session = GetGameInstance()->GetSubsystem<UKbuSession>();
+	const FKbuReplay* Stage = Session->Stage();
+	if (Stage && Session->Human() && !Session->Replaying()) // 직접 하는 경기: 치는 중이면 치기 카메라, 던지는 중이면 던지기 카메라만 바꾼다
+	{
+		if (Stage->Board().BattingTeam() == Session->MySide())
+		{
+			BatView = (BatView + 1) % UE_ARRAY_COUNT(KbuBatCams);
+			UE_LOG(LogTemp, Display, TEXT("치기 카메라: %s"), KbuBatCams[BatView].Name);
+		}
+		else
+		{
+			PitchView = (PitchView + 1) % UE_ARRAY_COUNT(KbuPitchCams);
+			UE_LOG(LogTemp, Display, TEXT("던지기 카메라: %s"), KbuPitchCams[PitchView].Name);
+		}
+		return;
+	}
 	ViewMode = (ViewMode + 1) % 3;
 }
 
@@ -192,6 +267,10 @@ void AKbuPlayerController::MenuInput(float DeltaTime)
 		{EKbuPad::Next, EKeys::Gamepad_RightShoulder, true},
 		{EKbuPad::Menu, EKeys::Tab, false},
 		{EKbuPad::Menu, EKeys::Gamepad_Special_Right, true},
+		{EKbuPad::Prev2, EKeys::One, false},
+		{EKbuPad::Prev2, EKeys::Gamepad_LeftTrigger, true},
+		{EKbuPad::Next2, EKeys::Three, false},
+		{EKbuPad::Next2, EKeys::Gamepad_RightTrigger, true},
 		{EKbuPad::RollUp, EKeys::PageUp, false},
 		{EKbuPad::RollDown, EKeys::PageDown, false},
 	};
@@ -314,7 +393,16 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 		{
 			Shot = 6;
 			const double Turn = FMath::DegreesToRadians(24.0 - BreakClock * 3.0);
-			From = FVector(1500.0 + 10500.0 * FMath::Cos(Turn), 10500.0 * FMath::Sin(Turn), 3600.0);
+			const TActorIterator<AKbuStadium> Dome(GetWorld());
+			if (Dome && Dome->IsGocheok())
+			{
+				// 천막 타원 안쪽에서 돌며 아래로 늘어진 스피커도 피한다.
+				From = FVector(4500.0 + 5400.0 * FMath::Cos(Turn), 4400.0 * FMath::Sin(Turn), 3200.0);
+			}
+			else
+			{
+				From = FVector(1500.0 + 10500.0 * FMath::Cos(Turn), 10500.0 * FMath::Sin(Turn), 3600.0);
+			}
 			To = FVector(1500.0, 0.0, 0.0);
 			Fov = 58.0;
 		}
@@ -334,7 +422,20 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			To = View.bBall ? KbuToUe(View.Ball.X, View.Ball.Y, FMath::Min(View.Ball.Z, 2500.0) * 0.7 + 60.0) : FVector(1800.0, 0.0, 100.0);
 			Fov = FMath::Clamp(60.0 - (To - From).Size() / 250.0, 20.0, 52.0);
 		}
-		else if (ViewMode == 1 || (ViewMode == 0 && (Replay.PlayRunning() || Replay.SceneIsCut())))
+		else if (const FKbuCam* Cam = Session->Human() && !Session->Replaying() ? (bBatting ? &KbuBatCams[BatView] : &KbuPitchCams[PitchView]) : nullptr; Cam && !Cam->bHigh && !Replay.PlayRunning() && !Replay.SceneIsCut())
+		{
+			// 직접 하는 경기의 투구 전·투구 중: 고른 카메라 (공이 맞으면 아래 중계석이 공을 따라간다)
+			Shot = 20 + (bBatting ? BatView : 10 + PitchView);
+			From = Cam->From;
+			To = Cam->To;
+			Fov = Cam->Fov;
+			if (Cam->Offset != 0.0) // 양수면 타자 반대쪽, 음수면 타자 쪽으로
+			{
+				const double Away = View.Batter.bVisible && KbuToUe(View.Batter.Pos.X, View.Batter.Pos.Y, 0.0).Y > 0.0 ? -1.0 : 1.0;
+				From.Y += Away * Cam->Offset;
+			}
+		}
+		else if (ViewMode == 1 || (Session->Human() && !Session->Replaying()) || (ViewMode == 0 && (Replay.PlayRunning() || Replay.SceneIsCut())))
 		{
 			// 중계석: 공을 따라간다
 			Shot = 1;
@@ -342,19 +443,12 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			To = FMath::Lerp(FVector(2200.0, 0.0, 0.0), To, 0.75);
 			Fov = FMath::Clamp(62.0 - (To - From).Size() / 260.0, 24.0, 55.0);
 		}
-		else if (ViewMode == 2 || bBatting)
+		else if (ViewMode == 2)
 		{
-			Shot = 2; // 포수 뒤: 타격
+			Shot = 2; // 포수 뒤 (관전)
 			From = FVector(-540.0, 0.0, 172.0);
 			To = FVector(900.0, 0.0, 50.0);
 			Fov = 50.0;
-		}
-		else if (Session->Human() && !Session->Replaying())
-		{
-			Shot = 3; // 투수 뒤: 투구
-			From = FVector(2420.0, -120.0, 245.0);
-			To = FVector(0.0, 5.0, 85.0);
-			Fov = 36.0;
 		}
 		else
 		{
@@ -392,7 +486,7 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			FVector From;
 			FVector To;
 			double Fov;
-		} Seats[10][14] = {{
+		} Seats[10][16] = {{
 			{FVector(-7500.0, 0.0, 5200.0), FVector(6000.0, 0.0, 300.0), 78.0},
 			{FVector(27500.0, 0.0, 17500.0), FVector(5200.0, 0.0, 0.0), 50.0},   // 외야 위 항공
 			{FVector(-3900.0, 900.0, 2080.0), FVector(9000.0, -600.0, 500.0), 88.0}, // 홈 뒤 3층
@@ -403,6 +497,10 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			{FVector(2300.0, 300.0, 750.0), FVector(1150.0, 4300.0, 420.0), 78.0},   // 1루 더그아웃·불펜·응원단상
 			{FVector(1500.0, 250.0, 420.0), FVector(-2600.0, -60.0, 640.0), 72.0},   // 포수 뒤 관중석
 			{FVector(-2450.0, 0.0, 1300.0), FVector(-700.0, 0.0, 0.0), 70.0},        // 홈 뒤 잔디의 로고
+			{FVector(1037.8, -1736.1, 165.0), FVector(220.1, -3111.3, 152.0), 62.0}, // 3루 더그아웃
+			{FVector(1037.8, 1736.1, 165.0), FVector(220.1, 3111.3, 152.0), 62.0}, // 1루 더그아웃
+			{FVector(8600.0, 0.0, 2300.0), FVector(14060.0, 0.0, 2940.0), 36.0}, // 전광판 위 깃발
+			{FVector(755.7, 3218.1, 163.0), FVector(-50.4, 3253.1, 122.0), 87.0}, // 1루 더그아웃 안
 		}, { // New잠실(올림픽주경기장 임시 구장). 1·2·4 는 공사 사진과 비슷한 자리 (북쪽 하늘, 남쪽 멀리, 바로 위)
 			{FVector(-18000.0, 6500.0, 18500.0), FVector(14500.0, -4500.0, 0.0), 70.0},
 			{FVector(86000.0, 9000.0, 21000.0), FVector(5000.0, -1000.0, 0.0), 62.0},
@@ -428,7 +526,7 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 		}, { // 대구삼성라이온즈파크. 1·2·4·6 은 실제 사진과 비슷한 자리
 			{FVector(-5600.0, -700.0, 2760.0), FVector(6000.0, 300.0, 100.0), 84.0},   // 홈 뒤 5층
 			{FVector(28500.0, 4000.0, 13500.0), FVector(2800.0, 200.0, 400.0), 55.0},  // 외야 위 항공
-			{FVector(4000.0, 3000.0, 300.0), FVector(2800.0, -6000.0, 1100.0), 66.0},  // 3루 관중석: 우승 기록과 영구결번
+			{FVector(7600.0, -1670.0, 950.0), FVector(10800.0, -4870.0, 1200.0), 56.0},  // 좌익수 쪽 루프탑 띠: 우승 기록과 영구결번 [2026 사진]
 			{FVector(6200.0, -6800.0, 1500.0), FVector(11600.0, 6600.0, 2250.0), 46.0}, // 전광판
 			{FVector(8800.0, 5400.0, 1250.0), FVector(8320.0, 8750.0, 1350.0), 34.0},  // 이승엽 벽화
 			{FVector(-3000.0, -20000.0, 4200.0), FVector(1000.0, -6000.0, 1400.0), 62.0}, // 바깥
@@ -436,7 +534,7 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			{FVector(2300.0, 300.0, 750.0), FVector(1250.0, 4300.0, 500.0), 82.0},    // 1루 더그아웃·응원단상
 			{FVector(2600.0, 0.0, 420.0), FVector(-2000.0, 0.0, 750.0), 78.0},        // 포수 뒤
 			{FVector(4500.0, 2000.0, 400.0), FVector(9600.0, -4400.0, 1400.0), 52.0}, // 좌익수 쪽 루프탑
-			{FVector(2800.0, -6650.0, 1560.0), FVector(3360.0, -7760.0, 1710.0), 46.0}, // 영구결번판
+			{FVector(9400.0, -3450.0, 1100.0), FVector(10800.0, -4870.0, 1220.0), 44.0}, // 영구결번 (루프탑 띠 가운데)
 			{FVector(6000.0, 0.0, 60000.0), FVector(6100.0, 0.0, 0.0), 72.0},          // 바로 위: 위성 사진과 같은 범위
 			{FVector(6800.0, -6400.0, 2300.0), FVector(300.0, 2600.0, 700.0), 68.0},    // 3루 위층: 실제 사진 r5 와 같은 쪽, 지붕 철골이 보이게 낮춤
 		}, { // 사직야구장. 1 은 홈 뒤에서 찍은 사진, 2 는 외야 위 항공 사진과 같은 자리
@@ -449,12 +547,19 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			{FVector(-1300.0, -200.0, 180.0), FVector(9000.0, 400.0, 900.0), 80.0},   // 홈 뒤 그라운드
 			{FVector(-19000.0, -6000.0, 4000.0), FVector(3000.0, 0.0, 800.0), 62.0}, // 바깥 전체
 			{FVector(2200.0, 200.0, 450.0), FVector(-2600.0, 0.0, 900.0), 84.0},     // 포수 뒤와 중앙 상단
+			{FVector(5500.0, 0.0, 1100.0), FVector(13000.0, 0.0, 1450.0), 48.0},    // 전광판과 영구결번 동판
+			{FVector(60.0, -60.0, 168.0), FVector(1844.0, 0.0, 190.0), 58.0},         // 타자가 보는 투수
+			{FVector(10700.0, 0.0, 190.0), FVector(1844.0, 0.0, 420.0), 52.0},        // 중견수가 보는 마운드
+			{FVector(1960.0, 75.0, 205.0), FVector(0.0, 0.0, 130.0), 50.0},          // 투수가 보는 포수
+			{FVector(700.0, -900.0, 190.0), FVector(-150.0, -2500.0, 190.0), 60.0},      // 3루 더그아웃: 불꽃 문장과 윈지, 뒷벽
+			{FVector(12600.0, -1400.0, 1000.0), FVector(0.0, 0.0, 130.0), 4.4},           // 중계 카메라: 투수 어깨 너머 포수 뒤 광고판
+			{FVector(2600.0, 0.0, 320.0), FVector(-1800.0, 0.0, 330.0), 66.0},          // 포수 뒤를 넓게
 		}, { // 고척스카이돔. 1·3·4 는 2015·2017·2019년 사진을 찍은 자리, 2 는 목표 그림의 자리
 			{FVector(-2850.0, -2520.0, 1175.0), FVector(6183.0, 1556.0, 1140.0), 47.5},
 			{FVector(-3950.0, 0.0, 1780.0), FVector(7000.0, 0.0, 900.0), 84.0},
 			{FVector(-2513.0, 2477.0, 950.0), FVector(6571.0, -1601.0, 21.0), 66.6},
 			{FVector(-1870.0, 0.0, 265.0), FVector(8021.0, 0.0, 1740.0), 61.4},
-			{FVector(14290.0, 3420.0, 1900.0), FVector(-1000.0, -300.0, 1300.0), 82.0},  // 외야 위층에서 본 홈
+			{FVector(12100.0, 2600.0, 1920.0), FVector(-1000.0, -300.0, 1300.0), 82.0},  // 외야 위층에서 본 홈
 			{FVector(1500.0, -2500.0, 300.0), FVector(7500.0, 2000.0, 5000.0), 96.0},    // 지붕
 			{FVector(-1500.0, -200.0, 170.0), FVector(9000.0, 300.0, 1300.0), 84.0},     // 홈 뒤 그라운드
 			{FVector(1400.0, -700.0, 520.0), FVector(2300.0, 4500.0, 560.0), 88.0},      // 1루 더그아웃과 응원단상
@@ -517,11 +622,57 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 		}};
 		const TActorIterator<AKbuStadium> Park(GetWorld());
 		const int32 Kind = Park ? Park->ModelKind() : 0;
-		const auto& Seat = Seats[FMath::Max(Kind, 1) - 1][FMath::Clamp(Tour, 1, Kind == 8 ? 14 : Kind == 9 ? 13 : Kind == 10 ? 12 : Kind == 4 ? 13 : Kind == 7 ? 11 : Kind == 5 ? 9 : 10) - 1];
+		const auto& Seat = Seats[FMath::Max(Kind, 1) - 1][FMath::Clamp(Tour, 1, Kind <= 1 || Kind == 8 ? 14 : Kind == 9 ? 13 : Kind == 10 ? 12 : Kind == 4 ? 13 : Kind == 7 ? 11 : Kind == 5 ? 16 : 10) - 1];
 		Shot = 101;
 		From = Seat.From;
 		To = Seat.To;
 		Fov = Seat.Fov;
+		if (Tour == 98) // 화면 확인용: 포수 뒤 높은 하늘에서 전광판 쪽을 내려다보는 항공 (홈 배경 사진용)
+		{
+			FVector Dir(1.0, 0.0, 0.0);
+			if (Park && Park->BoardScreen())
+			{
+				Dir = Park->BoardScreen()->GetComponentLocation().GetSafeNormal2D();
+			}
+			static const double Back = [] { double V = 13000.0; FParse::Value(FCommandLine::Get(), TEXT("KbuAirBack="), V); return V; }();
+			static const double Up = [] { double V = 9000.0; FParse::Value(FCommandLine::Get(), TEXT("KbuAirUp="), V); return V; }();
+			static const double Ahead = [] { double V = 6500.0; FParse::Value(FCommandLine::Get(), TEXT("KbuAirAhead="), V); return V; }();
+			static const double Wide = [] { double V = 62.0; FParse::Value(FCommandLine::Get(), TEXT("KbuAirFov="), V); return V; }();
+			From = -Dir * Back + FVector(0.0, 0.0, Up);
+			To = Dir * Ahead;
+			Fov = Wide;
+			if (Kind == 6)
+			{
+				From = FVector(-3200, 0, 3150);
+				To = FVector(5600, 0, 700);
+				Fov = 84;
+			}
+		}
+		if (Tour == 99 && Park && Park->BoardScreen()) // 화면 확인용: 전광판 정면 (구장마다 전광판 화면 자리에서 계산)
+		{
+			const UWidgetComponent* Board = Park->BoardScreen();
+			const FVector Center = Board->GetComponentLocation();
+			const double Width = Board->GetDrawSize().X * Board->GetComponentScale().Y;
+			Fov = 55.0;
+			const double Height = Board->GetDrawSize().Y * Board->GetComponentScale().Z;
+			const double Half = FMath::Tan(FMath::DegreesToRadians(Fov * 0.5));
+			const double Distance = FMath::Max(Width * 0.5 / Half / 0.72, Height * 0.5 / (Half * 9.0 / 16.0) / 0.6);
+			const double Lift = Width / Height > 2.2 ? Height * 0.16 : 0.0; // 낮고 긴 전광판은 아래 안내 띠에 가리지 않게 화면 위쪽에
+			From = Center + Board->GetForwardVector() * Distance - FVector(0.0, 0.0, Distance * 0.12 + Lift);
+			To = Center - FVector(0.0, 0.0, Lift);
+			// 양쪽 별도 화면까지 담고 아래 안내 띠 위로 올린다.
+			if (Kind == 6 || Kind == 7)
+			{
+				From = FVector(0, 0, Kind == 6 ? 1800 : 1500);
+				To = FVector(11000, 0, From.Z);
+				Fov = Kind == 6 ? 79 : 68;
+			}
+			else if (Kind == 3)
+			{
+				From = Center + Board->GetForwardVector() * 7250;
+				To = Center - FVector(0, 0, 320);
+			}
+		}
 		static const float Zoom = [] { float Z = 1.0f; FParse::Value(FCommandLine::Get(), TEXT("KbuZoom="), Z); return FMath::Max(Z, 1.0f); }(); // 화면 확인용: 같은 자리에서 당겨 보기
 		if (Zoom > 1.0f)
 		{

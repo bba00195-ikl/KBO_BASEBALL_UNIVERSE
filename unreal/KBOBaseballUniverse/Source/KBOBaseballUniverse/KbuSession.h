@@ -18,6 +18,7 @@ enum class EKbuScreen : uint8
 	Practice, // 연습 설정
 	Franchise,
 	Game,
+	DiamondClub, // 다이아몬드 클럽 (docs/34)
 };
 
 enum class EKbuClutch : uint8 // 승부처를 어떻게 할지
@@ -43,6 +44,9 @@ public:
 
 	// 친선 경기. Side: 0 원정, 1 홈, 2 관전
 	bool StartFriendly(kbu::TeamId Away, kbu::TeamId Home, int32 Side, uint64 Seed);
+	// 다이아몬드 클럽 경기: 화면이 만든 경기를 연다. Setup 이 있으면 새로 시작(Side 0 원정, 1 홈, 2 관전), 없으면 이미 끝난 기록(자동 결과).
+	// Leave 는 경기 화면을 닫을 때 그 경기와 함께 불리고, 화면은 다이아몬드 클럽으로 돌아간다
+	bool StartClubMatch(TSharedRef<FKbuMatch> Next, int32 InSide, const kbu::match::GameSetup* Setup, TFunction<void(FKbuMatch&)> Leave);
 	// 연습: 1회초(또는 한 타석)가 끝나면 새로 시작하고 기록은 이어서 쌓는다
 	bool StartPractice(const FKbuPractice& Plan);
 	bool Practicing() const { return Drill.IsSet(); }
@@ -96,6 +100,7 @@ public:
 	bool Human() const { return Side < 2; }
 	FString Message;
 	float Speed = 1.0f;
+	double Ease = 1.0; // 지금 경기의 입력 오차 배율 (카드 모드 난이도. 경기를 떠나면 1 로)
 
 	// 조작 설정 (GameUserSettings.ini 에 저장)
 	UPROPERTY(Config)
@@ -152,6 +157,7 @@ private:
 	TSharedPtr<FKbuReplay> Clip; // 다시보기 (Playing 의 팩을 참조한다)
 	int32 Side = 2;
 	bool bLive = false; // 지금 경기가 구단 운영 경기
+	TFunction<void(FKbuMatch&)> ClubLeave; // 다이아몬드 클럽 경기를 닫을 때
 	bool bSkip = false;
 	bool bHold = false;
 	bool bIntro = false;

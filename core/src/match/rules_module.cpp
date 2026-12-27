@@ -148,6 +148,9 @@ Status RulesModule::StartGame(const GameStartData& start, const LineupData& away
     Emit(EventType::LineupSet, h);
     OpenAppearance(kAway, away.pitcher, true);
     OpenAppearance(kHome, home.pitcher, true);
+    if (ruleSet.game.homeBatsOnly) {
+        state.half = Half::Bottom; // 쇼다운: 1회말부터 홈만 공격
+    }
     StartHalfInning();
     return Status::Success();
 }
@@ -495,7 +498,8 @@ Status RulesModule::ApplyMoves(const PlayResult& input, bool batterPlay, std::op
                                play.moves[static_cast<std::size_t>(batterMoveIdx)].to == kHomePlate &&
                                play.cleanHitBases == 4;
     int winningRunnerFrom = -1;
-    if (state.half == Half::Bottom && state.inning >= ruleSet.game.regulationInnings && state.Lead(kHome) <= 0) {
+    if (!ruleSet.game.homeBatsOnly && state.half == Half::Bottom && state.inning >= ruleSet.game.regulationInnings &&
+        state.Lead(kHome) <= 0) {
         const std::size_t needed = static_cast<std::size_t>(-state.Lead(kHome) + 1);
         if (scoring.size() >= needed) {
             winningRunnerFrom = play.moves[scoring[needed - 1]].from;
@@ -641,6 +645,14 @@ Status RulesModule::ApplyMoves(const PlayResult& input, bool batterPlay, std::op
     }
 
     // 7. 경기·이닝 종료
+    if (ruleSet.game.homeBatsOnly) {
+        if (ShowdownDone()) {
+            FinishGame();
+        } else if (state.outs >= 3) {
+            EndHalfInning();
+        }
+        return Status::Success();
+    }
     if (state.half == Half::Bottom && state.inning >= ruleSet.game.regulationInnings && state.Lead(kHome) > 0) {
         FinishGame();
     } else if (state.outs >= 3) {
@@ -722,6 +734,17 @@ void RulesModule::EndHalfInning()
         CurrentAppearance(t).visitsThisInning = 0;
     }
     const int reg = ruleSet.game.regulationInnings;
+    if (ruleSet.game.homeBatsOnly) { // 쇼다운: 말만 이어서 친다
+        const int limit = ruleSet.game.outsLimit;
+        if (ShowdownDone() || (limit > 0 && 3 * state.inning >= limit) || state.inning >= ruleSet.game.maxInnings) {
+            FinishGame();
+            return;
+        }
+        ++state.inning;
+        ++state.halfIndex;
+        StartHalfInning();
+        return;
+    }
     if (state.half == Half::Top) {
         if (state.inning >= reg && state.Lead(kHome) > 0) {
             FinishGame(); // 말 공격 불필요
@@ -745,6 +768,16 @@ void RulesModule::EndHalfInning()
     StartHalfInning();
 }
 
+bool RulesModule::ShowdownDone() const
+{
+    const rules::GameRules& g = ruleSet.game;
+    if (g.runTarget > 0 && state.teams[kHome].runs >= g.runTarget) {
+        return true;
+    }
+    // 이닝마다 3아웃: 지난 이닝 아웃 + 이번 이닝 아웃
+    return g.outsLimit > 0 && 3 * (state.inning - 1) + state.outs >= g.outsLimit;
+}
+
 void RulesModule::FinishGame()
 {
     state.final = true;
@@ -752,10 +785,10 @@ void RulesModule::FinishGame()
     d.scoreAway = state.teams[kAway].runs;
     d.scoreHome = state.teams[kHome].runs;
     d.innings = state.inning;
-    d.tie = state.tie || (state.called && d.scoreAway == d.scoreHome);
+    d.tie = state.tie || ((state.called || ruleSet.game.homeBatsOnly) && d.scoreAway == d.scoreHome);
     d.called = state.called;
     state.tie = d.tie;
-    if (!d.tie && !state.noGame) {
+    if (!d.tie && !state.noGame && !ruleSet.game.homeBatsOnly) { // 쇼다운은 승패 투수를 가리지 않는다
         d.decisions = DecidePitchers();
     }
     for (auto& a : state.appearances) {

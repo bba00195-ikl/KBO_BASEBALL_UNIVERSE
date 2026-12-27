@@ -1,3 +1,4 @@
+#include "kbu/domain/uniform.hpp"
 #include "kbu/universe/roster.hpp"
 
 #include <algorithm>
@@ -443,12 +444,12 @@ std::vector<std::string> CheckRosterRules(const RosterView& v)
         if ((p.status == PlayerStatus::Active || p.status == PlayerStatus::Drafted) && p.org.IsValid() &&
             p.uniform > 0) {
             if (!numbers[p.org.value].insert(p.uniform).second) {
-                out.push_back("등번호 중복: " + v.pack.teams[p.org.value].shortName + " " + std::to_string(p.uniform));
+                out.push_back("등번호 중복: " + v.pack.teams[p.org.value].shortName + " " + domain::UniformText(p.uniform));
             }
             const auto it = v.state.retiredNumbers.find(p.org.value);
             if (it != v.state.retiredNumbers.end() &&
                 std::find(it->second.begin(), it->second.end(), p.uniform) != it->second.end()) {
-                out.push_back("영구결번 사용: " + pl.nameKo + " " + std::to_string(p.uniform));
+                out.push_back("영구결번 사용: " + pl.nameKo + " " + domain::UniformText(p.uniform));
             }
         }
         if (p.status == PlayerStatus::Military && p.registered) {

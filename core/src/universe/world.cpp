@@ -105,6 +105,10 @@ bool Universe::InOverallPopulation(PlayerId id) const
 
 void Universe::BuildOverallCurve()
 {
+    if (pack.ovrKnots.size() >= 40) { // 팩에 카드와 같은 기준선이 있으면 그것으로 고정 (cards/ovr_curve.json)
+        state.ovrKnots = pack.ovrKnots;
+        return;
+    }
     std::vector<double> v;
     for (std::size_t i = 0; i < state.people.size(); ++i) {
         const PlayerId id(static_cast<std::uint32_t>(i));

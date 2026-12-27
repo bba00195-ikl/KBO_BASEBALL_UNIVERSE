@@ -1,4 +1,4 @@
-﻿# KBO BASEBALL UNIVERSE 빌드·테스트 스크립트
+﻿# KBO Prime 빌드·테스트 스크립트
 # 사용법: .\build.ps1 [-Preset debug|release|relwithdebinfo] [-NoTest]
 param(
     [ValidateSet('debug', 'release', 'relwithdebinfo')]
@@ -17,6 +17,9 @@ if (-not (Get-Command cl -ErrorAction SilentlyContinue)) {
     Import-Module (Join-Path $vsPath 'Common7\Tools\Microsoft.VisualStudio.DevShell.dll')
     Enter-VsDevShell -VsInstallPath $vsPath -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64' | Out-Null
 }
+
+# cl 이 한국어로 "참고: 포함 파일:" 을 찍으면 ninja 가 헤더 의존성을 못 읽어 헤더를 바꿔도 다시 컴파일하지 않는다. 영어로 찍게 한다
+$env:VSLANG = '1033'
 
 Push-Location $PSScriptRoot
 try {

@@ -15,8 +15,13 @@ import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import trees as trees_kit
+import ads
+from functools import lru_cache
+art = ads.Ads("Suwon")
+with open(os.path.join(HERE, "suwon_map.json"), encoding="utf8") as src:
+    site = json.load(src)
 import kit  # noqa: E402
+import night
 from kit import Mesh  # noqa: E402
 
 REPO, OUT, *REST = sys.argv[sys.argv.index("--") + 1:]
@@ -24,8 +29,8 @@ PREVIEW = REST[0] if REST else None
 
 # 같은 이름의 재질은 구장끼리 함께 쓴다. 이 구장에만 있는 색은 이름에 sw 를 붙인다
 kit.COL.update(swkta="E60012", swktb="FFFFFF", dark="1B1E22", swdark="23272B", swblack="15181C", steel="C4C8CA", black="0C0E11", net="20242A", clear="C8D8DC", rail="22282E", stripe="C9A93A", exit="1E7A4A", bench="8A5F41", lamp="F4F3E6", window="66737F", dirt="AE7C58",
-               swconc="9A968F", swstep="6F716E", swwall="D2D3CF", swbeige="CFC8BA", swpink="D9A3A6", swgreen="B22A35", swrail="3A3F45", swpad="1E2126", swpadb="14161A",
-               swroof="F1F0EA", swunder="E9E6DD", swtruss="CFC9BC", swmast="E6E7E4", swred="C21F32", swyellow="E2B43A", sworange="D9692E", swsky="5FB4DC", swnavy="1F2228", swlime="C8102E", swpurple="6B4A9C", swteal="1E8C8A", swscreen="0E1014", swneon="F5E6C8", swroofb="4A4D52", swbrick="9A6450",
+               swconc="9A968F", swstep="6F716E", swwall="D2D3CF", swbeige="CFC8BA", swpink="D9A3A6", swgreen="B22A35", swrail="3A3F45", swpad="1B2536", swpadb="14161A",
+               swroof="F1F0EA", swunder="E9E6DD", swtruss="CFC9BC", swmast="E6E7E4", swred="C21F32", swyellow="E8A92C", sworange="D9692E", swsky="5FB4DC", swnavy="1F2228", swlime="C8102E", swpurple="4A4059", swteal="1E8C8A", swscreen="0E1014", swneon="8FD8FF", swroofb="4A4D52", swbrick="9A6450",
                swframer="C9563B", swframeb="78AECB", swwood="9C6A43", swredfloor="A5443E", swclear="C5D6D8", swglass="5D6B75", swroom="8E7F68", swmark="ECEEEC", swledge="4B4F50",
                swturf="4F7A3A", swturfr="8E4F38", swgrassa="53742F", swgrassb="5D7F36", swtrack="B99A70", swdrag="6B4734", swdry="7A5640", swwet="583B2D", swbronze="3A2F25", swplate="F7F6F2", swnumber="1C1B1A", swrake="83604A", swtrackb="C6A985", swgrime="2B3A2C", swgrimeb="45432F", swlogo="D9A928", swmarka="CE142C", swmarkb="EF3D42", swmarkc="FDBB2F", swmarkd="00483A", swline="E9E7E0", swlawn="5C8A3C", swolive="3D4A2C", swthatch="A68B5A", swbush="35582B",
                swasphalt="55585A", swpave="85868A", swcity="75776F", swwood2="3F5A30", swhill="2B4224", swcurb="B9B8B2", swapt="ADA699", swaptd="959089", swaptb="A2A7AA", swaptc="ABA08E", swdome="8FB0CE", swmem="E6E9EC", swtenta="D8D2C2", swtentb="B4313A", swtentc="2E3A4A", swtentd="8C9296", swtente="C2AE8A", swtentf="31405F", swparasol="EBE6D8", swstraw="B0935F", swlog="8A6A48", swmata="B9B2A2", swmatb="5F86A8", swmatc="B5564A", swmatd="7C9A5B", swhousing="3A3F44", swstad="7F8083", swstadb="626367", swdrum="868C92", swpier="A4BBCB", swglassb="4F7C7A", swmemb="C9CCCB", swmastb="5B6166", swroad="4A4D50")
@@ -49,7 +54,7 @@ def fence_at(deg, off=0.0):
 outfield = [fence_at(-45 + 90 * i / 96) for i in range(97)]
 
 # --- 도구 ---
-PAINT_GREEN, PAINT_GRAY, PAINT_YELLOW, PAINT_DARK, PAINT_SLATE = range(5)      # 의자 색: 빨강, 분홍(바랜 빨강), 테이블석 짙은 빨강, 검정(응원지정석·테이블석), 위층 빨강
+PAINT_DARK = 3      # 의자 색: 빨강, 분홍(바랜 빨강), 테이블석 짙은 빨강, 검정(응원지정석·테이블석), 위층 빨강
 
 
 def face(m, pts, color, toward):
@@ -105,11 +110,44 @@ OX = 47.3                                             # 외야 관중석 원호�
 TOP_T = TURN + 70.0                                   # [지도] 4층이 끝나는 자리
 
 
+# OSM 7031781 바깥 고리와 각 단면의 교점. 홈과 필드 쪽 첫 27m는 고정한다.
+@lru_cache(None)
+def outer(t):
+    x, y, _ = Infield.at(24, t)
+    nx, ny = math.cos(Infield.out(t)), math.sin(Infield.out(t))
+    hits = []
+    for (u,v), (w,k) in zip(site["rim"], site["rim"][1:]):
+        dx, dy = w-u, k-v
+        det = nx*dy - ny*dx
+        if abs(det) < 1e-7:
+            continue
+        h = ((u-x)*dy - (v-y)*dx)/det
+        f = ((u-x)*ny - (v-y)*nx)/det
+        if h > 0 and 0 <= f <= 1:
+            hits.append(h+24)
+    return min(hits)
+
+
+def radius(r, t):
+    # 상층이 끝난 뒤에는 하층 뒤 통로가 외곽선까지 이어진다.
+    edge = 73.68 - 16.58*min(1, max(0, (abs(t)-TOP_T-1)/16))
+    return 27 + (r-27)*(outer(t)-27)/(edge-27)
+
+
+def strip_ad(key, curve, r, start, end, bottom, top):
+    angles = curve.cuts(*sorted((start, end)))
+    if curve is Infield:
+        angles.reverse()
+    return art.wall(shell, key, [curve.at(r, u)[:2] for u in angles], bottom, top)
+
+
 class Infield:
     """t: 0 홈 뒤, 55까지 도(원호), 그 다음 88까지 m(곧은 날개), 그 다음 도(폴 바깥의 부채). 음수는 3루 쪽"""
     @staticmethod
     def at(R, t, z=0.0):
         a, s = abs(t), 1 if t >= 0 else -1
+        if R > 27:
+            R = radius(R, t)
         if a <= TURN:
             p = math.radians(180 - a)
             x, y = CX + R * math.cos(p), R * math.sin(p)
@@ -205,13 +243,14 @@ def stand(key, c, r0, depth, rows, z0, rise, t0, t1, aisles, paint, hole=lambda 
     for k in range(rows):
         r, z = r0 + depth * k, z0 + rise * k
         sheet(shell, c, r, z, r + depth, z, t0, t1, color, "up")
-        sheet(shell, c, r, z - (rise if k else deep), r, z, t0, t1, "swstep", "in")
+        sheet(shell, c, r, z - (rise if k else deep), r, z, t0, t1, "swturf" if color=="swturf" else "swstep", "in")
         rr = r + depth * seat
         t, chunk, kind = t0 + 0.4 / c.speed(rr, t0), [], 0
         while True:
             sp = c.speed(rr, t)
             ok = t < t1 - 0.4 / sp and not hole(k, t) and all(abs(t - a) * sp > 0.85 for a in aisles)
             p = paint(k, t) if ok else None
+            ok = ok and p is not None
             if chunk and (not ok or len(chunk) == 8 or p != kind):
                 runs.append((chunk[0], chunk[-1], len(chunk), kind))
                 seat_count[key] = seat_count.get(key, 0) + len(chunk)
@@ -222,6 +261,9 @@ def stand(key, c, r0, depth, rows, z0, rise, t0, t1, aisles, paint, hole=lambda 
                         o += math.pi
                     shell.box((mid[0] - math.cos(o) * 0.50, mid[1] - math.sin(o) * 0.50, z + 0.70), (0.34, n, 0.05), o, desk(k))
                     shell.box((mid[0] - math.cos(o) * 0.58, mid[1] - math.sin(o) * 0.58, z + 0.36), (0.04, n * 0.92, 0.66), o, "swledge")
+                    if c is Outfield or (home_table(t) and k < 9):
+                        key_ad = ("right" if c is Outfield else "back") + ("%02d" % ((7 if c is Outfield else 5) + (k//2 + int(abs(t)))%2))
+                        art.panel(shell, key_ad, (mid[0] - math.cos(o)*0.62, mid[1] - math.sin(o)*0.62, z+0.36), o+math.pi, 0.55, n*0.9)
                 chunk = []
             if t >= t1:
                 break
@@ -257,7 +299,7 @@ def portal(c, r, t, z, depth, rise, n, sign, wing=1.3):
     f, a = local(c, r, t, z)
     d, top = depth * n, rise * n + 1.0
     for s in (-1, 1):
-        shell.box(f(d / 2, wing * s, top / 2 - 0.2), (d, 0.25, top + 0.4), a, "swbeige")
+        shell.box(f(d / 2, wing * s, top / 2 - 0.2), (d, 0.25, top + 0.4), a, "swred")
         shell.beam(f(0.1, (wing + 0.3) * s, 1.0), f(d, (wing + 0.3) * s, top + 0.6), 0.055, "swrail")
     shell.box(f(d * 0.72, 0, top / 2), (0.2, 2 * wing, top), a, "swblack")
     face(shell, [f(0.3, -wing, top - 0.05), f(d * 0.72, -wing, top - 0.05), f(d * 0.72, wing, top - 0.05), f(0.3, wing, top - 0.05)], "swblack", DOWN)   # 터널 천장
@@ -295,16 +337,14 @@ hole1 = lambda k, t: k in (12, 13) or (14 <= k < 18 and any(abs(t - d) * Infield
 home_table = lambda t: abs(t) < 45
 
 
-s_cheer = lambda t: TURN + 14.0 < t < TURN + 42.0           # [공표 2026] 1루 응원지정석: 의자를 빨강에서 검정으로
+
 
 
 def paint1(k, t):
-    if home_table(t):                                 # [배치도] 1층 피코크 테이블석 / 2층 노브랜드 테이블석(노란 덮개)
-        return PAINT_YELLOW                           # [사진·느낌] 홈 뒤 테이블석도 짙은 빨강
-    return PAINT_DARK if s_cheer(t) else PAINT_GREEN if abs(t) < TURN + 62 else PAINT_GRAY
+    return PAINT_DARK
 
 
-stand("내야 1·2층", Infield, R1, D1, N1, Z1, H1, -FULL, FULL, AISLE1, paint1, lambda k, t: hole1(k, t) or (home_table(t) and k % 2 == 0), table=lambda k, t: home_table(t) and k % 2 == 1, desk=lambda k: "swdark" if k < 12 else "swred")
+stand("내야 1·2층", Infield, R1, D1, N1, Z1, H1, -FULL, FULL, AISLE1, paint1, lambda k, t: hole1(k, t) or (home_table(t) and k % 2 == 0), table=lambda k, t: home_table(t) and k % 2 == 1, desk=lambda k: "swdark" if k < 12 else "swnavy")
 for d in doors1:                                      # 가로 통로 뒤의 출입구: 어두운 터널 입구와 위의 붉은 덮개
     portal(Infield, R1 + D1 * 14, d, Z1 + H1 * 14, D1, H1, 4, "swred")
 sheet(shell, Infield, R1 + D1 * 12, Z1 + H1 * 12 + 0.012, R1 + D1 * 13, Z1 + H1 * 12 + 0.012, -FULL, FULL, "swledge", "up")
@@ -331,24 +371,22 @@ for s in (1, -1):                                     # 하단 관중석 뒤 통
 
 for s in (1, -1):                                     # 폴 바깥쪽 앞줄 (내야필드석)
     lo, hi = sorted((s * (TURN + 63.5), s * FULL))
-    stand("내야필드석 앞줄", Infield, 26.9, 0.80, 4, 0.55, 0.34, lo, hi, AISLE1, lambda k, t: PAINT_GRAY, deep=0.6, rails=False)
+    stand("내야필드석 앞줄", Infield, 26.9, 0.80, 4, 0.55, 0.34, lo, hi, AISLE1, paint1, deep=0.6, rails=False)
     sheet(shell, Infield, 26.6, 0.0, 26.6, 1.5, lo, hi, "swpad", "in")
     sheet(shell, Infield, 26.6, 1.5, 26.9, 1.5, lo, hi, "swpadb", "up")
     rail(shell, Infield, 26.75, 1.5, lo, hi, 0.5, bars=1)
     g = s * NEAR
     both(shell, [Infield.at(24.0, g, 0), Infield.at(29.7, g, 0), Infield.at(29.7, g, 2.4), Infield.at(24.0, g, 1.3)], "swpad")
 
-# --- 홈 뒤 랜더스 라이브존: 짙은 녹색 소파형 의자 [배치도 V1~V6] ---
-stand("라이브존", Infield, 24.5, 1.0, 5, 0.55, 0.24, -47, 47, [-31.3, -15.7, 0, 15.7, 31.3], lambda k, t: PAINT_YELLOW, table=lambda k, t: k % 2 == 1, deep=0.6, rails=False, color="swstep")
-sheet(shell, Infield, 24.0, 0, 24.0, 1.15, -50, 50, "swpad", "in")
-sheet(shell, Infield, 24.0, 1.15, 24.45, 1.15, -50, 50, "swpadb", "up")
-sheet(shell, Infield, 24.45, 0, 24.45, 1.15, -50, 50, "swpadb", "out")
+# --- 홈 뒤 테이블석 [배치도 V1~V6] ---
+stand("라이브존", Infield, 24.5, 1.0, 5, 0.55, 0.24, -47, 47, [-31.3, -15.7, 0, 15.7, 31.3], paint1, table=lambda k, t: k % 2 == 1, deep=0.6, rails=False, color="swstep")
+sheet(shell, Infield, 24.0, 0, 24.0, 1.8, -50, 50, "swpad", "in")
+sheet(shell, Infield, 24.0, 1.8, 24.45, 1.8, -50, 50, "swpadb", "up")
+sheet(shell, Infield, 24.45, 0, 24.45, 1.8, -50, 50, "swpadb", "out")
 for i in range(-10, 11):                              # 담장 쿠션 이음매
     p = Infield.at(23.985, i * 5.0)
-    shell.beam((*p[:2], 0.03), (*p[:2], 1.13), 0.035, "swpadb")
-for t, word in ((-33, "WIZ PARK"), (-11, "SUWON"), (11, "수원"), (33, "2026 KBO")):
-    f, a = local(Infield, 23.95, t, 0.60)
-    shell.text(word, f(0, 0), a + math.pi, 0.62, "swmark")
+    shell.beam((*p[:2], 0.03), (*p[:2], 1.78), 0.035, "swpadb")
+
 
 # --- 더그아웃, 프렌들리존, 응원단상 ---
 DUG = (51.0, TURN + 21.0)
@@ -377,7 +415,7 @@ for s in (1, -1):
                 shell.beam(f(-0.15, -0.9 + o * 0.14, 0.5), f(0.1, -0.9 + o * 0.14, 1.35), 0.05, "swwood")
         shell.box(local(Infield, 26.6, t, 2.36)[0](0, 0), (0.18, 1.4, 0.05), a, "lamp")
     sheet(shell, Infield, 24.35, 0.06, 24.35, 0.95, lo, hi, "swpadb", "in")
-    cover, ink = ("swroofb", "swmark") if s > 0 else ("swroofb", "swmark")   # [사진·느낌] 더그아웃 지붕: 얇은 짙은 회색
+    cover = "swroof" if s > 0 else "swstad"
     sheet(shell, Infield, 23.9, roofline(23.9), 29.9, roofline(29.9), lo, hi, cover, "up")
     sheet(shell, Infield, 23.9, 2.15, 29.9, 2.85, lo, hi, "swdark", "down")
     sheet(shell, Infield, 23.9, 2.10, 23.9, 2.40, lo, hi, "swwall", "in")
@@ -393,8 +431,8 @@ for s in (1, -1):
     for t in (lo, hi):
         both(shell, [Infield.at(24.0, t, 0), Infield.at(29.7, t, 0), Infield.at(29.7, t, 2.9), Infield.at(24.0, t, 2.3)], "swpad")
 
-    lo, hi = sorted((s * BOX[0], s * BOX[1]))         # 이마트 프렌들리존: 파울 지역으로 나온 낮은 좌석
-    stand("프렌들리존", Infield, 24.5, 0.95, 4, 0.45, 0.22, lo, hi, [s * (BOX[0] + 9.5 * i) for i in range(5)], lambda k, t: PAINT_GREEN, deep=0.5, rails=False, table=lambda k, t: k == 0)
+    lo, hi = sorted((s * BOX[0], s * BOX[1]))         # 파울 쪽 관중석: 파울 지역으로 나온 낮은 좌석
+    stand("프렌들리존", Infield, 24.5, 0.95, 4, 0.45, 0.22, lo, hi, [s * (BOX[0] + 9.5 * i) for i in range(5)], paint1, deep=0.5, rails=False, table=lambda k, t: k == 0)
     sheet(shell, Infield, 24.0, 0, 24.0, 1.0, lo, hi, "swpad", "in")
     sheet(shell, Infield, 24.0, 1.0, 24.45, 1.0, lo, hi, "swpadb", "up")
     rail(shell, Infield, 24.2, 1.0, lo, hi, 0.5, every=1.9, bars=1)
@@ -434,7 +472,7 @@ doors4 = [16.0 * (i + 1) for i in range(3)] + [TURN + 9.8 + 17.2 * i for i in ra
 doors4 = sorted([*doors4, *(-t for t in doors4)])
 hole4 = lambda k, t: 6 <= k < 10 and any(abs(t - d) * Infield.speed(60, t) < 1.75 for d in doors4)
 desk4 = lambda k, t: k < 2 and abs(t) < TURN + 22
-stand("4층", Infield, R4, D4, N4, Z4, H4, -TOP_T, TOP_T, AISLE4, lambda k, t: PAINT_DARK if desk4(k, t) else PAINT_SLATE, hole4, table=desk4)
+stand("4층", Infield, R4, D4, N4, Z4, H4, -TOP_T, TOP_T, AISLE4, lambda k, t: PAINT_DARK, hole4, table=desk4)
 for d in doors4:
     portal(Infield, R4 + D4 * 6, d, Z4 + H4 * 6, D4, H4, 4, "swred")
 RT, ZT = R4 + D4 * N4, Z4 + H4 * (N4 - 1)             # 71.7, 30.1
@@ -451,12 +489,7 @@ for i in range(-60, 61):                              # 시공 이음
     shell.beam(Infield.at(50.585, t, 17.12), Infield.at(50.585, t, 18.73), 0.035, "swconc")
 sheet(shell, Infield, 50.9, 16.0, 50.9, 17.1, -TOP_T, TOP_T, "swbeige", "in")        # [느낌] 4층 밑의 밝은 콘크리트 띠
 sheet(shell, Infield, 50.9, 16.0, 53.5, 16.0, -TOP_T, TOP_T, "swstep", "down")
-for i in range(-13, 14):
-    f, a = local(Infield, 50.86, i * 8.6, 16.55)
-    if i % 2:
-        shell.text(("SUWON", "수원", "WIZ PARK", "2026")[(i // 2) % 4], f(0, 0), a + math.pi, 0.66, "swred")
-    else:
-        shell.box(f(-0.02, 0), (0.05, 5.0, 0.95), a, ("swblack", "swwall")[(i // 2) % 2])
+
 sheet(shell, Infield, 52.6, 12.8, 52.6, 16.0, -TOP_T, TOP_T, "swglass", "in")          # 스카이박스 유리
 for i in range(-int(TOP_T / 2.9), int(TOP_T / 2.9) + 1):
     shell.beam(Infield.at(52.5, i * 2.9, 12.8), Infield.at(52.5, i * 2.9, 16.0), 0.16 if i % 2 else 0.30, "swwall")
@@ -476,7 +509,60 @@ sheet(shell, Infield, 50.8, 12.2, 57.0, 12.2, -TOP_T, TOP_T, "swstep", "down")
 rail(shell, Infield, 50.95, 13.5, -TOP_T, TOP_T, 0.35, every=2.9, bars=1)
 sheet(shell, Infield, RB, ztop1, 57.0, ztop1, -TOP_T, TOP_T, "swstep", "up")
 sheet(shell, Infield, 56.0, ztop1, 56.0, 12.2, -TOP_T, TOP_T, "swdark", "in")
-board(shell, "SUWON   WIZ PARK", Infield, 50.7, -TURN - 34, 14.8, 36.0, 1.7, "swblack", "swyellow", 1.2)   # [공표] 3루 쪽 띠 전광판 (화면 내용은 게임과 연결하지 않았다)
+# 1·3루와 홈 뒤의 고정 시안
+for s in (-1,1):
+    for i in range(4):
+        strip_ad(("dug0"+str(1+i%2+(2 if s<0 else 0))),Infield,24.04,s*(55+i*5.2),s*(60.18+i*5.2),.12,1.02)
+    if s<0:
+        strip_ad("dug10",Infield,28.5,-75,-56,1.59,2.12)
+        if "dug15" in art.tiles:
+            art._draw(shell, "dug15", [Infield.at(r,t,roofline(r)+.06) for r,t in ((25,-56),(28.5,-56),(28.5,-75),(25,-75))],False)
+    sheet(shell,Infield,23.965,1,23.965,1.29,*sorted((s*78,s*116)),"swpad","in")
+    for i in range(5):
+        key = ("foul01","foul02","foul01","foul03")[i%4] if s>0 else ("foul04","foul05")[i%2]
+        strip_ad(key,Infield,23.92,s*(78+7.6*i),s*(85.58+7.6*i),.08,1.27)
+    for i in range(3):
+        strip_ad(("foul01","foul02","foul03")[i] if s>0 else ("foul04","foul05")[i%2],Infield,26.48,s*(119+8*i),s*(126.98+8*i),.13,1.37)
+    if s>0:
+        strip_ad("of21",Infield,26.48,144,191,.14,1.38)
+    f,n = local(Infield,23.95,s*51.4,1.18)
+    shell.box(f(0,0),(.2,4.6,2.24),n,"swroofb")
+    roof_pts = [Infield.at(r,s*t,roofline(r)+.07) for r,t in ((28.6,49),(25,49),(25,38),(28.6,38))]
+    if s>0:
+        roof_pts = roof_pts[::-1]
+    if "dug16" in art.tiles:
+        art._draw(shell,"dug16",roof_pts[2:]+roof_pts[:2],False)
+    lo,hi=sorted((s*37.5,s*50.85))
+    sheet(shell,Infield,24.7,roofline(24.7),29,roofline(29),lo,hi,"swstad","up")
+    for edge in (lo,hi):
+        for r in (24.8,28.9):
+            shell.beam(Infield.at(r,edge,0),Infield.at(r,edge,roofline(r)),.1,"steel")
+    for j,key in enumerate(("dug07","dug08","dug09") if s>0 else ("dug13","dug14")):
+        art.panel(shell,key,f(-.14,-s*1.22,.69-j*.7),n+math.pi,.66,2)
+    for j,key in enumerate(("dug06","dug05") if s>0 else ("dug11","dug12")):
+        art.panel(shell,key,f(-.14,s*1.05,.54-j*1.08),n+math.pi,1.04,2.43)
+    for i in range(10):
+        strip_ad("led%02d"%(1+i%4),Infield,50.65,s*(24+i*10),s*(33.98+i*10),12.21,13.49)
+    strip_ad("back08",Infield,50.65,0,s*23.98,12.21,13.49)
+# 1루 외측 연장 LED를 벽체에 지지한다.
+slab(shell,Infield,50,52,11.1,12.48,125.2,143.2,"swblack")
+for t in (127,136,142):
+    shell.beam(Infield.at(51,t,ztop1),Infield.at(51,t,11.1),.23,"swrail")
+for i in range(3):
+    strip_ad("led0"+str(1+i%2),Infield,49.7,125.2+i*6,131.17+i*6,11.13,12.43)
+
+for i in range(4):
+    strip_ad("dug0"+str(1+i%2),Infield,50.39,65+i*14,78.97+i*14,17.24,18.64)
+strip_ad("back07",Infield,50.39,-15,15,17.24,18.64)
+for yy in (-4,4):
+    shell.beam((-14.85,yy,0),(-14.85,yy,2),.21,"swrail")
+shell.box((-14.85,0,2.75),(.32,10.34,2),0,"swstad")
+for i in range(3):
+    art.panel(shell,"back0"+str(i+1),(-14.65,3.32-i*3.32,3.31),0,.5,3.3)
+art.panel(shell,"back04",(-14.65,0,2.41),0,1.25,10)
+shell.box((-14.5,5.8,1.2),(.25,1.5,.72),0,"swblack")
+shell.text("3:42",(-14.33,5.8,1.2),0,.47,"sworange")
+
 sheet(shell, Infield, RT, ZT, RT + 1.0, ZT, -TOP_T, TOP_T, "swconc", "up")
 slab(shell, Infield, RT + 1.0, RT + 2.0, 28.4, 31.8, -TOP_T, TOP_T, "swbeige")       # 바깥 위의 베이지 띠 [사진 외관]
 for s in (1, -1):                                     # 비스듬히 잘린 4층 끝: 굵은 콘크리트 보
@@ -489,17 +575,17 @@ for s in (1, -1):                                     # 비스듬히 잘린 4층
     both(shell, [Infield.at(50.6, s * TOP_T, 12.2), Infield.at(57, s * TOP_T, 12.2), Infield.at(57, s * TOP_T, 20), Infield.at(50.6, s * TOP_T, 18.8)], "swbeige")
 
 # --- 지붕: 흰 판을 덮은 평평한 차양, 밑에 드러난 철골 [사진, 느낌] ---
-RIN, ROUT = 38.0, 79.0                               # 앞 끝을 사진보다 7m 내밀었다 [느낌: 목표 그림의 감싸는 지붕]
+RIN, ROUT = 50.0, 77.0                               # 외곽 보정 후 상층 위를 덮는 차양
 roof_z = lambda r: 36.0 - (r - RIN) * 0.07                # [사진] 위층 바로 위의 낮은 차양
 bays = [TURN * i / 7 for i in range(7)] + [TURN + 70.0 * i / 9 for i in range(10)]
 bays = sorted({*bays, *(-t for t in bays)})
-RS = [RIN, 46.0, 53.5, 62.0, 70.5, ROUT]
+RS = [RIN, 55.0, 58.5, 62.0, 70.5, ROUT]
 for a, b in zip(bays, bays[1:]):
     for r0, r1 in zip(RS, RS[1:]):
         for i in range(8):
             e0, e1 = i / 8, (i + 1) / 8
             q = [Infield.at(r, a + (b - a) * e, roof_z(r) + 0.25 * math.sin(math.pi * e)) for r, e in ((r0, e0), (r1, e0), (r1, e1), (r0, e1))]
-            if r0 == RIN:                             # [사진] 앞쪽 8m 는 덮개 없는 철골 격자: 바닥에 격자 그림자가 진다
+            if r0 == RIN:                             # [사진] 앞쪽 는 덮개 없는 철골 격자: 바닥에 격자 그림자가 진다
                 OPEN = 3.0                            # 8차 채점: 덮개 없는 부분은 안쪽 3m 만
                 for k in range(1, 3):
                     rr = r0 + OPEN * k / 3
@@ -544,7 +630,7 @@ for t in bays:                                        # 칸 경계의 큰 트러
         shell.beam(Infield.at(r0, t, roof_z(r0) - d0), Infield.at(r1, t, roof_z(r1) - d1), 0.34, "swtruss")
         shell.beam(Infield.at(r0, t, roof_z(r0) - d0), Infield.at(rm, t, roof_z(rm)), 0.13, "swtruss")
         shell.beam(Infield.at(rm, t, roof_z(rm)), Infield.at(r1, t, roof_z(r1) - d1), 0.13, "swtruss")
-    shell.beam(Infield.at(79.0, t, roof_z(79) - 0.4), Infield.at(73.7, t, 31.0), 0.22, "swtruss")
+    shell.beam(Infield.at(ROUT, t, roof_z(ROUT) - 0.4), Infield.at(73.7, t, 31.0), 0.22, "swtruss")
 for a, b in zip(bays, bays[1:]):                      # 지붕 앞 끝의 조명 [사진]
     f, o = local(Infield, RIN + 0.4, (a + b) / 2, roof_z(RIN) - 1.35)
     for k in range(4):                                # [사진] 작은 등기구 한 줄
@@ -568,7 +654,7 @@ for a, b in zip(bays, bays[1:]):                      # 칸마다 X자 보조 �
         shell.beam(Infield.at(r0, a, z0), Infield.at(r1, b, z1), 0.06, "swtruss")
         shell.beam(Infield.at(r0, b, z0), Infield.at(r1, a, z1), 0.06, "swtruss")
 for t in (-62, -22, 22, 62):                          # 지붕에 매단 스피커
-    f, o = local(Infield, 49.5, t, 31.6)
+    f, o = local(Infield, 52.5, t, 31.6)
     shell.box(f(0, 0), (1.1, 1.8, 1.4), o, "swdark")
     shell.beam(f(0, 0, 0.7), f(0, 0, 2.2), 0.08, "swdark")
 
@@ -576,8 +662,8 @@ for t in (-62, -22, 22, 62):                          # 지붕에 매단 스피�
 cols = [TURN * i / 8 for i in range(8)] + [TURN + 7.0 * i for i in range(11)]
 cols = sorted({*cols, *(-t for t in cols)})
 for t in cols:
-    f, a = local(Infield, 0, t)
-    shell.box(f(67.0, 0, 13.2), (1.6, 1.1, 26.4), a, "swbeige")
+    f, a = local(Infield, 67, t)
+    shell.box(f(0, 0, 13.2), (1.6, 1.1, 26.4), a, "swbeige")
     both(shell, [Infield.at(58.0, t, 19.5), Infield.at(73.6, t, 28.5), Infield.at(73.6, t, 26.9), Infield.at(58.0, t, 16.2)], "swbeige")
 for a, b in zip(cols, cols[1:]):                      # 기둥 사이 위쪽의 기울어진 걸개: 빨강과 남색
     e, o = (b - a) * 0.07, Infield.out((a + b) / 2)
@@ -588,7 +674,7 @@ for z in (4.6, 9.2, 13.6):
     sheet(shell, Infield, 66.22, z - 0.6, 66.22, z + 1.05, -TOP_T, TOP_T, "swpink" if z < 10 else "swbeige", "out")
     sheet(shell, Infield, 66.18, z, 66.18, z + 1.05, -TOP_T, TOP_T, "swbeige", "in")
 sheet(shell, Infield, 60.0, 0, 60.0, 19.0, -TOP_T, TOP_T, "swstep", "out")
-sheet(city, Infield, 57.0, 0.055, 82.0, 0.055, -FULL, FULL, "swpave", "up")           # 게임이 까는 잔디 판이 벽 밖으로 보이지 않게 덮는다
+
 sheet(shell, Infield, 60.1, 1.0, 60.1, 3.6, -TOP_T, TOP_T, "swglass", "out")
 for s in (1, -1):                                     # 분홍 계단 난간벽
     for u in (14.0, 44.0):
@@ -597,8 +683,10 @@ for s in (1, -1):                                     # 분홍 계단 난간벽
             f, a = local(Infield, 70.0, s * (TURN + u + 1.7 * k))
             shell.box(f(0, 0, z / 2), (3.6, 1.72, z), a, "swconc")
             shell.box(f(1.9, 0, z + 0.2), (0.3, 1.72, 2.6), a, "swpink")
+lights = night.Layout(43)
 for t, word, c in ((TURN + 60, "1루 매표소", "swred"), (0, "중앙 출입구", "swnavy"), (-TURN - 60, "3루 출입구", "swred"), (TURN + 36, "1루 GATE", "swgreen"), (-TURN - 36, "3루 GATE", "swgreen")):
     f, a = local(Infield, 69.5, t)
+    lights.gates.append((f(2.76, 0, 3.29), a, True))
     shell.box(f(0, 0, 2.2), (5.0, 11.0, 4.4), a, "swwall")
     shell.box(f(2.55, 0, 1.6), (0.1, 9.0, 3.2), a, "swblack")
     shell.box(f(2.6, 0, 4.2), (0.25, 11.2, 1.5), a, c)
@@ -640,149 +728,216 @@ def on_fence(deg, off):
     return (x + math.cos(n) * off, y + math.sin(n) * off), n
 
 
-WORDS = ("수원", "WIZ PARK", "수원야구장", "2026 KBO", "SUWON", "홈런", "MAGIC", "프로야구")
-for i in range(17):                                   # 담장 글자 (실제 광고 대신)
-    d = -28.5 + 4.15 * i
-    if abs(d) < 2.4 or abs(abs(d) - 22.5) < 1.8 or abs(d) > 41.5:
-        continue
-    (x, y), n = on_fence(d, 0.17)
-    shell.text(WORDS[i % 8], (x, y, WALL_H * 0.52), n, 1.45 if len(WORDS[i % 8]) < 8 else 1.1, "swmark")
-for d, w in ((0.0, "120m"), (-43.3, "98m"), (43.3, "98m"), (-22.5, "115m"), (22.5, "115m")):
-    (x, y), n = on_fence(d, 0.19)
-    shell.text(w, (x, y, WALL_H * 0.5), n, 1.0, "swmark")
-for d0, d1, c, w in ((-41.5, -36.2, "swred", "SUWON"), (-36.0, -32.2, "swblack", "WIZ PARK")):   # [사진] 좌익 구석의 긴 LED 광고판
-    for i in range(4):
-        (x0, y0), n = on_fence(d0 + (d1 - d0) * i / 4, 0.05)
-        (x1, y1), _ = on_fence(d0 + (d1 - d0) * (i + 1) / 4, 0.05)
-        face(shell, [(x0, y0, 0.55), (x1, y1, 0.55), (x1, y1, 2.35), (x0, y0, 2.35)], c, (-x0, -y0, 0))
-    (x, y), n = on_fence((d0 + d1) / 2, 0.24)
-    shell.text(w, (x, y, 1.45), n, 1.15, "swmark")
-for s in (1, -1):                                     # 폴대 아래 세로 광고판
-    x, y = fence_at(45 * s)
-    n = math.atan2(-y, -x)
-    shell.box((x + 0.12, y + 0.12 * s, 8.6), (0.16, 1.25, 9.5), n, "swred")
+# 실제 담장 꺾임마다 UV를 나눠 쿠션보다 6cm 앞에 인쇄한다.
+for i, d in enumerate((-42,-38,-35,-31,-27,-23,-20,-16,-12.5,-9,10,13,17,20,24,27,31,34,38,41)):
+    key = f"of{i+1:02}"
+    h = 1.48
+    half_angle = h * art.tiles.get(key, {}).get("ratio", 3.4) / (2*math.dist(fence_at(d-.5), fence_at(d+.5)))
+    stops = [d-half_angle] + [-45+j*90/96 for j in range(97) if abs(-45+j*90/96-d)<half_angle] + [d+half_angle]
+    art.wall(shell,key,[fence_at(u,-.065) for u in stops],2-h/2,2+h/2)
+for d in (0,-44,44):
+    (x,y), n = on_fence(d,.11)
+    shell.text("98m" if d else "120m",(x,y,2.95),n,.64,"swmark")
+for p,q in zip(outfield,outfield[1:]):
+    shell.beam((*p,WALL_H+.04),(*q,WALL_H+.04),.09,"swyellow")
+for s in (1,-1):
+    x,y = fence_at(45*s)
+    n = math.atan2(-y,-x)
+    # 폴 뒤 파울 벽 끝과 외야를 잇는 쿠션
+    q = Infield.at(26.6,s*FULL)[:2]
+    both(shell,[(x,y,0),(*q,0),(*q,1.5),(x,y,WALL_H)],"swpad")
+    both(shell,[Infield.at(26.6,s*FULL,1.5),Infield.at(56,s*FULL,10.6),Outfield.at(88,72*s,7.61),Outfield.at(74,72*s,4.25)],"swstep")
+    px,py = x-.43,y+1.01*s
+    shell.box((px,py,8.6),(.18,1.2,9),n,"swred")
+    art.panel(shell,"side01",(px+.13*math.cos(n),py+.13*math.sin(n),8.6),n,8.9,1.19)
+
     for z in range(0, 27, 3):                         # 굵은 관과 뒤에 붙은 점검 사다리 [사진]
         shell.beam((x + 0.25, y + 0.25 * s, z), (x + 0.25, y + 0.25 * s, z + 3), 0.42, "swyellow")
     for o in (-0.22, 0.22):
         shell.beam((x + 0.85 + o, y + 0.85 * s - o * s, 3), (x + 0.85 + o, y + 0.85 * s - o * s, 26.5), 0.05, "steel")
     for i in range(47):
         shell.beam((x + 0.63, y + 1.07 * s, 3.2 + 0.5 * i), (x + 1.07, y + 0.63 * s, 3.2 + 0.5 * i), 0.035, "steel")
-    for i, ch in enumerate("SUWON"):
-        shell.text(ch, (x + math.cos(n) * 0.10 + 0.12, y + math.sin(n) * 0.10 + 0.12 * s, 12.4 - 1.25 * i), n, 1.0, "swmark")
 
 LIGHTS = [Infield.at(66.0, s * (TOP_T + 4.0))[:2] for s in (1, -1)]   # [사진] 1루·3루 관중석 끝 뒤의 조명탑
 
 
-# --- 외야 관중석 [사진 2025 항공, 홈 뒤 전경] ---
-OF0, OFD, OFH, OFZ = 76.6, 0.85, 0.42, 4.6            # 담장(4m) 뒤로 3.9m, 첫 줄은 담장 위로 [사진]
-red = lambda k, t: PAINT_GREEN if k < 8 else PAINT_GRAY
-LA = [-66.0, -58.0, -50.0, -42.0, -34.0, -26.0, -18.0]
-RA = [18.0, 26.0, 34.0, 42.0, 50.0, 58.0, 66.0]
-doorsO = [-62.0, -46.0, -30.0, 22.0, 38.0, 54.0]      # [사진] 외야석 가운데쯤의 출입구 (관중석 밑 통로로 나간다)
-holeO = lambda k, t: 5 <= k < 9 and any(abs(t - d) * Outfield.speed(OF0 + OFD * 5, t) < 1.75 for d in doorsO)
-stand("외야석", Outfield, OF0, OFD, 13, OFZ, OFH, -72.0, -12.5, LA, red, holeO, deep=OFZ)
-stand("외야석", Outfield, OF0, OFD, 13, OFZ, OFH, 12.5, 72.0, RA, red, holeO, deep=OFZ)
-for d in doorsO:
-    portal(Outfield, OF0 + OFD * 5, d, OFZ + OFH * 5, OFD, OFH, 4, "swred")
-for t in (-72.0, -12.5, 12.5, 72.0):                  # 관중석 옆벽
-    for k in range(13):
-        r, z = OF0 + OFD * k, OFZ + OFH * k
-        both(shell, [Outfield.at(r, t, 0), Outfield.at(r + OFD, t, 0), Outfield.at(r + OFD, t, z + 1.0), Outfield.at(r, t, z + 1.0)], "swbeige")
-    for k in range(13):
-        shell.beam(Outfield.at(OF0 + OFD * k, t, OFZ + OFH * k + 1.02), Outfield.at(OF0 + OFD * (k + 1), t, OFZ + OFH * k + 1.02), 0.16, "swcurb")
-for t0, t1 in ((-72.0, -12.5), (12.5, 72.0)):
-    rail(shell, Outfield, OF0 - 0.1, OFZ, t0, t1, 0.95, every=2.0)
-    sheet(shell, Outfield, 72.85, 0.04, OF0, 0.04, t0, t1, "swstep", "up")
-    sheet(shell, Outfield, OF0 - 0.16, OFZ - 1.0, OF0 - 0.16, OFZ + 0.05, t0, t1, "swred", "in")   # 관중석 앞의 붉은 띠
-    sheet(shell, Outfield, OF0 - 0.2, 0, OF0 - 0.2, OFZ - 1.0, t0, t1, "swconc", "in")
-    for i in range(int(abs(t1 - t0) / 7)):
-        board(shell, ("수원", "SUWON", "WIZ PARK", "2026 KBO")[i % 4], Outfield, OF0 - 0.22, t0 + 3.5 + 7 * i, OFZ - 0.5, 5.6, 0.8, "swred", size=0.6)
-OT = OFZ + OFH * 12                                   # 마지막 줄 높이 9.6m
-OR = OF0 + OFD * 13                                   # 87.65
-sheet(shell, Outfield, OR, OT, OR + 3.0, OT, -72.0, 72.0, "swconc", "up")      # 뒤 통로
-sheet(shell, Outfield, OR + 3.0, 0, OR + 3.0, OT + 1.1, -72.0, -12.5, "swbeige", "out")
-rail(shell, Outfield, OR + 2.9, OT, -72.0, -12.5, 1.1)
+# 외야 계단석 [2026 사진]. 계단에 고정 의자 없음.
+OF0, OFD, OFH, OFZ = 74.2, .88, .28, 4.25
+OR, OT = OF0+13*OFD, OFZ+12*OFH
+for s in (-1,1):
+    lo,hi = sorted((s*9,s*72))
+    stand("잔디석",Outfield,OF0,OFD,13,OFZ,OFH,lo,hi,[s*u for u in range(14,72,8)],lambda k,t:None,deep=OFZ,color="swturf")
+    rail(shell,Outfield,74,OFZ,lo,hi,1,every=2)
+    sheet(shell,Outfield,OR,OT,88,OT,lo,hi,"swstep")
+    sheet(shell,Outfield,88,0,88,OT+1,lo,hi,"swbeige","out")
+    for u in (lo,hi):
+        both(shell,[Outfield.at(r,u,h) for r,h in ((74.2,0),(88,0),(88,OT),(74.2,OFZ))],"swstep")
+    for i in range(24):
+        key = 5+i%2 if s>0 else 1+i%4
+        strip_ad("rail%02d"%key,Outfield,87.86,s*(9+2.62*i),s*(11.6+2.62*i),OT+.04,OT+.94)
+    rail(shell,Outfield,87.98,OT,lo,hi,1)
+    for i in range(28):
+        f,n = local(Outfield,85,s*(10+2.2*i),OT-.27)
+        shell.box(f(0,0,.58),(.45,2.82,.08),n,"swwood")
+        for u in (-1,1):
+            shell.box(f(0,u,.27),(.1,.1,.54),n,"swrail")
+for i,t in enumerate((-67,-52,-32,-17,16,34,51,66)):
+    portal(Outfield,75,t,4.51,OFD,OFH,4,"swred",1.85)
+    f,n = local(Outfield,75,t,4.51)
+    if i<6:
+        key = "door%02d"%(i//2+1)
+        if key in art.tiles:
+            art._draw(shell,key,[f(x,y,z) for x,y,z in ((.51,-1.97,2.05),(3.7,-1.97,3.15),(3.7,1.97,3.15),(.51,1.97,2.05))],False)
+    else:
+        shell.box(f(.42,0,1.83),(.12,3.85,.41),n,"swmark")
 
-# 우익: 잔디 자유석 (2025년 인조잔디, 계단식) 과 그 위 외야 응원석 2층 [공표·사진]
-grade = lambda r: OT + 0.4 + (r - OR - 3.0) * 0.34
-for k in range(8):                                    # 계단식 잔디 단
-    r0, r1 = OR + 3.0 + 2.2 * k, OR + 3.0 + 2.2 * (k + 1)
-    sheet(shell, Outfield, r0, grade(r0) + 0.25 * k, r1, grade(r0) + 0.25 * k, 12.5, 60.0, "swlawn", "up")
-    sheet(shell, Outfield, r0, grade(r0) + 0.25 * k - 0.75, r0, grade(r0) + 0.25 * k, 12.5, 60.0, "swstep", "in")
-LZ = grade(OR + 3.0 + 17.6) + 1.75                    # 잔디석 뒤 끝 높이
-for t in (12.5, 60.0):
-    both(shell, [Outfield.at(OR, t, 0), Outfield.at(OR + 20.6, t, 0), Outfield.at(OR + 20.6, t, LZ + 1.0), Outfield.at(OR, t, OT + 1.0)], "swbeige")
-sheet(shell, Outfield, OR + 20.6, 0, OR + 20.6, LZ + 1.0, 12.5, 60.0, "swbeige", "out")
-U0, UZ = OR + 6.0, LZ + 3.2                           # 응원석 2층: 잔디석 뒤쪽 위로 얹힌 데크 [사진: 청록 띠, 검은 의자]
-stand("외야 응원석", Outfield, OR + 20.6, 0.85, 10, UZ, 0.46, 18.0, 58.0, [28.0, 38.0, 48.0], lambda k, t: PAINT_DARK)
-sheet(shell, Outfield, OR + 20.3, UZ - 1.6, OR + 20.3, UZ + 0.1, 18.0, 58.0, "swteal", "in")
-sheet(shell, Outfield, OR + 20.6, UZ - 1.6, OR + 29.1, UZ + 4.0, 18.0, 58.0, "swstep", "down")
-for t in (18.0, 58.0):
-    for k in range(10):
-        r, z = OR + 20.6 + 0.85 * k, UZ + 0.46 * k
-        both(shell, [Outfield.at(r, t, UZ - 1.6), Outfield.at(r + 0.85, t, UZ - 1.6), Outfield.at(r + 0.85, t, z + 1.0), Outfield.at(r, t, z + 1.0)], "swteal")
-for t in (20.0, 30.0, 40.0, 50.0, 56.0):
-    shell.beam(Outfield.at(OR + 21.5, t, 0), Outfield.at(OR + 21.5, t, UZ - 1.6), 0.6, "swconc")
-    shell.beam(Outfield.at(OR + 28.0, t, 0), Outfield.at(OR + 28.0, t, UZ + 3.0), 0.6, "swconc")
-rail(shell, Outfield, OR + 20.45, UZ + 0.1, 18.0, 58.0, 1.0)
-for i in range(4):
-    board(shell, ("WIZ PARK", "수원", "SUWON", "2026")[i], Outfield, OR + 20.2, 22.5 + 10 * i, UZ - 0.8, 7.0, 1.1, "swteal", size=0.8)
+# 홈 기준 각도에서 외야 원호 각도로 변환
+def azimuth(deg,r):
+    return deg+math.degrees(math.asin(OX*math.sin(math.radians(deg))/r))
 
-# 좌익 뒤: 테이블석과 캠핑존이 있는 단 [배치도: 외야 테이블석 501~505]
-TZ = OT + 1.2
-slab(shell, Outfield, OR + 3.0, OR + 14.0, 0, TZ, -72.0, -32.0, "swconc", "swwood")
-for i in range(26):
-    f, a = local(Outfield, OR + 6.5, -70.0 + 1.45 * i, TZ)
-    shell.box(f(0, 0, 0.74), (0.8, 1.2, 0.06), a, "swwood")
-    shell.box(f(0, 0, 0.36), (0.12, 0.12, 0.72), a, "swdark")
-    for w2 in (-0.4, 0.4):
-        runs.append((f(0.85, w2), f(0.85, w2), 1, PAINT_DARK))
-    seat_count["외야 테이블석"] = seat_count.get("외야 테이블석", 0) + 2
-for i in range(9):                                    # 캠핑존 천막
-    f, a = local(Outfield, OR + 11.0, -69.0 + 4.3 * i, TZ)
-    c = ("swtenta", "swtentb", "swtentc")[i % 3]
-    both(shell, [f(-1.4, -1.8, 2.4), f(-1.4, 1.8, 2.4), f(1.4, 1.8, 2.0), f(1.4, -1.8, 2.0)], c)
-    for o in (-1.7, 1.7):
-        for d in (-1.3, 1.3):
-            shell.beam(f(d, o, 0), f(d, o, 2.2), 0.06, "swrdmast")
-rail(shell, Outfield, OR + 3.1, TZ, -72.0, -32.0, 1.0)
-sheet(shell, Outfield, OR + 14.0, 0, OR + 14.0, TZ + 1.0, -72.0, -32.0, "swbeige", "out")
 
-# 배터스아이와 가운데 [사진: 검은 벽, 그 뒤 낮은 건물]
-sheet(shell, Outfield, 73.6, OFZ - 0.6, 88.0, OFZ + 2.0, -12.5, 12.5, "swpadb", "up")
-for s in (1, -1):
-    both(shell, [Outfield.at(72.9, 12.5 * s, 0), Outfield.at(90, 12.5 * s, 0), Outfield.at(90, 12.5 * s, 11.0), Outfield.at(72.9, 12.5 * s, 4.6)], "swpadb")
-sheet(shell, Outfield, 88.5, 0, 88.5, 12.0, -12.5, 12.5, "swpadb", "in")
+small_t = azimuth(28,86.5)
+for s in (-1,1):
+    f,n = local(Outfield,86.5,s*small_t,OT)
+    shell.box(f(.74,0,6.25),(1.48,8,12.5),n,"swblack")
+    shell.box(f(-.05,0,8.16),(.1,7.7,8),n,"swscreen")
+    art.panel(shell,"board02" if s<0 else "board03",f(-.09,0,2.14),n+math.pi,1.55,7 if s<0 else 5)
+    for y in (4.1,5.15):
+        shell.beam(f(.2,-s*y),f(.2,-s*y,11.5),.09,"swrail")
+    for i in range(29):
+        shell.beam(f(.2,-s*4.1,.4*i),f(.2,-s*5.15,.4*i),.06,"swrail")
 
-# --- 전광판 [사진 홈 뒤 전경: 우중간, 공표 28 x 9m] 과 위의 화성 성곽 장식 [2026년] ---
-BA, BR, BW, BH, BZ = 8.0, 91.0, 28.0, 9.0, 12.5
-bx, by, _ = Outfield.at(BR, BA)
-byaw = math.atan2(-by, -bx)                           # 홈을 본다
-bf = lambda f, o, z: (bx + math.cos(byaw) * f - math.sin(byaw) * o, by + math.sin(byaw) * f + math.cos(byaw) * o, z)
-shell.box(bf(-1.0, 0, BZ + BH / 2), (1.6, BW + 1.2, BH + 1.2), byaw, "swblack")
-shell.box(bf(-0.15, 0, BZ + BH / 2), (0.1, BW, BH), byaw, "swscreen")
-for o in (-BW / 2 + 3, -BW / 6, BW / 6, BW / 2 - 3):  # 받침 기둥
-    shell.beam(bf(-1.6, o, 0), bf(-1.6, o, BZ), 0.9, "swconc")
-shell.box(bf(-1.2, 0, BZ - 1.4), (2.0, BW + 1.2, 2.6), byaw, "swred")
-shell.text("SUWON  WIZ PARK", bf(0.02, 0, BZ - 1.4), byaw, 1.5, "swmark")
-for k in range(9):                                    # 성가퀴 모양 장식 (네온 띠)
-    o = -BW / 2 + 1.5 + (BW - 3) * k / 8
-    shell.box(bf(-1.0, o, BZ + BH + 1.0), (0.8, 1.6, 1.6), byaw, "swwall")
-    shell.box(bf(-0.55, o, BZ + BH + 1.0), (0.05, 1.4, 0.18), byaw, "swneon")
-shell.box(bf(-1.0, 0, BZ + BH + 0.4), (1.0, BW + 1.2, 0.5), byaw, "swwall")
-for (o, z0, z1) in ((-8.0, BZ + BH + 1.8, BZ + BH + 4.6), (8.0, BZ + BH + 1.8, BZ + BH + 4.6)):   # 문루 둘
-    shell.box(bf(-1.0, o, (z0 + z1) / 2), (2.4, 5.0, z1 - z0), byaw, "swwall")
-    face(shell, [bf(-2.6, o - 3.2, z1), bf(-2.6, o + 3.2, z1), bf(-1.0, o + 2.6, z1 + 1.6), bf(-1.0, o - 2.6, z1 + 1.6)], "swroofb", UP)
-    face(shell, [bf(0.6, o + 3.2, z1), bf(0.6, o - 3.2, z1), bf(-1.0, o - 2.6, z1 + 1.6), bf(-1.0, o + 2.6, z1 + 1.6)], "swroofb", UP)
-    shell.box(bf(-0.55, o, z1 - 0.3), (0.05, 4.4, 0.15), byaw, "swneon")
-SB = (bx, by, BZ + BH / 2, math.degrees(byaw))
-# 작은 AI 전광판 8 x 8m [공표 2025]
-ax, ay, _ = Outfield.at(92.0, -40.0)
-shell.box((ax, ay, 14.0), (1.2, 8.0, 8.0), math.atan2(-ay, -ax), "swblack")
-shell.beam((ax, ay, 0), (ax, ay, 10.0), 0.9, "swconc")
+for i,(u,v) in enumerate(((-70,-58),(-58,-46.4),(-38,-23),(-23,-9))):
+    slab(shell,Outfield,87.6,88.05,9,11.6,u,v,"swrail")
+    strip_ad("left%02d"%(i+1),Outfield,87.52,u,v,9.02,11.58)
+    for t in (u+.1,v-.1):
+        shell.beam(Outfield.at(87.8,t,OT),Outfield.at(87.8,t,9),.13,"swrail")
+strip_ad("rail07",Outfield,87.7,-11.5,-9,OT,OT+1.2)
+
+# 우익 상층과 매점
+UZ = 15.1
+for r,h,z,col in ((84,1.8,14.15,"swblack"),(84.3,5.59,10.44,"swglass")):
+    slab(shell,Outfield,r,90,z-h/2,z+h/2,49,68,col)
+stand("외야 응원석",Outfield,84.3,.8,9,UZ,.47,49,68,[54,62],paint1,table=lambda k,t:True)
+sheet(shell,Outfield,84.3,15,91.5,18.74,49,68,"swstep","down")
+sheet(shell,Outfield,91.5,0,91.5,19,49,68,"swwall","out")
+for i in range(2):
+    strip_ad("right01",Outfield,83.92,49+i*9.5,58.49+i*9.5,13.29,15)
+    strip_ad("right0"+str(i+2),Outfield,84.2,50+i*9.5,57.5+i*9.5,10.33,11.83)
+for t in (49,58.5,68):
+    shell.beam(Outfield.at(84,t,0),Outfield.at(84,t,13.24),.46,"swwall")
+    if t!=58.5:
+        both(shell,[Outfield.at(r,t,z) for r,z in ((84,13),(91.5,13),(91.5,19.4),(84,15.6))],"swbeige")
+
+def pennant(mesh,p,h,color,w=1,drop=2):
+    x,y,z=p
+    mesh.beam(p,(x,y,z+h),.075,"swmast")
+    def vertex(i,k):
+        return x+.13*math.sin(i*.88+k*.5),y+w*i/6,z+h-.15-drop*k-.12*(i/6)**2
+    for i in range(6):
+        both(mesh,[vertex(i,0),vertex(i+1,0),vertex(i+1,1),vertex(i,1)],color)
+
+
+for i in range(5):
+    pennant(shell,Outfield.at(91.5,50+i*4.28,19),4,("swred","swmark","swblack")[i%3])
+# 우익 폴 뒤에서 1루 상층 끝까지
+wall = [Outfield.at(91.5,68,0),Outfield.at(91.5,75,0),Infield.at(56,FULL),Infield.at(56,END),Infield.at(56,TOP_T)]
+for p,q in zip(wall,wall[1:]):
+    length = math.dist(p,q)
+    n = math.atan2(q[1]-p[1],q[0]-p[0])
+    at = lambda u,h: (p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u,h)
+    shell.box(at(.5,12.4),(length,.48,4.2),n,"swroof")
+    for i in range(round(length/2.6)):
+        shell.box(at((i+.5)/round(length/2.6),15),(1.65,.48,1.02),n,"swroof")
+    for i in range(round(length/5)):
+        shell.beam(at((i+.5)/round(length/5),0),at((i+.5)/round(length/5),10.4),.4,"swconc")
+distances = [math.dist(p,q) for p,q in zip(wall,wall[1:])]
+for i in range(11):
+    u = (i+.5)*sum(distances)/11
+    for p,q,length in zip(wall,wall[1:],distances):
+        if u<=length:
+            pennant(shell,(*(p[k]+(q[k]-p[k])*u/length for k in range(2)),14.4),4,("swblack","swred","swmark")[i%3])
+            break
+        u-=length
+for s,key,w,h in ((1,"right04",13,1.5),(-1,"right05",7,4)):
+    f,n=local(Infield,51,s*167,ztop1)
+    shell.box(f(1.8,0,1.97),(3.6,w,4),n,"swblack")
+    art.panel(shell,key,f(-.05,0,3.13 if s>0 else 2),n+math.pi,h,w)
+    if s>0:
+        shell.box(f(1.5,0,4.85),(1,4.2,1.75),n,"swblack")
+        art.panel(shell,"right06",f(.94,0,4.85),n+math.pi,1.36,4)
+
+# 가운데 건물
+shell.box((127.9,0,4.15),(11,23,8.3),0,"swroofb")
+shell.box((127.9,0,10),(11,23,3.4),0,"swblack")
+shell.box((127.9,0,12.7),(11,23,2),0,"swpurple")
+for i in range(11):
+    shell.box((122.36,-11.5+2.3*i,10),(.12,.08,3.4),0,"swglass")
+shell.box((122.35,0,10),(.12,23,.09),0,"swglass")
+art.panel(shell,"board04",(122.3,0,6.1),math.pi,2.5,3.5)
+art.panel(shell,"right06",(122.3,10.4,12.7),math.pi,1.74,1.9)
+for y in (-8,1,9):
+    shell.box((127,y,16.45),(5.6,4 if y<0 else 7,.16),0,"swstad")
+    for x in (124.5,129.5):
+        for v in (-1.85,1.85):
+            shell.beam((x,y+v,13.7),(x,y+v,16.45),.1,"swrail")
+        shell.beam((x,y-1.85,15.7),(x,y+1.85,15.7),.09,"swrail")
+flags = [((130,-6+i*4,13.7),8.6 if i==1 else 7.5,k,"FFFFFF") for i,k in enumerate((0,"korea",1,2))]
+
+# 주 화면 기준점을 게임에 넘긴다. 이닝 줄과 보조 화면은 별개.
+bx,by,_ = Outfield.at(85,azimuth(15,85))
+byaw = math.atan2(-by,-bx)
+def bf(f,u,z):
+    return bx+math.cos(byaw)*f+math.sin(byaw)*u, by+math.sin(byaw)*f-math.cos(byaw)*u,z
+
+
+BZ = 11.45
+SB = bx,by,BZ+5.45,math.degrees(byaw)
+shell.box(bf(-.87,0,BZ+6.4),(1.6,29,12.8),byaw,"swblack")
+for w,h,z in ((28,9,5.45),(27,1.5,11.6)):
+    shell.box(bf(-.04,0,BZ+z),(.08,w,h),byaw,"swscreen")
+for u in (-12,-6,6,12):
+    shell.beam(bf(-1.1,u,0),bf(-1.1,u,BZ),.65,"swconc")
+shell.box(bf(-.85,0,BZ-1.88),(1.6,16.6,3.75),byaw,"swwall")
+art.panel(shell,"board01",bf(.02,0,BZ-1.87),byaw,3.4,16)
+shell.box(bf(-.65,-12,BZ-.67),(.9,2.65,1.32),byaw,"swblack")
+shell.text("1:32",bf(-.15,-12,BZ-.66),byaw,.86,"sworange")
+for s,h in ((-1,10.4),(1,10.1)):
+    shell.box(bf(-.67,s*15.7,BZ+.2+h/2),(1.13,2.4,h),byaw,"swblack")
+    art.panel(shell,"side01" if s<0 else "side02",bf(-.05,s*15.7,BZ+.2+h/2),byaw,h,2.4)
+    art.panel(shell,"board05" if s<0 else "board06",bf(0,s*12.65,BZ+.45),byaw,.31,1.1 if s<0 else 2.4)
+
+# 정면 사진의 빈 철제 윤곽. swneon은 기존 야간 발광 재질.
+def trace(*pts,w=.115):
+    for p,q in zip(pts,pts[1:]):
+        shell.beam(bf(-.45,p[0],BZ+12.8+p[1]),bf(-.45,q[0],BZ+12.8+q[1]),w,"swneon")
+
+
+for s in (-1,1):
+    def outline(*pts):
+        trace(*[(x*s,y) for x,y in pts])
+    outline((14,0),(14,1.08),(7,1.08),(7,.65),(6.4,.65),(6.4,1.35),(4.4,2.25),(4.4,1.87),(3.85,1.87),(3.85,2.28),(1.85,2.28),(1.85,1.87),(1.35,1.87),(1.35,2.28),(0,2.28))
+    outline((3.55,2.28),(3.55,2.84),(0,2.84))
+    outline((3,2.84),(3,5.55),(2.55,5.4),(1.55,5.22),(0,5.16))
+    outline((3,5.55),(3.08,4.95),(3.4,4.61),(4.1,4.45),(5.2,4.6),(4.88,4.12),(4.3,3.68),(3,3.17))
+    outline((5.2,4.6),(4.52,4.11),(3,3.68),(1.6,3.47),(0,3.42))
+    for x,h in ((6.4,.65),(3.85,1.87),(1.85,1.87),(.85,.61),(9,1.08),(12,1.08)):
+        outline((x,0),(x,h))
+    for x in (9,12):
+        outline((x-1.1,1.08),(x-.88,2.3),(x-.7,2.65),(x+.7,2.65),(x+.88,2.3),(x+1.1,1.08))
+        for k in range(3):
+            h=1.08+.52*k
+            if k: outline((x-1.05+.09*k,h),(x+1.05-.09*k,h))
+            for dx in ((-.4,.4) if k!=1 else (0,)):
+                trace((s*(x+dx),h),(s*(x+dx),h+.52),w=.075)
+        outline(*[(x+u,z) for u,z in ((-.46,2.65),(-.76,3.19),(-.67,4.05),(-.38,3.8),(-.32,4.4),(.04,4.82),(-.12,5.2),(.37,4.88),(.43,4.41),(.28,3.87),(.66,4.08),(.57,3.66),(.73,3.08),(.44,2.65))])
+        outline((x-.15,2.65),(x-.25,3.47),(x+.12,3.15),(x+.08,3.85),(x+.42,3.18),(x+.25,2.65))
+trace(*[(.85*math.cos(i*math.pi/14),.61+.85*math.sin(i*math.pi/14)) for i in range(15)])
+art.panel(shell,"badge",bf(-.32,0,BZ+15.57),byaw,1.96,2.15)
+
 
 # --- 조명탑: 가는 둥근 기둥 위의 네모난 등판 [사진] ---
-POLES = [(-62.0, 93.0), (-28.0, 101.0), (28.0, 101.0), (62.0, 93.0)]
+POLES = [(-65.0, 91.0), (-small_t, 92.0), (small_t, 92.0), (64.0, 92.0)]
 for t, r in POLES:
     x, y, _ = Outfield.at(r, t)
     LIGHTS.append((x, y))
@@ -939,111 +1094,289 @@ for i in range(48):                                   # 홈 주위의 흰 원
 MARK = os.path.join(HERE, "kt_mark.json")              # 구단 마크의 윤곽. 상표라 저장소에는 넣지 않는다. 없으면 잔디만 둔다
 
 
-def home_mark(x, y, high, z):
-    """홈 뒤 잔디의 구단 마크. 홈 뒤 관중석에서 바로 읽힌다. 윤곽은 그림의 화소 좌표"""
-    from mathutils import Vector
-    from mathutils.geometry import tessellate_polygon
-    k = high / 192
-    for n, (color, pts) in enumerate(json.load(open(MARK, encoding="utf-8"))):
-        pts = [(x - (v - 152.5) * k, y + (u - 299.25) * k, z + 0.0015 * n) for u, v in pts]
-        for tri in tessellate_polygon([[Vector(p) for p in pts]]):
-            a, b, c = (pts[i] for i in tri)
-            face(field, [a, b, c, tuple((u + w) / 2 for u, w in zip(a, c))], color, UP)
+for s in (-1,1):
+    art.ground(field,"grass01" if s<0 else "grass02",foul(13 if s>0 else 14,5.7,s,.034),-s*math.pi/4,2.5 if s<0 else 1.3)
+art.ground(field,"grass03",foul(23.55,6,1,.034),-math.pi/4,1.16)
+if not art.ground(field,"grass04",(-7.6,0,.034),0,2.5,10) and os.path.exists(MARK):
+    for body,color,size,x,y in json.load(open(MARK,encoding="utf-8")):
+        field.flat(body,(x,y,.034),math.pi/2,size,color)
+if "grass05" in art.tiles:
+    for i in range(32):
+        arc = lambda k,r: (-r*math.cos((k-16)*.069),r*math.sin((k-16)*.069),.037)
+        art._draw(field,"grass05",[arc(i,5.35),arc(i,4.23),arc(i+1,4.23),arc(i+1,5.35)],False,i/32,(i+1)/32)
 
 
-if os.path.exists(MARK):                              # [사진] 포수 뒤 잔디의 구단 글자: 홈 뒤 관중석에서 바로 읽힌다
-    for body, color, size, x, y in json.load(open(MARK, encoding="utf-8")):
-        field.flat(body, (x, y, 0.0135), math.pi / 2, size, color)
+# --- 주변. 지도 원점은 홈, 방위 170.8도. 운동장 안은 평탄화한다.
+from mathutils import Vector
+from mathutils.geometry import tessellate_polygon
 
 
-# --- 주변 [사진·지도 어림]: 북쪽(홈 뒤) 홈플러스와 경수대로, 외야 너머 아파트 단지, 3루 쪽 뒤 수원종합운동장 ---
-for i in range(36):                                   # 바닥
-    a0, a1 = math.tau * i / 36, math.tau * (i + 1) / 36
-    p = lambda a, r, z: (40 + r * math.cos(a), r * math.sin(a), z)
-    for r0, r1, c, z in ((88, 150, "swpave", 0.05), (150, 3200, "swcity", 0.03)):
-        face(city, [p(a0, r0, z), p(a0, r1, z), p(a1, r1, z), p(a1, r0, z)], c, UP)
-sheet(city, Infield, 57.0, 0.055, 82.0, 0.055, -FULL, FULL, "swpave", "up")
+def ground_z(x,y):
+    step,half,g = site["step"],site["half"],site["ground"]
+    u,v = [min(2*half-.01,max(0,k+half))/step for k in (x,y)]
+    i,j = int(u),int(v)
+    a,b = u-i,v-j
+    h = (g[i][j]*(1-a)+g[i+1][j]*a)*(1-b)+(g[i][j+1]*(1-a)+g[i+1][j+1]*a)*b
+    return -.18+(h-site["base"])*min(1,max(0,(math.hypot(x-150,y)-375)/280))
 
 
-def block(pts, h, color, storey=3.0):
-    """평면 모양 그대로 세운 건물: 층마다 창 띠"""
-    from mathutils import Vector
-    from mathutils.geometry import tessellate_polygon
-    area = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(pts, pts[1:] + pts[:1])) / 2
-    if area < 0:
-        pts = pts[::-1]
-    for p, q in zip(pts, pts[1:] + pts[:1]):
-        n = math.dist(p, q)
-        o = ((q[1] - p[1]) / n, -(q[0] - p[0]) / n, 0)
-        face(city, [(*p, 0), (*q, 0), (*q, h), (*p, h)], color, o)
-        if n > 5:                                     # 세대마다 창 둘과 베란다 난간 띠, 가운데 계단실은 창 없이 [사진: 한국 아파트]
-            m = max(1, int(n / 4.2))
-            at = lambda e, d: (p[0] * (1 - e) + q[0] * e + o[0] * d, p[1] * (1 - e) + q[1] * e + o[1] * d)
-            for k in range(1, int(h / storey)):
-                z = storey * k
-                for j in range(m):                    # 세대마다 1.2m 나온 베란다 난간 (계단실은 빼고)
-                    if m > 2 and j == m // 2:
-                        continue
-                    e0, e1 = (j + 0.04) / m, (j + 0.96) / m
-                    face(city, [(*at(e0, 1.2), z - 0.1), (*at(e1, 1.2), z - 0.1), (*at(e1, 1.2), z + 1.0), (*at(e0, 1.2), z + 1.0)], "swwall", o)
-                    face(city, [(*at(e0, 0.0), z + 1.0), (*at(e1, 0.0), z + 1.0), (*at(e1, 1.2), z + 1.0), (*at(e0, 1.2), z + 1.0)], "swwall", (0, 0, 1))
-                for j in range(m):
-                    if m > 2 and j == m // 2:
-                        continue
-                    e0, e1 = (j + 0.12) / m, (j + 0.88) / m
-                    face(city, [(*at(e0, 0.06), z + 0.6), (*at(e1, 0.06), z + 0.6), (*at(e1, 0.06), z + 2.2), (*at(e0, 0.06), z + 2.2)], "swglass", o)
-    for tri in tessellate_polygon([[Vector((*p, h)) for p in pts]]):
-        a, b, c = ((*pts[i], h) for i in tri)
-        face(city, [a, b, c, tuple((a[i] + c[i]) / 2 for i in range(3))], "swcurb", UP)
+def polygon(p,z,color,holes=()):
+    loops = [[Vector((*q,z)) for q in ring] for ring in (p,*holes)]
+    pts = [tuple(v) for ring in loops for v in ring]
+    for i,j,k in tessellate_polygon(loops):
+        a,b,c = pts[i],pts[j],pts[k]
+        face(city,[a,b,c,tuple((u+v)*.5 for u,v in zip(a,c))],color,UP)
 
 
-def slab_block(x, y, w, l, h, yaw, color, storey=2.9):
-    c, q = math.cos(yaw), math.sin(yaw)
-    block([(x + c * u * w / 2 - q * v * l / 2, y + q * u * w / 2 + c * v * l / 2) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))], h, color, storey)
-    if h > 30:                                        # 옥상 기계실과 이름 띠
-        city.box((x, y, h + 2.0), (w * 0.6, l * 0.25, 4.0), yaw, color)
+def edges(p):
+    return zip(p,p[1:]+p[:1])
 
 
-apt = random.Random(17)
-for cx, cy, n, h0, h1, d in ((330, 250, 6, 85, 110, 34), (420, 120, 8, 60, 85, 36), (300, 380, 5, 70, 95, 36), (520, -60, 10, 45, 70, 40), (420, -260, 8, 40, 60, 40), (250, -330, 6, 35, 55, 36)):   # [사진] 우중간 뒤의 높은 단지, 가운데와 좌익 뒤의 중층 단지
-    for k in range(n):
-        x, y = cx + (k % 3) * d * 1.6 + apt.uniform(-6, 6), cy + (k // 3) * d * 1.1 + apt.uniform(-8, 8)
-        slab_block(x, y, 17, 24, apt.uniform(h0, h1), math.radians(apt.choice((8, 12, 98))), apt.choice(("swapt", "swaptd", "swaptb", "swaptc")))
-for _ in range(70):                                   # 먼 시가지
-    a, d = math.radians(apt.uniform(-80, 80)), apt.uniform(650, 2200)
-    slab_block(d * math.cos(a), d * math.sin(a), 15, apt.uniform(30, 60), apt.uniform(35, 90), a + apt.uniform(-0.4, 0.4), apt.choice(("swapt", "swaptd", "swaptb", "swaptc")))
-for _ in range(320):
-    a, d = math.radians(apt.uniform(-100, 100)), apt.uniform(260, 1800)
-    x, y = d * math.cos(a), d * math.sin(a)
-    if math.hypot(x - 40, y) < 170 or (x < 200 and y < -150 and x > -60):
+for x in range(-2400,2400,60):
+    for y in range(-2400,2400,60):
+        face(city,[(u,v,ground_z(u,v)) for u,v in ((x,y),(x+60,y),(x+60,y+60),(x,y+60))],"swhill" if ground_z(x,y)>28 else "swcity",UP)
+
+# 세 필지 경계를 합치고 야구장 안쪽에 구멍을 낸다.
+lots = site["lots"]
+plaza = lots["825체"][6:-1]+lots["775체"][7:]+lots["607체"][:8]
+hole = [(43+(x-43)*.93,y*.93) for x,y in site["rim"][:-1]]
+polygon(plaza,.045,"swpave",[hole])
+for i,(key,p) in enumerate(lots.items()):
+    if key.endswith("도"):
+        polygon(p[:-1],.06+i*.002,"swasphalt")
+
+for i,e in enumerate(site["areas"]):
+    p = e["p"]
+    if len(p)<3:
         continue
-    h = apt.uniform(8, 24)
-    slab_block(x, y, apt.uniform(14, 30), apt.uniform(14, 40), h, a, apt.choice(("swwall", "swapt", "swaptb", "swaptc", "swbrick")), 3.6)   # [느낌] 낮은 건물도 층마다 창
-# 홈 뒤: 홈플러스 북수원점 (붉은 간판) 과 경수대로 [사진]
-slab_block(-150, 40, 60, 120, 22, 0.1, "swwall", 4.5)
-city.box((-119.5, 40, 18.0), (0.4, 30, 4.0), 0.1, "swred")
-city.text("HOME MART", (-119.2, 40, 18.0), 0.1, 2.4, "swmark")
-for o in (-1, 1):
-    city.box((-105 + o * 9, 0, 0.09), (16, 1600, 0.04), 0.1, "swroad")
-# 3루 쪽 뒤: 수원종합운동장 주경기장 [사진: 낮고 긴 지붕]
-SX, SY = 140.0, -300.0
-for i in range(64):
-    a0, a1 = math.tau * i / 64, math.tau * (i + 1) / 64
-    e = lambda a, r, z: (SX + r * 1.25 * math.cos(a), SY + r * math.sin(a), z)
-    face(city, [e(a0, 95, 0), e(a1, 95, 0), e(a1, 95, 18), e(a0, 95, 18)], "swstad", (math.cos(a0), math.sin(a0), 0))
-    face(city, [e(a0, 95, 18), e(a1, 95, 18), e(a1, 70, 26), e(a0, 70, 26)], "swroofb", (math.cos(a0), math.sin(a0), 2))
-    if i % 2 == 0:
-        city.beam(e(a0, 96, 0), e(a0, 96, 18), 0.8, "swconc")
-# 둘레 나무 [사진: 구장 바깥을 따라 활엽수, 외야 뒤에 소나무]
-for i in range(260):
-    b, q = rnd.uniform(-math.pi, math.pi), rnd.uniform(128, 175)
-    x, y = 40 + q * math.cos(b), q * math.sin(b)
-    if -2.2 < b < 2.2 or rnd.random() < 0.4:
-        trees.append((x, y, 0.0, rnd.uniform(0.9, 1.5), rnd.choice((0, 0, 2))))
-for _ in range(600):
-    x, y = rnd.uniform(-400, 900), rnd.uniform(-900, 900)
-    if math.hypot(x - 40, y) > 180 and math.hypot(x - SX, (y - SY)) > 140 and rnd.random() < 0.5:
-        trees.append((x, y, 0.0, rnd.uniform(0.8, 1.4), rnd.choice((0, 0, 0, 2))))
+    x,y = p[0]
+    if math.hypot(x-150,y)>550:
+        continue
+    kind = e["kind"]
+    color = {"parking":"swasphalt","park":"swwood2","water":"swpier","basketball":"swmatb"}.get(kind,"swturf")
+    polygon(p,ground_z(x,y)+.28+.002*(i%11),color)
+    if kind=="park":
+        for a,b in edges(p):
+            n = int(math.dist(a,b)/7)
+            for k in range(n):
+                x,y = [u+(v-u)*(k+.5)/n for u,v in zip(a,b)]
+                trees.append((x,y,ground_z(x,y)+.3,.7+.1*(k%4)))
+
+for i,e in enumerate(site["roads"]):
+    if e.get("tunnel")=="yes":
+        continue
+    kind = e["kind"]
+    width = {"primary":21,"trunk":24,"motorway":24,"secondary":15,"tertiary":10,"residential":6,"service":4,"river":22}.get(kind,7)
+    wet = kind in ("stream","drain","river")
+    for segment,(a,b) in enumerate(zip(e["p"],e["p"][1:])):
+        length = math.dist(a,b)
+        if length<.05 or math.hypot(*a)>1350 or (math.hypot(*a)>750 and width<10):
+            continue
+        dx,dy = (b[0]-a[0])/length,(b[1]-a[1])/length
+        if not wet:
+            lights.road(i, a, b, width, .32+((i*7+segment)%23)*.003, ground_z)
+        def lane(u,v,h=0):
+            x,y = a[0]+u*dx-v*dy,a[1]+u*dy+v*dx
+            return x,y,ground_z(x,y)+.32+((i*7+segment)%23)*.003+h
+        for k in range(math.ceil(length/25)):
+            u,v = k*25,min(length,(k+1)*25)
+            w = width/2
+            face(city,[lane(u,-w),lane(v,-w),lane(v,w),lane(u,w)],"swpier" if wet else "swroad",UP)
+            if width>=10 and not wet and math.hypot(*a)<650:
+                for side in (-1,1):
+                    city.beam(lane(u,side*(w-.35),.06),lane(v,side*(w-.35),.06),.13,"swline")
+                city.beam(lane(u,0,.06),lane(v,0,.06),.13,"swyellow")
+
+for e in site["buildings"]:
+    p = e["p"]
+    if len(p)<3 or e["id"]==42007837:
+        continue
+    x,y = (sum(a)/len(a) for a in zip(*p))
+    dist = math.hypot(x,y)
+    if dist>1600 or (dist>825 and e["h"]<23):
+        continue
+    height = e["h"] or (42 if e["kind"]=="apartments" else 10)
+    z = ground_z(x,y)+height
+    col = ("swapt","swaptd","swaptb","swaptc")[e["id"]%4]
+    if sum(a[0]*b[1]-a[1]*b[0] for a,b in edges(p))<0:
+        p=p[::-1]
+    if height > 100:
+        lights.roofs.append((*p[0], z))
+    polygon(p,z,"swcurb")
+    for a,b in edges(p):
+        length = math.dist(a,b)
+        if length<.03:
+            continue
+        dx,dy = (b[1]-a[1])/length,(a[0]-b[0])/length
+        base = min(ground_z(*a),ground_z(*b),z-height)-1
+        face(city,[(*a,base),(*b,base),(*b,z),(*a,z)],col,(dx,dy,0))
+        if length<4 or dist>800:
+            continue
+        for k in range(1,int(height/3.1)+1,1 if dist<520 else 2):
+            at = lambda u,h: (a[0]-dy*u+dx*.08,a[1]+dx*u+dy*.08,z-k*3.1+h)
+            count = max(1,int(length/4)) if dist<400 else 1
+            for j in range(count):
+                u,v = (j+.12)*length/count,(j+.88)*length/count
+                face(city,[at(u,.5),at(v,.5),at(v,2.15),at(u,2.15)],"swglass",(dx,dy,0))
+
+# 실내체육관은 지도에 있는 원형 건물의 실제 중심과 반지름 사용
+gym = next(e["p"] for e in site["buildings"] if e["id"]==42007837)
+gx,gy = [(min(a)+max(a))/2 for a in zip(*gym)]
+def dome(i,r,z):
+    a = i*math.tau/80
+    return gx+r*math.cos(a),gy+r*math.sin(a),z
+
+
+for i in range(80):
+    for r,h,u,k,col in ((41,0,41,11,"swstad"),(41,11,43,14,"swglass"),(43,14,44,15,"swmem")):
+        face(city,[dome(i,r,h),dome(i+1,r,h),dome(i+1,u,k),dome(i,u,k)],col,(math.cos(i*math.tau/80),math.sin(i*math.tau/80),0))
+    for r in range(44,0,-4):
+        roof = lambda j,v: dome(j,v,15+13*(1-(v/44)**2))
+        face(city,[roof(i,r),roof(i+1,r),roof(i+1,r-4),roof(i,r-4)],"swmemb",UP)
+        if i%4==0:
+            city.beam(roof(i,r),roof(i,r-4),.11,"swmem")
+
+# 종합운동장 외곽과 안쪽 개구부는 OSM 7031780. 좌석과 차양 높이는 사진 추정.
+outer_oval,inner_oval = site["oval"]
+pitch = site["track"]
+cx,cy = [sum(a)/4 for a in zip(*pitch)]
+def oval_point(p,f,z):
+    return cx+(p[0]-cx)*f,cy+(p[1]-cy)*f,z
+
+
+polygon(inner_oval,.27,"swmatb")
+polygon(pitch,.33,"swturf")
+field_axis = math.atan2(pitch[1][1]-pitch[0][1],pitch[1][0]-pitch[0][0])
+for side in (-1,1):
+    line = lambda x,y: (cx+math.cos(field_axis)*x-math.sin(field_axis)*y,cy+math.sin(field_axis)*x+math.cos(field_axis)*y,.4)
+    city.beam(line(0,0),line(0,side*34.7),.15,"swline")
+    for y in (-20,20):
+        city.beam(line(53*side,y),line(37*side,y),.16,"swline")
+    city.beam(line(37*side,-20),line(37*side,20),.16,"swline")
+for i in range(40):
+    ring = lambda k: (cx+9.15*math.cos(k*math.pi/20),cy+9.15*math.sin(k*math.pi/20),.42)
+    city.beam(ring(i),ring(i+1),.18,"swline")
+for p,q in edges(pitch):
+    city.beam((*p,.38),(*q,.38),.16,"swline")
+for p,q in edges(inner_oval):
+    for k in range(8):
+        city.beam(oval_point(p,.87+k*.014,.34),oval_point(q,.87+k*.014,.34),.09,"swmemb")
+    for k in range(18):
+        f,h = 1+k*.014,.35+k*.68
+        face(city,[oval_point(p,f,h),oval_point(q,f,h),oval_point(q,f+.014,h+.68),oval_point(p,f+.014,h+.68)],"swstad" if k%3 else "swmemb",UP)
+polygon(outer_oval,22.5,"swmem",[inner_oval])
+for i,(p,q) in enumerate(edges(outer_oval)):
+    toward = p[0]-cx,p[1]-cy,0
+    for z,h,col in ((0,7,"swwall"),(7,10,"swglass"),(10,12,"swwall"),(12,21,"swdark"),(21,22.6,"swmem")):
+        face(city,[(*p,z),(*q,z),(*q,h),(*p,h)],col,toward)
+    city.beam((*p,0),(*p,22.6),.93,"swmem")
+    for k in range(1,4):
+        x,y = (u+(v-u)*k/4 for u,v in zip(p,q))
+        city.beam((x,y,11.9),(x,y,21),.33,"swstad")
+        city.beam((x,y,19.1),oval_point((x,y),.88,22.46),.32,"swtruss")
+    city.beam((*p,21),oval_point(p,.81,22.5),.37,"swtruss")
+
+# c0488235: 지붕 가장자리의 작은 적갈색 깃발. 기존 중앙 깃대 세 자리는 비운다.
+kit.COL.update(swmaroon="85313A", swoff="808589", swreflector="ADB1B3", swtower="ECEDEB")
+perimeter = sum(math.dist(p,q) for p,q in edges(outer_oval))
+spacing = perimeter / round(perimeter / 7.5)
+offset = 0
+for p,q in edges(outer_oval):
+    length = math.dist(p,q)
+    while offset < length:
+        xy = tuple(a+(b-a)*offset/length for a,b in zip(p,q))
+        if min(math.dist(xy,r) for r in outer_oval[36:39]) > 4:
+            pennant(city,(*xy,22.6),4.5,"swmaroon",1.15,1.95)
+        offset += spacing
+    offset -= length
+
+# sky_suwon_wide의 흰 기둥과 북동쪽 그림자. 트랙 중심 (932,626), 0.87 px/m,
+# 중견수 방위 170.8도. 등판은 트랙 중앙을 향하고 가까운 탑 뒷면에만 문구가 있다.
+# 9dbb7e37 수평선 y≈500, 야구장 탑 y≈168, 가까운 탑 y≈217.
+# 홈 뒤 6m, 눈높이 1.8m에서 시선축 깊이 약 119m와 201m로 원근 보정:
+# 1.8 + (50.6-1.8) * (500-217)/(500-168) * 201/119 ≈ 72m (사진 추정).
+for index,(u,v) in enumerate(((864,551),(1004,556),(860,691),(998,696))):
+    east,south = (u-932)/.87,(v-626)/.87
+    theta = math.radians(9.2)
+    x = cx + east*math.sin(theta) + south*math.cos(theta)
+    y = cy - east*math.cos(theta) + south*math.sin(theta)
+    yaw = math.atan2(cy-y,cx-x)
+    c,s = math.cos(yaw),math.sin(yaw)
+
+    def tower_at(depth,side,z):
+        return x+c*depth-s*side,y+s*depth+c*side,z
+
+    city.box((x,y,36),(4.4,5.8,72),yaw,"swtower")
+    if index == 0:
+        art.panel(city,"tower",tower_at(-2.23,0,45),yaw+math.pi,48,3.25)
+    for side in (-1,1):
+        city.beam(tower_at(0,side*2.5,72),tower_at(0,side*2.5,74),.07,"swmast")
+        # 양 날개의 금속 프레임과 소등된 반사판
+        city.box(tower_at(2.32,side*5.15,66),(1.1,5.1,7.2),yaw,"swoff")
+        for row in range(6):
+            for col in range(4):
+                lateral = side*(3.25+1.26*col)
+                z = 63+row*1.2
+                city.box(tower_at(2.94,lateral,z),(.18,1.06,.99),yaw,"swreflector")
+                city.box(tower_at(1.57,lateral,z),(.46,.81,.78),yaw,"swmastb")
+for i in (36,37,38):
+    flags.append(((*outer_oval[i],22.6),5.7,"korea" if i==37 else None,"FFFFFF"))
+ads.flags(shell,field,"Suwon",OUT,flags,width=1.8,metal="swmast")
+
+aux = next(e["p"] for e in site["areas"] if e["kind"]=="soccer" and 400<e["p"][0][0]<420)
+for p,q in edges(aux):
+    city.beam((*p,.18),(*q,.18),.14,"swline")
+    city.beam((*p,.22),(*p,8),.26,"steel")
+    city.beam((*p,8),(*q,8),.16,"steel")
+for i in (1,3):
+    x,y = [(a+b)/2 for a,b in zip(aux[i],aux[(i+1)%4])]
+    city.box((x,y,1.28),(7.32,2.5,2.35),-.35,"swmemb")
+city.beam((396.45,51.2,.2),(469.85,23.85,.2),.16,"swline")
+for i in range(40):
+    circ = lambda k: (433.15+9.15*math.cos(k*math.pi/20),37.5+9.15*math.sin(k*math.pi/20),.22)
+    city.beam(circ(i),circ(i+1),.16,"swline")
+
+# 항공사진에서 홈과 폴에 맞춘 태양광 주차장, 바깥 훈련장과 진입로
+def carpark(x,y,yaw,n,solar=False):
+    def at(u,v,z):
+        return x+math.cos(yaw)*u-math.sin(yaw)*v,y+math.sin(yaw)*u+math.cos(yaw)*v,z
+    for u in range(-n, n, 24):
+        lights.plaza.append(at(u, 2.55, .23))
+    city.box(at(0,0,.19),(n*2.55+1,5.6,.08),yaw,"swasphalt")
+    for k in range(n+1):
+        u = (k-n/2)*2.55
+        city.box(at(u,0,.251),(.08,5.2,.03),yaw,"swline")
+        if k<n and k%5 in (1,2,4):
+            color = ("swmark","swglass","swroofb","swblack")[k%4]
+            city.box(at(u+1.28,0,.74),(1.84,4.45,.95),yaw,color)
+            city.box(at(u+1.28,.15,1.48),(1.7,2.6,.55),yaw,"swglass")
+            city.box(at(u+1.28,.15,1.78),(1.69,2.48,.06),yaw,color)
+        if solar and k<n:
+            for r in range(4):
+                city.box(at(u+1.27,(r-1.5)*1.39,4.2), (2.49,1.33,.11),yaw,"swtentf")
+            if k%2==0:
+                city.beam(at(u,0,.2),at(u,0,4.12),.18,"steel")
+                city.beam(at(u,-2.7,4.1),at(u,2.7,4.1),.18,"steel")
+    if solar:
+        city.box(at(0,0,4.04),(n*2.55,5.6,.16),yaw,"swmastb")
+
+
+lights.cars_start = len(city.f)
+carpark(138,-34,1.21,26,True)
+carpark(149,-38,1.21,26)
+carpark(62,98,-.1,19)
+carpark(100,115,-.36,16)
+carpark(101,-85,.97,13)
+carpark(127,-96,1.01,16)
+for i in range(5):
+    carpark(315+i*4,35+i*11,-.36,18)
+lights.cars_end = len(city.f)
+city.box((21,105,2.6),(23,12,5),-.16,"swglassb")
+city.box((21,105,5.14),(23.4,12.4,.18),-.16,"swrail")
+for k in range(3):
+    city.box((87+k*5,-103+k*5,2.14),(5.3,6,4),.75,"swcurb")
+
+
 
 # --- 저장 ---
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -1067,8 +1400,16 @@ def is_pine(x, y, z, k, kind=None):
 
 print("면", len(shell.f), len(field.f), len(city.f), "의자", sum(seat_count.values()), "나무", len(trees), flush=True)
 if PREVIEW:
-    shell.shade = lambda me, **_: None
-objects = [m.build() for m in (shell, field, city)]   # 나무는 랜더스필드의 나무 모형을 함께 쓴다
+    for part in (shell, field, city):
+        part.shade = lambda me, **_: None
+for t in range(-120, 121, 8):
+    if min(abs(abs(t)-d) for d in (0, TURN+36, TURN+60)) > 6:
+        f, a = local(Infield, 60.1, t)
+        lights.gates.append((f(.16, 0, 3.3), a, False))
+    if t % 16 == 8:
+        lights.plaza.append(Infield.at(78, t, .055))
+night_mesh = lights.build(city, shell, trees)
+objects = [m.build() for m in (shell, field, city, night_mesh)]   # 나무는 랜더스필드의 나무 모형을 함께 쓴다
 if not PREVIEW:
     os.makedirs(OUT, exist_ok=True)
     for ob in objects:
@@ -1104,7 +1445,7 @@ if PREVIEW:
     g.quad((1.9, 0, 0.01), (19.4, -17.5, 0.01), (36.9, 0, 0.01), (19.4, 17.5, 0.01), "grass")
     for s in (1, -1):
         g.beam((3, 3 * s, 0.0), (67, 67 * s, 0.0), 0.12, "swline")
-        g.beam((67.2, 67.2 * s, 0), (67.2, 67.2 * s, 28), 0.5, "swyellow")
+
     for p, q, n, t in runs:
         yaw = math.atan2(q[1] - p[1], q[0] - p[0])
         for k in range(n):
@@ -1118,11 +1459,14 @@ if PREVIEW:
         if m.name.startswith(("net_", "swclear_")):
             m.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.10
     sc = bpy.context.scene
-    sc.render.engine, sc.cycles.device, sc.cycles.samples, sc.cycles.use_denoising = "CYCLES", "CPU", 12, False
-    sc.render.resolution_x, sc.render.resolution_y = 1280, 853
+    sc.render.engine, sc.cycles.device, sc.cycles.samples, sc.cycles.use_denoising = "CYCLES", "CPU", 3, True
+    sc.render.use_persistent_data = True
+    sc.cycles.max_bounces = 3
+    sc.render.resolution_x, sc.render.resolution_y = 1280, 720
     sc.view_settings.view_transform = "Standard"
     sc.world = bpy.data.worlds.new("w")
-    sc.world.use_nodes = True
+    if not sc.world.node_tree:
+        sc.world.use_nodes = True
     sc.world.node_tree.nodes["Background"].inputs[0].default_value = (0.55, 0.70, 0.9, 1)
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
     sun.data.energy, sun.rotation_euler = 2.5, (0.7, -0.4, 0.2)
@@ -1130,16 +1474,30 @@ if PREVIEW:
     bpy.context.collection.objects.link(sun)
     bpy.context.collection.objects.link(cam)
     sc.camera, cam.data.clip_end = cam, 8000
-    for i, ob in enumerate(objects[3:]):              # 나무는 구장 밖에 나란히
+    for mat in objects[3].data.materials:
+        if not mat.name.startswith("nsteel_"):
+            node = mat.node_tree.nodes["Principled BSDF"]
+            node.inputs["Emission Color"].default_value = mat.diffuse_color
+            node.inputs["Emission Strength"].default_value = .8 if mat.name.startswith(("npool", "nwin")) else 3
+    for i, ob in enumerate(objects[4:]):              # 나무는 구장 밖에 나란히
         ob.location = (-300 + 9 * i, 0, 0)
     only = os.environ.get("KBU_PREVIEW", "").split()
-    P = (-46.0, 0.0, 24.0)                            # 목표 그림을 찍은 자리: 홈 뒤 위층 가운데
-    for name, eye, to, lens in (("photo", P, (100, 0, 2), 14), ("ofdoor", (45, 5, 12), (55, -70, 8), 30), ("low", (-34, 0, 16), (90, 0, 0), 16), ("under", (-44, 0, 22), (100, 0, 20), 11), ("top", (50, 0.1, 330), (51, 0, 0), 32), ("upper", (-62, 2, 28), (60, 0, 8), 16), ("rf", (118, 60, 14), (0, -20, 10), 18), ("lf", (30, 10, 5), (70, -75, 5), 22), ("rfield", (30, -10, 5), (110, 60, 6), 22),
+    P = (-40.0, 0.0, 25.0)                            # 목표 그림을 찍은 자리: 홈 뒤 위층 가운데
+    for name, eye, to, lens in (("night",(59,9,8),(125,33,17),52),("main",(59,9,8),(125,33,17),52),("home",(25,-2,4),(-16,0,4),42),("city",(55,15,850),(180,0,0),26),("left",(40,-4,5),(117,-50,10),38),("right",(26,0,6),(100,62,10),30),("photo", P, (85, 0, -7), 18), ("ofdoor", (45, 5, 12), (55, -70, 8), 30), ("low", (-34, 0, 16), (90, 0, 0), 16), ("under", (-44, 0, 22), (100, 0, 20), 11), ("top", (44, 0.1, 350), (45, 0, 0), 29), ("upper", (-62, 2, 28), (60, 0, 8), 16), ("rf", (118, 60, 14), (0, -20, 10), 18), ("lf", (30, 10, 5), (70, -75, 5), 22), ("rfield", (30, -10, 5), (110, 60, 6), 22),
                                 ("board", (20, 0, 6), (110, -20, 18), 28), ("cheer", (5, -8, 8), (25, 60, 3), 20), ("cheer3", (5, 8, 8), (40, -60, 3), 20), ("mark", (-30, 0, 14), (-8, 0, 0), 30), ("air", (-170, 90, 170), (60, 0, 0), 26), ("out", (240, -120, 90), (20, 0, 10), 24)):
         if only and name not in only:
             continue
+        night = name == "night"
+        objects[3].hide_render = not night
+        sun.data.energy = .12 if night else 2.5
+        sc.world.node_tree.nodes["Background"].inputs[1].default_value = .035 if night else 1
+        for mat in bpy.data.materials:
+            if mat.name.startswith("swneon_"):
+                node = mat.node_tree.nodes["Principled BSDF"]
+                node.inputs["Emission Color"].default_value = (.21,.67,1,1)
+                node.inputs["Emission Strength"].default_value = 1.5 if night else .25
         p, q = mathutils.Vector((eye[0], -eye[1], eye[2])), mathutils.Vector((to[0], -to[1], to[2]))
         cam.location, cam.data.lens = p, lens
         cam.rotation_euler = (q - p).to_track_quat("-Z", "Y").to_euler()
-        sc.render.filepath = os.path.join(PREVIEW, name + ".png")
+        sc.render.filepath = os.path.join(PREVIEW, "preview_" + name + ".png")
         bpy.ops.render.render(write_still=True)

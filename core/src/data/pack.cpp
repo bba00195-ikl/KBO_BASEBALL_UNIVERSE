@@ -1,4 +1,5 @@
 #include "kbu/data/pack.hpp"
+#include "kbu/domain/uniform.hpp"
 
 #include <yyjson.h>
 
@@ -521,7 +522,12 @@ bool ParsePlayers(Ctx& ctx, yyjson_val* root, LoadedPack& pack)
                 !GetInt(ctx, c, "serviceDays", cpath, career.serviceDays, 0, 20000)) {
                 return false;
             }
-            if (yyjson_obj_get(c, "uniformNumber") != nullptr &&
+            if (yyjson_val* u = yyjson_obj_get(c, "uniformNumber"); yyjson_is_str(u)) { // "0", "02"
+                career.uniformNumber = domain::ParseUniform(yyjson_get_str(u));
+                if (career.uniformNumber < 0) {
+                    return ctx.Fail(cpath + ".uniformNumber", "등번호를 읽을 수 없음");
+                }
+            } else if (u != nullptr &&
                 !GetInt(ctx, c, "uniformNumber", cpath, career.uniformNumber, 0, 199)) { // KBO 육성선수는 100번대
                 return false;
             }
@@ -1384,6 +1390,33 @@ Result<LoadedPack> LoadPack(const std::filesystem::path& directory)
     if (std::filesystem::exists(directory / "generators.json")) {
         st = LoadFile(directory, "generators.json",
                       [&](Ctx& ctx, yyjson_val* root) { return ParseGenerators(ctx, root, pack.generators); });
+        if (!st) {
+            return st.GetError();
+        }
+    }
+    // 다이아몬드 클럽 카드 OVR 기준선 (선택 파일, 2026-12-21): 시즌 OVR 을 카드 그림과 같은 기준으로 시작한다
+    if (std::filesystem::exists(directory / "cards" / "ovr_curve.json")) {
+        st = LoadFile(directory / "cards", "ovr_curve.json", [&](Ctx& ctx, yyjson_val* root) {
+            yyjson_val* knots = yyjson_obj_get(root, "knots");
+            if (!yyjson_is_arr(knots)) {
+                return ctx.Fail("knots", "배열이 필요함");
+            }
+            size_t idx = 0;
+            size_t max = 0;
+            yyjson_val* k = nullptr;
+            yyjson_arr_foreach(knots, idx, max, k)
+            {
+                if (!yyjson_is_arr(k) || yyjson_arr_size(k) != 2 || !yyjson_is_num(yyjson_arr_get(k, 0)) || !yyjson_is_num(yyjson_arr_get(k, 1))) {
+                    return ctx.Fail("knots", "[가치, OVR] 숫자 두 개가 필요함");
+                }
+                const double x = yyjson_get_num(yyjson_arr_get(k, 0));
+                if (!pack.ovrKnots.empty() && x <= pack.ovrKnots.back().first) {
+                    return ctx.Fail("knots", "가치 오름차순이어야 함");
+                }
+                pack.ovrKnots.emplace_back(x, yyjson_get_num(yyjson_arr_get(k, 1)));
+            }
+            return true;
+        });
         if (!st) {
             return st.GetError();
         }

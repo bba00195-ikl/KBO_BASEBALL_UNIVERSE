@@ -15,21 +15,25 @@
    "teamId": "kbo:team_haitai",
    "orgTeamId": "kbo:team_kia",
    "symbol": "teams/team_haitai/1982_1995.png",
-   "teamColor": "#E01020",
+   "teamColor": "#C8102E",
+   "teamAccent": "#1A1A1A",
    "ovr": 94,
    "tier": "epic",
    "tierKo": "에픽",
    "role": "fielder",
    "primaryPosition": "1B",
+   "pitcherRole": null,
    "positions": {
     "1B": 71,
-    "LF": 57,
     "DH": 60
    },
    "throws": "R",
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1958-05-18",
+   "heightCm": 178,
+   "weightKg": 85,
    "batting": {
     "CON_L": 66,
     "CON_R": 66,
@@ -59,7 +63,6 @@
    },
    "rawOvr": 79,
    "ovrShift": 18.5,
-   "birthDate": "1958-05-18",
    "sellable": false,
    "tradeable": false,
    "collection": {
@@ -80,12 +83,14 @@
    "teamId": "kbo:team_lg",
    "orgTeamId": "kbo:team_lg",
    "symbol": "teams/team_lg/1990_2005.png",
-   "teamColor": "#C30452",
+   "teamColor": "#1A1A1A",
+   "teamAccent": "#C30452",
    "ovr": 92,
    "tier": "epic",
    "tierKo": "에픽",
    "role": "fielder",
    "primaryPosition": "1B",
+   "pitcherRole": null,
    "positions": {
     "1B": 74,
     "LF": 60,
@@ -95,6 +100,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "1971-01-02",
+   "heightCm": 183,
+   "weightKg": 84,
    "batting": {
     "CON_L": 78,
     "CON_R": 81,
@@ -124,7 +132,6 @@
    },
    "rawOvr": 60,
    "ovrShift": 24.5,
-   "birthDate": "1971-01-02",
    "sellable": false,
    "tradeable": false,
    "collection": {
@@ -145,12 +152,14 @@
    "teamId": "kbo:team_binggrae",
    "orgTeamId": "kbo:team_hanwha",
    "symbol": "teams/team_binggrae/1986_1993.png",
-   "teamColor": "#F06000",
+   "teamColor": "#F37321",
+   "teamAccent": "#1E2A4A",
    "ovr": 92,
    "tier": "epic",
    "tierKo": "에픽",
    "role": "fielder",
    "primaryPosition": "3B",
+   "pitcherRole": null,
    "positions": {
     "3B": 71,
     "1B": 57,
@@ -160,6 +169,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1967-12-07",
+   "heightCm": 185,
+   "weightKg": 78,
    "batting": {
     "CON_L": 61,
     "CON_R": 63,
@@ -189,7 +201,6 @@
    },
    "rawOvr": 63,
    "ovrShift": 20.5,
-   "birthDate": null,
    "sellable": false,
    "tradeable": false,
    "collection": {
@@ -210,12 +221,14 @@
    "teamId": "kbo:team_hyundai",
    "orgTeamId": "kbo:team_kiwoom",
    "symbol": "teams/team_hyundai/1996_2007.png",
-   "teamColor": "#007050",
+   "teamColor": "#1A1A1A",
+   "teamAccent": "#F5C518",
    "ovr": 93,
    "tier": "epic",
    "tierKo": "에픽",
    "role": "pitcher",
    "primaryPosition": "P",
+   "pitcherRole": "SP",
    "positions": {
     "P": 79
    },
@@ -223,6 +236,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1979-08-20",
+   "heightCm": 183,
+   "weightKg": 86,
    "batting": {
     "CON_L": 22,
     "CON_R": 21,
@@ -264,7 +280,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "nameKo": "포심 패스트볼",
+     "nameKo": "포심",
      "kmh": 151.0,
      "maxKmh": 156.0,
      "proficiency": 86,
@@ -305,7 +321,6 @@
    },
    "rawOvr": 74,
    "ovrShift": 16.5,
-   "birthDate": "1979-08-20",
    "sellable": false,
    "tradeable": false,
    "collection": {
@@ -326,12 +341,14 @@
    "teamId": "kbo:team_nc",
    "orgTeamId": "kbo:team_nc",
    "symbol": "teams/team_nc/2011_2018.png",
-   "teamColor": "#315288",
+   "teamColor": "#071D49",
+   "teamAccent": "#B8945F",
    "ovr": 94,
    "tier": "epic",
    "tierKo": "에픽",
    "role": "pitcher",
    "primaryPosition": "P",
+   "pitcherRole": "SP",
    "positions": {
     "P": 59
    },
@@ -339,6 +356,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1983-03-26",
+   "heightCm": 185,
+   "weightKg": 104,
    "batting": {
     "CON_L": 28,
     "CON_R": 23,
@@ -380,7 +400,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "nameKo": "포심 패스트볼",
+     "nameKo": "포심",
      "kmh": 148.0,
      "maxKmh": 153.0,
      "proficiency": 84,
@@ -398,7 +418,7 @@
     },
     {
      "type": "FT",
-     "nameKo": "투심 패스트볼",
+     "nameKo": "투심",
      "kmh": 146.0,
      "maxKmh": 151.0,
      "proficiency": 89,
@@ -430,7 +450,6 @@
    },
    "rawOvr": 85,
    "ovrShift": 14.5,
-   "birthDate": "1983-03-26",
    "sellable": false,
    "tradeable": false,
    "collection": {
@@ -451,12 +470,14 @@
    "teamId": "kbo:team_samsung",
    "orgTeamId": "kbo:team_samsung",
    "symbol": "teams/team_samsung/1995_2007.png",
-   "teamColor": "#074CA1",
+   "teamColor": "#0A5BB5",
+   "teamAccent": "#A7A9AC",
    "ovr": 93,
    "tier": "epic",
    "tierKo": "에픽",
    "role": "fielder",
    "primaryPosition": "3B",
+   "pitcherRole": null,
    "positions": {
     "3B": 69,
     "1B": 55,
@@ -466,6 +487,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1971-10-30",
+   "heightCm": 186,
+   "weightKg": 88,
    "batting": {
     "CON_L": 80,
     "CON_R": 76,
@@ -495,7 +519,6 @@
    },
    "rawOvr": 67,
    "ovrShift": 20.5,
-   "birthDate": "1971-10-30",
    "sellable": false,
    "tradeable": false,
    "collection": {
@@ -516,12 +539,14 @@
    "teamId": "kbo:team_lotte",
    "orgTeamId": "kbo:team_lotte",
    "symbol": "teams/team_lotte/1993_1995.png",
-   "teamColor": "#041E42",
+   "teamColor": "#5DA9DD",
+   "teamAccent": "#D7282F",
    "ovr": 92,
    "tier": "epic",
    "tierKo": "에픽",
    "role": "fielder",
    "primaryPosition": "CF",
+   "pitcherRole": null,
    "positions": {
     "CF": 71,
     "LF": 57,
@@ -532,6 +557,9 @@
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "1969-02-15",
+   "heightCm": 180,
+   "weightKg": 72,
    "batting": {
     "CON_L": 68,
     "CON_R": 74,
@@ -561,7 +589,6 @@
    },
    "rawOvr": 85,
    "ovrShift": 12.5,
-   "birthDate": "1969-02-15",
    "sellable": false,
    "tradeable": false,
    "collection": {
@@ -582,12 +609,14 @@
    "teamId": "kbo:team_ob",
    "orgTeamId": "kbo:team_doosan",
    "symbol": "teams/team_ob/1982_1998.png",
-   "teamColor": "#202060",
+   "teamColor": "#13294B",
+   "teamAccent": "#C8102E",
    "ovr": 93,
    "tier": "epic",
    "tierKo": "에픽",
    "role": "pitcher",
    "primaryPosition": "P",
+   "pitcherRole": "SP",
    "positions": {
     "P": 58
    },
@@ -595,6 +624,9 @@
    "bats": "R",
    "armSlot": "overhand",
    "handKo": "우투우타",
+   "birthDate": "1960-05-05",
+   "heightCm": 174,
+   "weightKg": 82,
    "batting": {
     "CON_L": 24,
     "CON_R": 29,
@@ -636,7 +668,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "nameKo": "포심 패스트볼",
+     "nameKo": "포심",
      "kmh": 142.0,
      "maxKmh": 147.0,
      "proficiency": 80,
@@ -686,7 +718,6 @@
    },
    "rawOvr": 64,
    "ovrShift": 20.5,
-   "birthDate": null,
    "sellable": false,
    "tradeable": false,
    "collection": {
@@ -707,12 +738,14 @@
    "teamId": "kbo:team_ssangbangwool",
    "orgTeamId": "kbo:team_ssg",
    "symbol": "teams/team_ssangbangwool/1991_1999.png",
-   "teamColor": "#F0B010",
+   "teamColor": "#FDB827",
+   "teamAccent": "#1A1A1A",
    "ovr": 93,
    "tier": "epic",
    "tierKo": "에픽",
    "role": "pitcher",
    "primaryPosition": "P",
+   "pitcherRole": "CP",
    "positions": {
     "P": 66
    },
@@ -720,6 +753,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "1967-10-07",
+   "heightCm": 172,
+   "weightKg": 71,
    "batting": {
     "CON_L": 21,
     "CON_R": 25,
@@ -761,7 +797,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "nameKo": "포심 패스트볼",
+     "nameKo": "포심",
      "kmh": 152.0,
      "maxKmh": 157.0,
      "proficiency": 92,
@@ -793,7 +829,6 @@
    },
    "rawOvr": 90,
    "ovrShift": 6.5,
-   "birthDate": "1967-10-07",
    "sellable": false,
    "tradeable": false,
    "collection": {
@@ -814,12 +849,14 @@
    "teamId": "kbo:team_kt",
    "orgTeamId": "kbo:team_kt",
    "symbol": "teams/team_kt/2013_2026.png",
-   "teamColor": "#000000",
+   "teamColor": "#1A1A1A",
+   "teamAccent": "#EC1C24",
    "ovr": 93,
    "tier": "epic",
    "tierKo": "에픽",
    "role": "fielder",
    "primaryPosition": "2B",
+   "pitcherRole": null,
    "positions": {
     "2B": 69,
     "SS": 55,
@@ -830,6 +867,9 @@
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1984-03-31",
+   "heightCm": 178,
+   "weightKg": 80,
    "batting": {
     "CON_L": 70,
     "CON_R": 68,
@@ -859,7 +899,6 @@
    },
    "rawOvr": 71,
    "ovrShift": 19.5,
-   "birthDate": null,
    "sellable": false,
    "tradeable": false,
    "collection": {
@@ -880,21 +919,25 @@
    "teamId": "kbo:team_sk",
    "orgTeamId": "kbo:team_ssg",
    "symbol": "teams/team_sk/2000_2005.png",
-   "teamColor": "#E07000",
+   "teamColor": "#1F5BB5",
+   "teamAccent": "#14234B",
    "ovr": 96,
    "tier": "legendary",
    "tierKo": "레전더리",
    "role": "fielder",
    "primaryPosition": "C",
+   "pitcherRole": null,
    "positions": {
     "C": 72,
-    "1B": 58,
     "DH": 60
    },
    "throws": "R",
    "bats": "R",
    "armSlot": null,
    "handKo": "우투우타",
+   "birthDate": "1972-07-11",
+   "heightCm": 178,
+   "weightKg": 88,
    "batting": {
     "CON_L": 60,
     "CON_R": 57,
@@ -924,7 +967,6 @@
    },
    "rawOvr": 86,
    "ovrShift": 18.5,
-   "birthDate": "1972-07-11",
    "sellable": false,
    "tradeable": false,
    "collection": {
@@ -933,7 +975,7 @@
    },
    "cardSeries": {
     "id": "awards",
-    "nameKo": "KBO 시상식"
+    "nameKo": "어워드"
    }
   },
   {
@@ -945,12 +987,14 @@
    "teamId": "kbo:team_hanwha",
    "orgTeamId": "kbo:team_hanwha",
    "symbol": "teams/team_hanwha/1994_2005.png",
-   "teamColor": "#FC4E00",
+   "teamColor": "#D7192D",
+   "teamAccent": "#1A1A1A",
    "ovr": 96,
    "tier": "legendary",
    "tierKo": "레전더리",
    "role": "pitcher",
    "primaryPosition": "P",
+   "pitcherRole": "SP",
    "positions": {
     "P": 55
    },
@@ -958,6 +1002,9 @@
    "bats": "L",
    "armSlot": "overhand",
    "handKo": "좌투좌타",
+   "birthDate": "1966-02-16",
+   "heightCm": 180,
+   "weightKg": 75,
    "batting": {
     "CON_L": 17,
     "CON_R": 26,
@@ -999,7 +1046,7 @@
    "arsenal": [
     {
      "type": "FF",
-     "nameKo": "포심 패스트볼",
+     "nameKo": "포심",
      "kmh": 144.0,
      "maxKmh": 149.0,
      "proficiency": 84,
@@ -1035,7 +1082,7 @@
     },
     {
      "type": "FT",
-     "nameKo": "투심 패스트볼",
+     "nameKo": "투심",
      "kmh": 141.0,
      "maxKmh": 146.0,
      "proficiency": 78,
@@ -1049,7 +1096,6 @@
    },
    "rawOvr": 78,
    "ovrShift": 20.5,
-   "birthDate": "1966-02-16",
    "sellable": false,
    "tradeable": false,
    "collection": {
@@ -1070,21 +1116,25 @@
    "teamId": "kbo:team_samsung",
    "orgTeamId": "kbo:team_samsung",
    "symbol": "teams/team_samsung/1995_2007.png",
-   "teamColor": "#074CA1",
+   "teamColor": "#0A5BB5",
+   "teamAccent": "#A7A9AC",
    "ovr": 99,
    "tier": "legendary",
    "tierKo": "레전더리",
    "role": "fielder",
    "primaryPosition": "1B",
+   "pitcherRole": null,
    "positions": {
     "1B": 73,
-    "LF": 59,
     "DH": 60
    },
    "throws": "L",
    "bats": "L",
    "armSlot": null,
    "handKo": "좌투좌타",
+   "birthDate": "1976-08-18",
+   "heightCm": 183,
+   "weightKg": 87,
    "batting": {
     "CON_L": 66,
     "CON_R": 74,
@@ -1114,7 +1164,6 @@
    },
    "rawOvr": 86,
    "ovrShift": 24.5,
-   "birthDate": "1976-08-18",
    "sellable": false,
    "tradeable": false,
    "collection": {

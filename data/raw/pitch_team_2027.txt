@@ -1,0 +1,587 @@
+# 구단별 투수 구종 (2026-12-24). 실측(kbostuff)보다 먼저 쓴다.
+# 롯데: 사용자가 준 2027 구단 명단. 다른 9개 구단: ChatGPT(웹 검색)에 구단별로 3~5구종을 주력 순서대로 물어 받은 답 (출처 칸).
+# 형식: KBO선수번호|이름|구종 코드(많이 던지는 순, †=주무기, *=확인이 덜 된 구종)|구단|출처
+# kbostuff 는 포크볼·스플리터를 FS, 너클 커브를 CU, 써클·벌컨 체인지업을 CH, 투심을 SI 로 묶어 이 자료로 나눈다.
+56531|로드리게스|FF,SW,FC,CU,CH†|LT
+56523|비슬리|FF,SW,FC,FS,FT|LT
+56503|이이무라|SL,FF,FS*,CU,SI*|LT
+63543|구승민|FS†,FF,SL|LT
+65522|김강현|SL,FF,CH†|LT
+53540|김기준|SL,FF,CU,CH†|LT
+68130|김영준|FF,SL,FC,CH†,CU|LT
+62528|김원중|FS,FF,SL,CU|LT
+51516|김진욱|FF,SL,CU,CC†|LT
+51586|김창훈|FF,SW,SL,CU,FO†|LT
+55507|김태균|FF,FO†,SL,FT,CU|LT
+56540|김한결|FT,FO†,CU,FC,SW|LT
+67539|나균안|FF,FO†,FC,SL,CU|LT
+64021|박세웅|FF,SL,FO†,SW,CU|LT
+66047|박세진|FF,SL,CH†,CU,FO†|LT
+56536|박정민|FF,VC,SL,CU|LT
+54503|박준우|FF,SL,FO†,CU|LT
+69594|박진|FF,SL,FO†,CU,FC|LT
+51594|송재영|SL,FO†,FF|LT
+56567|신동건|FF,CU,SL|LT
+67588|윤성빈|FF,FS†,SL|LT
+68529|이승헌|FF,SL,FT,CH†|LT
+55503|이영재|FF,SL,CU,FO†|LT
+56554|이준서|FF,CU,SL|LT
+53562|이진하|FF,SL,FS†,FC,CU|LT
+54561|전미르|FF,KC,SL,FO†|LT
+54537|정현수|FF,SL,CU|LT
+52558|진승현|FF,SL,CU,CH†|LT
+68036|최이준|FF,SL,CU|LT
+50556|최준용|FF,VC,SL,CU|LT
+62363|한현희|SL,FF,CH†,SI|LT|패스트볼 분류: 사용자 자료 2026-12-24
+68260|현도훈|FF,FC,SL,FO†,SW|LT
+50596|홍민기|FF,SL,CU|LT
+51546|정우준|FF,SL,CU,CH†|LT
+51592|이병준|FF,SL,FT,CH†|LT
+52140|김주완|FF,CU,SL,CH†|LT
+52560|하혜성|FF,SL,FS†|LT
+53594|이태연|FF,SL,CH†|LT
+53596|장세진|FF,SL,CH†|LT
+56539|남해담|FF,SL|LT
+56541|김현수|FF,SL|LT
+990204|박근서|FF,CU,CH†,FC,SL|LT
+990223|이현민|FF,CH†,SL,CU|LT
+990253|김진호|FF,SL,CU,CH†|LT
+990273|김규민|FF,SL|LT
+990283|박서진|FF,FS†,SL|LT
+990303|김시후|FF,CU,SL,CH†|LT
+990437|류건우|FF,SL,CH†|LT
+990440|박지완|FF,SL|LT
+990443|정재현|FF,SL|LT
+52530|이민석|FF,SL,CU,FS†|LT
+55568|박세현|FF,SL|LT
+56537|김화중|FF,SL|LT
+990001|벡|FF†,SW†,SL,CU,CH|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+55130|톨허스트|FF†,FC,CU,FS†|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+61101|임찬규|CC†,FF,CU†,SL,FC|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+51111|송승기|FF,SL†,CH†,CU,FO|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+990210|윤예성|FF†,KC†,SL,CH,FS|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+50106|유영찬|FF,SL†,FO†|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+67143|손주영|FF†,FC,CU†,FO,SL|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+67119|고우석|FF†,FC,CU†,FS|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+55167|김영우|FF†,SL†,FS,CU,FC|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+63950|장현식|FF,SL†,FS,CU,CH|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+56168|케네디|FF†,SL†,CH,FT|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+51154|김진수|FF,CU†,FS†,SL,CH|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+51526|우강훈|FF†,CU†,FO,SI,CH|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402 (패스트볼 분류: 사용자 자료 2026-12-24)
+50107|하현규|FF†,FO†,SL|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+50126|이민호|FF,SL†,CU,CH,FC|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+50157|김윤식|FF,SL†,CH†,CU|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+50904|이종준|FF†,SL†,FO,CU|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+51104|김지용|FF†,CU,SL|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+51110|이믿음|FF,CH†,SL,SI†|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402 (패스트볼 분류: 사용자 자료 2026-12-24)
+51163|조건희|FF,SL†,CU,CH|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+52119|허준혁|FF†,SL,FS†|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+52123|양진혁|FF†,SL,CU,FT|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+52149|조원태|FF†,CU†,SL,FO|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+53100|임정균|FF†,FS,CU|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+53101|원상훈|FF†,FS,FC|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+54103|김종우|FF†,FT,SL|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+54104|강석현|FF,FT,SL†,CU|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+54105|오승윤|FF†,FC,SL|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+54148|진우영|FF,FS†,SL|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+54149|정지헌|FF,CH†,SL,SI|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402 (패스트볼 분류: 사용자 자료 2026-12-24)
+55109|안이도|FF†,FO†,FS|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+55118|성준서|FF†,SL,CH,FC|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+55121|박시원|FF,SL†,CU†,FS,CH|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+56113|윤형민|FF†,CH,FC|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+56114|박성진|FF,CU†,CH|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+56143|김동현|FF,SL†,CU,FS|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+56149|권우준|FF†,CU†,SL|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+56159|박준성|FF,CH†,SL,CU|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+56165|양우진|FF†,SL†,CU,CH|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+56169|우명현|FF†,SL,CU,FS†|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+61145|이우찬|FF,SL†,FS†,CU,FC|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+63145|배재준|FF,SL†,FT,CU†,FO|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+64596|김유영|SL†,FF,CH,CU|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+65109|백승현|FF†,SL†,FO|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+65411|김주온|SL†,FF,CU|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+66145|김대현|FF†,SL,FS|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+68159|성동현|FF†,SL,FS|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+68419|최지명|SL†,CH,FF,CU|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+69108|이지강|FF,FO†,CU†,CH,SL|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+69134|이정용|FF,FO†,SL†,CU,FT|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+69159|정우영|SI†,SL,CU|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402 (패스트볼 분류: 사용자 자료 2026-12-24)
+69168|이상영|FT†,SL†,FF,CH,FS|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+75867|김진성|FO†,FF†,SL|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+77263|김강률|FF†,SL†,CU,FO|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+990219|임호윤|FF†,CH,CU,SL|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+990259|이하람|FF†,FC,CH|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+990269|조범규|FF†,CU,FC,SL|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+990289|박현민|FF†,FC,FS|LG|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca774-23dc-83ec-b117-b2eb29807402
+68220|곽빈|FF†,FC,SL,CU,CH†|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+990002|수아레즈|FF,SL†,CH†,SI,SW|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+990011|비벤스|SI†,FF,SW†,CH,FC|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+55268|최민석|FT†,FC,FS†,SW|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+51264|최승용|FF,SL,CU†,FC,SW|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+54263|김택연|FF†,SL†,FS|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+66291|이영하|SL†,FF†,CU,FS|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+67266|박치국|FF,CU†,CH,FC,SI|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71 (패스트볼 분류: 사용자 자료 2026-12-24)
+68830|김정우|FF,SL†,CH|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+56212|타카다|FF,SL†,CU†,CH,FT|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+52202|윤태호|SL†,FF†,CU,FS|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+55215|양재훈|FF†,SL†,FO,CU|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+990202|김지우|FF†,SL,SV|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+50205|박강민|FT†,SL†,FF,FS|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+50206|최종인|FF,SL†,CU,FS|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+50211|제환유|FF,SL†,CU,FS,CH|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+50262|이주엽|FF†,FS,SL,CU|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+51097|김영현|SL†,FF,FS|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+51230|김동주|FF,FC†,FO†,SL|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+51564|최우인|FF†,SL,CH,CU|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+52204|이병헌|SL†,FF†,FT,FS|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+53259|최준호|FF,SL†,FO†,CU,FC|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+53262|김유성|FF†,SL†,CU,FO|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+53267|장우진|FF†,FC,CU|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+55221|김한중|FF†,SL,FS,CH|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+55222|김지윤|FF†,SL,CU,FS|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+55258|황희천|FF†,SL,CU,FS|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+56205|임종훈|FF†,SL,FS|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+56215|최주형|FF†,SL,FS,CH,CU|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+56218|타무라|FF,FO†,SL,CU,FC|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+56219|정성헌|FF†,CU,CH|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+56220|안치호|FF,SL†,FS|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+56222|안민겸|FF†,SL,FS,FO|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+56235|이주호|FF†,SL†,FC,CH,FS|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+56241|서준오|FF,CH†,CU,SL|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+64202|정은재|FF,CU†,FS,SL|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+65639|박정수|FF,SL,CH†,CU,SI|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71 (패스트볼 분류: 사용자 자료 2026-12-24)
+67263|최원준|FO†,FF†,SL,CU|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+68200|김민규|SI,SL†,CU,FS|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71 (패스트볼 분류: 사용자 자료 2026-12-24)
+68249|박신지|FF,SL†,CH,CU|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+68269|김호준|FT†,SL,CH,FF,FS|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+77211|이용찬|FO†,FF,CU,SL|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+990221|정현우|FF†,CU†,SL,FO|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+990231|이석영|FF†,FC†,CU|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+990241|조한결|FF,CU†,SI,FC|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+990251|김도윤|FF,CU†,SI|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+990271|김동환|FF†,FS,CU|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+990301|이승민|FF†,CU,SL,FS,FC|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+990415|김도균|FF†,CU,FS,FC|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+990416|김윤석|FF†,SL,CH|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+990418|장현빈|FF,CU†,SI|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+990419|정원진|FF,FS†,CH|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+990420|정진우|FF†,CU,SI,CH|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+990421|홍은성|FF,FS†,SL,CH|OB|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7a8-bbd8-83ec-9017-9768c13cbb71
+56801|아빌라|FT†,FC,FF,CH†,CU|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+990003|리처드슨|FT†,CH†,FF,CU,SL|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+56840|김민준|FF,FS†,SL†,CU|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+990005|이와시타|FF,FO†,SL†|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+77829|김광현|SL†,FF†,CH,CU|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+51897|조병현|FF†,FO†,CU|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+68043|김민|FT†,SL†,CH,FO,FC|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+53892|이로운|FF†,CC†,SL,CU,FT|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+52809|전영준|FF†,FO†,SL,CU|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+64861|이건욱|FF,FS†,SL†|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+990208|이윤성|FF†,SL†,FS|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+73211|노경은|FF,FO†,SL†,FT,KN|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615 (너클볼: 사용자 지시)
+51702|이준기|FF,SL†,CU†,FT,FO|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+50650|최용준|FF,CH†,SL|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+50848|김성민|FF†,SL,FO|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+51809|조요한|FC†,FF†,CU|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+51867|김건우|FF,SL†,CC†,CU|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+51895|장지훈|FF,SI,CH†,SL|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615 (패스트볼 분류: 사용자 자료 2026-12-24)
+52844|김도현|FF†,SL†,FS,CU|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+52864|박상후|FF†,SL†,FS,CU|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+52867|윤태현|FF†,SL,CH†,CU|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+52868|이기순|FF,CU†,CH†,SL|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+52873|신헌민|FF†,SL†,FC,CU|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+52901|이주형|FF,SI,SL†,CU,FS|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615 (패스트볼 분류: 사용자 자료 2026-12-24)
+53805|김준영|FF†,SL†,FS|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+53806|류현곤|SI†,SL†,CU,FS|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615 (패스트볼 분류: 사용자 자료 2026-12-24)
+54802|박기호|FF,CH†,CU†,SL,SI|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615 (패스트볼 분류: 사용자 자료 2026-12-24)
+54808|변건우|FF†,SL†,FC,FT|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+54809|윤성보|FF†,CU,SL†|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+55801|한지헌|FF,SV†,CH|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+55860|신지환|FF,SL†,CC†,CU|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+55890|천범석|FF,CC†,SL|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+55895|김현재|FF,CC†,CU,SL†|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+55896|이도우|FF†,SL†,FS,CU|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+56805|조재우|FF†,SL†,CU|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+56808|신상연|FF†,CU†,FS,SL|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+56809|김태현|FF,FS†,SL|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+56810|김재훈|FT†,SW†,FF|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+56814|김준모|FF†,CU,FS†,SL|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+60841|박종훈|SI,CU†,CH†,FF|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615 (패스트볼 분류: 사용자 자료 2026-12-24)
+61895|서진용|FO†,FF†,SL|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+62869|문승원|FF,SL†,FT,FO†,CU|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+65343|김택형|FF†,SL†,FO|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+66858|정동윤|FF,SL†,CU†,FS|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+67246|김명신|FS†,FF,FC,CU,SL†|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+68092|한두솔|FF†,SL†,CU,CH|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+68856|최민준|FF,CU†,FT,FC,SL†|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+69839|백승건|FF,CU†,SL,CH†|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+69893|최수호|FF,CU†,CH,SL,FT|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+990217|곽도현|FF†,SL,FO†,FT,CH|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+990226|용석민|FF,CH,SL†|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+990237|신형승|FF,SL†,FS†,CU|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+990267|조용준|FF,VC†,SL,CU|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+990277|신동현|FF†,SL†,FS|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+990307|방재상|FF†,SL†,CU|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+990422|강도현|FF†,FC†,SI|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+990424|김형준|FF,SI†,SL|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+990425|노태훈|FF,SL†,FC|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+990426|마찬욱|FF,SI†,CU,FC|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+990427|박서준|FF†,SL†,FT,CU|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+990428|배시준|FF,CU†,FC|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+990430|인형진|FF,SI†,SL,FS|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+990431|정제헌|FF,FC†,SI|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+990432|진석현|FF,SL†,FS,CH,FC|SK|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca7d7-38c8-83ec-866d-576b2fe21615
+69045|알칸타라|FF†,FO†,SL|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+68341|안우진|FF,SL†,KC†,CH,FO|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+990201|하현승|FF†,SL†,CH|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+64350|하영민|FF,FO†,SW†,FC,CU|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+56318|박준현|FF†,SL†,CU,FS|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+69360|조영건|FF,SL†,FS†,CU|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+990006|후쿠타니|FF†,FO†,FT,SL|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+68242|정철원|FF†,SL†,FO,FT|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+51761|배동현|FF,SL,CH†,CU,FC|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+52395|윤석원|FF,SL†,CH,CU|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+63512|박진형|FF,SL†,FO†|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+51301|김성진|FT†,SW†,SL,FS,FC|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+54319|김윤하|FF,SL,CU†,FS†|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+50036|이강준|FF†,SI†,SL,CH,CU|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f (패스트볼 분류: 사용자 자료 2026-12-24)
+50354|이종민|FF,CH†,CU,SL|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+50360|김동혁|FF,CH†,SI,SL,CU|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f (패스트볼 분류: 사용자 자료 2026-12-24)
+50393|김동욱|FT†,FF,CU†,SL,FS|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+51393|김준형|FF,CU†,FS†|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+52163|최용하|FF,CU†,SL|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+52392|백진수|FF†,SL,FS|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+52396|주승빈|FF,CU†,FC,SL|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+52397|이명종|SL†,FF,CH,CU|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+53096|한민우|FF,CH†,FS|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+53164|김동규|SL†,FF†,SW|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+53301|박윤성|FF,CU†,FS,SL|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+54301|이태준|FF,SL†,CU,CH|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+54362|전준표|FF†,CH,SL†,SW,CU|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+54363|손현기|FF,SL†,CU,CH|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+54368|김연주|FF,SL†,CU,CH,FT|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+55300|손힘찬|FF,SL†,FS,CU|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+55301|이준우|FF,SL,CU†|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+55313|정현우|FF,SL,FO†,CU†,CH|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+55359|김서준|FF,SL†,FS†,CU|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+55377|정세영|FF,SL†,CH†,FS,CU|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+55382|임진묵|FF†,SL†,CH|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+55383|오혜성|FF,SL†,CH|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+55385|정동준|FF,CH†,SL|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+55394|박정훈|FT†,SL†,CU,CH|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+55396|윤현|FF†,KC†,SL,FO|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+56308|이승재|FF,SL†,CH,CU|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+56312|최현우|FF,SL,CU†,FO|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+56313|김태언|FF,CH†,SL,CU|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+56314|박준건|FF,CH†,FC|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+56317|김유빈|FF†,CU,FT|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+56337|박지성|FF,CH†,SL†,CU|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+56345|정다훈|FF†,SL†,FS|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+56366|이태양|FF†,SL,CU|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+63248|함덕주|FF,VC†,SL†,CU,SW|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+66018|김선기|FF,SL†,CU,FO|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+67116|오석주|FF,CU†,FS†|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+67365|양지율|FF,SL†,FT,FO|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+67391|김재웅|FF†,CH†,SL,CU|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+67603|이승호|FF†,SL,CH|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+67828|김성민|FT†,SL,CU†,CH|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+69328|박주성|FT†,SL,FS†,CU,FF|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+69367|김인범|FF,SL†,FS,FT,CU|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+76118|원종현|FF,SL†,SI†,FS|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f (패스트볼 분류: 사용자 자료 2026-12-24)
+990220|김민준|FF†,SL,FT|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+990230|김정현|FF,SL†,CH|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+990240|박세준|FF†,FT,FS|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+990260|김대승|FF†,SL†,CU,FS|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+990280|김경록|FF†,SL†,CU,FS|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+990290|이원영|FF,CU†,SL|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+990300|김민서|FF,FS†,CU†|WO|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca815-0bc0-83ec-a59f-c2d129c5a06f
+990008|숄턴스|SL†,SI,FF,FS,SW†|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+990007|왓슨|FF,SW†,FC†,SI,CH|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+76715|류현진|FF,CC†,FC†,CU|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+52701|문동주|FF†,FO†,SL,CU|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+56719|왕옌청|FF,SL†,FT,FS†,FO|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+67703|박상원|FF†,FO†,SL,FT|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+54768|조동욱|SL†,FF,CH,FT,FO|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+65707|주현상|FF,CH†,SL†,CU|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+69645|장유호|FF†,SL†,CU,FT,FO|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+65117|이상규|FF,FC†,SW†,CH|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+65616|이민우|FT†,FC†,CU,FF,FO|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+55743|정우주|FF†,SL†,CU,FS|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+65056|엄상백|FF,CU,CH†,SL,FC|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+50705|강재민|SL†,SI,FF,FS|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4 (패스트볼 분류: 사용자 자료 2026-12-24)
+50710|김범준|FF†,SL,CU|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+50711|김승일|FF,CU†,CH|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+50720|남지민|FF†,SL,CU,FO|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+50813|양선률|FT†,SL,FF,CU|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+51713|김규연|FF†,FO†,SL|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+52702|양경모|FF,FS†,SL,CU|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+52731|박준영|FF†,FO†,SL,CU|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+53701|김관우|FF,CU†,FO†|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+53703|한서구|FF†,FC,CH|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+53706|박재규|FF†,SL†,CH,FO|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+53754|김서현|FF†,SL†,CH,SW|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+54701|승지환|FF,FT,SL†|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+54702|원종혁|FF†,SL†,FS|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+54703|이기창|FF†,CU,SL,FO|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+54705|김도빈|FF,CH†,CU|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+54729|황준서|FF,FO†,CU†,SL|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+55659|양수호|FF†,SL†,CU|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+55704|이동영|FF,SL†,CH,CU|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+55708|엄요셉|FF†,SL,FO|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+55711|박부성|FF†,SI,CH,CU|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4 (패스트볼 분류: 사용자 자료 2026-12-24)
+55764|권민규|FF,SL†,CH|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+56703|여현승|FF†,CU,CH|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+56707|황희성|FF,CU†,FS|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+56709|박준영|SI†,SL†,CH,CU,FS|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4 (패스트볼 분류: 사용자 자료 2026-12-24)
+56769|강건우|FF,SL†,FO,CU|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+56797|하동준|FF†,SL,CU|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+62951|이형범|FT†,FC,CU,CH|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+63765|김종수|FF,SL†,CU,CH,FT|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+65764|김민우|FF,FO†,CU,SL|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+69205|이교훈|FF,SL†,CH|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+69213|윤산흠|FF†,KC†,SL,FO|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+69767|정이황|FF,SL†,FO†|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+69974|배민서|FF,SI,CH†,SL|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4 (패스트볼 분류: 사용자 자료 2026-12-24)
+990209|민주홍|FF†,CU†,CH|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+990218|이준우|FF,FS†,CU|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+990227|박찬희|FF†,CH,CU|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+990238|최수홍|FF†,CU,FC,SL|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+990248|성재우|FF,CU†,SL,FO|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+990268|양진후|FF†,SI,FS|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+990278|이준호|FF,SL†,CH|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+990288|이우재|FF†,SI,CH|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+990444|김도윤|FF†,SL,FC|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+990445|박효재|FF†,SI,SL|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+990446|이대겸|FF†,FC,SI|HH|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca871-fc0c-83ec-a428-804204a48db4
+53375|후라도|FT†,CH†,FF,SL,FC|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+69446|원태인|FF,CC†,SL†,FC,FT|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+990010|마타|FF,FT,SL†,CH†,CU|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+65320|최원태|FF,CC†,FC†,FT,CU|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+56464|오러클린|FF,SW†,SL,CU,CH|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+65062|김재윤|FF†,SL,FO†|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+50464|이승민|FF,SL†,CH†,CU|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+62360|김태훈|FT†,FO†,FF,SW,SL|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+67421|최지광|SL†,FF,CU†,FO|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+55455|배찬승|FF†,SL†,FT,CH|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+56441|이호범|FF†,SL,CH,FC|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+56460|장찬희|FF,FS†,SL†,FT,FC|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+50411|박주혁|FF†,SL†,CU,FO|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+50430|홍원표|SL†,FF,CC|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+50449|허윤동|FF,SL†,FO,CU|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+50812|박시후|SL†,FT†,CU,CH|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+51408|홍승원|FF†,CU†,SL|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+51460|이재희|FF,SL†,FO,CH|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+51462|홍무원|FF†,SL,CH|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+52440|신정환|FF†,CH,SI|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+52460|김서준|FF,CH†,SL|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+53409|박시원|FF,SL†,FC|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+53415|신윤호|FF,CH†,SI|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+53428|서현원|FF†,SL,CH|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+53455|이호성|FF†,FC†,CU,SL,CH|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+53464|김시온|FF†,FC,CU|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+53469|박권후|FF†,FO†,SL|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+54402|김동현|FF†,SI,SL|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+54403|김성경|FF†,FC,SL|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+54404|육선엽|FF†,KC†,CH,FC,FO|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+54467|정민성|FF,CU,SL†,CH|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+55412|홍준영|FF†,SL†,CU|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+55414|천겸|FF,SL,CH†,CU|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+55415|진희성|FF†,SL†,CU|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+55419|최예한|FF,CH†,SL,FC,FS|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+55420|김백산|FF,SL†,CU,SW†,CH|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+55428|우승완|FF,CU†,SL|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+55429|김유현|FF,CH†,SL,CU|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+55441|권현우|FF†,CU,CH,FS|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+56414|어윤성|FF†,SI,CU|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+56433|이서준|FF,SL†,CH,CU|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+56436|한수동|FF†,CH,SL|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+56437|황정현|FF†,FS,SI|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+56438|박주영|FF†,FC,CU,SI|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+56439|석예헌|FF†,SL,FC|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+56467|김상호|FF†,FS,CH|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+56468|박용재|FF†,FO†,SL,CH|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+56469|정재훈|SL†,FF,CU,CH|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+60146|이승현|FF†,CH,SL,FS†|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+61268|양현|SI†,CU†,SL|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a (패스트볼 분류: 사용자 자료 2026-12-24)
+62754|임기영|FF,CH†,SL,SI|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a (패스트볼 분류: 사용자 자료 2026-12-24)
+63492|이재익|FT†,CU,SW†|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+68403|김무신|FF†,SL†,CU|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+68415|양창섭|FF,SL†,FT,CH,CU|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+68501|최하늘|CH†,FF,SL†,CU|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a (패스트볼 분류: 사용자 자료 2026-12-24)
+990207|김민훈|FF†,CH†,SL,CU|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+990216|임영주|FF,CH†,SL†|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+990246|차유주|FF,CH†,SL,CU|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+990266|황우영|FF,SL†,FS†,FT|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+990286|김다운|FF,CU†,SL|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+990402|이상현|FF†,FC,SL,CH|SS|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8ad-4b04-83ec-b13e-a95a0b97147a
+55633|올러|FF†,SL,SW†,CU,SV|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854 (슬러브: 사용자 지시)
+54640|네일|FT†,SW†,FC,CH,FF|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+54843|시라카와|FF,FO†,SL†,CH,CU|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+69745|김도현|FF†,CU†,CH,FT,SL|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+77637|양현종|FF,SL†,CC†,KC|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+66609|전상현|FF†,SL†,FO,CU|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+54610|성영탁|FC†,FT†,CH,CU|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+63342|조상우|FF†,SL†,FS,FT|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+53609|곽도규|FT†,FC†,CU,CH|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+55610|김태형|FF†,SL,SW†,CH,CU|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+53613|윤영철|FF,SL†,CH†,FC,CU|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+60768|이태양|FF,FO†,SL,CU|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+50604|유지성|FF†,CU,SL|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+50613|김양수|FF†,SL,SI|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+50641|장재혁|FF†,SL†,FO|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+51143|강효종|FF,SL†,CU†,CH|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+51648|이의리|FF†,SL†,CH,CU,FO|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+51668|이승재|FF†,SL,FS|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+52639|최지민|FF†,SL,CH†|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+52641|황동하|FF,SL†,FS†,CU|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+52661|김찬민|FF,SL†,SI,CH|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+53615|이도현|CH†,FF,CU|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+53637|김세일|FF†,SL†,CU|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+53663|이송찬|FF†,SL†,SI|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+54608|김민재|FF†,CU†,FS,SL|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+54609|김태윤|FF†,SL†,CH|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+54611|최지웅|FF†,SL,FO,CU|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+55267|홍민규|FF,CH†,SL,CU|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+55618|김경묵|FF†,CH†,SL|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+55628|최건희|FF†,SL,CH|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+55629|나연우|FF†,CU†,FS,SL|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+55632|이성원|FF†,FS,SL†|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+55646|김정엽|FF†,CU,SL|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+56612|조건호|FF†,SL,CU,FS|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+56621|김상범|FF†,FS,SI|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+56624|이호진|FF†,CH,SL,CU|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+56627|정다훈|FF†,FS,CH|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+56633|지현|FT†,SL†,FF,FO|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+56645|정찬화|FF†,KC†,SL,CH|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+56647|최유찬|FF†,CU†,SL,CH|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+56664|김현수|FF†,SW†,CU,FS|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+60337|김대유|FF,SL†,CU,CH|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+61643|홍건희|FF†,SL†,FS|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+65665|이준영|SL†,FF,CU|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+65769|김범수|FF†,SL†,FO,CU|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+67604|강이준|FF†,SL,CU,FT,FS|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+67640|류승철|FF†,SL,CU|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+68619|윤중현|SI,CU†,FO†,SL,CH|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854 (패스트볼 분류: 사용자 자료 2026-12-24)
+68928|김시훈|FF,FO†,CU†,SL|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+69516|김현수|FF†,SL,CU,CH|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+69620|김기훈|FF†,SL†,CH|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+76225|김건국|FF,FC†,CU,FS†|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+990213|곽병진|FF†,SL†,FS|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+990232|이종걸|FF†,SI,CH|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+990252|김영준|FF†,FC†,FO,SL|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+990262|이세민|FF†,SL,CH|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+990282|지민혁|FF,CH†,SL,CU|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+990292|이진관|FF†,CU†,SL,FO|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+990406|이준혁|FF†,SL,CH|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+990410|최승혁|FF†,SL,FC|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
+990013|알렉산더|CH†,SI†,FF,SW,FC|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+65933|구창모|FF†,SL†,FO,CU|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+56911|토다|FF,FC,FO†,SL,CU|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+68902|신민혁|FC†,CC†,FF,FO,CU|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+56966|테일러|SW†,FF,FT,CH,FC|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+64995|배재환|FF†,FS†,SL|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+52902|임지민|FF,SL†,FO†|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+68900|김영규|FF,SL†,FO†|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+65949|류진욱|FF,FS†,FC|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+51948|이용준|FF,SL†,FO†,CU|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+52995|김녹원|FF,CC†,SL,CU|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+55995|김태훈|FF†,SL†,FO|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+69969|전사민|FT†,SW†,FS|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+50905|강태경|SL†,FF,CH,CU|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+50992|김태경|FF,SL,FO†,CU†|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+52903|조민석|FF,CH†,FO,CU,SL|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+52992|이준혁|FT,SW†,SL†|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+52994|박동수|FF,SL†,CH|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15 (패스트볼 분류: 사용자 자료 2026-12-24)
+53914|노재원|FF†,CU,FS|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+53919|신영우|SL†,FF†,FC,CU|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+53973|목지훈|FF,FO†,FC,SL,CU|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+53995|정주영|FF,FC,SL†,CU|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+53996|이준호|FF,SL†,FO,CU,CH|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+54903|최우석|FF†,SL†,CH|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+54904|손주환|FF,SL†,FS†,CU|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+54906|원종해|SI,CH†,CU,SL|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15 (패스트볼 분류: 사용자 자료 2026-12-24)
+54910|김준원|FF,SL†,CU†,FO|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+55913|최윤혁|FF,CH†,FS|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+55996|홍재문|FF,CU†,FO|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+55997|이세민|FF†,CU†,SL|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+56936|김요엘|FF,CH†,SL,CU|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+56940|정튼튼|FF,FT,CH†,CU,SL|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+56943|윤성환|FF,FC,SL†|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+56945|윤서현|FF,SL†,FT|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+56946|손민서|FF,SL†,CU,FT,CC|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+56967|최요한|FF,SL†,CH|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+60263|이재학|FF,CC†,FC|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+63959|임정호|SL†,FT,SW†,CU,CH|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+64580|김재열|FO†,FF,FC|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+66920|최성영|FF,FO†,SL†|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+67954|김진호|FF,CH†,SL|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+67956|김태현|FF,SL†,FO,CH|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+67962|소이현|FF,SL†,CH|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+68454|김태우|FF,SL†,FS|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+68639|하준영|SL†,FF,CH,FO|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+69204|전루건|FF,SL†,FO|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+69962|송명기|FF,SW†,FS,FC|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+69994|박지한|FF,SL†,CU†|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+990101|박영완|FF,CH†,FC|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+990225|임준원|FF†,SL,CH|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+990245|이정찬|FF†,SI,SL|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+990255|김민찬|FF†,FS,FC|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+990265|서찬혁|FF†,SL†,CH|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+990275|마진혁|FF†,CU,SL|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+990295|박시후|FF,SL†,FC|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+64001|고영표|CH†,SI†,SW,CU,FF|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1 (패스트볼 분류: 사용자 자료 2026-12-24)
+50030|소형준|FT†,FC,CH†,CU,SW|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+56002|대니엘|FF†,FT,CH,SW†,FC|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+990016|로렌젠|CH†,SI,FF,FC†,CU|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+50859|오원석|FF,CH†,CU†,SL,SW|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+52060|박영현|FF†,SL†,CH|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+69041|손동현|FF,FO†,CU,SL|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+990009|소프|FF,SL†,CH†,CU|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+61666|한승혁|FF,SL†,FO†,CU|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+53029|김정운|FF,CH†,SL†|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+65516|배제성|FF†,SL†,FO,CU|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+65048|김민수|FF,SL†,CH,FC,CU|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+69054|이상동|SL†,FF,FO†|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+50726|한승주|FT†,SL†,FO|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+51058|한차현|FO†,FF,CU,SL|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+51060|지명성|FF†,CH,SL,CU|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+52003|권성준|SL†,FT,FF,CH†,CU|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+52007|정정우|FF†,CH,CU|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+52063|이상우|FF,CH†,CU,SL|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+52065|한지웅|FF,SL†,CH†,FT,CU|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+52295|이원재|FF†,SL,CH|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+53004|정진호|FF†,CU,CH|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+53005|이준명|FF†,CH,FS|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+53006|강건|FF†,SL,CU,FC|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+53049|김건웅|FF,CH†,SL,CU|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+54006|최윤서|FF,SL†,FC,FS|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+54010|이근혁|FF,SL†,FS,CU|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+54014|이현민|FF†,SL,CU,FO|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+54063|원상현|FF,CH†,CU†,FT|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+54094|김민성|FF†,FS,CU|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+55002|박준혁|FF†,SI,FC|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+55007|윤상인|FF†,CU,CH|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+55010|장민호|FF,FO†,FC|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+55040|김동현|FF†,FO†,SL|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+55046|박건우|FF†,CU†,SL,FO,CH|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+56012|이민준|FF,SL†,CU,CH|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+56013|김휘연|FF,SL†,CU,CH|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+56016|김규한|FF†,FS,CU|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+56017|권효준|FF†,FC,FS|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+56066|박지훈|FT,SL†,FF,CU,CH|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+56068|고준혁|FF†,SL†,CH|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+56091|정현우|FF,SL,CU†|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+65060|주권|FT,CH†,SW,CU,FO|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+66064|김태오|FT†,SL†,CH,CU|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+67048|이정현|FF,FS†,SL|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+67419|문용익|FF†,FO†,CU,SL|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+68896|이채호|FF,CU†,CH|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+69047|전용주|FF†,SL†,FT,CH|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+69113|임준형|FF,SL†,CU|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+73117|우규민|FF,CU†,FO,FC†,SI|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1 (패스트볼 분류: 사용자 자료 2026-12-24)
+79140|최동환|FF,FO†,SL,CU|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+990205|이승원|FF†,SL†,CU,CH|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+990224|김지율|FF†,SL†,TC,CH,FS|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+990254|김지민|FF†,SL,CU,FS|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+990274|조영우|FF,SL†,CU,FS|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1
+990284|김단|FF†,SL,CU,FO,CH|KT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca915-3850-83ec-a0c7-7f8c379d3de1

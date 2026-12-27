@@ -1,3 +1,4 @@
+#include "kbu/domain/uniform.hpp"
 #include "kbu/base/assert.hpp"
 #include "kbu/detmath/detmath.hpp"
 #include "kbu/universe/universe.hpp"
@@ -684,7 +685,7 @@ void Universe::Retirements(Date today)
                 rn.team = TeamId(team);
                 rn.value = uniform;
                 if (ApplyTransaction(std::move(rn)).Ok()) {
-                    notices.push_back("영구결번: " + pack.teams[team].nameKo + " " + std::to_string(uniform) + "번 " +
+                    notices.push_back("영구결번: " + pack.teams[team].nameKo + " " + domain::UniformText(uniform) + "번 " +
                                       pl.nameKo);
                 }
             }

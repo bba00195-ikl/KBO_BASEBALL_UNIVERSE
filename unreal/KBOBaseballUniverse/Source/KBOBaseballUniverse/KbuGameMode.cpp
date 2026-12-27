@@ -103,18 +103,23 @@ void AKbuHud::DrawPitches(const UKbuSession& Session)
 			continue;
 		}
 		const auto& D = std::get<PitchThrownData>(Log[I].data);
-		FLinearColor Color(0.6f, 0.6f, 0.6f, 0.8f);
+		FLinearColor Color(0.0f, 0.0f, 0.0f, 0.0f);
+		bool bCalled = false; // 판정 전의 공은 그리지 않는다 (다음 공의 자리를 미리 보여 주게 된다)
 		for (std::size_t K = I + 1; K < Log.size() && Log[K].type != EventType::PitchThrown; ++K)
 		{
 			if (Log[K].type == EventType::PitchResult)
 			{
 				const PitchCall Call = std::get<PitchResultData>(Log[K].data).call;
+				bCalled = true;
 				Color = Call == PitchCall::Ball || Call == PitchCall::HitByPitch ? FLinearColor(0.25f, 0.8f, 0.35f, 0.85f)
 					: Call == PitchCall::InPlay									 ? FLinearColor(0.3f, 0.55f, 1.0f, 0.85f)
 																				 : FLinearColor(1.0f, 0.65f, 0.1f, 0.85f);
 			}
 		}
-		Ring(FVector2D(D.plateX, D.plateZ), 3.7, Color, 2.0f * Canvas->SizeY / 1080.0f);
+		if (bCalled)
+		{
+			Ring(FVector2D(D.plateX, D.plateZ), 3.7, Color, 2.0f * Canvas->SizeY / 1080.0f);
+		}
 	}
 }
 
@@ -127,8 +132,11 @@ void AKbuHud::DrawHUD()
 		return;
 	}
 	DrawTrail(*Session);
-	DrawPitches(*Session);
 	const auto Hands = Session->Input();
+	if (Hands && !Session->Replaying() && Hands->Prompt().bZone) // 존이 보일 때만. 구경할 때는 오른쪽 아래 투구 위치판에 나온다
+	{
+		DrawPitches(*Session);
+	}
 	if (!Hands || Session->Replaying())
 	{
 		return;
@@ -137,8 +145,26 @@ void AKbuHud::DrawHUD()
 	const float U = Canvas->SizeY / 1080.0f;
 	if (P.bZone)
 	{
-		const FLinearColor Frame(1.0f, 1.0f, 1.0f, 0.75f);
-		const FLinearColor Inner(1.0f, 1.0f, 1.0f, 0.22f);
+		// 더쇼처럼: 옅은 흰색으로 채우고 굵은 회백색 테두리, 안쪽 칸 선은 흐리게
+		const FLinearColor Frame(0.92f, 0.94f, 0.96f, 0.95f);
+		const FLinearColor Inner(1.0f, 1.0f, 1.0f, 0.18f);
+		{
+			FVector2D C[4];
+			const FVector2D Corner[4] = {{-P.ZoneHalfWidth, P.ZoneBottom}, {P.ZoneHalfWidth, P.ZoneBottom}, {-P.ZoneHalfWidth, P.ZoneTop}, {P.ZoneHalfWidth, P.ZoneTop}};
+			bool bAll = true;
+			for (int32 I = 0; I < 4; ++I)
+			{
+				bAll &= Plate(Corner[I], C[I]);
+			}
+			if (bAll)
+			{
+				const float X0 = FMath::Min(FMath::Min(C[0].X, C[1].X), FMath::Min(C[2].X, C[3].X));
+				const float X1 = FMath::Max(FMath::Max(C[0].X, C[1].X), FMath::Max(C[2].X, C[3].X));
+				const float Y0 = FMath::Min(FMath::Min(C[0].Y, C[1].Y), FMath::Min(C[2].Y, C[3].Y));
+				const float Y1 = FMath::Max(FMath::Max(C[0].Y, C[1].Y), FMath::Max(C[2].Y, C[3].Y));
+				DrawRect(FLinearColor(1.0f, 1.0f, 1.0f, 0.16f), X0, Y0, X1 - X0, Y1 - Y0);
+			}
+		}
 		auto Line = [&](const FVector2D& A, const FVector2D& B, const FLinearColor& C, float Thick)
 		{
 			FVector2D From;
@@ -153,8 +179,8 @@ void AKbuHud::DrawHUD()
 			const double X = FMath::Lerp(-P.ZoneHalfWidth, P.ZoneHalfWidth, I / 3.0);
 			const double Z = FMath::Lerp(P.ZoneBottom, P.ZoneTop, I / 3.0);
 			const bool bEdge = I == 0 || I == 3;
-			Line(FVector2D(X, P.ZoneBottom), FVector2D(X, P.ZoneTop), bEdge ? Frame : Inner, (bEdge ? 2.5f : 1.0f) * U);
-			Line(FVector2D(-P.ZoneHalfWidth, Z), FVector2D(P.ZoneHalfWidth, Z), bEdge ? Frame : Inner, (bEdge ? 2.5f : 1.0f) * U);
+			Line(FVector2D(X, P.ZoneBottom), FVector2D(X, P.ZoneTop), bEdge ? Frame : Inner, (bEdge ? 4.5f : 1.0f) * U);
+			Line(FVector2D(-P.ZoneHalfWidth, Z), FVector2D(P.ZoneHalfWidth, Z), bEdge ? Frame : Inner, (bEdge ? 4.5f : 1.0f) * U);
 		}
 		const FLinearColor Mark(1.0f, 0.75f, 0.1f);
 		Ring(P.Target, 3.7, Mark, 2.5f * U); // 공 크기

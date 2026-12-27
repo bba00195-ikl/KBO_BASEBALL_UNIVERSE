@@ -4,6 +4,7 @@
 
 #include "Engine/Texture2D.h"
 #include "Fonts/CompositeFont.h"
+#include "Fonts/FontMeasure.h"
 #include "Framework/Application/SlateApplication.h"
 #include "GenericPlatform/GenericPlatformMisc.h"
 #include "HAL/PlatformMisc.h"
@@ -23,9 +24,15 @@
 #include "Widgets/Input/SEditableTextBox.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SConstraintCanvas.h"
+#include "Widgets/Layout/SGridPanel.h"
+#include "Camera/PlayerCameraManager.h"
+#include "Engine/GameInstance.h"
+#include "GameFramework/PlayerController.h"
 #include "Widgets/Layout/SScrollBar.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Layout/SUniformGridPanel.h"
+#include "Widgets/Layout/SWidgetSwitcher.h"
 #include "Widgets/Layout/SWrapBox.h"
 #include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/SOverlay.h"
@@ -125,6 +132,21 @@ const FSlateBrush* Ring() // 패드의 얼굴 버튼
 	return &Brush;
 }
 
+// 구종 단추 묶음 크기와 W 동그라미 가운데 자리
+constexpr float KbuPadW = 640.0f, KbuPadH = 380.0f, KbuPadX = 240.0f, KbuPadY = 86.0f;
+
+const FSlateBrush* Circle(float D) // 지름 D 의 진짜 동그라미
+{
+	static TMap<int32, TUniquePtr<FSlateRoundedBoxBrush>> Brushes;
+	TUniquePtr<FSlateRoundedBoxBrush>& B = Brushes.FindOrAdd(FMath::RoundToInt(D * 2.0f));
+	if (!B)
+	{
+		B = MakeUnique<FSlateRoundedBoxBrush>(FLinearColor::White, D * 0.5f);
+		B->ImageSize = FVector2D(D, D);
+	}
+	return B.Get();
+}
+
 // 왼쪽 메뉴 뒤의 밝은 막: 왼쪽은 거의 불투명하고 가운데로 가며 사라진다
 const FSlateBrush* Fade()
 {
@@ -212,6 +234,14 @@ TSharedRef<STextBlock> Live(TFunction<FString()> F, int32 Size = 12, const FLine
 	return SNew(STextBlock).Text_Lambda([F = MoveTemp(F)] { return FText::FromString(F()); }).Font(Font(Size, bBold)).ColorAndOpacity(Color);
 }
 
+// 바탕 없이 떠 있는 글: 검은 그림자 (더쇼의 경기 화면 글처럼)
+TSharedRef<STextBlock> Glow(TSharedRef<STextBlock> T)
+{
+	T->SetShadowOffset(FVector2D(1.5f, 1.5f));
+	T->SetShadowColorAndOpacity(FLinearColor(0, 0, 0, 0.85f));
+	return T;
+}
+
 // ---- 패드·키보드로 고를 수 있는 것. 위젯에 이 표를 달아 두면 화면이 알아서 찾아 다닌다
 class FKbuPick : public ISlateMetaData
 {
@@ -227,6 +257,13 @@ public:
 	TFunction<TSharedRef<SWidget>()> Look; // 고르면 옆에 자세히 보여 줄 것
 	float Top = -1.0f; // 목록 안에서 줄이 시작하는 높이 (묶음 제목 포함)
 	float Tall = 0.0f;
+};
+
+// 덮는 창이 떠 있을 때 그 뒤 화면: 이 표가 달린 위젯 안에서는 고를 것을 찾지 않는다
+class FKbuBlock : public ISlateMetaData
+{
+public:
+	SLATE_METADATA_TYPE(FKbuBlock, ISlateMetaData)
 };
 
 // 목록의 위치를 기억할 이름
@@ -404,6 +441,10 @@ struct FKbuSpot
 
 void Collect(const TSharedRef<SWidget>& At, const FGeometry& Geo, FSlateRect Clip, TSharedPtr<SScrollBox> List, TArray<FKbuSpot>& Out, TArray<TPair<TSharedRef<SScrollBox>, FSlateRect>>& Lists)
 {
+	if (At->GetMetaData<FKbuBlock>())
+	{
+		return;
+	}
 	const FSlateRect Box = Geo.GetLayoutBoundingRect();
 	if (At->GetType() == TEXT("SScrollBox"))
 	{
@@ -430,7 +471,7 @@ void Bring(const FKbuSpot& S)
 	const auto Key = S.List->GetMetaData<FKbuListKey>();
 	if (!Key || Key->Step <= 0.0f || S.Pick->Top < 0.0f)
 	{
-		if (S.Box.Top < S.Clip.Top || S.Box.Bottom > S.Clip.Bottom)
+		if (S.Box.Top < S.Clip.Top || S.Box.Bottom > S.Clip.Bottom || S.Box.Left < S.Clip.Left - 1.0f || S.Box.Right > S.Clip.Right + 1.0f)
 		{
 			S.List->ScrollDescendantIntoView(S.Widget, false, EDescendantScrollDestination::IntoView, 40.0f);
 		}
@@ -706,6 +747,11 @@ void SKbuUi::Construct(const FArguments& Args)
 	FParse::Value(FCommandLine::Get(), TEXT("KbuTab="), First);
 	Tab = static_cast<ETab>(FMath::Clamp(First, 0, static_cast<int32>(ETab::Modes)));
 	FParse::Value(FCommandLine::Get(), TEXT("KbuMarket="), MarketKind); // 화면 확인용
+	FParse::Value(FCommandLine::Get(), TEXT("KbuClubSeries="), ClubSeries);
+	FParse::Value(FCommandLine::Get(), TEXT("KbuClubPage="), ClubPage);
+	FParse::Value(FCommandLine::Get(), TEXT("KbuClubEdit="), ClubEdit);
+	FParse::Value(FCommandLine::Get(), TEXT("KbuClubView="), ClubView);
+	FParse::Value(FCommandLine::Get(), TEXT("KbuClubMine="), ClubMine);
 	if (FString File; FParse::Value(FCommandLine::Get(), TEXT("KbuClicks="), File))
 	{
 		FFileHelper::LoadFileToStringArray(Clicks, *File);
@@ -717,6 +763,11 @@ void SKbuUi::Construct(const FArguments& Args)
 void SKbuUi::Tick(const FGeometry& Geometry, const double Time, const float Delta)
 {
 	SCompoundWidget::Tick(Geometry, Time, Delta);
+	if (ClubOpenAt > 0.0 && FPlatformTime::Seconds() >= ClubOpenAt) // 팩 열기: 마지막 카드가 뒤집히면 단추를 바꾼다
+	{
+		ClubOpenAt = 0.0;
+		Session->Touch();
+	}
 	const auto Match = Session->Match();
 	const bool bResult = Match && Match->Done();
 	if (Session->Introducing())
@@ -853,7 +904,8 @@ FString SKbuUi::PageKey() const
 	const auto Run_ = Session->Franchise();
 	const bool bInner = bClub && ((Run_ && Run_->Advancing()) || (Tab == ETab::Lineup && EditSlot >= 0) || (Tab == ETab::Market && TradeSide >= 0) || (Tab == ETab::Records && RoomPerson >= 0));
 	const int32 Part = bHelp || (bClub && Tab == ETab::Options) ? SetKind : bClub && Tab == ETab::Market ? MarketKind + (MarketKind == 0 ? TradeStep * 10 + (OfferId > 0 ? 100 : 0) : 0) : bClub && Tab == ETab::Honors ? HonorKind : bClub && Tab == ETab::Records ? RecordsKind : Session->Introducing() ? 10 + IntroPage : Session->AtClutch() ? 20 + ClutchPage + Session->ClutchCount() * 100 : Session->Passing() ? 30 + ClutchPage : bMatchMenu ? 40 : 0;
-	return FString::Printf(TEXT("%d-%d-%d-%d-%d"), static_cast<int32>(Session->Screen()), bClub ? static_cast<int32>(Tab) : 0, bHelp ? 1 : 0, bInner ? 1 : 0, Part);
+	const int32 Diamond = Session->Screen() == EKbuScreen::DiamondClub && !bHelp ? 1 + ClubPage * 10 + (ClubEdit >= 0 ? 5 : 0) + ClubView * 100 + (ClubBuying.IsEmpty() ? 0 : 1000) : 0; // 다이아몬드 클럽의 쪽
+	return FString::Printf(TEXT("%d-%d-%d-%d-%d-%d"), static_cast<int32>(Session->Screen()), bClub ? static_cast<int32>(Tab) : 0, bHelp ? 1 : 0, bInner ? 1 : 0, Part, Diamond);
 }
 
 // 화면을 새로 만들기 전에 고르고 있던 것과 목록 위치를 적어 둔다
@@ -936,6 +988,10 @@ void SKbuUi::Pad(EKbuPad Key, bool bGamepad)
 		return;
 	}
 	bKbuMouse = false;
+	if ((Key == EKbuPad::Prev2 || Key == EKbuPad::Next2) && (bHelp || Session->Screen() != EKbuScreen::DiamondClub)) // 방아쇠는 클럽 큰 메뉴에만
+	{
+		return;
+	}
 	if (InMatchMenu() && Key >= EKbuPad::Back)
 	{
 		if (Key == EKbuPad::Back || Key == EKbuPad::Menu)
@@ -1085,6 +1141,10 @@ void SKbuUi::Pad(EKbuPad Key, bool bGamepad)
 			return;
 		}
 	}
+	if (!bHelp && Session->Screen() == EKbuScreen::DiamondClub && ClubPad(Key))
+	{
+		return;
+	}
 	const auto F = Session->Franchise();
 	if ((Key == EKbuPad::Prev || Key == EKbuPad::Next) && (bHelp || (Session->Screen() == EKbuScreen::Franchise && F && Tab == ETab::Options))) // 설정의 분류
 	{
@@ -1147,11 +1207,16 @@ void SKbuUi::Back()
 		ShowHelp(false);
 		return;
 	}
+	if (Session->Screen() == EKbuScreen::DiamondClub && ClubBack())
+	{
+		return;
+	}
 	switch (Session->Screen())
 	{
 	case EKbuScreen::NewFranchise:
 	case EKbuScreen::Friendly:
 	case EKbuScreen::Practice:
+	case EKbuScreen::DiamondClub:
 		Session->Message.Reset();
 		Session->Go(EKbuScreen::Title);
 		return;
@@ -1320,13 +1385,13 @@ void SKbuUi::Roll(float By)
 
 FString SKbuUi::Glyph(EKbuPad Key) const
 {
-	static const TCHAR* Names[4][7] = {
-		{TEXT("A"), TEXT("B"), TEXT("X"), TEXT("Y"), TEXT("LB"), TEXT("RB"), TEXT("≡")},
-		{TEXT("×"), TEXT("○"), TEXT("□"), TEXT("△"), TEXT("L1"), TEXT("R1"), TEXT("≡")},
-		{TEXT("A"), TEXT("B"), TEXT("Y"), TEXT("X"), TEXT("L"), TEXT("R"), TEXT("+")},
-		{TEXT("Enter"), TEXT("Esc"), TEXT("X"), TEXT("Y"), TEXT("Q"), TEXT("E"), TEXT("Tab")}};
+	static const TCHAR* Names[4][9] = {
+		{TEXT("A"), TEXT("B"), TEXT("X"), TEXT("Y"), TEXT("LB"), TEXT("RB"), TEXT("≡"), TEXT("LT"), TEXT("RT")},
+		{TEXT("×"), TEXT("○"), TEXT("□"), TEXT("△"), TEXT("L1"), TEXT("R1"), TEXT("≡"), TEXT("L2"), TEXT("R2")},
+		{TEXT("A"), TEXT("B"), TEXT("Y"), TEXT("X"), TEXT("L"), TEXT("R"), TEXT("+"), TEXT("ZL"), TEXT("ZR")},
+		{TEXT("Enter"), TEXT("Esc"), TEXT("X"), TEXT("Y"), TEXT("Q"), TEXT("E"), TEXT("Tab"), TEXT("1"), TEXT("3")}};
 	const int32 Kind = Session->PadLook > 0 ? Session->PadLook - 1 : bPad ? 0 : 3;
-	return Names[FMath::Clamp(Kind, 0, 3)][FMath::Clamp(static_cast<int32>(Key) - static_cast<int32>(EKbuPad::Ok), 0, 6)];
+	return Names[FMath::Clamp(Kind, 0, 3)][FMath::Clamp(static_cast<int32>(Key) - static_cast<int32>(EKbuPad::Ok), 0, 8)];
 }
 
 // 단추 그림 하나. 얼굴 단추는 동그라미, 어깨 단추와 자판은 네모
@@ -1353,9 +1418,9 @@ TSharedRef<SWidget> SKbuUi::Hints(const TArray<TPair<EKbuPad, FString>>& Left, c
 		{
 			const TSharedRef<SButton> Button = Click([this, K = Key] { Pad(K, bPad); bKbuMouse = true; });
 			TSharedRef<SHorizontalBox> Inside = SNew(SHorizontalBox);
-			if (Key == EKbuPad::Next) // LB RB 를 나란히
+			if (Key == EKbuPad::Next || Key == EKbuPad::Next2) // LB RB 를 나란히
 			{
-				Inside->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)[Cap(EKbuPad::Prev, bLight)];
+				Inside->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)[Cap(Key == EKbuPad::Next ? EKbuPad::Prev : EKbuPad::Prev2, bLight)];
 			}
 			Inside->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 11, 0)[Cap(Key, bLight)];
 			Inside->AddSlot().AutoWidth().VAlign(VAlign_Center)[Text(Label, 16, bLight ? FLinearColor::White : Hex(KbuNavy), bLight)];
@@ -1364,14 +1429,16 @@ TSharedRef<SWidget> SKbuUi::Hints(const TArray<TPair<EKbuPad, FString>>& Left, c
 		}
 	};
 	Add(Left, false);
-	Line->AddSlot().FillWidth(1.0f).HAlign(HAlign_Center).VAlign(VAlign_Center)[SNew(SBox).Visibility_Lambda([this] { return FPlatformTime::Seconds() - NoticeAt < 5.0 ? EVisibility::HitTestInvisible : EVisibility::Hidden; })[Cut(Middle, 16, KbuInk, true)]];
+	Line->AddSlot().FillWidth(1.0f).HAlign(HAlign_Center).VAlign(VAlign_Center)[SNew(SBox).Visibility_Lambda([this] { return FPlatformTime::Seconds() - NoticeAt < 5.0 ? EVisibility::HitTestInvisible : EVisibility::Hidden; })[Cut(Middle, 16, bLight ? FLinearColor::White : KbuInk, true)]];
 	Add(Right, true);
 	return SNew(SBox).HeightOverride(77)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(0xF0F3F6, bLight ? 0.0f : 0.96f)).VAlign(VAlign_Center).Padding(FMargin(Side_, 0))[Line]];
 }
 
 // 안쪽 화면의 바탕: 배경 그림, 목록 뒤의 밝은 막(Pane 이 0 이면 전체), 내용, 단추 안내
-TSharedRef<SWidget> SKbuUi::Full(TSharedRef<SWidget> Inside, const TArray<TPair<EKbuPad, FString>>& More)
+TSharedRef<SWidget> SKbuUi::Full(TSharedRef<SWidget> Inside, const TArray<TPair<EKbuPad, FString>>& More, TSharedRef<SWidget> Top)
 {
+	const bool bNight = bDark;
+	bDark = false;
 	const float Wide = Pane;
 	const FString Back_ = Art.IsEmpty() ? FString(TEXT("desk.jpg")) : Art;
 	const float Haze = Mist;
@@ -1382,13 +1449,59 @@ TSharedRef<SWidget> SKbuUi::Full(TSharedRef<SWidget> Inside, const TArray<TPair<
 	Left.Append(LeftMore);
 	Left.Add({EKbuPad::Back, TEXT("뒤로")});
 	LeftMore.Reset();
-	const TSharedRef<SWidget> Veil = SNew(SImage).Image(White()).ColorAndOpacity(Hex(0xEBEFF3, Wide > 0.0f ? 0.95f : Haze));
+	if (const TSharedPtr<SWidget> Band_ = ClubTop) // 다이아몬드 클럽: 위 띠, 밝은 그라데이션 배경, 단추 안내는 모두 왼쪽
+	{
+		ClubTop.Reset();
+		const FString Foot = ClubFoot;
+		ClubFoot.Reset();
+		bClubFlat = false;
+		const FLinearColor Solid = ClubSolid;
+		ClubSolid = FLinearColor::Transparent;
+		const bool bSolid = Solid.A > 0.0f;
+		const bool bSolidDark = bSolid && Solid.GetLuminance() < 0.3f; // 어두운 단색이면 단추 안내를 흰 글자로
+		for (const TPair<EKbuPad, FString>& M : More) // 선택·뒤로는 이름만 바꾼다
+		{
+			TPair<EKbuPad, FString>* Same = Left.FindByPredicate([&M](const TPair<EKbuPad, FString>& L) { return L.Key == M.Key; });
+			if (Same)
+			{
+				Same->Value = M.Value;
+			}
+			else
+			{
+				Left.Add(M);
+			}
+		}
+		const bool bCover = Top != SNullWidget::NullWidget; // 덮는 창이 있으면 뒤 화면은 고르지 않는다
+		const TSharedRef<SBox> Behind = SNew(SBox);
+		if (bCover)
+		{
+			Behind->AddMetadata(MakeShared<FKbuBlock>());
+		}
+		Behind->SetContent(SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(86, 10, 86, 0)[Band_.ToSharedRef()]
+			+ SVerticalBox::Slot().FillHeight(1.0f).Padding(86, 40, 86, 22)[Inside]);
+		return SNew(SOverlay)
+			// 배경은 사진 대신 밝은 그라데이션 그림 (옅은 사선·마름모 무늬, tools/logo/make_club_art.py). ClubSolid 를 주면 그 단색
+			+ SOverlay::Slot()[bSolid ? StaticCastSharedRef<SWidget>(SNew(SImage).Image(White()).ColorAndOpacity(Solid)) : StaticCastSharedRef<SWidget>(SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Picture(TEXT("club/bg_light.png")))])]
+			+ SOverlay::Slot()[SNew(SVerticalBox)
+				+ SVerticalBox::Slot().FillHeight(1.0f)[Behind]
+				+ SVerticalBox::Slot().AutoHeight()[SNew(SOverlay)
+					+ SOverlay::Slot()[Hints(Left, {}, 86, Notice(), bSolidDark)]
+					// 가운데 알림이 떠 있는 동안은 오른쪽 글을 숨겨 겹치지 않게
+					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(0, 0, 86, 0)[SNew(SBox).Visibility_Lambda([this, bSaid = !Notice().IsEmpty()] { return bSaid && FPlatformTime::Seconds() - NoticeAt < 5.0 ? EVisibility::Hidden : EVisibility::HitTestInvisible; })[Text(Foot, 19, bSolidDark ? Hex(0x9AA6B4) : Hex(0x3A4656), true)]]]]
+			+ SOverlay::Slot()[Top];
+	}
+	// 구장 사진 대신 클럽과 같은 밝은 그라데이션 바탕 (2026-12-23 사용자 결정, 더쇼식). 작전판·라커처럼 그림이 내용인 화면은 따로 그린다
+	(void)Back_;
+	(void)Haze;
+	const TSharedRef<SWidget> Veil = SNew(SImage).Image(White()).ColorAndOpacity(bNight ? Hex(0x0C1522, 0.96f) : Hex(0xFFFFFF, Wide > 0.0f ? 0.55f : 0.0f));
 	return SNew(SOverlay)
-		+ SOverlay::Slot()[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Picture(Back_))]]
+		+ SOverlay::Slot()[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Picture(TEXT("club/bg_light.png")))]]
 		+ SOverlay::Slot().HAlign(Wide > 0.0f ? HAlign_Left : HAlign_Fill)[Wide > 0.0f ? StaticCastSharedRef<SWidget>(SNew(SBox).WidthOverride(Wide)[Veil]) : Veil]
 		+ SOverlay::Slot()[SNew(SVerticalBox)
 			+ SVerticalBox::Slot().FillHeight(1.0f).Padding(64, 30, 64, 14)[Inside]
-			+ SVerticalBox::Slot().AutoHeight()[Hints(Left, More, 64, Notice())]];
+			+ SVerticalBox::Slot().AutoHeight()[Hints(Left, More, 64, Notice())]]
+		+ SOverlay::Slot()[Top];
 }
 
 // 화면 아래 가운데에 보여 주는 마지막 결과. 파일 자리 같은 긴 주소는 뺀다
@@ -1457,8 +1570,10 @@ const FSlateBrush* SKbuUi::Logo(TeamId T, bool bBig) const
 	{
 		return nullptr;
 	}
-	const auto& Unit = Data->Pack.GetTeam(T);
-	const FString Id = KbuToFString((Unit.parent.IsValid() ? Data->Pack.GetTeam(Unit.parent) : Unit).sourceId).Replace(TEXT("kbo:"), TEXT(""));
+	const auto Playing = Session->Match(); // 다이아몬드 클럽 경기는 빌린 구단 칸의 로고 id 를 바꿔 둔다
+	const auto& Teams = Playing && T.value < Playing->Pack().teams.size() ? Playing->Pack() : Data->Pack;
+	const auto& Unit = Teams.GetTeam(T);
+	const FString Id = KbuToFString((Unit.parent.IsValid() ? Teams.GetTeam(Unit.parent) : Unit).sourceId).Replace(TEXT("kbo:"), TEXT(""));
 	TUniquePtr<FPair>& Kept = Cache.FindOrAdd(Id);
 	if (!Kept)
 	{
@@ -1561,6 +1676,7 @@ TSharedRef<SWidget> SKbuUi::Build()
 	case EKbuScreen::Friendly: return Friendly();
 	case EKbuScreen::Practice: return PracticeRoom();
 	case EKbuScreen::Franchise: return Franchise();
+	case EKbuScreen::DiamondClub: return ClubScreen();
 	case EKbuScreen::Game: return Session->Introducing() ? Intro() : Session->AtClutch() ? Clutch() : Session->Passing() ? PassBy() : bMatchMenu ? MatchMenu() : Session->Replaying() ? ClipBar() : bBuiltResult ? GameResult() : Game();
 	default: return Title();
 	}
@@ -1840,7 +1956,7 @@ TSharedRef<SWidget> SKbuUi::Sheet(PlayerId Id, TSharedPtr<SWidget> More, TShared
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, Logo(Mark) ? 24 : 0, 0)[Badge(Mark, 76)]
 		+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Cut(KbuToFString(Pl.nameKo), 36, KbuInk, true)]
-			+ SVerticalBox::Slot().AutoHeight()[Wrap(FString::Printf(TEXT("%s, %d세, %s%s, %s투 %s타"), bArm ? (Starter(Id) ? TEXT("선발투수") : TEXT("불펜투수")) : Spots[PositionIndex(Pl.primaryPosition)], W.Age(Id, St.year), *Club_, P.org.IsValid() && P.uniform > 0 ? *FString::Printf(TEXT(" %d번"), P.uniform) : TEXT(""),
+			+ SVerticalBox::Slot().AutoHeight()[Wrap(FString::Printf(TEXT("%s, %d세, %s%s, %s투 %s타"), bArm ? (Starter(Id) ? TEXT("선발투수") : TEXT("불펜투수")) : Spots[PositionIndex(Pl.primaryPosition)], W.Age(Id, St.year), *Club_, P.org.IsValid() && P.uniform > 0 ? *FString::Printf(TEXT(" %s번"), *KbuUniform(P.uniform)) : TEXT(""),
 				Pl.throws == Hand::Left ? TEXT("좌") : TEXT("우"), Pl.bats == BatSide::Left ? TEXT("좌") : Pl.bats == BatSide::Switch ? TEXT("양") : TEXT("우")), 16, KbuDim)]]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(16, 0, 0, 0)[SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0, -16, 0, -12)[Text(N(Guessed >= 0 ? Guessed : W.Overall(Id)), 66, KbuInk, true)]
@@ -2045,12 +2161,12 @@ TSharedRef<SWidget> SKbuUi::Settings(int32 Kind)
 // ---------------------------------------------------------------- 첫 화면·친선 경기
 
 // 구장 그림, 왼쪽의 밝은 막, 세로 메뉴. 첫 화면과 구단 홈이 함께 쓴다
-TSharedRef<SWidget> SKbuUi::Stage(TSharedRef<SWidget> Head, TSharedRef<SWidget> Menu, TSharedRef<SWidget> Side_, TSharedRef<SWidget> Bar)
+TSharedRef<SWidget> SKbuUi::Stage(TSharedRef<SWidget> Head, TSharedRef<SWidget> Menu, TSharedRef<SWidget> Side_, TSharedRef<SWidget> Bar, const FString& Back)
 {
+	(void)Back;
 	return SNew(SOverlay)
-		+ SOverlay::Slot()[SNew(SImage).Image(White()).ColorAndOpacity(Hex(0xD9E0E7))]
-		+ SOverlay::Slot().Padding(FMargin(-22, -70, -170, -38))[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Picture(TEXT("new_jamsil_day.jpg")))]]
-		+ SOverlay::Slot()[SNew(SImage).Image(Fade())]
+		// 구장 사진 대신 클럽과 같은 밝은 그라데이션 바탕 (2026-12-23 사용자 결정)
+		+ SOverlay::Slot()[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Picture(TEXT("club/bg_light.png")))]]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(86, 72, 0, 0)[Head]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(0, 262, 0, 0)[Menu]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0, 0, 82, 92)[Side_]
@@ -2064,6 +2180,7 @@ TSharedRef<SWidget> SKbuUi::Title()
 	TSharedRef<SVerticalBox> Menu = SNew(SVerticalBox);
 	auto Add = [&Menu](const TCHAR* Name, const TCHAR* Sub, TFunction<void()> Run, bool bStart = false) { Menu->AddSlot().AutoHeight()[MenuItem(Name, Sub, FString(), MoveTemp(Run), 86, bStart)]; };
 	Add(TEXT("새 구단 운영"), TEXT("한 구단을 맡아 시즌을 치릅니다"), [S] { S->Go(EKbuScreen::NewFranchise); }, true);
+	Add(TEXT("다이아몬드 클럽"), TEXT("카드를 모아 나만의 팀으로 경기합니다"), [this, S] { S->Message.Reset(); ClubPage = 0; ClubEdit = -1; S->Go(EKbuScreen::DiamondClub); });
 	Add(TEXT("친선 경기"), TEXT("두 팀을 골라 한 경기만 합니다"), [S] { S->Go(EKbuScreen::Friendly); });
 	Add(TEXT("투구·타격 연습"), TEXT("1회초만 되풀이하며 손에 익힙니다"), [S] { S->Message.Reset(); S->Go(EKbuScreen::Practice); });
 	Add(TEXT("설정"), TEXT("조작 방식, 화면, 소리, 조작 안내"), [this] { ShowHelp(true); });
@@ -2075,9 +2192,10 @@ TSharedRef<SWidget> SKbuUi::Title()
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 10)[Text(TEXT("저장한 구단"), 20, KbuInk, true)]
 			+ SVerticalBox::Slot().FillHeight(1.0f)[SNew(SScrollBox).Style(&Flat()) + SScrollBox::Slot()[Saves()]], Hex(0xEBEFF3, 0.94f), FMargin(22, 18))];
 	}
-	return Stage(SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("KBO BASEBALL UNIVERSE"), 33, KbuInk, true)]
-			+ SVerticalBox::Slot().AutoHeight().Padding(2, 4, 0, 0)[Text(S->Data() ? TEXT("2026년 실제 구단과 선수로 시작합니다") : TEXT("데이터 팩을 읽지 못했습니다"), 15, KbuDim)],
+	// 공식 로고 (tools/logo/make_logo.py). 세로 메뉴 위에 들어가도록 머리 자리보다 조금 위에서 시작한다
+	return Stage(SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().Padding(0, -48, 0, 0)[SNew(SBox).WidthOverride(208).HeightOverride(208)[SNew(SImage).Image(Picture(TEXT("logo/kbo_prime_cut_light.png")))]]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(20, 0, 0, 4)[Text(S->Data() ? TEXT("2026년 실제 구단과\n선수로 시작합니다") : TEXT("데이터 팩을\n읽지 못했습니다"), 15, KbuInk)],
 		Menu, Kept, Hints({{EKbuPad::Ok, TEXT("선택")}}, {}, 86));
 }
 
@@ -3202,7 +3320,7 @@ TSharedRef<SWidget> SKbuUi::IntroTeams(const std::array<FCrew, 2>& Crews)
 		}
 	}
 	return SNew(SOverlay)
-		+ SOverlay::Slot()[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Picture(TEXT("new_jamsil_day.jpg")))]]
+		+ SOverlay::Slot()[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Picture(TEXT("club/bg_light.png")))]]
 		+ SOverlay::Slot()[SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(80, 64, 0, 0).HAlign(HAlign_Left)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(KbuNavy)).Padding(FMargin(34, 12, 40, 14))[SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Text(IntroName(), 27, FLinearColor::White, true)]
@@ -3271,8 +3389,7 @@ TSharedRef<SWidget> SKbuUi::IntroArms(const std::array<FCrew, 2>& Crews)
 		return Plate(Box, FMargin(48, 32));
 	};
 	return SNew(SOverlay)
-		+ SOverlay::Slot()[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Picture(TEXT("field_soft.jpg")))]]
-		+ SOverlay::Slot()[SNew(SImage).Image(White()).ColorAndOpacity(Hex(0xEBEFF3, 0.35f))]
+		+ SOverlay::Slot()[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Picture(TEXT("club/bg_light.png")))]]
 		+ SOverlay::Slot()[SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(86, 46, 0, 0).HAlign(HAlign_Left)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(KbuNavy)).Padding(FMargin(34, 12, 40, 14))[SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Text(TEXT("선발투수"), 27, FLinearColor::White, true)]
@@ -3289,9 +3406,11 @@ TSharedRef<SWidget> SKbuUi::IntroOrder(const std::array<FCrew, 2>& Crews)
 	const auto F = Session->Franchise();
 	const auto& Pack = Session->Match()->Pack();
 	const FLinearColor Soft = Hex(0x4C5763);
-	const TSharedRef<SOverlay> Board = Tactics(Crews[0], Crews[1], 1);
+	const bool bShow = Session->Match()->HomeBatsOnly(); // 쇼다운: 원정이 수비만 하고 홈은 던지지 않는다
+	const int32 Def = bShow ? 0 : 1;
+	const TSharedRef<SOverlay> Board = Tactics(Crews[0], Crews[1], Def);
 	auto Put = [&Board](float X, float Y, TSharedRef<SWidget> One) { Board->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(X, Y, 0, 0)[One]; };
-	for (int32 K = 0; K < 2; ++K)
+	for (int32 K = 0; K < (bShow ? 1 : 2); ++K)
 	{
 		const PlayerId Id = Crews[K].Arm;
 		const auto* R = F ? F->Report().Find(Id) : nullptr;
@@ -3303,7 +3422,7 @@ TSharedRef<SWidget> SKbuUi::IntroOrder(const std::array<FCrew, 2>& Crews)
 	}
 	Put(496, 84, SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("선발 명단"), 22, KbuInk, true)]
-		+ SVerticalBox::Slot().AutoHeight()[Text(KbuToFString(Pack.GetTeam(Crews[1].Team).shortName) + TEXT(" 수비"), 15, Soft)]);
+		+ SVerticalBox::Slot().AutoHeight()[Text(KbuToFString(Pack.GetTeam(Crews[Def].Team).shortName) + TEXT(" 수비"), 15, Soft)]);
 	Put(792, 912, SNew(SBox).WidthOverride(336).HeightOverride(82)[Deed(TEXT("경기 시작"), [this] { Session->EndIntro(); }, true, true)]);
 	return Board;
 }
@@ -3580,7 +3699,7 @@ TSharedRef<SWidget> SKbuUi::Roster()
 			continue;
 		}
 		FBand B = Man(Id, false);
-		B.Lead = P.uniform > 0 ? FString::FromInt(P.uniform) : TEXT("-");
+		B.Lead = P.uniform > 0 ? KbuUniform(P.uniform) : TEXT("-");
 		B.Note = YearLine(Id);
 		if (P.injury.Active(St.date))
 		{
@@ -5230,7 +5349,7 @@ TSharedRef<SWidget> SKbuUi::TradeDesk()
 		{
 			const auto& P = St.people[Id.value];
 			FBand B = Man(Id, false);
-			B.Lead = P.uniform > 0 ? FString::FromInt(P.uniform) : TEXT("-");
+			B.Lead = P.uniform > 0 ? KbuUniform(P.uniform) : TEXT("-");
 			B.Sub += P.registered ? TEXT(", 1군") : P.developmental ? TEXT(", 육성") : TEXT(", 퓨처스");
 			B.Note = ShortMoney(P.econ.contract.SalaryFor(Year));
 			B.bPick = std::find(Chosen.begin(), Chosen.end(), Id) != Chosen.end();
@@ -5388,7 +5507,7 @@ TSharedRef<SWidget> SKbuUi::TradeDesk()
 			{
 				const auto& P = St.people[Id.value];
 				Back_->AddSlot().AutoHeight().HAlign(HAlign_Center)[Text(KbuToFString(W.Pack().GetPlayer(Id).nameKo), 20, KbuInk, true)];
-				Back_->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0, -14, 0, 0)[Text(P.uniform > 0 ? FString::FromInt(P.uniform) : FString(TEXT("-")), 78, KbuInk, true)];
+				Back_->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0, -14, 0, 0)[Text(P.uniform > 0 ? KbuUniform(P.uniform) : FString(TEXT("-")), 78, KbuInk, true)];
 				Foot->AddSlot().FillWidth(1.0f).VAlign(VAlign_Center)[SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight()[Cut(Job(Id), 17, KbuInk, true)]
 					+ SVerticalBox::Slot().AutoHeight()[Cut(TEXT("연봉 ") + ShortMoney(P.econ.contract.SalaryFor(Year)), 16, Hex(0x3A4754))]];
@@ -7458,7 +7577,7 @@ TSharedRef<SWidget> SKbuUi::HallOfFame()
 				}
 			}
 			FRow R;
-			R.Cells = {KbuToFString(W.Pack().GetTeam(T).shortName), FString::Printf(TEXT("%d번"), Number), Who.IsValid() ? KbuToFString(W.Pack().GetPlayer(Who).nameKo) : FString(TEXT("-")), Year};
+			R.Cells = {KbuToFString(W.Pack().GetTeam(T).shortName), FString::Printf(TEXT("%s번"), *KbuUniform(Number)), Who.IsValid() ? KbuToFString(W.Pack().GetPlayer(Who).nameKo) : FString(TEXT("-")), Year};
 			R.bMark = Ours(T);
 			if (Who.IsValid())
 			{
@@ -7872,6 +7991,12 @@ void SKbuUi::RunClicks()
 		Next();
 		return;
 	}
+	if (Line == TEXT("!msg")) // 지금 아래에 뜬 알림을 기록에 남긴다
+	{
+		Log(TEXT("알림: ") + Session->Message);
+		Next();
+		return;
+	}
 	if (Line == TEXT("!quit"))
 	{
 		FPlatformMisc::RequestExit(false);
@@ -8051,6 +8176,265 @@ public:
 
 private:
 	TFunction<FKbuPrompt()> Ask;
+};
+
+// 구단 색을 위는 밝고 아래는 짙게. 아주 어두운 색(남색·검정)도 위쪽은 색이 살아나게 밝힌다
+void TeamShade(const FLinearColor& Main, FLinearColor& Top, FLinearColor& Bottom)
+{
+	const FColor C = Main.ToFColor(true);
+	const FLinearColor Hsv = FLinearColor(C.R / 255.0f, C.G / 255.0f, C.B / 255.0f).LinearRGBToHSV(); // 눈에 보이는 밝기 기준
+	auto Make = [&Hsv](float V)
+	{
+		const FLinearColor Rgb = FLinearColor(Hsv.R, Hsv.G, FMath::Clamp(V, 0.0f, 1.0f)).HSVToLinearRGB();
+		return FLinearColor(FColor(FMath::RoundToInt(Rgb.R * 255), FMath::RoundToInt(Rgb.G * 255), FMath::RoundToInt(Rgb.B * 255)));
+	};
+	Top = Make(FMath::Max(Hsv.B * 1.12f, FMath::Min(Hsv.B * 2.3f, 0.62f) + (Hsv.B < 0.1f ? 0.24f : 0.0f)));
+	Bottom = Make(Hsv.B * 0.52f);
+}
+
+// 중계 그래픽의 바탕: 위에서 아래로 그라데이션, 그 위에 비스듬한 빛 (시안 out/hud_sian/hud_b.png)
+class SKbuGloss : public SLeafWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SKbuGloss) : _Top(FLinearColor::White), _Bottom(FLinearColor::White), _Shine(0.12f), _At(0.55f) {}
+		SLATE_ARGUMENT(FLinearColor, Top)
+		SLATE_ARGUMENT(FLinearColor, Bottom)
+		SLATE_ARGUMENT(float, Shine)
+		SLATE_ARGUMENT(float, At) // 빛이 시작하는 자리 (폭에 대한 비율)
+	SLATE_END_ARGS()
+	void Construct(const FArguments& In)
+	{
+		Top = In._Top;
+		Bottom = In._Bottom;
+		Shine = In._Shine;
+		At = In._At;
+	}
+	virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D::ZeroVector; }
+	virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+	{
+		const FVector2f Size = Geo.GetLocalSize();
+		TArray<FSlateGradientStop> Stops;
+		Stops.Add(FSlateGradientStop(FVector2D(0, 0), Top));
+		Stops.Add(FSlateGradientStop(FVector2D(0, Size.Y), Bottom));
+		FSlateDrawElement::MakeGradient(Out, Layer, Geo.ToPaintGeometry(), Stops, Orient_Horizontal);
+		// 비스듬한 빛: 왼쪽 가장자리가 또렷하고 오른쪽으로 사라진다
+		const float X = Size.X * At;
+		const float Lean = FMath::Min(Size.Y * 0.9f, X);
+		const float Far = FMath::Min(Size.X * 0.42f, Size.X - X);
+		const FVector2f P[4] = {{X, 0}, {X + Far, 0}, {X + Far - Lean, Size.Y}, {X - Lean, Size.Y}};
+		const FColor Lit = FLinearColor(1, 1, 1, Shine).ToFColor(false);
+		const FColor Off(255, 255, 255, 0);
+		TArray<FSlateVertex> Verts;
+		for (int32 I = 0; I < 4; ++I)
+		{
+			Verts.Add(FSlateVertex::Make<ESlateVertexRounding::Disabled>(Geo.GetAccumulatedRenderTransform(), P[I], FVector2f::ZeroVector, I == 0 || I == 3 ? Lit : Off));
+		}
+		FSlateDrawElement::MakeCustomVerts(Out, Layer + 1, FSlateApplication::Get().GetRenderer()->GetResourceHandle(*White()), Verts, {0, 1, 2, 0, 2, 3}, nullptr, 0, 0);
+		return Layer + 1;
+	}
+
+private:
+	FLinearColor Top, Bottom;
+	float Shine = 0.0f;
+	float At = 0.0f;
+};
+
+TSharedRef<SWidget> Gloss(TSharedRef<SWidget> In, const FLinearColor& Top, const FLinearColor& Bottom, float Shine, float At, const FMargin& Pad, EHorizontalAlignment Side = HAlign_Fill)
+{
+	return SNew(SOverlay)
+		+ SOverlay::Slot()[SNew(SKbuGloss).Top(Top).Bottom(Bottom).Shine(Shine).At(At)]
+		+ SOverlay::Slot().HAlign(Side).VAlign(VAlign_Center).Padding(Pad)[In];
+}
+
+// 흰 줄의 바탕: 위는 희고 아래는 옅은 회색
+TSharedRef<SWidget> WhiteRow(TSharedRef<SWidget> In, const FMargin& Pad, float At = 0.6f, EHorizontalAlignment Side = HAlign_Fill)
+{
+	return Gloss(In, Hex(0xFBFBFD), Hex(0xDEDFE5), 0.55f, At, Pad, Side);
+}
+
+// 판정별 색: 볼 초록, 스트라이크 노랑, 헛스윙 빨강, 파울 주황, 친 공 파랑
+FLinearColor CallColor(kbu::match::PitchCall Call)
+{
+	using kbu::match::PitchCall;
+	switch (Call)
+	{
+	case PitchCall::Ball:
+	case PitchCall::HitByPitch: return Hex(0x12A348);
+	case PitchCall::CalledStrike: return Hex(0xFFD400);
+	case PitchCall::SwingingStrike:
+	case PitchCall::FoulTip: return Hex(0xF00A14);
+	case PitchCall::InPlay: return Hex(0x2F7BEA);
+	default: return Hex(0xFF8A00);
+	}
+}
+
+bool IsBallCall(kbu::match::PitchCall Call) { return Call == kbu::match::PitchCall::Ball || Call == kbu::match::PitchCall::HitByPitch; }
+
+// 판정 표시 하나: 판정 색 동그라미
+class SKbuCallMark : public SLeafWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SKbuCallMark) {}
+		SLATE_ARGUMENT(TFunction<std::optional<kbu::match::PitchCall>()>, Call)
+	SLATE_END_ARGS()
+	void Construct(const FArguments& In) { Ask = In._Call; ForceVolatile(true); }
+	virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(14, 14); }
+	virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+	{
+		if (const auto Call = Ask())
+		{
+			const float D = Geo.GetLocalSize().X * 0.94f;
+			FSlateDrawElement::MakeBox(Out, Layer, Geo.ToPaintGeometry(FVector2f(D), FSlateLayoutTransform((Geo.GetLocalSize() - FVector2f(D)) * 0.5f)), Circle(D), ESlateDrawEffect::None, CallColor(*Call));
+		}
+		return Layer;
+	}
+
+private:
+	TFunction<std::optional<kbu::match::PitchCall>()> Ask;
+};
+
+// 중계 화면의 투구 위치판: 이번 타석에 던진 공이 홈플레이트를 지난 자리와 순서. 판정이 나온 공만 찍는다
+class SKbuPitchMap : public SLeafWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SKbuPitchMap) {}
+	SLATE_END_ARGS()
+	void Construct(const FArguments&, UKbuSession* In)
+	{
+		Session = In;
+		ForceVolatile(true);
+	}
+	virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(306, 250); }
+	virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+	{
+		using namespace kbu::match;
+		const UKbuSession* S = Session.Get();
+		const FKbuReplay* Stage = S ? S->Stage() : nullptr;
+		if (!Stage)
+		{
+			return Layer;
+		}
+		const float W = Geo.GetLocalSize().X;
+		const float H = Geo.GetLocalSize().Y;
+		// 화면이 투수 뒤에서 보면 좌우를 뒤집어, 보이는 그대로 맞춘다
+		const auto* Pc = S->GetGameInstance() ? S->GetGameInstance()->GetFirstLocalPlayerController() : nullptr;
+		const bool bBehindArm = Pc && Pc->PlayerCameraManager && Pc->PlayerCameraManager->GetCameraLocation().X > 1000.0;
+		struct FDot
+		{
+			FVector2f At;
+			PitchCall Call;
+		};
+		TArray<FDot, TInlineAllocator<16>> Dots;
+		double Top = 105.0;
+		double Bottom = 48.0;
+		const auto& Log = Stage->ShownEvents();
+		bool bPitch = false; // 가장 최근 공이 있는 타석까지만
+		const PitchResultData* Result = nullptr;
+		bool bZone = false;
+		for (auto It = Log.rbegin(); It != Log.rend(); ++It)
+		{
+			if (It->type == EventType::InningStart || (bPitch && It->type == EventType::PlateAppearanceEnd))
+			{
+				break;
+			}
+			if (It->type == EventType::PitchResult)
+			{
+				Result = &std::get<PitchResultData>(It->data);
+				if (!bZone && Result->zoneTopCm > Result->zoneBottomCm)
+				{
+					Top = Result->zoneTopCm;
+					Bottom = Result->zoneBottomCm;
+					bZone = true;
+				}
+			}
+			else if (It->type == EventType::PitchThrown)
+			{
+				const auto& D = std::get<PitchThrownData>(It->data);
+				bPitch = true;
+				if (Result)
+				{
+					Dots.Add({FVector2f(static_cast<float>(D.plateX), static_cast<float>(D.plateZ)), Result->call});
+				}
+				Result = nullptr;
+			}
+		}
+		constexpr float Scale = 2.3f; // 1cm 의 화면 크기
+		constexpr double Half_ = 23.6; // 홈플레이트 절반 21.6 + 판정 여유 2.0
+		const float Mid = W * 0.5f;
+		const float ZoneY = 28.0f; // 존 위끝
+		auto Spot = [&](double X, double Z) { return FVector2f(Mid + static_cast<float>(bBehindArm ? -X : X) * Scale, ZoneY + static_cast<float>(Top - Z) * Scale); };
+		auto Rect = [&](int32 Up, const FVector2f& A, const FVector2f& Size, const FLinearColor& C, const FSlateBrush* Brush = nullptr)
+		{
+			FSlateDrawElement::MakeBox(Out, Layer + Up, Geo.ToPaintGeometry(Size, FSlateLayoutTransform(A)), Brush ? Brush : White(), ESlateDrawEffect::None, C);
+		};
+		// 존: 바깥보다 조금 밝은 속, 흐린 칸 선, 굵은 흰 테두리. 가장 최근 공이 든 칸은 판정 색으로 비친다
+		const FVector2f Z0(Mid - Half_ * Scale, ZoneY);
+		const FVector2f Zs(Half_ * 2.0 * Scale, (Top - Bottom) * Scale);
+		Rect(0, Z0, Zs, FLinearColor(1, 1, 1, 0.045f));
+		if (!Dots.IsEmpty() && !IsBallCall(Dots[0].Call))
+		{
+			const FVector2f In = (Spot(Dots[0].At.X, Dots[0].At.Y) - Z0) / Zs * 3.0f;
+			const FVector2f One(FMath::Clamp(FMath::FloorToFloat(In.X), 0.0f, 2.0f), FMath::Clamp(FMath::FloorToFloat(In.Y), 0.0f, 2.0f));
+			FLinearColor Lit = CallColor(Dots[0].Call);
+			Lit.A = 0.30f;
+			Rect(0, Z0 + One * Zs / 3.0f, Zs / 3.0f, Lit);
+		}
+		for (int32 I = 1; I < 3; ++I)
+		{
+			Rect(1, Z0 + FVector2f(Zs.X * I / 3.0f - 0.5f, 0), FVector2f(1, Zs.Y), FLinearColor(1, 1, 1, 0.55f));
+			Rect(1, Z0 + FVector2f(0, Zs.Y * I / 3.0f - 0.5f), FVector2f(Zs.X, 1), FLinearColor(1, 1, 1, 0.55f));
+		}
+		Rect(2, Z0 - FVector2f(3, 3), FVector2f(Zs.X + 6, 3), FLinearColor::White);
+		Rect(2, Z0 + FVector2f(-3, Zs.Y), FVector2f(Zs.X + 6, 3), FLinearColor::White);
+		Rect(2, Z0 - FVector2f(3, 0), FVector2f(3, Zs.Y), FLinearColor::White);
+		Rect(2, Z0 + FVector2f(Zs.X, 0), FVector2f(3, Zs.Y), FLinearColor::White);
+		// 바닥의 홈플레이트와 양쪽 선. 투수 쪽에서 보면 뾰족한 끝이 멀리 있다
+		const float PlateY = H - 36.0f;
+		for (int32 I = 0; I < 25; ++I)
+		{
+			const float T = (bBehindArm ? I : 24 - I) / 24.0f;
+			const float Half2 = 40.0f * (T < 0.42f ? T / 0.42f * 0.88f : FMath::Lerp(0.88f, 1.0f, (T - 0.42f) / 0.58f));
+			Rect(1, FVector2f(Mid - Half2, PlateY + I), FVector2f(Half2 * 2.0f, 1), FLinearColor::White);
+		}
+		Rect(1, FVector2f(20, PlateY + 14), FVector2f(Mid - 40 - 18 - 20, 2), FLinearColor(1, 1, 1, 0.85f));
+		Rect(1, FVector2f(Mid + 40 + 18, PlateY + 14), FVector2f(Mid - 40 - 18 - 20, 2), FLinearColor(1, 1, 1, 0.85f));
+		// 공: 던진 순서 번호, 가장 최근 공은 흰 테두리로 크게. Dots 는 최근 공이 먼저다
+		const TSharedRef<FSlateFontMeasure> Ruler = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+		for (int32 I = Dots.Num() - 1; I >= 0; --I)
+		{
+			const float Size = I == 0 ? 30.0f : 26.0f;
+			const int32 Up = 3 + (Dots.Num() - 1 - I) * 6;
+			FVector2f At = Spot(Dots[I].At.X, Dots[I].At.Y);
+			At.X = FMath::Clamp(At.X, 24.0f, W - 24.0f); // 크게 빠진 공은 판 가장자리에
+			At.Y = FMath::Clamp(At.Y, 24.0f, H - 22.0f);
+			const FLinearColor Paint = CallColor(Dots[I].Call);
+			auto Mark = [&](int32 On, float D, const FLinearColor& C)
+			{
+				FSlateDrawElement::MakeBox(Out, Layer + Up + On, Geo.ToPaintGeometry(FVector2f(D), FSlateLayoutTransform(At - FVector2f(D * 0.5f))), Circle(D), ESlateDrawEffect::None, C);
+			};
+			if (I == 0) // 방금 던진 공: 색 번짐, 흰 고리
+			{
+				Mark(0, Size + 20, Paint.CopyWithNewOpacity(0.20f));
+				Mark(1, Size + 13, Paint.CopyWithNewOpacity(0.38f));
+				Mark(2, Size + 7, Paint);
+				Mark(3, Size + 4, FLinearColor::White);
+			}
+			else
+			{
+				Mark(3, Size + 2, FLinearColor(0, 0, 0, 0.75f));
+			}
+			Mark(4, Size, Paint);
+			const FString No = FString::FromInt(Dots.Num() - I);
+			const FSlateFontInfo Face_ = Font(I == 0 ? 14 : 12, true);
+			const bool bDark = Paint.GetLuminance() > 0.35f; // 노랑·주황 위에는 검은 숫자
+			const FVector2f Wide = FVector2f(Ruler->Measure(No, Face_));
+			FSlateDrawElement::MakeText(Out, Layer + Up + 5, Geo.ToPaintGeometry(Wide, FSlateLayoutTransform(At - Wide * 0.5f - FVector2f(0, 0.5f))), No, Face_, ESlateDrawEffect::None, bDark ? Hex(0x111111) : FLinearColor::White);
+		}
+		return Layer + 4 + Dots.Num() * 6;
+	}
+
+private:
+	TWeakObjectPtr<UKbuSession> Session;
 };
 
 // 루 세 개. 주자가 있으면 노란색
@@ -8832,26 +9216,126 @@ PlayerId SKbuUi::AtBat() const
 	return Shown_.IsValid() || !Asked || !Stage_ || Stage_->InningBreak() ? Shown_ : Asked->CurrentBatter();
 }
 
-// 지금 투수와 타자 한 줄씩
+// 왼쪽 위 점수판: 우리나라 중계 화면과 같은 모양 (사용자 지정, 2026-12-26)
+// 위 흰 줄은 구장, 가운데는 구단 색 두 줄(이름·점수)과 주자·이닝, 볼카운트·아웃, 아래 두 줄은 투수(투구 수)와 타자(타순·등번호·오늘 기록)
 TSharedRef<SWidget> SKbuUi::Plates()
 {
 	UKbuSession* S = Session;
 	const auto Setup = S->Match()->Setup();
-	const FSlateBrush* Marks[2] = {Logo(Setup.away.team, true), Logo(Setup.home.team, true)};
-	TSharedRef<SVerticalBox> Box = SNew(SVerticalBox);
-	for (const bool bArm : {true, false})
+	auto Board = [S]() -> const FKbuBoard&
 	{
-		auto Who = [this, S, bArm] { const FKbuReplay* R = S->Stage(); return !R ? PlayerId() : bArm ? R->Board().Pitcher : AtBat(); };
-		auto Mark = [S, bArm, A = Marks[0], H = Marks[1]]() -> const FSlateBrush* { const FKbuReplay* R = S->Stage(); return R && R->Board().bTop != bArm ? A : H; };
-		Box->AddSlot().AutoHeight().Padding(0, bArm ? 0 : 4, 0, 0)[SNew(SBox).Visibility_Lambda([Who] { return Who().IsValid() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
-			.HeightOverride(92)[Shade(SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(6)[SNew(SImage).Image(White()).ColorAndOpacity(bArm ? FLinearColor(1, 1, 1, 0.30f) : Hex(KbuYellow))]]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(16, 0, 0, 0)[SNew(SBox).WidthOverride(55).HeightOverride(40)[SNew(SImage).Image_Lambda([Mark] { return Mark(); })]]
-				+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center).Padding(16, 0, 18, 0)[SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text_Lambda([this, bArm] { return FText::FromString(PlateText(bArm, 0)); }).Font(Font(21, true)).ColorAndOpacity(FLinearColor::White)]
-					+ SVerticalBox::Slot().AutoHeight().Padding(0, 1, 0, 0)[SNew(STextBlock).Text_Lambda([this, bArm] { return FText::FromString(PlateText(bArm, 1)); }).Font(Font(15)).ColorAndOpacity(Hex(KbuSoft)).OverflowPolicy(ETextOverflowPolicy::Ellipsis)]], FMargin(0), 0.92f, VAlign_Fill)]];
+		static const FKbuBoard Empty;
+		return S->Match() ? S->Match()->Replay().Board() : Empty;
+	};
+	auto Cell = [](TSharedRef<SWidget> In, const FLinearColor& Back, const FMargin& Pad = FMargin(0), EHorizontalAlignment Side = HAlign_Fill) -> TSharedRef<SWidget>
+	{
+		return SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Back).HAlign(Side).VAlign(VAlign_Center).Padding(Pad)[In];
+	};
+	const FLinearColor White_ = Hex(0xF4F4F7);
+	const FLinearColor Ink = Hex(0x17191C);
+	const TeamId Ids[2] = {Setup.away.team, Setup.home.team};
+	auto Team = [&](int32 I) -> TSharedRef<SWidget>
+	{
+		FLinearColor Top, Bottom;
+		TeamShade(TeamColor(Ids[I]), Top, Bottom);
+		return SNew(SBox).HeightOverride(48)[Gloss(SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[Text(KbuToFString(S->Match()->Pack().GetTeam(Ids[I]).shortName), 22, FLinearColor::White, true)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Live([Board, I] { return FString::FromInt(Board().Score[I]); }, 26, FLinearColor::White, true)], Top, Bottom, 0.16f, 0.68f, FMargin(18, 0, 15, 2))];
+	};
+	auto Batter = [this, S]() -> const kbu::match::BatterLine*
+	{
+		const FKbuReplay* R = S->Stage();
+		const PlayerId Id = R ? AtBat() : PlayerId();
+		return Id.IsValid() ? R->Today().FindBatter(Id) : nullptr;
+	};
+	auto Name = [this, S](bool bArm) -> FString
+	{
+		const FKbuReplay* R = S->Stage();
+		const PlayerId Id = !R || !S->Match() ? PlayerId() : bArm ? R->Board().Pitcher : AtBat();
+		return Id.IsValid() ? KbuToFString(S->Match()->Pack().GetPlayer(Id).nameKo) : FString();
+	};
+	auto Number = [this, S]() -> FString // 타자 등번호. 모르면 빈 글
+	{
+		const PlayerId Id = S->Stage() && S->Match() ? AtBat() : PlayerId();
+		if (!Id.IsValid())
+		{
+			return FString();
+		}
+		const auto Club = S->Franchise();
+		const auto& Careers = S->Match()->Pack().careers;
+		const int32 No = Club && Id.value < Club->World().State().people.size() ? Club->World().GetPerson(Id).uniform : Id.value < Careers.size() ? Careers[Id.value].uniformNumber : 0;
+		return KbuUniform(No);
+	};
+	auto Pitches = [S]() -> FString
+	{
+		const FKbuReplay* R = S->Stage();
+		const auto* Arm = R && R->Board().Pitcher.IsValid() ? R->Today().FindPitcher(R->Board().Pitcher) : nullptr;
+		return FString::FromInt(Arm ? Arm->pitches : 0);
+	};
+	auto Park = [S]() -> FString
+	{
+		const FKbuReplay* R = S->Stage();
+		const auto Match = S->Match();
+		return R && Match && R->Start().stadium.IsValid() ? KbuToFString(Match->Pack().GetStadium(R->Start().stadium).nameKo) : FString();
+	};
+	TSharedRef<SHorizontalBox> Outs = SNew(SHorizontalBox); // 아웃: 회색 동그라미 두 개, 아웃이면 빨강
+	for (int32 O = 0; O < 2; ++O)
+	{
+		Outs->AddSlot().AutoWidth().Padding(O == 0 ? 0 : 7, 0, 0, 0)[SNew(SBox).WidthOverride(19).HeightOverride(19)[SNew(SImage).Image(Circle(19)).ColorAndOpacity_Lambda([Board, O] { return FSlateColor(Board().Outs > O ? Hex(0xFFC000) : Hex(0xB4B5B9)); })]];
 	}
-	return SNew(SBox).WidthOverride(556)[Box];
+	const TSharedRef<SWidget> Middle = SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().FillWidth(1.0f)[SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()[Team(0)]
+			+ SVerticalBox::Slot().AutoHeight()[Team(1)]]
+		+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(94)[Cell(SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Diamonds([Board](int32 B) { return Board().Bases[B].IsValid(); }, 23.0f, Hex(0xB4B5B9))]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 3, 0, 0)[Live([Board] { return FString::Printf(TEXT("%d%s"), Board().Inning, Board().bTop ? TEXT("▲") : TEXT("▼")); }, 18, Ink, true)], White_, FMargin(0, 3, 0, 3), HAlign_Center)]]
+		+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(1)[SNew(SImage).Image(White()).ColorAndOpacity(Hex(0xB9BBC2))]]
+		+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(82)[Cell(SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Live([Board] { return FString::Printf(TEXT("%d-%d"), Board().Balls, Board().Strikes); }, 25, Ink, true)]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 5, 0, 0)[Outs], White_, FMargin(0, 2, 0, 6), HAlign_Center)]];
+	return SNew(SBox).WidthOverride(368)[SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(33).Visibility_Lambda([Park] { return Park().IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })[WhiteRow(Live(Park, 15, Ink, true), FMargin(0, 0, 0, 1), 0.2f, HAlign_Center)]]
+		+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(96)[Middle]]
+		+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(38)[WhiteRow(SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[Live([Name] { return Name(true); }, 17, Ink, true)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 12, 0)[Text(TEXT("P"), 16, Ink, true)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Live(Pitches, 18, Ink, true)], FMargin(16, 0, 13, 1), 0.75f)]]
+		+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(1)[SNew(SImage).Image(White()).ColorAndOpacity(Hex(0xA9ABB3))]]
+		+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(38)[WhiteRow(SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Live([Batter] { const auto* B = Batter(); return B && B->slot >= 0 ? FString::FromInt(B->slot + 1) : FString(); }, 16, Ink, true)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(9, 0, 9, 0)[SNew(SBox).Visibility_Lambda([Number] { return Number().IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })[Cell(Cell(Live(Number, 14, Ink, true), White_, FMargin(4, 0, 4, 1), HAlign_Center), Ink, FMargin(2), HAlign_Center)]]
+			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[Live([Name] { return Name(false); }, 17, Ink, true)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Live([Batter, Name] { const auto* B = Batter(); return Name(false).IsEmpty() ? FString() : FString::Printf(TEXT("%d타수 %d안타"), B ? B->ab : 0, B ? B->h : 0); }, 15, Ink, true)], FMargin(16, 0, 13, 1), 0.6f)]]];
+}
+
+// 오른쪽 아래 투구 위치판: 방금 던진 공의 구종·구속·판정, 존과 공 자리, 색 풀이
+TSharedRef<SWidget> SKbuUi::PitchMap()
+{
+	using kbu::match::PitchCall;
+	UKbuSession* S = Session;
+	auto Called = [this]() -> std::optional<PitchCall> { std::optional<PitchCall> C; PitchText(&C); return C; };
+	auto Half_ = [this](bool bLeft) -> FString
+	{
+		FString A, B;
+		const FString All = PitchText();
+		return All.Split(TEXT("   "), &A, &B) ? (bLeft ? A : B) : bLeft ? All : FString();
+	};
+	TSharedRef<SHorizontalBox> Key = SNew(SHorizontalBox);
+	const TPair<const TCHAR*, PitchCall> Rows[] = {{TEXT("볼"), PitchCall::Ball}, {TEXT("스트라이크"), PitchCall::CalledStrike}, {TEXT("헛스윙"), PitchCall::SwingingStrike}, {TEXT("파울"), PitchCall::Foul}, {TEXT("타격"), PitchCall::InPlay}};
+	for (const auto& R : Rows)
+	{
+		Key->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(Key->NumSlots() > 0 ? 7 : 0, 0, 3, 0)[SNew(SBox).WidthOverride(11).HeightOverride(11)[SNew(SKbuCallMark).Call([C = R.Value] { return std::optional<PitchCall>(C); })]];
+		Key->AddSlot().AutoWidth().VAlign(VAlign_Center)[Text(R.Key, 10, Hex(0x17191C), true)];
+	}
+	const FLinearColor Ink = Hex(0x17191C);
+	return SNew(SBox).WidthOverride(306)[SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(38)[WhiteRow(SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center).HAlign(HAlign_Left).Padding(0, 0, 8, 0)[SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly).HAlign(HAlign_Left)[Live([Half_] { const FString T = Half_(true); return T.IsEmpty() ? FString(TEXT("투구 위치")) : T.Replace(TEXT(" 패스트볼"), TEXT("")); }, 14, Ink, true)]]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 7, 0)[SNew(SBox).WidthOverride(16).HeightOverride(16)[SNew(SKbuCallMark).Call(Called)]]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Live([Half_] { return Half_(false); }, 14, Ink, true)], FMargin(13, 0, 13, 1), 0.7f)]]
+		+ SVerticalBox::Slot().AutoHeight()[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(0x142027, 0.95f)).Padding(0)[SNew(SKbuPitchMap, S)]]
+		+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(34)[WhiteRow(Key, FMargin(0, 0, 0, 1), 0.7f, HAlign_Center)]]];
 }
 
 TSharedRef<SWidget> SKbuUi::Game()
@@ -8885,10 +9369,6 @@ TSharedRef<SWidget> SKbuUi::Game()
 	{
 		Corner->AddSlot().AutoHeight().HAlign(HAlign_Right).Padding(0, 8)[PracticeCard()];
 	}
-	TSharedRef<SWidget> Left = SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)[ScoreBand(60, true)]
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0, 4, 0, 0)[SNew(SBox).HeightOverride(44).Visibility_Lambda([this] { return PitchText().IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
-			[Shade(Live([this] { return PitchText(); }, 16, FLinearColor::White, true), FMargin(20, 0, 24, 2), 0.86f)]];
 	auto Prompt = [S] { return S->Input() ? S->Input()->Prompt() : FKbuPrompt(); };
 	auto Seen_ = [this] { FString A, B; int32 T = -1; return Caption(A, B, T); };
 	const FSlateBrush* Marks[2] = {Logo(Setup.away.team, true), Logo(Setup.home.team, true)};
@@ -8901,20 +9381,36 @@ TSharedRef<SWidget> SKbuUi::Game()
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(34, 0, 56, 4)[SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight()[Live([this] { FString A, B; int32 T; Caption(A, B, T); return A; }, 30, FLinearColor::White, true)]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0, 1, 0, 0)[Live([this] { FString A, B; int32 T; Caption(A, B, T); return B; }, 18, Hex(KbuSoft))]], FMargin(0), 0.92f, VAlign_Fill)]]
-		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(40, 34)[Left]
+		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(40, 34)[SNew(SBox).Visibility(EVisibility::HitTestInvisible)[Plates()]] // 중계식 점수판
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(40, 34)[Corner]
-		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(40, 36)[Plates()]
-		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(40, 36)[SNew(SBox).WidthOverride(556).HeightOverride(188).Visibility_Lambda([this] { return LogText.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })[Shade(
-			SNew(STextBlock).Text_Lambda([this] { return FText::FromString(LogText); }).Font(Font(15)).ColorAndOpacity(Hex(0xE6EBF0)).LineHeightPercentage(1.2f).OverflowPolicy(ETextOverflowPolicy::Ellipsis), FMargin(26, 8, 22, 10), 0.92f)]]
-		// 던지고 칠 때의 안내
-		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0, 0, 0, 36)[SNew(SBox).WidthOverride(680).MinDesiredHeight(188).Visibility_Lambda([Prompt] { return Prompt().Title.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })[Shade(
+		// 오른쪽 아래 투구 위치판. 작전을 고르는 목록이 열리면 겹치지 않게 숨긴다
+		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(40, 30)[SNew(SBox).Visibility_Lambda([Prompt] { return Prompt().Options.IsEmpty() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })[PitchMap()]]
+		// 구종 단추: 더쇼 25 처럼 존 왼쪽 옆에 동그라미로 모은다
+		// 투수 뒤 시점이면 더쇼처럼 포수 오른쪽 옆에, 홈 뒤 시점이면 존 왼쪽 옆에
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(TAttribute<FMargin>::CreateLambda([S]
+		{
+			const APlayerController* Pc = S->GetGameInstance() ? S->GetGameInstance()->GetFirstLocalPlayerController() : nullptr;
+			const bool bBehindArm = Pc && Pc->PlayerCameraManager && Pc->PlayerCameraManager->GetCameraLocation().X > 1000.0;
+			return bBehindArm ? FMargin(620, 0, 0, 40) : FMargin(0, 150, 470, 0);
+		}))[SNew(SBox).Visibility_Lambda([Prompt] { return Prompt().Types.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; }).WidthOverride(KbuPadW).HeightOverride(KbuPadH)[SNew(SOverlay)
+			// 시안 4: "체력 92%" 글이 W 위에서 끝나고 바로 오른쪽에 둥근 초록 막대
+			+ SOverlay::Slot()[SNew(SConstraintCanvas)
+				+ SConstraintCanvas::Slot().Anchors(FAnchors(0, 0)).Alignment(FVector2D(1, 0.5)).AutoSize(true).Offset(FMargin(KbuPadX - 6, KbuPadY - 62, 0, 0))
+					[Glow(Live([Prompt] { return FString::Printf(TEXT("체력 %.0f%%"), 100.0 * (1.0 - FMath::Max(Prompt().Fatigue, 0.0))); }, 18, FLinearColor::White, true))]
+				+ SConstraintCanvas::Slot().Anchors(FAnchors(0, 0)).Alignment(FVector2D(0, 0.5)).AutoSize(true).Offset(FMargin(KbuPadX + 4, KbuPadY - 62, 0, 0))
+					[SNew(SBox).WidthOverride(192).HeightOverride(14)[SNew(SBorder).BorderImage(Circle(14)).BorderBackgroundColor(FLinearColor(1, 1, 1, 0.55f)).Padding(1.5f)
+						[SNew(SBorder).BorderImage(Circle(11)).BorderBackgroundColor(FLinearColor(0, 0, 0, 0.6f)).Padding(0).HAlign(HAlign_Left)
+							[SNew(SBox).WidthOverride_Lambda([Prompt] { return FOptionalSize(189.0f * FMath::Clamp(1.0f - static_cast<float>(FMath::Max(Prompt().Fatigue, 0.0)), 0.0f, 1.0f)); })
+								[SNew(SImage).Image(Circle(11)).ColorAndOpacity_Lambda([Prompt] { const double Left = 1.0 - FMath::Max(Prompt().Fatigue, 0.0); return FSlateColor(Left > 0.6 ? Hex(0x3EE0A0) : Left > 0.3 ? Hex(0xF5B81F) : Hex(0xE5483D)); })]]]]]]
+			+ SOverlay::Slot()[SAssignNew(PitchBox, SConstraintCanvas)]]]
+		// 던지고 칠 때의 안내: 왼쪽 아래 작은 카드 (존과 타자를 가리지 않게)
+		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(40, 0, 0, 30)[SNew(SBox).WidthOverride(430).Visibility_Lambda([Prompt] { return Prompt().Title.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })[Shade(
 			SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight()[SNew(SOverlay)
-					+ SOverlay::Slot().HAlign(HAlign_Center)[Live([Prompt] { return Prompt().Title; }, 18, FLinearColor::White, true)]
-					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(0, 0, 8, 0)[Live([Prompt] { return Prompt().Types.Num() > 0 ? FString(TEXT("구속 km/h")) : FString(); }, 13, Hex(KbuSoft))]]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 9, 0, 0)[SAssignNew(PitchBox, SWrapBox).UseAllottedSize(false).PreferredSize(648).InnerSlotPadding(FVector2D(6, 6))]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 2, 0, 0)[SAssignNew(KeyBox, SVerticalBox)]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 11, 0, 2)[SNew(SKbuGauge).Visibility_Lambda([Prompt] { return Prompt().Meter >= 0.0 ? EVisibility::HitTestInvisible : EVisibility::Collapsed; }).Prompt(Prompt)], FMargin(16, 10, 16, 11), 0.92f)]]
+					+ SOverlay::Slot().HAlign(HAlign_Left)[Live([Prompt] { return Prompt().Title; }, 14, FLinearColor::White, true)]
+				]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0, 2, 0, 0)[SAssignNew(KeyBox, SVerticalBox)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Fill).Padding(0, 7, 0, 1)[SNew(SKbuGauge).Visibility_Lambda([Prompt] { return Prompt().Meter >= 0.0 ? EVisibility::HitTestInvisible : EVisibility::Collapsed; }).Prompt(Prompt)], FMargin(12, 7, 12, 8), 0.30f)]]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(40)[SNew(SBox).WidthOverride(560).MaxDesiredHeight(470)
 			.Visibility_Lambda([Prompt] { return Prompt().Options.IsEmpty() ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible; })[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(0x121D2A, 0.92f)).Padding(0)[
 				SAssignNew(OptionList, SScrollBox).Style(&Flat()).ScrollBarVisibility(EVisibility::Collapsed) + SScrollBox::Slot()[SAssignNew(OptionBox, SVerticalBox)]]]];
@@ -8991,7 +9487,7 @@ FString SKbuUi::PlateText(bool bPitcher, int32 Line) const
 	return FString::Join(Parts, TEXT(",  "));
 }
 
-FString SKbuUi::PitchText() const
+FString SKbuUi::PitchText(std::optional<kbu::match::PitchCall>* Out) const
 {
 	const FKbuReplay* Stage_ = Session->Stage();
 	if (!Stage_)
@@ -8999,14 +9495,22 @@ FString SKbuUi::PitchText() const
 		return FString();
 	}
 	const auto& Log = Stage_->ShownEvents();
+	std::optional<PitchCall> Call; // 판정이 화면에 나온 공만 쓴다. 던지는 중에 구종과 결과를 미리 알리지 않는다
 	for (auto It = Log.rbegin(); It != Log.rend() && It->type != EventType::InningStart; ++It)
 	{
-		if (It->type == EventType::PitchThrown)
+		if (It->type == EventType::PitchResult)
+		{
+			Call = std::get<PitchResultData>(It->data).call;
+		}
+		if (It->type == EventType::PitchThrown && Call)
 		{
 			const TCHAR* Names[] = {TEXT("볼"), TEXT("스트라이크"), TEXT("헛스윙"), TEXT("파울"), TEXT("파울팁"), TEXT("번트 파울"), TEXT("몸에 맞는 공"), TEXT("타격")};
 			const auto& D = std::get<PitchThrownData>(It->data);
-			const auto Call = It->seq == Stage_->PitchSeq() ? Stage_->Call() : std::nullopt;
-			return FString::Printf(TEXT("%s  %.0fkm/h   %s"), *KbuToFString(Session->Match()->Pack().pitchTypes[D.pitchType].nameKo), D.speedKmh, Call ? Names[static_cast<int32>(*Call)] : TEXT(""));
+			if (Out)
+			{
+				*Out = Call;
+			}
+			return FString::Printf(TEXT("%s  %.0fkm/h   %s"), *KbuToFString(Session->Match()->Pack().pitchTypes[D.pitchType].nameKo), D.speedKmh, Names[static_cast<int32>(*Call)]);
 		}
 	}
 	return FString();
@@ -9025,8 +9529,8 @@ TSharedRef<SWidget> SKbuUi::ClipBar()
 FString SKbuUi::KeyName(const FString& Key) const
 {
 	const int32 Kind = Session->PadLook > 0 ? Session->PadLook - 1 : bPad ? 0 : 3;
-	static const TMap<FString, TArray<FString>> Pads = {{TEXT("스페이스"), {TEXT("A"), TEXT("×"), TEXT("B")}}, {TEXT("W"), {TEXT("Y"), TEXT("△"), TEXT("X")}}, {TEXT("A"), {TEXT("X"), TEXT("□"), TEXT("Y")}}, {TEXT("S"), {TEXT("B"), TEXT("○"), TEXT("A")}},
-		{TEXT("D"), {TEXT("RB"), TEXT("R1"), TEXT("R")}}, {TEXT("Z"), {TEXT("LB"), TEXT("L1"), TEXT("L")}}, {TEXT("X"), {TEXT("RT"), TEXT("R2"), TEXT("ZR")}}, {TEXT("C"), {TEXT("LT"), TEXT("L2"), TEXT("ZL")}},
+	static const TMap<FString, TArray<FString>> Pads = {{TEXT("스페이스"), {TEXT("A"), TEXT("×"), TEXT("B")}}, {TEXT("W"), {TEXT("Y"), TEXT("△"), TEXT("X")}}, {TEXT("A"), {TEXT("X"), TEXT("□"), TEXT("Y")}}, {TEXT("S"), {TEXT("A"), TEXT("×"), TEXT("B")}},
+		{TEXT("D"), {TEXT("B"), TEXT("○"), TEXT("A")}}, {TEXT("Z"), {TEXT("RB"), TEXT("R1"), TEXT("R")}}, {TEXT("X"), {TEXT("LB"), TEXT("L1"), TEXT("L")}}, {TEXT("C"), {TEXT("RT"), TEXT("R2"), TEXT("ZR")}},
 		{TEXT("F"), {TEXT("L3"), TEXT("L3"), TEXT("L3")}}, {TEXT("R"), {TEXT("R3"), TEXT("R3"), TEXT("R3")}}, {TEXT("방향키"), {TEXT("십자"), TEXT("십자"), TEXT("십자")}}, {TEXT("Enter"), {TEXT("A"), TEXT("×"), TEXT("B")}}, {TEXT("Tab"), {TEXT("View"), TEXT("Create"), TEXT("-")}}};
 	const auto* Row = Kind < 3 ? Pads.Find(Key) : nullptr;
 	return Row ? (*Row)[Kind] : Key;
@@ -9045,13 +9549,13 @@ TSharedRef<SWidget> SKbuUi::KeyLine(const FString& Line) const
 		{
 			Key.RightChopInline(1);
 			const bool bOn = Key.RemoveFromEnd(TEXT("*"));
-			Out->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(Out->NumSlots() > 0 ? 20 : 0, 0, 0, 0)[SNew(SBox).HeightOverride(28).MinDesiredWidth(28)[SNew(SBorder).BorderImage(White())
-				.BorderBackgroundColor(bOn ? Hex(KbuYellow) : FLinearColor::White).HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FMargin(8, 0, 8, 1))[Text(KeyName(Key), 12, Hex(KbuNavy), true)]]];
-			Out->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(9, 0, 0, 1)[Text(Part.TrimStart(), 15, FLinearColor::White)];
+			Out->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(Out->NumSlots() > 0 ? 14 : 0, 0, 0, 0)[SNew(SBox).HeightOverride(22).MinDesiredWidth(22)[SNew(SBorder).BorderImage(White())
+				.BorderBackgroundColor(bOn ? Hex(KbuYellow) : FLinearColor::White).HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FMargin(6, 0, 6, 1))[Text(KeyName(Key), 10, Hex(KbuNavy), true)]]];
+			Out->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(6, 0, 0, 1)[Text(Part.TrimStart(), 12, FLinearColor::White)];
 		}
 		else
 		{
-			Out->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(Out->NumSlots() > 0 ? 20 : 0, 0, 0, 1)[Text(Part, 15, FLinearColor::White)];
+			Out->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(Out->NumSlots() > 0 ? 14 : 0, 0, 0, 1)[Text(Part, 12, FLinearColor::White)];
 		}
 	}
 	return Out;
@@ -9071,21 +9575,53 @@ void SKbuUi::UpdateOptions()
 		KeyBox->ClearChildren();
 		for (const FString& L : ShownLines)
 		{
-			KeyBox->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0, 7, 0, 0)[KeyLine(L)];
+			KeyBox->AddSlot().AutoHeight().HAlign(HAlign_Left).Padding(0, 5, 0, 0)[KeyLine(L)];
 		}
 	}
 	if (PitchBox && P.Types != ShownTypes)
 	{
 		ShownTypes = P.Types;
 		PitchBox->ClearChildren();
-		for (const FKbuPitchChip& C : ShownTypes) // 고른 구종은 노란색. 다른 것을 고르면 포수 사인에 하늘색 줄
+		// 시안 4 그대로: W 위, A 왼쪽, D 오른쪽, S 가운데 아래, 맨 아랫줄에 Z 왼쪽·X 가운데·C 오른쪽. 글은 모두 동그라미 오른쪽
+		auto Spot = [](const FString& Key) -> FVector2D
 		{
-			const FLinearColor Ink = C.bOn ? Hex(KbuNavy) : FLinearColor::White;
-			PitchBox->AddSlot()[SNew(SBox).HeightOverride(44).MinDesiredWidth(154)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(C.bOn ? Hex(KbuYellow) : FLinearColor(1, 1, 1, 0.11f)).Padding(0)[SNew(SOverlay)
-				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(8, 0, 8, 2)[SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 9, 0)[Text(KeyName(C.Key), 12, C.bOn ? Ink : Hex(KbuSoft), true)]
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Text(FString::Printf(TEXT("%s %.0f"), *C.Name.Replace(TEXT(" 패스트볼"), TEXT("")), C.Kmh), 15, Ink, true)]]
-				+ SOverlay::Slot().VAlign(VAlign_Bottom)[Rule(C.bAi && !C.bOn ? Hex(0x58B7FF) : FLinearColor(1, 1, 1, 0.0f), 4)]]]];
+			static const TMap<FString, FVector2D> Spots = {{TEXT("W"), {0, 0}}, {TEXT("A"), {-150, 78}}, {TEXT("D"), {155, 78}}, {TEXT("S"), {0, 152}}, {TEXT("Z"), {-188, 236}}, {TEXT("X"), {8, 236}}, {TEXT("C"), {205, 236}}};
+			const FVector2D* At = Spots.Find(Key);
+			return At ? *At : FVector2D(143, 0);
+		};
+		// 구종별 테두리 색 (구종 시안): 빠른 공은 하늘·파랑·민트, 휘는 공은 주황·빨강·분홍·보라, 느린 공은 노랑·연두·초록
+		static const TMap<FString, uint32> Rims = {{TEXT("FF"), 0x00D9FF}, {TEXT("FT"), 0x368BFF}, {TEXT("SI"), 0x00E5B0},
+			{TEXT("FC"), 0xFF8A20}, {TEXT("SL"), 0xFF3535}, {TEXT("SW"), 0xFF397D}, {TEXT("SV"), 0xE745FF}, {TEXT("CU"), 0xAB59FF}, {TEXT("KC"), 0x745CFF},
+			{TEXT("CH"), 0xF5B81F}, {TEXT("FS"), 0xFFE338}, {TEXT("FO"), 0xBEF52A}, {TEXT("SC"), 0x65ED35}, {TEXT("KN"), 0x20DC80},
+			{TEXT("CC"), 0xFFB36B}, {TEXT("VC"), 0xD9C2FF}, {TEXT("TC"), 0x8F7BFF}};
+		constexpr float Dia = 58.0f; // 동그라미 지름
+		for (const FKbuPitchChip& C : ShownTypes) // 고른 구종은 노란 테두리·노란 글. 포수 사인은 흰 테두리
+		{
+			const FVector2D At = Spot(C.Key);
+			const uint32* Rim = Rims.Find(C.Code);
+			const FLinearColor Edge = Hex(Rim ? *Rim : 0x00D9FF); // 테두리는 늘 구종 색
+			// 고르면 바깥 고리가 노랑, 포수 사인은 흰 고리, 아니면 구종 색 번짐
+			const FLinearColor Halo = C.bOn ? Hex(KbuYellow) : C.bAi ? FLinearColor::White : FLinearColor(Edge.R, Edge.G, Edge.B, 0.28f);
+			const FLinearColor Ink = C.bOn ? Hex(KbuYellow) : FLinearColor::White;
+			const TSharedRef<STextBlock> Key = SNew(STextBlock).Text(FText::FromString(KeyName(C.Key))).Font(FCoreStyle::GetDefaultFontStyle("BoldItalic", 25)).ColorAndOpacity(Ink);
+			// 바깥 번짐 → 굵은 색 테두리 → 검은 속 → 기울어진 굵은 키 글자
+			const TSharedRef<SWidget> Dot = SNew(SBox).WidthOverride(Dia + 8).HeightOverride(Dia + 8)[SNew(SOverlay)
+				+ SOverlay::Slot()[SNew(SImage).Image(Circle(Dia + 8)).ColorAndOpacity(Halo)]
+				+ SOverlay::Slot().Padding(3)[SNew(SImage).Image(Circle(Dia + 2)).ColorAndOpacity(C.bOn || C.bAi ? FLinearColor(0, 0, 0, 0.9f) : FLinearColor::Transparent)]
+				+ SOverlay::Slot().Padding(4)[SNew(SImage).Image(Circle(Dia)).ColorAndOpacity(Edge)]
+				+ SOverlay::Slot().Padding(10)[SNew(SImage).Image(Circle(Dia - 12)).ColorAndOpacity(Hex(0x06080B, 0.94f))]
+				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FMargin(0, 0, 1, 2))[Glow(Key)]];
+			TSharedRef<STextBlock> Name = Glow(Text(C.Name.Replace(TEXT(" 패스트볼"), TEXT("")), 21, Ink, true));
+			TSharedRef<STextBlock> Speed = Glow(Text(FString::Printf(TEXT("%.0f km/h"), C.Kmh), 17, Ink, true));
+			Name->SetShadowOffset(FVector2D(2, 2));
+			Speed->SetShadowOffset(FVector2D(2, 2));
+			const TSharedRef<SWidget> Cell = SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Dot]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6, 0, 0, 0)[SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight()[Name]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, -3, 0, 0)[Speed]];
+			PitchBox->AddSlot().Anchors(FAnchors(0, 0)).Alignment(FVector2D(0, 0.5)).AutoSize(true)
+				.Offset(FMargin(KbuPadX + At.X - (Dia + 8) * 0.5f, KbuPadY + At.Y, 0, 0))[Cell];
 		}
 	}
 	if (P.Options == ShownOptions && P.Selected == ShownSelected)
@@ -9292,3 +9828,15 @@ TSharedRef<SWidget> SKbuUi::Commentary()
 	}
 	return Card(List);
 }
+
+#include "KbuClubUi.inl"
+#include "KbuClubHome.inl"
+#include "KbuClubShop.inl"
+#include "KbuClubGame.inl"
+#include "KbuClubLeague.inl"
+#include "KbuClubEvent.inl"
+#include "KbuClubShowdown.inl"
+#include "KbuClubConquest.inl"
+#include "KbuClubProgram.inl"
+#include "KbuClubMarket.inl"
+#include "KbuClubFront.inl"

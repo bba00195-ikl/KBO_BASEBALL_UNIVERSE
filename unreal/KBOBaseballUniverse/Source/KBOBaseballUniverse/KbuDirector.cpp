@@ -37,6 +37,7 @@
 #include "KbuStadium.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/CommandLine.h"
+#include "Misc/PackageName.h"
 #include "Misc/Parse.h"
 #include "UObject/ConstructorHelpers.h"
 #include "UnrealClient.h"
@@ -326,11 +327,26 @@ AKbuDirector::AKbuDirector()
 	Sky->SetIntensity(2.8f);
 }
 
+// 사람 모형의 기본 자세에서 왼손의 실제 손목 (메시 좌표 cm). 글러브 모형의 기준점도 여기다 (tools/human/glove.py)
+static const FVector HumanWrist(40.75, 8.83, 94.98);
+
 void AKbuDirector::BeginPlay()
 {
 	Super::BeginPlay();
 	// 마네킹은 엔진 템플릿에서 build.ps1 이 복사한다 (저장소에는 넣지 않는다)
-	Body = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	// 사람 모형은 마네킹 뼈대(SK_Mannequin)를 그대로 써서 같은 애니메이션이 돈다
+	// 입힌 선수 모형(MakeCrew, 로컬 에셋)은 마네킹의 기본 자세에 맞춰 조정했으므로 그때는 마네킹을 쓴다
+	int32 Dressed = 1;
+	FParse::Value(FCommandLine::Get(), TEXT("KbuCrew="), Dressed);
+	if (!Dressed || !FPackageName::DoesPackageExist(TEXT("/Game/KBU/Players/_M0Test/Common/SKM_KBU_Pro")))
+	{
+		Body = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Characters/KbuHuman/SKM_KbuHuman.SKM_KbuHuman"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	}
+	bHuman = Body != nullptr;
+	if (!Body)
+	{
+		Body = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	}
 	Moves = LoadObject<UBlendSpace>(nullptr, TEXT("/Game/Characters/Mannequins/Anims/Unarmed/BS_Idle_Walk_Run.BS_Idle_Walk_Run"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 
 	auto Solid = [this](UStaticMesh* Mesh, USceneComponent* Parent, FName Socket, const FVector& Scale, const FLinearColor& Color)
@@ -382,6 +398,25 @@ void AKbuDirector::BeginPlay()
 			}
 			return At;
 		};
+		if (bHuman) // 사람 모형의 실제 손 자리 (tools/human/glove.py 가 몸 메시에서 잰 값, 메시 좌표 cm). 왼손을 좌우로 뒤집으면 오른손
+		{
+			if (auto* Anim = Cast<UKbuAnim>(Pawn->GetAnimInstance()))
+			{
+				const FVector Wrist = HumanWrist, Finger(0.396, 0.204, -0.895), Palm(-0.898, -0.115, -0.424);
+				for (int32 Side = 0; Side < 2; ++Side) // 0 오른손, 1 왼손
+				{
+					const FVector Flip(Side == 1 ? 1.0 : -1.0, 1.0, 1.0);
+					const FTransform Lower = Rest(Side == 1 ? TEXT("lowerarm_l") : TEXT("lowerarm_r"));
+					const FTransform Hand = Rest(Side == 1 ? TEXT("hand_l") : TEXT("hand_r"));
+					Anim->Grip.WristInLower[Side] = Lower.InverseTransformPosition(Wrist * Flip);
+					Anim->Grip.WristInHand[Side] = Hand.InverseTransformPosition(Wrist * Flip);
+					Anim->Grip.CenterInHand[Side] = Hand.InverseTransformPosition((Wrist + Finger * 8.0) * Flip);
+					Anim->Grip.FingerInHand[Side] = Hand.InverseTransformVectorNoScale(Finger * Flip).GetSafeNormal();
+					Anim->Grip.PalmInHand[Side] = Hand.InverseTransformVectorNoScale(Palm * Flip).GetSafeNormal();
+				}
+				Anim->Grip.bValid = true;
+			}
+		}
 		auto Wear = [&](UStaticMesh* Mesh, const TCHAR* Bone, const FVector& Offset, const FVector& Size, const FLinearColor& Color, bool bTeam = false, const FRotator& Turn = FRotator::ZeroRotator)
 		{
 			const FTransform At = Rest(Bone);
@@ -396,22 +431,33 @@ void AKbuDirector::BeginPlay()
 		};
 		const FLinearColor Black(0.012f, 0.012f, 0.014f);
 		const bool bHelmet = I == 1 || I >= 9;
-		Wear(Sphere, TEXT("head"), FVector(0, 1.5, 12), bHelmet ? FVector(0.27, 0.285, 0.25) : FVector(0.25, 0.25, 0.21), FLinearColor::White, true);
+		// 사람 모형 머리: 정수리 180.5cm, 머리뼈 가운데가 head 뼈보다 3cm 앞, 폭 ±8.3cm·앞뒤 ±10.3cm, 귀는 ±9.8cm
+		if (bHuman)
+		{
+			Wear(Sphere, TEXT("head"), bHelmet ? FVector(0, 2.9, 11.6) : FVector(0, 2.9, 12.4), bHelmet ? FVector(0.21, 0.25, 0.16) : FVector(0.20, 0.24, 0.14), FLinearColor::White, true);
+		}
+		else
+		{
+			Wear(Sphere, TEXT("head"), FVector(0, 1.5, 12), bHelmet ? FVector(0.27, 0.285, 0.25) : FVector(0.25, 0.25, 0.21), FLinearColor::White, true);
+		}
 		if (I != 1)
 		{
-			Wear(Cylinder, TEXT("head"), FVector(0, 16, 9.5), FVector(0.18, 0.18, 0.015), FLinearColor::White, true, FRotator(0.0, 0.0, -8.0)); // 챙
+			Wear(Cylinder, TEXT("head"), bHuman ? FVector(0, 15.5, 10.0) : FVector(0, 16, 9.5), bHuman ? FVector(0.17, 0.17, 0.012) : FVector(0.18, 0.18, 0.015), FLinearColor::White, true, FRotator(0.0, 0.0, -8.0)); // 챙
 		}
-		if (I >= 9) // 타자·주자 헬멧의 귀 덮개
+		if (I >= 9) // 타자·주자 헬멧의 귀 덮개: 헬멧 껍질에 붙여 납작하게
 		{
-			Wear(Sphere, TEXT("head"), FVector(11.0, 0, 3), FVector(0.05, 0.13, 0.15), FLinearColor::White, true);
-			Wear(Sphere, TEXT("head"), FVector(-11.0, 0, 3), FVector(0.05, 0.13, 0.15), FLinearColor::White, true);
+			for (const double Side : {1.0, -1.0})
+			{
+				Wear(Sphere, TEXT("head"), bHuman ? FVector(9.3 * Side, 4.0, 5.0) : FVector(11.0 * Side, 0, 3), bHuman ? FVector(0.035, 0.13, 0.13) : FVector(0.05, 0.13, 0.15), FLinearColor::White, true);
+			}
 		}
 		if (I == 1) // 포수 장비: 마스크, 가슴 보호대, 정강이 보호대
 		{
-			Wear(Sphere, TEXT("head"), FVector(0, 11, 2), FVector(0.21, 0.10, 0.25), Black);
+			const double Face = bHuman ? 3.5 : 0.0; // 사람 얼굴은 마네킹보다 앞으로 나와 있다
+			Wear(Sphere, TEXT("head"), FVector(0, 11 + Face, 2), FVector(0.21, 0.10, 0.25), Black);
 			for (const double Z : {-4.0, 1.0, 6.0})
 			{
-				Wear(Cube, TEXT("head"), FVector(0, 16.5, Z), FVector(0.16, 0.012, 0.012), FLinearColor(0.5f, 0.5f, 0.52f));
+				Wear(Cube, TEXT("head"), FVector(0, 16.5 + Face, Z), FVector(0.16, 0.012, 0.012), FLinearColor(0.5f, 0.5f, 0.52f));
 			}
 			Wear(Sphere, TEXT("spine_04"), FVector(0, 9, -3), FVector(0.37, 0.14, 0.50), FLinearColor::White, true);
 			for (const TCHAR* Leg : {TEXT("calf_r"), TEXT("calf_l")})
@@ -420,14 +466,45 @@ void AKbuDirector::BeginPlay()
 				Wear(Cylinder, Leg, FVector(0, 4, -19), FVector(0.125, 0.11, 0.34), FLinearColor::White, true);
 			}
 		}
-		Wear(Cylinder, TEXT("pelvis"), FVector(0, 1, 5), FVector(0.335, 0.235, 0.04), Black); // 허리띠
+		if (bHuman) // 허리띠: 윗옷과 바지가 만나는 100cm 높이, 허리 둘레(±19.6cm·±14.3cm)보다 조금 크게
+		{
+			Wear(Cylinder, TEXT("pelvis"), FVector(0, 0.3, 4.1), FVector(0.404, 0.298, 0.045), Black);
+		}
+		else
+		{
+			Wear(Cylinder, TEXT("pelvis"), FVector(0, 1, 5), FVector(0.335, 0.235, 0.04), Black); // 허리띠
+		}
 		for (const TCHAR* Foot : {TEXT("foot_r"), TEXT("foot_l")})
 		{
+			if (bHuman) // 사람 모형은 신발까지 있다
+			{
+				break;
+			}
 			Wear(Sphere, Foot, FVector(0, 7, -5), FVector(0.12, 0.30, 0.11), Black);
 		}
 		if (I < 9)
 		{
-			Gloves.Add(Solid(Sphere, Pawn, TEXT("hand_l"), FVector(0.26, 0.11, 0.24), FLinearColor(0.20f, 0.085f, 0.03f)));
+			// 포지션별 글러브: 투수, 포수 미트, 1루수 미트, 내야(2·3루·유격), 외야
+			static const TCHAR* const Kind[9] = {TEXT("Pitcher"), TEXT("Catcher"), TEXT("First"), TEXT("Infield"), TEXT("Infield"), TEXT("Infield"), TEXT("Outfield"), TEXT("Outfield"), TEXT("Outfield")};
+			UStaticMesh* Glove = bHuman ? LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Characters/KbuGlove/SM_Glove%s.SM_Glove%s"), Kind[I], Kind[I]), nullptr, LOAD_NoWarn | LOAD_Quiet) : nullptr;
+			if (Glove)
+			{
+				bGloveMesh = true;
+				HandRest[0] = Rest(TEXT("hand_l"));
+				HandRest[1] = Rest(TEXT("hand_r"));
+				auto* Out = Solid(Glove, Pawn, TEXT("hand_l"), FVector::OneVector, FLinearColor::White);
+				Out->SetMaterial(0, nullptr); // 글러브 모형의 가죽 그림 재질을 그대로 쓴다
+				Out->SetRelativeTransform(FTransform(HumanWrist).GetRelativeTransform(HandRest[0]));
+				Gloves.Add(Out);
+				GloveLeftHand.Add(Glove);
+				GloveRightHand.Add(LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Characters/KbuGlove/SM_Glove%sL.SM_Glove%sL"), Kind[I], Kind[I]), nullptr, LOAD_NoWarn | LOAD_Quiet));
+			}
+			else
+			{
+				GloveLeftHand.Add(nullptr);
+				GloveRightHand.Add(nullptr);
+				Gloves.Add(Solid(Sphere, Pawn, TEXT("hand_l"), FVector(0.26, 0.11, 0.24), FLinearColor(0.20f, 0.085f, 0.03f)));
+			}
 		}
 		// 등 한가운데, 뒤(-Y)를 보게. 한글은 TextRender 로 못 써서 위젯으로 그린다
 		auto* Label = NewObject<UWidgetComponent>(this);
@@ -440,7 +517,7 @@ void AKbuDirector::BeginPlay()
 		Label->SetRedrawTime(0.2f);
 		Label->SetCastShadow(false);
 		Label->SetupAttachment(Pawn, TEXT("spine_04"));
-		Label->SetRelativeTransform(FTransform(FRotator(0.0, -90.0, 0.0), FVector(0.0, -17.0, 123.0), FVector(0.18)).GetRelativeTransform(Rest(TEXT("spine_04"))));
+		Label->SetRelativeTransform(FTransform(FRotator(0.0, -90.0, 0.0), FVector(0.0, bHuman ? -12.0 : -17.0, bHuman ? 125.0 : 123.0), FVector(0.18)).GetRelativeTransform(Rest(TEXT("spine_04"))));
 		Label->RegisterComponent();
 		auto Name = SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 40)).Justification(ETextJustify::Center);
 		auto Number = SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 96)).Justification(ETextJustify::Center);
@@ -465,12 +542,42 @@ void AKbuDirector::BeginPlay()
 			Anim->SetPlaying(true);
 			Anim->SetPosition(0.31f * I, false);
 		}
+		const TArray<FName> Slots = Judge->GetMaterialSlotNames();
 		for (int32 M = 0; M < Judge->GetNumMaterials(); ++M)
 		{
-			Judge->CreateDynamicMaterialInstance(M, Judge->GetMaterial(M))->SetVectorParameterValue(TEXT("Paint Tint"), FLinearColor(0.012f, 0.014f, 0.02f));
+			const FString Slot = Slots.IsValidIndex(M) ? Slots[M].ToString() : FString();
+			if (bHuman && Slot != TEXT("M_Jersey") && Slot != TEXT("M_Pants") && Slot != TEXT("M_Socks"))
+			{
+				continue; // 피부·머리·눈·신발은 그대로
+			}
+			auto* Dynamic = Judge->CreateDynamicMaterialInstance(M, Judge->GetMaterial(M));
+			if (!Dynamic)
+			{
+				continue;
+			}
+			const FLinearColor Ink = Slot == TEXT("M_Pants") ? FLinearColor(0.16f, 0.16f, 0.17f) : FLinearColor(0.012f, 0.014f, 0.02f); // 심판: 남색 윗옷, 회색 바지
+			Dynamic->SetVectorParameterValue(TEXT("Paint Tint"), Ink);
+			Dynamic->SetVectorParameterValue(TEXT("Color"), Ink);
 		}
-		auto* Cap = Solid(Sphere, Judge, TEXT("head"), FVector(0.25, 0.25, 0.21), FLinearColor(0.01f, 0.01f, 0.015f));
-		Cap->SetRelativeLocation(FVector(12.0, 1.0, 0.0));
+		const FLinearColor Navy(0.01f, 0.01f, 0.015f);
+		if (bHuman) // 사람 머리에 맞춘 모자와 챙 (선수 모자와 같은 자리)
+		{
+			const FReferenceSkeleton& Bones = Body->GetRefSkeleton();
+			FTransform Head = FTransform::Identity;
+			for (int32 Bone = Bones.FindBoneIndex(TEXT("head")); Bone != INDEX_NONE; Bone = Bones.GetParentIndex(Bone))
+			{
+				Head = Head * Bones.GetRefBonePose()[Bone];
+			}
+			auto* Cap = Solid(Sphere, Judge, TEXT("head"), FVector::OneVector, Navy);
+			Cap->SetRelativeTransform(FTransform(FRotator::ZeroRotator, Head.GetLocation() + FVector(0, 2.9, 12.4), FVector(0.20, 0.24, 0.14)).GetRelativeTransform(Head));
+			auto* Brim = Solid(Cylinder, Judge, TEXT("head"), FVector::OneVector, Navy);
+			Brim->SetRelativeTransform(FTransform(FRotator(0.0, 0.0, -8.0), Head.GetLocation() + FVector(0, 15.5, 10.0), FVector(0.17, 0.17, 0.012)).GetRelativeTransform(Head));
+		}
+		else
+		{
+			auto* Cap = Solid(Sphere, Judge, TEXT("head"), FVector(0.25, 0.25, 0.21), Navy);
+			Cap->SetRelativeLocation(FVector(12.0, 1.0, 0.0));
+		}
 		Judge->SetVisibility(false, true);
 		Umpires.Add(Judge);
 	}
@@ -846,7 +953,15 @@ void AKbuDirector::StartMatch()
 	{
 		Stadium = GetWorld()->SpawnActor<AKbuStadium>();
 	}
-	const auto& Park = Pack.GetStadium(Pack.GetTeam(Home).homeStadium);
+	const kbu::domain::Stadium* Chosen = &Pack.GetStadium(Pack.GetTeam(Home).homeStadium);
+	if (FString Want; FParse::Value(FCommandLine::Get(), TEXT("KbuPark="), Want)) // 화면 확인용: 홈 구단과 상관없이 구장을 고른다 (예: kbo:stadium_jamsil)
+	{
+		for (const auto& Each : Pack.stadiums)
+		{
+			Chosen = Each.sourceId == TCHAR_TO_UTF8(*Want) ? &Each : Chosen;
+		}
+	}
+	const auto& Park = *Chosen;
 	Stadium->Build(Park, TeamColor(Pack, Home), GetGameInstance()->GetSubsystem<UKbuSession>()->bNight);
 	// 코어에는 경기 중 하늘 상태가 없다. 그 구장·그 달의 강수 확률에 맞춰 시드로 정하는 화면 장식이고 결과에는 영향이 없다
 	const auto Setup = Current->Setup();
@@ -873,6 +988,22 @@ void AKbuDirector::SetLight(bool bNight, int32 Sky)
 	Sun->SetShadowAmount(bClear ? 0.90f : 0.82f);
 	Sun->SetCastShadows(!bNight && Sky == 0);
 	Sun->ContactShadowLength = bClear ? 0.03f : 0.0f; // 의자 다리, 계단 모서리처럼 작은 것의 그림자
+	const bool bJamsilNight = bNight && Stadium && Stadium->ModelKind() == 1;
+	if (bJamsilNight)
+	{
+		// 도시만 약한 달빛을 받는다. 밤하늘은 별도 모형에 그린다.
+		Sun->bAtmosphereSunLight = false;
+		Sun->SetLightingChannels(false, true, false);
+		Sun->SetRelativeRotation(FRotator(-38.0, 110.0, 0.0));
+		Sun->SetLightColor(FLinearColor(.56f, .72f, 1.f));
+		Sun->SetIntensity(.065f);
+	}
+	else if (!Sun->bAtmosphereSunLight)
+	{
+		Sun->bAtmosphereSunLight = true;
+		Sun->SetLightingChannels(true, true, false);
+		Sun->SetLightColor(FLinearColor(1.f, .975f, .94f));
+	}
 	Sun->MarkRenderStateDirty();
 	Flood->SetIntensity(bHall ? 7.0f : bNight ? 6.5f : Sky == 2 ? 1.5f : 0.0f);
 	Flood->SetCastShadows(bNight);
@@ -910,6 +1041,33 @@ void AKbuDirector::SetLight(bool bNight, int32 Sky)
 			Fill->SetIntensity(Fill->Intensity * 1.6f);
 		}
 	}
+	const bool bSajikNight = Stadium && Stadium->IsSajik() && bNight;
+	if (bSajikNight) // [2026년 야간경기 사진] 새까맣지 않은 짙은 남색 하늘
+	{
+		Flood->SetIntensity(8.2f); // 사진의 환한 잔디
+		Sun->SetIntensity(900.0f);
+		Air->SetSkyLuminanceFactor(FLinearColor(0.12f, 0.55f, 2.6f)); // 노을의 붉은 기를 뺀다
+		if (auto* Cloud = FindComponentByClass<UVolumetricCloudComponent>())
+		{
+			Cloud->SetVisibility(false);
+		}
+	}
+	const int32 ParkKind = Stadium ? Stadium->ModelKind() : 0;
+	const bool bCoolNight = bNight && (ParkKind == 2 || ParkKind == 3 || ParkKind == 7); // New잠실, 랜더스필드, 수원: 노을의 갈색이 바깥 땅과 강을 물들이지 않게 짙은 남색 하늘로
+	if (bCoolNight)
+	{
+		Sun->SetIntensity(900.0f);
+		Sun->SetLightingChannels(false, false, false); // 하늘만 물들이고 땅은 비추지 않는다
+		Air->SetSkyLuminanceFactor(FLinearColor(0.12f, 0.55f, 2.6f));
+		if (auto* Cloud = FindComponentByClass<UVolumetricCloudComponent>())
+		{
+			Cloud->SetVisibility(false);
+		}
+	}
+	else if (!bJamsilNight)
+	{
+		Sun->SetLightingChannels(true, true, false);
+	}
 	Effects->SetRain(Sky == 2);
 	// 선수는 2번 채널만 받는다. 해와 조명탑은 그대로 비추고(그래야 땅에 그림자가 진다) 같은 방향의 빛을 모자란 만큼 더한다. 그늘을 지우는 앞뒤 보조 빛은 받지 않는다
 	Sun->SetLightingChannels(true, true, true);
@@ -943,7 +1101,7 @@ void AKbuDirector::SetLight(bool bNight, int32 Sky)
 		Camera->PostProcessSettings.AmbientOcclusionIntensity = 0.95f;
 		Camera->PostProcessSettings.bOverride_AmbientOcclusionRadius = bClear || bHall;
 		Camera->PostProcessSettings.AmbientOcclusionRadius = 120.0f;
-		Camera->PostProcessSettings.BloomIntensity = bHall ? 0.8f : 0.35f; // 지붕의 긴 조명이 번진다
+		Camera->PostProcessSettings.BloomIntensity = bHall || bSajikNight || bCoolNight ? 0.8f : bJamsilNight ? 0.55f : 0.35f; // 지붕의 긴 조명과 밤의 조명탑이 번진다
 		Camera->PostProcessSettings.FilmToe = bClear ? 0.45f : 0.42f;
 		Camera->PostProcessSettings.ColorSaturation = bClear ? FVector4(1.04, 1.04, 1.04, 1.0) : FVector4(1.0, 1.0, 1.0, 1.0);
 	}
@@ -954,6 +1112,15 @@ void AKbuDirector::SetLight(bool bNight, int32 Sky)
 		Ambient->SetIntensity(bSajikDay ? 5.0f : 2.8f);
 		Ambient->SetLightColor(bClear ? FLinearColor(1.0f, 0.94f, 0.86f) : FLinearColor::White); // 좌석과 흙에서 되비친 따뜻한 빛이 섞여 그늘이 파랗게 치우치지 않는다
 		Ambient->SetLowerHemisphereColor(FLinearColor(Bounce, Bounce * 1.04f, Bounce * 0.86f));
+		if (bCoolNight)
+		{
+			Ambient->SetLightColor(FLinearColor(0.62f, 0.80f, 1.0f));
+		}
+		if (bJamsilNight) // 밤하늘에서 잡힌 갈색 빛이 도시를 붉게 물들인다. 차갑고 약하게 바꾼다
+		{
+			Ambient->SetIntensity(1.0f);
+			Ambient->SetLightColor(FLinearColor(0.50f, 0.76f, 1.0f));
+		}
 	}
 }
 
@@ -1054,8 +1221,7 @@ void AKbuDirector::SetNumber(int32 I, kbu::PlayerId Player)
 	{
 		Number = Club->World().GetPerson(Player).uniform;
 	}
-	const bool bZero = Number == 0 && Current->Pack().GetTeam(I < 9 ? (ShownTeam == 1 ? Current->Setup().away.team : Current->Setup().home.team) : (ShownTeam == 1 ? Current->Setup().home.team : Current->Setup().away.team)).level == kbu::domain::TeamLevel::First; // 0번을 단 선수도 있다
-	NumberTexts[I]->SetText(FText::FromString(Number > 0 || bZero ? FString::FromInt(Number) : FString()));
+	NumberTexts[I]->SetText(FText::FromString(KbuUniform(Number)));
 	NameTexts[I]->SetText(FText::FromString(KbuToFString(P.nameKo)));
 	Labels[I]->RequestRedraw();
 	PaintBack(I);
@@ -1078,6 +1244,39 @@ void AKbuDirector::SetNumber(int32 I, kbu::PlayerId Player)
 			}
 			Fits.Add(Gloves[I], MittAt[(bLeft ? 1 : 0) + (IsFull(Crew[I]) ? 2 : 0)]);
 			FitFor[I] = FVector::ZeroVector;
+		}
+		else if (bGloveMesh)
+		{
+			// 글러브 모형은 기준점이 손목이고 방향은 기본 자세의 손과 같다. 좌투는 오른손용 모형(투수·1루·외야), 없으면 왼손용을 좌우(X)로 뒤집어
+			UStaticMesh* Right = GloveRightHand.IsValidIndex(I) ? GloveRightHand[I].Get() : nullptr;
+			Gloves[I]->SetStaticMesh(bLeft && Right ? Right : GloveLeftHand[I].Get());
+			Gloves[I]->SetMaterial(0, nullptr);
+			const FTransform Place(FQuat::Identity, HumanWrist * FVector(bLeft ? -1.0 : 1.0, 1.0, 1.0), FVector(bLeft && !Right ? -1.0 : 1.0, 1.0, 1.0));
+			FTransform On = Place.GetRelativeTransform(HandRest[bLeft ? 1 : 0]);
+			auto* Skinned = Cast<USkeletalMeshComponent>(Pawns[I]);
+			if (auto* Anim = Skinned ? Cast<UKbuAnim>(Skinned->GetAnimInstance()) : nullptr; Anim && Anim->Grip.bValid)
+			{
+				// 글러브 속 손은 손목을 기준으로 줄어 있다: 글러브는 그만큼 되키워 제 크기·제자리로
+				const int32 Side = bLeft ? 0 : 1;
+				Anim->Grip.GloveHand = Side;
+				const FVector Wrist = Anim->Grip.WristInHand[Side];
+				On.SetLocation(Wrist + (On.GetLocation() - Wrist) / FKbuGrip::GloveHandSize);
+				On.SetScale3D(On.GetScale3D() / FKbuGrip::GloveHandSize);
+			}
+			Gloves[I]->SetRelativeTransform(On);
+			// 글러브 낀 손의 손가락은 접어 숨긴다 (글러브 밖으로 삐져나오지 않게)
+			if (auto* Skin = Cast<USkeletalMeshComponent>(Pawns[I]))
+			{
+				for (const TCHAR* Finger : {TEXT("thumb_02"), TEXT("index_01"), TEXT("middle_01"), TEXT("ring_01"), TEXT("pinky_01")})
+				{
+					Skin->UnHideBoneByName(FName(FString::Printf(TEXT("%s_%s"), Finger, bLeft ? TEXT("l") : TEXT("r"))));
+					Skin->HideBoneByName(FName(FString::Printf(TEXT("%s_%s"), Finger, bLeft ? TEXT("r") : TEXT("l"))), PBO_None);
+				}
+			}
+		}
+		else
+		{
+			Gloves[I]->SetRelativeLocation(FVector(bLeft ? -11.0 : 11.0, 0.0, 0.0)); // 손 뼈의 X 가 손가락 쪽 (오른손은 반대)
 		}
 	}
 	// 실제 키·몸무게로 체격을 맞춘다
@@ -1455,12 +1654,34 @@ void AKbuDirector::DressTeams(int32 Batting)
 		// 홈은 흰 유니폼, 원정은 구단 색 유니폼. 모자는 둘 다 구단 색
 		const FLinearColor Shirt = Team == 1 ? FLinearColor(0.80f, 0.80f, 0.78f) : Colors[0] * 0.8f + FLinearColor(0.02f, 0.02f, 0.02f);
 		auto* Mesh = Cast<UMeshComponent>(Pawns[I]);
+		const TArray<FName> Slots = Mesh->GetMaterialSlotNames();
 		for (int32 M = 0; M < Mesh->GetNumMaterials(); ++M)
 		{
+			FLinearColor Paint = Shirt;
+			if (bHuman) // 유니폼·바지·양말만. 원정 바지는 회색, 양말은 구단 색을 어둡게
+			{
+				const FString Slot = Slots.IsValidIndex(M) ? Slots[M].ToString() : FString();
+				if (Slot == TEXT("M_Pants"))
+				{
+					Paint = Team == 1 ? FLinearColor(0.80f, 0.80f, 0.78f) : FLinearColor(0.42f, 0.42f, 0.43f);
+				}
+				else if (Slot == TEXT("M_Socks"))
+				{
+					Paint = Colors[Team] * 0.55f;
+				}
+				else if (Slot != TEXT("M_Jersey"))
+				{
+					continue;
+				}
+			}
 			auto* Dynamic = Cast<UMaterialInstanceDynamic>(Mesh->GetMaterial(M));
 			if (!Dynamic)
 			{
 				Dynamic = Mesh->CreateDynamicMaterialInstance(M, Body ? Mesh->GetMaterial(M) : Material.Get());
+				if (!Dynamic)
+				{
+					continue;
+				}
 				if (I == 0)
 				{
 					TArray<FMaterialParameterInfo> Infos;
@@ -1472,8 +1693,8 @@ void AKbuDirector::DressTeams(int32 Batting)
 					}
 				}
 			}
-			Dynamic->SetVectorParameterValue(TEXT("Color"), Shirt);
-			Dynamic->SetVectorParameterValue(TEXT("Paint Tint"), Shirt);
+			Dynamic->SetVectorParameterValue(TEXT("Color"), Paint);
+			Dynamic->SetVectorParameterValue(TEXT("Paint Tint"), Paint);
 		}
 		if (Crew.IsValidIndex(I))
 		{
@@ -2631,6 +2852,20 @@ FKbuPose AKbuDirector::Act(int32 I, FMotion& M, const FTransform& Frame, float D
 		return FKbuPose::Throwing(M.SinceThrow, bLeft);
 	}
 	P = FKbuPose::Running(M.Speed);
+	P.Palm[Glove] = FVector(-GloveX, 0.0, 0.0); // 서 있을 땐 글러브 주머니가 허벅지 쪽 (더쇼 26)
+	P.PalmWeight[Glove] = 0.8;
+	const double Still = bHuman ? 1.0 - FMath::Clamp(M.Speed / 60.0, 0.0, 1.0) : 0.0;
+	for (int32 Side = 0; Side < 2; ++Side) // 서 있을 땐 손이 허벅지에 묻히지 않게 바깥 앞으로. 뛰면 팔 동작 그대로
+	{
+		const double X = Side == 1 ? 1.0 : -1.0;
+		P.Hand[Side] = Side == Glove ? FVector(X * 37.0, 14.0, 86.0) : FVector(X * 32.0, 10.0, 86.0);
+		P.HandWeight[Side] = Still;
+		if (Side != Glove)
+		{
+			P.Palm[Side] = FVector(-X, 0.0, 0.0);
+			P.PalmWeight[Side] = 0.8 * Still;
+		}
+	}
 	const bool bReady = !Replay.PlayRunning() && M.Speed < 60.0 && Replay.PitchClock() < 0.6;
 	if (I == 1 && !Replay.PlayRunning() && M.Speed < 60.0) // 포수: 쪼그려 앉아 공을 받는다
 	{
@@ -2639,15 +2874,20 @@ FKbuPose AKbuDirector::Act(int32 I, FMotion& M, const FTransform& Frame, float D
 		P.Foot[0] = FVector(-16, 0, 0);
 		P.Foot[1] = FVector(16, 0, 0);
 		P.HandWeight[0] = P.HandWeight[1] = 1.0;
-		P.Hand[Glove] = FVector(GloveX * 8.0, 52, 62);
-		P.Hand[1 - Glove] = FVector(-GloveX * 20.0, 14, 44);
-		P.Fingers[Glove] = FVector(-GloveX * 0.2, 0.2, 0.95).GetSafeNormal(); // 미트는 투수를 본다
-		P.Palm[Glove] = FVector(0, 1, 0);
-		P.Fingers[1 - Glove] = FVector(0, 0.45, -0.9).GetSafeNormal();
-		P.Palm[1 - Glove] = FVector(GloveX, 0, 0);
+		P.Hand[Glove] = bHuman ? FVector(GloveX * 24.0, 34, 84) : FVector(GloveX * 8.0, 52, 62);
+		P.Hand[1 - Glove] = Crew.Num() ? FVector(-GloveX * 20.0, 14, 44) : FVector(-GloveX * 20.0, -6, 50); // 맨손은 다치지 않게 몸 뒤로
+		P.Fingers[Glove] = FVector(GloveX * 0.4, 0, 1);
+		P.Palm[Glove] = FVector(0, 1, 0.1); // 미트 주머니가 투수 쪽, 손가락은 위로
+		P.PalmWeight[Glove] = 1.0;
+		// 입힌 선수 모형은 손 뼈 방향을 따로 정한다
+		P.HandAim[Glove] = FVector(-GloveX * 0.2, 0.2, 0.95).GetSafeNormal(); // 미트는 투수를 본다
+		P.HandFace[Glove] = FVector(0, 1, 0);
+		P.HandAim[1 - Glove] = FVector(0, 0.45, -0.9).GetSafeNormal();
+		P.HandFace[1 - Glove] = FVector(GloveX, 0, 0);
 		if (Replay.PitchClock() > 0.0 && View.bBall && Near.Y < 500.0)
 		{
-			P.Hand[Glove] = FVector(FMath::Clamp(Near.X, -55.0, 55.0), 52, FMath::Clamp(Near.Z, 15.0, 150.0));
+			P.Hand[Glove] = FVector(FMath::Clamp(Near.X, -55.0, 55.0), bHuman ? 40.0 : 52.0, FMath::Clamp(Near.Z, 15.0, 150.0));
+			P.Fingers[Glove] = FVector(GloveX * 0.4, 0, Near.Z < 45.0 ? -1 : 1); // 바닥에 가까운 공은 미트를 아래로 대고 막는다
 		}
 		return P;
 	}
@@ -2660,10 +2900,15 @@ FKbuPose AKbuDirector::Act(int32 I, FMotion& M, const FTransform& Frame, float D
 		P.HandWeight[0] = P.HandWeight[1] = 1.0;
 		P.Hand[0] = FVector(-18, 46, 72);
 		P.Hand[1] = FVector(18, 46, 72);
+		P.Fingers[0] = P.Fingers[1] = FVector(0, 0.5, -1);
+		P.Palm[1 - Glove] = FVector(GloveX * 0.6, 0.8, 0.3);
+		P.PalmWeight[1 - Glove] = 1.0;
+		P.Palm[Glove] = FVector(0, 1, 0.5); // 글러브를 열어 타자 쪽으로
+		P.PalmWeight[Glove] = 1.0;
 		for (int32 H = 0; H < 2; ++H) // 두 손바닥을 앞쪽 위로 연다
 		{
-			P.Fingers[H] = FVector(0, 0.85, -0.5).GetSafeNormal();
-			P.Palm[H] = FVector(H == 0 ? 0.45 : -0.45, 0.45, 0.75).GetSafeNormal();
+			P.HandAim[H] = FVector(0, 0.85, -0.5).GetSafeNormal();
+			P.HandFace[H] = FVector(H == 0 ? 0.45 : -0.45, 0.45, 0.75).GetSafeNormal();
 		}
 		return P;
 	}
@@ -2672,12 +2917,21 @@ FKbuPose AKbuDirector::Act(int32 I, FMotion& M, const FTransform& Frame, float D
 		P.HandWeight[0] = P.HandWeight[1] = 1.0;
 		P.Hand[Glove] = FVector(GloveX * 5.0, 30, 122);
 		P.Hand[1 - Glove] = FVector(-GloveX * 5.0, 27, 122);
+		P.Fingers[0] = P.Fingers[1] = FVector(0, 0.5, 1);
+		P.Palm[1 - Glove] = FVector(GloveX, 0.3, 0.0);
+		P.PalmWeight[1 - Glove] = 1.0;
+		P.Palm[Glove] = FVector(-GloveX, 0.3, 0.0); // 공 쥔 손 쪽으로
+		P.PalmWeight[Glove] = 1.0;
 	}
 	else if (Replay.PlayRunning() && View.bBall && Near.Size() < 320.0) // 공으로 글러브를 뻗는다
 	{
 		const FVector Reach(FMath::Clamp(Near.X, -60.0, 60.0), FMath::Clamp(Near.Y, 25.0, 65.0), FMath::Clamp(Near.Z, 5.0, 215.0));
 		P.Hand[Glove] = Reach;
 		P.HandWeight[Glove] = 1.0;
+		P.HandWeight[1 - Glove] = 0.0;
+		P.Fingers[Glove] = FVector(0, 0.2, Reach.Z > 95.0 ? 1.0 : -1.0); // 낮은 공은 손가락을 아래로, 높은 공은 위로
+		P.Palm[Glove] = FVector(0, 1, Reach.Z > 160.0 ? 0.3 : 0.0); // 주머니를 공 오는 쪽으로
+		P.PalmWeight[Glove] = 1.0;
 		const double Low = FMath::Clamp((95.0 - Reach.Z) / 90.0, 0.0, 1.0);
 		P.Pelvis = FVector(0, -18, -42) * Low;
 		P.Lean = 48.0 * Low;

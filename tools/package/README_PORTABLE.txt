@@ -1,4 +1,4 @@
-KBO BASEBALL UNIVERSE - 휴대용 버전
+KBO Prime - 휴대용 버전
 
 [실행]
   1. 압축을 아무 폴더에 풉니다 (예: 바탕화면).

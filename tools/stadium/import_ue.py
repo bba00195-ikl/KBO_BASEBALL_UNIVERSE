@@ -302,7 +302,7 @@ elif PARK == "Landers":                          # 잎: 오려 낸 그림, 앞�
     lib.save_loaded_asset(leaf)
 
 
-def photo(name, path):
+def photo(name, path, lit=False):
     """사진 한 장을 그대로 입힌 재질. 셰이더를 만들어야 해서 처음 한 번은 materials 단계에서 부른다"""
     t = unreal.AssetImportTask()
     t.filename, t.destination_path, t.destination_name = path, ROOT + "/Textures", "T_" + name
@@ -311,15 +311,28 @@ def photo(name, path):
     image = tex["T_" + name] = lib.load_asset(f"{ROOT}/Textures/T_{name}")
     image.set_editor_property("srgb", True)
     image.set_editor_property("never_stream", True)
+    if name.startswith(("ParkAds_", "ParkFlags_")) or (PARK == "Jamsil" and name in ("JamsilAds","JamsilGrassAd","JamsilFlags","JamsilAdsDoosan")):
+        image.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_SIMPLE_AVERAGE)
     lib.save_loaded_asset(image)
     if lib.does_asset_exist(f"{ROOT}/Materials/M_{name}"):
-        return lib.load_asset(f"{ROOT}/Materials/M_{name}")
-    m = new_material("M_" + name)
+        m = lib.load_asset(f"{ROOT}/Materials/M_{name}")
+        if not lit or "Glow" in [str(k) for k in mel.get_scalar_parameter_names(m)]:
+            return m
+        mel.delete_all_material_expressions(m)
+    else:
+        m = new_material("M_" + name)
     g = Graph(m)
     s = g.tex("Photo", "T_" + name, g.node("TextureCoordinate"), unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
+    if name.startswith("ParkFlags_") or (PARK == "Jamsil" and name == "JamsilFlags"):
+        m.set_editor_property("two_sided", True)
+    if name.startswith("ParkAds_") or (PARK == "Jamsil" and name == "JamsilGrassAd"):
+        m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
+        g.out(s, P.MP_OPACITY_MASK, "A")
     g.out(g.op("Multiply", s, g.const(0.85), "RGB"), P.MP_BASE_COLOR)
     g.out(g.const(0.88), P.MP_ROUGHNESS)
     g.out(g.const(0.2), P.MP_SPECULAR)
+    if lit:   # 밤에 켜지는 광고판
+        g.out(g.op("Multiply", s, g.scalar("Glow", 0.0), "RGB"), P.MP_EMISSIVE_COLOR)
     mel.recompile_material(m)
     lib.save_loaded_asset(m)
     return m
@@ -349,6 +362,54 @@ def facade(name, path, tile):
 
 
 FACADES = {}
+if PARK not in ("Jamsil", "Sajik"):
+    base = os.path.join(os.path.dirname(os.path.abspath(__file__)), PARK.lower() + "_ads")
+    if os.path.isfile(base + ".json") and os.path.isfile(base + ".png"):
+        FACADES["parkads"] = FACADES["parkglow"] = photo("ParkAds_" + PARK, base + ".png", lit=True)
+        if PARK == "NewJamsil" and os.path.isfile(base + "_doosan.png"):
+            photo("ParkAds_NewJamsil_Doosan", base + "_doosan.png", lit=True)
+    flags = os.path.join(SRC, "ParkFlags_" + PARK + ".png")
+    if os.path.isfile(flags):
+        FACADES["parkflags"] = photo("ParkFlags_" + PARK, flags)
+if PARK == "Jamsil":
+    # 지평선에서 위로 갈수록 어두워지는 밤하늘
+    if not lib.does_asset_exist(ROOT + "/Materials/M_JamsilSky"):
+        m = new_material("M_JamsilSky")
+        m.set_editor_property("two_sided", True)
+        m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+        g = Graph(m)
+        def sky_color(r, g_, b):
+            return g.node("Constant3Vector", constant=unreal.LinearColor(r, g_, b, 1))
+        z = g.op("DotProduct", g.node("CameraVectorWS"), sky_color(0, 0, 1))
+        fade = g.link(g.op("Multiply", g.link(z, g.node("Abs")), g.const(5)), g.node("Saturate"))
+        sky = g.op("LinearInterpolate", sky_color(.005,.007,.012), sky_color(.002,.003,.005))
+        g.link(fade, sky, "Alpha")
+        g.out(sky, P.MP_EMISSIVE_COLOR)
+        mel.recompile_material(m)
+        lib.save_loaded_asset(m)
+    FACADES["jsky"] = lib.load_asset(ROOT + "/Materials/M_JamsilSky")
+    ad_base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "jamsil_ads")
+    FACADES["jsflag"] = photo("JamsilFlags", ad_base + "_flags.png")
+    if os.path.isfile(ad_base + "_doosan.png"):
+        photo("JamsilAdsDoosan", ad_base + "_doosan.png")
+    if os.path.isfile(ad_base + ".json") and os.path.isfile(ad_base + ".png"):
+        FACADES["jsads"] = photo("JamsilAds", ad_base + ".png")
+        FACADES["jsgrassad"] = photo("JamsilGrassAd", ad_base + "_grass.png")
+        # 같은 그림에서 조명탑 네 면만 발광한다. 낮에는 기존 사진 재질을 쓴다.
+        for suffix in ("", "Doosan"):
+            source = "T_JamsilAds" + suffix
+            name = "M_JamsilBox" + suffix
+            if source in tex and not lib.does_asset_exist(ROOT + "/Materials/" + name):
+                m = new_material(name)
+                g = Graph(m)
+                sample = g.tex("Photo", source, g.node("TextureCoordinate"), unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
+                g.out(g.op("Multiply", sample, g.const(.85), "RGB"), P.MP_BASE_COLOR)
+                g.out(g.const(.88), P.MP_ROUGHNESS)
+                g.out(g.const(.2), P.MP_SPECULAR)
+                g.out(g.op("Multiply", sample, g.scalar("Glow", 0.0), "RGB"), P.MP_EMISSIVE_COLOR)
+                mel.recompile_material(m)
+                lib.save_loaded_asset(m)
+
 if PARK == "Changwon":   # [36차 채점 뒤, 사용자 지시] 주변 건물 외벽·지붕: 실제 사진을 보고 만든 반복 그림 (tools/stadium/cw_tex)
     for key, tile in (("cwtapt", 12.0), ("cwtapt2", 12.0), ("cwtoff", 12.0), ("cwtlow", 9.0), ("cwtlow2", 9.0), ("cwtroof", 16.0), ("cwpanel", 7.0)):
         path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cw_tex", key + ".png")
@@ -384,6 +445,9 @@ if PARK == "Daegu":
         lib.save_loaded_asset(leaf)
 
 leafy = None
+ads = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sajik_ads.png")   # 실제 광고. 상표라 저장소에는 없다
+if PARK == "Sajik" and os.path.exists(ads):
+    ads = photo("SajAds", ads, True)
 if PARK == "Sajik":   # 잎이 그려진 판: 잎 모양대로 오려 내고, 빛이 조금 비쳐 나온다
     if not lib.does_asset_exist(f"{ROOT}/Textures/T_SajLeaf") or os.environ.get("KBU_STADIUM_STEP") != "materials":
         bring(["T_SajLeaf.png"], ROOT + "/Textures")
@@ -441,7 +505,7 @@ OF = dict(truss="metal", fascia="metal", kbo_red="paint", kbo_dark="paint", kbo_
 OF.update({"sw" + k[3:]: v for k, v in list(OF.items()) if re.match("lan(?!e$)", k)}, swlawn="grass", swteal="paint", swwood="paint", swbrick="concrete", swroofb="metal", swscreen="paint", swneon="paint", swtenta="cloth", swtentb="cloth", swtentc="cloth", swkta="paint", swktb="paint", swswap="paint")
 OF.update({"dj" + k[2:]: v for k, v in list(OF.items()) if k.startswith("sw")}, djglassd="glass", djglassb="glass", djcanopy="metal", djcanopyb="metal", djsteel2="metal", djsilver="metal", djframe="metal", djpath="dirt", djroad="road", djdeck="concrete", djroofl="concrete", djsidewalk="concrete", djhill="grass", djhillb="grass", djhillc="paint")
 OF.update({"sajcar" + k: "plastic" for k in ("white", "silver", "gray", "black", "navy", "blue", "red", "yellow", "green", "tyre", "lamp", "tail", "plate")}, sajcarglass="glass", sajcarhub="metal")
-OF.update({"saj" + k: v for k, v in dict(trunk="dirt", truss="paint", gold="paint", mint="paint", orange="cloth", violet="paint", maroon="paint", pad="cloth", green="paint", track="dirt", wall="concrete", navy="paint", red="paint", rubber="paint", rim="concrete", stage="concrete", plush="cloth", pool="metal", gym="metal", gymroof="metal", shell="cloth", deck="concrete",
+OF.update({"saj" + k: v for k, v in dict(khaki="cloth", wina="glass", winb="glass", winc="glass", edge="concrete", crown="concrete", sodium="paint", neonr="paint", neonw="paint", neonb="paint", neong="paint", head="paint", tail="paint", night="glass", room="paint", tower="paint", pine="paint", trunk="dirt", truss="paint", gold="paint", mint="paint", orange="cloth", violet="paint", maroon="paint", pad="cloth", green="paint", track="dirt", wall="concrete", navy="paint", red="paint", rubber="paint", rim="concrete", stage="concrete", plush="cloth", pool="metal", gym="metal", gymroof="metal", shell="cloth", deck="concrete",
                                          asphalt="road", wood="grass", far="grass", city="road", clay="dirt", apt="concrete", aptb="concrete", aptc="concrete", rooftop="concrete", roofgray="concrete", brick="concrete", glass="glass",
                                          lime="concrete", soffit="concrete", soffit2="concrete", fin="concrete", cream="concrete", creamwall="concrete", stone="concrete", brickpave="concrete", sky="paint", bronze="metal", blue="paint", woodbrown="paint", tarp="cloth", conc="concrete", step="concrete", cedar="grass", tan="concrete", dug="metal", gap="concrete", aisle="concrete", table="paint", board="paint", dirt="dirt", grassl="grass", grassr="grass", frame="paint", clock="paint").items()})
 
@@ -563,13 +627,13 @@ if PARK in ("Daejeon", "Gwangju"):   # 게임이 까는 판: 천연잔디, 붉�
     for name, rgb, kind, over in (("djfieldgrass", "4C6331", "grass", {"DetailAmount": 1.4, "BumpAmount": 1.3, "MacroAmount": 0.32, "MidAmount": 0.25}), ("djfieldin", "4F6833", "grass", {"StripeAmount": 0.05, "CrossAmount": 0.03, "DetailAmount": 1.5, "BumpAmount": 1.4, "StripeFreq": 1 / 4.5}),
                                   ("djfielddirt", "86533A", "dirt", {"DetailAmount": 1.8, "BumpAmount": 1.9, "MacroAmount": 0.30, "MidAmount": 0.36, "MidTiling": 0.21}), ("djfieldmound", "8C5840", "dirt", {"MacroAmount": 0.25, "MidAmount": 0.25})):
         if PARK == "Gwangju":   # [7차 채점] 흙 채도 15% 낮추고, 외야 잔디는 교차 깎기 무늬
-            rgb = {"djfielddirt": "7A5D4A", "djfieldmound": "80624F"}.get(name, rgb)
-            over = {**over, "CrossAmount": 0.10, "StripeAmount": 0.10, "StripeFreq": 1 / 9} if name in ("djfieldgrass", "djfieldin") else over
+            rgb = {"djfielddirt": "86543C", "djfieldmound": "80574A"}.get(name, rgb)   # [사진 2026-10-11] 잔디 색에 견준 붉은 흙과 자줏빛 마운드
+            over = {**over, "CrossAmount": 0.085, "StripeAmount": 0.085, "StripeFreq": 1 / 3.5} if name in ("djfieldgrass", "djfieldin") else over
         mi = instance(("gj" + name[2:]) if PARK == "Gwangju" else name, base_world, linear(rgb), kind, **{"Specular": 0.15, "MacroAmount": 0.20, "FarAmount": 0.10, "MidAmount": 0.12, **over})
         if kind == "grass":
             mel.set_material_instance_vector_parameter_value(mi, "Warm", unreal.LinearColor(1.18, 1.05, 0.82, 1))
             mel.set_material_instance_scalar_parameter_value(mi, "PatchAmount", 0.7)
-            mel.set_material_instance_vector_parameter_value(mi, "StripeWay", unreal.LinearColor(0, 1, 0, 0))
+            mel.set_material_instance_vector_parameter_value(mi, "StripeWay", unreal.LinearColor(0.7071, 0.7071, 0, 0) if PARK == "Gwangju" else unreal.LinearColor(0, 1, 0, 0))
             mel.update_material_instance(mi)
             lib.save_loaded_asset(mi)
 
@@ -790,7 +854,9 @@ def daejeon_material(key, color):
     if dk == "djroomb":    # 유리 너머 안쪽 벽
         return instance(key, base_mesh, color, "paint", Glow=0.2, Roughness=0.8, MacroAmount=0.05, DetailAmount=0.2)
     if dk in ("djgrassa", "djgrassb", "djtrack", "djdrag", "djdry", "djwet", "djrake", "djtrackb", "djpath"):
-        mi = instance(key, base_world, color, OF.get(key, OF.get(dk, "paint")), **({"DetailAmount": 1.5, "BumpAmount": 1.4} if dk.startswith("djgrass") else {}), **ground)
+        mi = instance(key, base_world, color, OF.get(key, OF.get(dk, "paint")), **({"DetailAmount": 1.5, "BumpAmount": 1.4} if dk.startswith("djgrass") else {}), **({"StripeAmount": 0.085, "CrossAmount": 0.085, "StripeFreq": 1 / 3.5} if key == "gjgrassa" else {}), **ground)
+        if key == "gjgrassa":   # [사진 2026-10-11] 파울 라인과 나란히 깎은 3.5m 마름모 무늬
+            mel.set_material_instance_vector_parameter_value(mi, "StripeWay", unreal.LinearColor(0.7071, 0.7071, 0, 0))
         if dk.startswith("djgrass"):
             mel.set_material_instance_vector_parameter_value(mi, "Warm", unreal.LinearColor(1.12, 1.03, 0.82, 1))
             mel.set_material_instance_scalar_parameter_value(mi, "PatchAmount", 1.3)
@@ -937,7 +1003,9 @@ def daegu_material(key, color):
 
 def sajik_material(key, color):
     """사직야구장에만 있는 표면. 값이 따로 없으면 종류의 기본값"""
-    if key == "sajlogo":   # 잔디에 칠한 페인트
+    if key == "sajads":   # 광고 그림
+        return ads
+    if key in ("sajlogo", "sajpaint"):   # 잔디에 칠한 페인트
         return instance(key, base_world, color, "grass", Specular=0.15, MacroAmount=0.12, FarAmount=0.2, MidAmount=0.10, DetailAmount=0.7)
     if key.startswith("sajleaf"):
         return instance(key, leafy, color)
@@ -948,6 +1016,8 @@ def sajik_material(key, color):
     if key == "sajworn":   # 마운드 둘레의 닳은 잔디
         return instance(key, base_world, color, "grass", Specular=0.15, MacroAmount=0.3, FarAmount=0.3, MidAmount=0.4, DetailAmount=1.0)
     extra = {}
+    if key in ("sajsign", "sajclock", "sajbeacon", "sajroom"):   # [2026-10-07 사진] 밤에 불이 들어오는 전광판 위 글자와 시계
+        extra.update(Glow={"sajsign": 0.55, "sajclock": 0.9, "sajroom": 0.5}.get(key, 3.0), MacroAmount=0.0, DetailAmount=0.1)
     if key in ("sajpool", "sajgym", "sajgymroof", "sajshell", "sajseam"):   # 큰 지붕과 벽: 하늘이 거울처럼 비치지 않는다
         extra.update(Metallic=0.0, Specular=0.2, Roughness=0.75, MacroAmount=0.12)
     if key in ("sajasphalt", "sajcity", "sajwood", "sajfar", "sajclay"):
@@ -985,10 +1055,27 @@ def changwon_material(key, color):
     return instance(key, base_mesh, color, OF.get(key, "paint"), **extra)
 
 
+NIGHT_GLOW = dict(nlwarm=0.85, nlsoft=0.42, nlcool=0.75, nlshop=1.1, nlred=10.0, nlsodium=110.0, nlwhite=80.0, nlpool=0.30, nlrim=0.14, nlpole=0.0)
+NIGHT_COLORS = "nwinw nwiny nwinc nstreet npoola npoolb npoolc nhead ntail ngate nred".split()
+OF.update(dict.fromkeys(NIGHT_COLORS, "paint"), nsteel="metal")
+
+
 def slot_material(slot):
     key, rgb = re.match(r"(.+)_([0-9A-F]{6})(?:_\d+)?$", slot).groups()
+    if key in NIGHT_COLORS:  # 발광 세기는 밤에 LightCity에서 설정
+        return instance(key, base_mesh, linear(rgb), OF[key], Specular=0.0, DetailAmount=0.0,
+                        MacroAmount=0.0, FarAmount=0.0, BumpAmount=0.0)
+    if key in ("parkads", "parkglow", "parkflags"):
+        return FACADES[key]
+    if PARK == "Jamsil" and key.startswith("jn") and "X" in key:
+        key = key.split("X",1)[1]
+    if PARK == "Jamsil" and key in ("jsads","jsgrassad","jsflag","jsky"):
+        return FACADES[key]
     if re.match("lan(?!e$)", key):
         return landers_material(key, linear(rgb))
+    if key.startswith("nl"):   # 구장 밖 밤 불빛 (nightlights.py). 밤에만 불러오는 모형이라 밝기를 여기서 정한다
+        glow = NIGHT_GLOW.get(key, 1.5)
+        return instance(key, base_mesh, linear(rgb), "paint", Glow=glow, Specular=0.05, Roughness=0.9, MacroAmount=0.0, FarAmount=0.0, DetailAmount=0.0, BumpAmount=0.0)
     if key.startswith("saj"):
         return sajik_material(key, linear(rgb))
     if key.startswith("cw"):

@@ -700,6 +700,11 @@ FVector2D FKbuReplay::RunnerPos(const FRunner& R, double T, double BoxX)
 	return Base(R.To);
 }
 
+std::optional<FVector> FKbuReplay::PlateSpot() const
+{
+	return Scene && Scene->Kind == EScene::Pitch && Scene->Pitch ? std::optional<FVector>(ToVec(Scene->Pitch->At(Scene->Pitch->FlightSec()))) : std::nullopt;
+}
+
 FVector FKbuReplay::BallAt(double T) const
 {
 	const FVector Mound = InHand(Picture.Fielders[0].Pos);

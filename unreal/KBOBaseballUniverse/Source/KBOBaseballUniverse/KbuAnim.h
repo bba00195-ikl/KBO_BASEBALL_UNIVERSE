@@ -24,6 +24,24 @@ struct FKbuPose
 	FVector BatDir = FVector(0, 0, 1);
 	double Tilt = 0.0; // 온몸을 발을 축으로 기울임 (도). + 앞으로 엎드림, - 뒤로 누움
 
+	// 온몸 자세 (투구): Form 이 0 보다 크면 관절 자리와 몸 방향을 그대로 따라간다. 회전은 똑바로 선 자세에서 돌린 만큼
+	double Form = 0.0;
+	FVector Root = FVector::ZeroVector; // 두 엉덩관절의 가운데
+	FVector Shoulder[2] = {FVector::ZeroVector, FVector::ZeroVector};
+	FVector Elbow[2] = {FVector::ZeroVector, FVector::ZeroVector};
+	FVector Knee[2] = {FVector::ZeroVector, FVector::ZeroVector};
+	FVector Ankle[2] = {FVector::ZeroVector, FVector::ZeroVector};
+	FVector Spine = FVector::UpVector; // 엉덩이에서 목으로 가는 방향
+	double FingerSpread = 0.0; // 검지와 중지의 벌림각(도)
+	int32 Held = -1;                   // 공을 쥔 손 (0 오른손, 1 왼손)
+	double Joined = 0.0;               // 공 쥔 손을 글러브 안에 넣은 정도
+	FVector HandAim[2] = {FVector::ZeroVector, FVector::ZeroVector}; // 입힌 선수 모형(KbuHero)의 손끝이 향하는 쪽과 손바닥이 향하는 쪽
+	FVector HandFace[2] = {FVector::ZeroVector, FVector::ZeroVector};
+	FQuat Hip = FQuat::Identity, Chest = FQuat::Identity, Look = FQuat::Identity;
+	FQuat Sole[2] = {FQuat::Identity, FQuat::Identity};
+	FVector Grip(int32 H) const { return Hand[H] + (Form > 0.0 ? (Hand[H] - Elbow[H]).GetSafeNormal() * 10.0 : FVector(0, 6, 0)); } // 손에 든 공 자리
+
+	static double PitchKey(int32 I); // 표에 적힌 시각 (화면 확인용)
 	static FKbuPose Mix(const FKbuPose& A, const FKbuPose& B, double K);
 
 	// PitchClock: 공을 놓은 뒤 시간(초), 놓기 전은 음수. Release: 선수 기준 놓는 위치

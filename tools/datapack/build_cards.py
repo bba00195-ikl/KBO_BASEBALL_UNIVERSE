@@ -485,7 +485,7 @@ def symbol_file(team_id, year):
     """카드 왼쪽 아래 모자 심볼 (data/cards/teams/<폴더>/<시작>_<끝>.png, 이 컴퓨터에만 둠)."""
     folder = team_id.split(":", 1)[1]
     root = ROOT / "data" / "cards" / "teams" / folder
-    alt = Path(r"C:\KBO_BASEBALL_UNIVERSE\out\card_assets\teams") / folder
+    alt = ROOT / "out" / "card_assets" / "teams" / folder
     names = []
     for d in (root, alt):
         if d.is_dir():

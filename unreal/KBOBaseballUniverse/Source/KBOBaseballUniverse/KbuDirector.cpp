@@ -26,12 +26,15 @@
 #include "Misc/App.h"
 #include "Misc/Paths.h"
 #include "Fonts/CompositeFont.h"
+#include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
+#include "Engine/GameViewportClient.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Kismet/GameplayStatics.h"
 #include "KbuEffects.h"
 #include "KbuHero.h"
+#include "KbuResolution.h"
 #include "KbuSession.h"
 #include "KbuSound.h"
 #include "KbuStadium.h"
@@ -622,10 +625,7 @@ void AKbuDirector::BeginPlay()
 	FParse::Value(Cmd, TEXT("KbuBot="), BotGames);
 	FParse::Value(Cmd, TEXT("KbuFeet="), FeetLeft);
 	auto* Session = GetGameInstance()->GetSubsystem<UKbuSession>();
-	if (Shots.IsEmpty())
-	{
-		Session->ApplyQuality(); // 화면 확인(소프트웨어 렌더러) 때는 건드리지 않는다
-	}
+	FitResolution();
 	uint64 Seed = FPlatformTime::Cycles64() % 1000000 + 1;
 	uint32 Away = 0;
 	uint32 Home = 1;
@@ -788,6 +788,23 @@ void AKbuDirector::TakeShots(float DeltaSeconds)
 		}
 		else FScreenshotRequest::RequestScreenshot(ShotDir / FString::Printf(TEXT("shot_%02d.png"), ShotsTaken + 1), !FParse::Param(FCommandLine::Get(), TEXT("KbuNoUi")), false);
 		++ShotsTaken;
+		// 화면 확인용: -KbuShotCmds="명령;명령|명령" 은 사진 사이사이에 콘솔 명령을 실행한다 (효과를 하나씩 꺼서 원인 찾기)
+		if (FString Line; FParse::Value(FCommandLine::Get(), TEXT("KbuShotCmds="), Line, false))
+		{
+			TArray<FString> Steps;
+			Line.ParseIntoArray(Steps, TEXT("|"), false);
+			ShotCmds = Steps.IsValidIndex(ShotsTaken - 1) ? Steps[ShotsTaken - 1] : FString();
+		}
+	}
+	else if (!ShotCmds.IsEmpty()) // 사진이 찍힌 다음 화면부터
+	{
+		TArray<FString> Each;
+		ShotCmds.ParseIntoArray(Each, TEXT(";"));
+		for (const FString& One : Each)
+		{
+			GEngine->Exec(GetWorld(), *One);
+		}
+		ShotCmds.Reset();
 	}
 	else if (!Shots.IsEmpty() && ShotsTaken == Shots.Num() && Clock > Shots.Last() + (PitchFilm() ? 0.1f : 1.0f))
 	{
@@ -2989,9 +3006,36 @@ void AKbuDirector::LightPlayers()
 	});
 }
 
+// 창 크기가 바뀔 때마다 화면 비율을 다시 맞춘다 (KbuResolution.h)
+void AKbuDirector::FitResolution()
+{
+	FVector2D Size = FVector2D::ZeroVector;
+	if (GEngine && GEngine->GameViewport)
+	{
+		GEngine->GameViewport->GetViewportSize(Size);
+	}
+	const FIntPoint Window(Size.X, Size.Y);
+	if (Window == FitWindow)
+	{
+		return;
+	}
+	FitWindow = Window;
+	if (Shots.IsEmpty())
+	{
+		GetGameInstance()->GetSubsystem<UKbuSession>()->ApplyQuality();
+	}
+	else if (IConsoleVariable* Percent = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"))) // 화면 확인(소프트웨어 렌더러) 때는 비율만 맞춘다
+	{
+		const float Fit = KbuFitPercent(Window, Percent->GetFloat() > 0.0f ? Percent->GetFloat() : 100.0f);
+		Percent->Set(Fit, ECVF_SetByConsole);
+		UE_LOG(LogKbuDirector, Display, TEXT("화면 비율 %.3f%% (창 %dx%d)"), Fit, Window.X, Window.Y);
+	}
+}
+
 void AKbuDirector::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	FitResolution();
 	// 촬영 전용. 같은 투구 시각에 여덟 방향을 담고 난 뒤에만 세션을 진행한다.
 	if (OrbitHold > 0)
 	{

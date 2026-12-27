@@ -183,6 +183,9 @@ private:
 	FString ShotDir;
 	float Clock = 0.0f;
 	int32 ShotsTaken = 0;
+	FString ShotCmds;
+	FIntPoint FitWindow = FIntPoint::ZeroValue; // 화면 비율을 맞춘 창 크기
+	void FitResolution();
 	int32 OrbitHold = 0;
 	int32 Weeks = 0;
 	int32 BotGames = 0; // 남은 자동 점검 경기

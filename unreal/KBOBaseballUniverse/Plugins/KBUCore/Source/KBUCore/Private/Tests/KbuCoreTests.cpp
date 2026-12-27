@@ -4,6 +4,7 @@
 #include "KbuPractice.h"
 #include "KbuMatch.h"
 #include "KbuOdds.h"
+#include "KbuResolution.h"
 
 #include "HAL/PlatformProcess.h"
 #include "Misc/AutomationTest.h"
@@ -1394,6 +1395,23 @@ bool FKbuFranchiseTest::RunTest(const FString&)
 	// 경기 화면 도중에 닫아도 멈추지 않는다
 	TestTrue(TEXT("진행 시작"), Again->Advance(EKbuAdvance::Week));
 	FPlatformProcess::Sleep(0.5f);
+	return true;
+}
+
+// 그리는 크기가 8의 배수여야 화면 가장자리에 색 네모가 생기지 않는다
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKbuResolutionTest, "KBU.Resolution", Flags)
+bool FKbuResolutionTest::RunTest(const FString&)
+{
+	for (const FIntPoint Window : {FIntPoint(1280, 720), FIntPoint(1366, 768), FIntPoint(1600, 900), FIntPoint(1680, 1050), FIntPoint(1920, 1080), FIntPoint(1920, 1200), FIntPoint(2560, 1080), FIntPoint(2560, 1440), FIntPoint(3440, 1440), FIntPoint(3840, 2160), FIntPoint(1917, 1017)})
+	{
+		for (const float Percent : {50.0f, 60.0f, 75.0f, 100.0f})
+		{
+			const float Fit = KbuFitPercent(Window, Percent);
+			TestTrue(*FString::Printf(TEXT("%dx%d %.0f%% -> %.3f%%"), Window.X, Window.Y, Percent, Fit), KbuFitsBuffer(Window, Fit));
+			TestTrue(TEXT("비율이 크게 달라지지 않는다"), FMath::Abs(Fit - Percent) <= Percent * 0.15f);
+		}
+	}
+	TestEqual(TEXT("이미 맞으면 그대로"), KbuFitPercent(FIntPoint(1920, 1080), 100.0f), 100.0f);
 	return true;
 }
 

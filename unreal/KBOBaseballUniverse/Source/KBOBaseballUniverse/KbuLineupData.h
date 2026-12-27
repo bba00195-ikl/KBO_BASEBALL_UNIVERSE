@@ -16,7 +16,6 @@ const FSlateBrush* Art(const FString& File); // data/ui/board 의 그림. 없으
 const TCHAR* PositionWord(Position P);
 FString Rate(double V);
 const FSlateBrush* Logo(const kbu::data::LoadedPack& Pack, kbu::TeamId T);
-const FSlateBrush* Face(const std::string& SourceId);
 int32 BackNumber(const std::string& SourceId);
 TArray<FString> Crew(uint32 Game);
 FString English(const kbu::data::LoadedPack& Pack, kbu::TeamId T);

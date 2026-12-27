@@ -119,12 +119,6 @@ const FSlateBrush* Logo(const kbu::data::LoadedPack& Pack, kbu::TeamId T)
 	return Kept->DrawAs == ESlateBrushDrawType::Image ? Kept.Get() : nullptr;
 }
 
-// 전광판에는 선수 사진을 넣지 않는다 (사용자 지시 2026-12-27). 판마다 사진이 없을 때의 모습(구단 로고, 빈 배경)으로 그린다
-const FSlateBrush* Face(const std::string&)
-{
-	return nullptr;
-}
-
 // 등번호 (data/ui/board/numbers.json, KBO 선수 페이지에서 모음). 없으면 -1
 int32 BackNumber(const std::string& SourceId)
 {

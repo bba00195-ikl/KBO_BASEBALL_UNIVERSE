@@ -1056,10 +1056,15 @@ def changwon_material(key, color):
 
 
 NIGHT_GLOW = dict(nlwarm=0.85, nlsoft=0.42, nlcool=0.75, nlshop=1.1, nlred=10.0, nlsodium=110.0, nlwhite=80.0, nlpool=0.30, nlrim=0.14, nlpole=0.0)
+NIGHT_COLORS = "nwinw nwiny nwinc nstreet npoola npoolb npoolc nhead ntail ngate nred".split()
+OF.update(dict.fromkeys(NIGHT_COLORS, "paint"), nsteel="metal")
 
 
 def slot_material(slot):
     key, rgb = re.match(r"(.+)_([0-9A-F]{6})(?:_\d+)?$", slot).groups()
+    if key in NIGHT_COLORS:  # 발광 세기는 밤에 LightCity에서 설정
+        return instance(key, base_mesh, linear(rgb), OF[key], Specular=0.0, DetailAmount=0.0,
+                        MacroAmount=0.0, FarAmount=0.0, BumpAmount=0.0)
     if key in ("parkads", "parkglow", "parkflags"):
         return FACADES[key]
     if PARK == "Jamsil" and key.startswith("jn") and "X" in key:

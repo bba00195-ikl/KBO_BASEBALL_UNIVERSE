@@ -16,6 +16,8 @@ import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit  # noqa: E402
+import ads  # noqa: E402
+import night
 from kit import Mesh  # noqa: E402
 
 REPO, OUT, *REST = sys.argv[sys.argv.index("--") + 1:]
@@ -66,6 +68,7 @@ def fence_at(deg, off=0.0):
 outfield = [fence_at(-45 + 90 * i / 96) for i in range(97)]
 shell, field, city = Mesh("SM_NewJamsil_Shell"), Mesh("SM_NewJamsil_Field"), Mesh("SM_NewJamsil_City")
 runs, seat_count = [], {}
+art = ads.Ads("NewJamsil")
 
 
 def mix(a, b, f):
@@ -376,7 +379,21 @@ for s in (1, -1):
     dug = lambda u, o, z: (g0[0] + gx * u + nx * (o + 1.6), g0[1] + gy * u + ny * (o + 1.6), z)      # 담장이 곡선이라 1.6m 물린다
     shell.box(dug(c, 3.35, 2.75), (glen - 0.6, 6.2, 0.20), gyaw, "steel")
     shell.box(dug(c, 0.25, 2.30), (glen - 0.6, 0.16, 0.80), gyaw, "sign")
-    shell.text("1루 더그아웃" if s > 0 else "3루 더그아웃", dug(c, 0.14, 2.30), inward, 0.48, "olymark")
+    if not art:
+        shell.text("1루 더그아웃" if s > 0 else "3루 더그아웃", dug(c, 0.14, 2.30), inward, 0.48, "olymark")
+    else:
+        # 홈에서 폴 방향으로 지붕 띠, 앞 난간, 안쪽 배경판을 놓는다.
+        upper = (100,113,108,109,110,111,112) if s > 0 else (100,115,101,102,103,104)
+        step = (glen-.7)/len(upper)
+        for i, tile in enumerate(upper):
+            art.panel(shell, str(tile), dug(glen-.35-step*(i+.5), .14, 2.30), inward, .77, step-.03)
+        shell.box(dug(c, .27, 1.45), (glen-.8,.12,.19), gyaw, "pad")
+        for i in range(28):
+            art.panel(shell, "114", dug(c+(i-13.5)*.65,.19,1.45), inward,.14)
+        for row in range(5):
+            for i in range(16):
+                key = (68,69,72 if s>0 else 70,73 if s>0 else 71)[2*(row%2)+i%2]
+                art.panel(shell, str(key), dug(c+s*(i-7.5),5.87,2.43-.28*row), inward,.28)
     shell.box(dug(c, 6.0, 1.3), (glen - 0.6, 0.2, 2.6), gyaw, "pad")
     shell.box(dug(c, 3.1, 0.06), (glen - 0.6, 6.0, 0.08), gyaw, "concrete")
     for u in (0.4, glen - 0.4):
@@ -496,8 +513,42 @@ for p, q in zip(pads, pads[1:]):
         shell.beam((*c(e, 0.012), 0.04), (*c(e, 0.012), 1.10), 0.03, "olyclub")
     shell.box((*c(0.5, -0.12), 1.19), (0.44, n + 0.06, 0.09), a, "olydesk")
     shell.box((*c(0.5, 0.012), 1.03), (0.02, n, 0.035), a, "olypipe")
-    for e, word in ((0.28, "KBO LEAGUE"), (0.72, "JAMSIL")):
-        shell.text(word, (*c(e, 0.03), 0.56), a, 0.58, "olymark")
+    if not art:
+        for e, word in ((0.28, "KBO LEAGUE"), (0.72, "JAMSIL")):
+            shell.text(word, (*c(e, 0.03), 0.56), a, 0.58, "olymark")
+
+
+def strip(points, start, end, offset=.08):
+    """담장 꼭짓점을 유지한 채 구간을 자르고 그라운드 쪽으로 당긴다."""
+    result, at_m = [], 0
+    for a,b in zip(points, points[1:]):
+        length = math.dist(a,b)
+        if at_m < end and at_m+length > start:
+            for u in ([max(start-at_m,0)] if not result else []) + [min(end-at_m,length)]:
+                x,y = (v+(w-v)*u/length for v,w in zip(a,b))
+                k = 1-offset/math.hypot(x,y)
+                result.append((x*k,y*k))
+        at_m += length
+    return result
+
+
+if art:
+    # 포수 뒤는 중계 카메라에서 볼 때 왼쪽이 1루다.
+    back = pads[::-1]
+    mid = sum(map(math.dist, back, back[1:]))/2
+    for i, tile in enumerate(("123","124","123")):
+        a = mid + (i-1)*4.2
+        art.wall(shell, tile, strip(back,a-2.03,a+2.03), .08,1.0)
+    # 3루 더그아웃 아래와 양쪽 폴 바깥
+    third = [(x,-y) for x,y in FOUL_WALL[2:5]]
+    scale = sum(map(math.dist,third,third[1:]))/24.6
+    edges = (0,3.25,6.9,10,13.1,18.4,24.6)
+    for a,b,tile in zip(edges,edges[1:],(48,39,105,105,106,107)):
+        art.wall(shell,str(tile),strip(third,a*scale+.02,b*scale-.02)[::-1],.09,1.09)
+    art.wall(shell,"119",strip(side,.2,10),.10,1.5)
+    left = [(x,-y) for x,y in side]
+    for a,b,key in ((.2,14.4,"53"),(14.5,19.05,"54")):
+        art.wall(shell,key,strip(left,a,b)[::-1],.10,1.5)
 
 net = [(52.0, 60.8)] + FOUL_WALL                                      # 보호 그물 [어림]
 net += [(x, -y) for x, y in net[-2::-1]]
@@ -529,18 +580,32 @@ for s in (1, -1):                                                    # 외야특
             runs.append(((*pts[0], z), (*pts[1], z), 8, 100))
             seat_count["외야특별석"] = seat_count.get("외야특별석", 0) + 8
 
-BX, BOARD_W, BOARD_H, BOARD_Z = 139.0, 20.0, 7.32, 5.4                # [사진] 자리와 너비. 아래 끝 높이는 조립 중이라 어림
-shell.box((BX + 0.9, 0, BOARD_Z + BOARD_H / 2 + 0.7), (1.4, BOARD_W + 0.9, BOARD_H + 2.4), 0, "black")
-shell.box((BX + 0.16, 0, BOARD_Z + BOARD_H + 0.95), (0.10, BOARD_W, 1.3), 0, "sign")
-shell.text("잠실야구장  JAMSIL", (BX + 0.08, 0, BOARD_Z + BOARD_H + 0.95), math.pi, 0.9, "olymark")
-for y in (-9.0, -3.0, 3.0, 9.0):
-    shell.beam((BX + 0.9, y, 0), (BX + 0.9, y, BOARD_Z), 0.32, "dark")
-    shell.beam((BX + 3.6, y, 0), (BX + 3.6, y, BOARD_Z + BOARD_H), 0.32, "dark")
-    for k in range(4):
-        shell.beam((BX + (1.6 if k % 2 else 3.6), y, 3.1 * k), (BX + (3.6 if k % 2 else 1.6), y, 3.1 * (k + 1)), 0.12, "dark")
+BX, BOARD_W, BOARD_H, BOARD_Z = 139.6, 31.2, 9.9, 13.3                 # [사용자 지정] 기존 잠실야구장의 전광판을 크기와 자리까지 그대로 옮긴다 (jamsil.py 의 XB)
+shell.box((BX + 1.3, 0, BOARD_Z + BOARD_H / 2 + 0.9), (2.2, 34.4, BOARD_H + 4.0), 0, "black")
+shell.box((BX + 3.6, 0, 18.05), (2.4, 35.2, 17.5), 0, "white")         # 뒤의 흰 상자와 옥상
+shell.box((BX + 2.0, 0, 27.0), (5.6, 35.2, 0.4), 0, "concrete")
+for k in range(33):
+    shell.box((BX + 4.86, -17.28 + 1.08 * k, 18.0), (0.16, 0.22, 17.2), 0, "white")
+for z in (9.5, 26.6):
+    shell.box((BX + 4.88, 0, z), (0.22, 35.4, 0.3), 0, "white")
+for k in range(13):
+    shell.beam((BX + 4.6, -17.4 + 2.9 * k, 27.2), (BX + 4.6, -17.4 + 2.9 * k, 28.3), 0.06, "steel")
+shell.beam((BX + 4.6, -17.4, 28.3), (BX + 4.6, 17.4, 28.3), 0.06, "steel")
+shell.box((BX + 0.2, 0, 28.125), (0.55, 4.6, 1.85), 0, "black")        # 옥상 앞쪽의 시계
+shell.text("18:30", (BX - 0.12, 0, 28.125), math.pi, 1.3, "olymark")
+shell.box((BX + 0.9, 0, 9.45), (2.4, 34.4, 5.5), 0, "black")           # 화면 아래 판
+for s in (1, -1):
+    shell.box((BX + 1.2, 17.5 * s, 16.85), (2.6, 0.5, 20.1), 0, "white")
+shell.box((BX + 1.6, 0, 3.4), (3.0, 34.0, 6.8), 0, "white")
+if art:
+    art.panel(shell, "55", (BX - 0.08, 15.1, 12.65), math.pi, 0.67, 2.6)
+    art.panel(shell, "59", (BX - 0.36, 0, 10.32), math.pi, 3.58, 33.9)
+else:
+    shell.box((BX + 0.10, 0, 24.85), (0.25, 34.6, 2.1), 0, "sign")
+    shell.text("잠실야구장  JAMSIL", (BX - 0.06, 0, 24.85), math.pi, 1.45, "olymark")
 for s in (1, -1):                                                    # [사진] 양옆 약 22m 철골. 완성된 모습은 공개되지 않아 낮은 광고 틀로 둔다
-    y0, y1 = s * (BOARD_W / 2 + 1.0), s * (BOARD_W / 2 + 22.5)
-    slant = lambda y: BX + 0.6 - 0.10 * (abs(y) - BOARD_W / 2)
+    y0, y1 = s * 18.4, s * 31.6
+    slant = lambda y: BX + 0.6 - 0.10 * (abs(y) - 17.5)
     for z in (4.6, 7.8):
         shell.beam((slant(y0), y0, z), (slant(y1), y1, z), 0.20, "dark")
     for k in range(9):
@@ -549,80 +614,23 @@ for s in (1, -1):                                                    # [사진] 
         if k < 8:
             yb = y0 + (y1 - y0) * (k + 1) / 8
             shell.beam((slant(y), y, 4.6 if k % 2 else 7.8), (slant(yb), yb, 7.8 if k % 2 else 4.6), 0.10, "dark")
-    for k, word in enumerate(("2027 KBO", "SEOUL", "프로야구")):
-        y, tilt = y0 + (y1 - y0) * (k + 0.5) / 3, math.atan(0.10) * s
-        shell.box((slant(y) - 0.2, y, 6.2), (0.10, 6.6, 2.6), tilt, ("sign", "olyfence", "olyroof")[k])
-        shell.text(word, (slant(y) - 0.36, y, 6.2), math.pi + tilt, 1.15, "olymark")
+    if art:
+        for k in range(2):
+            y = s*25 + (k-.5)*6.25
+            tilt = math.atan(.10)*s
+            shell.box((slant(y)-.25,y,8.1),(.22,6.28,9.14),tilt,"black")
+            art.panel(shell,str((-4 if s<0 else -2)+k),(slant(y)-.40,y,8.1),math.pi+tilt,9,6.24)
+    else:
+        for k, word in enumerate(("2027 KBO", "SEOUL", "프로야구")):
+            y, tilt = y0 + (y1 - y0) * (k + 0.5) / 3, math.atan(0.10) * s
+            shell.box((slant(y) - 0.2, y, 6.2), (0.10, 4.2, 2.6), tilt, ("sign", "olyfence", "olyroof")[k])
+            shell.text(word, (slant(y) - 0.36, y, 6.2), math.pi + tilt, 0.8, "olymark")
 
-FLAG_W, FLAG_H, FLAG_Z = 5.4, 3.6, 16.6                               # 전광판 위 깃발 (사용자 지정: 홈에서 볼 때 왼쪽 LG, 가운데 태극기, 오른쪽 두산). 크기는 어림. 천은 그림자를 만들지 않는 Field 모형에 넣는다 (접힌 자리에 검은 줄이 생긴다)
-
-
-def paint_logo(name, inks):
-    """흰 깃발 가운데에 구단 로고. 그림은 inks 색만 쓴 평면 그림이다"""
-    import numpy as np
-    im = bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), name))
-    w, h = im.size
-    a = np.array(im.pixels[:], dtype=np.float32).reshape(h, w, im.channels)[::-1, :, :3]
-    table = np.array([[int(c[i:i + 2], 16) / 255 for i in (0, 2, 4)] for c in inks])
-    logo = ((a[:, :, None, :] - table) ** 2).sum(3).argmin(2)
-    rows, cols = 180, 270
-    out = np.zeros((rows, cols), int)
-    k = max(h / (rows * 0.84), w / (cols * 0.84))                     # 깃발 크기의 84 % 안에 넣는다
-    hh, ww = int(h / k), int(w / k)
-    r0, c0 = (rows - hh) // 2, (cols - ww) // 2
-    out[r0:r0 + hh, c0:c0 + ww] = logo[((np.arange(hh) + 0.5) * k).astype(int)][:, ((np.arange(ww) + 0.5) * k).astype(int)]
-    return out, inks
-
-
-def paint_korea():
-    """태극기. 국기법 시행령의 비율대로: 지름은 세로의 절반, 괘는 대각선 위"""
-    import numpy as np
-    rows, cols = 180, 270
-    y, x = np.mgrid[0:rows, 0:cols]
-    x, y = (x + 0.5) / 90 - 1.5, 1.0 - (y + 0.5) / 90               # 세로 2, 가로 3, 위가 +y
-    out = np.zeros((rows, cols), int)
-    t = math.atan2(2, 3)
-    u, v = x * math.cos(t) - y * math.sin(t), x * math.sin(t) + y * math.cos(t)   # u: 왼쪽 위에서 오른쪽 아래로
-    red = ((v > 0) | (np.hypot(u + 0.25, v) < 0.25)) & ~(np.hypot(u - 0.25, v) < 0.25)
-    disc = np.hypot(x, y) < 0.5
-    out[disc & red], out[disc & ~red] = 1, 2
-    for sx, sy, bars in ((-1, 1, (1, 1, 1)), (1, 1, (0, 1, 0)), (-1, -1, (1, 0, 1)), (1, -1, (0, 0, 0))):   # 건, 감, 리, 곤 (가운데에서 바깥으로)
-        p, q = x * sx * math.cos(t) + y * sy * math.sin(t), -x * sx * math.sin(t) + y * sy * math.cos(t)
-        for k, whole in enumerate(bars):
-            bar = (np.abs(p - (0.75 + 1 / 24 + k / 8)) < 1 / 24) & (np.abs(q) < 0.25)
-            out[bar & (bool(whole) | (np.abs(q) > 1 / 48))] = 3
-    return out, ("FFFFFF", "CD2E3A", "0047A0", "111111")
-
-
-for n, (cy, (art, inks)) in enumerate(((-6.8, paint_logo("flag_lg.png", ("FFFFFF", "C10D40", "221F20", "6D6E71"))), (0.0, paint_korea()), (6.8, paint_logo("flag_doosan.png", ("FFFFFF", "E42630", "1A1D2F"))))):
-    rows, cols = art.shape
-    px, py = BX + 1.0, cy - FLAG_W / 2                                # 깃대는 홈에서 볼 때 깃발 왼쪽
-    shell.beam((px, py - 0.12, BOARD_Z + BOARD_H), (px, py - 0.12, FLAG_Z + FLAG_H + 0.35), 0.16, "olytruss")
-    shell.box((px, py - 0.12, FLAG_Z + FLAG_H + 0.45), (0.30, 0.30, 0.30), 0, "olypipe")
-    def node(c, r):
-        e = c / cols                                                  # 깃대에서 멀수록 크게 물결친다
-        return (px + 0.34 * e ** 0.7 * math.sin(7.5 * e + 0.5 * r / rows + 1.1 * n), py + FLAG_W * e, FLAG_Z + FLAG_H * (1 - r / rows) - 0.16 * e * e)
-
-    def cloth(c, r, c0, lift=0.0):
-        x, y, z = (u + (v - u) * (c - c0) / 15 for u, v in zip(node(c0, r), node(c0 + 15, r)))   # 15칸마다만 꺾는다
-        return x + lift, y, z
-
-    for i, ink in enumerate(inks):
-        kit.COL[f"olyflag{n}{i}"] = ink
-    for r in range(rows):
-        line = art[r]
-        cut = sorted({0, cols, *range(0, cols, 15), *(c + 1 for c in range(cols - 1) if line[c] != line[c + 1])})
-        for c0, c1 in zip(cut, cut[1:]):
-            g = c0 // 15 * 15
-            e1 = c1 + 0.8 if c1 < cols and line[c1] == line[c0] else c1   # 같은 색이 이어지면 접힌 자리를 조금 겹쳐 틈을 없앤다
-            for o in (-0.015, 0.015):                                 # 앞면과 뒷면
-                q = [cloth(e1, r, g, o), cloth(c0, r, g, o), cloth(c0, r + 1, g, o), cloth(e1, r + 1, g, o)]
-                field.quad(*(q if o > 0 else q[::-1]), f"olyflag{n}{line[c0]}")
-    for r in range(0, rows, 15):                                      # 두 면 사이의 흰 천
-        for g in range(0, cols, 15):
-            q = [cloth(g + 15, r, g), cloth(g, r, g), cloth(g, r + 15, g), cloth(g + 15, r + 15, g)]   # both 는 면마다 띄워 접힌 자리가 벌어진다
-            field.quad(*q, f"olyflag{n}0")
-            field.quad(*q[::-1], f"olyflag{n}0")
+# 홈에서 왼쪽부터 3루 구단기, 태극기, 1루 구단기. 깃대 밑을 전광판 윗면에 고정한다.
+ads.flags(shell, field, "NewJamsil", OUT,
+          [((BX+1.35, y-1.2, 27.18), 7.57 if kind == "korea" else 5.87, kind, color)
+           for y,kind,color in ((-13.3,0,"C10D40"),(0,"korea","FFFFFF"),(13.3,1,"111933"))],
+          width=2.4, metal="olytruss")
 
 FX, FY = 141.0, -39.0                                                # [사진] 성화대: 계단 받침, 흰 기둥, 접시
 ball = lambda t, r, z: (FX + r * math.cos(t), FY + r * math.sin(t), z)
@@ -643,13 +651,29 @@ for e in (1, -1):                                                    # 남쪽과
     for s in (1, -1):
         shell.box((ox(7.0), s * (OLD_Y + 0.2), 22.5), (14.0, 0.4, 17.0), 0, "white")
 
-for i in range(13):                                                  # 담장 글자 (실제 광고 대신)
-    j = min(range(96), key=lambda j: abs(-45 + 90 * (j + 0.5) / 96 - (-39 + 6.5 * i)))
-    (x0, y0), (x1, y1) = outfield[j], outfield[j + 1]
-    n = math.atan2(-(x1 - x0), y1 - y0)
-    n = n if math.cos(n) * -x0 + math.sin(n) * -y0 > 0 else n + math.pi
-    word = ("잠실", "2027 KBO", "SEOUL", "프로야구", "JAMSIL", "홈런")[i % 6]
-    shell.text(word, ((x0 + x1) / 2 + math.cos(n) * 0.15, (y0 + y1) / 2 + math.sin(n) * 0.15, WALL_H * 0.55), n, 1.5, "olymark")
+if art:
+    length = sum(map(math.dist,outfield,outfield[1:]))
+    step = (length/2-22)/10
+    for i in range(20):
+        a = 3.4+i*step+(37.2 if i>=10 else 0)
+        art.wall(shell,str(i),strip(outfield,a+.24,a+step-.24,.13),.12,WALL_H-.12)
+    # 외야특별석 뒤쪽 난간 위 띠
+    for begin,end,first,count in ((-41.5,-9.5,27,9),(9.5,41.5,22,5)):
+        for i in range(count):
+            angles = [begin+(end-begin)*(i+k/12)/count for k in range(13)]
+            path = [fence_at(d,4.26) for d in angles]  # 난간 윗단보다 앞에 둔다
+            art.wall(shell,str(first+i),path,WALL_H+.8,WALL_H+2.27)
+            for a,b in zip(angles,angles[1:]):
+                p,q = fence_at(a,4.5),fence_at(b,4.5)
+                shell.quad((*p,WALL_H+.8),(*q,WALL_H+.8),(*q,WALL_H+2.27),(*p,WALL_H+2.27),"pad")
+else:
+    for i in range(13):                                                  # 담장 글자 (실제 광고 대신)
+        j = min(range(96), key=lambda j: abs(-45 + 90 * (j + 0.5) / 96 - (-39 + 6.5 * i)))
+        (x0, y0), (x1, y1) = outfield[j], outfield[j + 1]
+        n = math.atan2(-(x1 - x0), y1 - y0)
+        n = n if math.cos(n) * -x0 + math.sin(n) * -y0 > 0 else n + math.pi
+        word = ("잠실", "2027 KBO", "SEOUL", "프로야구", "JAMSIL", "홈런")[i % 6]
+        shell.text(word, ((x0 + x1) / 2 + math.cos(n) * 0.15, (y0 + y1) / 2 + math.sin(n) * 0.15, WALL_H * 0.55), n, 1.5, "olymark")
 for x, y in outfield[::2]:                                           # 담장 쿠션 이음매
     k = 1 - 0.03 / math.hypot(x, y)
     shell.beam((x * k, y * k, 0.05), (x * k, y * k, WALL_H - 0.05), 0.05, "dark")
@@ -769,7 +793,11 @@ def mark(path, cx, tall):
                 field.quad((xa, ya, 0.024), (xa + s, ya, 0.024), (xa + s, yb, 0.024), (xa, yb, 0.024), f"olykbo{line[c0]}")
 
 
-mark(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kbo_mark.png"), -10.6, 9.0)
+if art:
+    art.ground(field,"grass",(-8.75,0,.028),0,4.1)
+    art.ground(field,"58",(4.2,15,.028),-math.pi/4,3)
+else:
+    mark(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kbo_mark.png"), -10.6, 9.0)
 
 # --- 주변: 큰 건물의 방향과 거리만 맞춘 배경 ---
 kit.COL.update(road="6A6C6C", paving="7F7E7C", water="4C6266", lawn="4E6B36", hill="5B7358", window="66737F", tower="B9BEC2", glasswall="6C8296")
@@ -794,64 +822,80 @@ def patch(x0, x1, y0, y1, color, z=0.08):
             city.quad((u0, v0, z), (u1, v0, z), (u1, v1, z), (u0, v1, z), color)
 
 
+lights = night.Layout(66)
 def building(x, y, w, l, h, yaw, color):
+    if h > 100:
+        lights.roofs.append((x - math.sin(yaw)*l*.28, y + math.cos(yaw)*l*.28, h + 3.6))
     city.box((x, y, h / 2), (w, l, h), yaw, color)
     cy, sy = math.cos(yaw), math.sin(yaw)
     for e in (-0.28, 0.28):                                           # 옥탑과 세로 계단실
         city.box((x - sy * l * e, y + cy * l * e, h + 1.8), (w * 0.5, 6.0, 3.6), yaw, color)
         city.box((x - sy * l * e, y + cy * l * e, h / 2), (w + 0.7, 3.2, h), yaw, "white" if color != "white" else "concrete")
     for k in range(1, int(h / 3.2)):
+        # 두 상자가 겹친 창띠에서 노출된 네 면만 사용
+        lights.bands.update(len(city.f) + j for j in (3, 5, 8, 10))
         city.box((x, y, k * 3.2), (w + 0.25, l * 0.94, 1.3), yaw, "window")
         city.box((x, y, k * 3.2), (w * 0.8, l + 0.25, 1.3), yaw, "window")
 
 
 def parking(x0, x1, y0, y1, full):
     """주차장: 구획선과 차"""
+    lights.parking(x0 + 9.75, x1, y0, y1, .09)
     patch(x0, x1, y0, y1, "olyasphalt", 0.09)
     x = x0 + 4
     while x < x1 - 3:
         for k in range(int((y1 - y0) / 2.6)):
             y = y0 + 2.6 * k
             city.box((x, y, 0.11), (5.0, 0.12, 0.04), 0, "white")
-            if rnd.random() < full:
+            if rnd.random() < full and not on_road(x,y+1.3):
                 c = rnd.choice(("white", "dark", "steel", "white", "steel", "sign", "olytrack"))
                 city.box((x, y + 1.3, 0.62), (4.5, 1.8, 0.75), 0, c)
                 city.box((x - 0.2, y + 1.3, 1.22), (2.4, 1.6, 0.5), 0, "dark")
         x += 11.5
 
 
-def lanes(x0, x1, y, w):
-    """남북으로 난 길과 차선"""
-    patch(x0, x1, y - w / 2, y + w / 2, "olyasphalt", 0.10)
-    for k in range(int((x1 - x0) / 9)):
-        for o in (-w / 4, 0, w / 4):
-            city.box((x0 + 9 * k + 3, y + o, 0.12), (4.0, 0.18, 0.03), 0, "white")
+# 주경기장 안팎 윤곽의 중심을 (66,0)에 맞춘다. 홈 EPSG:5186 (206436.2,546339), 정남향.
+with open(os.path.join(os.path.dirname(__file__), "newjamsil_map.json"), encoding="utf8") as src:
+    site = json.load(src)
+
+for name in ("river", "han"):
+    banks = site[name]
+    for a,b in zip(banks,banks[1:]):
+        def band_point(row, edge, off, z):
+            x,y = row[0],row[edge]+off
+            return (y,x,z) if name == "han" else (x,y,z)
+
+        for lo,hi,color,z in (((1,-30),(1,0),"lawn",.08),((1,0),(-1,0),"water",.095 if name=="han" else .09),((-1,0),(-1,30),"lawn",.08)):
+            q = [band_point(row,*edge,z) for row,edge in ((a,lo),(b,lo),(b,hi),(a,hi))]
+            city.quad(*(q[::-1] if name=="han" else q),color)
+
+# 지도 중심선에 맞춘 차로와 교각. 높이와 폭은 어림.
+roads = []
+for i,(width,lift,path) in enumerate(site["roads"]):
+    z = (lift or .2) + .001*i
+    for (x,y),(u,v) in zip(path,path[1:]):
+        length = math.hypot(u-x,v-y)
+        if length < .01:
+            continue
+        yaw = math.atan2(v-y,u-x)
+        lights.road(i, (x,y), (u,v), width, z)
+        depth = 1 if lift else .08
+        city.box(((x+u)/2,(y+v)/2,z-depth/2),(length+.5,width,depth),yaw,"olyasphalt")
+        if not lift:
+            roads.append((x,y,(u-x)/length,(v-y)/length,length,width/2+2))
+        for k in range(int(length/9)):
+            f = (k*9+4.5)/length
+            city.box((x+(u-x)*f,y+(v-y)*f,z+.02),(4,.15,.025),yaw,"white")
+        if lift:
+            for k in range(math.ceil(length/35)):
+                f = (k+.5)/math.ceil(length/35)
+                city.box((x+(u-x)*f,y+(v-y)*f,(lift-1)/2),(2,width*.55,lift-1),yaw,"concrete")
 
 
-# [사진] 8260557(바로 위)·8260567(남쪽 멀리)에서 잰 자리
-patch(-320, -262, -1200, 1200, "lawn")                                # 북쪽 한강 둔치
-patch(-1250, -320, -2000, 2000, "water", 0.06)
-for y, w in ((-236, 13), (-216, 13)):                                 # 올림픽대로
-    for k in range(60):
-        city.box((y, -1180 + 40 * k, 1.2), (w, 40.2, 2.4), 0, "olyasphalt")
-        city.box((y, -1180 + 40 * k, 2.43), (0.2, 8.0, 0.04), 0, "white")
-patch(-262, 1100, 330, 350, "lawn")                                   # 서쪽 탄천과 둔치
-patch(-262, 1100, 350, 410, "water")
-patch(-262, 1100, 410, 432, "lawn")
-for k in range(46):                                                  # 탄천을 따라가는 고가도로
-    x = -300 + 30 * k
-    city.box((x, 300, 8.4), (30.1, 15, 1.2), 0, "concrete")
-    for s in (-7.3, 7.3):
-        city.box((x, 300 + s, 9.4), (30.1, 0.3, 0.9), 0, "white")
-    city.box((x, 300, 3.9), (1.8, 3.0, 7.8), 0, "concrete")
-for x in (70, 610):                                                  # 탄천을 건너는 다리 (봉은교, 삼성교)
-    city.box((x, 380, 4.6), (22, 130, 1.0), 0, "concrete")
-    for y in (345, 380, 415):
-        city.box((x, y, 2.1), (16, 2, 4.2), 0, "concrete")
-for k in range(-6, 36):                                              # 한강을 건너는 청담대교
-    city.box((-330 - 26 * k, 560, 13), (26.1, 24, 1.6), 0, "concrete")
-    if k % 2 == 0:
-        city.box((-330 - 26 * k, 560, 6), (4, 14, 12), 0, "concrete")
+def on_road(x,y):
+    return any(-2 < (x-a)*c+(y-b)*s < length+2 and abs((x-a)*s-(y-b)*c)<r for a,b,c,s,length,r in roads)
+
+
 for x, y, w, l, h in ((78, -186, 74, 78, 5.0), (146, -158, 40, 60, 4.0), (60, 186, 130, 74, 5.0), (150, 178, 46, 52, 4.0), (-62, 158, 46, 40, 4.0)):   # [사진] 둘레의 새 데크와 낮은 건물
     city.box((x, y, h / 2), (w, l, h), 0, "olydeck")
     city.box((x, y, h + 0.5), (w, 0.15, 1.0), 0, "rail")
@@ -860,33 +904,30 @@ for x, y, w, l, h in ((78, -186, 74, 78, 5.0), (146, -158, 40, 60, 4.0), (60, 18
 for r0, z0, r1, z1, c in ((60, 0, 62, 13, "white"), (62, 13, 50, 17, "white"), (50, 17, 24, 22, "olydome"), (24, 22, 0.1, 24, "olydome")):
     for i in range(48):                                              # [사진] 동쪽 실내체육관 (반지름 62m)
         t0, t1 = math.tau * i / 48, math.tau * (i + 1) / 48
-        e = lambda t, r, z: (72 + r * math.cos(t), -302 + r * math.sin(t), z)
+        e = lambda t, r, z: (36.3 + r * math.cos(t), -278.3 + r * math.sin(t), z)
         both(city, [e(t1, r0, z0), e(t0, r0, z0), e(t0, r1, z1), e(t1, r1, z1)], c)
         if z0 >= 17:
             city.beam(e(t0, r0, z0 + 0.1), e(t0, r1, z1 + 0.1), 0.35, "white")
         elif z0 == 0:
             city.beam(e(t0, 61.5, 0), e(t0, 63, 13), 1.0, "white")
             city.box(e(t0, 61.6, 5), (0.4, 6.2, 4.5), t0, "window")
-for x, y, w, l, h in ((243, -268, 92, 150, 15), (318, -318, 40, 60, 10), (322, -250, 34, 52, 9)):   # [사진] 실내수영장: 흰 띠 벽과 파란 모임지붕
-    city.box((x, y, h / 2), (w, l, h), 0, "white")
-    for k in range(int(h / 4)):
-        city.box((x, y, 2.4 + 4 * k), (w + 0.3, l + 0.3, 1.7), 0, "window")
-    e0 = [(x + a * (w / 2 + 3), y + b * (l / 2 + 3), h) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    e1 = [(x + a * w * 0.06, y + b * l * 0.24, h + 5.5) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    for i in range(4):
-        j = (i + 1) % 4
-        both(city, [e0[i], e0[j], e1[j], e1[i]], "olydome")
-    both(city, e1, "olydome")
-for x, y, w, l, h in ((243, -268, 92, 150, 15), (318, -318, 40, 60, 10), (322, -250, 34, 52, 9)):   # 수영장 벽: 기둥, 처마, 문
-    for s in (1, -1):
-        for k in range(int(l / 6) + 1):
-            city.box((x + s * (w / 2 + 0.6), y - l / 2 + 6 * k, h / 2), (1.2, 0.8, h), 0, "olywhite")
-        for k in range(int(w / 6) + 1):
-            city.box((x - w / 2 + 6 * k, y + s * (l / 2 + 0.6), h / 2), (0.8, 1.2, h), 0, "olywhite")
-    city.box((x, y, h - 0.5), (w + 5.0, l + 5.0, 1.0), 0, "olywhite")
-    city.box((x, y, 0.5), (w + 2.6, l + 2.6, 1.0), 0, "olydeck")
-    city.box((x - w / 2 - 3.5, y, 4.2), (7.0, l * 0.22, 0.5), 0, "olywhite")
-    city.box((x - w / 2 - 0.8, y, 2.0), (1.0, l * 0.2, 4.0), 0, "window")
+# 수영장·보조수영장·체조관은 출입구까지 지도 외곽선을 쓴다.
+from mathutils import Vector
+from mathutils.geometry import tessellate_polygon
+for path,h in zip(site["pools"],(15,10,9)):
+    for a,b in zip(path,path[1:]):
+        yaw = math.atan2(b[1]-a[1],b[0]-a[0])
+        width = math.dist(a,b)
+        for z0,z1,color in ((0,h,"white"),(h-.7,h+.3,"olywhite"),(2,4,"window"),(h-4,h-2,"window")):
+            city.box(((a[0]+b[0])/2,(a[1]+b[1])/2,(z0+z1)/2),(width,.4 if z0==0 else .6,z1-z0),yaw,color)
+        city.beam((*a,0),(*a,h),.85,"olywhite")
+    verts = [Vector((*p,h+.3)) for p in path[:-1]]
+    for i,j,k in tessellate_polygon([verts]):
+        both(city,[verts[i],verts[j],verts[k],verts[k]],"olydome")
+    if h == 15:
+        eaves = [(*path[i],h+.35) for i in (0,1,2,13,14,15,16,27)]
+        for a,b in zip(eaves,eaves[1:]+eaves[:1]):
+            both(city,[a,b,(227,-291,21),(227,-291,21)],"olydome")
 for i in range(60):                                                  # 광장의 화단과 긴 의자
     if i % 5 == 0:
         continue
@@ -896,21 +937,16 @@ for i in range(60):                                                  # 광장의
     p = at((156.6, 160.6), 6 * i)
     city.box((*p, 0.45), (0.5, 3.6, 0.12), a, "olytable")
 for i in range(40):                                                  # [사진] 남동쪽 학생체육관: 부챗살처럼 접힌 흰 지붕
-    e = lambda i, r, z: (470 + r * math.cos(math.tau * i / 80), -195 + r * math.sin(math.tau * i / 80), z)
+    e = lambda i, r, z: (478.4 + .84*r * math.cos(math.tau * i / 80), -222.7 + .84*r * math.sin(math.tau * i / 80), z)
     for a in (2 * i, 2 * i + 1):
         hi, lo = (a, a + 1) if a % 2 == 0 else (a + 1, a)
         rise = lambda k: 2.4 if k % 2 == 0 else 0.0
         both(city, [e(a, 54, 11 + rise(a)), e(a + 1, 54, 11 + rise(a + 1)), e(a + 1, 5, 24), e(a, 5, 24)], "olyfold")
         both(city, [e(a + 1, 47, 0), e(a, 47, 0), e(a, 51, 11), e(a + 1, 51, 11)], "white" if a % 2 else "window")
-city.box((470, -195, 24), (11, 11, 1.2), 0, "white")
-lanes(200, 618, 8, 30)                                               # [사진] 주경기장에서 올림픽로까지 곧은 길
-parking(214, 330, -118, -14, 0.62)
-parking(345, 470, -118, -16, 0.45)
-parking(214, 330, 34, 130, 0.55)
-patch(618, 652, -1200, 1200, "olyasphalt", 0.10)                      # 올림픽로
-for k in range(90):
-    for o in (-8, 0, 8):
-        city.box((635 + o, -1190 + 26 * k, 0.13), (0.25, 9.0, 0.04), 0, "white")
+city.box((478.4, -222.7, 24), (11, 11, 1.2), 0, "white")
+parking(235, 300, -50, 32, 0.62)
+parking(346, 455, -145, -105, 0.45)
+parking(227, 310, 68, 130, 0.55)
 patch(345, 610, -470, -262, "olywood", 0.07)                          # 숲과 풀밭
 patch(285, 420, -205, -128, "olywood", 0.07)
 patch(-190, -40, -420, -150, "olywood", 0.07)
@@ -921,24 +957,12 @@ patch(172, 208, -125, -20, "olypave", 0.09)
 patch(172, 208, 30, 135, "olypave", 0.09)
 patch(330, 600, -20, 210, "olypave", 0.07)
 patch(-30, 60, -262, -228, "olywood", 0.07)
-for lift, (x0, x1, y0, y1) in enumerate(((186, 202, -360, 330), (-92, 190, 228, 244), (186, 620, -128, -118), (186, 620, 214, 226), (-205, -193, -420, 330))):   # 경기장 둘레의 길: 아스팔트, 경계석, 차선
-    z = 0.12 + 0.012 * lift
-    patch(x0, x1, y0, y1, "olyasphalt", z)
-    long = x1 - x0 > y1 - y0
-    for e in (0, 1):
-        if long:
-            city.box(((x0 + x1) / 2, (y0, y1)[e], 0.12), (x1 - x0, 0.35, 0.2), 0, "white")
-        else:
-            city.box(((x0, x1)[e], (y0 + y1) / 2, 0.12), (0.35, y1 - y0, 0.2), 0, "white")
-    for k in range(int(max(x1 - x0, y1 - y0) / 9)):
-        city.box((x0 + 9 * k + 3, (y0 + y1) / 2, z + 0.02), (4.0, 0.18, 0.03), 0, "white") if long else city.box(((x0 + x1) / 2, y0 + 9 * k + 3, z + 0.02), (0.18, 4.0, 0.03), 0, "white")
-for x in (196, 612):                                                 # 횡단보도
-    for k in range(14):
-        city.box((x, -6 + 2.1 * k, 0.15), (5.0, 0.9, 0.06), 0, "white")
+
+lights.blocks_start = len(city.f)
 yards = []
 for i in range(6):                                                   # 남쪽 잠실동 아파트 단지: 동네 길, 화단, 나란한 동
     for j in range(12):
-        x0, y0 = 668 + 128 * i, -1290 + 132 * j
+        x0, y0 = 755 + 128 * i, -1290 + 132 * j
         patch(x0 - 16, x0, y0 - 16, y0 + 116, "olyasphalt", 0.11)
         patch(x0, x0 + 112, y0 - 16, y0, "olyasphalt", 0.11)
         patch(x0, x0 + 112, y0, y0 + 116, "lawn" if rnd.random() < 0.7 else "olypave", 0.10)
@@ -948,7 +972,7 @@ for i in range(6):                                                   # 남쪽 �
                 building(x0 + u, y0 + 58, 13, rnd.uniform(48, 88), rnd.uniform(36, 84), 0.0, rnd.choice(("concrete", "white", "tower")))
 for i in range(9):                                                   # 서쪽 삼성동: 길 사이의 건물 구획
     for j in range(6):
-        x0, y0 = -20 + 118 * i, 470 + 122 * j
+        x0, y0 = -20 + 118 * i, 630 + 122 * j
         patch(x0 - 18, x0, y0 - 18, y0 + 104, "olyasphalt", 0.11)
         patch(x0, x0 + 100, y0 - 18, y0, "olyasphalt", 0.11)
         patch(x0, x0 + 100, y0, y0 + 104, "olypave", 0.10)
@@ -959,6 +983,7 @@ for _ in range(90):                                                  # 강 건�
     building(rnd.uniform(-1900, -1290), rnd.uniform(-1800, 1800), 16, rnd.uniform(30, 60), rnd.uniform(30, 90), 0.0, rnd.choice(("concrete", "white", "tower")))
 for k in range(4):
     building(-1420 - 20 * k, 250 + 70 * k, 34, 34, 170 - 12 * k, 0.4, "glasswall")
+lights.roofs.append((432, -2630, 555))
 half = lambda t: 36 * (1 - 0.80 * t ** 1.7)
 for k in range(24):                                                  # 롯데월드타워 (좌표에서 계산한 방향과 거리)
     for i in range(12):
@@ -983,8 +1008,8 @@ def grove(n, x0, x1, y0, y1, gap=20):
         if n == 0:
             break
         x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
-        clear = ((x - CX) / 150) ** 2 + (y / 147) ** 2 > 1 and math.hypot(x - 72, y + 302) > 70 and math.hypot(x - 470, y + 195) > 62
-        clear = clear and not (192 < x < 342 and -352 < y < -186) and math.hypot(x - 477, y - 88) > 112 and not (200 < x < 620 and -10 < y < 26)
+        clear = ((x - CX) / 150) ** 2 + (y / 147) ** 2 > 1 and math.hypot(x - 36.3, y + 278.3) > 70 and math.hypot(x - 478.4, y + 222.7) > 62
+        clear = clear and not (177 < x < 368 and -385 < y < -199) and math.hypot(x - 480.75, y - 80.1) > 112 and not on_road(x,y)
         clear = clear and not (30 < x < 170 and 130 < abs(y) < 228)
         if clear and all((x - t[0]) ** 2 + (y - t[1]) ** 2 > gap for t in trees):
             trees.append((x, y, rnd.uniform(0.75, 1.35)))
@@ -1021,7 +1046,13 @@ for p, q, n, t in runs:
         shade_by.append([(x - cu + su, y - su - cu, z + 0.42), (x + cu + su, y + su - cu, z + 0.42), (x + cu - su, y + su + cu, z + 0.42), (x - cu - su, y - su + cu, z + 0.42)])
 shell.shade_by, shell.shade_depth = shade_by, 0.88
 shell.slots = [{"white": "olywhite", "concrete": "olyconc", "step": "olystep"}.get(k, k) for k in shell.slots]   # 다른 구장과 나눠 쓰는 재질 대신 이 구장의 콘크리트
-objects = [m.build() for m in (shell, field, city)]
+for d in range(0, 360, 9):
+    door = d in (180, 144, 216, 90, 270)
+    f, a = local(grow(-5 if door else -9.5), d)
+    lights.gates.append((f(4 if door else .16, 0, 3.75 if door else 4.2), a, door))
+    lights.plaza.append(at((150, 154), d, .07))
+night_mesh = lights.build(city, shell, trees)
+objects = [m.build() for m in (shell, field, city, night_mesh)]
 os.makedirs(OUT, exist_ok=True)
 for ob in objects:
     bpy.ops.object.select_all(action="DESELECT")
@@ -1049,6 +1080,7 @@ print(f"담장 오차 최대 {worst * 100:.2f} cm")
 assert worst < 0.01
 
 if PREVIEW:
+    objects[3].hide_render = True
     import mathutils
     kit.COL.update(grass="3F7A32", soil="B07A4C", seatred="B3263C", seatwhite="E6E1E0", seatgray="24406E")
     g, chairs, pick = Mesh("ground"), Mesh("chairs"), random.Random(1)

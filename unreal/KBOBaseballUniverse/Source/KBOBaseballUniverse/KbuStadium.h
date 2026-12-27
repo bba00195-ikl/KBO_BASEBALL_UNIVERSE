@@ -52,5 +52,7 @@ private:
 	UPROPERTY()
 	TArray<TObjectPtr<class UPointLightComponent>> BoardLights;
 	UPROPERTY()
+	TArray<TObjectPtr<UWidgetComponent>> ExtraScreens;
+	UPROPERTY()
 	TObjectPtr<UWidgetComponent> Screen; // 전광판
 };

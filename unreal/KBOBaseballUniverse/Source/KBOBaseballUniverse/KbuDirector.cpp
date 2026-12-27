@@ -759,6 +759,22 @@ void AKbuDirector::SetLight(bool bNight, int32 Sky)
 			Cloud->SetVisibility(false);
 		}
 	}
+	const int32 ParkKind = Stadium ? Stadium->ModelKind() : 0;
+	const bool bCoolNight = bNight && (ParkKind == 2 || ParkKind == 3 || ParkKind == 7); // New잠실, 랜더스필드, 수원: 노을의 갈색이 바깥 땅과 강을 물들이지 않게 짙은 남색 하늘로
+	if (bCoolNight)
+	{
+		Sun->SetIntensity(900.0f);
+		Sun->SetLightingChannels(false, false, false); // 하늘만 물들이고 땅은 비추지 않는다
+		Air->SetSkyLuminanceFactor(FLinearColor(0.12f, 0.55f, 2.6f));
+		if (auto* Cloud = FindComponentByClass<UVolumetricCloudComponent>())
+		{
+			Cloud->SetVisibility(false);
+		}
+	}
+	else if (!bJamsilNight)
+	{
+		Sun->SetLightingChannels(true, true, false);
+	}
 	Effects->SetRain(Sky == 2);
 	const APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
 	if (auto* Camera = Viewer && Viewer->GetViewTarget() ? Viewer->GetViewTarget()->FindComponentByClass<UCameraComponent>() : nullptr) // 맑은 늦은 오후: 그늘과 양지의 차이를 살린다
@@ -768,7 +784,7 @@ void AKbuDirector::SetLight(bool bNight, int32 Sky)
 		Camera->PostProcessSettings.AmbientOcclusionIntensity = 0.95f;
 		Camera->PostProcessSettings.bOverride_AmbientOcclusionRadius = bClear || bHall;
 		Camera->PostProcessSettings.AmbientOcclusionRadius = 120.0f;
-		Camera->PostProcessSettings.BloomIntensity = bHall || bSajikNight ? 0.8f : bJamsilNight ? 0.55f : 0.35f; // 지붕의 긴 조명과 밤의 조명탑이 번진다
+		Camera->PostProcessSettings.BloomIntensity = bHall || bSajikNight || bCoolNight ? 0.8f : bJamsilNight ? 0.55f : 0.35f; // 지붕의 긴 조명과 밤의 조명탑이 번진다
 		Camera->PostProcessSettings.FilmToe = bClear ? 0.45f : 0.42f;
 		Camera->PostProcessSettings.ColorSaturation = bClear ? FVector4(1.04, 1.04, 1.04, 1.0) : FVector4(1.0, 1.0, 1.0, 1.0);
 	}
@@ -779,6 +795,10 @@ void AKbuDirector::SetLight(bool bNight, int32 Sky)
 		Ambient->SetIntensity(bSajikDay ? 5.0f : 2.8f);
 		Ambient->SetLightColor(bClear ? FLinearColor(1.0f, 0.94f, 0.86f) : FLinearColor::White); // 좌석과 흙에서 되비친 따뜻한 빛이 섞여 그늘이 파랗게 치우치지 않는다
 		Ambient->SetLowerHemisphereColor(FLinearColor(Bounce, Bounce * 1.04f, Bounce * 0.86f));
+		if (bCoolNight)
+		{
+			Ambient->SetLightColor(FLinearColor(0.62f, 0.80f, 1.0f));
+		}
 		if (bJamsilNight) // 밤하늘에서 잡힌 갈색 빛이 도시를 붉게 물들인다. 차갑고 약하게 바꾼다
 		{
 			Ambient->SetIntensity(1.0f);

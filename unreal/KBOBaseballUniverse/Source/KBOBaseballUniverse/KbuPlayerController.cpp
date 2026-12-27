@@ -393,7 +393,16 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 		{
 			Shot = 6;
 			const double Turn = FMath::DegreesToRadians(24.0 - BreakClock * 3.0);
-			From = FVector(1500.0 + 10500.0 * FMath::Cos(Turn), 10500.0 * FMath::Sin(Turn), 3600.0);
+			const TActorIterator<AKbuStadium> Dome(GetWorld());
+			if (Dome && Dome->IsGocheok())
+			{
+				// 천막 타원 안쪽에서 돌며 아래로 늘어진 스피커도 피한다.
+				From = FVector(4500.0 + 5400.0 * FMath::Cos(Turn), 4400.0 * FMath::Sin(Turn), 3200.0);
+			}
+			else
+			{
+				From = FVector(1500.0 + 10500.0 * FMath::Cos(Turn), 10500.0 * FMath::Sin(Turn), 3600.0);
+			}
 			To = FVector(1500.0, 0.0, 0.0);
 			Fov = 58.0;
 		}
@@ -550,7 +559,7 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			{FVector(-3950.0, 0.0, 1780.0), FVector(7000.0, 0.0, 900.0), 84.0},
 			{FVector(-2513.0, 2477.0, 950.0), FVector(6571.0, -1601.0, 21.0), 66.6},
 			{FVector(-1870.0, 0.0, 265.0), FVector(8021.0, 0.0, 1740.0), 61.4},
-			{FVector(14290.0, 3420.0, 1900.0), FVector(-1000.0, -300.0, 1300.0), 82.0},  // 외야 위층에서 본 홈
+			{FVector(12100.0, 2600.0, 1920.0), FVector(-1000.0, -300.0, 1300.0), 82.0},  // 외야 위층에서 본 홈
 			{FVector(1500.0, -2500.0, 300.0), FVector(7500.0, 2000.0, 5000.0), 96.0},    // 지붕
 			{FVector(-1500.0, -200.0, 170.0), FVector(9000.0, 300.0, 1300.0), 84.0},     // 홈 뒤 그라운드
 			{FVector(1400.0, -700.0, 520.0), FVector(2300.0, 4500.0, 560.0), 88.0},      // 1루 더그아웃과 응원단상
@@ -632,6 +641,12 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			From = -Dir * Back + FVector(0.0, 0.0, Up);
 			To = Dir * Ahead;
 			Fov = Wide;
+			if (Kind == 6)
+			{
+				From = FVector(-3200, 0, 3150);
+				To = FVector(5600, 0, 700);
+				Fov = 84;
+			}
 		}
 		if (Tour == 99 && Park && Park->BoardScreen()) // 화면 확인용: 전광판 정면 (구장마다 전광판 화면 자리에서 계산)
 		{
@@ -645,6 +660,18 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 			const double Lift = Width / Height > 2.2 ? Height * 0.16 : 0.0; // 낮고 긴 전광판은 아래 안내 띠에 가리지 않게 화면 위쪽에
 			From = Center + Board->GetForwardVector() * Distance - FVector(0.0, 0.0, Distance * 0.12 + Lift);
 			To = Center - FVector(0.0, 0.0, Lift);
+			// 양쪽 별도 화면까지 담고 아래 안내 띠 위로 올린다.
+			if (Kind == 6 || Kind == 7)
+			{
+				From = FVector(0, 0, Kind == 6 ? 1800 : 1500);
+				To = FVector(11000, 0, From.Z);
+				Fov = Kind == 6 ? 79 : 68;
+			}
+			else if (Kind == 3)
+			{
+				From = Center + Board->GetForwardVector() * 7250;
+				To = Center - FVector(0, 0, 320);
+			}
 		}
 		static const float Zoom = [] { float Z = 1.0f; FParse::Value(FCommandLine::Get(), TEXT("KbuZoom="), Z); return FMath::Max(Z, 1.0f); }(); // 화면 확인용: 같은 자리에서 당겨 보기
 		if (Zoom > 1.0f)

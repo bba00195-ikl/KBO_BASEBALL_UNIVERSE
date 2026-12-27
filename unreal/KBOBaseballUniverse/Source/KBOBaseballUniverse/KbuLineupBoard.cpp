@@ -119,42 +119,6 @@ const FSlateBrush* Logo(const kbu::data::LoadedPack& Pack, kbu::TeamId T)
 	return Kept->DrawAs == ESlateBrushDrawType::Image ? Kept.Get() : nullptr;
 }
 
-// 선수 얼굴 사진 (data/ui/board/photos/p<KBO번호>.png, 배경 투명, 로컬만). 없으면 nullptr
-const FSlateBrush* Face(const std::string& SourceId)
-{
-	static TMap<FString, TUniquePtr<FSlateBrush>> Cache;
-	const FString Id = KbuToFString(SourceId).Replace(TEXT("kbo:"), TEXT(""));
-	if (Id.IsEmpty())
-	{
-		return nullptr;
-	}
-	TUniquePtr<FSlateBrush>& Kept = Cache.FindOrAdd(Id);
-	if (!Kept)
-	{
-		Kept = MakeUnique<FSlateBrush>();
-		Kept->DrawAs = ESlateBrushDrawType::NoDrawType;
-		for (const TCHAR* Up : {TEXT("../../ui/board/photos"), TEXT("../ui/board/photos")})
-		{
-			const FString File = FPaths::ConvertRelativePathToFull(FKbuCoreData::FindPackDirectory() / Up / Id + TEXT(".png"));
-			FImage Whole;
-			if (!FPaths::FileExists(File) || !FImageUtils::LoadImage(*File, Whole))
-			{
-				continue;
-			}
-			Whole.ChangeFormat(ERawImageFormat::BGRA8, EGammaSpace::sRGB);
-			if (UTexture2D* Made = FImageUtils::CreateTexture2DFromImage(Whole))
-			{
-				Made->AddToRoot();
-				Kept->SetResourceObject(Made);
-				Kept->ImageSize = FVector2D(Whole.SizeX, Whole.SizeY);
-				Kept->DrawAs = ESlateBrushDrawType::Image;
-			}
-			break;
-		}
-	}
-	return Kept->DrawAs == ESlateBrushDrawType::Image ? Kept.Get() : nullptr;
-}
-
 // 등번호 (data/ui/board/numbers.json, KBO 선수 페이지에서 모음). 없으면 -1
 int32 BackNumber(const std::string& SourceId)
 {
@@ -365,6 +329,12 @@ void FTally::Update(const UKbuSession* Session)
 				Next[Bat] = Order[Bat][I] == End->batter ? (I + 1) % 9 : Next[Bat];
 			}
 		}
+		// 공수 교대 직전, 베이스를 비우기 전에 기록한 잔루다.
+		if (Ev.type == EventType::InningEnd)
+		{
+			for (const auto Runner : Ev.snap.bases)
+				if (Runner.IsValid()) ++LOB[Bat];
+		}
 		if (Ev.type == EventType::Run && Ev.snap.inning >= 1)
 		{
 			if (Runs[Bat].Num() < Ev.snap.inning)
@@ -566,20 +536,16 @@ TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook
 			+ SVerticalBox::Slot().AutoHeight()[Num(MoveTemp(Get), 40, Look.Ink)];
 	};
 	const FSlateBrush* Back = Look.Art ? Art(Look.Art) : nullptr;
-	const FSlateBrush* Bare = Look.Art ? Art(FString(Look.Art).Replace(TEXT(".jpg"), TEXT("_bare.jpg"))) : nullptr; // 실루엣을 지운 배경
+	const FSlateBrush* Bare = Look.Art ? Art(FString(Look.Art).Replace(TEXT(".jpg"), TEXT("_bare.jpg"))) : nullptr; // 선수 사진과 실루엣이 없는 배경
 	auto Source = [Session](PlayerId Id) { return Session->Match() && Id.IsValid() ? Session->Match()->Pack().GetPlayer(Id).sourceId : std::string(); };
-	auto Photo = [Source, Batter] { return Face(Source(Batter())); };
 	// 가운데 칸 너비 (좁은 전광판은 이름 글자와 기록 칸을 줄인다)
 	const float CardWidth = (900.0f * Look.Aspect - 20.0f) * Look.Middle / (2.0f * Look.Side + Look.Middle) - 16.0f;
 	const float StatWidth = FMath::Min(500.0f, CardWidth * 0.5f);
 	const int32 NameSize = CardWidth < 900.0f ? 64 : 84;
-	const float PhotoWidth = FMath::Min(CardWidth * 0.36f, 380.0f); // 얼굴 사진 (210x262), 아래에 붙여 크게
 	auto BattingClub = [TeamOf, Board] { return TeamOf(Board().BattingTeam()); };
 	const TSharedRef<SWidget> Card = SNew(SBorder).BorderImage(White).BorderBackgroundColor(Look.CardBack).Padding(0).Clipping(EWidgetClipping::ClipToBounds)[SNew(SOverlay)
-		+ SOverlay::Slot()[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image_Lambda([Photo, Back, Bare] { return Photo() && Bare ? Bare : Back; })]]
-		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(CardWidth * 0.05f, 0, 0, 0)[SNew(SBox).WidthOverride(PhotoWidth).HeightOverride(PhotoWidth * 262.0f / 210.0f)
-			[SNew(SImage).Image_Lambda([Photo] { return Photo(); }).Visibility_Lambda([Photo] { return Photo() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })]]
-		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0, 14, 28, 0)[SNew(SBox).WidthOverride(150.0f).HeightOverride(96.0f)[SNew(SImage)
+		+ SOverlay::Slot()[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Bare ? Bare : Back)]]
+		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(CardWidth * 0.05f, 24, 0, 0)[SNew(SBox).WidthOverride(FMath::Min(CardWidth * 0.32f, 330.0f)).HeightOverride(FMath::Min(CardWidth * 0.21f, 211.0f))[SNew(SImage) // 선수 사진 대신 구단 마크
 			.Image_Lambda([Session, BattingClub] { return Session->Match() ? Logo(Session->Match()->Pack(), BattingClub()) : nullptr; })]]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(34, 0, 0, 22)[SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, -40)[SNew(SBox).RenderTransform(FSlateRenderTransform(FShear2D(-0.22f, 0.0f)))[Num([Now, Board, Source]

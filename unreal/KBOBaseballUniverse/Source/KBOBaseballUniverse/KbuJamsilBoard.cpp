@@ -1,4 +1,5 @@
 #include "KbuBoard.h"
+#include "KbuBoardPanel.h"
 
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
@@ -58,108 +59,7 @@ constexpr uint32 Ink = 0xF6F6FF, Gold = 0xFFE282, Orange = 0xFF8939, Blue = 0x06
 constexpr uint32 Wine = 0x742637, Navy = 0x0B1528, Rule = 0x295384;
 FString N(int32 Value) { return FString::FromInt(Value); }
 
-// 화면이 바뀔 때만 글자 크기와 위치를 잰다. 긴 이름은 글자를 버리지 않고 가로만 줄인다.
-struct FItem
-{
-	FVector2f At, Size;
-	FLinearColor Tint;
-	const FSlateBrush* Brush = nullptr;
-	FString Label;
-	FSlateFontInfo Font;
-	float ScaleX = 1, ScaleY = 1;
-};
-
-struct FPanel
-{
-	TArray<FItem> Items;
-	const FSlateBrush* White = FCoreStyle::Get().GetBrush("WhiteBrush");
-	TSharedRef<FSlateFontMeasure> Measure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
-
-	void Box(int32 X, int32 Y, int32 W, int32 H, uint32 Color, const FSlateBrush* Brush = nullptr, float Alpha = 1)
-	{
-		FItem& I = Items.AddDefaulted_GetRef();
-		I.At = FVector2f(X, Y);
-		I.Size = FVector2f(W, H);
-		I.Tint = FLinearColor(FColor(Color >> 16, (Color >> 8) & 255, Color & 255));
-		I.Tint.A = Alpha;
-		I.Brush = Brush ? Brush : White;
-	}
-
-	void Frame(int32 X, int32 Y, int32 W, int32 H, uint32 Color, int32 D = 3)
-	{
-		Box(X, Y, W, D, Color);
-		Box(X, Y + H - D, W, D, Color);
-		Box(X, Y + D, D, H - D * 2, Color);
-		Box(X + W - D, Y + D, D, H - D * 2, Color);
-	}
-
-	enum class EType { Normal, Name, Left, Banner, Slogan };
-
-	void Text(int32 X, int32 Y, int32 W, int32 H, const FString& S, int32 Pt, uint32 Color = Ink, EType Type = EType::Normal)
-	{
-		if (S.IsEmpty()) return;
-		if (Type == EType::Name && S.Len() == 2)
-		{
-			Text(X, Y, W / 2, H, S.Left(1), Pt, Color);
-			Text(X + W / 2, Y, W / 2, H, S.Right(1), Pt, Color);
-			return;
-		}
-		Box(X, Y, W, H, Color);
-		FItem& I = Items.Last();
-		I.Brush = nullptr;
-		I.Label = S;
-		const bool Banner = Type == EType::Banner;
-		I.Font = Hangul(FMath::RoundToInt(Pt * 1.16f));
-		// 같은 색으로 획을 보강한다. 작은 숫자의 속공간은 남긴다.
-		const int32 Stroke = Banner ? 3 : Pt >= 50 ? 2 : 1;
-		I.Font.OutlineSettings.OutlineSize = Stroke;
-		I.Font.OutlineSettings.OutlineColor = I.Tint;
-		if (Type == EType::Slogan) I.Font.SkewAmount = 0.22f;
-		I.Size = FVector2f(Measure->Measure(S, I.Font));
-		const float Fit = (W - 2.f * (Stroke + 2)) / FMath::Max(1.f, I.Size.X);
-		I.ScaleX = Banner ? Fit : FMath::Min(Type == EType::Slogan ? 1.35f : 1.f, Fit);
-		I.ScaleY = FMath::Min(1.f, H * (Banner ? 1.55f : 1.26f) / FMath::Max(1.f, I.Size.Y));
-		I.At += FVector2f(Type == EType::Left ? Stroke + 2.f : (W - I.Size.X * I.ScaleX) / 2, (H - I.Size.Y * I.ScaleY) / 2);
-	}
-
-	void Picture(int32 X, int32 Y, int32 W, int32 H, const FSlateBrush* Brush, float Opacity = 1)
-	{
-		if (!Brush) return;
-		const FVector2f Size(Brush->GetImageSize());
-		if (Size.X <= 0 || Size.Y <= 0) return;
-		const double Scale = FMath::Min(W / Size.X, H / Size.Y);
-		const int32 A = FMath::RoundToInt(Size.X * Scale), B = FMath::RoundToInt(Size.Y * Scale);
-		Box(X + (W - A) / 2, Y + H - B, A, B, 0xFFFFFF, Brush, Opacity);
-	}
-
-	// 같은 층의 그림은 재질별로 묶여 그린 순서가 바뀌므로, 재질이 바뀔 때마다 층을 올린다. 글자는 맨 위층
-	int32 Paint(const FGeometry& Geo, FSlateWindowElementList& Out, int32 Layer) const
-	{
-		int32 TextLayer = Layer + 1;
-		const FSlateBrush* Last = nullptr;
-		for (const FItem& I : Items)
-		{
-			TextLayer += I.Brush && I.Brush != Last ? 1 : 0;
-			Last = I.Brush ? I.Brush : Last;
-		}
-		Last = nullptr;
-		for (const FItem& I : Items)
-		{
-			Layer += I.Brush && I.Brush != Last ? 1 : 0;
-			Last = I.Brush ? I.Brush : Last;
-			const auto G = Geo.ToPaintGeometry(I.Size, FSlateLayoutTransform(I.At), FSlateRenderTransform(FScale2D(I.ScaleX, I.ScaleY)), FVector2f::ZeroVector);
-			if (I.Brush)
-			{
-				FSlateDrawElement::MakeBox(Out, Layer, G, I.Brush, ESlateDrawEffect::None, I.Tint);
-			}
-			else
-			{
-				FSlateDrawElement::MakeText(Out, TextLayer, G, I.Label, I.Font, ESlateDrawEffect::None, I.Tint);
-			}
-		}
-		return TextLayer;
-	}
-};
+using KbuBoardPanel::FPanel;
 
 struct FScreen : FPanel
 {
@@ -197,28 +97,8 @@ struct FScreen : FPanel
 	void Player(PlayerId Id, int32 No, int32 X, int32 Y, int32 W, int32 H, int32 NX, int32 NY, int32 NW, int32 NH)
 	{
 		if (!Id.IsValid() || Id.value >= Pack->players.size()) return;
-		const auto& Source = Pack->GetPlayer(Id).sourceId;
 		const bool IsArm = Id == Pitcher;
-		if (const auto* Photo = Face(Source))
-		{
-			if (IsArm)
-			{
-				if (Bears) Picture(2050, 0, 390, 258, Mark[Field], 0.10f);
-				else Picture(1870, 242, 365, 228, Mark[Field], 0.115f);
-			}
-			else
-			{
-				if (Bears) Picture(745, 50, 295, 188, Mark[Bat], 0.16f);
-				else Picture(610, 254, 250, 194, Mark[Bat], 0.20f);
-			}
-			Picture(X, Y, W, H, Photo);
-		}
-		else
-		{
-			Picture(X, Y, W, H, Mark[IsArm ? Field : Bat], 0.13f);
-			if (IsArm && No >= 0) Text(X, Y, W, H, N(No), H / 4, Ink);
-			if (IsArm) return; // 사진 자리와 이름 옆에 같은 번호가 두 번 나오지 않게 한다.
-		}
+		Picture(X, Y, W, H, Mark[IsArm ? Field : Bat]); // 선수 사진 대신 구단 마크
 		if (No >= 0) Text(NX, NY, NW, NH, N(No), NH / 2, Ink, IsArm ? EType::Normal : EType::Left);
 	}
 

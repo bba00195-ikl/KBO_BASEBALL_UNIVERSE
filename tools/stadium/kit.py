@@ -130,15 +130,25 @@ class Mesh:
             b = mat.node_tree.nodes.get("Principled BSDF")
             b.inputs["Base Color"].default_value = (*lin, 1)
             b.inputs["Roughness"].default_value = 0.8
+            if s in getattr(self, "art_images", {}):
+                pic = mat.node_tree.nodes.new("ShaderNodeTexImage")
+                pic.image = bpy.data.images.load(self.art_images[s], check_existing=True)
+                mat.node_tree.links.new(pic.outputs["Color"], b.inputs["Base Color"])
+                mat.node_tree.links.new(pic.outputs["Alpha"], b.inputs["Alpha"])
             me.materials.append(mat)
         me.polygons.foreach_set("material_index", self.m)
         uv = me.uv_layers.new(name="UVMap").data
+        art = getattr(self, "art_uv", {})
         for f in me.polygons:
             n = f.normal
             k = math.hypot(n.x, n.y)
             tx, ty = (-n.y / k, n.x / k) if k > 1e-6 else (1.0, 0.0)
             for li in f.loop_indices:
-                p = me.vertices[me.loops[li].vertex_index].co
+                i = me.loops[li].vertex_index
+                if i in art:
+                    uv[li].uv = art[i]
+                    continue
+                p = me.vertices[i].co
                 uv[li].uv = (p.x, p.y) if abs(n.z) > 0.7 else (p.x * tx + p.y * ty, p.z)
         me.update()
         if self.name.endswith("Shell"):

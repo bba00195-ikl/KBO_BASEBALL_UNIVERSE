@@ -17,7 +17,11 @@ import bpy
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import trees as trees_kit
+import ads
 import kit  # noqa: E402
+
+art = ads.Ads("Landers")
+import night
 from kit import Mesh  # noqa: E402
 
 REPO, OUT, *REST = sys.argv[sys.argv.index("--") + 1:]
@@ -25,12 +29,14 @@ PREVIEW = REST[0] if REST else None
 
 # 같은 이름의 재질은 구장끼리 함께 쓴다. 이 구장에만 있는 색은 이름에 lan 을 붙인다
 kit.COL.update(dark="1B1E22", landark="23272B", lanblack="15181C", steel="C4C8CA", black="0C0E11", net="20242A", clear="C8D8DC", rail="22282E", stripe="C9A93A", exit="1E7A4A", bench="8A5F41", lamp="F4F3E6", window="66737F", dirt="AE7C58",
-               lanconc="96938B", lanstep="6F716E", lanwall="D2D3CF", lanbeige="C2B9A6", lanpink="D8ABA2", langreen="1B8A63", lanrail="23906C", lanpad="1D4436", lanpadb="16382C",
-               lanroof="EFEBDF", lanunder="E6DFCB", lantruss="9C968B", lanmast="E6E7E4", lanred="B8242B", lanyellow="EDB52C", lanorange="D9692E", lansky="5FB4DC", lannavy="1C2A4A", lanlime="86B83C", lanpurple="6B4A9C",
-               lanframer="C9563B", lanframeb="78AECB", lanwood="C9803E", lanredfloor="A5443E", lanclear="C5D6D8", langlass="5D6B75", lanroom="8E7F68", lanmark="ECEEEC", lanledge="4B4F50",
+               lanconc="96938B", lanstep="6F716E", lanwall="D2D3CF", lanbeige="C2B9A6", lanpink="D8ABA2", langreen="1B8A63", lanrail="23906C", lanpad="1F3A30", lanpadb="16382C",
+               lanroof="EFEBDF", lanunder="E6DFCB", lantruss="9C968B", lanmast="E6E7E4", lanred="B8242B", lanyellow="E8C830", lanorange="D9692E", lansky="5FB4DC", lannavy="1C2A4A", lanlime="86B83C", lanpurple="6B4A9C",
+               lanframer="C9563B", lanframeb="5E86A8", lanwood="C9803E", lanredfloor="A5443E", lanclear="C5D6D8", langlass="5D6B75", lanroom="8E7F68", lanmark="ECEEEC", lanledge="4B4F50",
                lanturf="4B745D", lanturfr="87403A", langrassa="4F712E", langrassb="628539", lantrack="B99A70", landrag="6B4734", landry="7A5640", lanwet="583B2D", lanbronze="3A2F25", lanplate="F7F6F2", lannumber="1C1B1A", lanrake="83604A", lantrackb="C6A985", langrime="2B3A2C", langrimeb="45432F", lanlogo="D9A928", lanmarka="CE142C", lanmarkb="EF3D42", lanmarkc="FDBB2F", lanmarkd="00483A", lanline="E9E7E0", lanlawn="6B7840", lanolive="3D4A2C", lanthatch="A68B5A", lanbush="35582B",
                lanasphalt="55585A", lanpave="9A8F84", lancity="75776F", lanwood2="3F5A30", lanhill="2B4224", lancurb="B9B8B2", lanapt="AFADA7", lanaptb="8F979E", lanaptc="8A7F78", landome="8FB0CE", lanmem="E6E9EC", lantenta="2F7C86", lantentb="A23A33", lantentc="D87F2E", lantentd="8C9296", lantente="C2AE8A", lantentf="31405F", lanparasol="EBE6D8", lanstraw="B0935F", lanlog="8A6A48", lanmata="B9B2A2", lanmatb="5F86A8", lanmatc="B5564A", lanmatd="7C9A5B", lanhousing="3A3F44", lanstad="7F8083", lanstadb="626367", landrum="868C92", lanpier="A4BBCB", langlassb="4F7C7A", lanmemb="C9CCCB", lanmastb="5B6166", lanroad="4A4D50")
 
+kit.COL.update(lanbrick="7A3B34", lanmortar="995F51", lanblue="1F4FB0", lanbbq="7F93BE",
+               lanplank="533E33", lanmaroon="A8404A", lancream="E8EBC0", lanmustard="DDA63A")
 runs, seat_count = [], {}
 rnd = random.Random(2026)
 pack = json.load(open(os.path.join(REPO, "data/packs/kbo_2026/stadiums.json"), encoding="utf-8"))["stadiums"]
@@ -222,6 +228,10 @@ def stand(key, c, r0, depth, rows, z0, rise, t0, t1, aisles, paint, hole=lambda 
                         o += math.pi
                     shell.box((mid[0] - math.cos(o) * 0.50, mid[1] - math.sin(o) * 0.50, z + 0.70), (0.34, n, 0.05), o, desk(k))
                     shell.box((mid[0] - math.cos(o) * 0.58, mid[1] - math.sin(o) * 0.58, z + 0.36), (0.04, n * 0.92, 0.66), o, "lanledge")
+                    if c is Infield and (abs(t) < 45 or k >= 22):
+                        tile = ("tb1" if k < 12 else "tb2") if abs(t) < 45 else ("tb3" if (k + int(abs(t) / 5)) % 2 else "tb4")
+                        art.panel(shell, tile, (mid[0] - math.cos(o) * .625, mid[1] - math.sin(o) * .625, z + .36),
+                                  o + math.pi, .65, n * .92)
                 chunk = []
             if t >= t1:
                 break
@@ -272,15 +282,37 @@ def board(m, body, c, r, t, z, w, h, color, ink="lanmark", size=None):
         m.text(body, f(-0.06, 0, 0), a + math.pi, size or h * 0.62, ink)
 
 
-def lying(body, c, r, t, size, color, height):
-    """기울어진 지붕에 누운 글자. height(홈 쪽 가장자리에서의 거리 r) 로 높이를 맞춘다"""
-    f, a = local(c, r, t)
-    n = len(shell.v)
-    shell.flat(body, f(0, 0), a + math.pi / 2, size, color)
-    p = f(0, 0)
-    for i in range(n, len(shell.v)):
-        x, y, _ = shell.v[i]
-        shell.v[i] = (x, y, height(r + (x - p[0]) * math.cos(a) + (y - p[1]) * math.sin(a)))
+def strip(key, c, r, lo, hi, bottom, top, repeats=1):
+    # 내야의 t는 그라운드에서 보아 왼쪽으로, 외야는 오른쪽으로 증가한다.
+    for i in range(repeats):
+        a, b = (lo + (hi - lo) * j / repeats for j in (i, i + 1))
+        ts = c.cuts(a, b)
+        if c is Infield:
+            ts.reverse()
+        art.wall(shell, key, [c.at(r, t)[:2] for t in ts], bottom, top)
+
+
+def placard(key, c, r, t, z, w, h, color="lanwall", body=""):
+    board(shell, "", c, r, t, z, w, h, color)
+    p, n = c.at(r - 0.078, t, z), c.out(t) + math.pi
+    if not art.panel(shell, key, p, n, h, w) and body:
+        shell.text(body, p, n, h * 0.42, "lanmark")
+
+
+def canopy(key, c, lo, hi, r0, r1, height, color):
+    ts = c.cuts(lo, hi)
+    if c is Infield:
+        ts.reverse()
+    lengths = [math.dist(c.at(r0, t), c.at(r0, u)) for t, u in zip(ts, ts[1:])]
+    total, offset = sum(lengths), 0
+    for t, u, length in zip(ts, ts[1:], lengths):
+        q = [c.at(r, v, height(r)) for r, v in ((r0, t), (r1, t), (r1, u), (r0, u))]
+        both(shell, q, color)
+        if key in art.tiles:
+            art._draw(shell, key, [(x, y, z + 0.024) for x, y, z in q], False,
+                      offset / total, (offset + length) / total)
+        offset += length
+
 
 
 # --- 내야 하단 (1·2층이 이어진 관중석) ---
@@ -294,12 +326,12 @@ home_table = lambda t: abs(t) < 45
 
 
 def paint1(k, t):
-    if home_table(t):                                 # [배치도] 1층 피코크 테이블석 / 2층 노브랜드 테이블석(노란 덮개)
+    if home_table(t):
         return PAINT_DARK if k < 12 else PAINT_YELLOW
     return PAINT_GREEN if abs(t) < TURN + 62 else PAINT_GRAY
 
 
-stand("내야 1·2층", Infield, R1, D1, N1, Z1, H1, -FULL, FULL, AISLE1, paint1, lambda k, t: hole1(k, t) or (home_table(t) and k % 2 == 0), table=lambda k, t: home_table(t) and k % 2 == 1, desk=lambda k: "langreen" if k < 12 else "lanyellow")
+stand("내야 1·2층", Infield, R1, D1, N1, Z1, H1, -FULL, FULL, AISLE1, paint1, lambda k, t: hole1(k, t) or (home_table(t) and k % 2 == 0), table=lambda k, t: (home_table(t) and k % 2 == 1) or (55 < abs(t) < 98 and k >= 22), desk=lambda k: "langreen" if k < 12 else "lanyellow")
 sheet(shell, Infield, R1 + D1 * 12, Z1 + H1 * 12 + 0.012, R1 + D1 * 13, Z1 + H1 * 12 + 0.012, -FULL, FULL, "lanledge", "up")
 rail(shell, Infield, R1 + D1 * 12 - 0.06, Z1 + H1 * 11, -FULL, FULL, 1.2)
 rail(shell, Infield, R1 + D1 * 14 - 0.10, Z1 + H1 * 13, -FULL, FULL, 1.25)
@@ -337,15 +369,26 @@ for s in (1, -1):                                     # 폴 바깥쪽 앞줄 (�
 
 # --- 홈 뒤 랜더스 라이브존: 짙은 녹색 소파형 의자 [배치도 V1~V6] ---
 stand("라이브존", Infield, 24.5, 1.0, 5, 0.55, 0.24, -47, 47, [-31.3, -15.7, 0, 15.7, 31.3], lambda k, t: PAINT_DARK, table=lambda k, t: k % 2 == 1, deep=0.6, rails=False, color="lanstep")
-sheet(shell, Infield, 24.0, 0, 24.0, 1.15, -50, 50, "lanpad", "in")
-sheet(shell, Infield, 24.0, 1.15, 24.45, 1.15, -50, 50, "lanpadb", "up")
-sheet(shell, Infield, 24.45, 0, 24.45, 1.15, -50, 50, "lanpadb", "out")
-for i in range(-10, 11):                              # 담장 쿠션 이음매
-    p = Infield.at(23.985, i * 5.0)
-    shell.beam((*p[:2], 0.03), (*p[:2], 1.13), 0.035, "lanpadb")
-for t, word in ((-33, "LANDERS"), (-11, "INCHEON"), (11, "SSG LANDERS"), (33, "2026 KBO")):
-    f, a = local(Infield, 23.95, t, 0.60)
-    shell.text(word, f(0, 0), a + math.pi, 0.62, "lanmark")
+# 포수 뒤 벽돌 줄눈, 가로창과 은색 난간. LED는 1루 쪽 한 곳만 둔다.
+slab(shell, Infield, 24.0, 24.45, 0, 1.48, -51, 51, "lanbrick")
+for row in range(13):
+    z = 0.11 * row
+    sheet(shell, Infield, 23.987, z, 23.987, z + 0.009, -51, 51, "lanmortar", "in")
+    for j in range(-50, 50):
+        t = j + (row % 2) * 0.5
+        shell.beam(Infield.at(23.987, t, z), Infield.at(23.987, t, z + 0.11), 0.009, "lanmortar")
+for t in (-45, -36, -27, -18, -9, 0, 32, 41):
+    board(shell, "", Infield, 23.91, t, 0.68, 3.22, 0.76, "lanbronze")
+    sheet(shell, Infield, 23.78, 0.37, 23.78, 1.0, t - 3.6, t + 3.6, "lanblack", "in")
+rail(shell, Infield, 24.14, 1.48, -51, 51, 0.58, "steel", bars=2)
+slab(shell, Infield, 23.66, 24.0, 0.05, 2.35, 5, 27, "lanblack")
+strip("led", Infield, 23.62, 5.3, 26.7, 0.11, 2.29)
+for t in (-23, 45):
+    board(shell, "20", Infield, 23.73, t, 1.21, 1.08, 0.62, "lanblack", "lanorange", 0.48)
+board(shell, "", Infield, 23.69, -48, 1.0, 1.85, 1.18, "lanblack")
+for j, word in enumerate(("B     H", "S     E", "O    FC")):
+    shell.text(word, Infield.at(23.61, -48, 1.34 - 0.34 * j), Infield.out(-48) + math.pi, 0.29, "lanmark")
+
 
 # --- 더그아웃, 프렌들리존, 응원단상 ---
 DUG = (51.0, TURN + 21.0)
@@ -374,27 +417,35 @@ for s in (1, -1):
                 shell.beam(f(-0.15, -0.9 + o * 0.14, 0.5), f(0.1, -0.9 + o * 0.14, 1.35), 0.05, "lanwood")
         shell.box(local(Infield, 26.6, t, 2.36)[0](0, 0), (0.18, 1.4, 0.05), a, "lamp")
     sheet(shell, Infield, 24.35, 0.06, 24.35, 0.95, lo, hi, "lanpadb", "in")
-    cover, ink = ("lanyellow", "lannavy") if s > 0 else ("lanlime", "lanmark")   # [사진] 기울어진 지붕 광고판: 1루 노랑, 3루 연두
-    sheet(shell, Infield, 23.9, roofline(23.9), 29.9, roofline(29.9), lo, hi, cover, "up")
+    color = "lanblue" if s > 0 else "lanred"
+    canopy("dug1" if s > 0 else "dug2", Infield, lo, hi, 23.9, 29.9, roofline, "lansky" if s > 0 else "lanlime")
     sheet(shell, Infield, 23.9, 2.15, 29.9, 2.85, lo, hi, "landark", "down")
-    sheet(shell, Infield, 23.9, 2.10, 23.9, 2.40, lo, hi, "lanwall", "in")
-    for r0, r1 in ((24.2, 24.8), (29.0, 29.6)):
-        sheet(shell, Infield, r0, roofline(r0) + 0.03, r1, roofline(r1) + 0.03, lo, hi, "lanmark", "up")
-    lying("LANDERS FIELD" if s > 0 else "INCHEON SSG", Infield, 26.9, s * (TURN + 10.0), 2.5, ink, lambda r: roofline(r) + 0.05)
-    for k in range(13):                               # 앞 기둥과 붉은 난간 [공표: 2021년 붉은 난간]
+    sheet(shell, Infield, 23.9, 2.02, 23.9, 2.38, lo, hi, "lanledge", "in")
+    strip("fascia", Infield, 23.87, lo, hi, 2.03, 2.37, 8)
+    strip("fl4", Infield, 29.26, lo, hi, 2.01, 2.47, 11)
+    sheet(shell, Infield, 24.09, 0.62, 24.09, 1.08, lo, hi, color, "in")
+    strip("dug4" if s > 0 else "dug5", Infield, 24.06, lo, hi, 0.64, 1.07, 9)
+    strip("dug6", Infield, 24.29, lo, hi, 0.08, 0.52, 9)
+    for k in range(13):
         t = lo + (hi - lo) * k / 12
-        shell.beam(Infield.at(24.15, t, 0), Infield.at(24.15, t, 2.2 if k % 3 == 0 else 1.05), 0.09 if k % 3 == 0 else 0.05, "lanred" if k % 3 else "steel")
+        shell.beam(Infield.at(24.15, t, 0), Infield.at(24.15, t, 2.2 if k % 3 == 0 else 1.05), 0.09 if k % 3 == 0 else 0.05, color if k % 3 else "steel")
     ts = Infield.cuts(lo, hi)
     for h in (0.55, 1.05):
         for p, q in zip(ts, ts[1:]):
-            shell.beam(Infield.at(24.15, p, h), Infield.at(24.15, q, h), 0.06, "lanred")
+            shell.beam(Infield.at(24.15, p, h), Infield.at(24.15, q, h), 0.06, color)
     for t in (lo, hi):
         both(shell, [Infield.at(24.0, t, 0), Infield.at(29.7, t, 0), Infield.at(29.7, t, 2.9), Infield.at(24.0, t, 2.3)], "lanpad")
 
-    lo, hi = sorted((s * BOX[0], s * BOX[1]))         # 이마트 프렌들리존: 파울 지역으로 나온 낮은 좌석
+    lo, hi = sorted((s * BOX[0], s * BOX[1]))         # 프렌들리존: 파울 지역으로 나온 낮은 좌석
     stand("프렌들리존", Infield, 24.5, 0.95, 4, 0.45, 0.22, lo, hi, [s * (BOX[0] + 9.5 * i) for i in range(5)], lambda k, t: PAINT_GREEN, deep=0.5, rails=False, table=lambda k, t: k == 0)
     sheet(shell, Infield, 24.0, 0, 24.0, 1.0, lo, hi, "lanpad", "in")
     sheet(shell, Infield, 24.0, 1.0, 24.45, 1.0, lo, hi, "lanpadb", "up")
+    for j in range(4):
+        key = "f" + str(j + 1 if s > 0 else 4 - j)
+        a, b = sorted((s * (79 + j * 8), s * (85 + j * 8)))
+        strip(key, Infield, 23.955, a, b, 0.12, 0.92)
+    if s < 0:
+        strip("f5", Infield, 26.55, -161, -139, 0.26, 1.28, 2)
     rail(shell, Infield, 24.2, 1.0, lo, hi, 0.5, every=1.9, bars=1)
     sheet(shell, Infield, 28.3, 1.30, 29.65, 1.30, lo, hi, "lanredfloor", "up")      # [사진] 뒤쪽의 붉은 통로
     st = s * (TURN + 39.0)                            # 응원단상: 붉은 바닥의 낮고 긴 무대 [배치도·사진]
@@ -451,7 +502,7 @@ for i in range(-60, 61):                              # 시공 이음
     shell.beam(Infield.at(50.585, t, 17.12), Infield.at(50.585, t, 18.73), 0.035, "lanconc")
 sheet(shell, Infield, 50.9, 16.0, 50.9, 17.1, -TOP_T, TOP_T, "lanred", "in")          # [사진 2025] 4층 밑의 붉은 띠
 sheet(shell, Infield, 50.9, 16.0, 53.5, 16.0, -TOP_T, TOP_T, "lanstep", "down")
-for i in range(-13, 14):
+for i in (() if art else range(-13, 14)):
     f, a = local(Infield, 50.86, i * 8.6, 16.55)
     if i % 2:
         shell.text(("SSG LANDERS", "인천", "LET'S GO LANDERS", "2026")[(i // 2) % 4], f(0, 0), a + math.pi, 0.66, "lanmark")
@@ -476,7 +527,18 @@ sheet(shell, Infield, 50.8, 12.2, 57.0, 12.2, -TOP_T, TOP_T, "lanstep", "down")
 rail(shell, Infield, 50.95, 13.5, -TOP_T, TOP_T, 0.35, every=2.9, bars=1)
 sheet(shell, Infield, RB, ztop1, 57.0, ztop1, -TOP_T, TOP_T, "lanstep", "up")
 sheet(shell, Infield, 56.0, ztop1, 56.0, 12.2, -TOP_T, TOP_T, "landark", "in")
-board(shell, "SSG LANDERS   INCHEON", Infield, 50.7, -TURN - 34, 14.8, 36.0, 1.7, "lanblack", "lanyellow", 1.2)   # [공표] 3루 쪽 띠 전광판 (화면 내용은 게임과 연결하지 않았다)
+# 105구역 부근에서 홈을 감아 3루 끝으로 이어지는 발코니 화면.
+slab(shell, Infield, 50.50, 50.77, 12.14, 13.84, -118, 49, "lanblack")
+strip("ribbon", Infield, 50.46, -118, 49, 12.19, 13.79, 7)
+placard("in6", Infield, 50.62, -121.5, 12.96, 6.8, 1.45)
+sheet(shell, Infield, 50.73, 12.20, 50.73, 13.65, 49, 125, "lanstep", "in")
+for i in range(6):
+    placard("win" + str(i), Infield, 50.63, 110 - i * 10.7, 12.94, 1.63 if i == 3 else 1.30, 1.30, "lanstep")
+for t, key in ((119, "in4"), (68, "in5")):
+    placard(key, Infield, 50.42, t, 17.91, 8, 1.86, "lanpadb")
+for t, key in ((149, "in1"), (140, "in2"), (131, "in3"), (120, "in2")):
+    placard(key, Infield, 50.59 if t < 125 else RB + 1.64, t, 13.05, 8.6, 2.22, "lannavy")
+placard("score", Infield, RT + 0.80, -90, 32.64, 14, 2.5, "lanblack")
 sheet(shell, Infield, RT, ZT, RT + 1.0, ZT, -TOP_T, TOP_T, "lanconc", "up")
 slab(shell, Infield, RT + 1.0, RT + 2.0, 28.4, 31.8, -TOP_T, TOP_T, "lanbeige")       # 바깥 위의 베이지 띠 [사진 외관]
 for s in (1, -1):                                     # 비스듬히 잘린 4층 끝: 굵은 콘크리트 보
@@ -578,8 +640,10 @@ for s in (1, -1):                                     # 분홍 계단 난간벽
             f, a = local(Infield, 70.0, s * (TURN + u + 1.7 * k))
             shell.box(f(0, 0, z / 2), (3.6, 1.72, z), a, "lanconc")
             shell.box(f(1.9, 0, z + 0.2), (0.3, 1.72, 2.6), a, "lanpink")
+lights = night.Layout(45)
 for t, word, c in ((TURN + 60, "1루 매표소", "lanred"), (0, "중앙 출입구", "lannavy"), (-TURN - 60, "3루 출입구", "lanred"), (TURN + 36, "1루 GATE", "langreen"), (-TURN - 36, "3루 GATE", "langreen")):
     f, a = local(Infield, 69.5, t)
+    lights.gates.append((f(2.76, 0, 3.29), a, True))
     shell.box(f(0, 0, 2.2), (5.0, 11.0, 4.4), a, "lanwall")
     shell.box(f(2.55, 0, 1.6), (0.1, 9.0, 3.2), a, "lanblack")
     shell.box(f(2.6, 0, 4.2), (0.25, 11.2, 1.5), a, c)
@@ -622,34 +686,67 @@ def on_fence(deg, off):
 
 
 WORDS = ("인천", "SSG LANDERS", "랜더스필드", "2026 KBO", "INCHEON", "홈런", "NO LIMITS", "프로야구")
-for i in range(17):                                   # 담장 글자 (실제 광고 대신)
-    d = -28.5 + 4.15 * i
-    if abs(d) < 2.4 or abs(abs(d) - 19.4) < 1.8 or d > 41.5:
-        continue
-    (x, y), n = on_fence(d, 0.17)
-    shell.text(WORDS[i % 8], (x, y, WALL_H * 0.52), n, 1.45 if len(WORDS[i % 8]) < 8 else 1.1, "lanmark")
-for d, w in ((0.0, "120m"), (-43.3, "95m"), (43.3, "95m"), (-19.4, "115m"), (19.4, "115m")):
-    (x, y), n = on_fence(d, 0.19)
-    shell.text(w, (x, y, WALL_H * 0.5), n, 1.0, "lanmark")
-for d0, d1, c, w in ((-41.5, -36.2, "lansky", "INCHEON CITY"), (-36.0, -32.2, "lanorange", "LANDERS")):   # [사진] 좌익 구석의 긴 LED 광고판
-    for i in range(4):
-        (x0, y0), n = on_fence(d0 + (d1 - d0) * i / 4, 0.05)
-        (x1, y1), _ = on_fence(d0 + (d1 - d0) * (i + 1) / 4, 0.05)
-        face(shell, [(x0, y0, 0.55), (x1, y1, 0.55), (x1, y1, 2.35), (x0, y0, 2.35)], c, (-x0, -y0, 0))
-    (x, y), n = on_fence((d0 + d1) / 2, 0.24)
-    shell.text(w, (x, y, 1.45), n, 1.15, "lanmark")
+# 담장에 붙는 그림은 실제 펜스 분할점의 누적 길이로 자른다.
+distance = [0.0]
+for p, q in zip(outfield, outfield[1:]):
+    distance.append(distance[-1] + math.dist(p, q))
+half_wall = distance[-1] / 2
+
+
+def padding(x0, x1, offset):
+    path = []
+    for i, (a, b) in enumerate(zip(distance, distance[1:])):
+        if b <= x0 or a >= x1:
+            continue
+        for x in ([max(a, x0)] if not path else []) + [min(b, x1)]:
+            u = (x - a) / (b - a)
+            p = [v + (w - v) * u for v, w in zip(outfield[i], outfield[i+1])]
+            path.append(tuple(v * (1 - offset / math.hypot(*p)) for v in p))
+    return path
+
+
+# 120m 앞뒤 각 10m를 비운다. 불펜 창은 폴 바로 안쪽에 낮게 붙는다.
+for s in (-1, 1):
+    base = 0 if s < 0 else distance[-1]
+    a, b = sorted((base - s * 3.0, base - s * 7.1))
+    art.wall(shell, "of01", padding(a, b, 0.085), 0.49, 1.31)
+    for p, q in zip(padding(a, b, 0.075), padding(a, b, 0.075)[1:]):
+        face(shell, [(*p, 1.46), (*p, 2.56), (*q, 2.56), (*q, 1.46)], "landark", (-p[0], -p[1], 0))
+        for i in range(14):
+            xy = tuple(v + (w-v)*i/14 for v,w in zip(p,q))
+            shell.beam((*xy, 1.46), (*xy, 2.56), 0.018, "lanrail")
+    (x, y), n = on_fence(s * 44.2, 0.14)
+    shell.text("95m", (x, y, 2.21), n, 0.53, "lanmark")
+shell.text("120m", (119.84, 0, 2.25), math.pi, 0.50, "lanmark")
+for p, q in zip(padding(8, 26.6, 0.075), padding(8, 26.6, 0.075)[1:]):
+    face(shell, [(*p, 0.27), (*p, 2.55), (*q, 2.55), (*q, 0.27)], "lanpadb", (-p[0], -p[1], 0))
+art.wall(shell, "of02", padding(8.22, 26.38, 0.115), 0.40, 2.44)
+for start, end, first, widths, heights in (
+        (26.6, half_wall - 10, 3, [6, 5.5, 6, 5.5, 6.5, 6.6, 5.3], [.9, 1.1, .9, 1.1, 1, 1.2, 1.1]),
+        (half_wall + 10, distance[-1] - 8, 11, [5.1, 6.4, 6.1, 7, 6.5, 1.6, 6, 7, 6, 8],
+         [1.3, 1.2, 1.1, .9, 1.2, 1.6, 1, 1, 1.2, 1.5])):
+    gap = (end - start - sum(widths)) / len(widths)
+    x = start + gap / 2
+    for i, (w, h) in enumerate(zip(widths, heights), first):
+        if not art.wall(shell, f"of{i:02}", padding(x, x+w, 0.09), 1.4-h/2, 1.4+h/2):
+            (px, py), n = on_fence((x+w/2-half_wall)*45/half_wall, 0.2)
+            shell.text(WORDS[i % 8], (px, py, 1.4), n, 0.72, "lanmark")
+        x += w + gap
 for s in (1, -1):                                     # 폴대 아래 세로 광고판
     x, y = fence_at(45 * s)
     n = math.atan2(-y, -x)
-    shell.box((x + 0.12, y + 0.12 * s, 8.6), (0.16, 1.25, 9.5), n, "lanyellow")
+    pole = (x + 0.12 + s*math.sin(n)*0.93, y + 0.12*s - s*math.cos(n)*0.93, 8.6)
+    shell.box(pole, (0.16, 1.25, 8.15), n, "lanyellow")
+    for h in (4.7, 12.5):
+        shell.beam((x+.25, y+.25*s, h), (*pole[:2], h), .11, "lanyellow")
     for z in range(0, 27, 3):                         # 굵은 관과 뒤에 붙은 점검 사다리 [사진]
         shell.beam((x + 0.25, y + 0.25 * s, z), (x + 0.25, y + 0.25 * s, z + 3), 0.42, "lanyellow")
     for o in (-0.22, 0.22):
         shell.beam((x + 0.85 + o, y + 0.85 * s - o * s, 3), (x + 0.85 + o, y + 0.85 * s - o * s, 26.5), 0.05, "steel")
     for i in range(47):
         shell.beam((x + 0.63, y + 1.07 * s, 3.2 + 0.5 * i), (x + 1.07, y + 0.63 * s, 3.2 + 0.5 * i), 0.035, "steel")
-    for i, ch in enumerate("LANDERS"):
-        shell.text(ch, (x + math.cos(n) * 0.10 + 0.12, y + math.sin(n) * 0.10 + 0.12 * s, 12.4 - 1.25 * i), n, 1.0, "lanblack")
+    art.panel(shell, "pole", (pole[0] + 0.12 * math.cos(n), pole[1] + 0.12 * math.sin(n), 8.6), n, 8, 1.2)
+
 
 # --- 외야 관중석 ---
 OF0, OFD, OFH, OFZ = 73.2, 0.85, 0.42, 2.9            # [사진] 첫 줄 높이와 기울기
@@ -679,8 +776,16 @@ for t in (-76.0, -9.6, 9.6, 43.5, 66.5, 76.0):        # 옆벽의 타설 이음�
 for t0, t1 in ((-76.0, -9.6), (9.6, 76.0)):
     rail(shell, Outfield, OF0 - 0.1, OFZ, t0, t1, 0.95, every=2.0)
     sheet(shell, Outfield, 69.8, 0.04, OF0, 0.04, t0, t1, "lanstep", "up")
-for t0, t1, c in ((-49.5, -37.0, "lanorange"), (-37.0, -24.0, "lanyellow"), (-23.5, -10.0, "lanyellow"), (10.0, 26.0, "lanyellow"), (26.5, 42.0, "lanyellow")):   # [사진] 외야석 앞의 긴 색 띠
-    sheet(shell, Outfield, OF0 - 0.16, OFZ - 0.95, OF0 - 0.16, OFZ + 0.05, t0, t1, c, "in")
+for lo, hi in ((-50, -9.7), (9.7, 46)):
+    sheet(shell, Outfield, OF0 - 0.16, OFZ - 0.85, OF0 - 0.16, OFZ + 0.47, lo, hi, "lanplank", "in")
+    for i in range(int((hi-lo)*4)):
+        t = lo + i / 4
+        shell.beam(Outfield.at(OF0 - 0.18, t, OFZ - 0.85), Outfield.at(OF0 - 0.18, t, OFZ + 0.47), 0.035, "lanbronze")
+for t, h, key in ((-13.7, 2.9, "bp3"), (13.7, 1.8, "bp4")):
+    placard(key, Outfield, 72.62, t, 2.85 + h/2, 9.5, h, "lanblue")
+    for u in (-3, 3):
+        f, a = local(Outfield, 72.72, t)
+        shell.beam(f(0, u, 1.15), f(0, u, 3+h), 0.12, "steel")
 for s in (1, -1):
     lo, hi = (9.8, 46.0) if s > 0 else (-50.0, -9.8)  # 홈런커플존: 담장과 관중석 사이의 나무 탁자석 [배치도]
     slab(shell, Outfield, 70.4, 73.0, 0.04, 1.15, lo, hi, "lanstep", "lanwood")
@@ -705,18 +810,19 @@ for s in (1, -1):
     mid = lo + (hi - lo) * (0.36 if s > 0 else 0.60)  # 기울어진 덮개 지붕 광고판
     slope = lambda r: 3.2 + (r - 69.9) * 2.9 / 5.5
     ends = [mid - 4.6, mid + 4.6]
-    both(shell, [Outfield.at(69.9, ends[0], slope(69.9)), Outfield.at(69.9, ends[1], slope(69.9)), Outfield.at(75.4, ends[1], slope(75.4)), Outfield.at(75.4, ends[0], slope(75.4))], "lanlime" if s > 0 else "lanyellow")
-    face(shell, [Outfield.at(70.6, mid - 3.8, slope(70.6) + 0.06), Outfield.at(70.6, mid + 3.8, slope(70.6) + 0.06), Outfield.at(74.7, mid + 3.8, slope(74.7) + 0.06), Outfield.at(74.7, mid - 3.8, slope(74.7) + 0.06)], "lanmark", UP)
-    lying("LANDERS", Outfield, 72.65, mid, 1.9, "lanred", lambda r: slope(r) + 0.24)
+    canopy("bp5", Outfield, *ends, 69.9, 75.4, slope, "lanyellow")
     for t in ends:
         for r in (70.0, 75.3):
             shell.beam(Outfield.at(r, t, 0), Outfield.at(r, t, slope(r)), 0.14, "lanwall")
     t0, t1 = (mid + 5.5, hi) if s > 0 else (lo, mid - 5.5)     # 폴 쪽 불펜 지붕 띠
     sheet(shell, Outfield, 70.2, 3.15, 73.1, 3.75, t0, t1, "lanwall", "up")
     sheet(shell, Outfield, 70.2, 3.0, 73.1, 3.6, t0, t1, "landark", "down")
-    c = "lanpurple" if s < 0 else "lannavy"
-    sheet(shell, Outfield, 73.0, 3.4, 73.0, 5.0, t0, t1, c, "in")
-    board(shell, "LANDERS BULLPEN", Outfield, 72.8, (t0 + t1) / 2, 4.2, (t1 - t0) * 0.9, 1.3, c, size=0.85)
+    sheet(shell, Outfield, 72.96, 3.42, 72.96, 5.02, t0, t1, "lanwall", "in")
+    strip("bp1", Outfield, 72.92, t0, t1, 3.44, 5.01)
+    if s > 0:
+        placard("rt3", Outfield, 72.87, 68, 2.02, 7, 1.1, "lanmaroon")
+        canopy("gr4", Outfield, 76.15, 80.15, 70.4, 77, lambda r: 3.4 + (r-70.4)*0.46, "lanred")
+
 
 # 배터스아이: 낮은 나무와 화단, 검은 벽 [사진·배치도]
 garden = lambda r: 0.6 + (r - 69.8) * 0.279
@@ -736,13 +842,15 @@ for _ in range(230):                                  # 화단을 덮은 떨기�
 LT = OFZ + OFH * 16                                   # 왼쪽 마지막 줄 높이
 RL = OF0 + OFD * 17                                   # 87.65
 sheet(shell, Outfield, RL, LT, RL + 1.6, LT, -76, -9.6, "lanconc", "up")
-for k, (c, w) in enumerate((("lannavy", "PARTY DECK  LANDERS"), ("lanorange", "외야 파티덱  INCHEON"))):
+for k, (c, w) in enumerate((("lanblue", "PARTY DECK"), ("lanblue", "INCHEON"))):
     r, z = RL + 1.6 + 3.2 * k, LT + 1.75 + 1.5 * k
     slab(shell, Outfield, r, r + 3.2, 0, z, -38.0, -9.6, "lanstep", "lanwood")
     sheet(shell, Outfield, r - 0.03, z - 0.75, r - 0.03, z + 0.95, -38.0, -9.6, c, "in")
     sheet(shell, Outfield, r, z, r, z + 0.95, -38.0, -9.6, c, "out")
-    for i in range(3):
-        board(shell, w, Outfield, r - 0.16, -33.2 + 9.4 * i, z + 0.1, 11.0, 1.3, c, size=0.95)
+    if not art:
+        for i in range(3):
+            board(shell, w, Outfield, r - 0.16, -33.2 + 9.4*i, z + 0.1, 11.0, 1.3, c, size=0.95)
+    strip("pt" + str(k+1), Outfield, r-0.075, -38, -9.6, z-0.74, z+0.94)
     for i in range(19):
         f, a = local(Outfield, r + 1.3, -37.0 + 1.48 * i, z)
         shell.box(f(0, 0, 0.74), (0.8, 1.5, 0.06), a, "lanwood")
@@ -755,9 +863,23 @@ for k, (c, w) in enumerate((("lannavy", "PARTY DECK  LANDERS"), ("lanorange", "�
 G0, G1 = -76.0, -39.0
 sheet(shell, Outfield, RL + 1.6, LT - 0.1, RL + 1.6, LT + 3.1, G0, G1, "lanolive", "in")
 sheet(shell, Outfield, RL + 1.6, LT + 3.1, RL + 2.0, LT + 3.1, G0, G1, "lanolive", "up")
-for t, w in ((-72, "SSG"), (-66.5, "인천"), (-60.5, "랜더스필드"), (-52.5, "GREEN ZONE"), (-44, "LANDERS")):
-    f, a = local(Outfield, RL + 1.42, t, LT + 2.05)
-    shell.text(w, f(0, 0), a + math.pi, 1.6, "lanred" if w == "SSG" else "lanmark")
+for key, a, b, h in (("script", -75.7, -72.4, 2.28), ("gr1", -72, -59.3, 1.99),
+                     ("record", -58.9, -51.4, 2.0), ("gr2", -51, -44, 1.55), ("gr3", -43.7, -39.2, 1.48)):
+    strip(key, Outfield, RL + 1.55, a, b, LT + 1.6 - h/2, LT + 1.6 + h/2)
+
+# 의자 색표에 빨강이 없어 기존 회색 좌석에 빨간 등받이와 방석을 씌운다.
+digits = ("11101110111", "10001010101", "11101010101", "00101010101", "11101110111")
+for p, q, n, paint in runs:
+    if paint != PAINT_GRAY:
+        continue
+    for j in range(n):
+        x, y, z = (a + (b-a)*j/max(1, n-1) for a,b in zip(p,q))
+        t = math.atan2(y, x-OX)
+        col = math.floor((math.degrees(t) + 56) * 2.24 + 5.5)
+        row = (13 - round((z-OFZ)/OFH)) // 2
+        if x > OX and 73 < math.hypot(x-OX,y) < 88 and 0 <= col < 11 and 0 <= row < 5 and digits[row][col]=="1":
+            shell.box((x, y, z+0.49), (0.47, 0.46, 0.085), t, "lanred")
+            shell.box((x+0.04*math.cos(t), y+0.04*math.sin(t), z+0.72), (0.34, 0.46, 0.54), t, "lanred")
 rail(shell, Outfield, RL + 1.8, LT + 3.1, G0, G1, 0.8, every=2.2, bars=1)
 glz = lambda r: LT + 3.0 + (r - RL - 2.0) * 0.17
 sheet(shell, Outfield, RL + 2.0, LT + 3.0, 103.0, glz(103.0), G0, G1, "lanlawn", "up")
@@ -887,13 +1009,14 @@ for k in range(7):
 for x in (-1.9, 0, 1.9):
     pipe(shell, f(x, -12, 3.0 + 0.05 * (x + 2)), f(x, 12, 3.0 + 0.05 * (x + 2)), 0.08, "lanrdmast")
 f, a = local(Outfield, 103.6, -40.5, 0)               # [사진] 그린존 간판 (130,-67)
-shell.box(f(0, 0, 15.2), (0.4, 10.5, 5.0), a, "lanpad")
-shell.text("GREEN ZONE", f(-0.26, 0, 15.8), a + math.pi, 1.55, "lanmark")
-shell.text("Love you, Landers", f(-0.26, 0, 13.9), a + math.pi, 0.75, "lanmark")
-shell.box(f(0, 8.6, 14.6), (0.4, 4.6, 3.0), a, "lanblack")   # [공표] 2026년에 더한 작은 전광판
-shell.text("2026", f(-0.26, 8.6, 14.6), a + math.pi, 1.3, "lanyellow")
-for w in (-4, 4):
-    shell.beam(f(0.3, w, 8), f(0.3, w, 13), 0.3, "landark")
+for key, offset, w, h, legs in (("gr5", 0, 11, 6, 6), ("gr4", 10.7, 10.3, 4.8, 2)):
+    z = 18.2
+    shell.box(f(0, offset, z), (0.48, w, h), a, "lanblack" if legs==2 else "lanpad")
+    art.panel(shell, key, f(-0.27, offset, z), a+math.pi, h-0.27, w-0.3)
+    for i in range(legs):
+        v = offset + (w-2)*(i/(legs-1)-0.5)
+        shell.beam(f(0, v, 0), f(0, v, z-h/2), 0.32, "landark" if legs==2 else "lanlog")
+
 
 # --- 중앙 건물, 빅보드, 간판 ---
 B = 139.0                                             # [사진+공표] 63.398m 너비가 사진의 각과 맞는 거리
@@ -923,22 +1046,44 @@ def sign(body, y, z, w, h, color, ink="lanmark", size=None, x=B - 0.1):
         shell.text(body, (x - 0.14, y, z), math.pi, size or h * 0.6, ink)
 
 
-sign("인천 SSG 랜더스필드", 0.0, 16.6, 27.2, 3.7, "lanblack", "lanlogo", 2.3)       # [사진] 화면 아래 두 단의 검은 간판
-face(shell, [(B - 3.2, -13.6, 8.4), (B - 3.2, 13.6, 8.4), (B - 0.2, 13.6, 14.6), (B - 0.2, -13.6, 14.6)], "lanblack", (-1, 0, 1))
-shell.text("SSG LANDERS", (B - 3.0, 0, 11.4), math.pi, 2.5, "lanmark")
-sign("LANDERS", -34.0, 16.6, 8.6, 5.4, "lanorange", size=1.7, x=B + 0.3)
-sign("17:21", 25.0, 15.6, 3.6, 1.3, "lanblack", "lanyellow")
+def front_sign(key, y, z, w, h, color, x=B-0.1, fallback=""):
+    sign("", y, z, w, h, color, x=x)
+    if not art.panel(shell, key, (x-0.135, y, z), math.pi, h, w) and fallback:
+        shell.text(fallback, (x-0.14, y, z), math.pi, h*0.46, "lancream")
+
+
+front_sign("mid1", 0, 16.93, 27.2, 4.25, "landark", fallback="인천 SSG 랜더스필드")
+for y in (-12, -4, 4, 12):
+    shell.beam((B, y, 16.8), (B+1.28, y, 16.8), 0.4, "lanstep")
+awning = [(B-3.2, -13.6, 8.4), (B-0.2, -13.6, 14.68), (B-0.2, 13.6, 14.68), (B-3.2, 13.6, 8.4)]
+both(shell, awning, "landark")
+if "mid2" in art.tiles:
+    art._draw(shell, "mid2", [(x-0.035, y, z) for x,y,z in awning], False)
+for y in (-13.5, 13.5):
+    shell.beam((B-3.2, y, 8.4), (B+1.25, y, 8.4), 0.22, "lanstep")
+    shell.beam((B-0.2, y, 14.6), (B+1.25, y, 14.6), 0.22, "lanstep")
+front_sign("pt0", -34.0, 16.6, 9.2, 6.3, "lanorange", B-0.65)
+front_sign("pt3", -23, 18.03, 5.5, 0.8, "lanwall", B+0.1)
+sign("20", -27.75, 18.03, 2.8, 1.15, "lanblack", "lanorange")
+sign("20:38", 28.0, 15.6, 3.7, 1.4, "lanblack", "lanorange")
+front_sign("mid3", 26.1, 12.33, 8, 3.1, "lanwall")
+front_sign("side0", 35.7, 14, 8.2, 5.6, "lanblue")
+front_sign("side1", 44.5, 12.8, 8.4, 3.2, "lanblue")
 PLATE = (B - 0.02, 18.0, 15.3)                         # 영구결번 26 (박경완, 2014년). 흰 원판과 짙은 테가 벽에서 떠 있고 밤에는 뒤에서 빛이 번진다 [사진]
 
 
 def lathe(rings, color, n=64):
     """벽에서 홈 쪽으로 돌려 깎은 모양. rings = (반지름, 벽에서 떨어진 거리)"""
-    at = lambda t, r, d: (PLATE[0] - d, PLATE[1] + r * math.cos(t), PLATE[2] + r * math.sin(t))
+    at = lambda t, r, d: (PLATE[0] - d*0.75, PLATE[1] + 0.75*r*math.cos(t), PLATE[2] + 0.75*r*math.sin(t))
     for (r0, d0), (r1, d1) in zip(rings, rings[1:]):
         for i in range(n):
             u, v = math.tau * i / n, math.tau * (i + 1) / n
             m = (u + v) / 2
-            face(shell, [at(u, r0, d0), at(v, r0, d0), at(v, r1, d1), at(u, r1, d1)], color, (r1 - r0, (d1 - d0) * math.cos(m), (d1 - d0) * math.sin(m)))
+            quad = [at(u, r0, d0), at(v, r0, d0), at(v, r1, d1), at(u, r1, d1)]
+            if color == "lanplate" and "disc" in art.tiles:
+                art._draw(shell, "disc", quad[::-1], True)
+            else:
+                face(shell, quad, color, (r1 - r0, (d1 - d0) * math.cos(m), (d1 - d0) * math.sin(m)))
 
 
 def bulge(r):
@@ -965,7 +1110,7 @@ def raised(body, size, slim, thick, color):
 
     def at(v, up):
         y, z = v.co.x * slim, v.co.y - cy
-        return PLATE[0] - bulge(math.hypot(y, z)) - up, PLATE[1] + y, PLATE[2] + z
+        return PLATE[0] - 0.75*bulge(math.hypot(y, z)) - up, PLATE[1] + 0.75*y, PLATE[2] + 0.75*z
     for f in bm.faces:
         a, b, c = (at(v, thick) for v in f.verts)
         face(shell, [a, b, c, tuple((u + w) / 2 for u, w in zip(a, c))], color, (-1, 0, 0))
@@ -984,15 +1129,23 @@ def raised(body, size, slim, thick, color):
 
 for k in range(8):                                    # 벽에 세운 받침
     a = math.tau * (k + 0.5) / 8
-    y, z = PLATE[1] + 0.78 * math.cos(a), PLATE[2] + 0.78 * math.sin(a)
+    y, z = PLATE[1] + 0.59 * math.cos(a), PLATE[2] + 0.59 * math.sin(a)
     shell.beam((PLATE[0], y, z), (PLATE[0] - 0.12, y, z), 0.06, "lanrail")
 lathe([(1.02, 0.10), (0.60, 0.10)], "lanbronze")                                             # 뒤판
 lathe([(1.02, 0.10), (1.09, 0.12), (1.09, 0.22), (1.06, 0.25), (0.975, 0.25), (0.955, 0.16)], "lanbronze")              # 얇고 짙은 청동 테
 lathe([(0.97 * math.cos(math.pi / 2 * i / 14) + 0.001, bulge(0.97 * math.cos(math.pi / 2 * i / 14))) for i in range(15)], "lanplate")   # 공처럼 불룩한 흰 판
 raised("26", 1.42, 0.80, 0.05, "lannumber")
-for s, rows in ((-1, (("ELECTRONICS", "lansky", "lanblack"), ("LANDERS POINT", "lanyellow", "lanblack"), ("every day", "lanyellow", "lanmark"))), (1, (("INCHEON Point", "lanpurple", "lanmark"), ("LANDERS", "lanmark", "lanblack"), ("NO LIMITS", "lanred", "lanmark")))):
-    for k, (w, c, ink) in enumerate(rows):            # [사진] 좌우의 3단 간판
-        sign(w, 41.5 * s, 29.6 - 3.75 * k, 13.0, 3.4, c, ink, 1.75)
+for s, colors in ((-1, ("lansky", "lanpurple", "lanyellow")), (1, ("lanmustard", "lanmark", "lanred"))):
+    for k, color in enumerate(colors):
+        y, z = 41.5*s, 29.6 - 3.75*k
+        w, h = (13, 3.4) if s < 0 else (12.5, 3.1)
+        front_sign(("lt" if s < 0 else "rt") + str(k+1), y, z, w, h, color)
+        for e in (-1, 1):
+            shell.beam((B, y+5*e, z), (B+0.55, y+5*e, z), 0.25, "steel")
+            for j in range(25):
+                art.panel(shell, "trim", (B-0.26, y+w*(j/24-0.5), z+e*h/2), math.pi, .105, .105)
+            for j in range(1, 7):
+                art.panel(shell, "trim", (B-0.26, y+e*w/2, z+h*(j/7-0.5)), math.pi, .105, .105)
     for w in (-5, 5):
         shell.beam((B + 0.5, 41.5 * s + w, 16.5), (B + 0.5, 41.5 * s + w, 31.2), 0.35, "steel")
     shell.beam((B + 0.5, 41.5 * s - 8, 19.2), (B + 0.5, 41.5 * s + 8, 19.2), 0.6, "lanwall")
@@ -1004,27 +1157,51 @@ for y in [-28 + 8 * i for i in range(8)]:             # 뒤의 철골
         shell.beam((B + 1.8, y, BZ + 6 * k), (B + 4.6, y, BZ + 6 * k + 5), 0.2, "lantruss")
 
 
-def crown(y):
-    """화면 위 장식의 윤곽 (홈에서 볼 때 왼쪽이 -y) [사진]: 산 모양 둘, 낮은 가운데, 큰 둥근 아치"""
-    if y < -13.5:
-        peak = lambda c, w, h: max(0.0, h * (1 - abs(y - c) / w))
-        return 2.0 + max(peak(-22.6, 6.6, 4.4), peak(-29.2, 4.2, 2.6), peak(-16.4, 3.0, 1.2))
-    if y < 6.0:
-        return 2.0 + (1.5 if -12.5 < y < -5.5 else 0.0)
-    return 2.0 + 4.6 * max(0.0, math.sin(math.pi * min(1.0, (y - 6.0) / 25.9))) ** 0.8
-
-
-ys = [-BW / 2 - 0.4 + 0.42 * i for i in range(int((BW + 0.8) / 0.42) + 1)]
 top = BZ + BH + 0.5
-for i, y in enumerate(ys):                            # 세로 살: 주황·빨강과 하늘색
+ys = [-32.1 + 64.2 * i / 180 for i in range(181)]
+
+
+def crown(y):
+    if y < -10:
+        return max(1.0 + 0.092*(y+32), 4.6-abs(y+22.5)*.84, 6.0-abs(y+16)*.64)
+    if y < 9:
+        return 1.32 + .46*math.cos((y+10)*.31)
+    return 1.65 + 3.45*max(0, math.sin(math.pi*(y-9)/23.1))**0.78
+
+
+def outline(pts, x=0.14, thick=0.135):
+    for (y,z), (v,h) in zip(pts, pts[1:]):
+        shell.beam((B+x, y, top+z), (B+x, v, top+h), thick, "lanmast")
+        count = max(1, round(math.hypot(v-y,h-z)/0.34))
+        for j in range(count):
+            art.panel(shell, "trim", (B+x-thick*.6, y+(v-y)*j/count, top+z+(h-z)*j/count), math.pi, .085, .085)
+
+
+for y in ys:
     h = crown(y)
-    blue = (-12.5 < y < -3.0) or (9.0 < y < 24.0 and i % 4)
-    shell.box((B + 0.6, y, top + h / 2), (0.10, 0.20, h), 0, "lanframeb" if blue and i % 5 else "lanframer" if i % 3 else "lanorange")
-for y0, y1 in zip(ys, ys[1:]):
-    shell.beam((B + 0.45, y0, top + crown(y0) + 0.1), (B + 0.45, y1, top + crown(y1) + 0.1), 0.30, "lanmast")
-    shell.beam((B + 0.45, y0, top + 1.9), (B + 0.45, y1, top + 1.9), 0.16, "lanmast")
-for y0, y1, z0, z1 in ((-29.2, -22.6, 2, 6.4), (-22.6, -16, 6.4, 2), (-22.6, -22.6, 2, 6.4), (-26, -22.6, 2, 6.4), (-22.6, -19, 6.4, 2), (-12, -2, 2.6, 4.4), (9, 24, 2.6, 5.2), (12, 22, 3.2, 3.2)):
-    shell.beam((B + 0.4, y0, top + z0), (B + 0.4, y1, top + z1), 0.18, "lanmast")
+    c = "lanframer" if y < -10 or y > 9 else "lanyellow"
+    shell.box((B+.6, y, top+h/2), (.14, .24, h), 0, c)
+outline([(y, crown(y)) for y in ys], .42)
+for y,h in ((-22.5,4.6), (-16,6)):
+    outline([(y-.73,0),(y-.73,2.2),(y,h),(y+.73,2.2),(y+.73,0)])
+outline([(-25.3,2.14),(-9,2.14)])
+# 비행기와 선박은 세로살 앞에 개별 실루엣을 세운다.
+for pts in [
+        [(-11.5,3.5),(-8.4,3.1),(-5.5,2.9),(-2.6,4.1),(-1.5,4.2),(-2.6,3.3),
+         (-4.4,2.6),(-4.1,1.9),(-3.4,1.2),(-4.7,1.4),(-6.2,1.92),(-9.2,1.3),(-8.3,2.1)],
+        [(16,.2),(14,3.15),(18,2.84),(20,3.78),(22,4.08),(23.9,3.86),(25.1,3.1),
+         (26.6,2.6),(27,1.5),(27,.2)]]:
+    from mathutils import Vector
+    from mathutils.geometry import tessellate_polygon
+    for tri in tessellate_polygon([[Vector((y,h,0)) for y,h in pts]]):
+        p,q,r = [(B+.03,pts[i][0],top+pts[i][1]) for i in tri]
+        face(shell, [p,q,r,tuple((a+b)/2 for a,b in zip(p,r))], "lanframeb", (-1,0,0))
+    outline(pts+[pts[0]], -.08)
+outline([(18,2.84),(21,3.32),(22.8,3.22),(20,2.6),(26.8,1.5)], -.12)
+outline([(21,2.7),(25,2.23)], -.12)
+shell.beam((B+.7, -16, top+5.8), (B+.7, -16, top+8.2), .055, "steel")
+
+
 for i in range(0, len(ys) - 6, 6):                    # 장식 철골의 두께: 뒤쪽 틀, 가로보, 엇갈린 살 [사진]
     y0, y1 = ys[i], ys[i + 6]
     h0, h1 = crown(y0), crown(y1)
@@ -1041,9 +1218,13 @@ for s in (1, -1):                                     # 옆 테두리 살
         shell.box((B + 0.6 + 0.4 * k, s * (BW / 2 + 0.75 + 0.36 * k), BZ + BH / 2 + 0.3), (0.10, 0.16, BH + 4.0), 0, "lanframer" if k % 2 else "lanframeb")
     for x, o in ((0.5, 0.7), (3.2, 3.2)):
         shell.beam((B + x, s * (BW / 2 + o), BZ - 1.5), (B + x, s * (BW / 2 + o), top + 2.2), 0.3, "lanmast")
-shell.text("SSG", (B + 0.1, -0.6, top + 7.0), math.pi, 1.5, "lanred")
-shell.text("Landers", (B + 0.1, 1.0, top + 4.7), math.pi, 3.3, "lanred")
-shell.box((B + 0.15, 1.6, top + 2.9), (0.12, 11.5, 0.26), 0, "lanyellow")
+for y in range(-4, 11, 2):
+    shell.beam((B+.24,y,top+1.2), (B+.24,y,top+7.35), .083, "lanmast")
+for i in range(8):
+    z = top+1.75+i*.8
+    shell.beam((B+.24,-4,z), (B+.24,10,z), .085, "lanmast")
+if not art.panel(shell, "script", (B-.19, 3, top+4.45), math.pi, 6.28, 13.75):
+    shell.text("Landers", (B-.19, 3, top+4.45), math.pi, 3.3, "lanred")
 for z in (BZ - 0.25, BZ + BH + 0.25):                 # 화면 테두리: 화면보다 앞으로 나온 금속 틀
     shell.box((B - 0.12, 0, z), (0.5, BW + 1.0, 0.42), 0, "landark")
 for y in (-BW / 2 - 0.3, BW / 2 + 0.3):
@@ -1114,29 +1295,33 @@ for k in range(5):                                    # 주황 나무 탁자 단
         slab(shell, Outfield, r + 1.3, r + 2.5, z, z + 0.64, t0 + 0.1, t1 - 0.1, "lanstep", "lanconc")
 ZB, RBQ = OFZ + 0.95 * 5 + 0.3, OF0 + 12.5            # 7.95, 85.7
 slab(shell, Outfield, RBQ, 99.0, 0, ZB, 31.0, 70.0, "lanstep", "lanconc")
-for k, (c, w, t0, t1) in enumerate((("lanlime", "FAMILY ZONE", 31.2, 40.6), ("lanyellow", "BBQ ZONE", 41.6, 57.5), ("lanlime", "FAMILY ZONE", 58.0, 66.0))):
-    sheet(shell, Outfield, RBQ - 0.05, ZB - 0.9, RBQ - 0.05, ZB + 0.7, t0, t1, c, "in")
-    for i in range(2 if k != 1 else 3):
-        board(shell, w, Outfield, RBQ - 0.16, t0 + (t1 - t0) * ((0.27 + 0.46 * i) if k != 1 else (0.18 + 0.32 * i)), ZB - 0.1, 5.0, 1.3, c, "lanblack" if k == 1 else "lanmark", 0.85)
-sheet(shell, Outfield, RBQ + 2.6, ZB, RBQ + 2.6, ZB + 2.0, 41.6, 57.5, "lanledge", "in")
-sheet(shell, Outfield, RBQ + 2.6, ZB + 0.5, RBQ + 2.6, ZB + 1.9, 31.2, 41.0, "lanlime", "in")
-for i in range(5):
-    board(shell, "LANDERS", Outfield, RBQ + 2.5, 43.4 + 3.1 * i, ZB + 1.2, 3.6, 1.1, "lanledge", size=0.72)
+for j, (lo, hi, color) in enumerate(((31.2, 40.65, "lanyellow"), (41.05, 57.5, "lansky"), (58, 66, "lanmaroon"))):
+    for k in range(3):
+        r, z = RBQ - 0.05 + 3.1*k, ZB + 1.14*k
+        if k:
+            slab(shell, Outfield, r, r+3.1, ZB, z, lo, hi, "lanstep")
+        sheet(shell, Outfield, r, z-.35, r, z+.78, lo, hi, color, "in")
+        if j == 0:
+            strip("bb1", Outfield, r-.04, lo, hi, z-.34, z+.76, 3)
+        if j == 1:
+            for i in range(4):
+                a, b = lo+(hi-lo)*i/4, lo+(hi-lo)*(i+1)/4
+                strip("fl4" if (i+k)%2 else "bb5", Outfield, r-.04, a, b, z-.34, z+.76)
 for i in range(19):
     for r in (RBQ + 1.2, RBQ + 4.4, RBQ + 7.4):
-        f, a = local(Outfield, r, 32.4 + 1.75 * i, ZB)
+        f, a = local(Outfield, r, 32.4 + 1.75 * i, ZB + 1.14*round((r-RBQ-1.2)/3.1))
         shell.box(f(0, 0, 0.74), (0.8, 1.6, 0.07), a, "lanwood")
         shell.box(f(0, 0, 0.36), (0.1, 0.1, 0.7), a, "landark")
         for o in (-0.62, 0.62):
             shell.box(f(o, 0, 0.44), (0.32, 1.6, 0.06), a, "lanwood")
-sheet(shell, Outfield, RBQ + 0.8, ZB + 5.2, RBQ + 10.5, ZB + 5.9, 36.5, 58.5, "lanledge", "up")    # 붉은 기둥과 검은 지붕
-sheet(shell, Outfield, RBQ + 0.8, ZB + 5.0, RBQ + 10.5, ZB + 5.7, 36.5, 58.5, "lanredfloor", "down")
-sheet(shell, Outfield, RBQ + 0.75, ZB + 4.3, RBQ + 0.75, ZB + 5.3, 36.5, 58.5, "lannavy", "in")
-for i in range(5):
-    board(shell, ("바비큐존", "BBQ ZONE")[i % 2], Outfield, RBQ + 0.62, 38.8 + 4.35 * i, ZB + 4.8, 5.4, 0.95, "lannavy", "lanyellow" if i % 2 else "lanmark", 0.75)
+for i, (lo, hi, color) in enumerate(((31.1, 41, "lanred"), (41, 57.8, "lanbbq"))):
+    sheet(shell, Outfield, RBQ+.8, ZB+5.2, RBQ+10.5, ZB+5.9, lo, hi, color, "up")
+    sheet(shell, Outfield, RBQ+.8, ZB+5.0, RBQ+10.5, ZB+5.7, lo, hi, color, "down")
+    sheet(shell, Outfield, RBQ+.75, ZB+4.15, RBQ+.75, ZB+5.3, lo, hi, color, "in")
+    strip("bbroof"+str(i), Outfield, RBQ+.71, lo, hi, ZB+4.16, ZB+5.29)
 for i in range(11):
     for r in (RBQ + 0.9, RBQ + 10.2):
-        shell.beam(Outfield.at(r, 36.7 + 2.16 * i, ZB), Outfield.at(r, 36.7 + 2.16 * i, ZB + 5.4), 0.26, "lanred")
+        shell.beam(Outfield.at(r, 31.35 + 2.62 * i, ZB), Outfield.at(r, 31.35 + 2.62 * i, ZB + 5.4), 0.26, "lanred")
 f, a = local(Outfield, 97.5, 66.0, ZB)                # 흰 음식점 건물
 shell.box(f(0, 0, 2.6), (5.0, 24.0, 5.2), a, "lanwall")
 for w, c, o, l in (("FOOD", "lanred", -4.5, 6.5), ("푸드코트", "lanorange", 3.2, 6.5), ("CAFE", "lansky", 9.4, 4.0)):
@@ -1144,11 +1329,13 @@ for w, c, o, l in (("FOOD", "lanred", -4.5, 6.5), ("푸드코트", "lanorange", 
     shell.text(w, f(-2.66, o, 3.6), a + math.pi, 1.05, "lanmark")
     shell.box(f(-2.54, o, 1.3), (0.08, l * 0.8, 1.7), a, "lanblack")
 rail(shell, Outfield, RBQ + 0.2, ZB + 0.7, 57.6, 70.0, 0.5, "lanrail", bars=1)
-for y, w, c in ((37.5, "INCHEON", "lanyellow"), (47.5, "LANDERS", "lanmark")):      # 우중간 벽의 간판
-    sign(w, y, 14.6, 8.2, 3.4, c, "lanblack", 1.6)
-for y, c in ((56.0, "lanmark"), (66.0, "lanred")):    # [사진] 깃대
-    shell.beam((138, y, 5), (138, y, 21), 0.14, "lanmast")
-    both(shell, [(138, y, 18.6), (138.4, y + 1.2, 18.2), (138.2, y + 1.3, 20.2), (138, y, 20.8)], c)
+# 우중간 벽과 고정 받침. 국기 게양대는 양쪽보다 1.6 m 높다.
+shell.box((138, 61, 6.65), (1.2, 19, 13.3), 0, "lanstep")
+ads.flags(shell, field, "Landers", OUT, [
+    ((138, 55, 13.3), 7.6, None, "184DA3"),
+    ((138, 62, 13.3), 9.2, "korea", "FFFFFF"),
+    ((138, 67.4, 13.3), 7.6, 0, "FFFFFF"),
+], width=2.7, yaw=-0.35, metal="steel")
 
 for s in (1, -1):                                     # 옆벽의 거푸집 줄눈
     for i in range(1, 9):
@@ -1211,9 +1398,11 @@ for s in (1, -1):                                     # [공표·사진] 2023년
                 face(field, [a2, b2, b0, a0], "lanturf", UP)
     e0, e1 = Infield.at(20.0, 52)[:2], Infield.at(20.0, 41)[:2]                      # 홈 양옆의 붉은 길
     face(field, [(-0.6, 4.6 * s, 0.0113), (e0[0], e0[1] * s, 0.0113), (e1[0], e1[1] * s, 0.0113), (-3.4, 2.6 * s, 0.0113)], "lanturfr", UP)
-    u0, u1, o0, o1 = (7.7, 16.3, 5.0, 8.0) if s < 0 else (8.2, 16.2, 5.0, 8.8)       # 파울 지역의 흰 네모 [사진]
-    face(field, [foul(u0, o0, s, 0.0125), foul(u1, o0, s, 0.0125), foul(u1, o1, s, 0.0125), foul(u0, o1, s, 0.0125)], "lanline", UP)
-    field.flat("Landers Field" if s > 0 else "INCHEON", foul((u0 + u1) / 2, (o0 + o1) / 2, s, 0.0145), math.pi / 4 if s > 0 else 3 * math.pi / 4, 1.2 if s > 0 else 1.5, "lanblack")
+    art.ground(field, "turf1" if s > 0 else "turf3", foul(12, 7, s, .026), -s*math.pi/4,
+               4.4 if s > 0 else 3, 6.4 if s > 0 else 8.5)
+    if s > 0:
+        art.ground(field, "coach", foul(23.55, 5.12, s, .026), -math.pi/4, .9, 6.1)
+        art.ground(field, "short", foul(20.98, 6.59, s, .026), math.pi/4, .9, 2.02)
     if s > 0:                                         # 1루 쪽 주자 레인: 라인에서 0.91m, 베이스까지 뒤쪽 절반 [규칙·사진]
         face(field, [foul(13.72, 0.91, s, 0.0125), foul(27.43, 0.91, s, 0.0125), foul(27.43, 0.99, s, 0.0125), foul(13.72, 0.99, s, 0.0125)], "lanline", UP)
     for (u0, o0), (u1, o1) in (((20.5, 4.6), (20.5, 7.6)), ((26.6, 4.6), (26.6, 7.6)), ((20.5, 4.6), (26.6, 4.6))):   # 코치석
@@ -1286,23 +1475,12 @@ for i in range(48):                                   # 홈 주위의 흰 원
     p = lambda a, r: (r * math.cos(a), r * math.sin(a), 0.0235)
     if math.cos((a0 + a1) / 2) < 0.62:
         face(field, [p(a0, 3.96), p(a1, 3.96), p(a1, 4.10), p(a0, 4.10)], "lanline", UP)
-MARK = os.path.join(HERE, "l_mark.json")               # 구단 마크의 윤곽. 상표라 저장소에는 넣지 않는다. 없으면 잔디만 둔다
+art.ground(field, "home", (-7.95, 0.0, 0.026), 0, 3.6)
 
 
-def home_mark(x, y, high, z):
-    """홈 뒤 잔디의 L 마크. 홈 뒤 관중석에서 바로 읽힌다. 윤곽은 그림의 화소 좌표"""
-    from mathutils import Vector
-    from mathutils.geometry import tessellate_polygon
-    k = high / 192
-    for n, (color, pts) in enumerate(json.load(open(MARK, encoding="utf-8"))):
-        pts = [(x - (v - 152.5) * k, y + (u - 299.25) * k, z + 0.0015 * n) for u, v in pts]
-        for tri in tessellate_polygon([[Vector(p) for p in pts]]):
-            a, b, c = (pts[i] for i in tri)
-            face(field, [a, b, c, tuple((u + w) / 2 for u, w in zip(a, c))], color, UP)
 
 
-if os.path.exists(MARK):
-    home_mark(-7.95, 0.0, 5.2, 0.0135)
+
 
 # --- 주변 [지도] ---
 osm = json.load(open(os.path.join(HERE, "landers_map.json"), encoding="utf-8"))
@@ -1324,27 +1502,32 @@ def patch(x0, x1, y0, y1, color, z):
 
 for x0, x1, y0, y1 in ((150, 205, -230, 128), (205, 330, -120, 18), (-130, 130, -260, -118), (-160, 40, 108, 330), (330, 395, -420, 520)):
     patch(x0, x1, y0, y1, "lanwood2", 0.07)
-for x0, x1, y0, y1 in ((168, 232, 40, 112), (225, 300, 20, 108), (-190, -95, -90, 90)):      # 주차장
-    patch(x0, x1, y0, y1, "lanasphalt", 0.09 if x0 != 225 else 0.095)
+for x0, x1, y0, y1 in ((193, 218, 52, 72), (260, 300, 15, 84), (-137, -98, -60, 76)):      # 주차장
+    level = 11.0 if x0 == 193 else 0.0
+    lights.parking(x0 + 10.75, x1, y0, y1, level + .09)
+    patch(x0, x1, y0, y1, "lanasphalt", level + 0.09)
     x = x0 + 5
     while x < x1 - 5:
         for k in range(int((y1 - y0 - 4) / 2.6)):
             y = y0 + 2 + 2.6 * k
-            city.box((x, y, 0.11), (5.0, 0.12, 0.04), 0, "lanmark")
-            if rnd.random() < 0.55 and not (x0 == 168 and x > 223):
+            city.box((x, y, level + 0.11), (5.0, 0.12, 0.04), 0, "lanmark")
+            if rnd.random() < 0.55:
                 c = rnd.choice(("lanmark", "landark", "steel", "lanmark", "steel", "lannavy"))
-                city.box((x, y + 1.3, 0.62), (4.5, 1.8, 0.75), 0, c)
-                city.box((x - 0.2, y + 1.3, 1.22), (2.4, 1.6, 0.5), 0, "landark")
+                city.box((x, y + 1.3, level + 0.62), (4.5, 1.8, 0.75), 0, c)
+                city.box((x - 0.2, y + 1.3, level + 1.22), (2.4, 1.6, 0.5), 0, "landark")
         x += 11.5
 WIDE = dict(M=26, m=9, T=24, P=26, S=28, k=10, p=9, t=14, r=8, u=7, v=6, d=8, f=3)
-for kind, pts in osm["roads"]:
+for road_id, (kind, pts) in enumerate(osm["roads"]):
     w = WIDE.get(kind, 7)
     for (ax, ay), (bx, by) in zip(pts, pts[1:]):
         n = math.hypot(bx - ax, by - ay)
-        if n < 1 or min(math.hypot(ax - 45, ay), math.hypot(bx - 45, by)) < 112 or min(math.hypot(ax - 216, ay - 247), math.hypot(bx - 216, by - 247)) < 130:
+        if n < 1 or min(math.hypot(ax - 45, ay), math.hypot(bx - 45, by)) < (106 if kind == "f" else 112) or min(math.hypot(ax - 221.5, ay - 241), math.hypot(bx - 221.5, by - 241)) < 130:
             continue
         ux, uy = (bx - ax) / n, (by - ay) / n
         ox, oy, z = -uy * w / 2, ux * w / 2, 4.2 if kind == "M" else 0.13 if w > 12 else 0.11
+        if kind == "f":
+            z = 0.16
+        lights.road(road_id, (ax,ay), (bx,by), w, z)
         ax, ay, bx, by = ax - ux * w * 0.2, ay - uy * w * 0.2, bx + ux * w * 0.2, by + uy * w * 0.2
         face(city, [(ax + ox, ay + oy, z), (bx + ox, by + oy, z), (bx - ox, by - oy, z), (ax - ox, ay - oy, z)], "lanroad", UP)
         if kind == "M":
@@ -1383,6 +1566,8 @@ def block(pts, h, color, storey=3.0):
     for tri in tessellate_polygon([[Vector((*p, h)) for p in pts]]):
         a, b, c = ((*pts[i], h) for i in tri)
         face(city, [a, b, c, tuple((a[i] + c[i]) / 2 for i in range(3))], "lancurb", UP)
+    if h > 100:
+        lights.roofs.append((sum(p[0] for p in pts)/len(pts), sum(p[1] for p in pts)/len(pts), h+3.6))
     if h > 20:
         city.box((sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts), h + 1.8), (6, 6, 3.6), 0, color)
 
@@ -1390,7 +1575,7 @@ def block(pts, h, color, storey=3.0):
 for n, (levels, kind, pts) in enumerate(osm["buildings"]):
     pts = [tuple(p) for p in pts]
     cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
-    if len(pts) > 25 or len(pts) < 3 or math.hypot(cx - 45, cy) < 120 or math.hypot(cx - 216, cy - 247) < 135:
+    if len(pts) > 25 or len(pts) < 3 or math.hypot(cx - 45, cy) < 120 or math.hypot(cx - 221.5, cy - 241) < 135:
         continue
     r = random.Random(n)
     block(pts, levels * 2.9 if levels else r.choice((9, 12, 15)) if math.hypot(cx, cy) > 250 else 6, r.choice(("lanapt", "lanapt", "lanaptb", "lanaptc") if levels > 9 else ("lanwall", "lanapt", "lanaptb", "lanbeige")))
@@ -1413,7 +1598,7 @@ for _ in range(430):                                  # 먼 시가지의 낮은 
         city.box((x, y, h / 2), (rnd.uniform(12, 22), rnd.uniform(18, 55), h), a + rnd.uniform(-0.3, 0.3), rnd.choice(("lanapt", "lanapt", "lanaptb", "lanaptc")))
 
 # 문학박태환수영장: 낮고 넓은 푸른빛 돔
-PX, PY = 329.0, -199.0
+PX, PY = 322.5, -204.5
 for r0, z0, r1, z1, c in ((66, 0, 67, 7, "lanwall"), (67, 7, 52, 14.5, "landome"), (52, 14.5, 32, 20, "landome"), (32, 20, 0.2, 23, "landome")):
     for i in range(48):
         a0, a1 = math.tau * i / 48, math.tau * (i + 1) / 48
@@ -1425,7 +1610,7 @@ for r0, z0, r1, z1, c in ((66, 0, 67, 7, "lanwall"), (67, 7, 52, 14.5, "landome"
             city.box(e((a0 + a1) / 2, 66.7, 3.6), (0.3, 6.6, 3.4), math.atan2(math.sin(a0), math.cos(a0) * 0.72), "langlass")
 
 # 문학주경기장: 노출 콘크리트 몸체와 흰 막 봉우리 [사진·지도]. 보이는 쪽의 부위는 기준 사진의 화소에서 각도와 높이를 되짚었다
-SX, SY, NB = 216.0, 247.0, 24
+SX, SY, NB = 221.5, 241.0, 24
 CAM, HEAD = (-47.9, -6.6, 22.6), math.atan2(4.7, 100.0)   # 기준 사진의 카메라
 st = lambda a, r, z: (SX + r * 0.98 * math.cos(a), SY + r * 1.02 * math.sin(a), z)
 
@@ -1737,8 +1922,16 @@ print("면", len(shell.f), len(field.f), len(city.f), "의자", sum(seat_count.v
 if PREVIEW:
     shell.shade = lambda me, **_: None
 trees = [t for t in trees if math.hypot(t[0] - 130, t[1] + 67) > 9]     # 그린존 간판을 가리지 않게
-trees_kit.cards(PREVIEW or OUT)                           # 잎 그림. 나무 모형은 trees.py
-objects = [m.build() for m in (shell, field, city)] + trees_kit.all_trees(PREVIEW)
+if not PREVIEW or not os.path.isfile(os.path.join(PREVIEW, "T_CardBloom_N.png")):
+    trees_kit.cards(PREVIEW or OUT)
+for t in range(-120, 121, 8):
+    if min(abs(abs(t)-d) for d in (0, TURN+36, TURN+60)) > 6:
+        f, a = local(Infield, 60.1, t)
+        lights.gates.append((f(.16, 0, 3.3), a, False))
+    if t % 16 == 8:
+        lights.plaza.append(Infield.at(78, t, .055))
+night_mesh = lights.build(city, shell, trees)
+objects = [m.build() for m in (shell, field, city, night_mesh)] + trees_kit.all_trees(PREVIEW)
 if not PREVIEW:
     os.makedirs(OUT, exist_ok=True)
     for ob in objects:
@@ -1778,8 +1971,11 @@ if PREVIEW:
         for k in range(n):
             e = k / max(1, n - 1)
             chairs.box((p[0] + (q[0] - p[0]) * e, p[1] + (q[1] - p[1]) * e, p[2] + 0.45), (0.42, 0.22, 0.7), yaw, f"s{t}")
-    for x, y, z, k, *_ in trees:
-        chairs.box((x, y, z + 4.5 * k), (4 * k, 4 * k, 9 * k), x, "tree")
+    for x, y, z, k, *kind in trees:
+        if kind and kind[0] in (3, 4):
+            chairs.box((x, y, z + .6*k), (1.45*k, 1.45*k, 1.2*k), x, "lanbush")
+        else:
+            chairs.box((x, y, z + 4.5 * k), (4 * k, 4 * k, 9 * k), x, "tree")
     chairs.box((B + 0.1, 0, BZ + BH / 2), (0.1, BW, BH), 0, "lanledge")
     g.build()
     chairs.build()
@@ -1789,9 +1985,32 @@ if PREVIEW:
     sc = bpy.context.scene
     sc.render.engine, sc.cycles.device, sc.cycles.samples, sc.cycles.use_denoising = "CYCLES", "CPU", 12, False
     sc.render.resolution_x, sc.render.resolution_y = 1280, 853
+    if os.environ.get("KBU_PREVIEW", "").startswith("preview_"):
+        sc.render.resolution_x, sc.render.resolution_y = 1500, 790
+        sc.cycles.samples, sc.cycles.max_bounces = 3, 1
     sc.view_settings.view_transform = "Standard"
     sc.world = bpy.data.worlds.new("w")
     sc.world.use_nodes = True
+    if os.environ.get("KBU_PREVIEW", "").startswith("preview_"):
+        # 빠른 재질 검사에서는 일정한 환경광과 직사광으로 글자와 음영을 구분한다.
+        visibility = getattr(sc.world, "cycles_visibility", None)
+        if visibility:
+            visibility.diffuse = visibility.glossy = False
+        else:
+            sc.world.node_tree.nodes["Background"].inputs["Strength"].default_value = .18
+        for mat in bpy.data.materials:
+            if not mat.node_tree:
+                continue
+            bsdf = mat.node_tree.nodes.get("Principled BSDF")
+            if not bsdf:
+                continue
+            color = bsdf.inputs["Base Color"]
+            emission = bsdf.inputs["Emission Color"]
+            if color.is_linked:
+                mat.node_tree.links.new(color.links[0].from_socket, emission)
+            else:
+                emission.default_value = color.default_value
+            bsdf.inputs["Emission Strength"].default_value = .8 if mat.name.startswith("parkglow_") else .35
     sc.world.node_tree.nodes["Background"].inputs[0].default_value = (0.55, 0.70, 0.9, 1)
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
     sun.data.energy, sun.rotation_euler = 2.5, (0.7, -0.4, 0.2)
@@ -1799,11 +2018,24 @@ if PREVIEW:
     bpy.context.collection.objects.link(sun)
     bpy.context.collection.objects.link(cam)
     sc.camera, cam.data.clip_end = cam, 8000
-    for i, ob in enumerate(objects[3:]):              # 나무는 구장 밖에 나란히
+    objects[3].hide_render = True
+    for i, ob in enumerate(objects[4:]):              # 나무는 구장 밖에 나란히
         ob.location = (-300 + 9 * i, 0, 0)
     only = os.environ.get("KBU_PREVIEW", "").split()
     P = (-47.9, -6.6, 22.6)                           # 기준 사진을 찍은 자리
-    for name, eye, to, lens in (("photo", P, (P[0] + 100, P[1] + 4.7, P[2] - 6.0), 23.93), ("top", (50, 0.1, 330), (51, 0, 0), 32), ("upper", (-62, 2, 28), (60, 0, 8), 16), ("rf", (118, 60, 12), (0, -20, 10), 18), ("outside", (40, 190, 9), (-10, 60, 20), 24),
+    for name, eye, to, lens in (("preview_board", (35,0,10), (140,0,23), 34),
+                                ("preview_home", (22,0,5), (-15,0,2.5), 32),
+                                ("preview_left", (42,-15,10), (100,-57,7), 32),
+                                ("preview_right", (45,12,9), (111,58,9), 31),
+                                ("preview_first", (35,-21,14), (7,43,9), 23),
+                                ("preview_third", (30,18,15), (4,-42,14), 23),
+                                ("preview_ground", (-19,0,19), (1,0,0), 21),
+                                ("preview_site", (82,25,830), (93,25,0), 27),
+                                ("preview_dug", (18,1,4), (0,24,1.7), 37),
+                                ("preview_wins", (38,-8,14), (7,53,13), 33),
+                                ("preview_center", (72,0,6), (139,0,10), 32),
+                                ("preview_flags", (89,32,12), (138,61,18), 60),
+                                ("photo", P, (P[0] + 100, P[1] + 4.7, P[2] - 6.0), 23.93), ("top", (50, 0.1, 330), (51, 0, 0), 32), ("upper", (-62, 2, 28), (60, 0, 8), 16), ("rf", (118, 60, 12), (0, -20, 10), 18), ("outside", (40, 190, 9), (-10, 60, 20), 24),
                                 ("lf", (30, 10, 5), (70, -75, 5), 22), ("rfield", (30, -10, 5), (110, 60, 6), 22), ("board", (20, 0, 6), (140, 0, 20), 28), ("green", (100, -56, 16), (133, -76, 10), 30), ("greenz", (116, -60, 14.2), (131, -70, 11.2), 34), ("mark", (-21, 0, 10), (-8, 0, 0), 34), ("plate", (B - 9, 13.5, 13.6), (B, 18.0, 15.3), 60), ("dug", (10, -5, 6), (20, 45, 3), 18), ("home", (30, 0, 6), (-20, 0, 10), 16), ("dirt", (30, -8, 5.5), (24, 12, 0), 22), ("fl1", (4, -3, 9), (26, 22, 0), 20), ("fl3", (4, 3, 9), (40, -42, 0), 24), ("dugin", (19, 25, 2.2), (27.5, 33, 1.2), 30), ("munhak", (-47.9, -6.6, 22.6), (160, 95, 30), 62), ("tree", (-291, 24, 6), (-291, 0, 5), 34), ("air", (-170, 90, 170), (60, 0, 0), 26)):
         if only and name not in only:
             continue

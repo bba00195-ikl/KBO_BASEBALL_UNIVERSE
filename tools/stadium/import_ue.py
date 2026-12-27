@@ -311,7 +311,7 @@ def photo(name, path, lit=False):
     image = tex["T_" + name] = lib.load_asset(f"{ROOT}/Textures/T_{name}")
     image.set_editor_property("srgb", True)
     image.set_editor_property("never_stream", True)
-    if PARK == "Jamsil" and name in ("JamsilAds","JamsilGrassAd","JamsilFlags","JamsilAdsDoosan"):
+    if name.startswith(("ParkAds_", "ParkFlags_")) or (PARK == "Jamsil" and name in ("JamsilAds","JamsilGrassAd","JamsilFlags","JamsilAdsDoosan")):
         image.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_SIMPLE_AVERAGE)
     lib.save_loaded_asset(image)
     if lib.does_asset_exist(f"{ROOT}/Materials/M_{name}"):
@@ -323,9 +323,9 @@ def photo(name, path, lit=False):
         m = new_material("M_" + name)
     g = Graph(m)
     s = g.tex("Photo", "T_" + name, g.node("TextureCoordinate"), unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
-    if PARK == "Jamsil" and name == "JamsilFlags":
+    if name.startswith("ParkFlags_") or (PARK == "Jamsil" and name == "JamsilFlags"):
         m.set_editor_property("two_sided", True)
-    if PARK == "Jamsil" and name == "JamsilGrassAd":
+    if name.startswith("ParkAds_") or (PARK == "Jamsil" and name == "JamsilGrassAd"):
         m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
         g.out(s, P.MP_OPACITY_MASK, "A")
     g.out(g.op("Multiply", s, g.const(0.85), "RGB"), P.MP_BASE_COLOR)
@@ -362,6 +362,15 @@ def facade(name, path, tile):
 
 
 FACADES = {}
+if PARK not in ("Jamsil", "Sajik"):
+    base = os.path.join(os.path.dirname(os.path.abspath(__file__)), PARK.lower() + "_ads")
+    if os.path.isfile(base + ".json") and os.path.isfile(base + ".png"):
+        FACADES["parkads"] = FACADES["parkglow"] = photo("ParkAds_" + PARK, base + ".png", lit=True)
+        if PARK == "NewJamsil" and os.path.isfile(base + "_doosan.png"):
+            photo("ParkAds_NewJamsil_Doosan", base + "_doosan.png", lit=True)
+    flags = os.path.join(SRC, "ParkFlags_" + PARK + ".png")
+    if os.path.isfile(flags):
+        FACADES["parkflags"] = photo("ParkFlags_" + PARK, flags)
 if PARK == "Jamsil":
     # 지평선에서 위로 갈수록 어두워지는 밤하늘
     if not lib.does_asset_exist(ROOT + "/Materials/M_JamsilSky"):
@@ -1044,8 +1053,17 @@ def changwon_material(key, color):
     return instance(key, base_mesh, color, OF.get(key, "paint"), **extra)
 
 
+NIGHT_COLORS = "nwinw nwiny nwinc nstreet npoola npoolb npoolc nhead ntail ngate nred".split()
+OF.update(dict.fromkeys(NIGHT_COLORS, "paint"), nsteel="metal")
+
+
 def slot_material(slot):
     key, rgb = re.match(r"(.+)_([0-9A-F]{6})(?:_\d+)?$", slot).groups()
+    if key in NIGHT_COLORS:  # 발광 세기는 밤에 LightCity에서 설정
+        return instance(key, base_mesh, linear(rgb), OF[key], Specular=0.0, DetailAmount=0.0,
+                        MacroAmount=0.0, FarAmount=0.0, BumpAmount=0.0)
+    if key in ("parkads", "parkglow", "parkflags"):
+        return FACADES[key]
     if PARK == "Jamsil" and key.startswith("jn") and "X" in key:
         key = key.split("X",1)[1]
     if PARK == "Jamsil" and key in ("jsads","jsgrassad","jsflag","jsky"):

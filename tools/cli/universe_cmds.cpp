@@ -13,6 +13,7 @@
 //   kbu txn       --save SAVE [--team T] [--player 선수] [--type TYPE] [--limit N]
 //   kbu staff     --save SAVE [--team T]
 //   (standings·schedule·leaders 는 --league N: 0 = 1군, 1 = 퓨처스)
+#include "kbu/domain/appearance.hpp"
 #include "kbu/match/event_io.hpp"
 #include "kbu/persist/save.hpp"
 #include "kbu/stats/stats.hpp"
@@ -1028,6 +1029,32 @@ int CmdOvr(const Opts& o)
     return 0;
 }
 
+// 선수 외형 내보내기 (docs/33 §4): 소속선수의 외형 생성값·OVR·구단을 한 줄에 하나씩 JSON 으로
+int CmdLooks(const Opts& o)
+{
+    int rc = 0;
+    auto u = Open(o, rc);
+    if (!u) {
+        return rc;
+    }
+    const auto& pack = u->Pack();
+    for (std::size_t i = 0; i < u->State().people.size() && i < pack.players.size(); ++i) {
+        const PlayerId id(static_cast<std::uint32_t>(i));
+        const auto& pl = pack.players[i];
+        const Person& p = u->GetPerson(id);
+        const auto look = domain::MakePlayerLook(pl, pack.appearance);
+        std::printf("{\"id\":\"%s\",\"org\":\"%s\",\"inPop\":%s,\"ovr\":%d,\"faceAsset\":\"%s\",\"facePreset\":%d,"
+                    "\"skinTone\":%d,\"hairStyle\":%d,\"beardStyle\":%d,\"build\":%.4f,\"shoulderScale\":%.4f,"
+                    "\"legScale\":%.4f,\"throwSlot\":\"%s\",\"armAngleDeg\":%.2f,\"stance\":\"%s\"}\n",
+                    pl.sourceId.c_str(), p.org.IsValid() ? pack.GetTeam(p.org).sourceId.c_str() : "",
+                    u->InOverallPopulation(id) ? "true" : "false", u->Overall(id), look.faceAsset.c_str(),
+                    look.facePreset, look.skinTone, look.hairStyle, look.beardStyle, look.build, look.shoulderScale,
+                    look.legScale, std::string(domain::ThrowSlotKey(look.throwSlot)).c_str(), look.armAngleDeg,
+                    std::string(domain::BatStanceKey(look.stance)).c_str());
+    }
+    return 0;
+}
+
 int CmdDist(const Opts& o)
 {
     int rc = 0;
@@ -1141,6 +1168,8 @@ bool RunUniverseCommand(const std::string& cmd, const Opts& o, int& rc)
         rc = CmdStaff(o);
     } else if (cmd == "ovr") {
         rc = CmdOvr(o);
+    } else if (cmd == "looks") {
+        rc = CmdLooks(o);
     } else if (cmd == "dist") {
         rc = CmdDist(o);
     } else if (cmd == "finance") {

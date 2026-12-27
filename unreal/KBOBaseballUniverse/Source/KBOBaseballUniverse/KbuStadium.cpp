@@ -134,6 +134,41 @@ AKbuStadium::AKbuStadium()
 	Screen->SetWindowFocusable(false);
 }
 
+// 잔디와 흙이 하늘빛을 되비쳐 뿌옇게 보이지 않게 반사를 끄고 색을 진하게 한다. 재질 에셋은 그대로 둔다. -KbuPaleField 이면 전의 색
+static UMaterialInterface* Rich(UMaterialInterface* Look, UObject* Owner, bool bFloor = false)
+{
+	static const bool bPale = FParse::Param(FCommandLine::Get(), TEXT("KbuPaleField"));
+	const FString Name = Look ? Look->GetName().ToLower() : FString();
+	auto Has = [&Name](std::initializer_list<const TCHAR*> Words)
+	{
+		for (const TCHAR* Word : Words)
+		{
+			if (Name.Contains(Word))
+			{
+				return true;
+			}
+		}
+		return false;
+	};
+	const bool bDirt = Has({TEXT("dirt"), TEXT("clay"), TEXT("mound")}) || (bFloor && Has({TEXT("drag"), TEXT("rake"), TEXT("dry"), TEXT("wet"), TEXT("wear"), TEXT("path")}));
+	const bool bGrass = !bDirt && (Has({TEXT("grass"), TEXT("field_jamsil"), TEXT("infield"), TEXT("field_turf")}) || (bFloor && Has({TEXT("worn"), TEXT("live"), TEXT("turf")}) && !Name.EndsWith(TEXT("turfr"))));
+	FLinearColor Color;
+	if (bPale || (!bDirt && !bGrass && !bFloor) || !Look || !Look->GetVectorParameterValue(FHashedMaterialParameterInfo(TEXT("Color")), Color))
+	{
+		return Look;
+	}
+	if (bDirt) // 구장마다 밝기가 다르다. 너무 밝은 흙은 형광 주황이 되므로 위를 막는다
+	{
+		Color *= FMath::Min(1.0f, 0.13f / FMath::Max(Color.R, 0.01f));
+		Color.G = FMath::Max(Color.G, Color.R * 0.48f);
+		Color.B = FMath::Max(Color.B, Color.R * 0.30f);
+	}
+	auto* Deep = UMaterialInstanceDynamic::Create(Look, Owner);
+	Deep->SetVectorParameterValue(TEXT("Color"), Color * (bDirt ? FLinearColor(1.40f, 0.92f, 0.66f) : bGrass ? FLinearColor(0.72f, 0.58f, 0.58f) : FLinearColor::White));
+	Deep->SetScalarParameterValue(TEXT("Specular"), 0.0f);
+	return Deep;
+}
+
 void AKbuStadium::Add(UStaticMesh* Mesh, const FVector& Location, const FVector& Scale, const FLinearColor& Color, double Yaw, UMaterialInterface* Look)
 {
 	TObjectPtr<UInstancedStaticMeshComponent>& Group = Groups.FindOrAdd(Mesh->GetName() + (Look ? Look->GetName() : Color.ToString()));
@@ -146,7 +181,7 @@ void AKbuStadium::Add(UStaticMesh* Mesh, const FVector& Location, const FVector&
 		Group->SetupAttachment(RootComponent);
 		if (Look)
 		{
-			Group->SetMaterial(0, Look);
+			Group->SetMaterial(0, Rich(Look, this));
 		}
 		else
 		{
@@ -586,6 +621,10 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		{
 			auto* Part = NewObject<UStaticMeshComponent>(this);
 			Place(Part, Mesh, FCString::Strcmp(Name, TEXT("Field")) != 0);
+			for (int32 Slot = 0; FCString::Strcmp(Name, TEXT("Field")) == 0 && Slot < Part->GetNumMaterials(); ++Slot)
+			{
+				Part->SetMaterial(Slot, Rich(Part->GetMaterial(Slot), this, true));
+			}
 			const bool bRoof = bGocheok && FCString::Strcmp(Name, TEXT("City")) == 0; // 돔의 지붕과 벽: 지붕 밑의 조명을 방향광으로 대신하므로 그림자를 드리우지 않는다
 			const bool bOutside = !bRoof && FCString::Strcmp(Name, TEXT("City")) == 0;
 			if (bRoof)

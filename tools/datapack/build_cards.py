@@ -11,7 +11,7 @@
   data/packs/kbo_2026/cards/<시리즈>/cards.json    시리즈별 카드
 
 카드 id: kbo:card:<시리즈>:<선수 id 의 p 번호>   예) kbo:card:live27:p76290
-시리즈: live27 (라이브 2027, 576장), captain (구단 주장, 20장), collection (컬렉션 보상, 13장)
+시리즈: live27 (라이브 2027, 576장), captain (CAPTAIN, 20장), collection (컬렉션 보상, 13장)
 
 OVR: 게임 코어(core/src/universe/world.cpp)와 같은 방식. 종합 가치(CompositeValue)를
 프로 구단 소속선수(1군+퓨처스, 육성 제외) 모집단 순위표로 바꾼다.
@@ -38,7 +38,7 @@ OUT = PACK / "cards"  # cards/series.json + cards/<시리즈>/cards.json
 
 SERIES = [
     {"id": "live27", "nameKo": "라이브 2027", "kind": "live"},
-    {"id": "captain", "nameKo": "구단 주장", "kind": "legend"},
+    {"id": "captain", "nameKo": "CAPTAIN", "kind": "legend"},
     {"id": "collection", "nameKo": "컬렉션 보상", "kind": "legend"},
 ]
 
@@ -71,7 +71,7 @@ LEGENDS = [
     ("collection", "kbo:team_kia", "김성한", 1988, "해태", "1루수", "우투우타", 94),
     ("collection", "kbo:team_lg", "서용빈", 1994, "LG", "1루수", "좌투좌타", 92),
     ("collection", "kbo:team_hanwha", "강석천", 1990, "빙그레", "3루수", "우투우타", 92),
-    ("collection", "kbo:team_kiwoom", "김수경", 1998, "현대", "투수", "우투우타", 93),
+    ("collection", "kbo:team_kiwoom", "김수경", 2000, "현대", "투수", "우투우타", 93),   # 2000 올스타 시즌 (2026-12-20)
     ("collection", "kbo:team_nc", "해커", 2015, "NC", "투수", "우투우타", 94),
     ("collection", "kbo:team_samsung", "김한수", 1999, "삼성", "3루수", "우투우타", 93),
     ("collection", "kbo:team_lotte", "전준호", 1995, "롯데", "중견수", "좌투좌타", 92),
@@ -83,6 +83,15 @@ LEGENDS = [
     ("collection", "all", "이승엽", 2003, "삼성", "1루수", "좌투좌타", 99),
 ]
 COLLECTION_NAME = {"dream": "드림 리그", "nanum": "나눔 리그", "all": "전체"}
+# 컬렉션 보상 카드가 보여 줄 레전드 시리즈 (2026-12-20 사용자 결정). 얻는 방법은 컬렉션, 카드 이름·모양은 이 시리즈.
+# 컬렉션 카드는 OVR 92~99 고정 + 대표 시즌 한 해 기록 (프라임 3~5년 평균, 마일스톤 통산 99 규칙의 예외)
+# 표시 이름: 전성기→프라임, 커리어→마일스톤, 대기록→레코드 (2026-12-20 사용자 결정)
+CARD_SERIES = {"record": "레코드", "awards": "KBO 시상식", "retired": "영구결번", "prime": "프라임",
+               "franchise": "프랜차이즈", "milestone": "마일스톤", "allstar": "올스타"}
+COLLECTION_SERIES = {"이승엽": "record", "박경완": "awards", "송진우": "retired",
+                     "김성한": "prime", "해커": "prime", "김한수": "prime",
+                     "장호연": "franchise", "강석천": "franchise", "박경수": "franchise",
+                     "전준호": "milestone", "김수경": "allstar", "조규제": "allstar", "서용빈": "allstar"}
 
 # 레전드 투수 구종 (2026-12-19 사용자 결정): (구종, 시속 km/h, 능력치, 무브먼트 배율, 주무기)
 # 주무기 변화구는 능력치를 올리고 무브먼트(1.00 = 보통)를 키웠다. 직구 계열 구속은 레전드에 맞게 올렸다.
@@ -545,6 +554,8 @@ def legend_cards(curve, ids):
         else:
             extra["collection"] = {"type": "team", "teamId": group} if group.startswith("kbo:") else \
                 {"type": group, "nameKo": COLLECTION_NAME[group]}
+            cs = COLLECTION_SERIES[name]
+            extra["cardSeries"] = {"id": cs, "nameKo": CARD_SERIES[cs]}
         out.append(card_record(series, f"kbo:p{kid}", p, target, tk, tko, year, team_id, org_id, legend=extra,
                                hand_text=hand))
     return out, notes

@@ -11,7 +11,7 @@
   },
   {
    "id": "captain",
-   "nameKo": "구단 주장",
+   "nameKo": "CAPTAIN",
    "kind": "legend",
    "count": 20,
    "file": "captain/cards.json"

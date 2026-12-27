@@ -1,4 +1,4 @@
-﻿#include "KbuPlayerController.h"
+#include "KbuPlayerController.h"
 
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
@@ -539,6 +539,88 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 		const FVector Home = I == 1 || I == 9 ? FVector(1, 0, 0) : (-To).GetSafeNormal2D();
 		From = To + Home * (Who > 0 ? -300.0 : 300.0) + FVector(-Home.Y, Home.X, 0.0) * 130.0 + FVector(0, 0, 45);
 		Fov = 50.0;
+		if (Who == -1) // 투수는 앞으로 크게 내디디므로 멀리서 본다
+		{
+			From = To + Home * 1000.0 + FVector(-Home.Y, Home.X, 0.0) * 260.0 + FVector(0, 0, 60);
+			Fov = 24.0;
+		}
+		if (static const bool bBehind = FParse::Param(FCommandLine::Get(), TEXT("KbuBehind")); bBehind) // 투구 비교용: 투수 뒤 멀리서 당겨 본다 (기준 영상과 같은 자리)
+		{
+			To = KbuToUe(P.X, P.Y, 98.0) + FVector(-Home.Y, Home.X, 0.0) * 0.0;
+			// 기준 화면의 투수판과 홈 중심이 거의 일직선에 놓인다.
+			static const bool bCenter = FParse::Param(FCommandLine::Get(), TEXT("KbuFilm8"));
+			const FVector Back = (-Home).RotateAngleAxis(bCenter ? -0.55 : -7.0, FVector(0, 0, 1));
+			From = To + Back * 3800.0 + FVector(0, 0, bCenter ? 383.0 : 320.0);
+			Fov = bCenter ? 5.70 : 5.4;
+		}
+		if (static const int32 Look = [] { int32 N = 0; FParse::Value(FCommandLine::Get(), TEXT("KbuSideView="), N); return N; }(); Look > 0) // 전후 비교용: 같은 거리에서 1 3루 쪽 옆, 2 1루 쪽 옆, 3 정면
+		{
+			To = KbuToUe(P.X, P.Y, 98.0) + Home * (Look == 3 ? 40.0 : 70.0);
+			From = To + (Look == 3 ? Home : FVector(-Home.Y, Home.X, 0.0) * (Look == 1 ? 1.0 : -1.0)) * 1500.0 + FVector(0, 0, 40);
+			Fov = 17.0;
+		}
+		if (static const int32 Side = [] { int32 N = 0; FParse::Value(FCommandLine::Get(), TEXT("KbuHand="), N); return N; }(); Side > 0) // 던지는 손만 크게. 1 뒤 2 3루 쪽 3 앞 4 1루 쪽, 9 는 0.1초마다 돌아가며
+		{
+			const int32 Hand = Side < 9 ? Side : 1 + FMath::FloorToInt(GetWorld()->GetTimeSeconds() * 2.0) % 4;
+			const bool bGlove = Side == 9 && FMath::FloorToInt(GetWorld()->GetTimeSeconds() * 0.5) % 2 == 1;
+			for (TActorIterator<AKbuDirector> It(GetWorld()); It; ++It)
+			{
+				To = bGlove ? It->GloveSpot : It->HandSpot.GetLocation();
+				From = To + It->HandSpot.GetRotation().RotateVector(Hand == 1 ? FVector(0, -1, 0.25) : Hand == 2 ? FVector(-1, 0, 0.25) : Hand == 3 ? FVector(0, 1, 0.25) : FVector(1, 0, 0.25)) * (bGlove ? 150.0 : 90.0);
+				Fov = 20.0;
+			}
+		}
+		// 준비 자세에서 얼굴 재질을 같은 거리로 비교한다.
+		if ((Who == -1 && FParse::Param(FCommandLine::Get(), TEXT("KbuFaceView"))) ||
+			(Who == 1 && FParse::Param(FCommandLine::Get(), TEXT("KbuReview7")) && GetWorld()->GetTimeSeconds() >= 5.0f))
+		{
+			Shot = 103;
+			To = KbuToUe(P.X, P.Y, 162.0);
+			From = To + Home * 260.0 + FVector(-Home.Y, Home.X, 0.0) * 70.0;
+			Fov = 18.0;
+		}
+		if (static const bool bHead = FParse::Param(FCommandLine::Get(), TEXT("KbuHeadView")); bHead) // 모자·헬멧 로고 확인: 0.25초마다 투수 정면·옆, 타자 정면·옆
+		{
+			const int32 Turn = FMath::FloorToInt(GetWorld()->GetTimeSeconds() * 4.0) % 4;
+			const bool bBat = Turn >= 2;
+			const FVector2D Spot = bBat ? Stage->View().Batter.Pos : Stage->View().Fielders[0].Pos;
+			To = KbuToUe(Spot.X, Spot.Y, bBat ? 158.0 : 172.0);
+			const FVector Face = bBat ? FVector(1, 0, 0) : (-To).GetSafeNormal2D();
+			Shot = 104 + Turn;
+			From = To + Face.RotateAngleAxis(Turn % 2 ? 62.0 : 0.0, FVector(0, 0, 1)) * 260.0 + FVector(0, 0, 22);
+			Fov = bBat ? 24.0 : 23.0;
+			static float Tilt = 0.0f; // -KbuHeadTurn=35: 상품 사진처럼 비스듬히, 왼쪽과 오른쪽을 번갈아 가까이
+			if (static const bool bTilt = FParse::Value(FCommandLine::Get(), TEXT("KbuHeadTurn="), Tilt); bTilt)
+			{
+				double Best = 200.0; // 가장 가까운 모자·헬멧을 찾아 그 앞에서 본다 (모델의 앞은 +Y)
+				TArray<UStaticMeshComponent*> Parts;
+				for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+				{
+					TArray<UStaticMeshComponent*> Own;
+					It->GetComponents(Own);
+					Parts.Append(Own);
+				}
+				const FVector Near = To;
+				for (const UStaticMeshComponent* Part : Parts)
+				{
+					const FString Name = Part->GetStaticMesh() ? Part->GetStaticMesh()->GetName() : FString();
+					const double Gap = FVector::Dist2D(Part->Bounds.Origin, Near);
+					if (Part->IsVisible() && !Part->bHiddenInGame && Gap < Best && (bBat ? Name.Contains(TEXT("helmet")) : Name.EndsWith(TEXT("_cap"))))
+					{
+						Best = Gap;
+						To = Part->Bounds.Origin - FVector(0, 0, bBat ? -5 : -1);
+						const FVector Front = Part->GetComponentTransform().TransformVectorNoScale(FVector(0, 1, 0)).GetSafeNormal2D();
+						From = To + Front.RotateAngleAxis(Turn % 2 ? Tilt : -Tilt, FVector(0, 0, 1)) * 250.0 + FVector(0, 0, 50);
+					}
+				}
+				Fov = 9.5;
+			}
+		}
+		if (static const bool bRaw = FString(FCommandLine::Get()).Contains(TEXT("KbuRaw=")) && !FString(FCommandLine::Get()).Contains(TEXT("KbuRaw=3")); bRaw) // T자 자세 확인: 멀리서 똑바로
+		{
+			From = To + Home * 650.0;
+			Fov = 32.0;
+		}
 	}
 	static const int32 Focus = [] { int32 N = 0; FParse::Value(FCommandLine::Get(), TEXT("KbuAct="), N); return N; }(); // 화면 확인용
 	for (int32 I = 0; Stage && Focus > 0 && I < 13; ++I)
@@ -556,8 +638,20 @@ void AKbuPlayerController::UpdateCamera(float DeltaTime)
 		}
 	}
 	auto* View = Lens->GetCameraComponent();
+	static const bool bOrbit = FParse::Param(FCommandLine::Get(), TEXT("KbuOrbit14"));
+	static const int32 Angle15 = [] { int32 N = -1; FParse::Value(FCommandLine::Get(), TEXT("KbuAngle15="), N); return N; }();
+	if ((bOrbit || Angle15 >= 0) && Stage && Who == 1)
+	{
+		const FVector2D Mark = Stage->View().Fielders[0].Pos;
+		const FVector Base = KbuToUe(Mark.X, Mark.Y, 97.0);
+		const FVector TowardPlate = (-Base).GetSafeNormal2D();
+		To = Base + TowardPlate * 62.0;
+		From = To + (-TowardPlate).RotateAngleAxis(Angle15 >= 0 ? double(Angle15) : 45.0 * double(GFrameCounter % 8), FVector::UpVector) * 1450.0 + FVector(0,0,124.0);
+		Fov = 19.4;
+	}
 	const FRotator Aim = (To - From).Rotation();
-	const bool bCut = Shot != LastShot;
+	static const bool bHandView = FString(FCommandLine::Get()).Contains(TEXT("KbuHand="));
+	const bool bCut = Shot != LastShot || bHandView || bOrbit || Angle15 >= 0;
 	LastShot = Shot;
 	Lens->SetActorLocationAndRotation(From, bCut || Shot == 6 || Shot == 7 ? Aim : FMath::RInterpTo(Lens->GetActorRotation(), Aim, DeltaTime, 5.0f));
 	View->SetFieldOfView(bCut ? Fov : FMath::FInterpTo(View->FieldOfView, Fov, DeltaTime, 4.0f));

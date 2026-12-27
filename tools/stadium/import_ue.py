@@ -311,7 +311,7 @@ def photo(name, path, lit=False):
     image = tex["T_" + name] = lib.load_asset(f"{ROOT}/Textures/T_{name}")
     image.set_editor_property("srgb", True)
     image.set_editor_property("never_stream", True)
-    if PARK == "Jamsil" and name in ("JamsilAds","JamsilGrassAd","JamsilFlags","JamsilAdsDoosan"):
+    if name.startswith(("ParkAds_", "ParkFlags_")) or (PARK == "Jamsil" and name in ("JamsilAds","JamsilGrassAd","JamsilFlags","JamsilAdsDoosan")):
         image.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_SIMPLE_AVERAGE)
     lib.save_loaded_asset(image)
     if lib.does_asset_exist(f"{ROOT}/Materials/M_{name}"):
@@ -323,9 +323,9 @@ def photo(name, path, lit=False):
         m = new_material("M_" + name)
     g = Graph(m)
     s = g.tex("Photo", "T_" + name, g.node("TextureCoordinate"), unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
-    if PARK == "Jamsil" and name == "JamsilFlags":
+    if name.startswith("ParkFlags_") or (PARK == "Jamsil" and name == "JamsilFlags"):
         m.set_editor_property("two_sided", True)
-    if PARK == "Jamsil" and name == "JamsilGrassAd":
+    if name.startswith("ParkAds_") or (PARK == "Jamsil" and name == "JamsilGrassAd"):
         m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
         g.out(s, P.MP_OPACITY_MASK, "A")
     g.out(g.op("Multiply", s, g.const(0.85), "RGB"), P.MP_BASE_COLOR)
@@ -362,6 +362,15 @@ def facade(name, path, tile):
 
 
 FACADES = {}
+if PARK not in ("Jamsil", "Sajik"):
+    base = os.path.join(os.path.dirname(os.path.abspath(__file__)), PARK.lower() + "_ads")
+    if os.path.isfile(base + ".json") and os.path.isfile(base + ".png"):
+        FACADES["parkads"] = FACADES["parkglow"] = photo("ParkAds_" + PARK, base + ".png", lit=True)
+        if PARK == "NewJamsil" and os.path.isfile(base + "_doosan.png"):
+            photo("ParkAds_NewJamsil_Doosan", base + "_doosan.png", lit=True)
+    flags = os.path.join(SRC, "ParkFlags_" + PARK + ".png")
+    if os.path.isfile(flags):
+        FACADES["parkflags"] = photo("ParkFlags_" + PARK, flags)
 if PARK == "Jamsil":
     # 지평선에서 위로 갈수록 어두워지는 밤하늘
     if not lib.does_asset_exist(ROOT + "/Materials/M_JamsilSky"):
@@ -618,13 +627,13 @@ if PARK in ("Daejeon", "Gwangju"):   # 게임이 까는 판: 천연잔디, 붉�
     for name, rgb, kind, over in (("djfieldgrass", "4C6331", "grass", {"DetailAmount": 1.4, "BumpAmount": 1.3, "MacroAmount": 0.32, "MidAmount": 0.25}), ("djfieldin", "4F6833", "grass", {"StripeAmount": 0.05, "CrossAmount": 0.03, "DetailAmount": 1.5, "BumpAmount": 1.4, "StripeFreq": 1 / 4.5}),
                                   ("djfielddirt", "86533A", "dirt", {"DetailAmount": 1.8, "BumpAmount": 1.9, "MacroAmount": 0.30, "MidAmount": 0.36, "MidTiling": 0.21}), ("djfieldmound", "8C5840", "dirt", {"MacroAmount": 0.25, "MidAmount": 0.25})):
         if PARK == "Gwangju":   # [7차 채점] 흙 채도 15% 낮추고, 외야 잔디는 교차 깎기 무늬
-            rgb = {"djfielddirt": "7A5D4A", "djfieldmound": "80624F"}.get(name, rgb)
-            over = {**over, "CrossAmount": 0.10, "StripeAmount": 0.10, "StripeFreq": 1 / 9} if name in ("djfieldgrass", "djfieldin") else over
+            rgb = {"djfielddirt": "86543C", "djfieldmound": "80574A"}.get(name, rgb)   # [사진 2026-10-11] 잔디 색에 견준 붉은 흙과 자줏빛 마운드
+            over = {**over, "CrossAmount": 0.085, "StripeAmount": 0.085, "StripeFreq": 1 / 3.5} if name in ("djfieldgrass", "djfieldin") else over
         mi = instance(("gj" + name[2:]) if PARK == "Gwangju" else name, base_world, linear(rgb), kind, **{"Specular": 0.15, "MacroAmount": 0.20, "FarAmount": 0.10, "MidAmount": 0.12, **over})
         if kind == "grass":
             mel.set_material_instance_vector_parameter_value(mi, "Warm", unreal.LinearColor(1.18, 1.05, 0.82, 1))
             mel.set_material_instance_scalar_parameter_value(mi, "PatchAmount", 0.7)
-            mel.set_material_instance_vector_parameter_value(mi, "StripeWay", unreal.LinearColor(0, 1, 0, 0))
+            mel.set_material_instance_vector_parameter_value(mi, "StripeWay", unreal.LinearColor(0.7071, 0.7071, 0, 0) if PARK == "Gwangju" else unreal.LinearColor(0, 1, 0, 0))
             mel.update_material_instance(mi)
             lib.save_loaded_asset(mi)
 
@@ -845,7 +854,9 @@ def daejeon_material(key, color):
     if dk == "djroomb":    # 유리 너머 안쪽 벽
         return instance(key, base_mesh, color, "paint", Glow=0.2, Roughness=0.8, MacroAmount=0.05, DetailAmount=0.2)
     if dk in ("djgrassa", "djgrassb", "djtrack", "djdrag", "djdry", "djwet", "djrake", "djtrackb", "djpath"):
-        mi = instance(key, base_world, color, OF.get(key, OF.get(dk, "paint")), **({"DetailAmount": 1.5, "BumpAmount": 1.4} if dk.startswith("djgrass") else {}), **ground)
+        mi = instance(key, base_world, color, OF.get(key, OF.get(dk, "paint")), **({"DetailAmount": 1.5, "BumpAmount": 1.4} if dk.startswith("djgrass") else {}), **({"StripeAmount": 0.085, "CrossAmount": 0.085, "StripeFreq": 1 / 3.5} if key == "gjgrassa" else {}), **ground)
+        if key == "gjgrassa":   # [사진 2026-10-11] 파울 라인과 나란히 깎은 3.5m 마름모 무늬
+            mel.set_material_instance_vector_parameter_value(mi, "StripeWay", unreal.LinearColor(0.7071, 0.7071, 0, 0))
         if dk.startswith("djgrass"):
             mel.set_material_instance_vector_parameter_value(mi, "Warm", unreal.LinearColor(1.12, 1.03, 0.82, 1))
             mel.set_material_instance_scalar_parameter_value(mi, "PatchAmount", 1.3)
@@ -1044,14 +1055,22 @@ def changwon_material(key, color):
     return instance(key, base_mesh, color, OF.get(key, "paint"), **extra)
 
 
+NIGHT_GLOW = dict(nlwarm=0.85, nlsoft=0.42, nlcool=0.75, nlshop=1.1, nlred=10.0, nlsodium=110.0, nlwhite=80.0, nlpool=0.30, nlrim=0.14, nlpole=0.0)
+
+
 def slot_material(slot):
     key, rgb = re.match(r"(.+)_([0-9A-F]{6})(?:_\d+)?$", slot).groups()
+    if key in ("parkads", "parkglow", "parkflags"):
+        return FACADES[key]
     if PARK == "Jamsil" and key.startswith("jn") and "X" in key:
         key = key.split("X",1)[1]
     if PARK == "Jamsil" and key in ("jsads","jsgrassad","jsflag","jsky"):
         return FACADES[key]
     if re.match("lan(?!e$)", key):
         return landers_material(key, linear(rgb))
+    if key.startswith("nl"):   # 구장 밖 밤 불빛 (nightlights.py). 밤에만 불러오는 모형이라 밝기를 여기서 정한다
+        glow = NIGHT_GLOW.get(key, 1.5)
+        return instance(key, base_mesh, linear(rgb), "paint", Glow=glow, Specular=0.05, Roughness=0.9, MacroAmount=0.0, FarAmount=0.0, DetailAmount=0.0, BumpAmount=0.0)
     if key.startswith("saj"):
         return sajik_material(key, linear(rgb))
     if key.startswith("cw"):

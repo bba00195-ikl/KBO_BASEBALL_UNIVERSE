@@ -37,7 +37,7 @@ struct FTally
 	int32 LastColumn[2] = {}; // 기존 12칸 고정 전광판의 마지막 칸
 	int32 Decision = INDEX_NONE; // H, E, FC
 	PlayerId LastThrower;
-	int32 R[2] = {}, H[2] = {}, E[2] = {}, B[2] = {};
+	int32 R[2] = {}, H[2] = {}, E[2] = {}, B[2] = {}, LOB[2] = {};
 	PlayerId Order[2][9];
 	Position Spot[2][9] = {};
 	PlayerId Arm[2];                          // 팀마다 지금(마지막) 투수

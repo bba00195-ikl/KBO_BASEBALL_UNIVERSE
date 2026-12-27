@@ -140,7 +140,7 @@
   {"cardId": "kbo:card:live27:p64646", "playerId": "kbo:p64646", "nameKo": "박찬호", "teamId": "kbo:team_doosan", "season": 2027, "number": "7", "status": "current"},
   {"cardId": "kbo:card:live27:p63123", "playerId": "kbo:p63123", "nameKo": "강승호", "teamId": "kbo:team_doosan", "season": 2027, "number": "23", "status": "current"},
   {"cardId": "kbo:card:live27:p51203", "playerId": "kbo:p51203", "nameKo": "안재석", "teamId": "kbo:team_doosan", "season": 2027, "number": "62", "status": "current"},
-  {"cardId": "kbo:card:live27:p50204", "playerId": "kbo:p50204", "nameKo": "박지훈", "teamId": "kbo:team_doosan", "season": 2027, "number": "37", "status": "current"},
+  {"cardId": "kbo:card:live27:p50204", "playerId": "kbo:p50204", "nameKo": "박지훈", "teamId": "kbo:team_lg", "season": 2027, "number": "9", "status": "assigned"},
   {"cardId": "kbo:card:live27:p66209", "playerId": "kbo:p66209", "nameKo": "조수행", "teamId": "kbo:team_doosan", "season": 2027, "number": "51", "status": "current"},
   {"cardId": "kbo:card:live27:p50208", "playerId": "kbo:p50208", "nameKo": "오명진", "teamId": "kbo:team_doosan", "season": 2027, "number": "6", "status": "current"},
   {"cardId": "kbo:card:live27:p63257", "playerId": "kbo:p63257", "nameKo": "김인태", "teamId": "kbo:team_doosan", "season": 2027, "number": "33", "status": "current"},

@@ -2704,7 +2704,9 @@ void AKbuDirector::ShowPawns(float DeltaSeconds)
 	{
 		bBallLeft = false;
 	}
-	const bool bInHand = Crew.Num() && Since < 0.0 && Motions[0].Pose.Form > 0.0 && View.Fielders[0].bVisible;
+	// 첫 투구를 기다리며 서 있을 때(시각이 아직 음수가 아니다)도 곁에 있는 공을 손에 쥔다
+	const bool bWaiting = Since > 2.35 && !Stage().PlayRunning() && Pawns.Num() && FVector::Dist(At, Pawns[0]->GetRelativeLocation() + FVector(0.0, 0.0, 100.0)) < 120.0;
+	const bool bInHand = Crew.Num() && ((Since < 0.0 && Motions[0].Pose.Form > 0.0) || bWaiting) && View.Fielders[0].bVisible;
 	HoldBall(bInHand, Arm);
 	if (Crew.Num())
 	{

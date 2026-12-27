@@ -50,6 +50,7 @@ struct Card
     std::string throws = "R"; // R, L
     std::string bats = "R";   // R, L, S
     std::string birthDate;    // YYYY-MM-DD (없으면 비움)
+    int uniform = 0;          // 등번호 (cards/uniform_numbers.json, 과거 선수는 그 시즌 번호). 0 = 없음, 표시는 domain::UniformText
     std::vector<std::pair<std::string, int>> batting;  // CON_L … LED
     std::vector<std::pair<std::string, int>> pitching; // STF … VS_R (야수는 비어 있음)
     double fastballKmh = 0.0;
@@ -220,6 +221,7 @@ struct Conquest
 struct Club
 {
     std::string name;
+    std::string abbr; // 약자: 점수판·전광판의 짧은 이름 (TeamAbbr 규칙, 비면 팀 이름에서 만든다)
     std::uint32_t color = 0x18212B; // 유니폼 색
     std::string stadium;            // 홈 구장 (팩의 구장 id)
     std::string startTeam;          // 시작 때 고른 구단 (kbo:team_kia)
@@ -258,6 +260,11 @@ int SellableCount(const Club& club, std::string_view cardId); // 가진 장수�
 // 같은 시드면 같은 팀. 포지션마다 수비할 사람이 있게 고른다.
 Result<Club> StartClub(const Catalog& catalog, std::string_view orgTeamId, std::string name, std::uint32_t color, std::string stadium,
                        std::uint64_t seed);
+
+// 팀 약자 규칙: 영문 최대 3글자(대문자로) 또는 한글 최대 2글자. 첫 글자의 종류를 따르고 나머지 글자는 뺀다. 쓸 글자가 없으면 빈 글
+std::string TeamAbbr(std::string_view text);
+// 정한 약자. 없으면(약자가 생기기 전 저장) 팀 이름의 앞 글자로 만든다
+std::string AbbrOf(const Club& club);
 
 // 가진 카드로 가장 좋은 27명을 자동으로 편성한다
 Lineup AutoLineup(const Catalog& catalog, const Club& club);

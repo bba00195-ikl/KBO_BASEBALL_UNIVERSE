@@ -108,11 +108,11 @@ Result<ClubGame> MakeClubGame(const data::LoadedPack& base, const Catalog& catal
     }
     if (!home.nameKo.empty()) {
         pack.teams[homeTeam->value].nameKo = home.nameKo;
-        pack.teams[homeTeam->value].shortName = home.nameKo;
+        pack.teams[homeTeam->value].shortName = home.shortName.empty() ? home.nameKo : home.shortName;
     }
     if (!away.nameKo.empty()) {
         pack.teams[awayTeam->value].nameKo = away.nameKo;
-        pack.teams[awayTeam->value].shortName = away.nameKo;
+        pack.teams[awayTeam->value].shortName = away.shortName.empty() ? away.nameKo : away.shortName;
     }
     if (!stadium.empty()) {
         const auto it = pack.stadiumIndex.find(std::string(stadium));
@@ -154,6 +154,8 @@ Result<ClubGame> MakeClubGame(const data::LoadedPack& base, const Catalog& catal
             made.emplace(id, pl.Value().id);
             ts.roster.push_back(pl.Value().id);
             pack.players.push_back(std::move(pl).Value());
+            pack.careers.resize(pack.players.size()); // 유니폼·전광판·중계 화면이 여기서 등번호를 읽는다
+            pack.careers.back().uniformNumber = c->uniform;
         }
         pack.teams[team.value].roster = ts.roster;
         ts.userLineup = true;

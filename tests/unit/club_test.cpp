@@ -134,16 +134,38 @@ TEST(Cards_Lineup, CheckFindsProblems)
     EXPECT_GE(issues.size(), 3u);
 }
 
+// 약자: 영문 3글자 또는 한글 2글자까지
+TEST(Cards_Club, TeamAbbreviation)
+{
+    EXPECT_EQ(TeamAbbr("lotte"), "LOT");
+    EXPECT_EQ(TeamAbbr("KT"), "KT");
+    EXPECT_EQ(TeamAbbr("부산 갈매기"), "부산");
+    EXPECT_EQ(TeamAbbr(" 나 "), "나");
+    EXPECT_EQ(TeamAbbr("L부G"), "LG");   // 섞어 쓰면 첫 글자의 종류만
+    EXPECT_EQ(TeamAbbr("부ㅅ산"), "부산"); // 덜 쓴 글자는 뺀다
+    EXPECT_EQ(TeamAbbr("12-!"), "");
+    Club c;
+    c.name = "부산 갈매기";
+    EXPECT_EQ(AbbrOf(c), "부산"); // 약자가 없던 저장
+    c.abbr = "BSG";
+    EXPECT_EQ(AbbrOf(c), "BSG");
+    c.name = "123";
+    c.abbr.clear();
+    EXPECT_EQ(AbbrOf(c), "내팀");
+}
+
 TEST(Cards_Save, RoundTrip)
 {
     auto club = StartClub(Cards(), "kbo:team_ssg", "인천 다이아몬드", 0xCE0E2D, "kbo:stadium_munhak", 99);
     ASSERT_TRUE(club.Ok());
     club.Value().coins = 12340;
+    club.Value().abbr = "ICN";
     const auto file = std::filesystem::temp_directory_path() / "kbu_club_test.kbc";
     ASSERT_TRUE(SaveClub(file, club.Value()).Ok());
     auto back = LoadClub(file);
     ASSERT_TRUE(back.Ok()) << back.GetError().message;
     EXPECT_EQ(back.Value().name, "인천 다이아몬드");
+    EXPECT_EQ(back.Value().abbr, "ICN");
     EXPECT_EQ(back.Value().color, 0xCE0E2Du);
     EXPECT_EQ(back.Value().coins, 12340);
     EXPECT_EQ(back.Value().seed, 99u);

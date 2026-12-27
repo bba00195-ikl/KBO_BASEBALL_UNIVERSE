@@ -293,7 +293,8 @@ void AKbuDirector::BeginPlay()
 		Label->SetRedrawTime(0.2f);
 		Label->SetCastShadow(false);
 		Label->SetupAttachment(Pawn, TEXT("spine_04"));
-		Label->SetRelativeTransform(FTransform(FRotator(0.0, -90.0, 0.0), FVector(0.0, bHuman ? -12.0 : -17.0, bHuman ? 125.0 : 123.0), FVector(0.18)).GetRelativeTransform(Rest(TEXT("spine_04"))));
+		// 사람 모형의 등은 어깨뼈(높이 139cm)에서 13.4cm, 허리 쪽(118cm)에서 10.3cm 나와 있다. 그 기울기로 눕히고, 몸을 굽혀도 옷에 묻히지 않게 2cm 남짓 띄운다
+		Label->SetRelativeTransform(FTransform(FRotator(bHuman ? -7.0 : 0.0, -90.0, 0.0), FVector(0.0, bHuman ? -13.7 : -17.0, bHuman ? 125.0 : 123.0), FVector(0.18)).GetRelativeTransform(Rest(TEXT("spine_04"))));
 		Label->RegisterComponent();
 		auto Name = SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 40)).Justification(ETextJustify::Center);
 		auto Number = SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 96)).Justification(ETextJustify::Center);
@@ -862,7 +863,7 @@ void AKbuDirector::SetNumber(int32 I, kbu::PlayerId Player)
 	}
 	const auto& P = Current->Pack().GetPlayer(Player);
 	int32 Number = Player.value < Current->Pack().careers.size() ? Current->Pack().careers[Player.value].uniformNumber : 0; // 팩의 실제 번호
-	if (const auto Club = GetGameInstance()->GetSubsystem<UKbuSession>()->Franchise())
+	if (const auto Club = GetGameInstance()->GetSubsystem<UKbuSession>()->Franchise(); Club && Player.value < Club->World().State().people.size())
 	{
 		Number = Club->World().GetPerson(Player).uniform;
 	}

@@ -145,6 +145,22 @@ int32 BackNumber(const std::string& SourceId)
 			}
 			break;
 		}
+		// 카드 모드 선수는 카드 id 로 찾는다 (cards/uniform_numbers.json, 과거 선수는 그 시즌 번호)
+		FString Cards;
+		TSharedPtr<FJsonObject> CardRoot;
+		const TArray<TSharedPtr<FJsonValue>>* Rows = nullptr;
+		if (FFileHelper::LoadFileToString(Cards, *FPaths::ConvertRelativePathToFull(FKbuCoreData::FindPackDirectory() / TEXT("cards/uniform_numbers.json"))) &&
+			FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Cards), CardRoot) && CardRoot && CardRoot->TryGetArrayField(TEXT("numbers"), Rows))
+		{
+			for (const TSharedPtr<FJsonValue>& Row : *Rows)
+			{
+				FString Card, Text;
+				if (Row->AsObject()->TryGetStringField(TEXT("cardId"), Card) && Row->AsObject()->TryGetStringField(TEXT("number"), Text))
+				{
+					Numbers.Add(Card, kbu::domain::ParseUniform(TCHAR_TO_UTF8(*Text)));
+				}
+			}
+		}
 	}
 	const int32* Found = Numbers.Find(KbuToFString(SourceId));
 	return Found ? *Found : -1;

@@ -380,6 +380,7 @@ private:
 	int32 ClubPickColor = 0;
 	int32 ClubPickStadium = 0;
 	FString ClubName;
+	FString ClubAbbr; // 약자 (비면 팀 이름에서)
 	int32 ClubBackTo = 3;  // 팩 열기·보상 뒤집기를 다 본 뒤 돌아갈 곳 (3 상점, 8 프로그램, 9 컬렉션, 11 교환소)
 	int32 ClubProgTab = 0; // 프로그램: 0 XP 보상 길, 1 시리즈, 2 구단
 	int32 ClubColTab = 0;  // 컬렉션: 0 라이브, 1 원년 1982, 2 새 유니폼

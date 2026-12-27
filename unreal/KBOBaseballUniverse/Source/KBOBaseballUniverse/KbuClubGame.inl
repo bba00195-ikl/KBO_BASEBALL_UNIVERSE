@@ -282,6 +282,7 @@ void SKbuUi::ClubPlay(int32 How)
 	}
 	kbu::cards::CardSide Visitor{KbuToUtf8(ClubOppTeam), ClubOpp->lineup, Mine.games % 5};
 	kbu::cards::CardSide Host{Mine.startTeam, bEvent ? ClubEventLineup : Mine.lineup, Mine.rotationSlot, Mine.name};
+	Host.shortName = kbu::cards::AbbrOf(Mine);
 	int32 SdStage = 0;
 	int32 SdNeed = 0;
 	int32 SdOuts = 0;
@@ -1307,7 +1308,7 @@ TSharedRef<SWidget> SKbuUi::ClubResult()
 		+ SHorizontalBox::Slot().AutoWidth().Padding(40, 0, 0, 0)[SNew(SBox).WidthOverride(600)[Right]]);
 }
 
-// 화면 확인용: -KbuClubPick=0 빠른 도전, 1~10 그 구단 도전 길 다음 단계의 준비 화면. -KbuClubAuto=1 이면 자동 결과까지 치고 결과 화면
+// 화면 확인용: -KbuClubPick=0 빠른 도전, 1~10 그 구단 도전 길 다음 단계의 준비 화면. -KbuClubAuto=1 이면 자동 결과까지 치고 결과 화면, 2 면 바로 관전. -KbuClubOld 는 과거 선수 카드 편성
 void SKbuUi::ClubGameTest()
 {
 	static bool bDone = false;
@@ -1322,6 +1323,18 @@ void SKbuUi::ClubGameTest()
 		return;
 	}
 	const FString Org = Pick == 0 ? FString() : FString(ClubTeamIds[Pick - 1]);
+	if (FParse::Param(FCommandLine::Get(), TEXT("KbuClubOld"))) // 과거 선수 카드로 편성 (저장하지 않는 시험 구단에서만 쓴다)
+	{
+		FClubRun& Run = ClubRun();
+		for (const kbu::cards::Card& C : Run.Cat->Cards())
+		{
+			if (C.series != "live27" && C.series != "newuniform27")
+			{
+				Run.Mine->owned[C.id] = 1;
+			}
+		}
+		Run.Mine->lineup = kbu::cards::AutoLineup(*Run.Cat, *Run.Mine);
+	}
 	ClubPickGame(Pick == 0 ? 0 : 1, Org, Pick == 0 ? 0 : kbu::cards::NextStage(*ClubRun().Mine, KbuToUtf8(Org)));
 	int32 Auto = 0;
 	if (FParse::Value(FCommandLine::Get(), TEXT("KbuClubAuto="), Auto) && Auto == 1)
@@ -1332,5 +1345,6 @@ void SKbuUi::ClubGameTest()
 	else if (Auto == 2) // 관전으로 경기 화면까지
 	{
 		ClubPlay(1);
+		Session->EndIntro();
 	}
 }

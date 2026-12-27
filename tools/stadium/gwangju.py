@@ -3,7 +3,7 @@
   blender -b --factory-startup --python tools/stadium/gwangju.py -- <저장소> <출력 폴더> [미리보기 폴더]
 
 좌표: 홈플레이트 원점, +x 중견수 쪽, +y 1루 쪽, +z 위 (m). 외야 담장은 데이터 팩의 펜스 값을 그대로 따른다.
-근거 표시: [지도] OpenStreetMap 2026-12 (gwangju_map.json, 홈에서 중견수 쪽이 북동 57도), [위성 지도] 카카오 스카이뷰,
+근거 표시: [지도] OpenStreetMap 2026-12 (gwangju_map.json, 홈에서 중견수 쪽이 북동 55.4도), [위성 지도] 카카오 스카이뷰,
 [사진] 위키미디어 공용의 2015~2025년 사진, [어림] 공개 자료 없음
 """
 import json
@@ -17,7 +17,10 @@ import bpy
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import trees as trees_kit
+import ads  # noqa: E402
 import kit  # noqa: E402
+import nightlights  # noqa: E402
+from terrain import Terrain  # noqa: E402
 from kit import Mesh  # noqa: E402
 
 REPO, OUT, *REST = sys.argv[sys.argv.index("--") + 1:]
@@ -41,9 +44,12 @@ kit.COL.update(gjfacade="26394D", gjfacadeb="9097A0", gjglassg="3B4955", gjgold=
 kit.COL.update(gjred="B3162C", gjyellow="F2B53A", gjgreen="1F4A38", gjpink="E6B23C", gjbeige="DCDBD5", gjwall="E6E6E1", gjconc="9C9A94", gjstep="7C7D7A",
                gjredfloor="7A2A2C", gjnavy="2B2F36", gjteal="2F5E5A", gjroof="F2F2EE", gjunder="9EA2A4", gjtruss="D6DADD", gjmast="EFEFEC", gjcanopy="E7E8E4", gjcanopyb="CDCFCC",
                gjcanopyt="E9EAE6", gjsteel2="E9EAE7", gjsilver="E4E5E1", gjframe="2A2D31", gjpad="1D4A47", gjpadb="143330", gjfacade="A9ADB1", gjfacadeb="C8CBCE",
-               gjglassg="3F6967", gjglass="3E5658", gjglassd="22302F", gjroofs="D9DAD6", gjturfr="8C5B3E", gjtrack="A27D5C", gjpath="8C5B3E", gjmark="F4F4F1",
+               gjglassg="3F6967", gjglass="3E5658", gjglassd="22302F", gjroofs="D9DAD6", gjturfr="8C5B3E", gjtrack="9A7A5E", gjpath="86543C", gjmark="F4F4F1",
                gjhedge="2E4A26", gjberm="557A35", gjbermb="4C6E30", gjumb="E9E4D6", gjscreen="0D0F12", gjbronze="C9A04A", gjpole="F2C230", gjgreyslat="8F9498", gjturfb="2E5A40", gjmudeung="56705C", gjmudeungb="6F8590", gjcarw="F1F1EE", gjcarg="1A2026", gjcartyre="141518", gjcarhub="B8BCC0", gjcarlamp="F4F6F2", gjcartail="B01E24", gjcartrim="2A2D31", gjsga="C63A32", gjsgb="2F5DA8", gjsgc="E3B23C", gjsgd="3C8D5A", gjsge="EDEDE8", gjshop="2E3A40", gjac="B9BCBD", gjtank="7E98A6", gjparapet="C9C8C2")
 kit.COL.update(gjaisle="BDBBB5", gjsblouver="5A5E64", gjsbbandd="5B5E62", gjsbseam="2C2F33", gjsbframe="35383C", gjstain="74756F", gjstainb="9A958A", gjbankb="7C7A63", gjsbdark="3E4146", gjsbgrey="55585D", gjsbband="8C8F92", gjsbpanel="2F3A47", gjpad="35456A", gjpadb="27324E", gjskyglass="A6BAC3", gjroomb="B8AE9C", gjunder="C3C6C7", gjroofg="587260", gjcurb="A3A29C", gjroofw="CBCCC7", gjroofblue="48698A", gjrooft="7C8186", gjriver="3F504A", gjriverb="56635A", gjtrail="A89F8E", gjzebra="E6E6E0", gjlawnb="5D7841", gjlawnc="6E8250", gjsoil="7A6B55", gjsoilb="8A7A60", gjdig="5E5141", gjexc="D9A82E")
+# 2026시즌 [사진 2026-06~10]
+kit.COL.update(gjadp="1F2E4A", gjcover="B5304A", gjdugout="26282C", gjroofk="1B1C1F", gjrailtop="CDA24E", gjbrown="6B4A3A", gjbrownb="573B2F", gjsbdark="424345", gjsbgrey="424345", gjsbbandd="3C3D40", gjsbpanel="3E3F42", gjfascia="A3A09A", gjsign2n="1E7A50", gjplaque="8FA0AE", gjplaqueb="5C6B78", gjbanner="6A5AA8", gjdoor="2C6A66", gjslide="86343A", gjdigit="F5B43C", gjband="E6D72E", gjbandb="262F6B", gjdugblue="2338A8", gjnetg="2F8A56", gjledoff="17181C")
+art = ads.Ads("Gwangju")                             # 이 컴퓨터에만 있는 광고 그림. 없으면 글자로 돌아간다
 runs, seat_count, trees = [], {}, []
 rnd = random.Random(2026)
 LIGHTS = []
@@ -316,6 +322,32 @@ def stand(key, c, r0, depth, rows, z0, rise, t0, t1, aisles, paint, hole=lambda 
                     shell.beam(lift(p), lift(q), 0.05, "gjrail")
 
 
+def strip_art(name, c, r, t0, t1, z0, z1, glow=False):
+    """굽은 벽에 붙는 그림. 그라운드에서 보아 왼쪽에서 오른쪽으로 (내야는 t 가 줄고, 외야는 t 가 는다)"""
+    if name not in art.tiles:
+        return False
+    ts = c.cuts(t0, t1)
+    ts = ts[::-1] if c is Infield else ts
+    return art.wall(shell, name, [c.at(r, t)[:2] for t in ts], z0, z1, glow)
+
+
+def roof_art(name, r_top, r_bot, t0, t1, height):
+    """지붕에 누운 그림. 뒤쪽 관중석에서 바로 읽힌다 (위쪽이 그라운드)"""
+    if name not in art.tiles:
+        return False
+    ts = Infield.cuts(t0, t1)
+    for a, b in zip(ts, ts[1:]):
+        art._draw(shell, name, [Infield.at(r_bot, a, height(r_bot)), Infield.at(r_top, a, height(r_top)), Infield.at(r_top, b, height(r_top)), Infield.at(r_bot, b, height(r_bot))], False, (a - t0) / (t1 - t0), (b - t0) / (t1 - t0))
+    return True
+
+
+def disc(m, f, a, o, z, rad, color, n=28, side=0.0):
+    """벽에 붙은 둥근 판. f 는 local 의 자리 함수, o 는 벽에서 나온 거리, side 는 옆으로 옮긴 거리"""
+    for i in range(0, n, 2):
+        p = [f(o, side + rad * math.cos(math.tau * (i + k) / n), z + rad * math.sin(math.tau * (i + k) / n)) for k in range(3)]
+        face(m, [f(o, side, z), *p], color, (-math.cos(a), -math.sin(a), 0))
+
+
 def portal(c, r, t, z, depth, rise, n, sign, wing=1.3):
     """관중석에 파인 출입구: 옆벽, 기울어진 덮개 간판, 어두운 문"""
     f, a = local(c, r, t, z)
@@ -338,11 +370,11 @@ def board(m, body, c, r, t, z, w, h, color, ink="gjmark", size=None):
         m.text(body, f(-0.06, 0, 0), a + math.pi, size or h * 0.62, ink)
 
 
-def lying(body, c, r, t, size, color, height):
-    """기울어진 지붕에 누운 글자. height(홈 쪽 가장자리에서의 거리 r) 로 높이를 맞춘다"""
+def lying(body, c, r, t, size, color, height, turn=1):
+    """기울어진 지붕에 누운 글자. height(홈 쪽 가장자리에서의 거리 r) 로 높이를 맞춘다. turn=-1 이면 뒤쪽 관중석에서 읽힌다"""
     f, a = local(c, r, t)
     n = len(shell.v)
-    shell.flat(body, f(0, 0), a + math.pi / 2, size, color)
+    shell.flat(body, f(0, 0), a + math.pi / 2 * turn, size, color)
     p = f(0, 0)
     for i in range(n, len(shell.v)):
         x, y, _ = shell.v[i]
@@ -396,31 +428,70 @@ for s in (1, -1):                                     # 하단 관중석 뒤 통
         shell.box(f(-1.35, 0, 2.45), (0.3, 4.3, 0.75), a, ("gjwall", "gjblack", "gjwall")[k % 3])
         shell.box(f(-1.22, 0, 1.5), (0.06, 3.4, 1.1), a, "gjblack")
 
+# 파울 담장 높이 [사진 2026-08]: 더그아웃 옆 1.5m, 낮은 앞자리 앞 0.75m, 다시 높아져 폴 옆에서 외야 담장과 같은 3m
+WALL_T = ((TURN + 21, 1.5), (TURN + 34, 1.5), (TURN + 38, 0.75), (TURN + 58, 0.75), (TURN + 62, 1.5), (TURN + 70, 1.5), (TURN + 86, 3.0), (FULL, 3.0))
+
+
+def wall_h(t):
+    t = abs(t)
+    for (a, p), (b, q) in zip(WALL_T, WALL_T[1:]):
+        if t <= b:
+            return p + (q - p) * max(0.0, t - a) / (b - a)
+    return WALL_T[-1][1]
+
+
+def foul_wall(r, lo, hi):
+    ts = sorted({*Infield.cuts(lo, hi), *(k * a for a, _ in WALL_T for k in (1, -1) if lo < k * a < hi)})
+    for a, b in zip(ts, ts[1:]):
+        o = Infield.out((a + b) / 2)
+        q = lambda e: [Infield.at(r + e, a, 0), Infield.at(r + e, a, wall_h(a)), Infield.at(r + e, b, wall_h(b)), Infield.at(r + e, b, 0)]
+        face(shell, q(0), "gjpad", (-math.cos(o), -math.sin(o), 0))
+        face(shell, q(0.3), "gjpadb", (math.cos(o), math.sin(o), 0))
+        face(shell, [q(0)[1], q(0.3)[1], q(0.3)[2], q(0)[2]], "gjpadb", UP)
+    t = lo + 0.9
+    while t < hi:                                     # 쿠션 이음매
+        shell.beam(Infield.at(r - 0.004, t, 0.03), Infield.at(r - 0.004, t, wall_h(t) - 0.02), 0.03, "gjpadb")
+        t += 1.9
+
+
 for s in (1, -1):                                     # 폴 바깥쪽 앞줄 (내야필드석)
-    lo, hi = sorted((s * (TURN + 63.5), s * FULL))
-    stand("내야필드석 앞줄", Infield, 26.9, 0.80, 4, 0.55, 0.34, lo, hi, AISLE1, lambda k, t: PAINT_GRAY, deep=0.6, rails=False)
-    sheet(shell, Infield, 26.6, 0.0, 26.6, 1.5, lo, hi, "gjpad", "in")
-    sheet(shell, Infield, 26.6, 1.5, 26.9, 1.5, lo, hi, "gjpadb", "up")
-    rail(shell, Infield, 26.75, 1.5, lo, hi, 0.5, bars=1)
+    lo, hi = sorted((s * (TURN + 63.5), s * (TURN + 72.0)))
+    stand("내야필드석 앞줄", Infield, 26.95, 0.80, 4, 0.55, 0.34, lo, hi, AISLE1, lambda k, t: PAINT_GRAY, deep=0.6, rails=False)
+    lo, hi = sorted((s * (TURN + 72.0), s * FULL))
+    sheet(shell, Infield, 26.9, 1.75, 29.65, 1.75, lo, hi, "gjconc", "up")          # 폴 옆 높은 담장 뒤의 통로
+    both(shell, [Infield.at(26.9, s * (TURN + 72.0), 0), Infield.at(29.65, s * (TURN + 72.0), 0), Infield.at(29.65, s * (TURN + 72.0), 1.75), Infield.at(26.9, s * (TURN + 72.0), 1.75)], "gjconc")
+    foul_wall(26.6, *sorted((s * NEAR, s * FULL)))
     g = s * NEAR
-    both(shell, [Infield.at(24.0, g, 0), Infield.at(29.7, g, 0), Infield.at(29.7, g, 2.4), Infield.at(24.0, g, 1.3)], "gjpad")
+    both(shell, [Infield.at(24.0, g, 0), Infield.at(29.7, g, 0), Infield.at(29.7, g, 2.4), Infield.at(24.0, g, 1.5)], "gjpad")
+    for k in range(3):                                # 다시 높아지는 담장의 광고 셋 (1루 쪽은 2026년 모습을 확인 못 해 비워 둔다)
+        t = s * (TURN + 65.5 + 6.6 * k)
+        if s < 0:
+            h = wall_h(t)
+            strip_art("fw1", Infield, 26.585, t - 2.6, t + 2.6, h * 0.5 - 0.62, h * 0.5 + 0.62)
 
 # --- 홈 바로 뒤 챔피언석: 탁자가 딸린 낮은 좌석 [위성 지도 2026: 챔피언석·중앙테이블석] ---
-stand("챔피언석", Infield, 24.5, 1.0, 5, 0.55, 0.24, -47, 47, [-31.3, -15.7, 0, 15.7, 31.3], lambda k, t: PAINT_YELLOW, table=lambda k, t: k % 2 == 1, deep=0.6, rails=False, color="gjstep")
-sheet(shell, Infield, 24.0, 0, 24.0, 1.15, -50, 50, "gjpad", "in")
-sheet(shell, Infield, 24.0, 1.15, 24.45, 1.15, -50, 50, "gjpadb", "up")
-sheet(shell, Infield, 24.45, 0, 24.45, 1.15, -50, 50, "gjpadb", "out")
-for i in range(-10, 11):                              # 담장 쿠션 이음매
-    p = Infield.at(23.985, i * 5.0)
-    shell.beam((*p[:2], 0.03), (*p[:2], 1.13), 0.035, "gjpadb")
-for t, word in ((-33, "CHAMPIONS FIELD"), (-11, "GWANGJU"), (11, "광주"), (33, "2026 KBO")):
-    f, a = local(Infield, 23.95, t, 0.60)
-    shell.text(word, f(0, 0), a + math.pi, 0.62, "gjmark")
+COVER = 22.5                                          # [사진 2026-10] 홈 바로 뒤의 붉은 덮개. 그 양옆은 더그아웃 지붕이 이어진 검은 지붕
+stand("챔피언석", Infield, 24.5, 1.0, 5, 0.55, 0.24, -COVER, COVER, [-15.7, 0, 15.7], lambda k, t: PAINT_YELLOW, lambda k, t: k < 2, table=lambda k, t: k == 3, deep=0.6, rails=False, color="gjstep")
+sheet(shell, Infield, 24.0, 0, 24.0, 1.30, -COVER, COVER, "gjcover", "in")
+sheet(shell, Infield, 24.3, 0, 24.3, 1.30, -COVER, COVER, "gjpadb", "out")
+cover_z = lambda r: 1.42 + (r - 23.85) * 0.09
+sheet(shell, Infield, 23.85, cover_z(23.85), 26.4, cover_z(26.4), -COVER, COVER, "gjcover", "up")
+sheet(shell, Infield, 23.85, 1.28, 26.4, cover_z(26.4) - 0.14, -COVER, COVER, "gjpadb", "down")
+sheet(shell, Infield, 23.85, 1.28, 23.85, cover_z(23.85), -COVER, COVER, "gjred", "in")
+sheet(shell, Infield, 26.4, cover_z(26.4) - 0.14, 26.4, cover_z(26.4), -COVER, COVER, "gjred", "out")
+for i in range(-4, 5):                                # 붉은 담장 이음매
+    p = Infield.at(23.99, i * 5.0)
+    shell.beam((*p[:2], 0.03), (*p[:2], 1.26), 0.03, "gjred")
+if not roof_art("cover", 24.05, 26.1, 0.5, 13.5, lambda r: cover_z(r) + 0.012):
+    lying("GWANGJU", Infield, 25.1, 6.0, 1.2, "gjmark", lambda r: cover_z(r) + 0.012, -1)
+    for t, word in ((-11, "GWANGJU"), (11, "광주")):
+        f, a = local(Infield, 23.95, t, 0.66)
+        shell.text(word, f(0, 0), a + math.pi, 0.62, "gjmark")
 
 # --- 더그아웃, 프렌들리존, 응원단상 ---
 DUG = (51.0, TURN + 21.0)
-BOX = (TURN + 23.0, TURN + 61.0)
-roofline = lambda r: 1.45 + (r - 23.9) * 0.5 / 6.0   # [사진] 땅에 묻힌 낮은 더그아웃
+BOX = (TURN + 37.5, TURN + 61.0)                     # [사진 2026-08] 낮은 앞자리. 더그아웃 쪽은 높은 담장과 응원단상
+roofline = lambda r: 2.45 + (r - 23.9) * 0.15 / 5.7   # [사진 2026] 앞 띠 높이 0.75m, 지붕 앞 끝 2.45m
 for s in (1, -1):
     lo, hi = sorted((s * DUG[0], s * DUG[1]))
     sheet(shell, Infield, 24.1, 0.05, 29.6, 0.05, lo, hi, "gjstep", "up")
@@ -442,30 +513,86 @@ for s in (1, -1):
             shell.box(f(-0.5, 0, 0.72), (0.4, 0.9, 0.4), a, "gjred" if s < 0 else "gjblack")
             for o in range(5):
                 shell.beam(f(-0.15, -0.9 + o * 0.14, 0.5), f(0.1, -0.9 + o * 0.14, 1.35), 0.05, "gjwood")
-    sheet(shell, Infield, 24.35, 0.06, 24.35, 0.95, lo, hi, "gjpadb", "in")
-    cover, ink = ("gjconc", "gjconc")   # [느낌] 더그아웃 지붕: 관중석 앞 콘크리트와 같은 색
-    sheet(shell, Infield, 23.9, roofline(23.9), 29.9, roofline(29.9), lo, hi, cover, "up")
-    sheet(shell, Infield, 23.9, 1.30, 29.9, 1.90, lo, hi, "gjdark", "down")
-    sheet(shell, Infield, 23.9, 1.20, 23.9, 1.50, lo, hi, "gjconc", "in")
-    for k in range(13):                               # 앞 기둥과 붉은 난간 [공표: 2021년 붉은 난간]
+    r0_, r1_ = sorted((s * (COVER + 0.4), s * DUG[1]))   # [사진 2026-10] 검은 지붕이 붉은 덮개 옆까지 이어진다
+    sheet(shell, Infield, 23.9, roofline(23.9), 29.6, roofline(29.6), r0_, r1_, "gjroofk", "up")
+    sheet(shell, Infield, 23.9, 1.70, 29.6, 2.30, r0_, r1_, "gjdark", "down")
+    sheet(shell, Infield, 23.9, 1.70, 23.9, roofline(23.9), r0_, r1_, "gjdugout", "in")
+    for i in range(1, 27):                            # 지붕 판 이음매
+        t = s * (COVER + 2.0 * i)
+        if abs(t) < DUG[1]:
+            shell.beam(Infield.at(23.95, t, roofline(23.95)), Infield.at(29.5, t, roofline(29.5)), 0.025, "gjdugout")
+    if not roof_art("roof", 25.2, 27.9, lo + 0.8, hi - 0.8, lambda r: roofline(r) + 0.02):
+        lying("CHAMPIONS FIELD", Infield, 26.5, (lo + hi) / 2, 1.5, "gjmark", lambda r: roofline(r) + 0.02, -1)
+    band = "dg3" if s < 0 else "dg1"
+    n_ = 3 if s < 0 else 4                            # 앞 띠 광고: 되풀이
+    for k in range(n_):
+        w_ = (hi - lo) / n_
+        strip_art(band, Infield, 23.885, lo + w_ * k + 0.06, lo + w_ * (k + 1) - 0.06, 1.72, 2.43)
+        strip_art(band + "s", Infield, 24.03, lo + w_ * k + 0.4, lo + w_ * (k + 1) - 0.4, 0.05, 0.31)
+    slab(shell, Infield, 24.05, 24.30, 0.0, 0.36, lo, hi, "gjroofk")                  # 앞 아랫대, 난간 틀, 초록 그물
+    slab(shell, Infield, 24.05, 24.25, 0.98, 1.16, lo, hi, "gjroofk")
+    for k in range(13):
         t = lo + (hi - lo) * k / 12
-        shell.beam(Infield.at(24.15, t, 0), Infield.at(24.15, t, 1.3 if k % 3 == 0 else 1.05), 0.09 if k % 3 == 0 else 0.05, "gjsteel2" if k % 3 else "steel")
+        shell.beam(Infield.at(24.15, t, 0.3), Infield.at(24.15, t, 1.0), 0.12, "gjroofk")
+        if k % 4 == 0:
+            shell.beam(Infield.at(24.9, t, 0), Infield.at(24.9, t, 1.80), 0.12, "steel")
+        for j in range(1, 8):
+            if k < 12:
+                u = t + (hi - lo) / 12 * j / 8
+                shell.beam(Infield.at(24.15, u, 0.36), Infield.at(24.15, u, 0.98), 0.012, "gjnetg")
     ts = Infield.cuts(lo, hi)
-    for h in (0.55, 1.05):
+    for h in (0.48, 0.60, 0.72, 0.84):
         for p, q in zip(ts, ts[1:]):
-            shell.beam(Infield.at(24.15, p, h), Infield.at(24.15, q, h), 0.06, "gjsteel2")
-    for t in (lo, hi):
-        both(shell, [Infield.at(24.0, t, 0), Infield.at(29.7, t, 0), Infield.at(29.7, t, 1.95), Infield.at(24.0, t, 1.5)], "gjconc")
+            shell.beam(Infield.at(24.15, p, h), Infield.at(24.15, q, h), 0.012, "gjnetg")
+    for k in (1, 4, 7):                               # 안쪽 벽의 파란 판
+        t = lo + 2.5 + (hi - lo - 5.0) * k / 8
+        sheet(shell, Infield, 29.2, 1.0, 29.2, 2.1, t - 1.3, t + 1.3, "gjdugblue" if s < 0 else "gjroofk", "in")
+        if s < 0:
+            strip_art("dgin", Infield, 29.18, t - 1.25, t + 1.25, 1.1, 2.0)
+    both(shell, [Infield.at(24.0, s * DUG[1], 0), Infield.at(29.7, s * DUG[1], 0), Infield.at(29.7, s * DUG[1], 2.60), Infield.at(24.0, s * DUG[1], 2.44)], "gjwall")   # 바깥쪽 흰 옆벽
+    c0, c1 = sorted((s * (COVER + 0.4), s * DUG[0]))  # 모서리의 짙은 벽과 취재석 창
+    sheet(shell, Infield, 24.0, 0, 24.0, 1.70, c0, c1, "gjsbdark", "in")
+    for t in (COVER + 0.4, DUG[0]):
+        both(shell, [Infield.at(24.0, s * t, 0), Infield.at(29.6, s * t, 0), Infield.at(29.6, s * t, 2.5), Infield.at(24.0, s * t, 2.42)], "gjsbdark")
+    for t in (27.0, 32.0, 37.0):
+        w0, w1 = sorted((s * (t - 1.9), s * (t + 1.9)))
+        sheet(shell, Infield, 23.985, 0.75, 23.985, 1.55, w0, w1, "gjblack", "in")
+    f, a = local(Infield, 23.80, s * 46.0, 1.62)      # [사진 2026-05] B·S·O 와 H·E·FC 작은 점수판, 피치 클록
+    shell.box(f(0, 0), (0.16, 3.0, 1.45), a, "gjblack")
+    for j, (l_, n1, r_) in enumerate((("B", 3, "H"), ("S", 2, "E"), ("O", 2, "FC"))):
+        z_ = 0.46 - 0.46 * j
+        shell.text(l_, f(-0.09, -1.34, z_), a + math.pi, 0.36, "gjmark")
+        for i in range(n1):
+            disc(shell, f, a, -0.09, z_, 0.12, "gjledge", 12, -1.02 + 0.29 * i)
+        shell.text(r_, f(-0.09, 0.02, z_), a + math.pi, 0.36, "gjmark")
+        disc(shell, f, a, -0.09, z_, 0.12, "gjledge", 12, 0.38)
+    if not strip_art("pcs", Infield, 23.70, s * 46.0 - 3.40, s * 46.0 - 1.45, 1.35, 1.92):
+        shell.text("20", f(-0.09, 1.02, 0), a + math.pi, 0.55, "gjdigit")
+
+    lo, hi = sorted((s * DUG[1], s * NEAR))           # 더그아웃 옆 담장과 낮은 앞자리
+    foul_wall(24.0, lo, hi)
+    lo, hi = sorted((s * DUG[1], s * BOX[0]))
+    sheet(shell, Infield, 24.3, 1.18, 29.65, 1.18, lo, hi, "gjstep", "up")
+    both(shell, [Infield.at(24.3, s * BOX[0], 0), Infield.at(29.65, s * BOX[0], 0), Infield.at(29.65, s * BOX[0], 1.18), Infield.at(24.3, s * BOX[0], 1.18)], "gjconc")
+    rail(shell, Infield, 24.2, 1.5, *sorted((s * DUG[1], s * (TURN + 34.0))), 0.95, "gjpadb", every=1.9, bars=3)   # [사진 2026-08] 담장 위 남색 난간
+    if s < 0:
+        for k in range(3):                            # 3루: 같은 광고 셋, 낮은 담장에 작게 다섯
+            t = -(TURN + 23.3 + 4.0 * k)
+            strip_art(f"fw0{k + 1}", Infield, 23.985, t - 1.9, t + 1.9, 0.12, 1.42)
+        for k in range(5):
+            t = -(TURN + 40.0 + 4.0 * k)
+            strip_art("fw1", Infield, 23.985, t - 1.15, t + 1.15, 0.12, 0.66)
+    else:
+        strip_art("fw3", Infield, 23.985, TURN + 22.2, TURN + 33.2, 0.22, 1.34)
+        for k in range(5):
+            t = TURN + 40.0 + 4.0 * k
+            strip_art("fw4", Infield, 23.985, t - 0.75, t + 0.75, 0.16, 0.62)
 
     lo, hi = sorted((s * BOX[0], s * BOX[1]))         # 이마트 프렌들리존: 파울 지역으로 나온 낮은 좌석
-    stand("프렌들리존", Infield, 24.5, 0.95, 4, 0.45, 0.22, lo, hi, [s * (BOX[0] + 9.5 * i) for i in range(5)], lambda k, t: PAINT_GREEN, deep=0.5, rails=False, table=lambda k, t: k == 0)
-    sheet(shell, Infield, 24.0, 0, 24.0, 1.0, lo, hi, "gjpad", "in")
-    sheet(shell, Infield, 24.0, 1.0, 24.45, 1.0, lo, hi, "gjpadb", "up")
-    rail(shell, Infield, 24.2, 1.0, lo, hi, 0.5, every=1.9, bars=1)
+    stand("프렌들리존", Infield, 24.5, 0.95, 4, 0.45, 0.22, lo, hi, [s * (BOX[0] + 7.8 * i) for i in range(1, 3)], lambda k, t: PAINT_GREEN, deep=0.5, rails=False, table=lambda k, t: k == 0)
     sheet(shell, Infield, 28.3, 1.30, 29.65, 1.30, lo, hi, "gjredfloor", "up")      # [사진] 뒤쪽의 붉은 통로
     st = s * (TURN + 30.0)                          # 응원단상: 홈 3루 응원특별석 앞, 원정 1루 [위성 지도 어림]
     slab(shell, Infield, 27.0, 29.75, 1.25, 2.7, st - 7, st + 7, "gjroof", "gjroof")   # 사용자 요청: 하얀 단이 눈에 띄게 (높이 2.7m, 길이 14m)
-    board(shell, "HOME" if s < 0 else "VISITORS", Infield, 26.92, st, 2.0, 10.0, 0.9, "gjroof", "gjred", size=0.7)
     for e in (-6.2, 6.2):
         f, a = local(Infield, 28.6, st + e, 2.7)
         for h in (0.45, 1.3):
@@ -475,19 +602,20 @@ for s in (1, -1):
         shell.box(f(0, w, 0.35), (0.6, 0.6, 0.7), a, "gjredfloor" if w else "gjdark")
 
     net = [s * (DUG[1] + 3.0 * i) for i in range(int((END - 6 - DUG[1]) / 3) + 1)]      # 그물: 검은 기둥과 녹색 낮은 기둥 [사진]
-    front = lambda t: 24.15 if abs(t) < BOX[1] + 1 else 26.5
+    front = lambda t: 24.15 if abs(t) < BOX[1] + 1 else 26.75
     for i, t in enumerate(net):
-        shell.beam(Infield.at(front(t), t, 0), Infield.at(front(t), t, 3.4), 0.07, "gjgreen")
+        shell.beam(Infield.at(front(t), t, 0), Infield.at(front(t), t, 3.4), 0.07, "gjpadb")
         if i % 4 == 1:
             shell.beam(Infield.at(front(t) + 0.1, t, 0), Infield.at(front(t) + 0.1, t, 11.5), 0.12, "gjdark")
     for p, q in zip(net, net[1:]):
-        both(shell, [Infield.at(front(p), p, 1.0), Infield.at(front(q), q, 1.0), Infield.at(front(q), q, 11.2), Infield.at(front(p), p, 11.2)], "net")
+        both(shell, [Infield.at(front(p), p, wall_h(p)), Infield.at(front(q), q, wall_h(q)), Infield.at(front(q), q, 11.2), Infield.at(front(p), p, 11.2)], "net")
         shell.beam(Infield.at(front(p), p, 11.2), Infield.at(front(q), q, 11.2), 0.05, "gjdark")
         for z in (4.4, 7.8):                          # 그물을 당기는 가로 줄
             shell.beam(Infield.at(front(p), p, z), Infield.at(front(q), q, z), 0.032, "gjdark")
 ts = [-DUG[1]] + [-50 + 10 * i for i in range(11)] + [DUG[1]]
 for p, q in zip(ts, ts[1:]):                          # 홈 뒤 큰 그물: 지붕에서 내려온 줄에 매단다
-    both(shell, [Infield.at(24.1, p, 1.15), Infield.at(24.1, q, 1.15), Infield.at(24.1, q, 13.0), Infield.at(24.1, p, 13.0)], "net")
+    low = 2.46 if max(abs(p), abs(q)) > COVER else 1.45
+    both(shell, [Infield.at(24.1, p, low), Infield.at(24.1, q, low), Infield.at(24.1, q, 13.0), Infield.at(24.1, p, 13.0)], "net")
     shell.beam(Infield.at(24.1, p, 13.0), Infield.at(24.1, q, 13.0), 0.012, "gjdark")
 
 # --- 스카이박스와 4층 ---
@@ -502,20 +630,50 @@ stand("4층", Infield, R4, D4, N4, Z4, H4, -TOP_T, TOP_T, AISLE4, lambda k, t: P
 for d in doors4:
     portal(Infield, R4 + D4 * 6, d, Z4 + H4 * 6, D4, H4, 4, "gjnavy")
 RT, ZT = R4 + D4 * N4, Z4 + H4 * (N4 - 1)             # 71.7, 30.1
-sheet(shell, Infield, 50.6, 17.1, 50.6, 18.75, -TOP_T, TOP_T, "gjbeige", "in")      # 4층 앞 콘크리트 띠
+sheet(shell, Infield, 50.6, 17.1, 50.6, 18.75, -TOP_T, TOP_T, "gjfascia", "in")      # 4층 앞 콘크리트 띠
 sheet(shell, Infield, 50.6, 18.75, 51.1, 18.75, -TOP_T, TOP_T, "gjbeige", "up")
 sheet(shell, Infield, 51.1, Z4, R4, Z4, -TOP_T, TOP_T, "gjconc", "up")
 sheet(shell, Infield, 50.75, 18.78, 50.75, 19.55, -TOP_T, TOP_T, "gjclear", "in")    # [공표] 2015년 강화유리 난간
 rail(shell, Infield, 50.75, 18.75, -TOP_T, TOP_T, 0.84, "steel", every=2.0, bars=1, thick=0.03)
-sheet(shell, Infield, 50.56, 18.10, 50.56, 18.72, -TOP_T, TOP_T, "gjred", "in")    # [느낌·사진] 위층 앞의 주황 띠
 under = lambda r: 17.1 + (r - 50.6) * 11.5 / (RT + 1.2 - 50.6)
 sheet(shell, Infield, 50.6, 17.1, RT + 1.2, 28.6, -TOP_T, TOP_T, "gjconc", "down")
 for i in range(-60, 61):                              # 시공 이음
     t = TOP_T * i / 60
     shell.beam(Infield.at(50.585, t, 17.12), Infield.at(50.585, t, 18.73), 0.035, "gjconc")
-sheet(shell, Infield, 50.9, 16.0, 50.9, 17.1, -TOP_T, TOP_T, "gjred", "in")        # [느낌·사진] 위층 밑의 주황 띠
+sheet(shell, Infield, 50.9, 16.0, 50.9, 17.1, -TOP_T, TOP_T, "gjsbdark", "in")     # [사진 2026-08] 위층 밑의 짙은 띠
 sheet(shell, Infield, 50.9, 16.0, 53.5, 16.0, -TOP_T, TOP_T, "gjstep", "down")
+sheet(shell, Infield, 50.52, 17.75, 50.52, 19.45, -27.0, 27.0, "gjcover", "in")       # [사진 2026-05] 홈 뒤 난간 앞의 붉은 환영 띠
+sheet(shell, Infield, 50.52, 19.45, 50.74, 19.45, -27.0, 27.0, "gjcover", "up")
+sheet(shell, Infield, 50.74, 18.75, 50.74, 19.45, -27.0, 27.0, "gjsbdark", "out")
+if not strip_art("welcome", Infield, 50.49, -18.5, 18.5, 18.05, 19.15):
+    for t, word in ((10.0, "WELCOME TO"), (-7.0, "GWANGJU")):
+        f, a = local(Infield, 50.38, t, 18.6)
+        shell.text(word, f(0, 0), a + math.pi, 0.95, "gjmark")
+for t, word in ((-(TOP_T - 8.0), "7"), (-(TOP_T - 3.4), "18")):                       # [사진 2026-08] 3루 끝의 영구 결번
+    f, a = local(Infield, 50.55, t, 17.95)
+    disc(shell, f, a, -0.02, 0, 0.92, "gjmark")
+    disc(shell, f, a, -0.05, 0, 0.82, "gjblack")
+    shell.text(word, f(-0.08, 0), a + math.pi, 1.0, "gjmark")
+for k in range(10):                                   # [사진 2026-08] 1루 쪽 우승 엠블럼 판 (판의 글자는 사진에서 읽지 못해 모양만)
+    f, a = local(Infield, 50.55, TOP_T - 3.0 - 4.7 * k, 17.95)
+    if k % 3 == 1:                                    # 마름모꼴
+        disc(shell, f, a, -0.03, 0, 0.80, "gjplaque", 8)
+        disc(shell, f, a, -0.06, 0, 0.58, "gjplaqueb", 8)
+    else:
+        disc(shell, f, a, -0.03, 0, 0.72, "gjplaque")
+        disc(shell, f, a, -0.06, 0, 0.56, "gjplaqueb")
+    shell.box(f(-0.07, 0, -0.12), (0.06, 1.7 if k % 3 else 1.5, 0.42), a, "gjplaque")
+f, a = local(Infield, 59.5, -(TOP_T + 5.5))           # [사진 2026-08] 3루 끝 뒤의 흰 기둥과 공 모양 탑
+shell.box(f(0, 0, 6.9), (1.7, 1.7, 13.8), a, "gjwall")
+shell.box(f(0, 0, 14.7), (1.8, 1.8, 1.8), a, "gjblack")
+blob(shell, f(0, 0, 16.9), (1.35, 1.35, 1.35), "gjplate", nu=32, nv=18)
+tn = math.atan2(-f(0, 0)[1], 45.0 - f(0, 0)[0])       # 그라운드 쪽을 본다
+tf = lambda o, z: (f(0, 0)[0] + math.cos(tn) * o, f(0, 0)[1] + math.sin(tn) * o, z)
+shell.text("V13", tf(1.40, 16.95), tn, 0.85, "gjblack")
+art.panel(shell, "mark", (*f(-0.93, 0)[:2], 14.7), a + math.pi, 0.62)
 for i in range(-13, 14):
+    if art:                                           # 2026년에는 이 띠에 글자가 없다. 그림이 없을 때만 예전 글자
+        break
     f, a = local(Infield, 50.86, i * 8.6, 16.55)
     if i % 2:
         shell.text(("GWANGJU", "광주", "CHAMPIONS FIELD", "2026")[(i // 2) % 4], f(0, 0), a + math.pi, 0.66, "gjroof")
@@ -552,7 +710,11 @@ for i in range(-int(TOP_T / 2.9), int(TOP_T / 2.9)):  # [사진 r4] 스카이박
         shell.beam(f(0.1, sd, 12.8), f(0.1, sd, 13.23), 0.05, "steel")
 sheet(shell, Infield, RB, ztop1, 57.0, ztop1, -TOP_T, TOP_T, "gjstep", "up")
 sheet(shell, Infield, 56.0, ztop1, 56.0, 12.2, -TOP_T, TOP_T, "gjdark", "in")
-board(shell, "GWANGJU - KIA  CHAMPIONS FIELD", Infield, 50.7, -TURN - 34, 14.8, 40.0, 1.7, "gjblack", "gjyellow", 1.2)   # [사진 2016] 3루 쪽 띠 전광판 (화면 내용은 게임과 연결하지 않았다)
+sheet(shell, Infield, 50.70, 12.15, 50.70, 13.45, -TOP_T, TOP_T, "gjledoff", "in")     # [사진 2026] 스카이박스 밑의 띠 전광판 (1루에서 3루까지)
+sheet(shell, Infield, 50.70, 13.45, 50.80, 13.45, -TOP_T, TOP_T, "gjledoff", "up")
+for k in range(10):
+    w_ = 2 * TOP_T / 10
+    strip_art("led", Infield, 50.67, -TOP_T + w_ * k, -TOP_T + w_ * (k + 1), 12.22, 13.38, glow=True)
 sheet(shell, Infield, RT, ZT, RT + 1.2, ZT, -TOP_T, TOP_T, "gjconc", "up")
 rail(shell, Infield, RT + 1.1, ZT, -TOP_T, TOP_T, 1.2, "steel", every=2.0, bars=2)   # [사진 r3] 위층 뒤 바깥 난간
 slab(shell, Infield, RT + 1.0, RT + 2.0, 28.4, 31.8, -TOP_T, TOP_T, "gjbeige")   # 위층 뒤 흰 콘크리트 벽 [사진 외관]
@@ -741,8 +903,12 @@ def fence(p, q, h, color, top):
     shell.quad((*p, h), (p[0] + ox, p[1] + oy, h), (q[0] + ox, q[1] + oy, h), (*q, h), top)
 
 
+PEN = (33.9, 43.3)                                    # [사진 2026-08·10] 폴 옆 불펜 창이 뚫린 자리 (좌우 같음)
+in_pen = lambda p, q: PEN[0] < abs(math.degrees(math.atan2(p[1] + q[1], p[0] + q[0]))) < PEN[1]
 for p, q in zip(outfield, outfield[1:]):
-    fence(p, q, WALL_H, "gjpad", "gjyellow")
+    if in_pen(p, q):
+        continue
+    fence(p, q, WALL_H, "gjpad", "gjpadb")
     L = math.dist(p, q)                                # [9차 채점] 쿠션 판 세로 줄눈, 담장 뒤 난간
     wy = math.atan2(q[1] - p[1], q[0] - p[0])
     nx, ny = (q[1] - p[1]) / L, -(q[0] - p[0]) / L
@@ -752,12 +918,14 @@ for p, q in zip(outfield, outfield[1:]):
     for i in range(1, int(L / 1.8)):
         e = i * 1.8 / L
         shell.box((p[0] + (q[0] - p[0]) * e + nx * 0.15, p[1] + (q[1] - p[1]) * e + ny * 0.15, WALL_H / 2), (0.05, 0.38, WALL_H), wy, "gjpadb")
-    shell.beam((p[0] + nx * 1.2, p[1] + ny * 1.2, WALL_H + 1.0), (q[0] + nx * 1.2, q[1] + ny * 1.2, WALL_H + 1.0), 0.04, "steel")
+    shell.beam((p[0] + nx * 1.2, p[1] + ny * 1.2, WALL_H + 1.0), (q[0] + nx * 1.2, q[1] + ny * 1.2, WALL_H + 1.0), 0.07, "gjrailtop")
     for e in [k * 2.5 / L for k in range(int(L / 2.5) + 1)]:
         x_, y_ = p[0] + (q[0] - p[0]) * e + nx * 1.2, p[1] + (q[1] - p[1]) * e + ny * 1.2
-        shell.beam((x_, y_, 0.0), (x_, y_, WALL_H + 1.0), 0.03, "steel")
+        shell.beam((x_, y_, 0.0), (x_, y_, WALL_H + 1.0), 0.05, "gjblack")
 gr = random.Random(9)
 for p, q in zip(outfield, outfield[1:]):              # 담장 아래쪽에 튄 흙 [더쇼 26]
+    if in_pen(p, q):
+        continue
     n = max(1, int(math.dist(p, q) / 0.5))
     for i in range(n):
         u, v = ((p[0] + (q[0] - p[0]) * e, p[1] + (q[1] - p[1]) * e) for e in (i / n, (i + 1) / n))
@@ -766,8 +934,20 @@ for p, q in zip(outfield, outfield[1:]):              # 담장 아래쪽에 튄 
             face(shell, [(*w(u), 0.0), (*w(v), 0.0), (*w(v), h * gr.uniform(0.45, 1.2)), (*w(u), h * gr.uniform(0.45, 1.2))], c, (-u[0], -u[1], 0))
 for i, (x, y) in enumerate(outfield):                 # 쿠션 이음매
     k = 1 - 0.015 / math.hypot(x, y)
-    if i % 2 == 0:
+    if i % 2 == 0 and not PEN[0] < abs(math.degrees(math.atan2(y, x))) < PEN[1]:
         shell.beam((x * k, y * k, 0.03), (x * k, y * k, WALL_H - 0.03), 0.035, "gjpadb")
+
+
+for s in (1, -1):                                     # [사진 2026-05] 파울 담장 끝에서 꺾여 폴까지 가는 3m 담장
+    p, q = Infield.at(26.6, s * FULL)[:2], fence_at(45 * s)
+    fence(*((q, p) if s > 0 else (p, q)), WALL_H, "gjpad", "gjpadb")
+    if s < 0:                                         # 3루 쪽만 광고가 확인됐다
+        n = math.atan2(-(p[1] + q[1]) / 2, 40.0 - (p[0] + q[0]) / 2)
+        d_ = math.dist(p, q)
+        wx, wy = -(q[1] - p[1]) / d_, (q[0] - p[0]) / d_
+        if wx * math.cos(n) + wy * math.sin(n) < 0:
+            wx, wy = -wx, -wy
+        art.panel(shell, "fw2", ((p[0] + q[0]) / 2 + wx * 0.03, (p[1] + q[1]) / 2 + wy * 0.03, 1.40), math.atan2(wy, wx), 1.7)
 
 
 def on_fence(deg, off):
@@ -779,18 +959,70 @@ def on_fence(deg, off):
 
 
 WORDS = ("광주", "CHAMPIONS", "GWANGJU", "2026 KBO", "홈런", "프로야구", "무등산", "FIELD")
-for i in range(19):                                   # 담장 광고 (실제 광고 대신 글자와 색판)
-    d = -40.5 + 4.5 * i
-    if abs(d) < 2.4 or abs(abs(d) - 22.5) < 1.8:
+class Edge:
+    """담장과 똑같이 꺾이는 좌표 (Ring 과 같으나 담장의 꺾이는 점을 모두 지난다)"""
+    at = staticmethod(lambda R, t, z=0.0: (*fence_at(t, R), z))
+    out = staticmethod(math.radians)
+    cuts = staticmethod(lambda t0, t1: sorted({t0, t1} | {d for d in (-45 + 90 * i / 96 for i in range(97)) if t0 < d < t1}))
+
+
+OFADS = [-32.4 + 3.05 * i for i in range(10)] + [4.95 + 3.05 * i for i in range(10)]   # [사진 2026-08] 좌우 열 칸씩, 가운데는 비운다
+
+
+def on_wall(d0, d1, off):
+    """담장 앞면을 따라가는 점들. 꺾이는 곳(outfield 의 점)을 모두 지난다"""
+    ds = [d0] + [d for d in (-45 + 90 * i / 96 for i in range(97)) if d0 + 0.02 < d < d1 - 0.02] + [d1]
+    line = []
+    for d in ds:
+        k = (d + 45) * 96 / 90
+        i = max(0, min(95, int(math.floor(k + 1e-6))))
+        (x0, y0), (x1, y1) = outfield[i], outfield[i + 1]
+        t_ = math.tan(math.radians(d))                # 홈에서 d 쪽으로 뻗은 줄과 담장 조각이 만나는 점
+        e = (y0 - x0 * t_) / ((x1 - x0) * t_ - (y1 - y0))
+        x, y = x0 + (x1 - x0) * e, y0 + (y1 - y0) * e
+        r_ = math.hypot(x, y)
+        line.append((x * (1 - off / r_), y * (1 - off / r_)))
+    return line
+
+
+for i, d in enumerate(OFADS):                         # 담장 광고: 판 5.4 x 2.2m, 바탕은 모두 남색
+    half_ = math.degrees(2.7 / math.hypot(*fence_at(d)))
+    line = on_wall(d - half_, d + half_, 0.04)
+    if art.wall(shell, f"of{i + 1:02d}", line, 0.42, 2.62):
         continue
-    (x0, y0), n = on_fence(d - 1.9, 0.05)
-    (x1, y1), _ = on_fence(d + 1.9, 0.05)
-    face(shell, [(x0, y0, 0.7), (x1, y1, 0.7), (x1, y1, 2.3), (x0, y0, 2.3)], ("gjteal", "gjpadb", "gjnavy")[i % 3], (-x0, -y0, 0))
-    (x, y), n = on_fence(d, 0.17)
-    shell.text(WORDS[i % 8], (x, y, 1.5), n, 1.2 if len(WORDS[i % 8]) < 8 else 0.95, "gjmark")
-for d, w in ((0.0, "121m"), (-43.3, "99m"), (43.3, "99m"), (-22.5, "115m"), (22.5, "115m")):
-    (x, y), n = on_fence(d, 0.19)
-    shell.text(w, (x, y, 1.1), n, 0.9, "gjyellow")
+    for u, v in zip(line, line[1:]):
+        face(shell, [(*u, 0.42), (*v, 0.42), (*v, 2.62), (*u, 2.62)], "gjadp", (-u[0], -u[1], 0))
+    (x, y), n = on_fence(d, 0.10)
+    shell.text(WORDS[i % 8], (x, y, 1.52), n, 1.2 if len(WORDS[i % 8]) < 8 else 0.80, "gjmark")
+for d, w, z_ in ((0.0, "121m", 2.42), (-44.05, "99m", 2.30), (44.05, "99m", 2.30)):   # [사진 2026] 거리 숫자는 셋뿐. 담장 위쪽에 작게
+    (x, y), n = on_fence(d, 0.06 if d else 0.20)      # 가운데는 담장이 바깥으로 꺾여 있어 글자 양끝이 묻히지 않게 더 띄운다
+    shell.text(w, (x, y, z_), n, 0.72, "gjyellow")
+for s in (1, -1):                                     # 불펜 창: 남색 기둥과 위아래 틀, 안쪽 끝의 청록 문, 지붕 앞 띠
+    lo, hi = sorted((s * PEN[0], s * PEN[1]))
+    edge = [-45 + 90 * i / 96 for i in range(97)]
+    lo, hi = min(d for d in edge if d > lo - 0.47), max(d for d in edge if d < hi + 0.47)
+    ds = [d for d in edge if lo - 1e-6 <= d <= hi + 1e-6]
+    for u, v in zip(ds, ds[1:]):
+        p, q = fence_at(u), fence_at(v)
+        yaw = math.atan2(q[1] - p[1], q[0] - p[0])
+        L = math.dist(p, q)
+        o_ = (0.15 * math.cos(math.radians((u + v) / 2)), 0.15 * math.sin(math.radians((u + v) / 2)))
+        mid = ((p[0] + q[0]) / 2 + o_[0], (p[1] + q[1]) / 2 + o_[1])
+        shell.box((*mid, 0.14), (L + 0.02, 0.34, 0.28), yaw, "gjpad")
+        shell.box((*mid, 2.76), (L + 0.02, 0.34, 0.48), yaw, "gjpad")
+        door = abs((u + v) / 2) < PEN[0] + 1.2        # 안쪽 끝의 청록 문
+        if door:
+            shell.box((*mid, 1.40), (L, 0.10, 2.28), yaw, "gjdoor")
+    for k in range(10):
+        d = lo + (hi - lo) * k / 9
+        x, y = fence_at(d, 0.14)
+        shell.box((x, y, 1.40), (0.36, 0.36, 2.30), math.radians(d), "gjpad")
+    b0, b1 = sorted((s * 34.0, s * 46.6))
+    zb0, zb1 = 3.05, 4.70                             # [사진 2026-10] 불펜 지붕 앞의 띠: 좌 노랑, 우 남색
+    sheet(shell, Edge, 0.06, zb0, 0.06, zb1, b0, b1, "gjband" if s < 0 else "gjbandb", "in")
+    sheet(shell, Edge, 0.30, zb0, 0.30, zb1, b0, b1, "gjsbdark", "out")
+    sheet(shell, Edge, 0.06, zb1, 0.30, zb1, b0, b1, "gjwall", "up")
+    strip_art("pen1" if s < 0 else "pen2", Edge, 0.03, b0, b1, zb0, zb1)
 for s in (1, -1):                                     # 노란 폴대
     x, y = fence_at(45 * s)
     for z in range(0, 27, 3):
@@ -820,32 +1052,78 @@ class Ring:
 
 sheet(shell, Ring, 0.3, 0.03, 45.0, 0.03, -50.0, 50.0, "gjberm", "up")              # 담장 뒤는 잔디 [위성 지도 2026]
 # 좌익 불펜 [위성 지도: 담장 뒤 청록 바닥]
-LB0, LB1 = -44.5, -35.5
-sheet(shell, Ring, 0.3, 0.06, 8.5, 0.06, LB0, LB1, "gjturfb", "up")
-for t in (-43.0, -40.5, -38.0):                       # 마운드 셋
-    x, y, _ = Ring.at(5.0, t)
-    shell.box((x, y, 0.12), (2.6, 2.6, 0.12), math.radians(t), "gjturfr")
-rail(shell, Ring, 8.6, 0.06, LB0, LB1, 1.2)
-# 좌익 외야석 [지도: 담장 뒤 8~25m, 붉은 의자 12줄]
-OF0, OFD, OFH, OFZ, OFN = 9.0, 0.85, 0.45, 2.4, 14
-OA = [-41.0, -36.0, -31.0, -26.5]
-outer = lambda k, t: PAINT_GREEN if k < 10 else PAINT_GRAY
-stand("외야석", Ring, OF0, OFD, OFN, OFZ, OFH, -44.5, -22.0, OA, outer, deep=OFZ)
-rail(shell, Ring, OF0 - 0.1, OFZ, -44.5, -22.0, 0.95, every=2.0)
-sheet(shell, Ring, OF0 - 0.16, 0, OF0 - 0.16, OFZ + 0.05, -44.5, -22.0, "gjconc", "in")
-sheet(shell, Ring, OF0 - 0.17, OFZ - 0.6, OF0 - 0.17, OFZ + 0.05, -44.5, -22.0, "gjred", "in")
-OT, OR = OFZ + OFH * (OFN - 1), OF0 + OFD * OFN
-sheet(shell, Ring, OR, OT, OR + 3.0, OT, -44.5, -22.0, "gjconc", "up")
-rail(shell, Ring, OR + 2.9, OT, -44.5, -22.0, 1.1)
-sheet(shell, Ring, OR + 3.0, 0, OR + 3.0, OT + 1.1, -44.5, -22.0, "gjwall", "out")
-for t in (-44.5, -22.0):
-    for k in range(OFN):
-        r, z = OF0 + OFD * k, OFZ + OFH * k
-        both(shell, [Ring.at(r, t, 0), Ring.at(r + OFD, t, 0), Ring.at(r + OFD, t, z + 1.0), Ring.at(r, t, z + 1.0)], "gjwall")
+LB0, LB1 = -44.6, -33.7
+def bullpen(t0, t1, mounds):
+    """담장 창 안쪽의 불펜: 청록 바닥, 마운드, 뒷벽, 위를 덮는 지붕"""
+    sheet(shell, Ring, 0.3, 0.06, 8.4, 0.06, t0, t1, "gjturfb", "up")
+    for t in mounds:
+        x, y, _ = Ring.at(5.0, t)
+        shell.box((x, y, 0.12), (2.6, 2.6, 0.12), math.radians(t), "gjturfr")
+    sheet(shell, Ring, 8.4, 0.0, 8.4, 3.0, t0, t1, "gjwall", "in")
+    for t in (t0, t1):
+        both(shell, [Ring.at(0.3, t, 0), Ring.at(8.6, t, 0), Ring.at(8.6, t, 3.0), Ring.at(0.3, t, 3.0)], "gjsbdark")
+    slab(shell, Ring, 0.32, 8.8, 3.0, 3.2, t0, t1, "gjsbdark", "gjconc")
+    for k in range(3):                                # 안쪽 의자
+        x, y, _ = Ring.at(7.6, t0 + (t1 - t0) * (k + 0.8) / 3.4)
+        shell.box((x, y, 0.45), (0.5, 3.2, 0.10), math.radians(t0), "bench")
+bullpen(LB0, LB1, (-42.0, -39.3, -36.6))
+
+
+def parasol(t, r, z, top="gjred"):
+    f, a = local(Ring, r, t, z)
+    shell.box(f(0, 0, 0.74), (1.0, 1.4, 0.06), a, "gjwall")
+    shell.box(f(0, 0, 0.37), (0.1, 0.1, 0.74), a, "gjdark")
+    shell.box(f(0, 0, 1.6), (0.06, 0.06, 1.8), a, "gjdark")
+    for i in range(8):                                # 여덟 모 우산
+        c_ = [f(1.35 * math.cos(math.tau * (i + e) / 8), 1.35 * math.sin(math.tau * (i + e) / 8), 2.25) for e in (0, 1)]
+        face(shell, [f(0, 0, 2.75), *c_, f(0, 0, 2.75)], top, UP)
+        face(shell, [f(0, 0, 2.70), *[(x, y, z - 0.03) for x, y, z in c_], f(0, 0, 2.70)], top, DOWN)
+
+
+# 좌익: 갈색 나무 계단석 [사진 2026-08: 붉은 의자가 없다]. 줄 수는 어림
+for k in range(14):
+    r, z = 2.0 + 1.4 * k, 2.2 + 0.25 * k
+    t0 = LB0 if r >= 8.9 else LB1 + 0.25
+    sheet(shell, Ring, r, z, r + 1.4, z, t0, -24.0, "gjbrown", "up")
+    sheet(shell, Ring, r, z - 0.25 if k else 0.0, r, z, t0, -24.0, "gjbrownb", "in")
+    sheet(shell, Ring, r + 0.62, z + 0.006, r + 0.66, z + 0.006, t0, -24.0, "gjbrownb", "up")       # 널 사이의 틈
+    both(shell, [Ring.at(r, -24.0, 0), Ring.at(r + 1.4, -24.0, 0), Ring.at(r + 1.4, -24.0, z), Ring.at(r, -24.0, z)], "gjbrownb")
+    both(shell, [Ring.at(r, t0, 0), Ring.at(r + 1.4, t0, 0), Ring.at(r + 1.4, t0, z), Ring.at(r, t0, z)], "gjbrownb")
+sheet(shell, Ring, 9.0, 0.0, 9.0, 3.45, LB0, LB1 + 0.25, "gjbrownb", "in")
+for t in (-41.0, -37.0, -33.0, -28.5):                # 계단 난간
+    for k in range(5, 14, 4):
+        r, z = 2.0 + 1.4 * k, 2.2 + 0.25 * k
+        shell.beam(Ring.at(r, t, z), Ring.at(r, t, z + 0.95), 0.05, "gjrail")
+        shell.beam(Ring.at(r, t, z + 0.95), Ring.at(min(r + 4.0, 21.4), t, z + 0.95 + 0.7), 0.05, "gjrail")
+ZD = 2.2 + 0.25 * 13
+slab(shell, Ring, 21.6, 26.4, 0.0, ZD, LB0, -24.0, "gjconc", "gjbrown")
+rail(shell, Ring, 26.2, ZD, LB0, -24.0, 1.1, "gjblack")
+for k in range(9):                                    # 뒤쪽의 붉은 우산과 탁자
+    parasol(-43.4 + 2.15 * k, 23.0, ZD)
+x_, y_, _ = Ring.at(26.0, -30.3)                      # [사진 2026-08] 리그 이름이 적힌 보라 띠 (글자는 흐려서 바탕만)
+shell.box((x_, y_, ZD + 1.9), (0.08, 12.0, 1.5), math.radians(-30.3), "gjbanner")
+for o in (-5.6, 0, 5.6):
+    a = math.radians(-30.3)
+    shell.beam((x_ - math.sin(a) * o + 0.1, y_ + math.cos(a) * o, ZD), (x_ - math.sin(a) * o + 0.1, y_ + math.cos(a) * o, ZD + 2.6), 0.08, "gjblack")
+# 좌중간: 잔디 비탈과 뒤쪽의 검은 그늘막 [사진 2026-08]
+sheet(shell, Ring, 1.6, 2.35, 20.5, 5.0, -24.0, -8.9, "gjberm", "up")
+sheet(shell, Ring, 1.6, 0.0, 1.6, 2.35, -24.0, -8.9, "gjconc", "in")
+sheet(shell, Ring, 20.5, 5.0, 25.0, 5.0, -24.0, -8.9, "gjbermb", "up")
+sheet(shell, Ring, 25.0, 0.0, 25.0, 5.0, -24.0, -8.9, "gjconc", "out")
+both(shell, [Ring.at(1.6, -8.9, 0), Ring.at(25.0, -8.9, 0), Ring.at(25.0, -8.9, 5.0), Ring.at(20.5, -8.9, 5.0)], "gjconc")
+both(shell, [Ring.at(1.6, -8.9, 0), Ring.at(20.5, -8.9, 0), Ring.at(20.5, -8.9, 5.0), Ring.at(1.6, -8.9, 2.35)], "gjconc")
+rail(shell, Ring, 24.8, 5.0, -24.0, -8.9, 2.4, "gjblack", every=2.4, bars=2)
+slab(shell, Ring, 21.6, 24.6, 8.15, 8.3, -23.5, -15.0, "gjblack")
+for k in range(6):
+    t = -23.3 + 8.1 * k / 5
+    shell.beam(Ring.at(24.4, t, 5.0), Ring.at(24.4, t, 8.2), 0.12, "gjblack")
+    f, a = local(Ring, 22.6, min(t + 0.8, -15.4), 5.0)
+    shell.box(f(0, 0, 0.74), (0.7, 1.7, 0.06), a, "gjmark")
+    shell.box(f(0, 0, 0.37), (0.1, 1.2, 0.74), a, "gjdark")
 # 좌중간: 의자 없는 잔디밭과 나무 줄 [위성 지도 2026]
 lc = random.Random(12)
 for _ in range(26):
-    t, r_ = lc.uniform(-21.0, -6.0), lc.uniform(12.0, 28.0)
+    t, r_ = lc.uniform(-22.0, -9.5), lc.uniform(26.0, 31.0)
     x, y, _ = Ring.at(r_, t)
     trees.append((x, y, 0.0, lc.uniform(0.7, 1.1), lc.choice((0, 0, 2))))
 
@@ -854,9 +1132,9 @@ BT, BR, BW, BH, BZ = 0.0, 22.0, 35.0, 16.0, 12.5
 bx, by, _ = Ring.at(BR, BT)
 byaw = math.atan2(-by, -bx)
 bf = lambda f, o, z: (bx + math.cos(byaw) * f - math.sin(byaw) * o, by + math.sin(byaw) * f + math.cos(byaw) * o, z)
-shell.box(bf(-1.4, 0, BZ + BH / 2), (2.6, BW + 1.0, BH + 1.0), byaw, "gjsbframe")      # [9차 채점] 짙은 회색 금속 틀
+shell.box(bf(-1.4, 0, BZ + BH / 2), (2.6, BW + 0.8, BH + 0.8), byaw, "gjsbframe")      # [사진 2026] 얇고 짙은 틀 (0.4m)
 shell.box(bf(-0.05, 0, BZ + BH / 2), (0.1, BW, BH), byaw, "gjscreen")
-BBW = BW * 0.79                                       # [사진] 받침 건물: 화면 폭의 0.79, 아래층·밝은 띠·위층
+BBW = BW * 0.77                                       # [사진] 받침 건물: 화면 폭의 0.79, 아래층·밝은 띠·위층
 shell.box(bf(-4.0, 0, 2.25), (6.0, BBW, 4.5), byaw, "gjsbdark")
 shell.box(bf(-3.9, 0, 5.2), (6.4, BBW + 0.3, 1.4), byaw, "gjsbbandd")              # [10차 채점] 가로 띠를 어둡게
 shell.box(bf(-3.5, 0, (5.9 + BZ - 0.2) / 2), (5.0, BBW, BZ - 6.1), byaw, "gjsbgrey")
@@ -872,22 +1150,38 @@ for o in (-BW / 2 - 0.9, BW / 2 + 0.9):                                         
     for z0, z1 in ((BZ - 0.4, BZ + BH * 0.5), (BZ + BH * 0.5, BZ + BH)):
         shell.beam(bf(-1.4, o, z0), bf(-1.4, o, z1), 0.12, "gjsbseam")
         shell.beam(bf(-1.4, o, z0), bf(-2.6, o * 0.94, z1), 0.06, "gjsbseam")
-for k in range(14):                                                                       # 오른쪽 세로 루버
-    o = -(BBW * 0.21 + k * BBW * 0.021)
-    shell.box(bf(-0.95, o, 9.15), (0.12, 0.12, 5.4), byaw, "gjsblouver")             # [11차 채점] 어두운 금속
-for k in range(9):                                                                        # 오른쪽 옆 계단
-    shell.box(bf(-2.0 - k * 0.45, -BBW / 2 - 0.8, 0.35 + k * 0.62), (0.45, 1.4, 0.12), byaw, "gjsbband")
-    for o in (-BBW / 2 - 0.12, -BBW / 2 - 1.5):                                            # 계단 붉은 난간
-        shell.beam(bf(-2.0 - k * 0.45, o, 0.35 + k * 0.62), bf(-2.0 - k * 0.45, o, 1.35 + k * 0.62), 0.03, "gjred")
+shell.box(bf(-0.97, -BBW * 0.345, 9.2), (0.05, BBW * 0.27, 5.0), byaw, "gjsbframe")       # 오른쪽 우묵한 면과 세로 줄눈 [사진 2026-08]
+for k in range(4):
+    shell.box(bf(-0.93, -BBW * (0.215 + 0.087 * k), 9.2), (0.06, 0.10, 5.0), byaw, "gjsbseam")
+shell.box(bf(-0.93, -BBW * 0.345, 10.2), (0.06, BBW * 0.26, 0.10), byaw, "gjsbseam")
+for k in range(9):                                                                        # 오른쪽 옆 검은 철 계단
+    shell.box(bf(-2.0 - k * 0.45, -BBW / 2 - 0.8, 0.35 + k * 0.62), (0.45, 1.4, 0.12), byaw, "gjblack")
+    for o in (-BBW / 2 - 0.12, -BBW / 2 - 1.5):
+        shell.beam(bf(-2.0 - k * 0.45, o, 0.35 + k * 0.62), bf(-2.0 - k * 0.45, o, 1.35 + k * 0.62), 0.04, "gjblack")
 for o in (-BBW / 2 - 0.12, -BBW / 2 - 1.5):
-    shell.beam(bf(-2.0, o, 1.35), bf(-2.0 - 8 * 0.45, o, 1.35 + 8 * 0.62), 0.04, "gjred")
-shell.beam(bf(-2.0, -BBW / 2 - 1.5, 1.1), bf(-6.0, -BBW / 2 - 1.5, 6.6), 0.06, "steel")
-for o in (-BW * 0.43, BW * 0.43):                                                         # 화면 밑 양쪽 스피커
-    shell.box(bf(-0.9, o, BZ - 1.2), (1.2, 1.3, 1.6), byaw, "gjsilver")
-shell.box(bf(-1.2, -BW / 2 + 1.6, BZ + BH + 1.3), (1.2, 3.2, 1.8), byaw, "gjblack")       # 오른쪽 위 시계
+    shell.beam(bf(-2.0, o, 1.35), bf(-2.0 - 8 * 0.45, o, 1.35 + 8 * 0.62), 0.05, "gjblack")
+for sd in (1, -1):                                                                        # 화면 밑 양끝 밖의 흰 상자 스피커 두 개씩
+    for o in (BBW / 2 + 0.75, BBW / 2 + 2.05):
+        shell.box(bf(-0.6, sd * o, BZ - 1.35), (0.95, 0.95, 1.2), byaw + 0.25 * sd, "gjsilver")
+        shell.beam(bf(-0.6, sd * o, BZ - 0.8), bf(-0.6, sd * o, BZ - 0.3), 0.08, "gjblack")
+shell.box(bf(-1.2, -BW / 2 + 1.25, BZ + BH + 1.2), (1.2, 3.3, 1.7), byaw, "gjblack")      # 오른쪽 위 시계
+if not art.panel(shell, "clock", bf(-0.58, -BW / 2 + 1.25, BZ + BH + 1.25), byaw, 0.95, glow=True):
+    shell.text("18:30", bf(-0.57, -BW / 2 + 1.25, BZ + BH + 1.25), byaw, 1.0, "gjmark")
+shell.box(bf(-0.70, -BBW / 2 + 0.6, BZ - 1.2), (0.5, 2.3, 1.05), byaw, "gjblack")          # 화면 바로 밑 피치 클록
+if not art.panel(shell, "pitch", bf(-0.43, -BBW / 2 + 0.6, BZ - 1.2), byaw, 0.72, glow=True):
+    shell.text("0:20", bf(-0.42, -BBW / 2 + 0.6, BZ - 1.2), byaw, 0.85, "gjdigit")
+for sd in (1, -1):                                                                        # 받침 밑 양끝의 붉은 놀이기구: 붉은 옆판에 짙은 덮개
+    for w_ in (0.0, 1.7):
+        o0, o1 = sd * (BBW * 0.47), sd * (BBW * 0.28)
+        lo_ = [bf(1.2 + w_, o0, 4.7), bf(1.2 + w_, o1, 2.6), bf(1.2 + w_, o1, 0.0), bf(1.2 + w_, o0, 0.0)]
+        both(shell, lo_, "gjslide")
+    face(shell, [bf(1.1, o0, 4.85), bf(3.0, o0, 4.85), bf(3.0, o1, 2.75), bf(1.1, o1, 2.75)], "gjsbframe", UP)
+    both(shell, [bf(1.2, o0, 0), bf(2.9, o0, 0), bf(2.9, o0, 4.8), bf(1.2, o0, 4.8)], "gjslide")
+tube_path(shell, [bf(3.6 + 0.5 * math.sin(e * 0.45), -BBW * (0.36 - 0.018 * e), 4.2 - 0.04 * e * e) for e in range(9)], 0.55, "gjslide", n=14)
 SB = (*bf(0, 0, 0)[:2], BZ + BH / 2, math.degrees(byaw))
 sheet(shell, Ring, 0.29, 0.0, 0.29, WALL_H, -5.0, 5.0, "gjpadb", "in")                   # 배터스아이
 slab(shell, Ring, 0.3, 14.0, 0.0, 0.5, -6.5, 6.5, "gjberm")
+art.panel(shell, "maker", bf(0.02, -BW * 0.46, BZ - 0.2), byaw, 0.26)                     # 화면 틀 오른쪽 아래 제조사 이름
 px_, py_, _ = Ring.at(15.0, 14.0)                    # [위성 지도] 전광판 옆 둥근 광장 (3매표소): 둥근 낮은 벽, 어두운 바닥, 가운데 무대
 for i in range(40):
     a0, a1 = math.tau * i / 40, math.tau * (i + 1) / 40
@@ -901,7 +1195,7 @@ for i in range(40):
 # 우중간·우익: 잔디 비탈과 외야석, 테이블석 [사진, 지도]
 for k in range(6):                                    # 우중간·우익 잔디 외야석: 낮은 단의 풀밭 [위성 지도: 외야석·외야테이블석]
     r0, r1, z = 2.0 + 2.6 * k, 2.0 + 2.6 * (k + 1), 0.4 + 0.7 * (k + 1)
-    slab(shell, Ring, r0, r1, 0.0, z, 6.5, 37.0, "gjconc", "gjberm" if k % 2 else "gjbermb")
+    slab(shell, Ring, r0, r1, 0.0, z, 8.0, 33.4, "gjbermb", "gjberm" if k % 2 else "gjbermb")
 for t in (10.0, 16.0, 22.0):                          # [위성 지도] 잔디 외야석을 가르는 흰 통로
     for k in range(6):
         r0 = 2.0 + 2.6 * k
@@ -909,14 +1203,17 @@ for t in (10.0, 16.0, 22.0):                          # [위성 지도] 잔디 �
         f, a = local(Ring, r0 + 1.3, t)
         shell.box(f(0, 0, z), (2.6, 1.4, 0.04), a, "gjconc")
 # 홈런존 [보도 2014~2026]: 우익 잔디 외야석의 자동차 전시대. 맞히면 그 차를 준다 (2026년은 흰 소형 SUV). 차는 옆면이 그라운드를 본다
-f, a = local(Ring, 7.0, 23.0)                         # [지도·위성 지도] 담장 뒤 작은 받침 자리
-zc = 0.4 + 0.7 * 2 + 1.1                              # 받침 윗면
-shell.box(f(0, 0, zc - 0.55), (3.0, 5.6, 1.1), a, "gjwall")
-for j in range(24):                                   # 둥근 회전판
-    a0, a1 = 2 * math.pi * j / 24, 2 * math.pi * (j + 1) / 24
-    shell.quad(f(1.35 * math.cos(a0), 2.6 * math.sin(a0), zc + .02), f(1.35 * math.cos(a1), 2.6 * math.sin(a1), zc + .02), f(0, 0, zc + .02), f(0, 0, zc + .02), "gjsilver")
-shell.box(f(-1.52, 0, zc - 0.55), (0.05, 5.6, 0.8), a, "gjred")
-shell.text("HOME RUN ZONE", f(-1.56, 0, zc - 0.55), a + math.pi, 0.4, "gjmark")
+f, a = local(Ring, 6.6, 24.0)                         # [사진 2026-07] 네모난 검은 받침과 등 뒤의 검은 벽
+zc = 5.1                                              # 받침 윗면
+shell.box(f(0, 0, (zc - 0.12) / 2), (4.6, 6.8, zc - 0.12), a, "gjblack")
+shell.box(f(0, 0, zc - 0.06), (4.7, 6.9, 0.12), a, "gjplate")
+shell.box(f(2.2, 0.75, zc + 1.95), (0.30, 5.4, 3.9), a, "gjblack")
+shell.box(f(1.0, 3.35, zc + 1.95), (2.4, 0.20, 3.9), a, "gjblack")
+for u_, v_ in (((-1.75, 0.95), (-1.75, 3.88)), ((-1.75, 0.95), (2.35, 3.88))):   # 꺾인 흰 빛줄
+    shell.beam(f(2.03, u_[0], zc + u_[1]), f(2.03, v_[0], zc + v_[1]), 0.07, "lamp")
+if not art.panel(shell, "hz1", f(-2.32, 0, zc - 1.15), a + math.pi, 1.55, glow=True):
+    shell.text("HOME RUN ZONE", f(-2.32, 0, zc - 1.3), a + math.pi, 0.7, "gjmark")
+art.panel(shell, "hz2", f(2.03, -0.65, zc + 3.35), a + math.pi, 0.58)
 def suv(P):
     """흰 소형 SUV (길이 4.4m). P(u, v, z): u 앞(-)뒤(+), v 옆, z 높이 -> 세상 좌표"""
     ST = ((-2.20, .40, .74, .78, .78, .70), (-2.12, .32, .88, .92, .86, .80), (-1.75, .30, .98, 1.01, .90, .84), (-0.95, .30, 1.04, 1.08, .90, .82),
@@ -973,19 +1270,20 @@ def suv(P):
 suv(lambda u, v, z: f(v, u, zc + z))
 for i in range(5):                                    # 외야테이블석: 탁자와 파라솔
     for j in range(3):
-        t, r = 28.5 + 2.0 * i, 4.0 + 3.0 * j
+        t, r = 27.2 + 1.45 * i, 4.0 + 3.0 * j
         f, a = local(Ring, r, t)
         z = 0.4 + 0.7 * (r - 2.0) / 2.6 + 0.02
         shell.box(f(0, 0, z + 0.37), (1.0, 1.4, 0.06), a, "gjwall")
         shell.box(f(0, 0, z + 0.18), (0.1, 0.1, 0.36), a, "gjdark")
         shell.box(f(0, 0, z + 1.2), (0.06, 0.06, 2.2), a, "gjdark")
         shell.box(f(0, 0, z + 2.3), (2.2, 2.2, 0.08), a, "gjred" if (i + j) % 2 else "gjumb")
-# 우익 불펜 [사진: 폴 옆 짙은 녹색]
-sheet(shell, Ring, 0.3, 0.06, 8.5, 0.06, 37.5, 45.0, "gjturfb", "up")
-for t in (39.5, 42.5):
-    x, y, _ = Ring.at(5.0, t)
-    shell.box((x, y, 0.12), (2.6, 2.6, 0.12), math.radians(t), "gjturfr")
-rail(shell, Ring, 8.6, 0.06, 37.5, 45.0, 1.2)
+bullpen(33.7, 44.6, (36.6, 39.3, 42.0))               # 우익 불펜 [사진 2026-10]
+slab(shell, Ring, 9.0, 20.0, 0.0, 4.2, 33.7, 44.6, "gjconc", "gjbermb")               # 그 뒤 잔디 단과 붉은 우산
+rail(shell, Ring, 9.1, 4.2, 33.7, 44.6, 1.0, "gjblack")
+for k in range(6):
+    parasol(34.8 + 1.75 * k, 12.5, 4.2)
+# 깃대 셋 [사진 2026-08]: 우중간 나무 줄 앞. 왼쪽부터 구단기(붉은 바탕만), 태극기, 흰 깃발(무늬 확인 못 함)
+ads.flags(shell, field, "Gwangju", OUT, [((*Ring.at(28.0, t)[:2], 0.03), 11.5, kind, color) for t, kind, color in ((10.5, None, "C4202E"), (12.5, "korea", "FFFFFF"), (14.5, None, "F2F2EE"))], width=2.7, yaw=math.radians(12.5), metal="steel")
 # 뒤 둘레: 낮은 흰 벽과 나무 줄
 sheet(shell, Ring, 30.0, 0.0, 30.0, 2.2, -50.0, 50.0, "gjwall", "in")
 for t in range(-48, 49, 3):
@@ -1004,7 +1302,7 @@ for t, r in ((-15.0, 27.0), (19.0, 27.0)):
 
 # --- 그라운드: 높이는 KbuStadium.cpp 의 판 사이에 끼운다 ---
 MOUND, RI, TRACK = 18.44, 29.0, 4.6                   # 워닝트랙 너비는 사진에서 어림
-FL = lambda u: 0.08                                   # [사진] 파울 라인 바로 바깥부터 잔디
+FL = lambda u: 0.08                                   # [사진] 파울 라인 바로 바깥부터 모형이 바닥을 덮는다
 
 
 def dirt_edge(deg):
@@ -1018,10 +1316,10 @@ def on_grass(x, y):
     return -45 <= d <= 45 and dirt_edge(d) <= r <= math.hypot(*fence_at(d)) - TRACK
 
 
-SQ = 6.0                                              # [사진·느낌] 홈에서 중견수 쪽으로 곧게 뻗은 줄무늬 잔디
+SQ = 6.0                                              # [사진 2026-10-11] 파울 라인과 나란한 마름모 무늬는 재질이 그린다 (import_ue.py)
 for a in range(24):
     for b in range(-20, 20):
-        color = "gjgrassa" if b % 2 else "gjgrassb"
+        color = "gjgrassa"
         n = 1 if all(on_grass(u, v) for u in (a * SQ, a * SQ + SQ) for v in (b * SQ, b * SQ + SQ)) else 8
         for p in range(n):
             for q in range(n):
@@ -1049,26 +1347,26 @@ def to_line(t, r, s):
 
 
 
-hs = Infield.cuts(-NEAR, NEAR)                         # [사진 r4·r6] 홈 뒤 원호 앞은 백스톱까지 흙, 그 바깥 파울 지역은 잔디
+hs = Infield.cuts(-NEAR, NEAR)                         # [사진 2026-10-11] 파울 지역은 관중석까지 밝은 모래흙이고, 잔디는 아래에서 따로 얹는다
 for t0, t1 in zip(hs, hs[1:]):
     p0, p1 = Infield.at(19.8, t0, 0.0105), Infield.at(19.8, t1, 0.0105)
     c0 = [v * 4.0 / math.hypot(p0[0], p0[1]) for v in p0[:2]]
     c1 = [v * 4.0 / math.hypot(p1[0], p1[1]) for v in p1[:2]]
-    face(field, [(*c0, 0.0105), p0, p1, (*c1, 0.0105)], "gjtrack" if max(abs(t0), abs(t1)) <= TURN - 4 else "gjturf", UP)
+    face(field, [(*c0, 0.0105), p0, p1, (*c1, 0.0105)], "gjtrack", UP)
 ts = Infield.cuts(0, FULL)
 turn = next(t for t, u in zip(ts, ts[1:]) if (t + u) / 2 >= NEAR)
-for s in (1, -1):                                     # [공표·사진] 2023년부터 파울 지역 전체가 인조잔디. 관중석을 따라 붉은 띠
+for s in (1, -1):                                     # 관중석 앞까지 모래흙
     for t0, t1 in zip(ts, ts[1:]):
         r = 24.0 if (t0 + t1) / 2 < NEAR else 26.6
-        band = [Infield.at(r - 4.2, s * t0, 0.0110), Infield.at(r, s * t0, 0.0110), Infield.at(r, s * t1, 0.0110), Infield.at(r - 4.2, s * t1, 0.0110)]
+        band = [Infield.at(r - 4.2, s * t0, 0.0100), Infield.at(r, s * t0, 0.0100), Infield.at(r, s * t1, 0.0100), Infield.at(r - 4.2, s * t1, 0.0100)]
         if t1 <= END:
-            face(field, band, "gjturfr", UP)
+            face(field, band, "gjtrack", UP)
             (a0, b0, o0), (a1, b1, o1) = to_line(t0, r - 4.2, s), to_line(t1, r - 4.2, s)
             if o0 and o1:
-                face(field, [a0, b0, b1, a1], "gjturf", UP)
+                face(field, [a0, b0, b1, a1], "gjtrack", UP)
             if t0 == turn:   # 붉은 띠가 물러나는 자리의 틈을 메운다
                 a2, b2, o2 = to_line(t0, 24.0 - 4.2, s)
-                face(field, [a2, b2, b0, a0], "gjturf", UP)
+                face(field, [a2, b2, b0, a0], "gjtrack", UP)
     u0, u1, o0, o1 = (7.7, 16.3, 5.0, 8.0) if s < 0 else (8.2, 16.2, 5.0, 8.8)       # 파울 지역의 흰 네모 [사진]
     if s > 0:                                         # 1루 쪽 주자 레인: 라인에서 0.91m, 베이스까지 뒤쪽 절반 [규칙·사진]
         face(field, [foul(13.72, 0.91, s, 0.0125), foul(27.43, 0.91, s, 0.0125), foul(27.43, 0.99, s, 0.0125), foul(13.72, 0.99, s, 0.0125)], "gjline", UP)
@@ -1130,11 +1428,35 @@ for s in (1, -1):                                     # 주루선: 발자국으�
     for i in range(16):
         u = 4 + 1.45 * i
         scuff((u + 0.35) * math.sqrt(0.5) , (u - 0.35) * math.sqrt(0.5) * s, 0.60, 0.17, math.pi / 4 * s, "gjdry", 0.0061)
-for i in range(48):                                   # 홈 주위의 흰 원
-    a0, a1 = math.tau * i / 48, math.tau * (i + 1) / 48
-    p = lambda a, r: (r * math.cos(a), r * math.sin(a), 0.0235)
-    if math.cos((a0 + a1) / 2) < 0.62:
-        face(field, [p(a0, 3.96), p(a1, 3.96), p(a1, 4.10), p(a0, 4.10)], "gjline", UP)
+# [사진 2026-10-11 전경을 베이스 네 곳과 맞춰 위에서 본 모양으로 펴서 잰 값] 파울 지역의 잔디 세 조각과 붉은 흙 띠
+HOME_R, WEDGE_R, STRIP = 4.5, 12.6, 2.9               # 홈 흙 원, 홈 뒤 부채꼴 잔디의 바깥, 라인 바깥 붉은 흙의 너비
+TIP = dirt_edge(45)                                   # 내야 흙이 파울 라인을 넘는 자리
+
+
+def lay(pts, color, z=0.0112):
+    """볼록하지 않은 바닥 조각도 삼각형으로 나누어 깐다"""
+    from mathutils import Vector
+    from mathutils.geometry import tessellate_polygon
+    for tri in tessellate_polygon([[Vector((x, y, 0.0)) for x, y in pts]]):
+        a, b, c = ((*pts[i], z) for i in tri)
+        face(field, [a, b, c, tuple((u + w) / 2 for u, w in zip(a, c))], color, UP)
+
+
+for s in (1, -1):
+    P = lambda u, o: foul(u, o, s, 0.0)[:2]
+    q0, q1 = math.asin(STRIP / HOME_R), math.asin(0.8 / HOME_R)   # 홈 원 위의 두 점: (u, 2.9)와 (0.8, o). 사이는 원을 따라간다
+    arc = [P(HOME_R * math.cos(t), HOME_R * math.sin(t)) for t in (q0 + (math.pi / 2 - q1 - q0) * i / 10 for i in range(11))]
+    lay([P(41.4, 0.08), P(30.7, 12.4), P(0.9, 12.4), *arc[::-1], P(36.4, STRIP), P(TIP, 0.08)], "gjgrassa")
+    lay([P(HOME_R * math.cos(q0), STRIP), P(HOME_R, 0.08), P(TIP, 0.08), P(36.4, STRIP)], "gjpath", 0.0108)
+    ring = [math.radians(45 + 135 * i / 20) for i in range(21)]                  # 홈 흙 원의 뒤쪽
+    for a, b in zip(ring, ring[1:]):
+        o = lambda t, r: (r * math.cos(t), s * r * math.sin(t), 0.0110)
+        face(field, [o(a, 3.6), o(a, HOME_R), o(b, HOME_R), o(b, 3.6)], "gjpath", UP)
+fan = [(-WEDGE_R * math.cos(t), WEDGE_R * math.sin(t)) for t in (math.radians(-36.5 + 73 * i / 20) for i in range(21))]
+near = [(-(HOME_R + 0.05) * math.cos(t), (HOME_R + 0.05) * math.sin(t)) for t in (math.radians(24.5 - 49 * i / 10) for i in range(11))]
+lay(fan + near, "gjgrassa")                           # 홈 뒤 부채꼴 잔디
+for s in (1, -1):                                     # 대기 타석의 초록 원 (1루 쪽은 사진에서 덮개에 가려 3루 쪽과 대칭으로 둔다)
+    lay([(-14.7 + 0.9 * math.cos(math.tau * i / 24), s * 9.0 + 0.9 * math.sin(math.tau * i / 24)) for i in range(24)], "gjturf", 0.0118)
 MARK = os.path.join(HERE, "kia_mark.json")              # 구단 마크의 윤곽. 상표라 저장소에는 넣지 않는다. 없으면 잔디만 둔다
 
 
@@ -1150,7 +1472,7 @@ def home_mark(x, y, high, z):
             face(field, [a, b, c, tuple((u + w) / 2 for u, w in zip(a, c))], color, UP)
 
 
-MARKS = json.load(open(MARK, encoding="utf-8")) if os.path.exists(MARK) else []
+MARKS = []                                            # [사진 2026-06·10] 올해는 홈 뒤 잔디에 마크가 없다. 다시 생기면 MARK 를 읽는다
 if isinstance(MARKS, dict):                           # [사진] 포수 뒤 잔디의 구단 마크: 그림의 화소 줄(가로 구간)을 바닥 판으로 깐다
     k = MARKS["size"] / MARKS["span"]
     for n, (color, strips) in enumerate(MARKS["layers"]):
@@ -1266,37 +1588,9 @@ for gx in range(int(min(xs_)) - 6, int(max(xs_)) + 6, 6):
         if math.hypot(cx_ - 40, cy_) > 86 and in_complex(cx_, cy_):
             face(city, [(gx, gy, 0.05), (gx + 6, gy, 0.05), (gx + 6, gy + 6, 0.05), (gx, gy + 6, 0.05)], "gjpave", UP)
 
-# 먼 산: 우익 너머 무등산(1187m, 11.6km) [지도·사진 r8], 둘레의 낮은 산줄기
-MX, MY = 11600 * math.cos(math.radians(52)), 11600 * math.sin(math.radians(52))
-
-
-def ridge(x, y):
-    """무등산과 양옆 능선의 높이 (m)"""
-    h = 1150 * math.exp(-((x - MX) / 2600) ** 2 - ((y - MY) / 2300) ** 2)
-    h += 520 * math.exp(-((x - MX + 2500) / 2200) ** 2 - ((y - MY - 3500) / 2400) ** 2)
-    h += 450 * math.exp(-((x - MX - 1800) / 2000) ** 2 - ((y - MY + 3600) / 2600) ** 2)
-    h *= 1 + 0.06 * math.sin(x / 700 + y / 450) * math.sin(y / 560 - x / 800)
-    return h
-
-
-def far(x, y):
-    return max(0.0, 110 + 70 * math.sin(math.atan2(y, x) * 5 + 1.3) + 30 * math.sin(math.atan2(y, x) * 13))
-
-
-XS = [MX - 7000 + 250 * i for i in range(57)]
-YS = [MY - 7500 + 250 * j for j in range(61)]
-for x0, x1 in zip(XS, XS[1:]):
-    for y0, y1 in zip(YS, YS[1:]):
-        q = [(x0, y0, ridge(x0, y0)), (x1, y0, ridge(x1, y0)), (x1, y1, ridge(x1, y1)), (x0, y1, ridge(x0, y1))]
-        if max(v[2] for v in q) > 8:
-            face(city, q, "gjmudeung" if max(v[2] for v in q) > 120 else "gjhill", UP)
-for a in range(0, 360, 6):                            # 둘레의 먼 산줄기
-    b0, b1 = math.radians(a), math.radians(a + 6)
-    if 25 < a < 80:
-        continue
-    R_ = 6500.0
-    h0, h1 = far(math.cos(b0), math.sin(b0)), far(math.cos(b1), math.sin(b1))
-    face(city, [(R_ * math.cos(b0), R_ * math.sin(b0), 0), (R_ * math.cos(b1), R_ * math.sin(b1), 0), (R_ * math.cos(b1), R_ * math.sin(b1), h1), (R_ * math.cos(b0), R_ * math.sin(b0), h0)], "gjmudeungb", (-math.cos(b0), -math.sin(b0), 0))
+# 먼 산: 실제 지형. 우익 너머가 무등산이다
+ridge = Terrain(MAP["terrain"])
+ridge.draw(city, "gjhill", "gjmudeung", 4000)
 
 
 NEAR_D = lambda x, y: math.hypot(x - 60, y) < 520      # 구장에서 잘 보이는 거리: 건물을 자세히 만든다
@@ -1963,10 +2257,16 @@ def is_pine(x, y, z, k, kind=None):
     return kind if kind is not None else 0
 
 
+if PREVIEW and os.environ.get("KBU_NOCITY"):         # 미리보기를 빨리 볼 때는 주변 시가지를 뺀다
+    city = Round("SM_Gwangju_City")
+    city.box((0, 0, -1), (900, 900, 1.9), 0, "gjlawnb")
 print("면", len(shell.f), len(field.f), len(city.f), "의자", sum(seat_count.values()), "나무", len(trees), flush=True)
 if PREVIEW:
     shell.shade = lambda me, **_: None
-objects = [m.build() for m in (shell, field, city)]   # 나무는 랜더스필드의 나무 모형을 함께 쓴다
+# 밤 불빛 (밤에만 불러온다)
+night = nightlights.build("SM_Gwangju_Night", kit.COL, city, {"gjglass": 0.26, "gjglassd": 0.34}, ("gjshop",), {"gjsign1": "nlsignr", "gjsign2": "nlsignb", "gjsign3": "nlsigny", "gjsign4": "nlsignw", "gjsga": "nlsignr", "gjsgb": "nlsignb", "gjsgc": "nlsigng", "gjsgd": "nlsigny", "gjsge": "nlsignw"},
+                         walls=WALLS + TALL, roads=[(r["p"], r["w"]) for r in ROADS])
+objects = [m.build() for m in (shell, field, city, night)]   # 나무는 랜더스필드의 나무 모형을 함께 쓴다
 if not PREVIEW:
     os.makedirs(OUT, exist_ok=True)
     for ob in objects:
@@ -2002,7 +2302,6 @@ if PREVIEW:
     g.quad((1.9, 0, 0.01), (19.4, -17.5, 0.01), (36.9, 0, 0.01), (19.4, 17.5, 0.01), "grass")
     for s in (1, -1):
         g.beam((3, 3 * s, 0.0), (67, 67 * s, 0.0), 0.12, "gjline")
-        g.beam((67.2, 67.2 * s, 0), (67.2, 67.2 * s, 28), 0.5, "gjyellow")
     for p, q, n, t in runs:
         yaw = math.atan2(q[1] - p[1], q[0] - p[0])
         for k in range(n):
@@ -2035,7 +2334,11 @@ if PREVIEW:
     P = (-49.0, 0.0, 23.0)                            # 홈 뒤 위층 가운데
     for name, eye, to, lens in (("photo", P, (100, 0, 2), 14), ("top", (40, 0, 460), (40.1, 0, 0), 16), ("gate", (-128, 0, 26), (-70, 0, 14), 24),
                                 ("board", (20, 0, 6), (140, 0, 18), 24), ("air", (-210, 130, 210), (40, 0, 0), 22), ("roof", (-5, -62, 30), (-60, 0, 40), 22),
-                                ("lf", (60, 40, 12), (100, -80, 6), 20), ("mark", (-30, 0, 14), (-6, 0, 0), 40), ("far", (-60, -40, 30), (7000, 9000, 600), 30), ("car", (85, 28, 10), (114, 47, 3), 30)):
+                                ("lf", (60, 40, 12), (100, -80, 6), 20), ("mark", (-30, 0, 14), (-6, 0, 0), 40), ("far", (-60, -40, 30), (7000, 9000, 600), 30), ("car", (85, 28, 10), (114, 47, 3), 30),
+                                ("lfw", (62, -30, 5), (92, -66, 3), 24), ("rfw", (62, 30, 5), (92, 66, 3), 24), ("of1", (10, 0, 2.5), (110, -45, 4), 32), ("of2", (10, 0, 2.5), (110, 45, 4), 32), ("cf", (45, 0, 2.5), (120, 0, 11), 22),
+                                ("dug3", (12, 6, 4), (12, -40, 6), 18), ("dug1", (12, -6, 4), (12, 40, 6), 18), ("wall3", (40, -18, 4), (50, -60, 5), 18), ("wall1", (40, 18, 4), (50, 60, 5), 18), ("back", (22, 0, 5), (-40, 0, 8), 16),
+                                ("pic", (-34, 1, 19), (60, 0, 2), 20), ("end3", (30, 30, 3), (40, -70, 14), 24), ("end1", (20, -20, 3), (45, 70, 14), 24), ("flag", (75, 10, 6), (145, 31, 9), 40),
+                                ("cov", (-32, 2, 16), (-16, 3, 1), 30), ("bso", (-1, 3, 2.5), (-12, -17, 1.5), 45), ("rf3", (12, -46, 16), (15, -26, 2), 26), ("bd", (60, 0, 6), (140, 0, 13), 35), ("tower", (20, -20, 6), (47, -78, 15), 40), ("fas", (0, -10, 8), (45, 62, 17), 40)):
         if only and name not in only:
             continue
         p, q = mathutils.Vector((eye[0], -eye[1], eye[2])), mathutils.Vector((to[0], -to[1], to[2]))

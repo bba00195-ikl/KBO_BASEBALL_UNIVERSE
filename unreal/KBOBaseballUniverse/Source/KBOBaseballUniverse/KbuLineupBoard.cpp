@@ -425,15 +425,17 @@ TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook
 	// 둥근 테두리 붓. 화면보다 오래 살아야 해서 공유 포인터로 붙잡아 둔다
 	struct FBrushes
 	{
-		FSlateRoundedBoxBrush Mark, Arm, Panel, Box, Tab, None, Line;
+		FSlateRoundedBoxBrush Mark, Arm, Row, Pitch, Panel, Box, Tab, None, Line;
 		FBrushes(const FKbuBoardLook& L)
-			: Mark(FLinearColor::Transparent, 10.0f, L.Mark, 3.0f), Arm(FLinearColor::Transparent, 10.0f, L.ArmMark, 3.0f), Panel(L.Panel, 6.0f, L.PanelLine, 2.0f),
+			: Mark(FLinearColor::Transparent, 10.0f, L.Mark, 3.0f), Arm(FLinearColor::Transparent, 10.0f, L.ArmMark, 3.0f), Row(L.RowOn, 2.0f), Pitch(L.PitchBack, 4.0f), Panel(L.Panel, 6.0f, L.PanelLine, 2.0f),
 			  Box(L.StatBox, 8.0f, FLinearColor(0.75f, 0.78f, 0.82f, 0.9f), 2.0f), Tab(L.StatTab, 4.0f),
 			  None(FLinearColor::Transparent, 0.0f), Line(FLinearColor::Transparent, 0.0f, FLinearColor(0.85f, 0.88f, 0.92f, 0.8f), 3.0f)
 		{
 		}
 	};
 	const TSharedRef<FBrushes> Brush = MakeShared<FBrushes>(Look);
+	const float RightShare = Look.SideRight > 0.0f ? Look.SideRight : Look.Side;
+	const float SumOfWidths = Look.Side + Look.Middle + RightShare;
 	const FSlateBrush* White = FCoreStyle::Get().GetBrush("WhiteBrush");
 
 	auto Text = [](TFunction<FString()> Get, const FSlateFontInfo& Font, const FLinearColor& Color, ETextJustify::Type Justify = ETextJustify::Center) -> TSharedRef<SWidget>
@@ -465,21 +467,22 @@ TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook
 	};
 
 	// 한 팀 타순 칸
-	auto Lineup = [&](int32 Fixed) -> TSharedRef<SWidget>
+	auto Lineup = [&](int32 Fixed, float Share) -> TSharedRef<SWidget>
 	{
+		const bool bThin = (900.0f * Look.Aspect - 20.0f) * Share / SumOfWidths < 360.0f; // 좁은 칸은 글자를 줄인다
 		auto Club = [Board, Fixed] { return Fixed < 0 ? Board().BattingTeam() : Fixed; }; // -1: 지금 공격하는 팀
 		const TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
 		Rows->AddSlot().AutoHeight().Padding(10, 6, 14, 2)[SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)[SNew(SBox).WidthOverride(64.0f).HeightOverride(52.0f)[SNew(SImage)
 				.Image_Lambda([Session, TeamOf, Club] { return Session->Match() ? Logo(Session->Match()->Pack(), TeamOf(Club())) : nullptr; })]]
 			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[Text([Session, TeamOf, Club] { return Session->Match() ? English(Session->Match()->Pack(), TeamOf(Club())) : FString(); }, Hangul(26), Look.Head, ETextJustify::Center)]
+				+ SVerticalBox::Slot().AutoHeight()[Text([Session, TeamOf, Club] { return Session->Match() ? English(Session->Match()->Pack(), TeamOf(Club())) : FString(); }, Hangul(bThin ? 20 : 26), Look.Head, ETextJustify::Center)]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Text([Stat = Look.Stat] { return FString(Stat); }, Hangul(17), Look.Head)]]];
 		for (int32 I = 0; I <= 9; ++I)
 		{
 			const bool bArm = I == 9;
 			auto Who = [Now, Club, I, bArm] { const int32 Team = Club(); const FTally& T = Now(); return bArm ? T.Arm[Team] : T.Order[Team][I]; };
-			auto Outline = [Now, Board, Club, I, bArm, Brush]() -> const FSlateBrush*
+			auto Outline = [Now, Board, Club, I, bArm, Brush, bRow = Look.RowOn.A > 0.0f]() -> const FSlateBrush*
 			{
 				const int32 Team = Club();
 				const FKbuBoard B = Board();
@@ -490,7 +493,7 @@ TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook
 				}
 				if (B.BattingTeam() == Team) // 지금 타자는 노란 테두리, 수비 팀의 다음 타자는 하늘색
 				{
-					return T.Order[Team][I] == B.Batter && B.Batter.IsValid() ? &Brush->Arm : &Brush->None;
+					return T.Order[Team][I] == B.Batter && B.Batter.IsValid() ? (bRow ? &Brush->Row : &Brush->Arm) : &Brush->None;
 				}
 				return T.Next[Team] == I && T.Order[Team][I].IsValid() ? &Brush->Mark : &Brush->None;
 			};
@@ -514,38 +517,38 @@ TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook
 				return Rate(FCString::Strcmp(Stat, TEXT("OPS")) == 0 ? L.bat.Ops() : L.bat.Avg());
 			};
 			Rows->AddSlot().FillHeight(1.0f).Padding(6, 1)[SNew(SBorder).BorderImage_Lambda(Outline).Padding(FMargin(8, 0))[SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(34.0f)[Num([I, bArm] { return bArm ? FString() : FString::FromInt(I + 1); }, 40, Look.Ink)]]
-				+ SHorizontalBox::Slot().FillWidth(1.0f).MaxWidth(250.0f).VAlign(VAlign_Center).Padding(4, 0, 10, 0)[Spread([Person, Who] { return Person(Who()); }, 32, Look.Ink)]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(bThin ? 26.0f : 34.0f)[Num([I, bArm] { return bArm ? FString() : FString::FromInt(I + 1); }, bThin ? 32 : 40, Look.Ink)]]
+				+ SHorizontalBox::Slot().FillWidth(1.0f).MaxWidth(250.0f).VAlign(VAlign_Center).Padding(4, 0, bThin ? 4 : 10, 0)[Spread([Person, Who] { return Person(Who()); }, bThin ? 25 : 32, Look.Ink)]
 				+ SHorizontalBox::Slot().FillWidth(0.001f)
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(52.0f)[SNew(STextBlock).Font(LoadFont(TEXT("bahnschrift.ttf"), 26)).Justification(ETextJustify::Center)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(bThin ? 42.0f : 52.0f)[SNew(STextBlock).Font(LoadFont(TEXT("bahnschrift.ttf"), bThin ? 21 : 26)).Justification(ETextJustify::Center)
 					.Text_Lambda([Spot] { return FText::FromString(PositionKey(Spot())); })
 					.ColorAndOpacity_Lambda([Spot, Gold = Look.Gold, Pink = Look.Pink, Sky = Look.Sky] { const Position P = Spot(); return FSlateColor(P == Position::Pitcher ? Gold : P == Position::DesignatedHitter ? Pink : Sky); })]]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(100.0f)[Num(Value, 38, Look.Ink, 1.0f)]]]];
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(bThin ? 78.0f : 100.0f)[Num(Value, bThin ? 30 : 38, Look.Ink, 1.0f)]]]];
 		}
 		return SNew(SBorder).BorderImage(&Brush->Panel).Padding(FMargin(0, 0, 0, 8))[Rows];
 	};
 
 	// 가운데: 지금 타자
-	auto Label = [&](const TCHAR* S) -> TSharedRef<SWidget> { return Text([S] { return FString(S); }, Hangul(22), Look.Label); };
+	// 가운데 칸 너비 (좁은 전광판은 이름 글자와 기록 칸을 줄인다)
+	const float CardWidth = (900.0f * Look.Aspect - 20.0f) * Look.Middle / SumOfWidths - 16.0f;
+	const float StatWidth = FMath::Min(500.0f, CardWidth * 0.5f);
+	auto Label = [&](const TCHAR* S) -> TSharedRef<SWidget> { return Text([S] { return FString(S); }, Hangul(StatWidth < 460.0f ? 17 : 22), Look.Label); };
 	auto Batter = [Board] { return Board().Batter; };
 	auto Bats = [Session, Batter] { return Season(Session, Batter(), false).bat; };
 	auto Cell = [&](const TCHAR* Head, TFunction<FString()> Get) -> TSharedRef<SWidget>
 	{
 		return SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Label(Head)]
-			+ SVerticalBox::Slot().AutoHeight()[Num(MoveTemp(Get), 40, Look.Ink)];
+			+ SVerticalBox::Slot().AutoHeight()[Num(MoveTemp(Get), StatWidth < 460.0f ? 34 : 40, Look.Ink)];
 	};
-	const FSlateBrush* Back = Look.Art ? Art(Look.Art) : nullptr;
-	const FSlateBrush* Bare = Look.Art ? Art(FString(Look.Art).Replace(TEXT(".jpg"), TEXT("_bare.jpg"))) : nullptr; // 선수 사진과 실루엣이 없는 배경
+	const FSlateBrush* Back = Look.Art ? Art(FString(Look.Art).Replace(TEXT(".jpg"), TEXT("_bare.jpg"))) : nullptr; // 사람이 없는 배경
 	auto Source = [Session](PlayerId Id) { return Session->Match() && Id.IsValid() ? Session->Match()->Pack().GetPlayer(Id).sourceId : std::string(); };
-	// 가운데 칸 너비 (좁은 전광판은 이름 글자와 기록 칸을 줄인다)
-	const float CardWidth = (900.0f * Look.Aspect - 20.0f) * Look.Middle / (2.0f * Look.Side + Look.Middle) - 16.0f;
-	const float StatWidth = FMath::Min(500.0f, CardWidth * 0.5f);
+	const FLinearColor NameInk = Look.CardInk.A > 0.0f ? Look.CardInk : Look.Ink;
 	const int32 NameSize = CardWidth < 900.0f ? 64 : 84;
 	auto BattingClub = [TeamOf, Board] { return TeamOf(Board().BattingTeam()); };
 	const TSharedRef<SWidget> Card = SNew(SBorder).BorderImage(White).BorderBackgroundColor(Look.CardBack).Padding(0).Clipping(EWidgetClipping::ClipToBounds)[SNew(SOverlay)
-		+ SOverlay::Slot()[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Bare ? Bare : Back)]]
-		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(CardWidth * 0.05f, 24, 0, 0)[SNew(SBox).WidthOverride(FMath::Min(CardWidth * 0.32f, 330.0f)).HeightOverride(FMath::Min(CardWidth * 0.21f, 211.0f))[SNew(SImage) // 선수 사진 대신 구단 마크
+		+ SOverlay::Slot()[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(Back)]]
+		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0, 14, 28, 0)[SNew(SBox).WidthOverride(150.0f).HeightOverride(96.0f)[SNew(SImage)
 			.Image_Lambda([Session, BattingClub] { return Session->Match() ? Logo(Session->Match()->Pack(), BattingClub()) : nullptr; })]]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(34, 0, 0, 22)[SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, -40)[SNew(SBox).RenderTransform(FSlateRenderTransform(FShear2D(-0.22f, 0.0f)))[Num([Now, Board, Source]
@@ -565,7 +568,7 @@ TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook
 					}
 					return FString();
 				}, 110, Look.Number, 0.0f)]]
-			+ SVerticalBox::Slot().AutoHeight()[Text([Person, Batter] { return Person(Batter()); }, Hangul(NameSize), Look.Ink, ETextJustify::Left)]
+			+ SVerticalBox::Slot().AutoHeight()[Text([Person, Batter] { return Person(Batter()); }, Hangul(NameSize), NameInk, ETextJustify::Left)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(6, -10, 0, 0)[SNew(SBox).RenderTransform(FSlateRenderTransform(FShear2D(-0.2f, 0.0f)))[Text([Now, Board]
 				{
 					const FKbuBoard B = Board();
@@ -578,7 +581,7 @@ TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook
 						}
 					}
 					return FString();
-				}, LoadFont(TEXT("bahnschrift.ttf"), 24), Look.Ink, ETextJustify::Left)]]]
+				}, LoadFont(TEXT("bahnschrift.ttf"), 24), NameInk, ETextJustify::Left)]]]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0, 0, 26, 26)[SNew(SBox).WidthOverride(StatWidth)[SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(18, 0, 0, -4)[SNew(SBorder).BorderImage(&Brush->Tab).Padding(FMargin(26, 3))[Text([] { return FString(TEXT("오 늘 의 기 록")); }, Hangul(19), Look.Ink)]]
 			+ SVerticalBox::Slot().AutoHeight()[SNew(SBorder).BorderImage(&Brush->Box).Padding(FMargin(26, 14)).VAlign(VAlign_Center)[SNew(SBox).HeightOverride(52.0f).VAlign(VAlign_Center)[Text([Now, Batter]
@@ -739,8 +742,9 @@ TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook
 	};
 
 	// 수비 배치도: 수비하는 팀의 위치마다 선수 이름
-	auto Defense = [&]() -> TSharedRef<SWidget>
+	auto Defense = [&](float Share) -> TSharedRef<SWidget>
 	{
+		const bool bThin = (900.0f * Look.Aspect - 20.0f) * Share / SumOfWidths < 420.0f;
 		auto Fielding = [Board] { return 1 - Board().BattingTeam(); };
 		auto At = [Now, Fielding, Person](Position P)
 		{
@@ -768,10 +772,10 @@ TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook
 		for (const auto& S : Spots)
 		{
 			const Position P = S.Key;
-			Field->AddSlot().Anchors(FAnchors(S.Value.X, S.Value.Y)).Alignment(FVector2D(0.5f, 0.5f)).AutoSize(true)[Text([At, P] { return At(P); }, Hangul(24), Look.Ink)];
+			Field->AddSlot().Anchors(FAnchors(S.Value.X, S.Value.Y)).Alignment(FVector2D(0.5f, 0.5f)).AutoSize(true)[Text([At, P] { return At(P); }, Hangul(bThin ? 20 : 24), Look.Ink)];
 		}
 		return SNew(SBorder).BorderImage(&Brush->Panel).Padding(FMargin(8))[SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 4)[Text([Session, TeamOf, Fielding] { return Session->Match() ? English(Session->Match()->Pack(), TeamOf(Fielding())) : FString(); }, Hangul(26), Look.Head)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 4)[Text([Session, TeamOf, Fielding] { return Session->Match() ? English(Session->Match()->Pack(), TeamOf(Fielding())) : FString(); }, Hangul(bThin ? 22 : 26), Look.Head)]
 			+ SVerticalBox::Slot().AutoHeight()[Text([] { return FString(TEXT("수비 위치")); }, Hangul(20), Look.Label)]
 			+ SVerticalBox::Slot().FillHeight(1.0f)[SNew(SBorder).BorderImage(White).BorderBackgroundColor(Look.Field).Padding(0)[Field]]];
 	};
@@ -779,18 +783,20 @@ TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook
 	// 투수 칸: 수비 팀 투수의 이름과 기록
 	auto Pitcher = [&]() -> TSharedRef<SWidget>
 	{
+		const bool bOwn = Look.PitchBack.A > 0.0f;
+		const FLinearColor Ink = bOwn ? Look.PitchInk : Look.Ink, Tag = bOwn ? Look.PitchLabel : Look.Label;
 		auto Arm = [Board] { return Board().Pitcher; };
 		auto Arms = [Session, Arm] { return Season(Session, Arm(), true).pit; };
 		auto Item = [&](const TCHAR* Head, TFunction<FString()> Get) -> TSharedRef<SWidget>
 		{
 			return SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[Label(Head)]
-				+ SVerticalBox::Slot().AutoHeight()[Num(MoveTemp(Get), 36, Look.Ink)];
+				+ SVerticalBox::Slot().AutoHeight()[Text([Head] { return FString(Head); }, Hangul(22), Tag)]
+				+ SVerticalBox::Slot().AutoHeight()[Num(MoveTemp(Get), 36, Ink)];
 		};
-		return SNew(SBorder).BorderImage(&Brush->Panel).Padding(FMargin(16, 6))[SNew(SHorizontalBox)
+		return SNew(SBorder).BorderImage(bOwn ? &Brush->Pitch : &Brush->Panel).Padding(FMargin(16, 6))[SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 20, 0)[SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[Text([] { return FString(TEXT("투수")); }, Hangul(20), Look.Label, ETextJustify::Left)]
-				+ SVerticalBox::Slot().AutoHeight()[Text([Person, Arm] { return Person(Arm()); }, Hangul(38), Look.Ink, ETextJustify::Left)]]
+				+ SVerticalBox::Slot().AutoHeight()[Text([] { return FString(TEXT("투수")); }, Hangul(20), Tag, ETextJustify::Left)]
+				+ SVerticalBox::Slot().AutoHeight()[Text([Person, Arm] { return Person(Arm()); }, Hangul(38), Ink, ETextJustify::Left)]]
 			+ SHorizontalBox::Slot().FillWidth(1.0f)[Item(TEXT("투구수"), [Now, Board] { return FString::FromInt(Now().T[1 - Board().BattingTeam()]); })]
 			+ SHorizontalBox::Slot().FillWidth(1.0f)[Item(TEXT("승-패"), [Arms] { const auto P = Arms(); return FString::Printf(TEXT("%d-%d"), P.w, P.l); })]
 			+ SHorizontalBox::Slot().FillWidth(1.0f)[Item(TEXT("탈삼진"), [Arms] { return FString::FromInt(Arms().so); })]
@@ -799,7 +805,7 @@ TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook
 
 	// 한쪽이 수비 위치도면 다른 쪽 타순은 지금 공격하는 팀을 보여 준다 (랜더스·수원·창원·대전 실제 전광판)
 	const bool bOneLineup = (Look.LeftPane == EKbuBoardPane::Defense) != (Look.RightPane == EKbuBoardPane::Defense);
-	auto Pane = [&](EKbuBoardPane Kind, int32 Team) -> TSharedRef<SWidget> { return Kind == EKbuBoardPane::Defense ? Defense() : Lineup(bOneLineup ? -1 : Team); };
+	auto Pane = [&](EKbuBoardPane Kind, int32 Team, float Share) -> TSharedRef<SWidget> { return Kind == EKbuBoardPane::Defense ? Defense(Share) : Lineup(bOneLineup ? -1 : Team, Share); };
 	const TSharedRef<SVerticalBox> Middle = SNew(SVerticalBox);
 	if (Look.bPitcher && Look.Score != EKbuBoardScore::CenterTop)
 	{
@@ -824,9 +830,9 @@ TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook
 		Whole->AddSlot().AutoHeight().Padding(0, 0, 0, 8)[SNew(SBox).HeightOverride(176.0f)[Line(true)]];
 	}
 	Whole->AddSlot().FillHeight(1.0f)[SNew(SHorizontalBox)
-		+ SHorizontalBox::Slot().FillWidth(Look.Side)[Pane(Look.LeftPane, Left)]
+		+ SHorizontalBox::Slot().FillWidth(Look.Side)[Pane(Look.LeftPane, Left, Look.Side)]
 		+ SHorizontalBox::Slot().FillWidth(Look.Middle).Padding(8, 0)[Middle]
-		+ SHorizontalBox::Slot().FillWidth(Look.Side)[Pane(Look.RightPane, Right)]];
+		+ SHorizontalBox::Slot().FillWidth(RightShare)[Pane(Look.RightPane, Right, RightShare)]];
 	if (Look.bBand)
 	{
 		Whole->AddSlot().AutoHeight().Padding(0, 8, 0, 0)[SNew(SBox).HeightOverride(70.0f)[Band]];

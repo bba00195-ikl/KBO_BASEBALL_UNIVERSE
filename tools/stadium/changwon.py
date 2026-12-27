@@ -15,8 +15,11 @@ import sys
 import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ads  # noqa: E402
 import cars as carkit  # noqa: E402
 import kit  # noqa: E402
+import nightlights  # noqa: E402
+from terrain import Terrain  # noqa: E402
 from kit import Mesh  # noqa: E402
 
 REPO, OUT, *REST = sys.argv[sys.argv.index("--") + 1:]
@@ -27,15 +30,15 @@ TEX = {k for k in ("cwtapt", "cwtapt2", "cwtoff", "cwtlow", "cwtlow2", "cwtroof"
 
 kit.COL.update(white="D9DCDD", steel="C4C8CA", net="20242A", rail="22282E", bench="8A5F41", lamp="F4F3E6", yellow="E0A91C", stripe="C9A93A", window="55616D", clear="C8D8DC",
                lawn="4E6B36", paving="7F7E7C",
-               cwstep="5E6266", cwaisle="C3C6C6", cwconc="B7B6B0", cwslab="CFCEC8", cwsoffit="A9ABAA", cwdark="2B3036", cwroom="50555B", cwwarm="4C3D31", cwramp="1F3852", cwpenblue="2C5C9A", cwpad="1C2C50", cwnavy="16264A", cwblue="1F57A8", cwled="2C589C",
+               cwstep="5E6266", cwaisle="C3C6C6", cwconc="B7B6B0", cwslab="CFCEC8", cwsoffit="A9ABAA", cwdark="2B3036", cwroom="50555B", cwwarm="4C3D31", cwramp="1F3852", cwpenblue="2C5C9A", cwpad="1D3964", cwnavy="16264A", cwblue="1F57A8", cwled="2C589C",
                cwrail="D7DADC", cwtable="55504A", cwdesk="8F9397", cwcurb="D8D6CE", cwnet="101215", cwledb="34506E", cwledc="2A4866", cwledd="3A5A7A", cwpurple="6A5FA0", cwyellowb="C9A820", cwcourt="3E7A52", cwclay2="A8483C", cwbush="4C5A34", cwterrace="55753A", cwroof="C9CAC6", cwframe="ECEDEB", cwpanel="232A36", cwlampf="8E9396", cwtruss="DADCDB", cwglass="5B7486", cwmull="C9CCCE",
                cwtrack="7A4836", cwbox="59636B", cweye="33567A", cwband="6E4531", cwwalk="93938F", cwroofred="A5483A", cwroofblue="4A6C96", cwturf="2E6A3A", cwfloor="B2B3AE", cwfacade="AFACA4", cwlouver="A8A69E", cwsign="F2F3F1", cwboard="0B0D11", cwframed="20252E", cworange="D9642B", cwbronze="6A4A34",
                cwasphalt="55585B", cwtapt="C9C3B8", cwtapt2="BDB5A8", cwtoff="B9BBBA", cwtlow="BFB3A3", cwtlow2="9C9C98", cwtroof="8E918F", cwcity="8B8D8A", cwwood="34472B", cwfar="5F7480", cwsea="6A8093", cwclay="A8744A", cwapt="E2E1DC", cwaptb="CBD1D6", cwaptc="B8AE9F", cwrooftop="607A6A", cwroofgray="9A9C9B", cwbrick="A5705A",
-               cwteal="7FBBA6", cwgap="8C8F90", cwtan="C9BDA8", cwtand="8F8173", cwred="8E3A28", cwmart="E6E6E2", cwmartb="2E62A8", cwold="E4E6E6", cwolds="3A6CA0", cwplaza="A7A7A2", cwbark="5B4A3A", cwhedge="3E5A30", cwdry="8A6F47", cwwater="4A626A", cwbank="5B7040", cwpath="A8674E", cwflower="C9A42E", cwflowerb="B23A36", cwseatold="5F7188", cwfabric="DCDDDA", cwtower2="4A5056")
+               cwteal="7FBBA6", cwgap="8C8F90", cwtan="C9BDA8", cwtand="8F8173", cwred="8E3A28", cwmart="E6E6E2", cwmartb="2E62A8", cwold="E4E6E6", cwolds="3A6CA0", cwplaza="A7A7A2", cwbark="5B4A3A", cwhedge="3E5A30", cwdry="8A6F47", cwwater="4A626A", cwbank="5B7040", cwpath="A8674E", cwflower="C9A42E", cwflowerb="B23A36", cwseatold="5F7188", cwfabric="DCDDDA", cwtower2="4A5056", cwfade="6888A3", cwbrown="5F4030", cwpole="B8262E")
 
 kit.COL.update(cwdugled="3C6AA8", cwdugpic="7D97B2", cwdugpicb="8C949C", cwdeck="9A9EA0", cwhotel="D3C7B2", cwtowerw="CBC3B6", cwtowerd="8E8A84", cwball="ECEDEC", cwballin="D6D8DA", cwseam="B3262C", cwstatuea="A9C2EA", cwstatueb="5E8AE0", cwdmarka="4F86B0", cwdmarkb="0B1A38", cwdmarkc="B8925F", cwdmarkd="E6E5E0")
 for keys, k in (("cwcity", 0.50), ("cwplaza cwwalk", 0.56), ("cwasphalt", 0.82), ("cwfloor cwcurb", 0.68), ("cwapt cwaptb cwaptc cwmart cwtan cwtand cwbrick cwteal cwrooftop cwroofgray cwold cwmartb cworange", 0.68),
-                ("cwfacade cwroof cwslab cwsoffit cwconc cwaisle cwstep cwlouver cwframe cwtruss cwdry cwband cwtrack cwolds", 0.84), ("cwpad cwnavy cwblue cweye", 0.78)):
+                ("cwfacade cwroof cwslab cwsoffit cwconc cwaisle cwstep cwlouver cwframe cwtruss cwdry cwband cwtrack cwolds", 0.84), ("cwpad cwnavy cwblue cweye", 0.78), ("cwfade cwbrown", 0.66)):
     for key in keys.split():                                           # 게임의 낮 빛에서 사진의 밝기가 되도록 낮춘다
         kit.COL[key] = "".join(f"{round(int(kit.COL[key][i:i + 2], 16) * k):02X}" for i in (0, 2, 4))
 
@@ -212,6 +215,62 @@ def smooth(p, cut):
 mirror = lambda p: [(x, -y) for x, y in p[::-1] if y > 0] + p            # 홈에서 1루 폴대까지의 선을 3루 쪽까지
 shell, field, city = Mesh("SM_Changwon_Shell"), Mesh("SM_Changwon_Field"), Mesh("SM_Changwon_City")
 runs, seat_count, rnd = [], {}, random.Random(2019)
+art = ads.Ads("Changwon")                                             # 이 컴퓨터에만 있는 2026시즌 광고 그림. 없으면 구장 이름 글자로 대신한다
+if FAST:                                                              # 빠른 미리보기: 그늘 굽기를 건너뛴다
+    Mesh.shade = lambda self, me, **k: None
+
+
+def piece(path, d0, d1):
+    """꺾은선에서 d0~d1 구간. 사이의 꺾이는 점을 모두 담는다"""
+    out, run = [], 0.0
+    for p, q in zip(path, path[1:]):
+        n = math.dist(p, q)
+        for d in (d0, d1):
+            if run - 1e-9 <= d <= run + n + 1e-9:
+                f = (d - run) / n
+                out.append((d, (p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f)))
+        if d0 < run + n < d1:
+            out.append((run + n, q))
+        run += n
+    out.sort()
+    return [p for i, (d, p) in enumerate(out) if i == 0 or d - out[i - 1][0] > 1e-6]
+
+
+length = lambda path: sum(math.dist(p, q) for p, q in zip(path, path[1:]))
+
+
+def along(c, s0, s1, o, step=1.0):
+    """곡선을 따라가는 점들. s0 이 읽는 쪽의 왼쪽 끝"""
+    n = max(1, math.ceil(abs(s1 - s0) / step))
+    return [c.at(s0 + (s1 - s0) * i / n, o)[:2] for i in range(n + 1)]
+
+
+def inset(path, d, center=(35.0, 0.0)):
+    """그라운드 쪽으로 d 만큼 당긴 꺾은선"""
+    out = []
+    for i, p in enumerate(path):
+        a, b = path[max(0, i - 1)], path[min(len(path) - 1, i + 1)]
+        n = math.dist(a, b)
+        x, y = (b[1] - a[1]) / n, -(b[0] - a[0]) / n
+        k = d if x * (center[0] - p[0]) + y * (center[1] - p[1]) > 0 else -d
+        out.append((p[0] + x * k, p[1] + y * k))
+    return out
+
+
+def rows_of(name, path, z0, z1, mesh=None, glow=False):
+    """왼쪽에서 오른쪽으로 가는 선을 그림 비율에 맞는 칸으로 고르게 되풀이해 채운다"""
+    if name not in art.tiles:
+        return False
+    n = max(1, round(length(path) / ((z1 - z0) * art.tiles[name]["ratio"])))
+    for i in range(n):
+        art.wall(mesh or shell, name, piece(path, length(path) * i / n, length(path) * (i + 1) / n), z0, z1, glow)
+    return True
+
+
+def lath(path, z0, z1, thick, color):
+    """선을 따라 세운 얇은 판"""
+    for p, q in zip(path, path[1:]):
+        shell.box(((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (z0 + z1) / 2), (math.dist(p, q) + thick * 0.4, thick, z1 - z0), math.atan2(q[1] - p[1], q[0] - p[0]), color)
 
 # --- 윤곽 [위 사진: 홈에서 담장까지 530픽셀 = 122m, 두 폴대도 오차 0.5m 안] ---
 outfield = sorted({-45 + 90 * i / 90 for i in range(91)} | {a for a, _ in FENCE})
@@ -373,9 +432,14 @@ strip(shell, B, UP0, UP1, (12.0, 10.15), (1.5, 10.15), "cwsoffit")
 strip(shell, B, UP0, UP1, (9.15, 15.1), (12.0, 15.1), "cwfloor")
 strip(shell, B, UP0, UP1, (0.50, 10.10), (0.50, 11.30), "cwled")       # 2층 난간을 따라 도는 띠 전광판, 약 200m [자료]
 strip(shell, B, UP0, UP1, (0.50, 11.30), (0.62, 11.30), "cwdark")
-for k in range(13):
-    s = UP0 + 9 + (UP1 - UP0 - 18) * k / 12
-    shell.text(("CHANGWON NC PARK", "창원NC파크", "GAME DAY")[k % 3], B.at(s, 0.46, 10.70), B.yaw(s) + math.pi, 0.80, "cwsign")
+if rows_of("ring", along(B, UP1 - 3.4, UP0 + 3.4, 0.46, 2.0), 10.13, 11.27, glow=True):   # [2026년 사진] 띠 전광판: 되풀이하는 광고, 양 끝은 시계
+    for s0, s1 in ((UP1 - 3.4, UP1), (UP0, UP0 + 3.4)):
+        strip(shell, B, s0, s1, (0.47, 10.13), (0.47, 11.27), "cwboard")
+        shell.text("18:30", B.at((s0 + s1) / 2, 0.44, 10.70), B.yaw((s0 + s1) / 2) + math.pi, 0.80, "cwsign")
+else:
+    for k in range(13):
+        s = UP0 + 9 + (UP1 - UP0 - 18) * k / 12
+        shell.text(("CHANGWON NC PARK", "창원NC파크", "GAME DAY")[k % 3], B.at(s, 0.46, 10.70), B.yaw(s) + math.pi, 0.80, "cwsign")
 for u, v in span(UP0, UP1, 2.0):                                       # 유리 난간
     both(shell, [B.at(u, 0.72, 11.35), B.at(v, 0.72, 11.35), B.at(v, 0.72, 12.25), B.at(u, 0.72, 12.25)], "clear")
 rail(shell, B, UP0, UP1, 0.72, Z2, 0.95, bars=1, post=2.0)
@@ -423,6 +487,8 @@ for key, zb, o0, back in (("3층", 17.0, 8.7, 12.0), ("4층", 21.0, 9.2, 12.4)):
         for q in (0.12, 0.3, 0.5, 0.7, 0.88):                          # 천장의 길쭉한 등
             shell.box(B.at(s + (e - s) * q, back + 1.2, ceil - 0.04), (0.16, 1.3, 0.05), a, "lamp")
 strip(shell, B, UP0, UP1, (12.0, 15.1), (12.0, 17.0), "cwroom")
+HOME_SIGN = along(B, 26.0, -26.0, 8.62, 0.5)                             # [2026년 사진] 홈 뒤 3층 콘크리트 띠의 남색 글자, 전체 약 36 m
+art.wall(shell, "hs", piece(HOME_SIGN, length(HOME_SIGN) / 2 - 18.0, length(HOME_SIGN) / 2 + 18.0), 16.92, 18.42)
 Z5 = 25.0                                                             # 지붕 바닥판
 slab(shell, B, UP0, UP1, 8.3, 15.0, Z5, Z5 + 0.75, "cwroof", under="cwsoffit")
 for e in (UP0, UP1):                                                  # 위층의 양 끝 벽: 층마다 바닥판의 두께가 보인다
@@ -551,6 +617,7 @@ def wall_top(x, y):
     return max(1.15, min(floor1(s) + 1.0, ZC + 1.0))
 
 
+HIGH_PAD = [(0.0, 3.4), (14.5, 3.4), (20.0, 2.6), (26.0, 1.85), (31.0, 1.4), (36.0, 1.15), (40.0, 1.15)]   # [2026년 사진] 폴에서 잰 거리 → 쿠션 높이
 for side in (1, -1):
     for p, q in zip(FOUL, FOUL[1:]):
         if p == DUG0:
@@ -558,17 +625,48 @@ for side in (1, -1):
         for i, (u, v) in enumerate(span(0, 1, 1.5 / math.dist(p, q))):
             a, b = [(p[0] + (q[0] - p[0]) * t, (p[1] + (q[1] - p[1]) * t) * side) for t in (u, v)]
             h0, h1 = wall_top(*a), wall_top(*b)
-            low_wall(a, b, h0, h1)
-            if i % 2 == 0:
-                shell.beam((*a, h0), (*a, h0 + 0.02), 0.10, "cwrail")
+            n = math.dist(p, q)
+            wx, wy = -(q[1] - p[1]) / n, (q[0] - p[0]) / n * side        # 그라운드 쪽
+            if (35.0 - p[0]) * wx - p[1] * side * wy < 0:
+                wx, wy = -wx, -wy
+            if p[0] > 11.0:                                            # 더그아웃 너머: 관중석 단의 모서리가 담장 앞으로 비어져 나오지 않게 25 cm 앞으로
+                a, b = (a[0] + wx * 0.25, a[1] + wy * 0.25), (b[0] + wx * 0.25, b[1] + wy * 0.25)
+            if q == FOUL[-1]:                                          # [2026년 사진] 폴 쪽은 3.4 m 남색 쿠션이 홈 쪽으로 낮아지고, 그 위는 콘크리트
+                g0, g1 = [lerp(HIGH_PAD, math.dist(e, (q[0], q[1] * side))) for e in (a, b)]
+                if max(h0 - g0, h1 - g1) > 0.05:
+                    n = math.dist(a, b)
+                    ox, oy = (b[1] - a[1]) / n * 0.05 * side, -(b[0] - a[0]) / n * 0.05 * side
+                    ox, oy = (ox, oy) if oy * side > 0 else (-ox, -oy)
+                    low_wall((a[0] + ox, a[1] + oy), (b[0] + ox, b[1] + oy), max(h0, g0 - 0.05), max(h1, g1 - 0.05), "cwconc")
+                h0, h1 = g0, g1
+            low_wall(a, b, h0, h1, thick=0.40)
     end = [(71.418, 71.418 * side), (72.0, 75.3 * side)]
     both(shell, [(*end[0], 0), (*end[1], 0), (*end[1], ZC + 1.0), (*end[0], ZC + 1.0)], "cwpad")
     flat_poly(shell, [(72.0, 75.4 * side), B.at(B.hi * side, 26.0)[:2], C.at(C.hi * side, 26.0)[:2], C.at(C.hi * side, 10.6)[:2]], ZC - 0.04, "cwfloor")
     flat_poly(shell, [(71.418, 71.418 * side), (72.0, 75.2 * side), B.at(B.hi * side, 3.0)[:2], C.at(C.hi * side, 11.0)[:2]], ZC, "cwfloor")
-for k in range(5):                                                    # 홈 뒤 담장의 전광 띠와 글자
-    y0, y1 = -5.4 + 2.16 * k, -5.4 + 2.16 * (k + 1)
-    shell.box((-14.45, (y0 + y1) / 2, 0.72), (0.08, 2.1, 0.80), 0, "cwled")
-shell.text("CHANGWON NC PARK", (-14.38, 0, 0.72), 0.0, 0.62, "cwsign")
+for side in (1, -1):                                                  # [2026년 사진] 파울 담장의 광고: 폴 쪽 높은 쿠션, 더그아웃 옆 낮은 담장
+    mark = "fr" if side > 0 else "fl"
+    high = inset([(x, y * side) for x, y in (FOUL[-1], FOUL[-2])], 0.28)
+    low = inset([(x, y * side) for x, y in (FOUL[-2], FOUL[-3], FOUL[-4])], 0.29)
+    high, low = (high, low) if side > 0 else (high[::-1], low[::-1])
+    art.wall(shell, mark, piece(high, 0.0, 24.5) if side > 0 else piece(high, 7.0, 22.8), 0.0, 3.4)
+    rows_of(mark + "low", low, 0.32, 1.04)
+BS = [(-7.0, 16.6), (-13.0, 9.6), (-14.5, 5.5), (-14.7, 0.0), (-14.5, -5.5), (-13.0, -9.6), (-7.0, -16.6)]   # 홈 뒤 담장: 그라운드에서 볼 때 왼쪽이 1루
+bs = lambda d0, d1, o: piece(inset(BS, o), length(inset(BS, o)) / 2 + d0, length(inset(BS, o)) / 2 + d1)
+lath(bs(-9.0, 9.0, 0.03), 0.06, 1.03, 0.08, "cwboard")                  # [2026년 사진] 포수 뒤 화면 18 m, 그 위의 남색 난간 띠
+lath(bs(-9.1, 9.1, 0.02), 1.03, 1.37, 0.14, "cwnavy")
+for d in (-9.1, 9.1):
+    x, y = bs(min(d, 0), max(d, 0), 0.02)[0 if d < 0 else -1]
+    shell.box((x, y, 0.70), (0.30, 0.30, 1.40), math.atan2(y, x + 60), "cwnavy")
+if art:
+    art.wall(shell, "bs", bs(-8.9, 8.9, 0.09), 0.10, 1.00, True)
+    rows_of("bsband", bs(-9.0, 9.0, 0.11), 1.05, 1.35)
+    lath(bs(-6.7, 3.4, -0.06), 1.36, 1.80, 0.08, "cwdark")               # 띠 위의 작은 고정판 다섯
+    art.wall(shell, "bsdesk", bs(-6.7, 3.4, 0.0), 1.38, 1.79)
+    for d0, d1 in ((-14.6, -9.35), (9.35, 14.6)):
+        art.wall(shell, "bsside", bs(d0, d1, 0.04), 0.14, 0.95)
+else:
+    shell.text("CHANGWON NC PARK", (-14.58, 0, 0.55), 0.0, 0.62, "cwsign")
 
 # 더그아웃 [위 사진: 파란 지붕 약 26m]
 for side in (1, -1):
@@ -580,9 +678,8 @@ for side in (1, -1):
     m = (PIT + n) / 2
     shell.box(g(m, 3.85, 2.42), (n - PIT, 3.3, 0.36), yaw, "cwblue")    # 지붕. 앞쪽 2m 는 지붕이 없다 [전경]
     shell.box(g(m, 3.95, 2.62), (n - PIT - 0.5, 2.7, 0.06), yaw, "cwdugled")   # [전경] 지붕 위 전체가 짙은 파란 화면, 글자와 사진 칸
-    for q in (0.12, 0.30, 0.70, 0.88):
-        shell.box(g(PIT + (n - PIT) * q, 3.95, 2.66), (3.4, 2.2, 0.02), yaw, "cwdugpic" if q in (0.12, 0.70) else "cwdugpicb")   # [전경, 20차 채점] 지붕 화면의 사진: 흰 판처럼 밝지 않게, 파랑·회색 명암
-    shell.flat("CHANGWON" if side > 0 else "GYEONGNAM", g(m, 3.95, 2.67), yaw + math.pi if side < 0 else yaw, 1.6, "cwsign")
+    if not art.ground(shell, "dugroof", g(m, 3.95, 2.665), face, 2.7, n - PIT - 0.5):   # [2026년 사진] 파란 인쇄판에 흰 로고만
+        shell.flat("CHANGWON" if side > 0 else "GYEONGNAM", g(m, 3.95, 2.67), yaw + math.pi if side < 0 else yaw, 1.6, "cwsign")
     shell.box(g(m, 2.22, 2.36), (n - PIT, 0.18, 0.62), yaw, "cwnavy")
     shell.box(g(n / 2, 5.1, 1.2), (n, 0.2, 2.4), yaw, "cwroom")     # [37차 채점] 검은 구멍처럼 보이지 않게 회색 뒷벽 [32차 채점] 안쪽 뒷벽은 그늘: 앞면과 깊이 차이가 보이게
     shell.box(g(n / 2, 2.6, 0.06), (n, 5.0, 0.08), yaw, "cwstep")
@@ -609,19 +706,22 @@ for side in (1, -1):
     for o, h in ((4.3, 0.50), (2.9, 0.34)):
         shell.box(g(m, o, h), (n - PIT - 2, 0.46, 0.10), yaw, "cwblue")
         shell.box(g(m, o + 0.25, h + 0.35), (n - PIT - 2, 0.07, 0.42), yaw, "cwblue")
-    k = 0
-    for a, b in ((PIT + 0.3, PIT + 6.2), (PIT + 7.4, n - 7.0), (n - 5.8, n - 0.4)):   # 앞쪽의 남색 쿠션 담장 세 토막, 사이가 나가는 문
-        shell.box(g((a + b) / 2, 0.14, 0.50), (b - a, 0.22, 1.0), yaw, "cwpad")
-        shell.beam(g(a, 0.14, 1.28), g(b, 0.14, 1.28), 0.07, "cwnavy")
-        for q in range(6):
-            u = a + (b - a) * q / 5
-            shell.beam(g(u, 0.14, 1.0), g(u, 0.14, 1.28), 0.06, "cwnavy")
+    reads = lambda a, b, o: [g(u, o, 0)[:2] for u in ((b, a) if side > 0 else (a, b))]   # 그라운드에서 읽는 왼쪽 → 오른쪽
+    rows_of("dugfascia", reads(PIT + 0.05, n - 0.05, 2.105), 2.07, 2.65)
+    rows_of("dugwall", reads(PIT + 0.3, n - 0.35, 4.97), 1.02, 2.22)
+    for a, b in ((PIT + 0.3, PIT + 6.2), (PIT + 7.4, n - 7.0), (n - 5.8, n - 0.4)):   # [2026년 사진] 앞쪽 세 토막: 낮은 쿠션, 그 위로 트인 칸, 어깨 높이의 띠. 사이가 나가는 문
+        shell.box(g((a + b) / 2, 0.14, 0.31), (b - a, 0.22, 0.62), yaw, "cwpad")
+        shell.box(g((a + b) / 2, 0.14, 1.52), (b - a, 0.16, 0.44), yaw, "cwnavy")
+        for q in range(5):
+            u = a + 0.07 + (b - a - 0.14) * q / 4
+            shell.beam(g(u, 0.14, 0.6), g(u, 0.14, 1.32), 0.13, "cwnavy")
+        rows_of("dugpad", reads(a + 0.02, b - 0.02, 0.01), 0.07, 0.57)
+        rows_of("dugrail", reads(a + 0.02, b - 0.02, 0.04), 1.32, 1.72)
         shell.box(g((a + b) / 2, 1.1, 0.48), (b - a - 0.6, 0.42, 0.10), yaw, "cwbronze")   # 앞줄의 긴 의자
         shell.box(g((a + b) / 2, 1.1, 0.24), (b - a - 0.8, 0.10, 0.44), yaw, "cwdark")
-    shell.box(g(m, 2.12, 2.60), (n - PIT, 0.06, 0.10), yaw, "cwsign")   # 지붕 앞 끝의 흰 선과 밑의 등
     for k in range(8):
         shell.box(g(PIT + 1.5 + (n - PIT - 3) * k / 7, 3.4, 2.21), (1.2, 0.16, 0.05), yaw, "lamp")
-    for k in range(9):                                                 # 뒷벽의 장비 칸
+    for k in range(0 if art else 9):                                   # 뒷벽의 장비 칸. 그림이 있으면 바둑판 로고 벽
         shell.box(g(PIT + 1.2 + (n - PIT - 2.4) * k / 8, 4.92, 1.55), (1.5, 0.16, 1.1), yaw, "cwbronze" if k % 3 else "cwblue")
     for u in (PIT + 6.8, n - 6.4):                                     # 나가는 문의 계단 두 단
         for q in (0, 1):
@@ -657,38 +757,68 @@ def fence(p, q, h, color, top=None, thick=0.3):
     shell.quad((*p, h), (p[0] + ox, p[1] + oy, h), (q[0] + ox, q[1] + oy, h), (*q, h), top or color)
 
 
-for p, q in zip(outfield, outfield[1:]):
-    fence(p, q, WALL_H, "cwpad", "cwnavy")
-CORNER = 15.7
 PEN0, PEN1 = 64.0, C.hi - 0.3                                          # 불펜: 폴대 옆 27m
+SILL, WIN0, WIN1 = 1.85, 64.4, 87.5                                     # [2026년 사진] 불펜 앞 담장: 아래 1.85 m 만 막히고 위는 안이 보이는 창
+for p, q in zip(outfield, outfield[1:]):
+    near = [abs(C.inv(*e)[0]) for e in (p, q)]
+    if min(near) > WIN0 and max(near) < WIN1:
+        fence(p, q, SILL, "cwpad", "cwnavy")
+    elif max(near) < 24.2:                                             # 가운데: 2.65 m 쿠션 위로 그물이 트이고 노란 줄만 3.3 m 에 있다
+        fence(p, q, 2.65, "cwpad", "cwnavy")
+        both(shell, [(*p, 2.65), (*q, 2.65), (*q, WALL_H), (*p, WALL_H)], "net")
+        shell.beam((*p, 2.6), (*p, WALL_H), 0.05, "cwrail")
+    else:
+        fence(p, q, WALL_H, "cwpad", "cwnavy")
+for side in (1, -1):
+    u, v = sorted((WIN0 * side, WIN1 * side))
+    m = [abs(C.inv(*e)[0]) for e in outfield if C.inv(*e)[0] * side > 0]
+    a_, b_ = min(k for k in m if k > WIN0), max(k for k in m if k < WIN1)
+    for k in range(13):                                                # 창 사이의 기둥
+        s = side * (a_ + (b_ - a_) * k / 12)
+        shell.box(C.at(s, 0.12, (SILL + WALL_H) / 2), (0.20, 0.16, WALL_H - SILL), C.yaw(s), "cwnavy")
+    slab(shell, C, *sorted((a_ * side, b_ * side)), 0.02, 0.24, WALL_H - 0.24, WALL_H - 0.02, "cwnavy", 1.0)
+    for s in (24.95 + 0.35, 63.5 + 0.35):                              # 띠 전광판 양 끝의 물 빠진 기둥
+        slab(shell, C, *sorted(((s - 0.35) * side, (s + 0.35) * side)), -0.09, 0.0, 0.0, WALL_H - 0.02, "cweye", 1.0)
+slab(shell, C, C.lo + 0.1, C.hi - 0.1, -0.03, 0.30, WALL_H - 0.02, WALL_H + 0.06, "stripe", 1.0)   # [2026년 사진] 담장 맨 위의 노란 줄
 PD = 8.0                                                              # 불펜 깊이 [위 사진: 7.6~8m]
-for side in (1, -1):                                                  # [자료] 2024년에 단 외야 담장 위의 띠 전광판
-    for s0, s1 in ((EYE + 1.5, CORNER - 0.6), (CORNER + 0.6, PEN0 - 1.0), (PEN0 + 0.4, PEN1 - 1.2)):   # [전경, 19차 채점] 띠는 불펜 앞까지 이어진다
-        u, v = sorted((s0 * side, s1 * side))
-        m = max(1, round((v - u) / 7.5))                               # [22차 채점] 띠는 밝기가 조금씩 다른 화면 여러 개로 나뉜다
-        for i in range(m):
-            a_, b_ = u + (v - u) * i / m, u + (v - u) * (i + 1) / m
-            slab(shell, C, a_ + 0.08, b_ - 0.08, 0.02, 0.22, WALL_H, WALL_H + 0.95, ("cwledb", "cwledc", "cwledd")[(i + (side > 0)) % 3], 6.0)
-        slab(shell, C, u, v, 0.06, 0.20, WALL_H, WALL_H + 0.93, "cwdark", 6.0)        # 화면 사이의 어두운 틈
-    for k, s in enumerate((21.0, 33.5, 46.0, 58.5)):
-        a = C.yaw(s * side)
-        shell.text(("CHANGWON NC PARK", "창원NC파크")[(k + (side > 0)) % 2], C.at(s * side, -0.03, WALL_H + 0.47), a + math.pi, 0.70, "cwsign")
-    for k, s in enumerate((12.8, 24.0, 38.5, 53.0, 70.0, 82.0)):         # 남색 담장의 흰 글자. 실제 광고 대신 구장 이름
-        a = C.yaw(s * side)
-        if k == 0:
-            continue
-        shell.text(("CHANGWON NC PARK", "창원NC파크")[(k + (side < 0)) % 2], C.at(s * side, -0.04, 1.75), a + math.pi, 1.15, "cwsign")
-for d, r in ((-42.8, 101), (42.8, 101), (-22.5, 107), (22.5, 107), (-6.4, 123), (6.4, 123), (0, 122)):
-    s, _ = C.inv(*fence_at(d))
-    shell.text(f"{r}", C.at(s, -0.05, 0.75 if d else 2.6), C.yaw(s) + math.pi, 0.80, "yellow")
+LED0, LED1, LEDZ0, LEDZ1 = 25.65, 63.5, 1.76, 3.10                      # [2026년 사진] 띠 전광판은 3.3 m 담장 안의 위쪽 1.3 m. 가운데 모서리와 불펜 앞에는 없다
+for side in (1, -1):
+    s0, s1 = sorted((LED0 * side, LED1 * side))                        # 그라운드에서 볼 때 왼쪽(3루)부터
+    k0, k1 = sorted((10.0 * side, 24.0 * side))
+    who = "r" if side > 0 else "l"
+    slab(shell, C, s0, s1, -0.05, 0.0, LEDZ0 - 0.03, LEDZ1 + 0.03, "cwboard", 1.0)
+    if art:
+        path = along(C, s0 + 0.04, s1 - 0.04, -0.07)
+        for i in range(3):
+            art.wall(shell, "led", piece(path, length(path) * i / 3, length(path) * (i + 1) / 3), LEDZ0, LEDZ1, True)
+        art.wall(shell, "of" + who, along(C, s0, s1, -0.03), 0.0, LEDZ0 - 0.03)       # 고정 광고 여섯
+        art.wall(shell, "tv" + who, along(C, k0, k1, -0.04), 0.0, 2.62)      # 가운데 모서리
+        art.wall(shell, "pen" + who, along(C, *sorted((WIN0 * side, WIN1 * side)), -0.03), 0.0, SILL)   # 불펜 앞 긴 글
+        art.panel(shell, "n101", C.at(90.25 * side, -0.05, 2.92), C.yaw(90.25 * side) + math.pi, 0.36)
+    else:
+        for k, s in enumerate((29.0, 38.5, 48.0, 57.5)):
+            a = C.yaw(s * side)
+            shell.text(("CHANGWON NC PARK", "창원NC파크")[(k + (side > 0)) % 2], C.at(s * side, -0.08, 2.43), a + math.pi, 0.70, "cwsign")
+            shell.text(("CHANGWON NC PARK", "창원NC파크")[(k + (side < 0)) % 2], C.at(s * side, -0.04, 0.95), a + math.pi, 0.90, "cwsign")
+        for s in (70.0, 81.0):
+            shell.text("CHANGWON NC PARK", C.at(s * side, -0.04, 0.95), C.yaw(s * side) + math.pi, 0.95, "cwsign")
+        for s, t in ((18.0, "123"), (90.0, "101")):
+            shell.text(t, C.at(s * side, -0.05, 2.35 if s < 20 else 2.75), C.yaw(s * side) + math.pi, 0.45, "cwsign")
 for side in (-1, 1):                                                  # [전경] 노란 폴대, 높이 약 28m
     x, y = fence_at(45 * side, 0.15)
     shell.beam((x, y, 0), (x, y, 28.0), 0.40, "yellow")
-    both(shell, [(x, y, 5.0), (x - 0.75, y - 0.75 * side, 5.0), (x - 0.75, y - 0.75 * side, 27.5), (x, y, 27.5)], "net")
-    for k in range(12):
-        z = 5.0 + 2.04 * k
-        shell.beam((x, y, z), (x - 0.75, y - 0.75 * side, z), 0.06, "yellow")
-    shell.beam((x - 0.75, y - 0.75 * side, 5.0), (x - 0.75, y - 0.75 * side, 27.5), 0.08, "yellow")
+    ux, uy = -0.42, -0.42 * side                                       # [2026년 사진] 옆 날개는 맨 위 6 m 에만 세 칸
+    both(shell, [(x, y, 22.0), (x + ux, y + uy, 22.0), (x + ux, y + uy, 28.0), (x, y, 28.0)], "net")
+    for k in range(4):
+        shell.beam((x, y, 22.03 + 1.98 * k), (x + ux, y + uy, 22.03 + 1.98 * k), 0.09, "yellow")
+    shell.beam((x + ux, y + uy, 22.0), (x + ux, y + uy, 28.0), 0.09, "yellow")
+    a = math.atan2(-y, -x) + 0.0
+    for q in range(12):                                                # 16~22 m 의 붉은 띠: 폴을 감싼 원통. 글자는 홈 쪽 면에
+        t0, t1 = a + math.tau * q / 12, a + math.tau * (q + 1) / 12
+        e = lambda t, z: (x + 0.32 * math.cos(t), y + 0.32 * math.sin(t), z)
+        shell.quad(e(t0, 16.0), e(t1, 16.0), e(t1, 21.0), e(t0, 21.0), "cwpole")
+        shell.quad(e(t0, 21.0), e(t1, 21.0), e(t1, 22.0), e(t0, 22.0), "cwsign")
+    art.panel(shell, "pole", (x + 0.345 * math.cos(a), y + 0.345 * math.sin(a), 19.0), a, 6.0)
 
 # 우측 외야 고정석: 130~135구역 15줄
 P3, R3 = 0.90, 0.205
@@ -717,6 +847,8 @@ for k in range(STEPS):
     strip(shell, C, -PEN0, -EYE, (o + 0.22, z), (o + DEEP, z), "cwterrace", 2.0)
     slab(shell, C, -PEN0, -EYE, o, o + 0.34, z - 0.55, z + 0.08, "cwcurb", 2.0)
 strip(shell, C, -PEN0, -EYE, (0.3, WALL_H + 0.1), (0.9, WALL_H + 0.1), "cwcurb")
+for side, c in ((-1, "cwterrace"), (1, "cwconc")):                     # 가운데 낮은 담장 위로 보이는 첫 단의 앞면
+    slab(shell, C, *sorted((EYE * side, 25.5 * side)), 0.55, 0.60, 2.0, WALL_H + 0.09, c)
 OUT_L = 0.9 + DEEP * STEPS
 slab(shell, C, -PEN0, -EYE, OUT_L, OUT_L + 0.5, ZC - 0.8, ZC + 0.06, "cwcurb")
 strip(shell, C, -PEN0, -EYE, (OUT_L + 0.5, ZC), (OUT_L + 3.0, ZC), "cwfloor")
@@ -751,11 +883,10 @@ for side in (1, -1):
         shell.box(C.at(near, e, 0.11), (0.61, 0.15, 0.03), a, "cwsign")
         shell.box(C.at(far, e, 0.08), (0.43, 0.43, 0.03), a, "cwsign")
     shell.box(C.at(mu, PD - 0.8, 0.45), (0.45, 9.0, 0.08), a, "cwblue")
-    shell.text("HOME BULLPEN" if side > 0 else "BULLPEN", C.at(mu, PD - 0.08, min(back_z, ZC) - 1.6), a + math.pi, 1.3, "cwsign")
-    for w0, w1, c, body, ink in ((0.06, 0.48, "cwyellowb", "FAMILY DAY", "cwnavy"), (0.52, 0.94, "cwnavy", "창원NC파크", "cwsign")) if side < 0 else ((0.06, 0.94, "cwnavy", "CHANGWON NC PARK", "cwsign"),):   # 불펜 뒤 벽 위의 간판 [전경]
-        s0, s1 = u + (v - u) * w0, u + (v - u) * w1
-        slab(shell, C, s0, s1, PD + 0.10, PD + 0.22, back_z - 0.1, back_z + 1.35, c, 4.0)
-        shell.text(body, C.at((s0 + s1) / 2, PD + 0.02, back_z + 0.62), C.yaw((s0 + s1) / 2) + math.pi, 0.95, ink)
+    for s0, s1, z0, z1, c, body, ink, mark in ((-88.0, -76.15, 2.75, 5.45, "cwyellowb", "FAMILY DAY", "cwnavy", "sg1"), (-76.1, -64.25, 2.75, 5.45, "cwnavy", "창원NC파크", "cwsign", "sg2")) if side < 0 else ((64.8, 87.5, 2.95, 5.15, "cwnavy", "CHANGWON NC PARK", "cwsign", "sg3"),):   # [2026년 사진] 불펜 뒤 벽에 걸린 간판
+        slab(shell, C, s0, s1, PD - 0.16, PD - 0.04, z0, z1, c, 2.0)
+        if not art.wall(shell, mark, along(C, s0, s1, PD - 0.18, 2.0), z0, z1):
+            shell.text(body, C.at((s0 + s1) / 2, PD - 0.20, (z0 + z1) / 2), C.yaw((s0 + s1) / 2) + math.pi, 1.2, ink)
     if side > 0:                                                       # 외야석 뒤쪽 일곱 줄이 불펜 뒤까지 [위 사진]
         tier(C, "불펜 뒤", [u + 0.4, mu, v - 0.6], 7, lambda k: spot3(k + 8), lambda s, k: True, lambda s, k: 0, P3, aisle=1.3)
         strip(shell, C, u + 0.4, v - 0.6, (OUT_R, spot3(14)[1]), (OUT_R, ZC), "cwstep")
@@ -775,30 +906,36 @@ EX1, EZ1 = 143.5, 8.6
 for side in (-1, 1):
     y0, y1 = sorted((2.5 * side, EYE * side))
     q = [(X0, y0, WALL_H + 0.25), (EX1, y0, EZ1), (EX1, y1, EZ1), (X0, y1, WALL_H + 0.25)]
-    both(shell, q, "cwramp")                                           # 매끈한 비탈 두 면 [전경]
+    both(shell, q, "cwfade")                                           # 매끈한 비탈 두 면 [전경]
     for y in (y0, y1):
         both(shell, [(X0, y, 0), (EX1, y, 0), (EX1, y, EZ1), (X0, y, WALL_H + 0.25)], "cwnavy")
-    for y in (y0 + (y1 - y0) / 3, y0 + (y1 - y0) * 2 / 3):              # 판 이음매
+    for y in [y0 + (y1 - y0) * k / 12 for k in range(1, 12)]:          # [2026년 사진] 촘촘한 세로 이음매
         shell.beam((X0, y, WALL_H + 0.25), (EX1, y, EZ1), 0.05, "cweye")
 shell.box(((X0 + EX1) / 2, 0, 0.6), (EX1 - X0, 5.0, 1.2), 0, "cwdark")
 shell.box((EX1 - 0.4, 0, 2.3), (0.4, 5.0, 4.6), 0, "cwdark")              # [전경] 어두운 문은 아래쪽만, 그 위는 파란 벽
-shell.box((EX1 - 0.4, 0, SUNK + 0.3), (0.4, 5.0, 4.0), 0, "cwramp")
-shell.box((EX1 + 1.2, 0, 5.6), (2.0, 2 * EYE + 9.0, 11.2), 0, "cweye")
-for side in (-1, 1):                                                  # 비탈 위 벽의 어두운 창과 가운데 문
-    for k in range(2):
-        shell.box((EX1 + 0.18, side * (6.6 + 5.0 * k), 9.8), (0.08, 4.2, 0.9), 0, "cwdark")
-    shell.beam((EX1 + 0.15, side * 4.0, 8.6), (EX1 + 0.15, side * 4.0, 11.2), 0.16, "cwnavy")
+shell.box((EX1 - 0.4, 0, SUNK + 0.3), (0.4, 5.0, 4.0), 0, "cwfade")
+shell.box((EX1 + 1.2, 0, 5.6), (2.0, 31.6, 11.2), 0, "cwfade")          # [2026년 사진] 물 빠진 회청색 벽
+for y0, y1 in ((-14.9, -10.0), (-9.2, -4.25)):                          # 왼쪽의 검은 창 둘
+    shell.box((EX1 + 0.19, (y0 + y1) / 2, 10.33), (0.08, y1 - y0, 1.15), 0, "cwdark")
+shell.box((EX1 + 0.17, 13.75, 10.45), (0.10, 2.5, 1.05), 0, "cwboard")  # 오른쪽의 주황 숫자 시계
+shell.text("6:30", (EX1 + 0.10, 13.75, 10.45), math.pi, 0.95, "cworange")
+for y in (-15.6, -9.6, -3.9, 3.9, 9.4, 15.6):                           # 벽의 세로 띠
+    shell.box((EX1 + 0.17, y, 8.6), (0.08, 0.22, 5.2), 0, "cwfade")
 
 # 전광판 [자료: 화면 33.1 x 18m, 전경: 화면 14.6~32.6m]
 BX, SW, SH, SZ = 146.0, 33.1, 18.0, 14.6
-shell.box((BX + 1.6, 0, 22.9), (3.0, 33.6, 20.4), 0, "cwframed")             # 테두리는 화면보다 25 cm만 넓다 [전경]
+shell.box((BX + 1.6, 0, 23.55), (3.0, 34.7, 19.1), 0, "cwframed")        # [2026년 사진] 검은 테: 옆 0.8 m, 위아래 0.5 m
 shell.box((BX + 0.06, 0, SZ + SH / 2), (0.06, SW, SH), 0, "cwboard")
-for side in (-1, 1):                                                  # 화면 아래 글자 판 두 장, 가운데는 들어가 있다 [전경]
-    shell.box((BX + 0.02, side * 10.2, 12.75), (0.14, 12.6, 2.1), 0, "cwnavy")
-    shell.text("CHANGWON" if side < 0 else "NC PARK", (BX - 0.10, side * 10.2, 12.75), math.pi, 1.5, "cwsign")
-shell.box((BX + 0.02, 0, 12.6), (0.14, 7.4, 2.6), 0, "cwnavy")             # [전경] 글자판 사이도 파랗게 이어진다
+art.panel(shell, "maker", (BX + 0.05, 15.2, 14.29), math.pi, 0.42)
+for side in (-1, 1):                                                  # 화면 아래 글자 판 두 장, 사이 7 m 는 비어 있다 [2026년 사진]
+    shell.box((BX + 0.10, side * 9.65, 12.48), (0.24, 12.05, 2.45), 0, "cwnavy")
+    if not art.panel(shell, "bd1" if side < 0 else "bd2", (BX - 0.04, side * 9.65, 12.48), math.pi, 2.40, 12.0):
+        shell.text("CHANGWON" if side < 0 else "NC PARK", (BX - 0.05, side * 9.65, 12.48), math.pi, 1.5, "cwsign")
+    shell.beam((BX + 1.2, side * 9.65, 11.0), (BX + 1.2, side * 9.65, 14.1), 0.8, "cwfade")
+shell.box((BX + 0.10, 0, 11.9), (0.24, 7.2, 1.5), 0, "cwfade")
 TOPZ = 33.1
-SZ0, SZ1 = TOPZ + 2.7, TOPZ + 6.2                                      # [2025년 전경] 전광판 위 글자판: 가는 흰 기둥 위에 떠 있다
+SZ0 = 36.6                                                             # [2026년 사진] 전광판 위 글자판: 가는 은색 기둥 위에 떠 있다
+arch = lambda y: 39.05 + 1.15 * (max(0.0, abs(y) - 2.6) / 8.45) ** 1.6   # 글자판의 윗선: 바깥쪽 끝이 위로 휜 활 모양
 
 
 def sign_text(body, y, z, size, width, color, x=BX + 0.30):
@@ -810,40 +947,70 @@ def sign_text(body, y, z, size, width, color, x=BX + 0.30):
     shell.v[n:] = [(v[0], y + (v[1] - y) * k, v[2]) for v in shell.v[n:]]
 
 
-for y0, y1, body in ((-11.0, -2.7, "CHANGWON"), (2.6, 11.2, "PARK")):   # 남색 상자 두 개에 흰 글자, 가는 흰 테
-    ym = (y0 + y1) / 2
-    shell.box((BX + 0.9, ym, (SZ0 + SZ1) / 2), (0.6, y1 - y0, SZ1 - SZ0), 0, "cwnavy")
-    for z in (SZ0 + 0.10, SZ1 - 0.10):                                 # [27차 채점] 흰 테를 굵게, 네 변 모두
-        shell.box((BX + 0.56, ym, z), (0.10, y1 - y0, 0.20), 0, "cwsign")
-    for y in (y0 + 0.10, y1 - 0.10):
-        shell.box((BX + 0.56, y, (SZ0 + SZ1) / 2), (0.10, 0.20, SZ1 - SZ0), 0, "cwsign")
-    for y in (y0 + 0.06, y1 - 0.06):
-        shell.box((BX + 0.58, y, (SZ0 + SZ1) / 2), (0.06, 0.12, SZ1 - SZ0), 0, "cwsign")
-    sign_text(body, ym, (SZ0 + SZ1) / 2, 2.6, (y1 - y0) - 1.0, "cwsign", BX + 0.55)
-    for k in range(4):                                                 # 받침 기둥
-        y = y0 + 0.6 + (y1 - y0 - 1.2) * k / 3
-        shell.beam((BX + 1.0, y, TOPZ), (BX + 1.0, y, SZ0), 0.12, "cwsign")
-for i in range(8):                                                     # 가운데의 소문자 nc: 상자 없이 남색 글자에 흰 테
-    o = 0.13
-    sign_text("nc", 0.0 + o * math.cos(math.tau * i / 8), (SZ0 + SZ1) / 2 + 0.15 + o * math.sin(math.tau * i / 8), 4.6, 3.9, "cwsign", BX + 0.75)
-sign_text("nc", 0.0, (SZ0 + SZ1) / 2 + 0.15, 4.6, 3.9, "cwnavy", BX + 0.60)
-for y in (-1.2, 1.2):
-    shell.beam((BX + 1.0, y, TOPZ), (BX + 1.0, y, SZ0 + 0.5), 0.12, "cwsign")
+for u, v in ((-12.5, 12.5),):                                          # 남색 사다리꼴 덮개
+    f, b = [[(x, u, TOPZ), (x, v, TOPZ), (x, v - 0.85, TOPZ + 0.85), (x, u + 0.85, TOPZ + 0.85)] for x in (BX + 0.3, BX + 2.8)]
+    both(shell, f, "cwnavy")
+    both(shell, b, "cwnavy")
+    for i in range(1, 4):
+        both(shell, [f[i], f[(i + 1) % 4], b[(i + 1) % 4], b[i]], "cwnavy")
+for y0, y1, body, mark in ((-11.05, -2.6, "CHANGWON", "top1"), (2.6, 11.05, "PARK", "top2")):
+    N = 12
+    ys = [y0 + (y1 - y0) * i / N for i in range(N + 1)]
+    f, b = BX + 0.60, BX + 1.10
+    for i, (u, v) in enumerate(zip(ys, ys[1:])):                       # 활 모양 판
+        shell.quad((f, u, SZ0), (f, u, arch(u)), (f, v, arch(v)), (f, v, SZ0), "cwnavy")
+        shell.quad((b, v, SZ0), (b, v, arch(v)), (b, u, arch(u)), (b, u, SZ0), "cwnavy")
+        shell.quad((f, u, arch(u)), (b, u, arch(u)), (b, v, arch(v)), (f, v, arch(v)), "cwnavy")
+        shell.quad((f, v, SZ0), (b, v, SZ0), (b, u, SZ0), (f, u, SZ0), "cwnavy")
+        if mark in art.tiles:
+            art._draw(shell, mark, [(f - 0.03, u, SZ0), (f - 0.03, u, arch(u)), (f - 0.03, v, arch(v)), (f - 0.03, v, SZ0)], False, i / N, (i + 1) / N)
+    for y in (y0, y1):
+        both(shell, [(f, y, SZ0), (b, y, SZ0), (b, y, arch(y)), (f, y, arch(y))], "cwnavy")
+    if mark not in art.tiles:                                          # 그림이 없으면 글자를 활 모양에 맞춰 늘인다
+        k = len(shell.v)
+        sign_text(body, (y0 + y1) / 2, 0.0, 2.6, (y1 - y0) - 0.8, "cwsign", f - 0.05)
+        zs = [p[2] for p in shell.v[k:]]
+        lo, hi = min(zs), max(zs)
+        shell.v[k:] = [(p[0], p[1], SZ0 + 0.35 + (p[2] - lo) / (hi - lo) * (arch(p[1]) - SZ0 - 0.7)) for p in shell.v[k:]]
+    for k in range(5):                                                 # 받침 기둥 다섯
+        y = y0 + 0.3 + (y1 - y0 - 0.6) * k / 4
+        shell.beam((BX + 0.9, y, TOPZ + 0.8), (BX + 0.9, y, SZ0), 0.15, "steel")
+for grow_, x, c in ((1.0, 0.72, "cwsign"), (0.87, 0.66, "cwfade"), (0.80, 0.60, "cwsign")):   # 가운데의 흰 테를 두른 홈플레이트
+    pent = [(y * grow_, 37.35 + (z - 37.35) * grow_) for y, z in ((-2.33, 39.35), (2.33, 39.35), (2.33, 36.70), (0.0, 34.30), (-2.33, 36.70))]
+    for q in ((0, 1, 2, 4), (4, 2, 3, 3)):
+        both(shell, [(BX + x, *pent[i]) for i in q], c)
+    if x == 0.72:
+        for a, b in zip(pent, pent[1:] + pent[:1]):
+            both(shell, [(BX + x, *a), (BX + x, *b), (BX + x + 0.4, *b), (BX + x + 0.4, *a)], c)
+if not art.panel(shell, "ncnavy", (BX + 0.56, 0.0, 37.95), math.pi, 1.95, 3.45):
+    sign_text("nc", 0.0, 38.05, 3.2, 3.3, "cwnavy", BX + 0.56)
+shell.beam((BX + 0.9, 0, TOPZ + 0.8), (BX + 0.9, 0, 34.5), 0.24, "cwsign")
+for y in (-13.6, -6.9, 6.9, 13.6):                                     # 가는 피뢰침
+    shell.beam((BX + 2.0, y, TOPZ), (BX + 2.0, y, 36.6 if abs(y) > 10 else 42.0), 0.05, "steel")
 for y in (-15.0, -5.0, 5.0, 15.0):                                     # 뒤 기둥
     shell.beam((BX + 2.6, y, 0), (BX + 2.6, y, 33.5), 0.8, "cwtruss")
     shell.beam((BX + 6.5, y, ZC), (BX + 3.0, y, 26.0), 0.45, "cwtruss")
 shell.box((BX + 3.3, 0, 23.0), (0.3, 34.0, 20.0), 0, "cwnavy")          # 광장에서 보이는 뒷면
-shell.text("CHANGWON NC PARK", (BX + 3.6, 0, 24.0), 0.0, 3.0, "cwsign")
+if art.panel(shell, "emblem", (BX + 3.5, 0, 23.0), 0.0, 10.0):          # [2026년 사진] 뒷면: 영문 한 줄과 둥근 구단 마크
+    art.panel(shell, "homeof", (BX + 3.5, 0, 29.6), 0.0, 1.15)
+else:
+    shell.text("CHANGWON NC PARK", (BX + 3.6, 0, 24.0), 0.0, 3.0, "cwsign")
 
 # 조명탑 두 기 [전경: 기둥 사이 4.5m, 등판 11.4 x 7m, 꼭대기 42m]
-for s, o in ((-44.0, 19.5), (45.0, 19.0)):
+for s, o in ((-35.0, 19.5), (41.0, 19.0)):                             # [2026년 홈 뒤 사진에 카메라를 맞춰 다시 잼]
     x, y, _ = C.at(s, o)
     a = math.atan2(-y, 30 - x)
     g = lambda f, w, z: (x + math.cos(a) * f - math.sin(a) * w, y + math.sin(a) * f + math.cos(a) * w, z)
     shell.box(g(0, 0, ZC + 0.6), (3.2, 8.0, 1.2), a, "cwconc")
-    if s < 0:                                                          # [전경] 좌측 조명탑 밑의 보라색 상자 간판
-        shell.box(g(3.2, 0, ZC + 2.0), (3.0, 8.6, 4.0), a, "cwpurple")
-        shell.text("창원NC파크", g(4.75, 0, ZC + 2.1), a, 1.2, "cwsign")
+    t = a - math.radians(22) * (1 if s < 0 else -1)                    # [2026년 사진] 조명탑 밑 상자 간판: 양쪽 모두, 바깥으로 조금 돌아 있어 안쪽 옆면도 보인다
+    size, z0, z1 = ((4.6, 9.4), 4.8, 10.3) if s < 0 else ((4.6, 8.4), 5.6, 10.5)
+    bx, by, _ = g(4.6 if s < 0 else 1.5, 0, 0)
+    shell.box((bx, by, (z0 + z1) / 2), (*size, z1 - z0), t, "cwpurple" if s < 0 or not art else "cwframe")
+    who = "box1" if s < 0 else "box2"
+    if not art.panel(shell, who, (bx + math.cos(t) * (size[0] / 2 + 0.03), by + math.sin(t) * (size[0] / 2 + 0.03), (z0 + z1) / 2), t, z1 - z0, size[1]):
+        shell.text("창원NC파크", (bx + math.cos(t) * (size[0] / 2 + 0.05), by + math.sin(t) * (size[0] / 2 + 0.05), (z0 + z1) / 2), t, 1.3, "cwsign")
+    for q in (t + math.pi / 2, t - math.pi / 2):
+        art.panel(shell, who + "s", (bx + math.cos(q) * (size[1] / 2 + 0.03), by + math.sin(q) * (size[1] / 2 + 0.03), (z0 + z1) / 2), q, z1 - z0, size[0])
     for w in (-2.8, 2.8):
         for i in range(12):
             t0, t1 = math.tau * i / 12, math.tau * (i + 1) / 12
@@ -902,14 +1069,44 @@ for a, b in zip(MALL, MALL[1:] + MALL[:1]):                             # 맨 �
         shell.box(on(0.8 + 1.6 * i, 0.05 * k_, 19.1), (1.45, 0.03, 0.18), yaw, "cwmull")
         shell.box(on(0.8 + 1.6 * i, 0.05 * k_, 22.1), (1.45, 0.03, 0.18), yaw, "cwmull")
 tilt = math.radians(101)                                              # 화면은 홈 쪽으로 조금 돌아 있다
-sx, sy, sz = 40.6, -76.4, 17.6                                         # [노을 사진] 화면은 가로로 길고 3층 높이쯤: 16.4 x 5 m
+sx, sy, sz = 40.6, -76.4, 21.1                                         # [노을 사진] 화면은 가로로 길고 3층 높이쯤: 16.4 x 5 m
 g = lambda f, w, z: (sx + math.cos(tilt) * f - math.sin(tilt) * w, sy + math.sin(tilt) * f + math.cos(tilt) * w, z)
-shell.box(g(0, 0, sz), (0.9, 16.4, 5.1), tilt, "cwframed")
-shell.box(g(0.47, 0, sz), (0.05, 15.8, 4.5), tilt, "cwled")
+for hw, hz, f, c in ((8.2, 2.55, 0.45, "cwframed"), (7.9, 2.25, 0.49, "cwled")):   # [2026년 사진] 그라운드에서 볼 때 오른쪽 끝이 밑으로 갈수록 비스듬히 잘려 있다
+    q = [g(f, w, sz + z) for w, z in ((hw, -hz), (hw, hz), (-hw, hz), (-hw + 0.9, -hz))]
+    shell.quad(*q, c)
+    if c == "cwframed":
+        r = [g(-0.45, w, sz + z) for w, z in ((hw, -hz), (hw, hz), (-hw, hz), (-hw + 0.9, -hz))]
+        for i in range(4):
+            both(shell, [q[i], q[(i + 1) % 4], r[(i + 1) % 4], r[i]], c)
+        both(shell, r, c)
 shell.text("CHANGWON NC PARK", g(0.53, 0, sz + 0.8), tilt, 1.4, "cwsign")
 shell.text("GAME DAY", g(0.53, 0, sz - 1.2), tilt, 1.1, "cwsign")
 for w in (-6, 0, 6):
     shell.beam(g(-0.4, w, sz), g(-2.2, w, sz), 0.3, "cwtruss")
+
+for z, h, w, c, mark in ((15.6, 1.6, 10.4, "cwboard", "mall1"), (11.05, 1.85, 9.9, "cwbrown", "mall2")):   # [2026년 사진] 화면 아래 두 층의 가게 띠
+    shell.box((46.2, -77.75, z), (w, 0.5, h), 0, c)
+    art.panel(shell, mark, (46.2, -77.47, z), math.pi / 2, h - 0.04, w - 0.04)
+
+# 1·3루 1층 맨 뒤의 간판 네 장씩 [2026년 사진]: 마지막 줄 뒤, 통로 난간 앞
+for side, who, spans in ((1, "rb", ((147.2, 138.8), (137.5, 129.4), (128.0, 120.0), (118.6, 111.5))), (-1, "lb", ((112.0, 118.4), (119.6, 128.0), (129.2, 137.6), (138.8, 147.4)))):
+    for k, (s0, s1) in enumerate(spans):
+        lo, hi = sorted((s0 * side, s1 * side))
+        low = ZC + 0.42                                                  # 마지막 줄 등받이 위
+        top = low + (1.55 if side > 0 else 1.95)
+        slab(shell, B, lo, hi, 0.03, 0.16, ZC - 0.25, top, "cwdark", 2.0)
+        art.wall(shell, f"{who}{k + 1 if side < 0 else k % 2 + 1}", along(B, hi, lo, 0.01, 2.0), low, top - 0.03)
+
+# 우익 폴 뒤 바깥의 큰 판 다섯 장 [2026년 사진 두 장에서 잰 자리]: 그라운드에서 볼 때 왼쪽이 외야
+OUTER = lambda d: (-45.0 + 0.95 * (138.2 - d * 0.9981), 0.95 * (86.1 + d * 0.0616))   # 홈 뒤 사진의 시선을 따라 5% 당겨 뒤의 주차 건물(지적도 자리)과 겹치지 않게 한다
+for k, (d0, d1, z0) in enumerate(((0.0, 7.3, 7.75), (7.6, 15.0, 7.75), (15.4, 22.7, 7.75), (23.2, 30.5, 7.75), (30.6, 33.3, 7.9), (33.4, 44.2, 7.9))):
+    p, q = OUTER(d0), OUTER(d1)
+    lath([(p[0], p[1] + 0.12), (q[0], q[1] + 0.12)], z0, 14.5, 0.16, "cwnavy" if k == 4 else "cwframe" if art else "cwnavy")
+    if k != 4 and not art.wall(shell, f"big{k + 1 if k < 4 else 5}", [p, q], z0, 14.5):
+        shell.text("창원NC파크", ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2 - 0.02, 11.2), -math.pi / 2, 1.4, "cwsign")
+    for e in (p, q):
+        shell.beam((e[0], e[1] + 0.35, ZC - 0.3), (e[0], e[1] + 0.35, 14.4), 0.22, "cwtruss")
+        shell.beam((e[0], e[1] + 2.6, ZC - 0.3), (e[0], e[1] + 0.35, 11.5), 0.14, "cwtruss")
 
 # --- 바깥벽 [항공 사진, 위 사진]: 둥근 벽이 아니라 각진 면이 이어진다. 막힌 콘크리트 면, 트인 복도 면, 세로 창이 난 탑이 번갈아 나온다 ---
 FO, ZG = 15.0, SUNK                                                    # 외벽 밑단 = 바깥 땅 높이
@@ -1141,7 +1338,8 @@ for side in (1, -1):                                                  # 파울 �
     line(26.34, 4.9, 26.5, 8.0)
     if side > 0:
         line(13.7, 0.84, 27.4, 0.98)                                  # 1루 주자 길
-    field.flat("CHANGWON" if side < 0 else "NC PARK", (7.2, 15.2 * side, 0.023), math.radians(45) if side > 0 else math.radians(135), 2.3, "white")   # [전경] 파울 지역의 흰 글자 자리
+    if not art.ground(field, "gl" if side < 0 else "gr", (5.4, -12.4, 0.023) if side < 0 else (7.4, 13.9, 0.023), math.radians(-45 * side), 6.0):   # [2026년 사진을 위에서 본 모습으로 펴서 잰 자리] 관중석에서 읽힌다
+        field.flat("CHANGWON" if side < 0 else "NC PARK", (7.2, 15.2 * side, 0.023), math.radians(45) if side > 0 else math.radians(135), 2.3, "white")   # [전경] 파울 지역의 흰 글자 자리
     for i in range(24):                                               # 대기 타석
         e = lambda r, t: (-6.5 + r * math.cos(math.tau * t / 24), (12.0 + r * math.sin(math.tau * t / 24)) * side, 0.023)
         q = [e(0.68, i), e(0.78, i), e(0.78, i + 1), e(0.68, i + 1)]
@@ -1768,7 +1966,7 @@ for i in range(4):
     e = lambda a, r, z: (sx + r * math.cos(a), sy + r * math.sin(a), sz + z)
     city.quad(e(a0, 1.4, 0), e(a1, 1.4, 0), e(a1, 0.25, 25.0), e(a0, 0.25, 25.0), "cwsign")
 print("동상", [round(k, 1) for k in STATUE], round(land(*STATUE), 2))
-COURT = [(-190.7, 114.0), (-135.6, 207.2), (-70.0, 168.2), (-82.0, 148.0), (-125.1, 75.0)]   # 길 건너 테니스장, 농구장, 붉은 운동 마당 [항공 사진]
+COURT = [(-195.6, 107.0), (-141.6, 200.8), (-75.5, 162.6), (-87.3, 142.3), (-129.5, 68.8)]   # 길 건너 테니스장, 농구장, 붉은 운동 마당 [항공 사진]
 cux, cuy = 0.509, 0.861                                              # 긴 쪽 방향
 at_ = lambda u, w: (-190.7 + cux * u + cuy * w, 114.0 + cuy * u - cux * w)
 cz = max(land(*q) for q in COURT) + 0.55
@@ -1829,13 +2027,7 @@ for i in range(len(GROUND) - 1):
                     ground_quad(x + 15 * a, y + 15 * b, x + 15 * a + 15, y + 15 * b + 15, "cwcity", lift=0.03)
         else:
             ground_quad(x, y, x + STEP, y + STEP, "cwsea" if cx > 1500 and -900 < cy < 1400 and z < BASE + 4 else "cwcity", lift=0.03)
-peak = lambda t, f, s: (1 - abs(math.sin(t * f + s))) ** 1.3                 # 봉우리: |sin| 을 뒤집는다 [39차 채점] 너무 뾰족하지 않게 1.3 제곱
-for k, (far, high, color) in enumerate(((2100, 150, "cwwood"), (2900, 250, "cwfar"), (4300, 430, "cwsea"), (6400, 620, "cwsea"))):   # [전경·36차 채점] 겹겹의 불규칙한 산줄기, 가까울수록 짙게
-    ridge = lambda t: high * 1.5 * (0.30 + 0.32 * peak(t, 4.5, k * 1.7) + 0.22 * peak(t, 11, k * 0.9 + 1) + 0.10 * peak(t, 23, k * 2.3) + 0.015 * math.sin(t * 61 + k * 3.1))   # [39차 채점] 깎아지른 면이 생기던 잔 봉우리를 줄여 완만하게
-    for i in range(480):
-        t0, t1 = [math.radians(-80 + i_ / 3) for i_ in (i, i + 1)]
-        e = lambda t, f, z: (far * f * math.cos(t), far * f * math.sin(t), z)
-        both(city, [e(t0, 1.0, 0), e(t1, 1.0, 0), e(t1, 1.18, ridge(t1)), e(t0, 1.18, ridge(t0))], color)
+Terrain(MAP["terrain"]).draw(city, "cwfar", "cwsea", 4500)                 # 지형 격자 바깥의 먼 산도 실제 지형
 
 ROOFS = ("cwroofgray", "cwroofgray", "cwroofgray", "cwrooftop", "cwcity", "cwslab", "cwgap", "cwroofred")   # [36차 채점] 파스텔 지붕이 되풀이되지 않게 회색 위주
 for i in range(-110, 190):                                            # 지도에 빠진 낮은 집들: 좁은 골목을 두고 빽빽하다 [항공 사진]
@@ -1915,9 +2107,15 @@ for x, y, yaw, n in ((-118, -32, -0.63, 12), (-104, 4, 1.02, 8), (172, -135, 0.2
 trees = [t for t in trees if math.dist(t[:2], (-108, 24)) > 15 and math.dist(t[:2], STATUE) > 11] + bushes   # 홈 게이트 앞 시점(KbuPlayerController 의 6번)을 가리지 않게
 cars = [c for c in cars if math.hypot(c[0], c[1]) < 1500]               # 더 멀면 보이지 않는다
 
+# 깃대 셋 [2026년 사진]: 좌익 불펜 뒤 광장. 그라운드에서 볼 때 왼쪽부터 방문 구단, 태극기(가장 높다), 홈 구단
+ads.flags(shell, field, "Changwon", OUT, [((*C.at(-70.0, 17.0)[:2], ZC), 6.4, None, "1F4FA0"), ((*C.at(-67.0, 17.0)[:2], ZC), 8.3, "korea", "FFFFFF"), ((*C.at(-64.0, 17.0)[:2], ZC), 6.3, 0, "F4F4F0")], width=1.8, yaw=-0.7, metal="steel")
+
 # --- 저장 ---
 bpy.ops.wm.read_factory_settings(use_empty=True)
-objects = [m.build() for m in ((shell, field) if FAST else (shell, field, city))]
+# 밤 불빛 (밤에만 불러온다)
+night = None if FAST else nightlights.build("SM_Changwon_Night", kit.COL, city, {"window": 0.32, "cwglass": 0.34}, signs={"cwsign": "nlsignw"},
+                                            roads=[(r["p"], WIDE.get(r["kind"], 5)) for r in MAP["roads"]], land=land, lift=0.24)
+objects = [m.build() for m in ((shell, field) if FAST else (shell, field, city, night))]
 os.makedirs(OUT, exist_ok=True)
 if not PREVIEW:
     for ob in objects:
@@ -1981,7 +2179,7 @@ if PREVIEW:
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.samples, scene.cycles.use_denoising, scene.cycles.max_bounces = 16, True, 3
-    scene.render.resolution_x, scene.render.resolution_y = 1000, 600
+    scene.render.resolution_x, scene.render.resolution_y = (1600, 960) if FAST else (1000, 600)
     scene.view_settings.view_transform = "Standard"
     w = scene.world = bpy.data.worlds.new("w")
     w.use_nodes = True
@@ -1991,7 +2189,7 @@ if PREVIEW:
     sun.data.energy, sun.data.angle = 2.4, 0.02
     sun.rotation_euler = (math.radians(42), 0, math.radians(120))
     scene.collection.objects.link(sun)
-    for name, alpha in (("net_20242A", 0.05), ("clear_C8D8DC", 0.2)):
+    for name, alpha in (("net_20242A", 0.05), ("clear_C8D8DC", 0.2), ("cwnet_101215", 0.03)):
         if bpy.data.materials.get(name):
             bpy.data.materials[name].node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = alpha
     cam = scene.camera = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
@@ -2001,6 +2199,27 @@ if PREVIEW:
     only = os.environ.get("CHANGWON_SHOTS", "")
     for name, eye, to, lens, shift in (
             ("1_home", (-47.6, 0, 18.9), (100, 0, 18.9), 36 * 554 / 753, -0.11),                # [전경] 2025년 홈 뒤 사진과 같은 카메라
+            ("A_photo", (-44.4, 0.19, 14.59), (100, 0.1, 11.0), 23.7, 0),                       # 2026-08-22 홈 뒤 사진과 같은 자리
+            ("B_left", (-10, 10, 3), (75, -68, 5), 45, 0),
+            ("C_right", (30, -42, 6), (75, 75, 7), 45, 0),                               # 2026-08-22 3루 쪽 사진과 같은 자리
+            ("D_center", (20, 0, 8), (122, 0, 4), 40, 0),
+            ("E_board", (60, 0, 12), (146, 0, 26), 70, 0),
+            ("F_backstop", (12, 2, 1.7), (-15, 0, 1.6), 26, 0),
+            ("G_dug3", (8, 6, 1.8), (2, -26, 1.4), 26, 0),
+            ("H_dug1", (8, -6, 1.8), (2, 26, 1.4), 26, 0),
+            ("I_foul3", (40, -8, 3), (62, -66, 4), 28, 0),
+            ("J_foul1", (40, 8, 3), (62, 66, 5), 28, 0),
+            ("K_flags", (0, 0, 10), (100, -76, 8), 90, 0),
+            ("L_mall", (-20, 30, 14), (44, -80, 15), 60, 0),
+            ("M_ground", (-34, 0, 24), (6, 0, 0), 30, 0),
+            ("N_back", (215, 20, 12), (146, 0, 24), 40, 0),
+            ("O_homesign", (70, 0, 6), (-45, 0, 14), 50, 0),
+            ("P_roof3", (-16, -42, 16), (4, -27, 2), 30, 0),
+            ("Q_pole", (10, 0, 8), (71.4, 71.4, 16), 60, 0),
+            ("R_towers", (10, 0, 14), (122, 0, 14), 38, 0),
+            ("S_low3", (30, 0, 2), (30, -45, 1), 24, 0),
+            ("T_low1", (30, 0, 2), (30, 45, 1), 24, 0),
+            ("U_bigs", (50, 10, 10), (71, 87, 11), 38, 0),
             ("2_top", (53.2, 2.5, 223), (53.3, 2.5, 0), 24, 0),                                # [위 사진]과 같은 자리
             ("d_deck", (75, 70, 55), (20, 112, 9), 30, 0),
             ("3_aerial", (-235, -85, 178), (45, 22, 0), 37, 0),                                  # 건축 사진과 비슷한 자리

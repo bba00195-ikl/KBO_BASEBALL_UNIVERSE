@@ -37,6 +37,10 @@ struct FKbuBoardLook
 	bool bHomeLeft = false; // 홈 팀 타순을 왼쪽에
 	float Aspect = 2.0f; // 화면 가로/세로 (위젯 크기에서)
 	float Side = 0.25f, Middle = 0.50f; // 양옆 타순 칸과 가운데 칸의 너비 비율
+	float SideRight = 0.0f; // 오른쪽 칸 너비가 왼쪽과 다를 때
+	FLinearColor CardInk = FLinearColor::Transparent; // 타자 이름을 따로 칠할 때 (밝은 바탕)
+	FLinearColor RowOn = FLinearColor::Transparent; // 지금 타자 줄 전체에 까는 띠
+	FLinearColor PitchBack = FLinearColor::Transparent, PitchInk = FLinearColor::White, PitchLabel = FLinearColor::White; // 투수 칸을 따로 칠할 때
 	FLinearColor Back = FLinearColor(0.004f, 0.006f, 0.014f);
 	FLinearColor Panel = FLinearColor(0.012f, 0.030f, 0.110f);
 	FLinearColor PanelLine = FLinearColor(0.10f, 0.16f, 0.36f);
@@ -61,4 +65,6 @@ TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook
 enum class EKbuJamsilHome : uint8 { Other, Twins, Bears };
 EKbuJamsilHome KbuJamsilHome(const UKbuSession* Session);
 TSharedRef<SWidget> MakeKbuSajikBoard(UKbuSession* Session); // 사직 (1920 x 900)
+TSharedRef<SWidget> MakeKbuChangwonBoard(UKbuSession* Session); // 창원 (사용자가 준 사진대로)
+TSharedRef<SWidget> MakeKbuDaeguBoard(UKbuSession* Session);    // 대구 (위와 같다)
 TSharedRef<SWidget> MakeKbuJamsilBoard(UKbuSession* Session, EKbuJamsilHome Home);

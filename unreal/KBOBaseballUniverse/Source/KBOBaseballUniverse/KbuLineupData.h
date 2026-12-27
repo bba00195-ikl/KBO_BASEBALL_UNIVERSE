@@ -12,6 +12,9 @@ using kbu::domain::Position;
 
 FSlateFontInfo Hangul(int32 Size);
 FSlateFontInfo Digits(int32 Size);
+const FSlateBrush* Art(const FString& File); // data/ui/board 의 그림. 없으면 아무것도 그리지 않는 붓
+const TCHAR* PositionWord(Position P);
+FString Rate(double V);
 const FSlateBrush* Logo(const kbu::data::LoadedPack& Pack, kbu::TeamId T);
 int32 BackNumber(const std::string& SourceId);
 TArray<FString> Crew(uint32 Game);

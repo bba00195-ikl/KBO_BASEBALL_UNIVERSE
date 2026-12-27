@@ -60,4 +60,5 @@ TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook
 
 enum class EKbuJamsilHome : uint8 { Other, Twins, Bears };
 EKbuJamsilHome KbuJamsilHome(const UKbuSession* Session);
+TSharedRef<SWidget> MakeKbuSajikBoard(UKbuSession* Session); // 사직 (1920 x 900)
 TSharedRef<SWidget> MakeKbuJamsilBoard(UKbuSession* Session, EKbuJamsilHome Home);

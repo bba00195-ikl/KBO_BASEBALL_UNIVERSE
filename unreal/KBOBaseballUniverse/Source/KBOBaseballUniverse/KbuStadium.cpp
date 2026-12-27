@@ -1275,7 +1275,7 @@ void AKbuStadium::BuildModel(const FLinearColor& HomeColor, bool bNight)
 		FitBoard(Screen);
 		if (!Screen->GetSlateWidget())
 		{
-			Screen->SetSlateWidget(MakeKbuLineupBoard(GetGameInstance()->GetSubsystem<UKbuSession>(), ParkBoard(Kind, Screen->GetDrawSize())));
+			Screen->SetSlateWidget(MakeKbuSajikBoard(GetGameInstance()->GetSubsystem<UKbuSession>()));
 		}
 		return;
 	}

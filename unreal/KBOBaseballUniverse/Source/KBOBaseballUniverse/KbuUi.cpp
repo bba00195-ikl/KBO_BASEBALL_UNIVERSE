@@ -9915,7 +9915,7 @@ void SKbuUi::UpdateOptions()
 		const TSharedRef<FSlateFontMeasure> Ruler = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
 		constexpr float Gap = 43.0f; // 동그라미 가운데에서 글까지
 		auto Called = [](const FKbuPitchChip& C) { return C.Name.Replace(TEXT(" 패스트볼"), TEXT("")); };
-		float Next = 72.0f;
+		float Next = 84.0f; // 고른 노란 고리가 A 의 속도 글자에 닿지 않는 거리
 		for (const FKbuPitchChip& C : ShownTypes) // A 의 이름이 길면(써클 체인지업) D 를 그만큼 민다
 		{
 			Next = C.Key == TEXT("A") ? FMath::Max(Next, -88.0f + Gap + static_cast<float>(Ruler->Measure(Called(C), Font(16, true)).X) + 42.0f) : Next;

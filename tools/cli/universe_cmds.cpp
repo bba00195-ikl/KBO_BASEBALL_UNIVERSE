@@ -13,6 +13,7 @@
 //   kbu txn       --save SAVE [--team T] [--player 선수] [--type TYPE] [--limit N]
 //   kbu staff     --save SAVE [--team T]
 //   (standings·schedule·leaders 는 --league N: 0 = 1군, 1 = 퓨처스)
+#include "kbu/domain/uniform.hpp"
 #include "kbu/domain/appearance.hpp"
 #include "kbu/match/event_io.hpp"
 #include "kbu/persist/save.hpp"
@@ -412,10 +413,10 @@ int CmdPlayer(const Opts& o)
     }
     const auto& pl = u->Pack().GetPlayer(*pid);
     const Person& person = u->GetPerson(*pid);
-    std::printf("%s (%s) %d년생 %d세 | %s | 소속 %s%s%s | 등번호 %d\n", pl.nameKo.c_str(), pl.sourceId.c_str(),
+    std::printf("%s (%s) %d년생 %d세 | %s | 소속 %s%s%s | 등번호 %s\n", pl.nameKo.c_str(), pl.sourceId.c_str(),
                 pl.birthYear, u->Age(*pid, u->State().year), std::string(PlayerStatusKo(person.status)).c_str(),
                 TeamName(*u, person.org).c_str(), person.registered ? " (1군)" : "",
-                person.developmental ? " (육성)" : "", person.uniform);
+                person.developmental ? " (육성)" : "", domain::UniformText(person.uniform).c_str());
     std::printf("OVR %d (가치 %.1f) | 컨디션 %+d 사기 %d 피로 %d | 1군 등록일수 %d (이번 시즌 %d)%s\n", u->Overall(*pid), u->PlayerValue(*pid),
                 person.condition, person.morale, person.fatigue, person.serviceDays, person.serviceThisSeason,
                 person.draftYear > 0 ? (" | " + std::to_string(person.draftYear) + " 드래프트 " +
@@ -668,7 +669,7 @@ int CmdRoster(const Opts& o)
             note = std::string(p.military == data::MilitaryStatus::ServingSangmu ? " 상무" : " 일반 복무") + " ~" +
                    p.discharge.ToString();
         }
-        std::printf("  #%-3d %-10s %-2s %2d세 OVR %2d%s%s\n", p.uniform, pl.nameKo.c_str(),
+        std::printf("  #%-3s %-10s %-2s %2d세 OVR %2d%s%s\n", domain::UniformText(p.uniform).c_str(), pl.nameKo.c_str(),
                     std::string(domain::kPositionKeys[domain::PositionIndex(pl.primaryPosition)]).c_str(),
                     u->Age(r.id, u->State().year), u->OverallOf(r.value), pl.origin != domain::Origin::Domestic ? " (외)" : "",
                     note.c_str());

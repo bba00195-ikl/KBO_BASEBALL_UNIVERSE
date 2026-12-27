@@ -107,7 +107,7 @@ struct Person
 
     int serviceDays = 0;       // 누적 1군 등록일수 (IL 인정분 포함)
     int serviceThisSeason = 0;
-    int uniform = 0;
+    int uniform = 0; // 0 = 미배정, 표시는 domain::UniformText
 
     std::array<std::uint8_t, domain::kBatAttrCount> baseBat{};
     std::array<std::uint8_t, domain::kPitAttrCount> basePit{};

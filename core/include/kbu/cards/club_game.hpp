@@ -25,6 +25,7 @@ struct CardSide
     std::vector<std::string> resting; // 오늘 쉬는 투수 카드 (리그 경기 사이 체력)
     // 타자 능력치에 더할 값 (쇼다운 혜택). 키 앞부분이 맞는 능력치에 모두 더한다 (CON → CON_L, CON_R)
     std::vector<std::pair<std::string, int>> boost;
+    std::string shortName; // 점수판·전광판의 짧은 이름 (비면 nameKo)
 };
 
 // 카드 선수를 붙인 팩 사본과 엔진에 넣을 설정. 팩은 경기가 끝날 때까지 살아 있어야 한다

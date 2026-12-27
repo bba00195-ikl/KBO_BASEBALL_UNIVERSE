@@ -401,6 +401,9 @@ CardSide LeagueSide(const League& league, const Club& club, int team)
     side.lineup = LineupOf(league, club, team);
     side.rotationSlot = team == 0 ? club.rotationSlot : t.rotationSlot;
     side.nameKo = t.nameKo;
+    if (team == 0) {
+        side.shortName = AbbrOf(club);
+    }
     // 불펜에서 쉬어야 할 투수 (많이 쉬어야 할 사람부터 4명까지: 불펜이 비지 않게)
     std::vector<std::pair<int, std::string>> tired;
     for (const std::string& id : side.lineup.bullpen) {

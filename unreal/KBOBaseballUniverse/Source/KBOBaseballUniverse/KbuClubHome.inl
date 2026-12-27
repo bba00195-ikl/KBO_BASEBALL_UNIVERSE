@@ -53,6 +53,9 @@ FClubRun& ClubRun()
 		if (Made)
 		{
 			R.Mine.Emplace(std::move(Made).Value());
+			FString Short;
+			FParse::Value(FCommandLine::Get(), TEXT("KbuClubAbbr="), Short);
+			R.Mine->abbr = KbuToUtf8(Short);
 		}
 	}
 	return R;
@@ -814,6 +817,7 @@ TSharedRef<SWidget> SKbuUi::ClubStart()
 	if (ClubName.IsEmpty())
 	{
 		ClubName = TEXT("나의 다이아몬드");
+		FParse::Value(FCommandLine::Get(), TEXT("KbuClubAbbr="), ClubAbbr); // 화면 확인용
 	}
 	auto Step = [](const TCHAR* No, const TCHAR* Name)
 	{
@@ -852,7 +856,20 @@ TSharedRef<SWidget> SKbuUi::ClubStart()
 		.HintText(FText::FromString(TEXT("팀 이름")))
 		.OnTextChanged_Lambda([this](const FText& T) { ClubName = T.ToString().Left(14); })
 		.OnTextCommitted_Lambda([this](const FText& T, ETextCommit::Type) { ClubName = T.ToString().Left(14); Session->Touch(); });
-	const TFunction<void()> Make = [this, Tones, ParkIds]
+	const auto Abbr = [](const FString& T) { return KbuToFString(kbu::cards::TeamAbbr(KbuToUtf8(T))); };
+	const auto AutoAbbr = [this, Abbr] { const FString A = Abbr(ClubName); return A.IsEmpty() ? FString(TEXT("내팀")) : A; };
+	// 쓰는 동안에는 글자를 건드리지 않고(한글 조합이 끊긴다) 다 쓰면 규칙에 맞게 다듬는다
+	const TSharedRef<SEditableTextBox> AbbrBox = SNew(SEditableTextBox).Style(&Writing()).Font(Font(20, true)).Text(FText::FromString(ClubAbbr))
+		.HintText_Lambda([AutoAbbr] { return FText::FromString(AutoAbbr()); })
+		.OnTextChanged_Lambda([this](const FText& T) { ClubAbbr = T.ToString().Left(14); })
+		.OnTextCommitted_Lambda([this, Abbr](const FText& T, ETextCommit::Type) { ClubAbbr = Abbr(T.ToString()); Session->Touch(); });
+	const TSharedRef<STextBlock> AbbrNote = Text(TEXT("영문 3글자 또는 한글 2글자까지"), 15, KbuDim);
+	AbbrNote->SetColorAndOpacity(TAttribute<FSlateColor>::CreateLambda([this, Abbr]
+		{
+			const FString Raw = ClubAbbr.TrimStartAndEnd();
+			return FSlateColor(Raw.IsEmpty() || Abbr(Raw) == Raw.ToUpper() ? KbuDim : Hex(0xC8202F)); // 규칙을 넘기면 빨갛게
+		}));
+	const TFunction<void()> Make = [this, Tones, ParkIds, Abbr, AutoAbbr]
 		{
 			FClubRun& Run = ClubRun();
 			const FString Name = ClubName.TrimStartAndEnd().IsEmpty() ? FString(TEXT("나의 다이아몬드")) : ClubName.TrimStartAndEnd().Left(14);
@@ -866,6 +883,7 @@ TSharedRef<SWidget> SKbuUi::ClubStart()
 				return;
 			}
 			Run.Mine.Emplace(std::move(Made).Value());
+			Run.Mine->abbr = KbuToUtf8(Abbr(ClubAbbr).IsEmpty() ? AutoAbbr() : Abbr(ClubAbbr));
 			ClubKeep();
 			ClubPage = 0;
 			bAnew = true;
@@ -876,8 +894,12 @@ TSharedRef<SWidget> SKbuUi::ClubStart()
 	TSharedRef<SVerticalBox> Form = SNew(SVerticalBox);
 	Form->AddSlot().AutoHeight()[Text(TEXT("다이아몬드 클럽 시작하기"), 34, KbuInk, true)];
 	Form->AddSlot().AutoHeight().Padding(2, 4, 0, 30)[Text(TEXT("세 가지를 정하면 시작 팀 카드 27장과 일반 팩 10개를 받습니다"), 16, KbuDim)];
-	Form->AddSlot().AutoHeight().Padding(0, 0, 0, 8)[Step(TEXT("1"), TEXT("팀 이름"))];
-	Form->AddSlot().AutoHeight().Padding(0, 0, 0, 30).HAlign(HAlign_Left)[SNew(SBox).WidthOverride(590).HeightOverride(56)[Field(NameBox, TEXT("club_name"))]];
+	Form->AddSlot().AutoHeight().Padding(0, 0, 0, 8)[SNew(SBox).WidthOverride(590)[SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().FillWidth(1.0f)[Step(TEXT("1"), TEXT("팀 이름과 약자"))]
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[AbbrNote]]];
+	Form->AddSlot().AutoHeight().Padding(0, 0, 0, 30).HAlign(HAlign_Left)[SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(430).HeightOverride(56)[Field(NameBox, TEXT("club_name"))]]
+		+ SHorizontalBox::Slot().AutoWidth().Padding(12, 0, 0, 0)[SNew(SBox).WidthOverride(148).HeightOverride(56)[Field(AbbrBox, TEXT("club_abbr"))]]];
 	Form->AddSlot().AutoHeight().Padding(0, 0, 0, 8)[Step(TEXT("2"), TEXT("유니폼 색과 홈 구장"))];
 	Form->AddSlot().AutoHeight().Padding(0, 0, 0, 30).HAlign(HAlign_Left)[SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().AutoWidth()[Spin(TEXT("색"), Colors, ClubPickColor, Touch(&ClubPickColor), false, 110)]
@@ -930,7 +952,7 @@ TSharedRef<SWidget> SKbuUi::ClubStart()
 		+ SVerticalBox::Slot().AutoHeight()[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(Tone)).Padding(FMargin(26, 18))[SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight()[Cut(ClubName, 30, bLight ? Hex(KbuNavy) : FLinearColor::White, true)]
-				+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("홈 ") + ParkKo, 15, bLight ? KbuDim : Hex(0xE3E8ED))]]
+				+ SVerticalBox::Slot().AutoHeight()[Text((Abbr(ClubAbbr).IsEmpty() ? AutoAbbr() : Abbr(ClubAbbr)) + TEXT("   ·   홈 ") + ParkKo, 15, bLight ? KbuDim : Hex(0xE3E8ED))]]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Badge(ClubMarkOf(Data, Org), 52)]]]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 20, 0, 12)[Text(TEXT("받는 것"), 20, KbuInk, true)]
 		+ SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox)

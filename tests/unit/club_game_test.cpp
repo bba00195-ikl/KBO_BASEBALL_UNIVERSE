@@ -1,4 +1,5 @@
 #include "kbu/cards/club_game.hpp"
+#include "kbu/domain/uniform.hpp"
 #include "kbu/match/box_score.hpp"
 #include "kbu/match/play_model.hpp"
 #include "kbu/rules/ruleset.hpp"
@@ -52,6 +53,39 @@ TEST(Cards_Game, EveryCardBecomesAPlayer)
         ASSERT_TRUE(p.Ok()) << c.id << ": " << p.GetError().message;
         EXPECT_EQ(p.Value().CanPitch(), c.pitcher) << c.id;
         EXPECT_GT(p.Value().PositionSkill(p.Value().primaryPosition), 0) << c.id;
+    }
+}
+
+// 카드 경기 선수에게 카드의 등번호가 붙는다 (과거 선수는 그 시즌 번호, 0 과 00 도 구분)
+TEST(Cards_Game, PlayersWearCardNumbers)
+{
+    const auto Text = [](const char* id) {
+        const Card* c = E().catalog.Find(id);
+        return c != nullptr ? domain::UniformText(c->uniform) : std::string("없음");
+    };
+    EXPECT_EQ(Text("kbo:card:live27:p50204"), "9");    // 박지훈 LG
+    EXPECT_EQ(Text("kbo:card:allstar:p75620"), "21");  // 윤석민 2011
+    EXPECT_EQ(Text("kbo:card:veteran:p72133"), "33");  // 박용택 2018
+    for (const Card& c : E().catalog.Cards()) {
+        EXPECT_GT(c.uniform, 0) << c.id;
+    }
+    const Opponent a = MakeOpponent(E().catalog, "kbo:team_kia", 70.0, 1);
+    const Opponent h = MakeOpponent(E().catalog, "kbo:team_lg", 70.0, 2);
+    CardSide home{"kbo:team_lg", h.lineup, 0, "부산 갈매기"};
+    home.shortName = "부산";
+    auto g = MakeClubGame(E().pack, E().catalog, CardSide{"kbo:team_kia", a.lineup, 0}, home, "", 3);
+    ASSERT_TRUE(g.Ok());
+    const auto& mine = g.Value().pack.GetTeam(g.Value().setup.home.team);
+    EXPECT_EQ(mine.nameKo, "부산 갈매기");
+    EXPECT_EQ(mine.shortName, "부산"); // 점수판에는 약자
+    const auto& pack = g.Value().pack;
+    ASSERT_EQ(pack.careers.size(), pack.players.size());
+    for (const auto* side : {&g.Value().setup.away, &g.Value().setup.home}) {
+        for (const PlayerId id : side->roster) {
+            const Card* c = E().catalog.Find(pack.GetPlayer(id).sourceId);
+            ASSERT_NE(c, nullptr);
+            EXPECT_EQ(pack.careers[id.value].uniformNumber, c->uniform) << c->id;
+        }
     }
 }
 

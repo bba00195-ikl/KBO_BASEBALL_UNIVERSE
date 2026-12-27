@@ -180,14 +180,14 @@ struct FScreen
 		}
 		if (const auto Franchise = Session->Franchise(); Franchise && Id.value < Franchise->World().State().people.size() && Franchise->World().GetPerson(Id).uniform > 0)
 		{
-			return N(Franchise->World().GetPerson(Id).uniform);
+			return KbuUniform(Franchise->World().GetPerson(Id).uniform);
 		}
 		const int32 V = BackNumber(Pack->GetPlayer(Id).sourceId);
 		if (V >= 0)
 		{
-			return N(V);
+			return KbuUniform(V);
 		}
-		return Id.value < Pack->careers.size() && Pack->careers[Id.value].uniformNumber > 0 ? N(Pack->careers[Id.value].uniformNumber) : FString();
+		return Id.value < Pack->careers.size() && Pack->careers[Id.value].uniformNumber > 0 ? KbuUniform(Pack->careers[Id.value].uniformNumber) : FString();
 	}
 	FString Inning(int32 Team, int32 I) const // I = 0~11. 아직 오지 않은 회는 비운다
 	{

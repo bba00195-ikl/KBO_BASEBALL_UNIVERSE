@@ -139,10 +139,27 @@ int32 BackNumber(const std::string& SourceId)
 			{
 				for (const auto& Pair : Root->Values)
 				{
-					Numbers.Add(FString(Pair.Key), static_cast<int32>(Pair.Value->AsNumber()));
+					// "0", "02" 는 글자로 적혀 있다
+					Numbers.Add(FString(Pair.Key), Pair.Value->Type == EJson::String ? kbu::domain::ParseUniform(TCHAR_TO_UTF8(*Pair.Value->AsString())) : static_cast<int32>(Pair.Value->AsNumber()));
 				}
 			}
 			break;
+		}
+		// 카드 모드 선수는 카드 id 로 찾는다 (cards/uniform_numbers.json, 과거 선수는 그 시즌 번호)
+		FString Cards;
+		TSharedPtr<FJsonObject> CardRoot;
+		const TArray<TSharedPtr<FJsonValue>>* Rows = nullptr;
+		if (FFileHelper::LoadFileToString(Cards, *FPaths::ConvertRelativePathToFull(FKbuCoreData::FindPackDirectory() / TEXT("cards/uniform_numbers.json"))) &&
+			FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Cards), CardRoot) && CardRoot && CardRoot->TryGetArrayField(TEXT("numbers"), Rows))
+		{
+			for (const TSharedPtr<FJsonValue>& Row : *Rows)
+			{
+				FString Card, Text;
+				if (Row->AsObject()->TryGetStringField(TEXT("cardId"), Card) && Row->AsObject()->TryGetStringField(TEXT("number"), Text))
+				{
+					Numbers.Add(Card, kbu::domain::ParseUniform(TCHAR_TO_UTF8(*Text)));
+				}
+			}
 		}
 	}
 	const int32* Found = Numbers.Find(KbuToFString(SourceId));
@@ -556,7 +573,7 @@ TSharedRef<SWidget> MakeKbuLineupBoard(UKbuSession* Session, const FKbuBoardLook
 					const FKbuBoard B = Board();
 					if (const int32 No = BackNumber(Source(B.Batter)); No >= 0) // 등번호, 모르면 타순
 					{
-						return FString::FromInt(No);
+						return KbuUniform(No);
 					}
 					const FTally& T = Now();
 					for (int32 I = 0; I < 9; ++I)

@@ -81,7 +81,16 @@ public:
 	double SwingClock() const { return SinceSwing; }   // 타자가 스윙을 시작한 뒤 시간. 맞는 순간은 0.17초
 	std::optional<kbu::match::PitchCall> Call() const { return PitchCalled; } // 마지막으로 보여 준 투구의 판정 (공이 닿기 전에 알 수도 있다)
 	uint32 PitchSeq() const { return ShownPitch; } // 마지막으로 보여 준 투구 이벤트 번호
+	// 화면용 손가락 자세에만 사용한다. 장면이 끝나기 전에는 ShownEvents에 이번 공이 없다.
+	const kbu::match::PitchThrownData* DeliveryForPose() const
+	{
+		if (Scene && Scene->Kind == EScene::Pitch)
+			for (const auto& E : Scene->Events)
+				if (E.seq == ShownPitch) return std::get_if<kbu::match::PitchThrownData>(&E.data);
+		return nullptr;
+	}
 	bool PitchInFlight() const { return Scene && Scene->Kind == EScene::Pitch && SceneTime >= Scene->Duration - Scene->Pitch->FlightSec(); }
+	std::optional<FVector> PlateSpot() const; // 투구 장면이면 공이 홈플레이트에 닿을 자리 (코어 좌표, 화면용)
 	bool PlayRunning() const { return Scene && Scene->Kind == EScene::Play; }
 	bool SceneIsCut() const { return Scene && Scene->bCut; } // 이닝 교대: 선수 위치가 한 번에 바뀐다
 	// 중계 화면용: 지금 장면

@@ -3,6 +3,7 @@
 #include "play_app.hpp"
 #include "live_bridge.hpp"
 
+#include "kbu/domain/uniform.hpp"
 #include "kbu/persist/save.hpp"
 #include "kbu/stats/stats.hpp"
 
@@ -684,7 +685,7 @@ void PlayApp::FrRoster()
             ImGui::PushID(static_cast<int>(id.value));
             ImGui::TableNextRow();
             ImGui::TableNextColumn();
-            ImGui::Text("%d", p.uniform);
+            ImGui::Text("%s", domain::UniformText(p.uniform).c_str());
             ImGui::TableNextColumn();
             if (ImGui::Selectable(pl.nameKo.c_str(), false)) {
                 frPlayer = id;
@@ -1159,7 +1160,7 @@ void PlayApp::FrPlayer()
     if (opt.bigFont != nullptr) {
         ImGui::PushFont(opt.bigFont);
     }
-    ImGui::Text("%s  #%d  OVR %d", pl.nameKo.c_str(), p.uniform, uni->Overall(frPlayer));
+    ImGui::Text("%s  #%s  OVR %d", pl.nameKo.c_str(), domain::UniformText(p.uniform).c_str(), uni->Overall(frPlayer));
     if (opt.bigFont != nullptr) {
         ImGui::PopFont();
     }

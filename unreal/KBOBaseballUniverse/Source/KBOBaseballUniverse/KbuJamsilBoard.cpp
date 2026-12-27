@@ -99,7 +99,7 @@ struct FScreen : FPanel
 		if (!Id.IsValid() || Id.value >= Pack->players.size()) return;
 		const bool IsArm = Id == Pitcher;
 		Picture(X, Y, W, H, Mark[IsArm ? Field : Bat]); // 선수 사진 대신 구단 마크
-		if (No >= 0) Text(NX, NY, NW, NH, N(No), NH / 2, Ink, IsArm ? EType::Normal : EType::Left);
+		if (No >= 0) Text(NX, NY, NW, NH, KbuUniform(No), NH / 2, Ink, IsArm ? EType::Normal : EType::Left);
 	}
 
 	void Order(int32 Team)

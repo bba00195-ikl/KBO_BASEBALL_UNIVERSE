@@ -1,5 +1,6 @@
 #include "kbu/cards/club.hpp"
 
+#include "kbu/domain/uniform.hpp"
 #include "kbu/random/rng.hpp"
 
 #include <yyjson.h>
@@ -181,6 +182,20 @@ Result<Catalog> Catalog::Load(const std::filesystem::path& packDir)
             out.cards.push_back(std::move(card));
         }
     }
+    // 등번호 (없는 팩이면 모두 미배정)
+    if (std::filesystem::exists(dir / "uniform_numbers.json")) {
+        auto doc = ReadJson(dir / "uniform_numbers.json");
+        if (!doc) {
+            return doc.GetError();
+        }
+        yyjson_val* row = nullptr;
+        yyjson_arr_foreach(yyjson_obj_get(yyjson_doc_get_root(doc.Value().get()), "numbers"), i, n, row)
+        {
+            if (const auto it = out.index.find(Str(row, "cardId")); it != out.index.end()) {
+                out.cards[it->second].uniform = std::max(domain::ParseUniform(Str(row, "number")), 0);
+            }
+        }
+    }
     return out;
 }
 
@@ -200,6 +215,47 @@ int SellableCount(const Club& club, std::string_view cardId)
 {
     const auto it = club.owned.find(cardId);
     return it == club.owned.end() ? 0 : std::max(it->second - NoSellCount(club, cardId), 0);
+}
+
+std::string TeamAbbr(std::string_view text)
+{
+    std::string out;
+    int count = 0;
+    bool latin = false;
+    for (std::size_t i = 0; i < text.size();) {
+        const auto b = static_cast<unsigned char>(text[i]);
+        const std::size_t len = b < 0x80 ? 1 : b < 0xE0 ? 2 : b < 0xF0 ? 3 : 4;
+        if (i + len > text.size()) {
+            break;
+        }
+        const std::string_view one = text.substr(i, len);
+        i += len;
+        const bool isLatin = len == 1 && ((b >= 'A' && b <= 'Z') || (b >= 'a' && b <= 'z'));
+        const bool isHangul = len == 3 && one >= "가" && one <= "힣"; // 완성된 글자만 (UTF-8 은 글자 차례와 바이트 차례가 같다)
+        if ((!isLatin && !isHangul) || (count > 0 && isLatin != latin)) {
+            continue;
+        }
+        latin = isLatin;
+        if (isLatin) {
+            out += static_cast<char>(b >= 'a' ? b - 'a' + 'A' : b);
+        }
+        else {
+            out += one;
+        }
+        if (++count == (latin ? 3 : 2)) {
+            break;
+        }
+    }
+    return out;
+}
+
+std::string AbbrOf(const Club& club)
+{
+    std::string s = TeamAbbr(club.abbr);
+    if (s.empty()) {
+        s = TeamAbbr(club.name);
+    }
+    return s.empty() ? std::string("내팀") : s;
 }
 
 Result<Club> StartClub(const Catalog& catalog, std::string_view orgTeamId, std::string name, std::uint32_t color, std::string stadium,
@@ -490,6 +546,7 @@ Status SaveClub(const std::filesystem::path& file, const Club& club)
     yyjson_mut_doc_set_root(d, root);
     yyjson_mut_obj_add_int(d, root, "version", 1);
     yyjson_mut_obj_add_strcpy(d, root, "name", club.name.c_str());
+    yyjson_mut_obj_add_strcpy(d, root, "abbr", club.abbr.c_str());
     yyjson_mut_obj_add_uint(d, root, "color", club.color);
     yyjson_mut_obj_add_strcpy(d, root, "stadium", club.stadium.c_str());
     yyjson_mut_obj_add_strcpy(d, root, "startTeam", club.startTeam.c_str());
@@ -682,6 +739,7 @@ Result<Club> LoadClub(const std::filesystem::path& file)
     yyjson_val* root = yyjson_doc_get_root(doc.Value().get());
     Club club;
     club.name = Str(root, "name");
+    club.abbr = Str(root, "abbr");
     club.color = static_cast<std::uint32_t>(yyjson_get_uint(yyjson_obj_get(root, "color")));
     club.stadium = Str(root, "stadium");
     club.startTeam = Str(root, "startTeam");

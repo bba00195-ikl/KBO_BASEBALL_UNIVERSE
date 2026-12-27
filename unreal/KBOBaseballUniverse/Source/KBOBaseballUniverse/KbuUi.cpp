@@ -1956,7 +1956,7 @@ TSharedRef<SWidget> SKbuUi::Sheet(PlayerId Id, TSharedPtr<SWidget> More, TShared
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, Logo(Mark) ? 24 : 0, 0)[Badge(Mark, 76)]
 		+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Cut(KbuToFString(Pl.nameKo), 36, KbuInk, true)]
-			+ SVerticalBox::Slot().AutoHeight()[Wrap(FString::Printf(TEXT("%s, %d세, %s%s, %s투 %s타"), bArm ? (Starter(Id) ? TEXT("선발투수") : TEXT("불펜투수")) : Spots[PositionIndex(Pl.primaryPosition)], W.Age(Id, St.year), *Club_, P.org.IsValid() && P.uniform > 0 ? *FString::Printf(TEXT(" %d번"), P.uniform) : TEXT(""),
+			+ SVerticalBox::Slot().AutoHeight()[Wrap(FString::Printf(TEXT("%s, %d세, %s%s, %s투 %s타"), bArm ? (Starter(Id) ? TEXT("선발투수") : TEXT("불펜투수")) : Spots[PositionIndex(Pl.primaryPosition)], W.Age(Id, St.year), *Club_, P.org.IsValid() && P.uniform > 0 ? *FString::Printf(TEXT(" %s번"), *KbuUniform(P.uniform)) : TEXT(""),
 				Pl.throws == Hand::Left ? TEXT("좌") : TEXT("우"), Pl.bats == BatSide::Left ? TEXT("좌") : Pl.bats == BatSide::Switch ? TEXT("양") : TEXT("우")), 16, KbuDim)]]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(16, 0, 0, 0)[SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0, -16, 0, -12)[Text(N(Guessed >= 0 ? Guessed : W.Overall(Id)), 66, KbuInk, true)]
@@ -3699,7 +3699,7 @@ TSharedRef<SWidget> SKbuUi::Roster()
 			continue;
 		}
 		FBand B = Man(Id, false);
-		B.Lead = P.uniform > 0 ? FString::FromInt(P.uniform) : TEXT("-");
+		B.Lead = P.uniform > 0 ? KbuUniform(P.uniform) : TEXT("-");
 		B.Note = YearLine(Id);
 		if (P.injury.Active(St.date))
 		{
@@ -5349,7 +5349,7 @@ TSharedRef<SWidget> SKbuUi::TradeDesk()
 		{
 			const auto& P = St.people[Id.value];
 			FBand B = Man(Id, false);
-			B.Lead = P.uniform > 0 ? FString::FromInt(P.uniform) : TEXT("-");
+			B.Lead = P.uniform > 0 ? KbuUniform(P.uniform) : TEXT("-");
 			B.Sub += P.registered ? TEXT(", 1군") : P.developmental ? TEXT(", 육성") : TEXT(", 퓨처스");
 			B.Note = ShortMoney(P.econ.contract.SalaryFor(Year));
 			B.bPick = std::find(Chosen.begin(), Chosen.end(), Id) != Chosen.end();
@@ -5507,7 +5507,7 @@ TSharedRef<SWidget> SKbuUi::TradeDesk()
 			{
 				const auto& P = St.people[Id.value];
 				Back_->AddSlot().AutoHeight().HAlign(HAlign_Center)[Text(KbuToFString(W.Pack().GetPlayer(Id).nameKo), 20, KbuInk, true)];
-				Back_->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0, -14, 0, 0)[Text(P.uniform > 0 ? FString::FromInt(P.uniform) : FString(TEXT("-")), 78, KbuInk, true)];
+				Back_->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0, -14, 0, 0)[Text(P.uniform > 0 ? KbuUniform(P.uniform) : FString(TEXT("-")), 78, KbuInk, true)];
 				Foot->AddSlot().FillWidth(1.0f).VAlign(VAlign_Center)[SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight()[Cut(Job(Id), 17, KbuInk, true)]
 					+ SVerticalBox::Slot().AutoHeight()[Cut(TEXT("연봉 ") + ShortMoney(P.econ.contract.SalaryFor(Year)), 16, Hex(0x3A4754))]];
@@ -7577,7 +7577,7 @@ TSharedRef<SWidget> SKbuUi::HallOfFame()
 				}
 			}
 			FRow R;
-			R.Cells = {KbuToFString(W.Pack().GetTeam(T).shortName), FString::Printf(TEXT("%d번"), Number), Who.IsValid() ? KbuToFString(W.Pack().GetPlayer(Who).nameKo) : FString(TEXT("-")), Year};
+			R.Cells = {KbuToFString(W.Pack().GetTeam(T).shortName), FString::Printf(TEXT("%s번"), *KbuUniform(Number)), Who.IsValid() ? KbuToFString(W.Pack().GetPlayer(Who).nameKo) : FString(TEXT("-")), Year};
 			R.bMark = Ours(T);
 			if (Who.IsValid())
 			{
@@ -9264,7 +9264,7 @@ TSharedRef<SWidget> SKbuUi::Plates()
 		const auto Club = S->Franchise();
 		const auto& Careers = S->Match()->Pack().careers;
 		const int32 No = Club && Id.value < Club->World().State().people.size() ? Club->World().GetPerson(Id).uniform : Id.value < Careers.size() ? Careers[Id.value].uniformNumber : 0;
-		return No > 0 ? FString::FromInt(No) : FString();
+		return KbuUniform(No);
 	};
 	auto Pitches = [S]() -> FString
 	{

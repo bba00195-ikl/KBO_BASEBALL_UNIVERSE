@@ -62,7 +62,7 @@ struct InitialCareer
     std::string enlistDate;    // YYYY-MM-DD (복무 중)
     std::string dischargeDate; // YYYY-MM-DD (복무 중)
     int serviceDays = 0;      // 누적 1군 등록일수
-    int uniformNumber = 0;    // 0 = 미배정
+    int uniformNumber = 0;    // 0 = 미배정, 표시는 domain::UniformText
 };
 
 // 부상 정의 (injuries.json, 15 §10.3)

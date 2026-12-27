@@ -58,7 +58,7 @@ struct FGame
 		if (!Numbers.Contains(Id.value))
 		{
 			const int32 V = Number(Session, Id);
-			Numbers.Add(Id.value, V > 0 ? N(V) : FString());
+			Numbers.Add(Id.value, KbuUniform(V));
 		}
 		if (Hitter && !Stats.Contains(Id.value)) Stats.Add(Id.value, Season(Session, Id, false).bat);
 	}

@@ -6,7 +6,7 @@
 - 과거 선수: 카드 시즌에 실제로 단 번호 (LEGEND, 나무위키 등번호 이력).
 
 python -I -X utf8 tools/datapack/build_card_numbers.py <KBO 번호 모음 json> [--apply]
---apply: 사용자가 정한 번호와 신인·새 외국인 번호를 게임 자료(players.json, data/ui/board/numbers.json)에도 넣는다. 팩을 다시 만들면 다시 돌린다.
+--apply: 현역 카드 선수의 번호를 게임 자료(players.json, data/ui/board/numbers.json)에도 넣는다. 팩을 다시 만들면 다시 돌린다.
 """
 import collections, glob, json, os, re, sys
 
@@ -45,46 +45,48 @@ LEGEND = {
 }
 
 
+def as_json(n):
+    """0 으로 시작하는 번호("0", "00", "02")는 글자로, 나머지는 숫자로 적는다 (core/include/kbu/domain/uniform.hpp)."""
+    return json.dumps(n) if n[0] == '0' else n
+
+
 def apply(kbo, cards):
-    """지정 번호를 게임에 넣고, 같은 구단에서 그 번호를 쓰던 다른 선수는 공식 번호나 빈 번호로 옮긴다."""
+    """현역 카드 선수를 기록한 번호로 게임에 넣고, 그 번호를 쓰던 카드 없는 선수는 공식 번호나 빈 번호로 옮긴다."""
     pack = os.path.dirname(CARDS)
     path = os.path.join(pack, 'players.json')
     text = open(path, encoding='utf-8', newline='').read()
     people = {p['id'][5:]: p for p in json.loads(text)['players']}
     teams = json.load(open(os.path.join(pack, 'teams.json'), encoding='utf-8'))['teams']
     org = {i[5:]: t['id'][9:].replace('_futures', '') for t in teams for i in t['roster']}
-    now = {i: people[i]['career'].get('uniformNumber') for i in org}
-    new = {i: int(r['number']) for i, r in cards.items() if r['status'] in ('assigned', 'free')}
+    now = {i: str(people[i]['career']['uniformNumber']) if 'uniformNumber' in people[i]['career'] else None for i in org}
+    new = {i: r['number'] for i, r in cards.items() if r['number'] and i in org}
     moved = {}
     for i, n in new.items():
         for j in [j for j in org if org[j] == org[i] and j not in new and now[j] == n]:
             used = {moved.get(k, new.get(k, now[k])) for k in org if org[k] == org[i] and k != j}
-            raw = (cards[j]['number'] or '') if j in cards else (kbo.get(j, {}).get('no') or '').replace('No.', '').strip()
-            pick = ([int(raw)] if raw.isdigit() and not (len(raw) > 1 and raw[0] == '0') else []) + FREE[org[i]] + list(range(130, 199))
-            moved[j] = next(x for x in pick if x not in used and x != n)
-            if moved[j] >= 100 and j in cards:   # 카드 선수는 앞 번호로, 임시 번호를 쓰던 카드 없는 선수가 뒤로
-                for x in [x for x in FREE[org[i]] if x not in {new[k] for k in new if org[k] == org[i]}]:
-                    k = next((k for k in org if org[k] == org[i] and moved.get(k, new.get(k, now[k])) == x), None)
-                    if k and k not in cards and k not in new and not kbo.get(k):
-                        moved[k], moved[j] = moved[j], x
-                        print('  뒤로', org[i], people[k]['nameKo'], x, '->', moved[k])
-                        break
+            raw = (kbo.get(j, {}).get('no') or '').replace('No.', '').strip()
+            pick = ([raw] if raw.isdigit() else []) + [str(x) for x in FREE.get(org[i], []) + list(range(130, 199))]
+            moved[j] = next(x for x in pick if x not in used)
             print('  밀려남', org[i], people[j]['nameKo'], n, '->', moved[j])
     for i, n in {**new, **moved}.items():
+        if now[i] == n and (n[0] != '0' or isinstance(people[i]['career']['uniformNumber'], str)):
+            continue
+        if i in new:
+            print('  맞춤', org[i], people[i]['nameKo'], now[i], '->', n)
         a = text.index('"id": "kbo:p%s"' % i)
         b = text.find('"id": "kbo:p', a + 5)
         part = text[a:b if b > 0 else len(text)]
         if now[i] is None:
-            fixed, k = re.subn(r'("career": \{)', r'\g<1>"uniformNumber": %d, ' % n, part, count=1)
+            fixed, k = re.subn(r'("career": \{)', lambda m: m[1] + '"uniformNumber": %s, ' % as_json(n), part, count=1)
         else:
-            fixed, k = re.subn(r'("uniformNumber": )\d+', r'\g<1>%d' % n, part, count=1)
+            fixed, k = re.subn(r'("uniformNumber": )("\d+"|\d+)', lambda m: m[1] + as_json(n), part, count=1)
         assert k == 1, i
         text = text[:a] + fixed + text[a + len(part):]
     with open(path, 'w', encoding='utf-8', newline='') as w:
         w.write(text)
     board = os.path.join(ROOT, 'data', 'ui', 'board', 'numbers.json')
-    nums = json.load(open(board, encoding='utf-8'))
-    nums.update({'kbo:p' + i: n for i, n in {**new, **moved}.items()})
+    nums = {k: '0' if v == 0 else v for k, v in json.load(open(board, encoding='utf-8')).items()}
+    nums.update({'kbo:p' + i: json.loads(as_json(n)) for i, n in {**new, **moved}.items()})
     with open(board, 'w', encoding='utf-8', newline='\n') as w:
         json.dump(dict(sorted(nums.items())), w, ensure_ascii=False, indent=0)
 

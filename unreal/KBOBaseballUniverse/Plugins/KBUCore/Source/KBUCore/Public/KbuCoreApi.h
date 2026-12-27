@@ -4,6 +4,7 @@
 #include "CoreMinimal.h"
 
 THIRD_PARTY_INCLUDES_START
+#include "kbu/domain/uniform.hpp"
 #include "kbu/data/pack.hpp"
 #include "kbu/match/engine.hpp"
 #include "kbu/match/event_io.hpp"
@@ -19,6 +20,12 @@ THIRD_PARTY_INCLUDES_END
 inline FString KbuToFString(const std::string& S)
 {
 	return FString(FUTF8ToTCHAR(S.c_str(), static_cast<int32>(S.size())));
+}
+
+// 등번호 글자 ("0", "02" 도). 미배정이면 빈 글
+inline FString KbuUniform(int32 Number)
+{
+	return KbuToFString(kbu::domain::UniformText(Number));
 }
 
 inline std::string KbuToUtf8(const FString& S)

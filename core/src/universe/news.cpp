@@ -1,3 +1,4 @@
+#include "kbu/domain/uniform.hpp"
 #include "kbu/universe/news.hpp"
 
 #include <yyjson.h>
@@ -950,7 +951,7 @@ void NewsDesk::AddDeals(const Universe& u, const std::vector<Transaction>& txns,
             break;
         }
         case TxnType::RetireNumber:
-            one(t, NewsKind::Deal, 3, club(t.team) + ", " + name(t.player) + "의 " + std::to_string(t.value) + "번 영구결번");
+            one(t, NewsKind::Deal, 3, club(t.team) + ", " + name(t.player) + "의 " + domain::UniformText(t.value) + "번 영구결번");
             break;
         case TxnType::HallOfFame:
             one(t, NewsKind::Award, 3, name(t.player) + ", 명예의 전당 헌액");

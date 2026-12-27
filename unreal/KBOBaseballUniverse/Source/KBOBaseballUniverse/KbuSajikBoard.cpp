@@ -193,7 +193,7 @@ struct FScreen
 			Slot = T.Order[Team][I] == Id ? I : Slot;
 		}
 		const int32 No = BackNumber(Pack->GetPlayer(Id).sourceId);
-		Text(522, 420, No >= 0 ? FString::FromInt(No) : FString(), 66, 0xF4304A, ESide::Left, 200, 0.92f, 2, 0.24f);
+		Text(522, 420, KbuUniform(No), 66, 0xF4304A, ESide::Left, 200, 0.92f, 2, 0.24f);
 		Text(520, 502, Name(Id), 64, 0xFFFFFF, ESide::Left, 300, 0.90f, 2);
 		if (Slot != INDEX_NONE)
 		{

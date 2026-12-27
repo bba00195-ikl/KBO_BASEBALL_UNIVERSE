@@ -1,4 +1,5 @@
 #include "kbu/data/pack.hpp"
+#include "kbu/domain/uniform.hpp"
 
 #include <yyjson.h>
 
@@ -521,7 +522,12 @@ bool ParsePlayers(Ctx& ctx, yyjson_val* root, LoadedPack& pack)
                 !GetInt(ctx, c, "serviceDays", cpath, career.serviceDays, 0, 20000)) {
                 return false;
             }
-            if (yyjson_obj_get(c, "uniformNumber") != nullptr &&
+            if (yyjson_val* u = yyjson_obj_get(c, "uniformNumber"); yyjson_is_str(u)) { // "0", "02"
+                career.uniformNumber = domain::ParseUniform(yyjson_get_str(u));
+                if (career.uniformNumber < 0) {
+                    return ctx.Fail(cpath + ".uniformNumber", "등번호를 읽을 수 없음");
+                }
+            } else if (u != nullptr &&
                 !GetInt(ctx, c, "uniformNumber", cpath, career.uniformNumber, 0, 199)) { // KBO 육성선수는 100번대
                 return false;
             }

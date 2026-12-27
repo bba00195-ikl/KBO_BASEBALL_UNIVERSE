@@ -866,7 +866,7 @@ void AKbuDirector::SetNumber(int32 I, kbu::PlayerId Player)
 	{
 		Number = Club->World().GetPerson(Player).uniform;
 	}
-	NumberTexts[I]->SetText(FText::FromString(Number > 0 ? FString::FromInt(Number) : FString()));
+	NumberTexts[I]->SetText(FText::FromString(KbuUniform(Number)));
 	NameTexts[I]->SetText(FText::FromString(KbuToFString(P.nameKo)));
 	Labels[I]->RequestRedraw();
 	if (Gloves.IsValidIndex(I)) // 글러브는 던지지 않는 손에

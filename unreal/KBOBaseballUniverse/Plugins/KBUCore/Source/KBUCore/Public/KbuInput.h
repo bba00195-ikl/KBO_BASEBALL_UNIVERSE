@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KbuMatch.h"
+#include "KbuPinpoint.h"
 
 // 직접 플레이 입력 (docs/20 §3.10, 6단계 18 §4 와 같은 조작 방식·키 배치).
 // 키 이름이 아니라 자리(단추)로 받아 키보드·게임패드를 함께 쓴다. 화면과 분리돼 있어 자동 시험할 수 있다.
@@ -104,7 +105,6 @@ struct FKbuPrompt
 	double ZoneHalfWidth = 0.0;
 	double ZoneBottom = 0.0;
 	double ZoneTop = 0.0;
-	double Ring = -1.0;  // 핀포인트 조준 원 반지름 cm (음수 = 없음)
 	double Meter = -1.0; // 0~1 (음수 = 없음)
 	double MeterPower = -1.0;
 	double Sweet = 0.0; // 초록 칸 가운데와 반폭
@@ -120,8 +120,10 @@ public:
 
 	void Tick(double RealSec); // 경기 Tick 뒤에 부른다
 	void Press(EKbuButton Button);
-	void SetCursor(const FVector2D& PlateCm) { Cursor = PlateCm; }
-	bool WantsPick() const; // 던지기 전 구종을 아직 안 골랐다 (패드 아래 버튼은 이때 1번 구종, 고른 뒤엔 시작)
+	void SetCursor(const FVector2D& PlateCm) { Cursor = Pin.Busy() ? Cursor : PlateCm; }
+	void SetStick(const FVector2D& Unit, bool bFromMound) { Stick = Unit; bBehindArm = bFromMound; } // 핀포인트: 그리는 손의 자리(반지름 1). 투수 뒤에서 보면 좌우가 반대다
+	const FKbuPinpoint& Pinpoint() const { return Pin; }
+	bool WantsPick() const; // 던지기 전 구종을 아직 안 골랐다 (패드 아래 버튼은 이때 1번 구종, 고른 뒤엔 시작). 핀포인트는 그리기 전까지 늘 고를 수 있다
 	static EKbuButton PitchButton(int32 ArsenalIndex); // 주 구종부터 S D A W Z X C
 	void Choose(int32 Option); // 목록에서 바로 고르기 (마우스)
 
@@ -160,6 +162,7 @@ private:
 	void PressPitch(EKbuButton Button);
 	void PressSwing(EKbuButton Button);
 	void SubmitPitch(double Quality);
+	void OpenPin();
 	void SubmitSwing(kbu::match::SwingChoice Choice, double TimingMs);
 	void Answered(bool bOk);
 	bool SwingOpen() const; // 이 요청의 공이 화면에 나왔다
@@ -187,6 +190,9 @@ private:
 	EMeter Meter = EMeter::Idle;
 	double MeterTime = 0.0;
 	double Power = 0.0;
+	FKbuPinpoint Pin;
+	FVector2D Stick = FVector2D::ZeroVector;
+	bool bBehindArm = true;
 	int32 SwingType = 0;
 	int32 ZoneGuess = 1;
 	bool bSwingDone = false;

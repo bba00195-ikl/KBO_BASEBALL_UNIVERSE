@@ -190,9 +190,5 @@ void AKbuHud::DrawHUD()
 		{
 			Ring(P.AiTarget, 2.5, FLinearColor(0.4f, 0.75f, 1.0f, 0.8f), 1.5f * U); // 포수(AI) 사인
 		}
-		if (P.Ring >= 0.0)
-		{
-			Ring(P.Target, P.Ring, FLinearColor(0.3f, 1.0f, 0.4f), 3.0f * U);
-		}
 	}
 }

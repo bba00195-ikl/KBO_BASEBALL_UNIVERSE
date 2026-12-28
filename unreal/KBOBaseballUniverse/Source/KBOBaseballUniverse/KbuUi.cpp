@@ -147,6 +147,134 @@ const FSlateBrush* Circle(float D) // 지름 D 의 진짜 동그라미
 	return B.Get();
 }
 
+// 구종 단추의 키 글자: 시안처럼 아주 굵고 기울어진 글씨
+FSlateFontInfo KeyFont(int32 Size)
+{
+	static const TSharedPtr<const FCompositeFont> Heavy = []() -> TSharedPtr<const FCompositeFont>
+	{
+		const FString Path = FPlatformMisc::GetEnvironmentVariable(TEXT("WINDIR")) / TEXT("Fonts/seguibli.ttf");
+		return FPaths::FileExists(Path) ? MakeShared<FStandaloneCompositeFont>(NAME_None, Path, EFontHinting::None, EFontLoadingPolicy::LazyLoad) : TSharedPtr<FStandaloneCompositeFont>();
+	}();
+	return Heavy ? FSlateFontInfo(Heavy, Size) : FCoreStyle::GetDefaultFontStyle("BoldItalic", Size);
+}
+
+// 구종 단추 (시안): 검은 속, 번쩍이는 색 고리와 빛 번짐, 왼쪽 위의 하이라이트. 고르면 바깥에 노란 고리가 하나 더
+constexpr float KbuOrbSize = 112.0f; // 번짐까지 넣은 그림 크기. 고리 지름은 64, 노란 고리는 84
+const FSlateBrush* Orb(uint32 Rgb, bool bOn)
+{
+	static TMap<uint32, TUniquePtr<FSlateBrush>> Brushes;
+	TUniquePtr<FSlateBrush>& B = Brushes.FindOrAdd(Rgb | (bOn ? 1u << 24 : 0u));
+	if (B)
+	{
+		return B.Get();
+	}
+	B = MakeUnique<FSlateBrush>();
+	constexpr int32 Px = static_cast<int32>(KbuOrbSize) * 2;
+	FImage Out;
+	Out.Init(Px, Px, ERawImageFormat::BGRA8, EGammaSpace::sRGB);
+	auto Rgb3 = [](uint32 C) { return FVector3f((C >> 16) & 255, (C >> 8) & 255, C & 255) / 255.0f; };
+	for (int32 Y = 0; Y < Px; ++Y)
+	{
+		for (int32 X = 0; X < Px; ++X)
+		{
+			const FVector2f P((X + 0.5f - Px * 0.5f) * 0.5f, (Y + 0.5f - Px * 0.5f) * 0.5f);
+			const float D = P.Size();
+			FVector3f Color(0.0f);
+			float Alpha = 0.0f;
+			auto Over = [&Color, &Alpha](const FVector3f& C, float A)
+			{
+				const float Sum = A + Alpha * (1.0f - A);
+				Color = Sum > 0.0f ? (C * A + Color * Alpha * (1.0f - A)) / Sum : C;
+				Alpha = Sum;
+			};
+			auto Band = [D](float In, float To) { return FMath::Clamp((D - In) * 2.0f + 0.5f, 0.0f, 1.0f) * FMath::Clamp((To - D) * 2.0f + 0.5f, 0.0f, 1.0f); };
+			// 왼쪽 위에서 가장 밝고 멀어질수록 사라진다
+			const float Turn = D > 0.01f ? FMath::Acos(FMath::Clamp((P.X * -0.62f + P.Y * -0.785f) / D, -1.0f, 1.0f)) : PI;
+			auto Tube = [&](const FVector3f& C, float In, float To)
+			{
+				const float Mid = (In + To) * 0.5f;
+				const float Up = -P.Y / To; // 위 1, 아래 -1
+				const FVector3f Lit = Up > 0.0f ? FMath::Lerp(C, FVector3f(1.0f), 0.12f * Up) : C * (1.0f + 0.14f * Up);
+				Over(Lit, Band(In, To));
+				Over(FVector3f(1.0f), Band(In, To) * 0.95f * FMath::Exp(-FMath::Square(Turn / 0.62f)) * FMath::Exp(-FMath::Square((D - Mid - 0.7f) / 1.5f)));
+			};
+			const FVector3f Main = Rgb3(Rgb);
+			const FVector3f Yellow = Rgb3(0xFFEA00);
+			const float Edge = bOn ? 42.0f : 32.0f;
+			if (D > Edge - 1.0f)
+			{
+				Over(bOn ? Yellow : Main, 0.62f * FMath::Exp(-FMath::Square((D - Edge + 1.0f) / 6.0f)) + 0.0f);
+			}
+			Over(FVector3f(0.012f, 0.014f, 0.022f), 0.96f * Band(-9.0f, Edge - 1.0f));
+			if (bOn)
+			{
+				Tube(Yellow, 37.0f, 42.0f);
+			}
+			Tube(Main, 27.2f, 32.0f);
+			Over(Main, D < 27.2f ? 0.34f * FMath::Exp(-(27.2f - D) / 2.6f) : 0.0f);
+			auto Byte = [](float V) { return static_cast<uint8>(FMath::RoundToInt(FMath::Clamp(V, 0.0f, 1.0f) * 255.0f)); };
+			Out.AsBGRA8()[Y * Px + X] = FColor(Byte(Color.X), Byte(Color.Y), Byte(Color.Z), D > KbuOrbSize * 0.5f - 0.5f ? 0 : Byte(Alpha));
+		}
+	}
+	if (UTexture2D* Made = FImageUtils::CreateTexture2DFromImage(Out))
+	{
+		Made->AddToRoot();
+		B->SetResourceObject(Made);
+		B->ImageSize = FVector2D(KbuOrbSize, KbuOrbSize);
+		B->DrawAs = ESlateBrushDrawType::Image;
+	}
+	return B.Get();
+}
+
+// PS 단추의 도형 △ □ ○ ×
+class SKbuPadSign : public SLeafWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SKbuPadSign) {}
+		SLATE_ARGUMENT(FString, Sign)
+	SLATE_END_ARGS()
+	void Construct(const FArguments& In) { Sign = In._Sign; }
+	virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(34, 34); }
+	virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+	{
+		const FVector2f Mid = FVector2f(Geo.GetLocalSize()) * 0.5f;
+		auto Path = [&](TArray<FVector2f> Points)
+		{
+			for (FVector2f& P : Points)
+			{
+				P += Mid;
+			}
+			FSlateDrawElement::MakeLines(Out, Layer, Geo.ToPaintGeometry(), Points, ESlateDrawEffect::None, FLinearColor::White, true, 3.6f);
+		};
+		if (Sign == TEXT("△"))
+		{
+			Path({{-1, -13}, {14.5f, 11.5f}, {-14.5f, 11.5f}, {1, -13}});
+		}
+		else if (Sign == TEXT("□"))
+		{
+			Path({{-12, -12}, {12, -12}, {12, 12}, {-12, 12}, {-12, -13.5f}});
+		}
+		else if (Sign == TEXT("×"))
+		{
+			Path({{-11.5f, -11.5f}, {11.5f, 11.5f}});
+			Path({{11.5f, -11.5f}, {-11.5f, 11.5f}});
+		}
+		else
+		{
+			TArray<FVector2f> Round_;
+			for (int32 I = 0; I <= 42; ++I) // 두 칸 겹쳐 이음매를 없앤다
+			{
+				Round_.Add(FVector2f(FMath::Cos(I * PI / 20.0f), FMath::Sin(I * PI / 20.0f)) * 13.5f);
+			}
+			Path(Round_);
+		}
+		return Layer;
+	}
+
+private:
+	FString Sign;
+};
+
 // 왼쪽 메뉴 뒤의 밝은 막: 왼쪽은 거의 불투명하고 가운데로 가며 사라진다
 const FSlateBrush* Fade()
 {
@@ -2138,7 +2266,7 @@ TSharedRef<SWidget> SKbuUi::Settings(int32 Kind)
 		Add(TEXT("화면 지연 보정"), TEXT("텔레비전이나 원격 화면은 그림이 조금 늦게 나옵니다. 정확히 눌러도 늦다고 나오면 값을 올리세요."), {TEXT("없음"), TEXT("30ms"), TEXT("60ms"), TEXT("90ms"), TEXT("120ms")}, {}, Delay, [S, Delays](int32 I) { S->LatencyMs = Delays[I]; S->SettingsChanged(); });
 		return Box;
 	}
-	Add(TEXT("투구 방식"), TEXT("공을 던질 때 정확도를 정하는 방법입니다."), {TEXT("미터 2단계"), TEXT("미터 3단계"), TEXT("핀포인트"), TEXT("클래식")}, {TEXT("초록 칸에서 한 번 멈춥니다. 처음이라면 이것이 쉽습니다"), TEXT("힘과 정확도를 따로 멈춥니다"), TEXT("조준 원이 가장 작을 때 멈춥니다"), TEXT("구종만 고르면 바로 던집니다")}, S->PitchKind, [S](int32 I) { S->PitchKind = I; S->SettingsChanged(); });
+	Add(TEXT("투구 방식"), TEXT("공을 던질 때 정확도를 정하는 방법입니다."), {TEXT("미터 2단계"), TEXT("미터 3단계"), TEXT("핀포인트"), TEXT("클래식")}, {TEXT("초록 칸에서 한 번 멈춥니다. 처음이라면 이것이 쉽습니다"), TEXT("힘과 정확도를 따로 멈춥니다"), TEXT("구종마다 다른 모양을 따라 그리고 아래로 당겨 던집니다"), TEXT("구종만 고르면 바로 던집니다")}, S->PitchKind, [S](int32 I) { S->PitchKind = I; S->SettingsChanged(); });
 	Add(TEXT("타격 방식"), TEXT("방망이를 휘두르는 방법입니다."), {TEXT("타이밍만"), TEXT("커서 타격"), TEXT("존 타격")}, {TEXT("공이 홈에 올 때 맞춰 누르면 됩니다"), TEXT("공을 따라가며 파워, 일반, 컨택 가운데 골라 칩니다"), TEXT("노릴 칸을 미리 정하고 타이밍을 맞춥니다")}, S->BatKind, [S](int32 I) { S->BatKind = I; S->SettingsChanged(); });
 	Add(TEXT("타격 때 공 속도"), TEXT("내가 칠 때만 공이 느리게 옵니다. 결과에는 영향이 없습니다."), {TEXT("실제 속도"), TEXT("1.5배 느리게"), TEXT("2배 느리게")}, {}, S->SlowIndex, [S](int32 I) { S->SlowIndex = I; S->SettingsChanged(); });
 	if (S->Screen() != EKbuScreen::Practice)
@@ -2468,7 +2596,7 @@ TSharedRef<SWidget> SKbuUi::PracticeCard()
 				(K.Swings > 0 ? FString::Printf(TEXT("타이밍이 평균 %.0fms 어긋남%s"), K.OffMs / K.Swings, Lean < -8.0 ? TEXT(" (빠른 편)") : Lean > 8.0 ? TEXT(" (늦은 편)") : TEXT("")) : FString(TEXT("공이 홈에 닿는 순간에 맞춰 치세요")));
 		}
 		return S->PitchKind == 3 ? FString(TEXT("클래식은 미터가 없습니다"))
-			: K.Pitches > 0 ? FString::Printf(TEXT("미터 정확도 평균 %.0f%%   직전 %.0f%%"), 100.0 * K.Quality / K.Pitches, 100.0 * K.LastQuality) : FString(TEXT("초록 칸(또는 가장 작은 원)에서 멈추세요"));
+			: K.Pitches > 0 ? FString::Printf(TEXT("투구 정확도 평균 %.0f%%   직전 %.0f%%"), 100.0 * K.Quality / K.Pitches, 100.0 * K.LastQuality) : S->PitchKind == 2 ? FString(TEXT("모양을 따라 그린 뒤 고리가 맞을 때 아래로 당기세요")) : FString(TEXT("초록 칸에서 멈추세요"));
 	};
 	TSharedRef<SVerticalBox> Box = SNew(SVerticalBox);
 	Box->AddSlot().AutoHeight()[Text(bBat ? TEXT("타격 연습") : TEXT("투구 연습"), 14, KbuGold, true)];
@@ -6666,8 +6794,8 @@ TSharedRef<SWidget> SKbuUi::Help()
 	}
 	else if (S->PitchKind == 2)
 	{
-		Pitch.Add({TEXT("조준 원 시작"), TEXT("스페이스"), TEXT("A")});
-		Pitch.Add({TEXT("원이 가장 작을 때 멈추기"), TEXT("스페이스"), TEXT("A")});
+		Pitch.Add({TEXT("모양 따라 그리기"), TEXT("왼쪽 버튼을 누른 채 마우스로 그리기"), TEXT("오른쪽 스틱")});
+		Pitch.Add({TEXT("던지기 (아래 고리가 맞을 때)"), TEXT("누른 채 아래로 당기기"), TEXT("오른쪽 스틱을 아래로")});
 	}
 	Pitch.Add({TEXT("전력 투구"), TEXT("F"), TEXT("왼쪽 스틱 누르기")});
 	Pitch.Add({TEXT("AI 추천 투구"), TEXT("R"), TEXT("오른쪽 스틱 누르기")});
@@ -7930,7 +8058,7 @@ void SKbuUi::RunClicks()
 		{
 			Session->Hurry();
 		}
-		else if (Session->Input() && Session->Input()->Prompt().Meter >= 0.0)
+		else if (Session->Input() && (Session->Input()->Prompt().Meter >= 0.0 || Session->Input()->Pinpoint().Phase() != EKbuPin::Off))
 		{
 			Next();
 		}
@@ -8291,6 +8419,197 @@ public:
 
 private:
 	TFunction<std::optional<kbu::match::PitchCall>()> Ask;
+};
+
+// 핀포인트 투구의 둥근 판 (MLB The Show 26): 따라 그릴 모양, 시범, 줄어드는 고리, 지나온 길, 결과 세 줄
+class SKbuPinBoard : public SLeafWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SKbuPinBoard) {}
+	SLATE_END_ARGS()
+	void Construct(const FArguments&, UKbuSession* In)
+	{
+		Session = In;
+		ForceVolatile(true);
+		SetVisibility(EVisibility::HitTestInvisible);
+	}
+	virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(700, 236); }
+	virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+	{
+		const UKbuSession* S = Session.Get();
+		const auto Hands = S && !S->Replaying() ? S->Input() : nullptr;
+		if (!Hands || Hands->Pinpoint().Phase() == EKbuPin::Off)
+		{
+			return Layer;
+		}
+		const FKbuPinpoint& Pin = Hands->Pinpoint();
+		const EKbuPin Now = Pin.Phase();
+		constexpr float R = 86.0f;
+		const FVector2f Mid(Geo.GetLocalSize().X * 0.5f, 108.0f);
+		const float Alpha = Now == EKbuPin::Result ? FMath::Clamp(static_cast<float>(FKbuPinpoint::ResultSec - Pin.ResultClock()) / 0.3f, 0.0f, 1.0f) : 1.0f;
+		const FLinearColor Cyan = Hex(0x35E0E6);
+		const FLinearColor Marks[] = {Hex(0x35C94A), Hex(0xF2C318), Hex(0xE23B30)};
+		auto Tint = [Alpha](FLinearColor C, float A = 1.0f) { C.A *= A * Alpha; return C; };
+		auto Spot = [&](const FVector2f& P) { return Mid + FVector2f(P.X, -P.Y) * R; };
+		auto Disc = [&](int32 Up, const FVector2f& At, float D, const FLinearColor& C)
+		{
+			FSlateDrawElement::MakeBox(Out, Layer + Up, Geo.ToPaintGeometry(FVector2f(D), FSlateLayoutTransform(At - FVector2f(D * 0.5f))), Circle(D), ESlateDrawEffect::None, C);
+		};
+		auto Path = [&](int32 Up, const TArray<FVector2f>& Points, const FLinearColor& C, float Thick)
+		{
+			if (Points.Num() > 1)
+			{
+				FSlateDrawElement::MakeLines(Out, Layer + Up, Geo.ToPaintGeometry(), Points, ESlateDrawEffect::None, C, true, Thick);
+			}
+		};
+		auto Arc = [&](int32 Up, const FVector2f& At, float Radius, float From, float To, const FLinearColor& C, float Thick)
+		{
+			TArray<FVector2f> Points;
+			const int32 Steps = FMath::Max(6, FMath::CeilToInt(Radius * FMath::Abs(To - From) / 230.0f));
+			for (int32 I = 0; I <= Steps; ++I)
+			{
+				const float A = FMath::DegreesToRadians(FMath::Lerp(From, To, static_cast<float>(I) / Steps));
+				Points.Add(At + FVector2f(FMath::Sin(A), -FMath::Cos(A)) * Radius);
+			}
+			Path(Up, Points, C, Thick);
+		};
+		// 판
+		Disc(0, Mid, R * 2.0f + 10.0f, Tint(Hex(0x0A1017, 0.66f)));
+		Arc(1, Mid, R + 4.0f, 0, 360, Tint(Hex(0x9AA3AC, 0.85f)), 1.6f);
+		Arc(1, Mid, R, 0, 360, Tint(Hex(0x6E7780, 0.55f)), 2.0f);
+		TArray<FVector2f> Line;
+		for (const FVector2f& P : Pin.Shape())
+		{
+			Line.Add(Spot(P));
+		}
+		Path(2, Line, Tint(Hex(0xA9B0B7, 0.80f)), 5.0f);
+		// 시범: 흰 점과 청록 꼬리
+		if (Now == EKbuPin::Demo)
+		{
+			TArray<FVector2f> Tail;
+			for (int32 I = 0; I <= 14; ++I)
+			{
+				Tail.Add(Spot(FVector2f(Pin.Demo(I * 0.025))));
+			}
+			Path(3, Tail, Tint(Cyan), 5.0f);
+			Disc(7, Tail[0], 13.0f, Tint(FLinearColor::White));
+		}
+		// 지나온 길: 알맞으면 초록, 벗어나거나 빠르고 느리면 노랑, 크게 벗어나면 빨강
+		const auto& Trail = Pin.Trail();
+		for (int32 I = 1, Start = 0; I <= Trail.Num(); ++I)
+		{
+			if (I == Trail.Num() || Trail[I].Grade != Trail[Start].Grade)
+			{
+				TArray<FVector2f> Part;
+				for (int32 K = FMath::Max(0, Start - 1); K < I; ++K)
+				{
+					Part.Add(Spot(Trail[K].At));
+				}
+				Path(4, Part, Tint(Marks[Trail[Start].Grade]), 5.0f);
+				Start = I;
+			}
+		}
+		// 위아래의 작은 고리와 놓을 방향
+		const FVector2f Top = Spot(FVector2f(0, 1));
+		const FVector2f Low = Spot(FVector2f(Pin.ReleaseAt()));
+		Arc(5, Top, 7.0f, 0, 360, Tint(Cyan), 2.4f);
+		Arc(5, Low, 7.0f, 0, 360, Tint(Cyan), 2.4f);
+		const FVector2f Way = (Low - Mid).GetSafeNormal();
+		const FVector2f Across(-Way.Y, Way.X);
+		for (int32 I = 0; I <= 9; ++I) // 놓을 자리를 가리키는 세모
+		{
+			const FVector2f At = Low + Way * (12.0f + I);
+			Path(5, {At - Across * (0.4f + I * 0.55f), At + Across * (0.4f + I * 0.55f)}, Tint(FLinearColor::White), 1.6f);
+		}
+		// 네 토막 고리가 작은 고리까지 줄어드는 것이 알맞은 때다
+		auto Shrink = [&](const FVector2f& At, double Left)
+		{
+			if (Left >= 0.0)
+			{
+				const float Wide = 9.5f + 27.0f * static_cast<float>(Left);
+				for (int32 I = 0; I < 4; ++I)
+				{
+					Arc(6, At, Wide, I * 90.0f + 14.0f, I * 90.0f + 76.0f, Tint(Cyan), 4.2f);
+				}
+			}
+		};
+		Shrink(Top, Pin.TopRing());
+		Shrink(Low, Pin.BottomRing());
+		if (Now == EKbuPin::Trace || Now == EKbuPin::Hold)
+		{
+			Disc(7, Spot(FVector2f(Pin.Stick())), 13.0f, Tint(FLinearColor::White));
+		}
+		if (Now != EKbuPin::Result)
+		{
+			return Layer + 7;
+		}
+
+		// 결과: 당긴 선과 세 줄
+		const FKbuPinScore& Score = Pin.Score();
+		const FLinearColor Blue = Hex(0x2F9BFF);
+		TArray<FVector2f> Pulled = {Top};
+		for (const FVector2f& P : Pin.Flick())
+		{
+			Pulled.Add(Spot(P));
+		}
+		const int32 Worst = FMath::Max(Score.Grades[1], Score.Grades[2]);
+		Path(6, Pulled, Tint(Worst == 0 ? Blue : Worst == 1 ? Marks[0] : Marks[1]), 5.0f);
+		const TSharedRef<FSlateFontMeasure> Ruler = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+		auto Write = [&](int32 Up, const FString& Words, const FSlateFontInfo& Face, const FVector2f& At, const FLinearColor& C)
+		{
+			FSlateDrawElement::MakeText(Out, Layer + Up, Geo.ToPaintGeometry(FVector2f(Geo.GetLocalSize()), FSlateLayoutTransform(At)), Words, Face, ESlateDrawEffect::None, C);
+		};
+		const float X = Mid.X + R + 26.0f;
+		if (Score.bPerfect)
+		{
+			const FSlateFontInfo Big = FCoreStyle::GetDefaultFontStyle("BoldItalic", 25);
+			Write(8, TEXT("PERFECT!"), Big, FVector2f(X + 2, 12), Tint(FLinearColor(0, 0, 0, 0.7f)));
+			Write(9, TEXT("PERFECT!"), Big, FVector2f(X, 10), Tint(FLinearColor::White));
+			FSlateDrawElement::MakeBox(Out, Layer + 8, Geo.ToPaintGeometry(FVector2f(212, 2), FSlateLayoutTransform(FVector2f(X, 51)))
+				, White(), ESlateDrawEffect::None, Tint(FLinearColor(1, 1, 1, 0.9f)));
+		}
+		const TCHAR* Paces[] = {TEXT("너무 빠름"), TEXT("정확도"), TEXT("너무 느림")};
+		const int32 Turned = FMath::RoundToInt(FMath::Abs(Score.AngleDeg));
+		const TTuple<FString, FString> Rows[3] = {
+			{FString::Printf(TEXT("%.0f%%"), Score.Accuracy * 100.0), Paces[Score.Pace + 1]},
+			{FString::Printf(TEXT("%.2f초"), FMath::Abs(Score.LateSec)), FMath::Abs(Score.LateSec) < 0.005 ? TEXT("딱 맞음") : Score.LateSec < 0.0 ? TEXT("이름") : TEXT("늦음")},
+			{FString::Printf(TEXT("%d°"), Turned), Turned == 0 ? TEXT("한가운데") : Score.AngleDeg < 0.0 ? TEXT("왼쪽") : TEXT("오른쪽")}};
+		static const FSlateRoundedBoxBrush Pill(FLinearColor::White, 15.0f);
+		for (int32 I = 0; I < 3; ++I)
+		{
+			const FVector2f At(X, 62.0f + I * 38.0f);
+			const FLinearColor Edge = Marks[Score.Grades[I]];
+			const FSlateFontInfo Thick = Font(14, true);
+			const FSlateFontInfo Thin = Font(14, false);
+			const float First = Ruler->Measure(Rows[I].Get<0>(), Thick).X;
+			const float Wide = 40.0f + First + 7.0f + Ruler->Measure(Rows[I].Get<1>(), Thin).X + 16.0f;
+			FSlateDrawElement::MakeBox(Out, Layer + 7, Geo.ToPaintGeometry(FVector2f(Wide, 30), FSlateLayoutTransform(At)), &Pill, ESlateDrawEffect::None, Tint(Edge));
+			FSlateDrawElement::MakeBox(Out, Layer + 8, Geo.ToPaintGeometry(FVector2f(Wide - 4, 26), FSlateLayoutTransform(At + FVector2f(2, 2))), &Pill, ESlateDrawEffect::None, Tint(Hex(0x0D1B30)));
+			// 그림: 과녁, 시계, 네 방향
+			const FVector2f Icon = At + FVector2f(19, 15);
+			const FLinearColor Ink = Tint(FLinearColor::White);
+			Arc(9, Icon, 7.5f, 0, 360, Ink, 1.5f);
+			if (I == 0)
+			{
+				Arc(9, Icon, 3.0f, 0, 360, Ink, 1.5f);
+			}
+			else if (I == 1)
+			{
+				Path(9, {Icon + FVector2f(0, -5), Icon, Icon + FVector2f(3.5f, 0)}, Ink, 1.5f);
+			}
+			else
+			{
+				Path(9, {Icon - FVector2f(7.5f, 0), Icon + FVector2f(7.5f, 0)}, Ink, 1.5f);
+				Path(9, {Icon - FVector2f(0, 7.5f), Icon + FVector2f(0, 7.5f)}, Ink, 1.5f);
+			}
+			Write(9, Rows[I].Get<0>(), Thick, At + FVector2f(36, 4), Ink);
+			Write(9, Rows[I].Get<1>(), Thin, At + FVector2f(36 + First + 7, 4), Ink);
+		}
+		return Layer + 9;
+	}
+
+private:
+	TWeakObjectPtr<UKbuSession> Session;
 };
 
 // 중계 화면의 투구 위치판: 이번 타석에 던진 공이 홈플레이트를 지난 자리와 순서. 판정이 나온 공만 찍는다
@@ -9385,6 +9704,8 @@ TSharedRef<SWidget> SKbuUi::Game()
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(40, 34)[Corner]
 		// 오른쪽 아래 투구 위치판. 작전을 고르는 목록이 열리면 겹치지 않게 숨긴다
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(40, 30)[SNew(SBox).Visibility_Lambda([Prompt] { return Prompt().Options.IsEmpty() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })[PitchMap()]]
+		// 핀포인트 판: 더쇼처럼 위 가운데
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0, 26, 0, 0)[SNew(SKbuPinBoard, S)]
 		// 구종 단추: 더쇼 25 처럼 존 왼쪽 옆에 동그라미로 모은다
 		// 투수 뒤 시점이면 더쇼처럼 포수 오른쪽 옆에, 홈 뒤 시점이면 존 왼쪽 옆에
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(TAttribute<FMargin>::CreateLambda([S]
@@ -9393,11 +9714,11 @@ TSharedRef<SWidget> SKbuUi::Game()
 			const bool bBehindArm = Pc && Pc->PlayerCameraManager && Pc->PlayerCameraManager->GetCameraLocation().X > 1000.0;
 			return bBehindArm ? FMargin(620, 0, 0, 40) : FMargin(0, 150, 470, 0);
 		}))[SNew(SBox).Visibility_Lambda([Prompt] { return Prompt().Types.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; }).WidthOverride(KbuPadW).HeightOverride(KbuPadH)[SNew(SOverlay)
-			// 시안 4: "체력 92%" 글이 W 위에서 끝나고 바로 오른쪽에 둥근 초록 막대
+			// 시안: "체력 92%" 글이 W 위에서 끝나고 바로 오른쪽에 둥근 초록 막대
 			+ SOverlay::Slot()[SNew(SConstraintCanvas)
-				+ SConstraintCanvas::Slot().Anchors(FAnchors(0, 0)).Alignment(FVector2D(1, 0.5)).AutoSize(true).Offset(FMargin(KbuPadX - 6, KbuPadY - 62, 0, 0))
-					[Glow(Live([Prompt] { return FString::Printf(TEXT("체력 %.0f%%"), 100.0 * (1.0 - FMath::Max(Prompt().Fatigue, 0.0))); }, 18, FLinearColor::White, true))]
-				+ SConstraintCanvas::Slot().Anchors(FAnchors(0, 0)).Alignment(FVector2D(0, 0.5)).AutoSize(true).Offset(FMargin(KbuPadX + 4, KbuPadY - 62, 0, 0))
+				+ SConstraintCanvas::Slot().Anchors(FAnchors(0, 0)).Alignment(FVector2D(1, 0.5)).AutoSize(true).Offset(FMargin(KbuPadX - 6, KbuPadY - 75, 0, 0))
+					[Glow(Live([Prompt] { return FString::Printf(TEXT("체력 %.0f%%"), 100.0 * (1.0 - FMath::Max(Prompt().Fatigue, 0.0))); }, 16, FLinearColor::White, true))]
+				+ SConstraintCanvas::Slot().Anchors(FAnchors(0, 0)).Alignment(FVector2D(0, 0.5)).AutoSize(true).Offset(FMargin(KbuPadX + 4, KbuPadY - 75, 0, 0))
 					[SNew(SBox).WidthOverride(192).HeightOverride(14)[SNew(SBorder).BorderImage(Circle(14)).BorderBackgroundColor(FLinearColor(1, 1, 1, 0.55f)).Padding(1.5f)
 						[SNew(SBorder).BorderImage(Circle(11)).BorderBackgroundColor(FLinearColor(0, 0, 0, 0.6f)).Padding(0).HAlign(HAlign_Left)
 							[SNew(SBox).WidthOverride_Lambda([Prompt] { return FOptionalSize(189.0f * FMath::Clamp(1.0f - static_cast<float>(FMath::Max(Prompt().Fatigue, 0.0)), 0.0f, 1.0f)); })
@@ -9531,9 +9852,9 @@ FString SKbuUi::KeyName(const FString& Key) const
 	const int32 Kind = Session->PadLook > 0 ? Session->PadLook - 1 : bPad ? 0 : 3;
 	static const TMap<FString, TArray<FString>> Pads = {{TEXT("스페이스"), {TEXT("A"), TEXT("×"), TEXT("B")}}, {TEXT("W"), {TEXT("Y"), TEXT("△"), TEXT("X")}}, {TEXT("A"), {TEXT("X"), TEXT("□"), TEXT("Y")}}, {TEXT("S"), {TEXT("A"), TEXT("×"), TEXT("B")}},
 		{TEXT("D"), {TEXT("B"), TEXT("○"), TEXT("A")}}, {TEXT("Z"), {TEXT("RB"), TEXT("R1"), TEXT("R")}}, {TEXT("X"), {TEXT("LB"), TEXT("L1"), TEXT("L")}}, {TEXT("C"), {TEXT("RT"), TEXT("R2"), TEXT("ZR")}},
-		{TEXT("F"), {TEXT("L3"), TEXT("L3"), TEXT("L3")}}, {TEXT("R"), {TEXT("R3"), TEXT("R3"), TEXT("R3")}}, {TEXT("방향키"), {TEXT("십자"), TEXT("십자"), TEXT("십자")}}, {TEXT("Enter"), {TEXT("A"), TEXT("×"), TEXT("B")}}, {TEXT("Tab"), {TEXT("View"), TEXT("Create"), TEXT("-")}}};
+		{TEXT("그리기"), {TEXT("오른쪽 스틱"), TEXT("오른쪽 스틱"), TEXT("오른쪽 스틱")}}, {TEXT("F"), {TEXT("L3"), TEXT("L3"), TEXT("L3")}}, {TEXT("R"), {TEXT("R3"), TEXT("R3"), TEXT("R3")}}, {TEXT("방향키"), {TEXT("십자"), TEXT("십자"), TEXT("십자")}}, {TEXT("Enter"), {TEXT("A"), TEXT("×"), TEXT("B")}}, {TEXT("Tab"), {TEXT("View"), TEXT("Create"), TEXT("-")}}};
 	const auto* Row = Kind < 3 ? Pads.Find(Key) : nullptr;
-	return Row ? (*Row)[Kind] : Key;
+	return Row ? (*Row)[Kind] : Key == TEXT("그리기") ? FString(TEXT("마우스 누른 채")) : Key;
 }
 
 TSharedRef<SWidget> SKbuUi::KeyLine(const FString& Line) const
@@ -9578,50 +9899,45 @@ void SKbuUi::UpdateOptions()
 			KeyBox->AddSlot().AutoHeight().HAlign(HAlign_Left).Padding(0, 5, 0, 0)[KeyLine(L)];
 		}
 	}
-	if (PitchBox && P.Types != ShownTypes)
+	static int32 ShownPad = -1; // 키보드와 패드를 오가면 단추 글자도 바꾼다
+	const int32 PadNow = Session->PadLook > 0 ? Session->PadLook : bPad ? 1 : 4;
+	if (PitchBox && (P.Types != ShownTypes || PadNow != ShownPad))
 	{
+		ShownPad = PadNow;
 		ShownTypes = P.Types;
 		PitchBox->ClearChildren();
-		// 시안 4 그대로: W 위, A 왼쪽, D 오른쪽, S 가운데 아래, 맨 아랫줄에 Z 왼쪽·X 가운데·C 오른쪽. 글은 모두 동그라미 오른쪽
-		auto Spot = [](const FString& Key) -> FVector2D
-		{
-			static const TMap<FString, FVector2D> Spots = {{TEXT("W"), {0, 0}}, {TEXT("A"), {-150, 78}}, {TEXT("D"), {155, 78}}, {TEXT("S"), {0, 152}}, {TEXT("Z"), {-188, 236}}, {TEXT("X"), {8, 236}}, {TEXT("C"), {205, 236}}};
-			const FVector2D* At = Spots.Find(Key);
-			return At ? *At : FVector2D(143, 0);
-		};
 		// 구종별 테두리 색 (구종 시안): 빠른 공은 하늘·파랑·민트, 휘는 공은 주황·빨강·분홍·보라, 느린 공은 노랑·연두·초록
 		static const TMap<FString, uint32> Rims = {{TEXT("FF"), 0x00D9FF}, {TEXT("FT"), 0x368BFF}, {TEXT("SI"), 0x00E5B0},
 			{TEXT("FC"), 0xFF8A20}, {TEXT("SL"), 0xFF3535}, {TEXT("SW"), 0xFF397D}, {TEXT("SV"), 0xE745FF}, {TEXT("CU"), 0xAB59FF}, {TEXT("KC"), 0x745CFF},
 			{TEXT("CH"), 0xF5B81F}, {TEXT("FS"), 0xFFE338}, {TEXT("FO"), 0xBEF52A}, {TEXT("SC"), 0x65ED35}, {TEXT("KN"), 0x20DC80},
 			{TEXT("CC"), 0xFFB36B}, {TEXT("VC"), 0xD9C2FF}, {TEXT("TC"), 0x8F7BFF}};
-		constexpr float Dia = 58.0f; // 동그라미 지름
-		for (const FKbuPitchChip& C : ShownTypes) // 고른 구종은 노란 테두리·노란 글. 포수 사인은 흰 테두리
+		// 자리와 크기는 단추 시안(KEYBOARD·PLAYSTATION·XBOX)을 재서 옮겼다: W 위, A·D 가까이, S 아래, Z 는 S 오른쪽 아래. X·C 는 여섯째·일곱째 구종이 있을 때만
+		const TSharedRef<FSlateFontMeasure> Ruler = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+		constexpr float Gap = 43.0f; // 동그라미 가운데에서 글까지
+		auto Called = [](const FKbuPitchChip& C) { return C.Name.Replace(TEXT(" 패스트볼"), TEXT("")); };
+		float Next = 84.0f; // 고른 노란 고리가 A 의 속도 글자에 닿지 않는 거리
+		for (const FKbuPitchChip& C : ShownTypes) // A 의 이름이 길면(써클 체인지업) D 를 그만큼 민다
 		{
-			const FVector2D At = Spot(C.Key);
+			Next = C.Key == TEXT("A") ? FMath::Max(Next, -88.0f + Gap + static_cast<float>(Ruler->Measure(Called(C), Font(16, true)).X) + 42.0f) : Next;
+		}
+		const TMap<FString, FVector2D> Spots = {{TEXT("W"), {0, 0}}, {TEXT("A"), {-88, 88}}, {TEXT("D"), {Next, 88}}, {TEXT("S"), {-6, 179}}, {TEXT("Z"), {60, 267}}, {TEXT("X"), {-88, 267}}, {TEXT("C"), {208, 267}}};
+		for (const FKbuPitchChip& C : ShownTypes) // 고른 구종은 노란 고리가 하나 더 붙어 커지고 이름이 노랗다
+		{
+			const FVector2D* At = Spots.Find(C.Key);
 			const uint32* Rim = Rims.Find(C.Code);
-			const FLinearColor Edge = Hex(Rim ? *Rim : 0x00D9FF); // 테두리는 늘 구종 색
-			// 고르면 바깥 고리가 노랑, 포수 사인은 흰 고리, 아니면 구종 색 번짐
-			const FLinearColor Halo = C.bOn ? Hex(KbuYellow) : C.bAi ? FLinearColor::White : FLinearColor(Edge.R, Edge.G, Edge.B, 0.28f);
-			const FLinearColor Ink = C.bOn ? Hex(KbuYellow) : FLinearColor::White;
-			const TSharedRef<STextBlock> Key = SNew(STextBlock).Text(FText::FromString(KeyName(C.Key))).Font(FCoreStyle::GetDefaultFontStyle("BoldItalic", 25)).ColorAndOpacity(Ink);
-			// 바깥 번짐 → 굵은 색 테두리 → 검은 속 → 기울어진 굵은 키 글자
-			const TSharedRef<SWidget> Dot = SNew(SBox).WidthOverride(Dia + 8).HeightOverride(Dia + 8)[SNew(SOverlay)
-				+ SOverlay::Slot()[SNew(SImage).Image(Circle(Dia + 8)).ColorAndOpacity(Halo)]
-				+ SOverlay::Slot().Padding(3)[SNew(SImage).Image(Circle(Dia + 2)).ColorAndOpacity(C.bOn || C.bAi ? FLinearColor(0, 0, 0, 0.9f) : FLinearColor::Transparent)]
-				+ SOverlay::Slot().Padding(4)[SNew(SImage).Image(Circle(Dia)).ColorAndOpacity(Edge)]
-				+ SOverlay::Slot().Padding(10)[SNew(SImage).Image(Circle(Dia - 12)).ColorAndOpacity(Hex(0x06080B, 0.94f))]
-				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FMargin(0, 0, 1, 2))[Glow(Key)]];
-			TSharedRef<STextBlock> Name = Glow(Text(C.Name.Replace(TEXT(" 패스트볼"), TEXT("")), 21, Ink, true));
-			TSharedRef<STextBlock> Speed = Glow(Text(FString::Printf(TEXT("%.0f km/h"), C.Kmh), 17, Ink, true));
-			Name->SetShadowOffset(FVector2D(2, 2));
-			Speed->SetShadowOffset(FVector2D(2, 2));
-			const TSharedRef<SWidget> Cell = SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Dot]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6, 0, 0, 0)[SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight()[Name]
-					+ SVerticalBox::Slot().AutoHeight().Padding(0, -3, 0, 0)[Speed]];
-			PitchBox->AddSlot().Anchors(FAnchors(0, 0)).Alignment(FVector2D(0, 0.5)).AutoSize(true)
-				.Offset(FMargin(KbuPadX + At.X - (Dia + 8) * 0.5f, KbuPadY + At.Y, 0, 0))[Cell];
+			const FString Key = KeyName(C.Key);
+			const bool bShape = Key == TEXT("△") || Key == TEXT("□") || Key == TEXT("○") || Key == TEXT("×");
+			const TSharedRef<SWidget> Sign = bShape ? StaticCastSharedRef<SWidget>(SNew(SKbuPadSign).Sign(Key)) : StaticCastSharedRef<SWidget>(SNew(STextBlock).Text(FText::FromString(Key)).Font(KeyFont(Key.Len() > 1 ? 21 : 28)).ColorAndOpacity(FLinearColor::White));
+			const TSharedRef<SWidget> Dot = SNew(SBox).WidthOverride(KbuOrbSize).HeightOverride(KbuOrbSize)[SNew(SOverlay)
+				+ SOverlay::Slot()[SNew(SImage).Image(Orb(Rim ? *Rim : 0x00D9FF, C.bOn))]
+				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FMargin(0, 0, bShape ? 0 : 1, bShape ? 0 : 3))[Sign]];
+			TSharedRef<STextBlock> Name = Glow(Text(Called(C), 16, C.bOn ? Hex(0xFFD20A) : FLinearColor::White, true));
+			TSharedRef<STextBlock> Speed = Glow(Text(FString::Printf(TEXT("%.0f km/h"), C.Kmh), 13, FLinearColor::White, true));
+			const FVector2D Mid = FVector2D(KbuPadX, KbuPadY) + (At ? *At : FVector2D(150, 0));
+			PitchBox->AddSlot().Anchors(FAnchors(0, 0)).Alignment(FVector2D(0.5, 0.5)).AutoSize(true).Offset(FMargin(Mid.X, Mid.Y, 0, 0))[Dot];
+			PitchBox->AddSlot().Anchors(FAnchors(0, 0)).Alignment(FVector2D(0, 0.5)).AutoSize(true).Offset(FMargin(Mid.X + Gap + (C.bOn ? 9 : 0), Mid.Y - 1, 0, 0))[SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[Name]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, -3, 0, 0)[Speed]];
 		}
 	}
 	if (P.Options == ShownOptions && P.Selected == ShownSelected)

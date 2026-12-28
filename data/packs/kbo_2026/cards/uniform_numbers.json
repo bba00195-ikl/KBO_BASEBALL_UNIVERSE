@@ -635,6 +635,7 @@
   {"cardId": "kbo:card:live27:p66112", "playerId": "kbo:p66112", "nameKo": "김기연", "teamId": "kbo:team_kt", "season": 2027, "number": "27", "status": "assigned"},
   {"cardId": "kbo:card:live27:p52208", "playerId": "kbo:p52208", "nameKo": "천현재", "teamId": "kbo:team_kt", "season": 2027, "number": "24", "status": "assigned"},
   {"cardId": "kbo:card:live27:p990016", "playerId": "kbo:p990016", "nameKo": "로렌젠", "teamId": "kbo:team_kt", "season": 2027, "number": "28", "status": "free"},
+  {"cardId": "kbo:card:live27:p62864", "playerId": "kbo:p62864", "nameKo": "김민식", "teamId": "kbo:team_lg", "season": 2027, "number": "24", "status": "assigned"},
   {"cardId": "kbo:card:newuniform27:p62404", "playerId": "kbo:p62404", "nameKo": "구자욱", "teamId": "kbo:team_ssg", "season": 2027, "number": "5", "status": "2027"},
   {"cardId": "kbo:card:newuniform27:p66108", "playerId": "kbo:p66108", "nameKo": "홍창기", "teamId": "kbo:team_kia", "season": 2027, "number": "17", "status": "2027"},
   {"cardId": "kbo:card:newuniform27:p990001", "playerId": "kbo:p990001", "nameKo": "벡", "teamId": "kbo:team_lg", "season": 2027, "number": "11", "status": "free"},

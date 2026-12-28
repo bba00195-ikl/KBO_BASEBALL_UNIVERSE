@@ -47107,6 +47107,59 @@
     }
    ],
    "entry": "newForeign"
+  },
+  {
+   "cardId": "kbo:card:live27:p62864",
+   "series": "live27",
+   "playerId": "kbo:p62864",
+   "nameKo": "김민식",
+   "season": 2027,
+   "teamId": "kbo:team_lg",
+   "orgTeamId": "kbo:team_lg",
+   "symbol": "teams/team_lg/2017_2026.png",
+   "teamColor": "#1A1A1A",
+   "teamAccent": "#C30452",
+   "ovr": 50,
+   "tier": "base",
+   "tierKo": "베이스",
+   "role": "fielder",
+   "primaryPosition": "C",
+   "pitcherRole": null,
+   "positions": {
+    "C": 60,
+    "DH": 60
+   },
+   "throws": "R",
+   "bats": "L",
+   "armSlot": null,
+   "handKo": "우투좌타",
+   "birthDate": "1989-06-28",
+   "heightCm": 180,
+   "weightKg": 80,
+   "batting": {
+    "CON_L": 40,
+    "CON_R": 44,
+    "POW_L": 34,
+    "POW_R": 40,
+    "EYE": 35,
+    "DIS": 37,
+    "SPD": 26,
+    "STL": 50,
+    "BRS": 39,
+    "BNT": 53,
+    "LAU": 45,
+    "PUL": 37,
+    "FLD_RANGE": 45,
+    "FLD_HANDS": 47,
+    "FLD_REACT": 47,
+    "ARM_STR": 56,
+    "ARM_ACC": 58,
+    "BLK": 10,
+    "POP": 55,
+    "LED": 54
+   },
+   "pitching": null,
+   "entry": "played"
   }
  ]
 }

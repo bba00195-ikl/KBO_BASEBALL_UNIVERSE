@@ -1148,7 +1148,7 @@ TSharedRef<SWidget> SKbuUi::ClubTeamPage()
 		const kbu::cards::Card* C = Cat.Find(ClubSlot(Mine.lineup, Slot));
 		const int32 Index = C ? ClubIndexOf(C->id) : INDEX_NONE;
 		const int32 Fit = C ? ClubFit(*C, Mine.lineup, Slot) : 2;
-		const float Wide = FMath::RoundToFloat(Tall * 0.75f);
+		const float Wide = FMath::RoundToFloat(Tall * kClubCardShape);
 		const TSharedRef<SWidget> Face = Index != INDEX_NONE ? ClubCard(Index, Tall) : StaticCastSharedRef<SWidget>(SNew(SBox).WidthOverride(Wide).HeightOverride(Tall)
 			[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(0xFFFFFF, 0.55f)).HAlign(HAlign_Center).VAlign(VAlign_Center)[Text(TEXT("비어 있음"), 15, KbuDim, true)]]);
 		const bool bThis = bEditing && ClubEdit == Slot;
@@ -1315,7 +1315,7 @@ TSharedRef<SWidget> SKbuUi::ClubTeamPage()
 		{
 			const kbu::cards::Card* C = Cat.Find(Mine.lineup.rotation[K]);
 			const int32 Index = C ? ClubIndexOf(C->id) : INDEX_NONE;
-			Strip->AddSlot().AutoWidth().Padding(0, 0, 10, 0)[Index != INDEX_NONE ? ClubCard(Index, 136) : StaticCastSharedRef<SWidget>(SNew(SBox).WidthOverride(102).HeightOverride(136)[SNew(SImage).Image(White()).ColorAndOpacity(Hex(0xE3E8EE))])];
+			Strip->AddSlot().AutoWidth().Padding(0, 0, 10, 0)[Index != INDEX_NONE ? ClubCard(Index, 136) : StaticCastSharedRef<SWidget>(SNew(SBox).WidthOverride(136 * kClubCardShape).HeightOverride(136)[SNew(SImage).Image(White()).ColorAndOpacity(Hex(0xE3E8EE))])];
 			Names += (Names.IsEmpty() ? TEXT("") : TEXT(" · ")) + (C ? KbuToFString(C->nameKo) : FString(TEXT("비어 있음")));
 		}
 		return SNew(SVerticalBox)

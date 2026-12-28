@@ -380,6 +380,12 @@ TEST(Cards_League, OldPostseasonSaveStartsLadder)
     const auto at = text.find("\"post\": 2");
     ASSERT_NE(at, std::string::npos);
     text.replace(at, 9, "\"post\": 0");
+    if (club.league.active) { // 내 순위에 따라 단계가 달라지므로 예전 방식의 준결승(1단계) 저장으로 맞춘다
+        const std::string phase = "\"phase\": " + std::to_string(club.league.phase);
+        const auto where = text.rfind(phase, at);
+        ASSERT_NE(where, std::string::npos);
+        text.replace(where, phase.size(), "\"phase\": 1");
+    }
     {
         std::ofstream out(file, std::ios::binary);
         out << text;

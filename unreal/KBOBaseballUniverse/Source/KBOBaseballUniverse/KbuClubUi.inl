@@ -275,7 +275,10 @@ const TArray<FClubCard>& ClubAll()
 	return All;
 }
 
-// 카드 그림. 큰 그림(1086x1448)을 그대로 올리면 무거우므로 높이 480 으로 줄여 한 번만 읽는다
+// 모든 카드 그림은 1000x1560 (폭 ÷ 높이). 카드 칸도 이 비율로 그려야 그림이 퍼지지 않는다 (2026-12-28 크기 통일)
+constexpr float kClubCardShape = 1000.0f / 1560.0f;
+
+// 카드 그림. 큰 그림(1000x1560)을 그대로 올리면 무거우므로 높이 480 으로 줄여 한 번만 읽는다
 const FSlateBrush* ClubArt(const FString& File)
 {
 	static TMap<FString, TUniquePtr<FSlateBrush>> Cache;
@@ -372,7 +375,7 @@ TSharedRef<SWidget> ClubStat(const FString& Label, const FString& Value, int32 S
 TSharedRef<SWidget> SKbuUi::ClubCard(int32 Index, float Tall)
 {
 	const FClubCard& C = ClubAll()[Index];
-	const float Wide = FMath::RoundToFloat(Tall * 0.75f);
+	const float Wide = FMath::RoundToFloat(Tall * kClubCardShape);
 	if (const FSlateBrush* Drawn = C.Image.IsEmpty() ? nullptr : ClubArt(C.Image))
 	{
 		return SNew(SBox).WidthOverride(Wide).HeightOverride(Tall)[SNew(SImage).Image(Drawn)];
@@ -559,8 +562,8 @@ TSharedRef<SWidget> SKbuUi::ClubCards()
 	Add(Spin(TEXT("구단"), Teams, ClubTeam, Pick(ClubTeam), false, 66));
 	Add(Spin(TEXT("정렬"), {TEXT("OVR 높은 순"), TEXT("이름 순")}, ClubSort, Pick(ClubSort), false, 150));
 
-	// 시안 07: 한 줄 여섯 장, 가진 카드는 그대로·없는 카드는 흐리게, 고르면 노란 테두리
-	constexpr int32 Columns = 6;
+	// 시안 07: 한 줄 일곱 장(카드 폭 통일 뒤 여섯에서 늘림), 가진 카드는 그대로·없는 카드는 흐리게, 고르면 노란 테두리
+	constexpr int32 Columns = 7;
 	constexpr float Tall = 220.0f;
 	const float Step = Tall + 16.0f + 12.0f;
 	TArray<TSharedRef<SWidget>> Rows;
@@ -572,7 +575,7 @@ TSharedRef<SWidget> SKbuUi::ClubCards()
 			const int32 At = R * Columns + K;
 			if (!Shown.IsValidIndex(At))
 			{
-				Line->AddSlot().AutoWidth()[SNew(SBox).WidthOverride(FMath::RoundToFloat(Tall * 0.75f) + 16.0f)];
+				Line->AddSlot().AutoWidth()[SNew(SBox).WidthOverride(FMath::RoundToFloat(Tall * kClubCardShape) + 16.0f)];
 				continue;
 			}
 			const int32 Index = Shown[At];
@@ -596,7 +599,7 @@ TSharedRef<SWidget> SKbuUi::ClubCards()
 	Art = TEXT("field_soft.jpg");
 	ClubFoot = FString::Printf(TEXT("%s장 중 %s장%s"), *FText::AsNumber(All.Num()).ToString(), *FText::AsNumber(Shown.Num()).ToString(), ClubMine == 1 ? TEXT(" · 보유 카드") : TEXT(""));
 	return Full(SNew(SHorizontalBox)
-		+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(Columns * (FMath::RoundToFloat(Tall * 0.75f) + 28.0f) + 14.0f)[SNew(SVerticalBox)
+		+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(Columns * (FMath::RoundToFloat(Tall * kClubCardShape) + 28.0f) + 14.0f)[SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 16)[SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly).HAlign(HAlign_Left)[Filters]]
 			+ SVerticalBox::Slot().FillHeight(1.0f)[Grid]]]
 		+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(30, 0, 0, 0)[ClubPanel(SAssignNew(PeekBox, SBox).VAlign(VAlign_Top), FMargin(34, 30), true)],

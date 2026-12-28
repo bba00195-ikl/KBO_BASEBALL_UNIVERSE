@@ -64,7 +64,7 @@ TSharedRef<SWidget> SKbuUi::ClubShowdown()
 	auto Card = [this](const std::string& Id, float Tall) -> TSharedRef<SWidget>
 	{
 		const int32 I = ClubIndexOf(Id);
-		return I != INDEX_NONE ? ClubCard(I, Tall) : StaticCastSharedRef<SWidget>(SNew(SBox).WidthOverride(Tall * 0.75f).HeightOverride(Tall));
+		return I != INDEX_NONE ? ClubCard(I, Tall) : StaticCastSharedRef<SWidget>(SNew(SBox).WidthOverride(Tall * kClubCardShape).HeightOverride(Tall));
 	};
 	auto Ovr = [&R](const std::string& Id) { const kbu::cards::Card* C = R.Cat->Find(Id); return C ? C->ovr : 0; };
 	auto Goal = [&D, &Mine](int32 S) -> FString

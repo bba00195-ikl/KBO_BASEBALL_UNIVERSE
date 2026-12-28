@@ -539,6 +539,8 @@ CURVE_FILE = PACK / "cards" / "ovr_curve.json"
 LIVE_DROP = {"kbo:p50205",  # 박강민 두산 P (그림 없음)
              "kbo:p53893",  # 김민준 SSG SS 51 (그림 없음, 63 김민준 p56840 과 다른 선수)
              "kbo:p65269"}  # 김민혁 두산 1B 40 (실루엣)
+# 육성선수지만 라이브 카드를 만드는 선수 (사용자 지시 2026-12-28: 새 유니폼 카드가 있으면 라이브 카드도 있어야 함)
+LIVE_KEEP = {"kbo:p62864"}  # 김민식 LG C
 
 # 라이브 카드 그림(클라우드에서 만든 C:\live27_cards_20261221, 2026-12-21)에 찍힌 OVR 로 맞춘다 (사용자 지시 2026-12-21:
 # "게임 데이터를 카드 그림 OVR 에 맞춰 고쳐"). 그림을 만든 뒤 구속 기준 보정 등으로 1씩 달라진 39장. 능력치는 fit_to_ovr 로 같은 폭 조정.
@@ -605,7 +607,7 @@ def live_cards(players, teams, curve, ids):
         club = t.get("parent") or t["id"]
         for pid in t["roster"]:
             p = players[pid]
-            if p.get("career", {}).get("developmental"):
+            if p.get("career", {}).get("developmental") and pid not in LIVE_KEEP:
                 continue
             if pid in LIVE_DROP:
                 skipped["dropped"] += 1
@@ -894,6 +896,7 @@ CARD_POS = {
     ("live27", "김세민"): ("SS", {"3B": 59, "SS": 52, "2B": 45, "DH": 60}),
     ("live27", "천성호"): ("3B", {"2B": 59, "3B": 52, "1B": 53, "DH": 60}),
     ("captain", "모창민"): ("1B", {"1B": 67, "3B": 53, "DH": 60}),
+    ("lastdance", "이대호"): ("1B", {"1B": 67, "3B": 53, "DH": 60}),  # 3루수로 오래 뜀 (사용자 지시 2026-12-28)
     ("original82", "백인천"): ("DH", {"DH": 61, "LF": 66, "1B": 52}),
     ("original82", "김유동"): ("DH", {"DH": 62, "LF": 60, "RF": 60}),
     ("original82", "김봉연"): ("1B", {"1B": 66, "DH": 60}),

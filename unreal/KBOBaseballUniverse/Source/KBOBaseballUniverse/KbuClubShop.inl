@@ -394,7 +394,7 @@ TSharedRef<SWidget> SKbuUi::ClubOpenView()
 	const int32 N = static_cast<int32>(O.Cards.size());
 	const bool bTiny = N > 5;
 	const float Tall = N <= 1 ? 520.0f : N <= 3 ? 440.0f : N <= 5 ? 340.0f : 150.0f;
-	const float Wide = FMath::RoundToFloat(Tall * 0.75f);
+	const float Wide = FMath::RoundToFloat(Tall * kClubCardShape);
 	const float Halo = bTiny ? 5.0f : 20.0f;
 	const float Cell = bTiny ? 160.0f : Wide + Halo * 2.0f + (N <= 3 ? 50.0f : 24.0f);
 	const int32 Columns = bTiny ? 10 : FMath::Max(N, 1);

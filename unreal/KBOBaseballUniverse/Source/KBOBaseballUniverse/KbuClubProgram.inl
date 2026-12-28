@@ -606,7 +606,7 @@ TSharedRef<SWidget> SKbuUi::ClubCollectionPeek(const kbu::cards::Collection& C)
 			const int32 Index = ClubIndexOf(Id);
 			const bool bHave = ClubInCollection(Id);
 			Line->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(FLinearColor::Transparent).Padding(0).ColorAndOpacity(bHave ? FLinearColor::White : FLinearColor(0.78f, 0.8f, 0.83f, 0.42f))
-				[Index != INDEX_NONE ? ClubCard(Index, Tall) : StaticCastSharedRef<SWidget>(SNew(SBox).WidthOverride(Tall * 0.75f).HeightOverride(Tall))]];
+				[Index != INDEX_NONE ? ClubCard(Index, Tall) : StaticCastSharedRef<SWidget>(SNew(SBox).WidthOverride(Tall * kClubCardShape).HeightOverride(Tall))]];
 			++N;
 		}
 	}
@@ -657,7 +657,7 @@ TSharedRef<SWidget> SKbuUi::ClubCollectionDetail(const kbu::cards::Collection& C
 	const int32 Total = kbu::cards::CollectionNeed(*Season, C);
 	constexpr int32 Cols = 4;
 	constexpr float Tall = 322.0f;
-	const float Wide = FMath::RoundToFloat(Tall * 0.75f);
+	const float Wide = FMath::RoundToFloat(Tall * kClubCardShape);
 	constexpr float Gap = 16.0f;
 	TArray<TSharedRef<SWidget>> Items;
 	const std::vector<std::string> Ready = kbu::cards::Registrable(Mine, C);
@@ -904,7 +904,7 @@ TSharedRef<SWidget> SKbuUi::ClubCollectionLook(const kbu::cards::Collection& C, 
 			const int32 Index = ClubIndexOf(Id);
 			const bool bHave = ClubInCollection(Id);
 			Line->AddSlot().AutoWidth().Padding(0, 0, N % Cols == Cols - 1 ? 0 : Gap, 0)[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(FLinearColor::Transparent).Padding(0).ColorAndOpacity(bHave ? FLinearColor::White : FLinearColor(0.62f, 0.64f, 0.67f, 0.55f))
-				[Index != INDEX_NONE ? ClubCard(Index, Tall) : StaticCastSharedRef<SWidget>(SNew(SBox).WidthOverride(Tall * 0.75f).HeightOverride(Tall))]];
+				[Index != INDEX_NONE ? ClubCard(Index, Tall) : StaticCastSharedRef<SWidget>(SNew(SBox).WidthOverride(Tall * kClubCardShape).HeightOverride(Tall))]];
 			++N;
 		}
 	}

@@ -805,7 +805,7 @@ TSharedRef<SWidget> SKbuUi::ClubPrep()
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 18, 0, 0)[SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth()[SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 6)[Text(TEXT("선발 투수"), 15, Dim, true)]
-					+ SVerticalBox::Slot().AutoHeight()[Sp != INDEX_NONE ? ClubCard(Sp, 330) : StaticCastSharedRef<SWidget>(SNew(SBox).WidthOverride(240).HeightOverride(330))]]
+					+ SVerticalBox::Slot().AutoHeight()[Sp != INDEX_NONE ? ClubCard(Sp, 330) : StaticCastSharedRef<SWidget>(SNew(SBox).WidthOverride(330 * kClubCardShape).HeightOverride(330))]]
 				+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(24, 0, 0, 0)[SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 2)[Text(TEXT("선발 라인업"), 15, Dim, true)]
 					+ SVerticalBox::Slot().AutoHeight()[Nine]]], FMargin(28, 22), bMe);

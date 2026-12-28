@@ -1684,13 +1684,14 @@ FLinearColor SKbuUi::TeamColor(TeamId T) const
 }
 
 // 로고 파일(81x59)은 처음 쓸 때 한 번 읽는다. 작게 그릴 것은 미리 줄여 두어야 글자가 뭉개지지 않는다
-const FSlateBrush* SKbuUi::Logo(TeamId T, bool bBig) const
+const FSlateBrush* SKbuUi::Logo(TeamId T, float Height) const
 {
+	// 큰 그림을 한 번에 작게 줄이면 거칠어지므로 크기별로 미리 줄여 두고, 그릴 높이보다 한 단계 큰 것을 쓴다
+	constexpr int32 Talls[] = {30, 60, 120, 240, 472};
 	struct FPair
 	{
-		FSlateBrush Big;
-		FSlateBrush Small;
-		bool bGood = false;
+		FSlateBrush Sizes[UE_ARRAY_COUNT(Talls)];
+		int32 Num = 0;
 	};
 	static TMap<FString, TUniquePtr<FPair>> Cache;
 	const auto Data = Session->Data();
@@ -1707,7 +1708,7 @@ const FSlateBrush* SKbuUi::Logo(TeamId T, bool bBig) const
 	{
 		Kept = MakeUnique<FPair>();
 		const FString Pack = FKbuCoreData::FindPackDirectory();
-		for (const TCHAR* Up : {TEXT("../../logos"), TEXT("../logos")}) // 개발: 저장소 data/logos, 패키지: KbuData/logos
+		for (const TCHAR* Up : {TEXT("../../logos/hd"), TEXT("../logos/hd"), TEXT("../../logos"), TEXT("../logos")}) // 선명한 것 먼저. 개발: 저장소 data/logos, 패키지: KbuData/logos
 		{
 			const FString File = FPaths::ConvertRelativePathToFull(Pack / Up / Id + TEXT(".png"));
 			FImage Whole;
@@ -1728,18 +1729,40 @@ const FSlateBrush* SKbuUi::Logo(TeamId T, bool bBig) const
 				}
 				return false;
 			};
-			FImage Less;
-			Whole.ResizeTo(Less, Whole.SizeX / 2, Whole.SizeY / 2, ERawImageFormat::BGRA8, EGammaSpace::sRGB);
-			Kept->bGood = Fill(Whole, Kept->Big) && Fill(Less, Kept->Small);
+			for (const int32 Tall : Talls)
+			{
+				const bool bLast = Tall >= Whole.SizeY;
+				FImage Less;
+				if (!bLast)
+				{
+					Whole.ResizeTo(Less, FMath::RoundToInt(static_cast<float>(Whole.SizeX) * Tall / Whole.SizeY), Tall, ERawImageFormat::BGRA8, EGammaSpace::sRGB);
+				}
+				if (!Fill(bLast ? Whole : Less, Kept->Sizes[Kept->Num]))
+				{
+					break;
+				}
+				++Kept->Num;
+				if (bLast)
+				{
+					break;
+				}
+			}
 			break;
 		}
 	}
-	return !Kept->bGood ? nullptr : bBig ? &Kept->Big : &Kept->Small;
+	for (int32 I = 0; I < Kept->Num; ++I)
+	{
+		if (Kept->Sizes[I].ImageSize.Y >= Height || I + 1 == Kept->Num)
+		{
+			return &Kept->Sizes[I];
+		}
+	}
+	return nullptr;
 }
 
 TSharedRef<SWidget> SKbuUi::Badge(TeamId T, float Height) const
 {
-	const FSlateBrush* Brush = Logo(T, Height > 26.0f);
+	const FSlateBrush* Brush = Logo(T, Height * 1.25f); // 화면 배율 몫으로 조금 크게
 	if (!Brush)
 	{
 		return SNew(SBox);
@@ -9690,7 +9713,7 @@ TSharedRef<SWidget> SKbuUi::Game()
 	}
 	auto Prompt = [S] { return S->Input() ? S->Input()->Prompt() : FKbuPrompt(); };
 	auto Seen_ = [this] { FString A, B; int32 T = -1; return Caption(A, B, T); };
-	const FSlateBrush* Marks[2] = {Logo(Setup.away.team, true), Logo(Setup.home.team, true)};
+	const FSlateBrush* Marks[2] = {Logo(Setup.away.team, 90.0f), Logo(Setup.home.team, 90.0f)};
 	auto Mark = [this, A = Marks[0], H = Marks[1]]() -> const FSlateBrush* { FString X, Y; int32 T = -1; return !Caption(X, Y, T) || T < 0 ? nullptr : T == 0 ? A : H; };
 	return SNew(SOverlay)
 		// 큰 자막: 노란 띠, 로고, 큰 글, 작은 글

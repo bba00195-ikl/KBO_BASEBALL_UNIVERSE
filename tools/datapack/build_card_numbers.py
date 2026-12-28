@@ -12,7 +12,7 @@ import collections, glob, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CARDS = os.path.join(ROOT, 'data', 'packs', 'kbo_2026', 'cards')
-LIVE = ('live27', 'newuniform27')
+LIVE = ('live27', 'newuniform27', 'weekly27', 'spotlight27')
 
 # 2027년 번호가 나온 선수 (나무위키 2027년 배번, 2026-12-27 확인)
 NEW_2027 = {'62404': '5', '66108': '17', '62700': '16', '77532': '31', '50657': '22', '990201': '58', '51359': '16', '55767': '12'}

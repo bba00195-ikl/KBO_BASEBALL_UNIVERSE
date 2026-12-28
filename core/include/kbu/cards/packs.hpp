@@ -28,6 +28,7 @@ struct PackKind
     int cards = 3;      // 장수
     std::optional<Tier> guarantee; // 보장 칸 1장의 최저 등급
     std::string guaranteeSeries;   // 보장 칸을 이 시리즈 판매 카드에서 뽑는다 (시리즈 팩)
+    double seriesOdds = 1.0;       // 그 시리즈 카드가 나올 확률. 1 보다 작으면 나머지는 guarantee 등급 카드
     std::string featured;          // 보장 칸에서 낮은 확률로 나오는 특집 카드 id
     double featuredOdds = 0.0;
     double legendOdds = 0.0;       // 보장 칸이 아닌 장마다 레전드 시리즈 카드가 뜰 확률

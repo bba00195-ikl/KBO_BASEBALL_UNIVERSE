@@ -97,7 +97,7 @@ const FSlateBrush* Logo(const kbu::data::LoadedPack& Pack, kbu::TeamId T)
 	{
 		Kept = MakeUnique<FSlateBrush>();
 		Kept->DrawAs = ESlateBrushDrawType::NoDrawType;
-		for (const TCHAR* Up : {TEXT("../../logos"), TEXT("../logos")})
+		for (const TCHAR* Up : {TEXT("../../logos/hd"), TEXT("../logos/hd"), TEXT("../../logos"), TEXT("../logos")})
 		{
 			const FString File = FPaths::ConvertRelativePathToFull(FKbuCoreData::FindPackDirectory() / Up / Id + TEXT(".png"));
 			FImage Whole;
@@ -106,6 +106,12 @@ const FSlateBrush* Logo(const kbu::data::LoadedPack& Pack, kbu::TeamId T)
 				continue;
 			}
 			Whole.ChangeFormat(ERawImageFormat::BGRA8, EGammaSpace::sRGB);
+			if (constexpr int32 Tall = 160; Whole.SizeY > Tall) // 전광판 칸에 맞는 크기로 줄여 둔다
+			{
+				FImage Less;
+				Whole.ResizeTo(Less, FMath::RoundToInt(static_cast<float>(Whole.SizeX) * Tall / Whole.SizeY), Tall, ERawImageFormat::BGRA8, EGammaSpace::sRGB);
+				Whole = MoveTemp(Less);
+			}
 			if (UTexture2D* Made = FImageUtils::CreateTexture2DFromImage(Whole))
 			{
 				Made->AddToRoot();

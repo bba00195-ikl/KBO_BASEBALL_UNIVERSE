@@ -110,6 +110,24 @@
    "kind": "legend",
    "count": 1,
    "file": "foundation/cards.json"
+  },
+  {
+   "id": "weekly27",
+   "nameKo": "주간 명장면",
+   "kind": "special",
+   "season": 1,
+   "release": "2027년 3월",
+   "count": 3,
+   "file": "weekly27/cards.json"
+  },
+  {
+   "id": "spotlight27",
+   "nameKo": "스포트라이트",
+   "kind": "special",
+   "season": 1,
+   "release": "2027년 3월",
+   "count": 2,
+   "file": "spotlight27/cards.json"
   }
  ]
 }

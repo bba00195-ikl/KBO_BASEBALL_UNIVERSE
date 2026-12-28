@@ -122,6 +122,18 @@ TSharedRef<SWidget> SKbuUi::ClubPackLook(const FString& Id, bool bNarrow)
 	if (K->guarantee)
 	{
 		Guard = FString::Printf(TEXT("보장 칸 1장은 %s 이상"), ClubTierKo[static_cast<int32>(*K->guarantee)]);
+		if (!K->guaranteeSeries.empty()) // 시즌 중 시리즈 팩: 확률과 나오는 선수를 적는다
+		{
+			FString Names;
+			for (const FClubCard& C : ClubAll())
+			{
+				if (C.Series == KbuToFString(K->guaranteeSeries))
+				{
+					Names += (Names.IsEmpty() ? TEXT("") : TEXT(", ")) + FString::Printf(TEXT("%s %d"), *C.Name, C.Ovr);
+				}
+			}
+			Guard += FString::Printf(TEXT("\n보장 칸에서 %.0f%%로 %s"), K->seriesOdds * 100.0, *Names);
+		}
 		if (!K->featured.empty())
 		{
 			const int32 Index = ClubIndexOf(K->featured);

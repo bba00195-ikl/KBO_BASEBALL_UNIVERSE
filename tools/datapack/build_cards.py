@@ -58,6 +58,9 @@ SERIES = [
     {"id": "lastdance", "nameKo": "라스트 댄스", "kind": "legend"},
     {"id": "awards", "nameKo": "어워드", "kind": "legend"},
     {"id": "foundation", "nameKo": "파운데이션", "kind": "legend"},
+    # 시즌 중 시리즈 (2026-12-28 사용자 확정). 더쇼 26 의 TOPPS NOW / Spotlight 자리. 자기 팩과 이적시장에서 얻는다
+    {"id": "weekly27", "nameKo": "주간 명장면", "kind": "special", "season": 1, "release": "2027년 3월"},
+    {"id": "spotlight27", "nameKo": "스포트라이트", "kind": "special", "season": 1, "release": "2027년 3월"},
 ]
 
 TIERS = [(95, "legendary", "레전더리"), (85, "epic", "에픽"), (75, "rare", "레어"),
@@ -258,6 +261,16 @@ NEW_UNIFORM = [
     # NC 새 외국인 우드포드, 테일러 자리 (사용자 지시 2026-12-28). 29번째 카드, 컬렉션은 27장
     ("우드포드", "kbo:team_nc", None, "새 외국인", 86, {"type": "shop"}),
 ]
+# 주간 명장면·스포트라이트 (2027 시즌 중 활약, 2026-12-28 사용자 확정). (시리즈, 이름, 구단, 고정 OVR, 카드에 적힌 활약)
+MOMENTS = [
+    ("weekly27", "최지만", "kbo:team_kt", 89, "3월 21일 데뷔 첫 홈런 9회말 끝내기 홈런"),
+    ("weekly27", "윤예성", "kbo:team_lg", 88, "3월 25일 데뷔전 7이닝 1피안타 무실점 승"),
+    ("weekly27", "박성한", "kbo:team_ssg", 88, "3월 24일 두산전 9회말 2사 끝내기 안타"),
+    ("spotlight27", "하현승", "kbo:team_kiwoom", 90, "3월 21일 KIA전 데뷔 첫 승, 8이닝 1피안타 무실점 8탈삼진"),
+    ("spotlight27", "최형우", "kbo:team_samsung", 90, "3월 25~27일 3경기 연속 홈런, 3월 25일 롯데전 8회 역전 2점 홈런"),
+]
+# 카드 사진·실제 자료에 맞춘 투타와 몸 (시즌 모드 명단은 아직 임시 값이다)
+MOMENT_REAL = {("spotlight27", "하현승"): {"throws": "L", "bats": "L", "birthDate": "2008-03-09", "heightCm": 194}}
 # 카드 모드에서만 구단을 옮긴 선수 (시즌 모드 명단에는 전 구단에 있다)
 CARD_ONLY_MOVE = {("박지훈", "kbo:team_lg"): "kbo:p50204"}
 # 1회 XP 보상 길에서 카드 말고 주는 것 (선수 보상 칸만 적는다. 나머지 칸은 팩·스텁, 상점 시세와 함께 정한다)
@@ -909,6 +922,7 @@ CARD_POS = {
     ("newuniform27", "하인즈"): ("LF", {"LF": 62, "RF": 48, "DH": 60}),
     ("newuniform27", "줄리엔"): ("1B", {"1B": 65, "DH": 60}),
     ("newuniform27", "구자욱"): ("LF", {"LF": 77, "RF": 73, "DH": 60}),
+    ("spotlight27", "최형우"): ("DH", {"DH": 60, "LF": 60}),
 }
 
 
@@ -1019,6 +1033,27 @@ def new_uniform_cards(players, teams, curve):
     return out, notes
 
 
+def moment_cards(players, teams, curve):
+    """주간 명장면·스포트라이트: 새 유니폼과 같은 방법으로 라이브 능력치를 정해 둔 OVR 로 올린다."""
+    club_of = {pid: t.get("parent") or t["id"] for t in teams if t.get("level") in ("first", "futures") for pid in t["roster"]}
+    out, notes = [], []
+    for series, name, club, target, feat in MOMENTS:
+        hits = [pid for pid, c in club_of.items() if c == club and players[pid]["nameKo"] == name]
+        if len(hits) != 1:
+            raise SystemExit(f"{series} 선수 찾기 실패: {name} {club} ({len(hits)}명)")
+        p = dict(players[hits[0]])
+        p.update({k: v for k, v in MOMENT_REAL.get((series, name), {}).items() if k in ("throws", "bats")})
+        live_ovr = ovr_of(curve, composite(p))
+        q, ovr, shift = (p, target, 0.0) if live_ovr == target else fit_to_ovr(p, target, curve)  # 이미 그 OVR 이면 라이브 그대로
+        if ovr != target:
+            notes.append(f"{name}: 목표 OVR {target} 못 맞춤 ({ovr})")
+        tk, tko = tier_of(ovr)
+        extra = {"liveOvr": live_ovr, "ovrShift": round(shift, 1), "momentKo": feat,
+                 "acquire": {"type": "shop"}, "sellable": True, "tradeable": True}
+        out.append(card_record(series, hits[0], q, ovr, tk, tko, 2027, club, club, legend=extra))
+    return out, notes
+
+
 def season1_doc(cards):
     """시즌 1 보상 목록 (docs/31 §17): 1회 XP 보상 길, 시리즈 프로그램·컬렉션, Chase 팩."""
     s1 = [c for c in cards if c["series"] in ("original82", "newuniform27")]
@@ -1087,8 +1122,9 @@ def main():
     live, skipped = live_cards(players, teams, curve, ids)
     legends, notes = legend_cards(curve, ids)
     newu, notes2 = new_uniform_cards(players, teams, curve)
-    notes += notes2
-    cards = live + legends + newu
+    moments, notes3 = moment_cards(players, teams, curve)
+    notes += notes2 + notes3
+    cards = live + legends + newu + moments
     for c in cards:
         if (c["series"], c["nameKo"]) in CARD_POS:
             c["primaryPosition"], pos = CARD_POS[(c["series"], c["nameKo"])]
@@ -1099,6 +1135,8 @@ def main():
             raise SystemExit(f"카드 id 중복: {c['cardId']}")
         seen.add(c["cardId"])
     add_body(cards, pdata)
+    for c in cards:
+        c.update({k: v for k, v in MOMENT_REAL.get((c["series"], c["nameKo"]), {}).items() if k in c})
     # 이미 나온 카드 값 고정 (card_fix.json): 계산 방식이 바뀌어도 그림의 OVR·시세와 맞는 값을 그대로 둔다
     fix = load(OUT / "card_fix.json")["cards"] if (OUT / "card_fix.json").exists() else {}
     for c in cards:

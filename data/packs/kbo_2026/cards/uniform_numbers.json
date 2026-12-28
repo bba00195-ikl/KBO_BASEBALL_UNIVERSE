@@ -688,6 +688,11 @@
   {"cardId": "kbo:card:rookie:p52764", "playerId": "kbo:p52764", "nameKo": "허인서", "teamId": "kbo:team_hanwha", "season": 2026, "number": "59", "status": "current"},
   {"cardId": "kbo:card:veteran:p72133", "playerId": "kbo:p72133", "nameKo": "박용택", "teamId": "kbo:team_lg", "season": 2018, "number": "33", "status": "season"},
   {"cardId": "kbo:card:veteran:p94629", "playerId": "kbo:p94629", "nameKo": "이호준", "teamId": "kbo:team_nc", "season": 2013, "number": "27", "status": "season"},
-  {"cardId": "kbo:card:veteran:p99810", "playerId": "kbo:p99810", "nameKo": "이진영", "teamId": "kbo:team_kt", "season": 2016, "number": "35", "status": "season"}
+  {"cardId": "kbo:card:veteran:p99810", "playerId": "kbo:p99810", "nameKo": "이진영", "teamId": "kbo:team_kt", "season": 2016, "number": "35", "status": "season"},
+  {"cardId": "kbo:card:weekly27:p31009", "playerId": "kbo:p31009", "nameKo": "최지만", "teamId": "kbo:team_kt", "season": 2027, "number": "25", "status": "assigned"},
+  {"cardId": "kbo:card:weekly27:p990210", "playerId": "kbo:p990210", "nameKo": "윤예성", "teamId": "kbo:team_lg", "season": 2027, "number": "28", "status": "free"},
+  {"cardId": "kbo:card:weekly27:p67893", "playerId": "kbo:p67893", "nameKo": "박성한", "teamId": "kbo:team_ssg", "season": 2027, "number": "2", "status": "current"},
+  {"cardId": "kbo:card:spotlight27:p990201", "playerId": "kbo:p990201", "nameKo": "하현승", "teamId": "kbo:team_kiwoom", "season": 2027, "number": "58", "status": "2027"},
+  {"cardId": "kbo:card:spotlight27:p72443", "playerId": "kbo:p72443", "nameKo": "최형우", "teamId": "kbo:team_samsung", "season": 2027, "number": "34", "status": "current"}
  ]
 }

@@ -47,6 +47,15 @@ const std::vector<PackKind>& PackKinds()
             return k;
         };
         v.push_back(Headliner("headliner01", "헤드라이너 팩 01", true));
+        // 시즌 중 시리즈 팩 (2026-12-28): 보장 칸에서 낮은 확률로 그 시리즈 카드, 아니면 레어 이상
+        auto Moment = [](std::string series, std::string nameKo, std::string note, double odds, std::int64_t price) {
+            PackKind k = Kind("series_" + series, std::move(nameKo), std::move(note), 3, Tier::Rare, price, true);
+            k.guaranteeSeries = std::move(series);
+            k.seriesOdds = odds;
+            return k;
+        };
+        v.push_back(Moment("weekly27", "주간 명장면 팩", "카드 3장 · 레어 이상 1장 보장", 0.08, 10000));
+        v.push_back(Moment("spotlight27", "스포트라이트 팩 3월", "카드 3장 · 레어 이상 1장 보장", 0.05, 12000));
         // 보상으로만 받는 팩
         v.push_back(Kind("tier_normal", "노말 팩", "카드 3장 · 노말 이상 1장 보장", 3, Tier::Normal, 0, false));
         v.push_back(Kind("tier_special", "스페셜 팩", "카드 3장 · 스페셜 이상 1장 보장", 3, Tier::Special, 0, false));
@@ -167,11 +176,12 @@ Result<std::vector<PulledCard>> DrawPack(const Catalog& catalog, std::uint64_t s
         const bool last = guaranteed && i == kind->cards - 1; // 보장 칸은 마지막에 뒤집는다
         const Card* card = nullptr;
         bool featured = false;
-        if (last && !kind->guaranteeSeries.empty()) {
+        if (last && !kind->guaranteeSeries.empty() && (kind->seriesOdds >= 1.0 || rng.Bernoulli(kind->seriesOdds))) {
             if (seriesPool.empty()) {
                 return MakeError(ErrorCode::ValidationError, "시리즈 판매 카드가 없음: " + kind->guaranteeSeries);
             }
             card = seriesPool[rng.NextBelow(static_cast<std::uint32_t>(seriesPool.size()))];
+            featured = kind->seriesOdds < 1.0;
         } else if (last && !kind->featured.empty() && rng.Bernoulli(kind->featuredOdds)) {
             card = catalog.Find(kind->featured);
             featured = card != nullptr;

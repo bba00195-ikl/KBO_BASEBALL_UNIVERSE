@@ -181,6 +181,36 @@ TEST(Cards_Pack, SeriesPackGivesSaleCard)
     }
 }
 
+// 주간 명장면·스포트라이트 팩: 보장 칸에서 정한 확률로 그 시리즈 카드, 아니면 레어 이상 라이브. 카드가 모두 나온다
+TEST(Cards_Pack, MomentPackOdds)
+{
+    const std::pair<const char*, std::size_t> cases[] = {{"weekly27", 3}, {"spotlight27", 2}};
+    for (const auto& [series, count] : cases) {
+        const PackKind* k = FindPack(std::string("series_") + series);
+        ASSERT_NE(k, nullptr);
+        EXPECT_TRUE(k->inShop);
+        std::set<std::string> found;
+        int hit = 0;
+        constexpr int kOpens = 50000;
+        for (int i = 0; i < kOpens; ++i) {
+            auto cards = DrawPack(Cards(), 7, i, k->id);
+            ASSERT_TRUE(cards.Ok());
+            ASSERT_EQ(cards.Value().size(), 3u);
+            const PulledCard& p = cards.Value().back();
+            EXPECT_GE(static_cast<int>(p.tier), static_cast<int>(Tier::Rare));
+            const Card* c = Cards().Find(p.id);
+            ASSERT_NE(c, nullptr);
+            EXPECT_EQ(p.featured, c->series == series);
+            if (c->series == series) {
+                found.insert(c->id);
+                ++hit;
+            }
+        }
+        EXPECT_EQ(found.size(), count) << series;
+        EXPECT_NEAR(hit / static_cast<double>(kOpens), k->seriesOdds, 0.005) << series;
+    }
+}
+
 TEST(Cards_Pack, BuyOpenAndSell)
 {
     Club club = Fresh();

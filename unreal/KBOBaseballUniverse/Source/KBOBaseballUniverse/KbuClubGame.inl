@@ -1328,7 +1328,7 @@ void SKbuUi::ClubGameTest()
 		FClubRun& Run = ClubRun();
 		for (const kbu::cards::Card& C : Run.Cat->Cards())
 		{
-			if (C.series != "live27" && C.series != "newuniform27")
+			if (C.series != "live27" && C.series != "newuniform27" && C.series != "weekly27" && C.series != "spotlight27")
 			{
 				Run.Mine->owned[C.id] = 1;
 			}

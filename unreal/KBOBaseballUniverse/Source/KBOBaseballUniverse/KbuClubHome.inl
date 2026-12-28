@@ -335,7 +335,7 @@ TArray<FString> SKbuUi::ClubSubs(int32& On) const
 		On = ClubView;
 		return {TEXT("라인업"), TEXT("투수진"), TEXT("벤치"), TEXT("팀 점수")};
 	case 3:
-		On = ClubSeries == 0 ? 0 : ClubSeries == 1 ? 1 : ClubSeries == 3 ? 2 : ClubSeries == 2 ? 3 : 4;
+		On = ClubSeries == 1 ? 1 : ClubSeries == 3 ? 2 : ClubSeries == 2 ? 3 : ClubSeries == 12 ? 4 : 0; // 탭이 없는 시리즈는 모든 카드 안에서 거른 것
 		return {TEXT("모든 카드"), TEXT("라이브"), TEXT("원년 1982"), TEXT("새 유니폼"), TEXT("보상 카드")};
 	case 4:
 		On = ClubPage == 9 ? 2 : ClubProgTab == 0 ? 0 : 1;

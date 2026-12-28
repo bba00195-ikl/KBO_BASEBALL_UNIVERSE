@@ -544,7 +544,7 @@
   },
   {
    "series": "newuniform27",
-   "size": 25,
+   "size": 26,
    "cards": [
     "kbo:card:newuniform27:p990001",
     "kbo:card:newuniform27:p990008",
@@ -570,7 +570,8 @@
     "kbo:card:newuniform27:p67246",
     "kbo:card:newuniform27:p61353",
     "kbo:card:newuniform27:p50812",
-    "kbo:card:newuniform27:p990006"
+    "kbo:card:newuniform27:p990006",
+    "kbo:card:newuniform27:p50204"
    ],
    "tiers": [
     {
@@ -592,7 +593,7 @@
      }
     },
     {
-     "count": 25,
+     "count": 26,
      "card": {
       "cardId": "kbo:card:newuniform27:p66108",
       "nameKo": "홍창기",
@@ -727,6 +728,12 @@
    "nameKo": "후쿠타니",
    "series": "newuniform27",
    "ovr": 80
+  },
+  {
+   "cardId": "kbo:card:newuniform27:p50204",
+   "nameKo": "박지훈",
+   "series": "newuniform27",
+   "ovr": 79
   }
  ]
 }

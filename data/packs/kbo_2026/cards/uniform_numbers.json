@@ -662,6 +662,7 @@
   {"cardId": "kbo:card:newuniform27:p61353", "playerId": "kbo:p61353", "nameKo": "고종욱", "teamId": "kbo:team_kiwoom", "season": 2027, "number": "57", "status": "assigned"},
   {"cardId": "kbo:card:newuniform27:p50812", "playerId": "kbo:p50812", "nameKo": "박시후", "teamId": "kbo:team_samsung", "season": 2027, "number": "57", "status": "assigned"},
   {"cardId": "kbo:card:newuniform27:p990006", "playerId": "kbo:p990006", "nameKo": "후쿠타니", "teamId": "kbo:team_kiwoom", "season": 2027, "number": "6", "status": "free"},
+  {"cardId": "kbo:card:newuniform27:p50204", "playerId": "kbo:p50204", "nameKo": "박지훈", "teamId": "kbo:team_lg", "season": 2027, "number": "9", "status": "assigned"},
   {"cardId": "kbo:card:original82:p80020", "playerId": "kbo:p80020", "nameKo": "김용희", "teamId": "kbo:team_lotte", "season": 1982, "number": "17", "status": "season"},
   {"cardId": "kbo:card:original82:p82690", "playerId": "kbo:p82690", "nameKo": "김봉연", "teamId": "kbo:team_haitai", "season": 1982, "number": "27", "status": "season"},
   {"cardId": "kbo:card:original82:p82559", "playerId": "kbo:p82559", "nameKo": "이종도", "teamId": "kbo:team_mbc", "season": 1982, "number": "5", "status": "season"},

@@ -12,7 +12,7 @@
 
 카드 id: kbo:card:<시리즈>:<선수 id 의 p 번호>   예) kbo:card:live27:p76290
 시리즈: live27 (라이브 2027, 576장), captain (CAPTAIN, 20장), collection (컬렉션 보상, 13장),
-        original82 (원년 1982, 14장), newuniform27 (새 유니폼, 27장) — 두 시리즈는 시즌 1 보상 (docs/31 §17)
+        original82 (원년 1982, 14장), newuniform27 (새 유니폼, 28장) — 두 시리즈는 시즌 1 보상 (docs/31 §17)
 시즌 1 보상 길·프로그램·컬렉션·Chase 팩 목록: data/packs/kbo_2026/cards/season1.json
 
 OVR: 게임 코어(core/src/universe/world.cpp)와 같은 방식. 종합 가치(CompositeValue)를
@@ -226,7 +226,7 @@ ORIGINAL82 = [
 # 새 유니폼 (2027 소속, 대표 시즌 2027). (이름, 2027 구단, 전 구단, 이적 사유, 고정 OVR, 받는 곳)
 NEW_UNIFORM = [
     ("구자욱", "kbo:team_ssg", "kbo:team_samsung", "FA 8년 308억", 91, {"type": "chase", "pack": "chase2"}),
-    ("홍창기", "kbo:team_kia", "kbo:team_lg", "FA 4년 100억", 91, {"type": "collection", "collection": "newuniform27", "count": 25}),
+    ("홍창기", "kbo:team_kia", "kbo:team_lg", "FA 4년 100억", 91, {"type": "collection", "collection": "newuniform27", "count": 26}),
     ("벡", "kbo:team_lg", None, "새 외국인", 90, XP_BOSS),
     ("숄턴스", "kbo:team_hanwha", None, "새 외국인", 90, {"type": "program", "program": "newuniform27", "points": 100}),
     ("페어차일드", "kbo:team_hanwha", None, "새 외국인", 90, {"type": "collection", "collection": "newuniform27", "count": 18}),
@@ -250,10 +250,14 @@ NEW_UNIFORM = [
     ("소프", "kbo:team_kt", None, "아시아쿼터", 82, {"type": "shop"}),
     ("김명신", "kbo:team_ssg", "kbo:team_doosan", "방출 후 계약", 81, {"type": "shop"}),
     ("고종욱", "kbo:team_kiwoom", "kbo:team_kia", "방출 후 계약", 81, {"type": "shop"}),
-    # 구자욱 FA 보상선수 박시후 SSG → 삼성 (2026-12-12, 사용자 지시 2026-12-20). 27번째 카드, 컬렉션은 25장
+    # 구자욱 FA 보상선수 박시후 SSG → 삼성 (2026-12-12, 사용자 지시 2026-12-20). 27번째 카드
     ("박시후", "kbo:team_samsung", "kbo:team_ssg", "FA 보상선수", 81, {"type": "shop"}),
     ("후쿠타니", "kbo:team_kiwoom", None, "아시아쿼터", 80, {"type": "shop"}),
+    # 박동원 FA 보상선수 박지훈 두산 → LG (사용자 지시 2026-12-28). 28번째 카드, 컬렉션은 26장
+    ("박지훈", "kbo:team_lg", "kbo:team_doosan", "FA 보상선수", 79, {"type": "shop"}),
 ]
+# 카드 모드에서만 구단을 옮긴 선수 (시즌 모드 명단에는 전 구단에 있다)
+CARD_ONLY_MOVE = {("박지훈", "kbo:team_lg"): "kbo:p50204"}
 # 1회 XP 보상 길에서 카드 말고 주는 것 (선수 보상 칸만 적는다. 나머지 칸은 팩·스텁, 상점 시세와 함께 정한다)
 # 1회 XP 보상 길의 카드 아닌 칸 (docs/31 §17.1): 더쇼 26 1st Inning 40칸을 따라 팩·코인으로 채운다
 # The Show 팩 → normal, Ballin' 팩 → tier_rare (24만 5천·31만 5천·37만 5천은 headliner01), WBC 골드 선수 팩 → tier_rare, WBC 디럭스·프리미어 → deluxe_newuniform27, 스텁 → 코인
@@ -982,7 +986,7 @@ def in_series_collection(acq, rows):
 
 
 def new_uniform_cards(players, teams, curve):
-    """새 유니폼 27장: 2027 소속 구단 카드, 라이브 능력치를 정해 둔 OVR 로 올린다."""
+    """새 유니폼 28장: 2027 소속 구단 카드, 라이브 능력치를 정해 둔 OVR 로 올린다."""
     club_of = {}
     for t in teams:
         if t.get("level") in ("first", "futures"):
@@ -990,7 +994,8 @@ def new_uniform_cards(players, teams, curve):
                 club_of[pid] = t.get("parent") or t["id"]
     out, notes = [], []
     for name, club, prev, reason, target, acq in NEW_UNIFORM:
-        hits = [pid for pid, c in club_of.items() if c == club and players[pid]["nameKo"] == name]
+        moved = CARD_ONLY_MOVE.get((name, club))
+        hits = [moved] if moved else [pid for pid, c in club_of.items() if c == club and players[pid]["nameKo"] == name]
         if len(hits) != 1:
             raise SystemExit(f"새 유니폼 선수 찾기 실패: {name} {club} ({len(hits)}명)")
         pid = hits[0]

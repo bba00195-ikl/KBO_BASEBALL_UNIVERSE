@@ -2663,6 +2663,74 @@
    "inCollection": true,
    "sellable": true,
    "tradeable": true
+  },
+  {
+   "cardId": "kbo:card:newuniform27:p50204",
+   "series": "newuniform27",
+   "playerId": "kbo:p50204",
+   "nameKo": "박지훈",
+   "season": 2027,
+   "teamId": "kbo:team_lg",
+   "orgTeamId": "kbo:team_lg",
+   "symbol": "teams/team_lg/2017_2026.png",
+   "teamColor": "#1A1A1A",
+   "teamAccent": "#C30452",
+   "ovr": 79,
+   "tier": "rare",
+   "tierKo": "레어",
+   "role": "fielder",
+   "primaryPosition": "3B",
+   "pitcherRole": null,
+   "positions": {
+    "3B": 61,
+    "1B": 55,
+    "RF": 53,
+    "SS": 53,
+    "DH": 60
+   },
+   "throws": "R",
+   "bats": "R",
+   "armSlot": null,
+   "handKo": "우투우타",
+   "birthDate": "2000-09-07",
+   "heightCm": 183,
+   "weightKg": 80,
+   "batting": {
+    "CON_L": 60,
+    "CON_R": 60,
+    "POW_L": 54,
+    "POW_R": 48,
+    "EYE": 54,
+    "DIS": 54,
+    "SPD": 49,
+    "STL": 50,
+    "BRS": 48,
+    "BNT": 57,
+    "LAU": 48,
+    "PUL": 45,
+    "FLD_RANGE": 40,
+    "FLD_HANDS": 47,
+    "FLD_REACT": 49,
+    "ARM_STR": 59,
+    "ARM_ACC": 55,
+    "BLK": 27,
+    "POP": 36,
+    "LED": 21
+   },
+   "pitching": null,
+   "liveOvr": 63,
+   "ovrShift": 5.5,
+   "move": {
+    "fromTeamId": "kbo:team_doosan",
+    "reasonKo": "FA 보상선수",
+    "foreign": false
+   },
+   "acquire": {
+    "type": "shop"
+   },
+   "inCollection": true,
+   "sellable": true,
+   "tradeable": true
   }
  ]
 }

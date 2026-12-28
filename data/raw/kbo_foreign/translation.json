@@ -2150,6 +2150,27 @@
     "era": 3.2465
    }
   },
+  "우드포드": {
+   "eng": "Jake Woodford",
+   "mlbId": 663765,
+   "birth": "1996-10-28",
+   "throws": "R",
+   "bats": "R",
+   "height": "6' 4\"",
+   "kind": "P",
+   "starter": false,
+   "usSample": {
+    "MLB": 471,
+    "AAA": 836
+   },
+   "pred": {
+    "k": 0.2197,
+    "bb": 0.0685,
+    "hr": 0.0176,
+    "h": 0.3104,
+    "era": 3.5578
+   }
+  },
   "최지만": {
    "eng": "Ji Man Choi",
    "mlbId": 596847,

@@ -98,7 +98,7 @@ TEST(Cards_Reward, SeasonMatchesTables)
     EXPECT_EQ(Cat().Find(lotte->tiers.back().card)->nameKo, "전준호");
     EXPECT_EQ(Cat().Find(S().FindCollection("live:all")->tiers[0].card)->nameKo, "이승엽");
     EXPECT_EQ(S().FindCollection("original82")->tiers.size(), 3u);
-    EXPECT_EQ(CollectionNeed(S(), *S().FindCollection("newuniform27")), 26);
+    EXPECT_EQ(CollectionNeed(S(), *S().FindCollection("newuniform27")), 27);
 }
 
 // XP 길: XP 가 차면 받고, 두 번 못 받고, 보스는 둘 중 하나만

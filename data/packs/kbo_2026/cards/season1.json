@@ -544,7 +544,7 @@
   },
   {
    "series": "newuniform27",
-   "size": 26,
+   "size": 27,
    "cards": [
     "kbo:card:newuniform27:p990001",
     "kbo:card:newuniform27:p990008",
@@ -571,7 +571,8 @@
     "kbo:card:newuniform27:p61353",
     "kbo:card:newuniform27:p50812",
     "kbo:card:newuniform27:p990006",
-    "kbo:card:newuniform27:p50204"
+    "kbo:card:newuniform27:p50204",
+    "kbo:card:newuniform27:p990017"
    ],
    "tiers": [
     {
@@ -593,7 +594,7 @@
      }
     },
     {
-     "count": 26,
+     "count": 27,
      "card": {
       "cardId": "kbo:card:newuniform27:p66108",
       "nameKo": "홍창기",
@@ -734,6 +735,12 @@
    "nameKo": "박지훈",
    "series": "newuniform27",
    "ovr": 79
+  },
+  {
+   "cardId": "kbo:card:newuniform27:p990017",
+   "nameKo": "우드포드",
+   "series": "newuniform27",
+   "ovr": 86
   }
  ]
 }

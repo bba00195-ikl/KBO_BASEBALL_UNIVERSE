@@ -475,6 +475,7 @@
 990406|이준혁|FF†,SL,CH|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
 990410|최승혁|FF†,SL,FC|HT|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8c6-e524-83ec-ab74-47d72e7ef854
 990013|알렉산더|CH†,SI†,FF,SW,FC|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
+990017|우드포드|FC†,SI†,FS,SW,FF|NC|Statcast 2026 MLB 485구 (많이 던진 순)
 65933|구창모|FF†,SL†,FO,CU|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
 56911|토다|FF,FC,FO†,SL,CU|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15
 68902|신민혁|FC†,CC†,FF,FO,CU|NC|ChatGPT 2026-12-24 https://chatgpt.com/c/6b2ca8fa-cedc-83ec-be87-38f6aebebc15

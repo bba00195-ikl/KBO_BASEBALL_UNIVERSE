@@ -137,7 +137,7 @@
    "acquire": {
     "type": "collection",
     "collection": "newuniform27",
-    "count": 25
+    "count": 27
    },
    "inCollection": false,
    "sellable": false,
@@ -2724,6 +2724,132 @@
     "fromTeamId": "kbo:team_doosan",
     "reasonKo": "FA 보상선수",
     "foreign": false
+   },
+   "acquire": {
+    "type": "shop"
+   },
+   "inCollection": true,
+   "sellable": true,
+   "tradeable": true
+  },
+  {
+   "cardId": "kbo:card:newuniform27:p990017",
+   "series": "newuniform27",
+   "playerId": "kbo:p990017",
+   "nameKo": "우드포드",
+   "season": 2027,
+   "teamId": "kbo:team_nc",
+   "orgTeamId": "kbo:team_nc",
+   "symbol": "teams/team_nc/2019_2026.png",
+   "teamColor": "#071D49",
+   "teamAccent": "#B8945F",
+   "ovr": 86,
+   "tier": "epic",
+   "tierKo": "에픽",
+   "role": "pitcher",
+   "primaryPosition": "P",
+   "pitcherRole": "SP",
+   "positions": {
+    "P": 55
+   },
+   "throws": "R",
+   "bats": "R",
+   "armSlot": "overhand",
+   "handKo": "우투우타",
+   "birthDate": "1996-10-28",
+   "heightCm": 193,
+   "weightKg": 98,
+   "batting": {
+    "CON_L": 24,
+    "CON_R": 19,
+    "POW_L": 20,
+    "POW_R": 23,
+    "EYE": 21,
+    "DIS": 28,
+    "SPD": 25,
+    "BRS": 22,
+    "STL": 15,
+    "FLD_RANGE": 14,
+    "FLD_HANDS": 28,
+    "FLD_REACT": 17,
+    "ARM_STR": 23,
+    "ARM_ACC": 17,
+    "BNT": 26,
+    "LAU": 25,
+    "PUL": 21,
+    "BLK": 16,
+    "POP": 18,
+    "LED": 31
+   },
+   "pitching": {
+    "STF": 56,
+    "CTL": 62,
+    "CMD": 58,
+    "BRK": 56,
+    "STA": 64,
+    "REC": 49,
+    "CLU": 47,
+    "HLD": 55,
+    "PFD": 53,
+    "DEC": 44,
+    "VS_L": 46,
+    "VS_R": 56
+   },
+   "fastballKmh": 149.3,
+   "fastballMaxKmh": 155.6,
+   "arsenal": [
+    {
+     "type": "FC",
+     "nameKo": "커터",
+     "kmh": 145.1,
+     "maxKmh": 148.1,
+     "proficiency": 53,
+     "movement": 1.0,
+     "main": true
+    },
+    {
+     "type": "SI",
+     "nameKo": "싱커",
+     "kmh": 150.6,
+     "maxKmh": 155.6,
+     "proficiency": 48,
+     "movement": 1.0,
+     "main": true
+    },
+    {
+     "type": "FS",
+     "nameKo": "스플리터",
+     "kmh": 137.3,
+     "maxKmh": 140.3,
+     "proficiency": 50,
+     "movement": 1.0,
+     "main": false
+    },
+    {
+     "type": "SW",
+     "nameKo": "스위퍼",
+     "kmh": 131.0,
+     "maxKmh": 134.0,
+     "proficiency": 50,
+     "movement": 1.0,
+     "main": false
+    },
+    {
+     "type": "FF",
+     "nameKo": "포심",
+     "kmh": 149.3,
+     "maxKmh": 154.3,
+     "proficiency": 48,
+     "movement": 1.0,
+     "main": false
+    }
+   ],
+   "liveOvr": 76,
+   "ovrShift": 3.5,
+   "move": {
+    "fromTeamId": null,
+    "reasonKo": "새 외국인",
+    "foreign": true
    },
    "acquire": {
     "type": "shop"

@@ -226,7 +226,7 @@ ORIGINAL82 = [
 # 새 유니폼 (2027 소속, 대표 시즌 2027). (이름, 2027 구단, 전 구단, 이적 사유, 고정 OVR, 받는 곳)
 NEW_UNIFORM = [
     ("구자욱", "kbo:team_ssg", "kbo:team_samsung", "FA 8년 308억", 91, {"type": "chase", "pack": "chase2"}),
-    ("홍창기", "kbo:team_kia", "kbo:team_lg", "FA 4년 100억", 91, {"type": "collection", "collection": "newuniform27", "count": 26}),
+    ("홍창기", "kbo:team_kia", "kbo:team_lg", "FA 4년 100억", 91, {"type": "collection", "collection": "newuniform27", "count": 27}),
     ("벡", "kbo:team_lg", None, "새 외국인", 90, XP_BOSS),
     ("숄턴스", "kbo:team_hanwha", None, "새 외국인", 90, {"type": "program", "program": "newuniform27", "points": 100}),
     ("페어차일드", "kbo:team_hanwha", None, "새 외국인", 90, {"type": "collection", "collection": "newuniform27", "count": 18}),
@@ -255,6 +255,8 @@ NEW_UNIFORM = [
     ("후쿠타니", "kbo:team_kiwoom", None, "아시아쿼터", 80, {"type": "shop"}),
     # 박동원 FA 보상선수 박지훈 두산 → LG (사용자 지시 2026-12-28). 28번째 카드, 컬렉션은 26장
     ("박지훈", "kbo:team_lg", "kbo:team_doosan", "FA 보상선수", 79, {"type": "shop"}),
+    # NC 새 외국인 우드포드, 테일러 자리 (사용자 지시 2026-12-28). 29번째 카드, 컬렉션은 27장
+    ("우드포드", "kbo:team_nc", None, "새 외국인", 86, {"type": "shop"}),
 ]
 # 카드 모드에서만 구단을 옮긴 선수 (시즌 모드 명단에는 전 구단에 있다)
 CARD_ONLY_MOVE = {("박지훈", "kbo:team_lg"): "kbo:p50204"}
@@ -989,7 +991,7 @@ def in_series_collection(acq, rows):
 
 
 def new_uniform_cards(players, teams, curve):
-    """새 유니폼 28장: 2027 소속 구단 카드, 라이브 능력치를 정해 둔 OVR 로 올린다."""
+    """새 유니폼 29장: 2027 소속 구단 카드, 라이브 능력치를 정해 둔 OVR 로 올린다."""
     club_of = {}
     for t in teams:
         if t.get("level") in ("first", "futures"):
